@@ -28,6 +28,7 @@ import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +44,7 @@ import java.util.List;
 public class TaskBoardEntryManager {
 
     private final TaskBoardAccessValidator taskBoardAccessValidator;
+    private final TaskAccessValidator taskAccessValidator;
     private final SessionInfoService sessionInfoService;
     private final TaskBoardEntryOperationService taskBoardEntryOperationService;
     private final TaskBoardEntryRetrieveService taskBoardEntryRetrieveService;
@@ -63,6 +65,7 @@ public class TaskBoardEntryManager {
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardInitializeRequest.getTaskBoardId());
         validateBoardStatus(taskBoardDto.getState());
         taskBoardAccessValidator.validateHasTaskBoardAccess(taskBoardDto, currentAccountId);
+        taskAccessValidator.validateTaskAccess(currentAccountId, taskBoardInitializeRequest.getTaskId());
         InitializeTaskBoardEntryVo initializeTaskBoardEntryVo = taskBoardEntryInitializeRequestConverter.convert(taskBoardInitializeRequest);
         TaskBoardEntryDto boardEntryDto = taskBoardEntryOperationService.initialize(initializeTaskBoardEntryVo);
         initializeWorkspaceActivity(currentAccountId, currentAccountSessionId, boardEntryDto);

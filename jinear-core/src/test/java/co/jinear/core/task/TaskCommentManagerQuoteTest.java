@@ -14,8 +14,7 @@ import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.comment.CommentListingService;
 import co.jinear.core.service.task.comment.CommentOperationService;
 import co.jinear.core.service.task.comment.CommentRetrieveService;
-import co.jinear.core.validator.team.TeamAccessValidator;
-import co.jinear.core.validator.workspace.WorkspaceValidator;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -32,8 +31,7 @@ class TaskCommentManagerQuoteTest {
             commentOperationService,
             commentRetrieveService,
             Mockito.mock(CommentListingService.class),
-            Mockito.mock(WorkspaceValidator.class),
-            Mockito.mock(TeamAccessValidator.class),
+            Mockito.mock(TaskAccessValidator.class),
             taskRetrieveService,
             Mockito.mock(TaskActivityService.class),
             Mockito.mock(InitializeTaskCommentVoConverter.class),

@@ -1,5 +1,6 @@
 package co.jinear.core.model.entity.workspace;
 
+import co.jinear.core.converter.workspace.WorkspaceActivityTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.task.Task;
@@ -38,7 +39,7 @@ public class WorkspaceActivity extends BaseEntity {
     @Column(name = "board_id")
     private String boardId;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = WorkspaceActivityTypeConverter.class)
     @Column(name = "activity_type")
     private WorkspaceActivityType type;
 

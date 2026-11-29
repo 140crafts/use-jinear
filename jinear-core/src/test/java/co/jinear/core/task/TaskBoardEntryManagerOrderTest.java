@@ -19,6 +19,7 @@ import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,6 +34,7 @@ class TaskBoardEntryManagerOrderTest {
     private final TaskBoardEntryRetrieveService taskBoardEntryRetrieveService = Mockito.mock(TaskBoardEntryRetrieveService.class);
     private final TaskBoardEntryManager taskBoardEntryManager = new TaskBoardEntryManager(
             Mockito.mock(TaskBoardAccessValidator.class),
+            Mockito.mock(TaskAccessValidator.class),
             Mockito.mock(SessionInfoService.class),
             taskBoardEntryOperationService,
             taskBoardEntryRetrieveService,

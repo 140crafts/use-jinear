@@ -49,6 +49,10 @@ public class WorkspaceActivityFilterRepository {
         Predicate countPredicate = retrievePredicates(workspaceActivityFilterVo, criteriaBuilder, countRoot);
 
         int size = Math.max(1, Math.min(workspaceActivityFilterVo.getSize(), FILTER_PAGE_SIZE));
+        PageRequest pageRequest = PageRequest.of(workspaceActivityFilterVo.getPage(), size);
+        if (Objects.isNull(searchPredicate)) {
+            return Page.empty(pageRequest);
+        }
         return executeAndRetrievePageableResults(
                 criteriaBuilder,
                 criteriaQuery,
@@ -57,7 +61,7 @@ public class WorkspaceActivityFilterRepository {
                 searchPredicate,
                 countPredicate,
                 workspaceActivityFilterVo.getTaskFilterSort(),
-                PageRequest.of(workspaceActivityFilterVo.getPage(), size));
+                pageRequest);
     }
 
     @Nullable
@@ -82,6 +86,7 @@ public class WorkspaceActivityFilterRepository {
         if (Objects.nonNull(teamMemberDtos)) {
             List<String> teamIdList = teamMemberDtos.stream().map(TeamMemberDto::getTeamId).toList();
             workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, predicateList);
+            workspaceActivityCriteriaBuilder.addKnownTypes(root, predicateList);
             workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addTeamIdList(teamIdList, criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addOwnerIdList(workspaceActivityFilterVo.getOwnerIds(), criteriaBuilder, root, predicateList);
@@ -137,6 +142,7 @@ public class WorkspaceActivityFilterRepository {
                 }
 
                 workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, teamPredicateList);
+                workspaceActivityCriteriaBuilder.addKnownTypes(root, teamPredicateList);
                 workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, teamPredicateList);
                 workspaceActivityCriteriaBuilder.addTeamIdList(List.of(teamId), criteriaBuilder, root, teamPredicateList);
                 workspaceActivityCriteriaBuilder.addTaskIdList(workspaceActivityFilterVo.getTaskIds(), criteriaBuilder, root, teamPredicateList);

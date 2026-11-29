@@ -18,8 +18,7 @@ import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.comment.CommentListingService;
 import co.jinear.core.service.task.comment.CommentOperationService;
 import co.jinear.core.service.task.comment.CommentRetrieveService;
-import co.jinear.core.validator.team.TeamAccessValidator;
-import co.jinear.core.validator.workspace.WorkspaceValidator;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -37,8 +36,7 @@ public class TaskCommentManager {
     private final CommentOperationService commentOperationService;
     private final CommentRetrieveService commentRetrieveService;
     private final CommentListingService commentListingService;
-    private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final TaskAccessValidator taskAccessValidator;
     private final TaskRetrieveService taskRetrieveService;
     private final TaskActivityService taskActivityService;
     private final InitializeTaskCommentVoConverter initializeTaskCommentVoConverter;
@@ -105,8 +103,7 @@ public class TaskCommentManager {
 
     private TaskDto validateAccess(String taskId, String currentAccountId) {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
-        workspaceValidator.validateHasAccess(currentAccountId, taskDto.getWorkspaceId());
-        teamAccessValidator.validateTeamAccess(currentAccountId, taskDto.getTeamId());
+        taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         return taskDto;
     }
 }

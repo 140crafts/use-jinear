@@ -27,6 +27,7 @@ import co.jinear.core.service.task.TaskUpdateService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.system.util.ZonedDateHelper;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +50,7 @@ public class TaskUpdateManager {
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
     private final TeamAccessValidator teamAccessValidator;
+    private final TaskAccessValidator taskAccessValidator;
     private final TaskRetrieveService taskRetrieveService;
     private final TaskUpdateService taskUpdateService;
     private final TaskActivityService taskActivityService;
@@ -126,7 +128,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateNewAssigneeHasTaskAccess(taskId, taskAssigneeUpdateRequest);
+        validateNewAssigneeHasTeamAccess(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
         log.info("Update task assignee has started. accountId: {}, taskId: {}, taskAssigneeUpdateRequest: {}", currentAccountId, taskId, taskAssigneeUpdateRequest);
         TaskAssigneeUpdateVo taskAssigneeUpdateVo = taskDatesUpdateVoConverter.map(taskAssigneeUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskAssignee(taskAssigneeUpdateVo);
@@ -175,8 +177,7 @@ public class TaskUpdateManager {
 
     private TaskDto validateAccess(String taskId, String currentAccountId) {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
-        workspaceValidator.validateHasAccess(currentAccountId, taskDto.getWorkspaceId());
-        teamAccessValidator.validateTeamAccess(currentAccountId, taskDto.getTeamId());
+        taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         return taskDto;
     }
 
@@ -219,10 +220,15 @@ public class TaskUpdateManager {
         return taskResponse;
     }
 
-    private void validateNewAssigneeHasTaskAccess(String taskId, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
+    private void validateNewAssigneeHasTeamAccess(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
         Optional.of(taskAssigneeUpdateRequest)
                 .map(TaskAssigneeUpdateRequest::getAssigneeId)
-                .ifPresent(newAssignee -> validateAccess(taskId, newAssignee));
+                .ifPresent(newAssignee -> validateHasTeamAccess(taskDto, newAssignee));
+    }
+
+    private void validateHasTeamAccess(TaskDto taskDto, String accountId) {
+        workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
+        teamAccessValidator.validateTeamAccess(accountId, taskDto.getTeamId());
     }
 
     private void validateDueDateIsAfterAssignedDate(TaskDateUpdateRequest taskDateUpdateRequest, String timeZone) {
