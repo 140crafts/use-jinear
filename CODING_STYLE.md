@@ -89,6 +89,27 @@ Keep it, because it makes the endpoint list easier to read. Reference:
 Generated files, such as `jinear-core/jinear-core.ts`, and third-party code keep the comments
 that their generator or their authors wrote.
 
+## Naming
+
+Applies to all code in this repo: classes, methods, variables, parameters, constants, files,
+endpoints and keys.
+
+A name tells everything that the thing holds or does. A long name is correct when the meaning
+needs it. A short name that hides part of the meaning is a defect, because the reader then
+guesses, and a wrong guess becomes a wrong review or a wrong fix.
+
+- Name a method after everything it returns or changes. When a method returns more than its
+  name says, rename the method.
+- Name a variable or a parameter after what it really holds, not after a part of it.
+- Do not shorten a name to make the line shorter. Break the line instead.
+- When a change makes a name partly wrong, rename it in the same change.
+
+- Legitimate: `retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(workspaceId, teamId)` for a
+  method that returns the workspace fields and the fields of one team in one list.
+- Not legitimate: `retrieveTeamFields` for that method, or `teamFields` and `taskFields` for its
+  result. In the first draft of the custom fields in `TaskInitializeManager`, the name
+  `teamFields` made the reader think that the required workspace fields were not checked.
+
 ## Backend - Java
 
 Applies to `jinear-core` and any future Spring Boot service in this repo.

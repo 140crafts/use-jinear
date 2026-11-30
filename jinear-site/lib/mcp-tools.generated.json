@@ -551,7 +551,7 @@
   }, {
     "name" : "create_task",
     "title" : "Create a task",
-    "description" : "Creates a task in a team. Only workspaceId, teamId and title are required. Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. Give it a parentTaskId to make it a subtask. Returns the created task, including its reference such as ENG-42.",
+    "description" : "Creates a task in a team. Only workspaceId, teamId and title are required. Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. Give it a parentTaskId to make it a subtask. When the team has a custom field with required true in get_context, give it a value in customFieldValues. Returns the created task, including its reference such as ENG-42.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -602,6 +602,52 @@
           "description" : "Account ids of the collaborators, from list_workspace_members.",
           "items" : {
             "type" : "string"
+          }
+        },
+        "customFieldValues" : {
+          "type" : "array",
+          "description" : "Values for the custom fields of the team, from get_context. Supply one entry for each field that has required true.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "fieldId" : {
+                "type" : "string",
+                "description" : "Custom field id, from the customFields of the team in get_context."
+              },
+              "text" : {
+                "type" : "string",
+                "description" : "Value of a TEXT field, up to 1024 characters."
+              },
+              "number" : {
+                "type" : "number",
+                "description" : "Value of a NUMBER field, with up to maxDecimalPlaces decimals."
+              },
+              "date" : {
+                "type" : "string",
+                "format" : "date",
+                "description" : "Value of a DATE field, as YYYY-MM-DD."
+              },
+              "checked" : {
+                "type" : "boolean",
+                "description" : "Value of a CHECKBOX field."
+              },
+              "optionIds" : {
+                "type" : "array",
+                "description" : "Option ids of a SELECT field, from its activeOptions in get_context. One id unless allowMultipleValues is true.",
+                "items" : {
+                  "type" : "string"
+                }
+              },
+              "accountIds" : {
+                "type" : "array",
+                "description" : "Account ids of a MEMBER field. Each one must be a member of the task's team. One id unless allowMultipleValues is true.",
+                "items" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "required" : [ "fieldId" ],
+            "additionalProperties" : false
           }
         }
       },
@@ -1247,6 +1293,62 @@
                         },
                         "additionalProperties" : false
                       }
+                    },
+                    "customFields" : {
+                      "type" : "array",
+                      "description" : "Custom fields of this team's tasks: the workspace fields first, then the team's own fields. Set their values with customFieldValues on create_task and update_task.",
+                      "items" : {
+                        "type" : "object",
+                        "properties" : {
+                          "fieldId" : {
+                            "type" : "string",
+                            "description" : "Custom field id, the value create_task and update_task take as fieldId in customFieldValues."
+                          },
+                          "name" : {
+                            "type" : "string",
+                            "description" : "Display name."
+                          },
+                          "type" : {
+                            "type" : "string",
+                            "description" : "TEXT, NUMBER, SELECT, MEMBER, DATE or CHECKBOX. It tells which value to send: text, number, optionIds, accountIds, date or checked."
+                          },
+                          "required" : {
+                            "type" : "boolean",
+                            "description" : "True when create_task must get a value for this field, and the value cannot be cleared."
+                          },
+                          "allowMultipleValues" : {
+                            "type" : "boolean",
+                            "description" : "True when a SELECT or MEMBER field takes more than one id."
+                          },
+                          "maxDecimalPlaces" : {
+                            "type" : "integer",
+                            "description" : "Highest number of decimals a NUMBER field takes. Null for the other types."
+                          },
+                          "workspaceField" : {
+                            "type" : "boolean",
+                            "description" : "True for a field of the whole workspace, false for a field of this team only."
+                          },
+                          "activeOptions" : {
+                            "type" : "array",
+                            "description" : "Options of a SELECT field that can be picked, in display order. Deleted options are not in the list. Empty for the other types.",
+                            "items" : {
+                              "type" : "object",
+                              "properties" : {
+                                "optionId" : {
+                                  "type" : "string",
+                                  "description" : "Option id, the value customFieldValues takes in optionIds."
+                                },
+                                "label" : {
+                                  "type" : "string",
+                                  "description" : "Display label."
+                                }
+                              },
+                              "additionalProperties" : false
+                            }
+                          }
+                        },
+                        "additionalProperties" : false
+                      }
                     }
                   },
                   "additionalProperties" : false
@@ -1449,7 +1551,7 @@
   }, {
     "name" : "get_task",
     "title" : "Get one task",
-    "description" : "Reads a single task in full by its human readable reference such as ENG-42: its body, collaborators, relations such as subtasks and blockers, checklists with their items, and the boards it is on. Use it after search_tasks or list_tasks when the details of a specific task are needed. Comments, attachments, reminders and activity have their own list tools.",
+    "description" : "Reads a single task in full by its human readable reference such as ENG-42: its body, collaborators, relations such as subtasks and blockers, checklists with their items, the boards it is on, and the values of its custom fields. Use it after search_tasks or list_tasks when the details of a specific task are needed. Comments, attachments, reminders and activity have their own list tools.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -1691,6 +1793,50 @@
                   "order" : {
                     "type" : "integer",
                     "description" : "Position of the task on the board. A lower order comes first."
+                  }
+                },
+                "additionalProperties" : false
+              }
+            },
+            "customFieldsWithValues" : {
+              "type" : "array",
+              "description" : "Custom fields that have a value on this task. get_context lists all the fields of the team.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "fieldId" : {
+                    "type" : "string",
+                    "description" : "Custom field id, the value update_task takes as fieldId in customFieldValues."
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "description" : "Display name of the field."
+                  },
+                  "type" : {
+                    "type" : "string",
+                    "description" : "TEXT, NUMBER, SELECT, MEMBER, DATE or CHECKBOX."
+                  },
+                  "values" : {
+                    "type" : "array",
+                    "description" : "Values of the field on this task. SELECT and MEMBER fields can have more than one.",
+                    "items" : {
+                      "type" : "object",
+                      "properties" : {
+                        "optionIdOrAccountId" : {
+                          "type" : "string",
+                          "description" : "Option id for a SELECT field, account id for a MEMBER field, otherwise null."
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "description" : "The value as text: the option label, the username, the text, the number, the date as YYYY-MM-DD, or true or false."
+                        },
+                        "optionDeleted" : {
+                          "type" : "boolean",
+                          "description" : "True when the option was deleted from the field. The task keeps the value, but the option cannot be picked again."
+                        }
+                      },
+                      "additionalProperties" : false
+                    }
                   }
                 },
                 "additionalProperties" : false
@@ -4317,7 +4463,7 @@
   }, {
     "name" : "update_task",
     "title" : "Update a task",
-    "description" : "Changes a task's title, body, dates, assignee, topic or collaborators. Supply only the fields to change; anything omitted is left alone. Dates are the one exception: Jinear stores start and due as a pair, so supply both together. Use set_task_status to move a task between workflow statuses.",
+    "description" : "Changes a task's title, body, dates, assignee, topic, collaborators or custom field values. Supply only the fields to change; anything omitted is left alone. Dates are the one exception: Jinear stores start and due as a pair, so supply both together. Use set_task_status to move a task between workflow statuses.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -4356,6 +4502,52 @@
           "description" : "Account ids of the collaborators, from list_workspace_members. Replaces the whole list; pass an empty list to remove every collaborator.",
           "items" : {
             "type" : "string"
+          }
+        },
+        "customFieldValues" : {
+          "type" : "array",
+          "description" : "Custom field values to change, from get_context. Each entry replaces the value of its field; an entry with only fieldId clears the field. Fields that are not in the list stay as they are.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "fieldId" : {
+                "type" : "string",
+                "description" : "Custom field id, from the customFields of the team in get_context."
+              },
+              "text" : {
+                "type" : "string",
+                "description" : "Value of a TEXT field, up to 1024 characters."
+              },
+              "number" : {
+                "type" : "number",
+                "description" : "Value of a NUMBER field, with up to maxDecimalPlaces decimals."
+              },
+              "date" : {
+                "type" : "string",
+                "format" : "date",
+                "description" : "Value of a DATE field, as YYYY-MM-DD."
+              },
+              "checked" : {
+                "type" : "boolean",
+                "description" : "Value of a CHECKBOX field."
+              },
+              "optionIds" : {
+                "type" : "array",
+                "description" : "Option ids of a SELECT field, from its activeOptions in get_context. One id unless allowMultipleValues is true.",
+                "items" : {
+                  "type" : "string"
+                }
+              },
+              "accountIds" : {
+                "type" : "array",
+                "description" : "Account ids of a MEMBER field. Each one must be a member of the task's team. One id unless allowMultipleValues is true.",
+                "items" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "required" : [ "fieldId" ],
+            "additionalProperties" : false
           }
         }
       },

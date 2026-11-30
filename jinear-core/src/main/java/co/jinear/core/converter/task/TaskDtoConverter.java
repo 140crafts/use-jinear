@@ -2,6 +2,7 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
 import co.jinear.core.converter.project.ProjectDtoConverter;
+import co.jinear.core.converter.task.customfield.TaskCustomFieldValueDtoConverter;
 import co.jinear.core.converter.team.TeamDtoConverter;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
@@ -20,6 +21,7 @@ import org.mapstruct.Mapping;
                 ProjectDtoConverter.class,
                 PlainTaskBoardEntryDtoConverter.class,
                 TaskCollaboratorDtoConverter.class,
+                TaskCustomFieldValueDtoConverter.class,
                 TaskUrlConverter.class
         })
 public interface TaskDtoConverter {
@@ -33,6 +35,7 @@ public interface TaskDtoConverter {
     @Mapping(source = "owner.accountProfileMedia.media", target = "owner.profilePicture")
     @Mapping(source = "assignedToAccount.accountProfileMedia.media", target = "assignedToAccount.profilePicture")
     @Mapping(target = "url", ignore = true)
+    @Mapping(source = "activeCustomFieldValues", target = "customFieldsWithValues")
     TaskDto map(Task task);
 
     @Mapping(source = "task.owner.username.username", target = "task.owner.username")

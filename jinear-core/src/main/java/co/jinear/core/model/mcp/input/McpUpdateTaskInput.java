@@ -2,6 +2,7 @@ package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.mcp.schema.McpField;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,4 +41,8 @@ public class McpUpdateTaskInput {
 
     @McpField("Account ids of the collaborators, from list_workspace_members. Replaces the whole list; pass an empty list to remove every collaborator.")
     private List<String> collaboratorIds;
+
+    @Valid
+    @McpField("Custom field values to change, from get_context. Each entry replaces the value of its field; an entry with only fieldId clears the field. Fields that are not in the list stay as they are.")
+    private List<McpCustomFieldValueInput> customFieldValues;
 }

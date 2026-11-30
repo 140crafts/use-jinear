@@ -3,22 +3,27 @@ package co.jinear.core.manager.task;
 import co.jinear.core.converter.reminder.ReminderConverter;
 import co.jinear.core.converter.task.TaskInitializeVoConverter;
 import co.jinear.core.converter.task.TaskUrlConverter;
+import co.jinear.core.converter.task.customfield.TaskCustomFieldVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
+import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
 import co.jinear.core.model.response.task.TaskResponse;
 import co.jinear.core.model.vo.task.InitializeTaskRemindersVo;
 import co.jinear.core.model.vo.task.TaskInitializeVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
@@ -26,6 +31,7 @@ import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
+import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +43,7 @@ import org.springframework.stereotype.Service;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -59,6 +66,9 @@ public class TaskInitializeManager {
     private final MilestoneValidator milestoneValidator;
     private final TaskReminderOperationService taskReminderOperationService;
     private final ReminderConverter reminderConverter;
+    private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
+    private final TaskCustomFieldValueValidator taskCustomFieldValueValidator;
+    private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
 
     public TaskResponse initializeTask(TaskInitializeRequest taskInitializeRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -75,6 +85,7 @@ public class TaskInitializeManager {
         validateAssigneeHasTeamAndWorkflowAccess(taskInitializeRequest);
         validateAllCollaboratorsHasTeamAndWorkspaceAccess(taskInitializeRequest);
         validateReminderHasItsTaskDates(taskInitializeRequest);
+        validateCustomFieldValuesAndRequiredFields(taskInitializeRequest);
 
         log.info("Initialize task has started. currentAccount: {}", currentAccount);
         TaskInitializeVo taskInitializeVo = taskInitializeVoConverter.map(taskInitializeRequest);
@@ -87,6 +98,13 @@ public class TaskInitializeManager {
         initializeTaskBoardActivity(taskInitializeRequest, currentAccount, currentAccountSessionId, initializedTask);
         initializeReminders(taskInitializeRequest, currentAccount, initializedTask);
         return mapResponse(initializedTask);
+    }
+
+    private void validateCustomFieldValuesAndRequiredFields(TaskInitializeRequest taskInitializeRequest) {
+        List<TaskInitializeCustomFieldValueRequest> customFieldValueRequests = Optional.ofNullable(taskInitializeRequest.getCustomFieldValues()).orElseGet(List::of);
+        List<TaskCustomFieldValueVo> customFieldValues = taskCustomFieldVoConverter.mapAll(customFieldValueRequests);
+        List<TaskCustomFieldDto> workspaceAndTeamFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
+        taskCustomFieldValueValidator.validateValuesAndRequiredFieldsOfNewTask(workspaceAndTeamFieldsCombined, customFieldValues, taskInitializeRequest.getTeamId());
     }
 
     private void validateReminderHasItsTaskDates(TaskInitializeRequest taskInitializeRequest) {

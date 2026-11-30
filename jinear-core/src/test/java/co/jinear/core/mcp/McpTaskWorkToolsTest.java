@@ -14,6 +14,7 @@ import co.jinear.core.manager.notification.NotificationEventListingManager;
 import co.jinear.core.manager.task.TaskBoardManager;
 import co.jinear.core.manager.task.TaskChecklistItemManager;
 import co.jinear.core.manager.task.TaskChecklistManager;
+import co.jinear.core.manager.task.TaskCustomFieldValueManager;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.manager.task.TaskRelationManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
@@ -83,7 +84,7 @@ class McpTaskWorkToolsTest {
     @Test
     void updateTaskSetsTheTopicAndReplacesTheCollaborators() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("""
                 {"taskId":"task-1","topicId":"topic-1","collaboratorIds":["a","b"]}
@@ -99,7 +100,7 @@ class McpTaskWorkToolsTest {
     @Test
     void updateTaskRemovesTheTopicOnAnEmptyStringAndClearsCollaboratorsOnAnEmptyList() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         tool.call(context(), args("""
                 {"taskId":"task-1","topicId":"","collaboratorIds":[]}

@@ -10,11 +10,13 @@ import co.jinear.core.model.enumtype.task.TaskRelationType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.richtext.InitializeRichTextVo;
 import co.jinear.core.model.vo.task.*;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.repository.TaskRepository;
 import co.jinear.core.service.richtext.RichTextInitializeService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
 import co.jinear.core.service.task.feed.TaskFeedItemOperationService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldValueOperationService;
 import co.jinear.core.service.task.relation.TaskRelationInitializeService;
 import co.jinear.core.service.task.subscription.TaskSubscriptionOperationService;
 import co.jinear.core.service.team.TeamLockService;
@@ -49,6 +51,7 @@ public class TaskInitializeService {
     private final TaskAnalyticsService taskAnalyticsService;
     private final TaskFtsRefreshService taskFtsRefreshService;
     private final TaskCollaboratorService taskCollaboratorService;
+    private final TaskCustomFieldValueOperationService taskCustomFieldValueOperationService;
 
     @Transactional
     public TaskDto initializeTask(TaskInitializeVo taskInitializeVo) {
@@ -68,6 +71,7 @@ public class TaskInitializeService {
             initializeTaskBoardEntry(taskInitializeVo, task);
             initializeTaskFeedItem(taskInitializeVo, task);
             initializeCollaborators(taskInitializeVo, task);
+            initializeCustomFieldValues(taskInitializeVo, saved);
             taskFtsRefreshService.markDirty();
             return taskDto;
         } finally {
@@ -183,6 +187,13 @@ public class TaskInitializeService {
         List<String> collaboratorIds = taskInitializeVo.getCollaboratorIds();
         if (Objects.nonNull(collaboratorIds) && !collaboratorIds.isEmpty()) {
             taskCollaboratorService.upsertTaskCollaborators(task.getTaskId(), collaboratorIds);
+        }
+    }
+
+    private void initializeCustomFieldValues(TaskInitializeVo taskInitializeVo, Task task) {
+        List<TaskCustomFieldValueVo> customFieldValues = taskInitializeVo.getCustomFieldValues();
+        if (Objects.nonNull(customFieldValues) && !customFieldValues.isEmpty()) {
+            taskCustomFieldValueOperationService.initializeValuesOfNewTask(task.getTaskId(), customFieldValues);
         }
     }
 }

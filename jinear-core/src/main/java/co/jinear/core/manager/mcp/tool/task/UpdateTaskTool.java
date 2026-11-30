@@ -3,11 +3,13 @@ package co.jinear.core.manager.mcp.tool.task;
 import co.jinear.core.manager.mcp.tool.McpTool;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolDefinitionBuilder;
+import co.jinear.core.manager.task.TaskCustomFieldValueManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolResult;
+import co.jinear.core.model.mcp.input.McpCustomFieldValueInput;
 import co.jinear.core.model.mcp.input.McpUpdateTaskInput;
 import co.jinear.core.model.mcp.schema.McpSchemaGenerator;
 import co.jinear.core.model.mcp.view.McpTaskAcknowledgementView;
@@ -16,23 +18,27 @@ import co.jinear.core.model.request.task.TaskCollaboratorUpdateRequest;
 import co.jinear.core.model.request.task.TaskDateUpdateRequest;
 import co.jinear.core.model.request.task.TaskUpdateDescriptionRequest;
 import co.jinear.core.model.request.task.TaskUpdateTitleRequest;
+import co.jinear.core.model.request.task.customfield.TaskCustomFieldValueRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class UpdateTaskTool implements McpTool {
 
     private final TaskUpdateManager taskUpdateManager;
+    private final TaskCustomFieldValueManager taskCustomFieldValueManager;
 
     @Override
     public McpToolDefinition definition() {
         return McpToolDefinitionBuilder
                 .named("update_task")
                 .title("Update a task")
-                .description("Changes a task's title, body, dates, assignee, topic or collaborators. "
+                .description("Changes a task's title, body, dates, assignee, topic, collaborators or custom field values. "
                              + "Supply only the fields to change; anything omitted is left alone. "
                              + "Dates are the one exception: Jinear stores start and due as a pair, so supply "
                              + "both together. Use set_task_status to move a task between workflow statuses.")
@@ -56,8 +62,9 @@ public class UpdateTaskTool implements McpTool {
         boolean datesChanged = applyDates(input, args);
         boolean topicChanged = applyTopic(input);
         boolean collaboratorsChanged = applyCollaborators(input, args);
+        boolean customFieldValuesChanged = applyCustomFieldValues(input);
 
-        if (!(titleChanged || descriptionChanged || assigneeChanged || datesChanged || topicChanged || collaboratorsChanged)) {
+        if (!(titleChanged || descriptionChanged || assigneeChanged || datesChanged || topicChanged || collaboratorsChanged || customFieldValuesChanged)) {
             return McpToolResult.error("mcp.error.task.nothing-to-update");
         }
         return McpToolResult.of(McpTaskAcknowledgementView.of(input.getTaskId()));
@@ -130,5 +137,44 @@ public class UpdateTaskTool implements McpTool {
         request.setCollaboratorIds(input.getCollaboratorIds());
         taskUpdateManager.updateTaskCollaborators(input.getTaskId(), request);
         return true;
+    }
+
+    private boolean applyCustomFieldValues(McpUpdateTaskInput input) {
+        List<McpCustomFieldValueInput> customFieldValueInputs = Optional.ofNullable(input.getCustomFieldValues()).orElseGet(List::of);
+        customFieldValueInputs.forEach(customFieldValueInput -> applyCustomFieldValue(input.getTaskId(), customFieldValueInput));
+        return !customFieldValueInputs.isEmpty();
+    }
+
+    private void applyCustomFieldValue(String taskId, McpCustomFieldValueInput customFieldValueInput) {
+        if (hasNoValueWhichMeansClearTheField(customFieldValueInput)) {
+            taskCustomFieldValueManager.clearFieldValuesOfTask(taskId, customFieldValueInput.getFieldId());
+            return;
+        }
+        TaskCustomFieldValueRequest request = customFieldValueRequest(customFieldValueInput);
+        taskCustomFieldValueManager.replaceFieldValuesOfTask(taskId, customFieldValueInput.getFieldId(), request);
+    }
+
+    private boolean hasNoValueWhichMeansClearTheField(McpCustomFieldValueInput customFieldValueInput) {
+        return Objects.isNull(customFieldValueInput.getText())
+               && Objects.isNull(customFieldValueInput.getNumber())
+               && Objects.isNull(customFieldValueInput.getDate())
+               && Objects.isNull(customFieldValueInput.getChecked())
+               && isEmpty(customFieldValueInput.getOptionIds())
+               && isEmpty(customFieldValueInput.getAccountIds());
+    }
+
+    private boolean isEmpty(List<String> ids) {
+        return Objects.isNull(ids) || ids.isEmpty();
+    }
+
+    private TaskCustomFieldValueRequest customFieldValueRequest(McpCustomFieldValueInput customFieldValueInput) {
+        TaskCustomFieldValueRequest request = new TaskCustomFieldValueRequest();
+        request.setTextValue(customFieldValueInput.getText());
+        request.setNumberValue(customFieldValueInput.getNumber());
+        request.setDateValue(customFieldValueInput.getDate());
+        request.setBooleanValue(customFieldValueInput.getChecked());
+        request.setOptionIds(customFieldValueInput.getOptionIds());
+        request.setAccountIds(customFieldValueInput.getAccountIds());
+        return request;
     }
 }

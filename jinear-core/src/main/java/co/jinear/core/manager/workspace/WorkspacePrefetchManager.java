@@ -7,6 +7,7 @@ import co.jinear.core.manager.material.MaterialListingManager;
 import co.jinear.core.manager.note.NoteFilterManager;
 import co.jinear.core.manager.notebook.NotebookListingManager;
 import co.jinear.core.manager.notification.NotificationEventListingManager;
+import co.jinear.core.manager.task.TaskCustomFieldManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskMediaManager;
 import co.jinear.core.manager.team.TeamMemberManager;
@@ -36,6 +37,7 @@ import co.jinear.core.model.response.notification.NotificationEventListingRespon
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskPaginatedMediaResponse;
+import co.jinear.core.model.response.task.customfield.TaskCustomFieldListingResponse;
 import co.jinear.core.model.response.team.TeamListingResponse;
 import co.jinear.core.model.response.team.TeamMemberListingResponse;
 import co.jinear.core.model.response.team.TeamMembershipsResponse;
@@ -76,6 +78,7 @@ public class WorkspacePrefetchManager {
     private final TopicListingManager topicListingManager;
     private final NotebookListingManager notebookListingManager;
     private final NoteFilterManager noteFilterManager;
+    private final TaskCustomFieldManager taskCustomFieldManager;
 
     public WorkspacePrefetchResponse prefetch(WorkspacePrefetchRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -182,11 +185,13 @@ public class WorkspacePrefetchManager {
         TeamWorkflowStatusListingResponse workflowStatuses = teamWorkflowStatusManager.retrieveAllFromTeam(teamId);
         TeamMemberListingResponse members = teamMemberManager.retrieveTeamMembers(teamId, 0);
         TopicSearchResponse topics = topicListingManager.searchTeamTopics(teamId, "");
+        TaskCustomFieldListingResponse workspaceAndTeamCustomFieldsCombined = taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(teamId);
         workspacePrefetchTeamDto.setTeamId(teamId);
         workspacePrefetchTeamDto.setTasks(tasks);
         workspacePrefetchTeamDto.setWorkflowStatuses(workflowStatuses);
         workspacePrefetchTeamDto.setMembers(members);
         workspacePrefetchTeamDto.setTopics(topics);
+        workspacePrefetchTeamDto.setWorkspaceAndTeamCustomFieldsCombined(workspaceAndTeamCustomFieldsCombined);
         if (request.isIncludeTeamTaskMedia()) {
             TaskPaginatedMediaResponse taskMedia = taskMediaManager.retrieveTaskMediaListFromTeam(teamId, 0);
             workspacePrefetchTeamDto.setTaskMedia(taskMedia);

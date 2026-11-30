@@ -2,6 +2,7 @@ package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.mcp.schema.McpField;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,4 +48,8 @@ public class McpCreateTaskInput extends McpWorkspaceScopedInput {
 
     @McpField("Account ids of the collaborators, from list_workspace_members.")
     private List<String> collaboratorIds;
+
+    @Valid
+    @McpField("Values for the custom fields of the team, from get_context. Supply one entry for each field that has required true.")
+    private List<McpCustomFieldValueInput> customFieldValues;
 }

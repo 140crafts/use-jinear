@@ -22,7 +22,7 @@ class WorkspaceActivityTypeConverterTest {
 
     @Test
     void aNameFromALaterReleaseIsReadAsNull() {
-        assertThat(converter.convertToEntityAttribute("TASK_UPDATE_CUSTOM_FIELD")).isNull();
+        assertThat(converter.convertToEntityAttribute("TYPE_FROM_A_LATER_RELEASE")).isNull();
     }
 
     @Test

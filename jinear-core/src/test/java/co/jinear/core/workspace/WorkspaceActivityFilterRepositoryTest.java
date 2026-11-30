@@ -103,7 +103,7 @@ class WorkspaceActivityFilterRepositoryTest {
     @Test
     void aRowWithATypeFromALaterReleaseIsLeftOut() {
         activity("known", WORKSPACE_ID, "TASK_UPDATE_TOPIC", null);
-        activity("from-later-release", WORKSPACE_ID, "TASK_UPDATE_CUSTOM_FIELD", null);
+        activity("from-later-release", WORKSPACE_ID, "TYPE_FROM_A_LATER_RELEASE", null);
 
         Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterFor(memberOfVisibleTeam()));
 

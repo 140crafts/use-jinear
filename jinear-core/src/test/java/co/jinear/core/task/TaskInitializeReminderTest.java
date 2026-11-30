@@ -4,6 +4,7 @@ import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.converter.reminder.ReminderConverter;
 import co.jinear.core.converter.task.TaskInitializeVoConverter;
 import co.jinear.core.converter.task.TaskUrlConverter;
+import co.jinear.core.converter.task.customfield.TaskCustomFieldVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.model.dto.task.TaskDto;
@@ -19,6 +20,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
@@ -26,6 +28,7 @@ import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
+import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.validation.ConstraintViolation;
@@ -170,7 +173,10 @@ class TaskInitializeReminderTest {
                 Mockito.mock(ProjectAccessValidator.class),
                 Mockito.mock(MilestoneValidator.class),
                 taskReminderOperationService,
-                Mappers.getMapper(ReminderConverter.class));
+                Mappers.getMapper(ReminderConverter.class),
+                Mockito.mock(TaskCustomFieldRetrieveService.class),
+                Mockito.mock(TaskCustomFieldValueValidator.class),
+                Mockito.mock(TaskCustomFieldVoConverter.class));
     }
 
     private TaskInitializeRequest request() {

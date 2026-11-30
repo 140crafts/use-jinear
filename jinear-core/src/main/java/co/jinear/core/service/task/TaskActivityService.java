@@ -254,6 +254,16 @@ public class TaskActivityService {
         notifyTaskSubscribers(after, type, performingAccountSessionId);
     }
 
+    public void initializeCustomFieldUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto after, String taskCustomFieldId, String oldState, String newState) {
+        WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD;
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, taskCustomFieldId);
+        vo.setOldState(oldState);
+        vo.setNewState(newState);
+        vo.setType(type);
+        workspaceActivityService.createWorkspaceActivity(vo);
+        notifyTaskSubscribers(after, type, performingAccountSessionId);
+    }
+
     private void initializeAssignedDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);

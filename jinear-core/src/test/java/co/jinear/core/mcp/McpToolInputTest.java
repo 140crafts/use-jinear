@@ -7,6 +7,7 @@ import co.jinear.core.exception.NotValidException;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.task.ListTasksTool;
 import co.jinear.core.manager.mcp.tool.task.UpdateTaskTool;
+import co.jinear.core.manager.task.TaskCustomFieldValueManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
 import co.jinear.core.model.dto.PageDto;
@@ -154,7 +155,7 @@ class McpToolInputTest {
     @Test
     void updateTaskRefusesOneDateOnRatherThanClearingTheOther() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("""
                 {"taskId":"task-1","dueDate":"2026-09-01"}
@@ -168,7 +169,7 @@ class McpToolInputTest {
     @Test
     void updateTaskAcceptsBothDatesTogether() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("""
                 {"taskId":"task-1","startDate":"2026-09-01","dueDate":"2026-09-05"}
@@ -181,7 +182,7 @@ class McpToolInputTest {
     @Test
     void updateTaskDoesNotCallTitleRequiredOnAnOptionalField() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("{\"taskId\":\"task-1\",\"title\":\"\"}"));
 
@@ -191,7 +192,7 @@ class McpToolInputTest {
 
     @Test
     void aToolIsConstructibleWithItsOwnDependenciesAlone() {
-        UpdateTaskTool tool = new UpdateTaskTool(Mockito.mock(TaskUpdateManager.class));
+        UpdateTaskTool tool = new UpdateTaskTool(Mockito.mock(TaskUpdateManager.class), Mockito.mock(TaskCustomFieldValueManager.class));
 
         assertThat(tool.name()).isEqualTo("update_task");
     }
