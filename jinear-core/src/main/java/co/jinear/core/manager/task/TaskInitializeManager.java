@@ -2,15 +2,13 @@ package co.jinear.core.manager.task;
 
 import co.jinear.core.converter.reminder.ReminderConverter;
 import co.jinear.core.converter.task.TaskInitializeVoConverter;
-import co.jinear.core.converter.task.TaskUrlConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.topic.TopicDto;
-import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
@@ -23,11 +21,12 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
@@ -52,12 +51,10 @@ public class TaskInitializeManager {
 
     private final TaskInitializeService taskInitializeService;
     private final TeamRetrieveService teamRetrieveService;
-    private final WorkspaceRetrieveService workspaceRetrieveService;
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
     private final TeamAccessValidator teamAccessValidator;
     private final TaskInitializeVoConverter taskInitializeVoConverter;
-    private final TaskUrlConverter taskUrlConverter;
     private final TaskActivityService taskActivityService;
     private final TaskBoardAccessValidator taskBoardAccessValidator;
     private final TaskRetrieveService taskRetrieveService;
@@ -69,6 +66,8 @@ public class TaskInitializeManager {
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
     private final TaskCustomFieldValueValidator taskCustomFieldValueValidator;
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
+    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskResponse initializeTask(TaskInitializeRequest taskInitializeRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -90,14 +89,20 @@ public class TaskInitializeManager {
         log.info("Initialize task has started. currentAccount: {}", currentAccount);
         TaskInitializeVo taskInitializeVo = taskInitializeVoConverter.map(taskInitializeRequest);
         taskInitializeVo.setOwnerId(currentAccount);
-        TaskDto initializedTask = taskInitializeService.initializeTask(taskInitializeVo);
-        retrieveAndSetTeamDto(initializedTask);
-        retrieveAndSetWorkspaceDto(initializedTask);
-        fillTaskUrl(initializedTask);
+        String initializedTaskId = taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo);
+        TaskDto initializedTask = taskRetrieveService.retrieve(initializedTaskId);
         taskActivityService.initializeNewTaskActivity(currentAccount, currentAccountSessionId, initializedTask);
         initializeTaskBoardActivity(taskInitializeRequest, currentAccount, currentAccountSessionId, initializedTask);
         initializeReminders(taskInitializeRequest, currentAccount, initializedTask);
-        return mapResponse(initializedTask);
+        TaskDto initializedTaskWithHiddenRelationsMasked = maskRelationsHiddenFromCurrentAccount(currentAccount, initializedTask);
+        return mapResponse(initializedTaskWithHiddenRelationsMasked);
+    }
+
+    private TaskDto maskRelationsHiddenFromCurrentAccount(String currentAccount, TaskDto initializedTask) {
+        Optional<TeamMemberDto> teamMembershipOfCurrentAccount = teamMemberRetrieveService.retrieveMembership(initializedTask.getWorkspaceId(), initializedTask.getTeamId(), currentAccount);
+        return teamMembershipOfCurrentAccount
+                .map(teamMemberDto -> taskTeamVisibilityMaskService.maskRelations(currentAccount, teamMemberDto, initializedTask))
+                .orElse(initializedTask);
     }
 
     private void validateCustomFieldValuesAndRequiredFields(TaskInitializeRequest taskInitializeRequest) {
@@ -195,22 +200,6 @@ public class TaskInitializeManager {
         if (Boolean.FALSE.equals(existsAndActive)) {
             throw new BusinessException();
         }
-    }
-
-    private void retrieveAndSetTeamDto(TaskDto initializedTask) {
-        TeamDto teamDto = teamRetrieveService.retrieveTeam(initializedTask.getTeamId());
-        initializedTask.setTeam(teamDto);
-    }
-
-    private void retrieveAndSetWorkspaceDto(TaskDto initializedTask) {
-        WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithId(initializedTask.getWorkspaceId());
-        initializedTask.setWorkspace(workspaceDto);
-    }
-
-    // The url was built when the new task had no team or workspace loaded, so it is built again from them.
-    private void fillTaskUrl(TaskDto initializedTask) {
-        String url = taskUrlConverter.taskUrl(initializedTask);
-        initializedTask.setUrl(url);
     }
 
     private void initializeTaskBoardActivity(TaskInitializeRequest taskInitializeRequest, String currentAccount, String currentAccountSessionId, TaskDto initializedTask) {

@@ -1,8 +1,6 @@
 package co.jinear.core.service.task;
 
-import co.jinear.core.converter.task.TaskDtoConverter;
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
-import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
@@ -22,6 +20,7 @@ import co.jinear.core.service.task.subscription.TaskSubscriptionOperationService
 import co.jinear.core.service.team.TeamLockService;
 import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicSequenceService;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +41,6 @@ public class TaskInitializeService {
     private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
     private final TopicSequenceService incrementTopicSequence;
     private final RichTextInitializeService richTextInitializeService;
-    private final TaskDtoConverter taskDtoConverter;
     private final TaskRelationInitializeService taskRelationInitializeService;
     private final TaskSubscriptionConverter taskSubscriptionConverter;
     private final TaskSubscriptionOperationService taskSubscriptionOperationService;
@@ -52,20 +50,19 @@ public class TaskInitializeService {
     private final TaskFtsRefreshService taskFtsRefreshService;
     private final TaskCollaboratorService taskCollaboratorService;
     private final TaskCustomFieldValueOperationService taskCustomFieldValueOperationService;
+    private final EntityManager entityManager;
 
     @Transactional
-    public TaskDto initializeTask(TaskInitializeVo taskInitializeVo) {
+    public String initializeTaskAndReturnTaskId(TaskInitializeVo taskInitializeVo) {
         log.info("Initialize task has started. taskInitializeVo: {}", taskInitializeVo);
         assignLocks(taskInitializeVo);
         try {
             Task task = mapVoToEntity(taskInitializeVo);
             assignTeamTaskNo(task);
             assignTopicTaskNo(task);
-            TeamWorkflowStatusDto initialWorkflowStatus = assignInitialWorkflowStatus(task);
+            assignInitialWorkflowStatus(task);
             Task saved = taskRepository.saveAndFlush(task);
-            TaskDto taskDto = taskDtoConverter.map(saved);
-            taskDto.setWorkflowStatus(initialWorkflowStatus);
-            initializeAndAssignRichText(taskInitializeVo, taskDto);
+            initializeDescriptionRichText(taskInitializeVo, saved.getTaskId());
             initializeSubtaskRelation(taskInitializeVo, saved);
             initializeTaskSubscription(taskInitializeVo, saved);
             initializeTaskBoardEntry(taskInitializeVo, task);
@@ -73,10 +70,16 @@ public class TaskInitializeService {
             initializeCollaborators(taskInitializeVo, task);
             initializeCustomFieldValues(taskInitializeVo, saved);
             taskFtsRefreshService.markDirty();
-            return taskDto;
+            flushAndClearPersistenceContextSoTheNextReadLoadsTheNewTaskFromTheDatabase();
+            return saved.getTaskId();
         } finally {
             releaseLocks(taskInitializeVo);
         }
+    }
+
+    private void flushAndClearPersistenceContextSoTheNextReadLoadsTheNewTaskFromTheDatabase() {
+        entityManager.flush();
+        entityManager.clear();
     }
 
     private void assignLocks(TaskInitializeVo taskInitializeVo) {
@@ -106,23 +109,24 @@ public class TaskInitializeService {
         task.setTeamTagNo(count.intValue() + 1);
     }
 
-    private TeamWorkflowStatusDto assignInitialWorkflowStatus(Task task) {
+    private void assignInitialWorkflowStatus(Task task) {
         TeamWorkflowStatusDto teamWorkflowStatusDto = teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(task.getTeamId(), TeamWorkflowStateGroup.BACKLOG);
         task.setWorkflowStatusId(teamWorkflowStatusDto.getTeamWorkflowStatusId());
-        return teamWorkflowStatusDto;
     }
 
-    private void initializeAndAssignRichText(TaskInitializeVo taskInitializeVo, TaskDto taskDto) {
+    private void initializeDescriptionRichText(TaskInitializeVo taskInitializeVo, String taskId) {
         Optional.of(taskInitializeVo)
                 .map(TaskInitializeVo::getDescription)
-                .map(desc -> {
-                    InitializeRichTextVo initializeRichTextVo = new InitializeRichTextVo();
-                    initializeRichTextVo.setRelatedObjectId(taskDto.getTaskId());
-                    initializeRichTextVo.setValue(taskInitializeVo.getDescription());
-                    initializeRichTextVo.setType(RichTextType.TASK_DETAIL);
-                    return richTextInitializeService.initializeRichText(initializeRichTextVo);
-                })
-                .ifPresent(taskDto::setDescription);
+                .map(description -> mapDescriptionRichTextVo(taskId, description))
+                .ifPresent(richTextInitializeService::initializeRichText);
+    }
+
+    private InitializeRichTextVo mapDescriptionRichTextVo(String taskId, String description) {
+        InitializeRichTextVo initializeRichTextVo = new InitializeRichTextVo();
+        initializeRichTextVo.setRelatedObjectId(taskId);
+        initializeRichTextVo.setValue(description);
+        initializeRichTextVo.setType(RichTextType.TASK_DETAIL);
+        return initializeRichTextVo;
     }
 
     private Task mapVoToEntity(TaskInitializeVo taskInitializeVo) {

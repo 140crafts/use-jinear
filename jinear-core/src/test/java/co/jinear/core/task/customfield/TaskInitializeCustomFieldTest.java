@@ -1,16 +1,12 @@
 package co.jinear.core.task.customfield;
 
-import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.converter.reminder.ReminderConverter;
 import co.jinear.core.converter.task.TaskInitializeVoConverter;
-import co.jinear.core.converter.task.TaskUrlConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
@@ -21,12 +17,12 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
@@ -50,18 +46,17 @@ class TaskInitializeCustomFieldTest {
 
     private final TaskInitializeService taskInitializeService = Mockito.mock(TaskInitializeService.class);
     private final TeamRetrieveService teamRetrieveService = Mockito.mock(TeamRetrieveService.class);
-    private final WorkspaceRetrieveService workspaceRetrieveService = Mockito.mock(WorkspaceRetrieveService.class);
     private final SessionInfoService sessionInfoService = Mockito.mock(SessionInfoService.class);
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService = Mockito.mock(TaskCustomFieldRetrieveService.class);
+    private final TaskRetrieveService taskRetrieveService = Mockito.mock(TaskRetrieveService.class);
     private final TaskInitializeManager manager = manager();
 
     @BeforeEach
     void setUp() {
         Mockito.when(sessionInfoService.currentAccountId()).thenReturn("account-1");
         Mockito.when(teamRetrieveService.checkTeamExistenceWithState("ws-1", "team-1", TeamStateType.ACTIVE)).thenReturn(true);
-        Mockito.when(taskInitializeService.initializeTask(any(TaskInitializeVo.class))).thenReturn(task());
-        Mockito.when(teamRetrieveService.retrieveTeam("team-1")).thenReturn(new TeamDto());
-        Mockito.when(workspaceRetrieveService.retrieveWorkspaceWithId("ws-1")).thenReturn(new WorkspaceDto());
+        Mockito.when(taskInitializeService.initializeTaskAndReturnTaskId(any(TaskInitializeVo.class))).thenReturn("task-1");
+        Mockito.when(taskRetrieveService.retrieve("task-1")).thenReturn(task());
         Mockito.when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined("ws-1", "team-1")).thenReturn(List.of(
                 field("client", "Client", true),
                 field("notes", "Notes", false)));
@@ -82,7 +77,7 @@ class TaskInitializeCustomFieldTest {
         manager.initializeTask(request(text("client", "Acme"), text("notes", "later")));
 
         ArgumentCaptor<TaskInitializeVo> captor = ArgumentCaptor.forClass(TaskInitializeVo.class);
-        Mockito.verify(taskInitializeService).initializeTask(captor.capture());
+        Mockito.verify(taskInitializeService).initializeTaskAndReturnTaskId(captor.capture());
         assertThat(captor.getValue().getCustomFieldValues())
                 .extracting(TaskCustomFieldValueVo::getTaskCustomFieldId, TaskCustomFieldValueVo::getTextValue)
                 .containsExactly(
@@ -126,20 +121,16 @@ class TaskInitializeCustomFieldTest {
     }
 
     private TaskInitializeManager manager() {
-        FeProperties feProperties = new FeProperties();
-        feProperties.setTaskUrl("https://app.jinear.co/{workspaceName}/task/{taskTag}");
         return new TaskInitializeManager(
                 taskInitializeService,
                 teamRetrieveService,
-                workspaceRetrieveService,
                 sessionInfoService,
                 Mockito.mock(WorkspaceValidator.class),
                 Mockito.mock(TeamAccessValidator.class),
                 Mappers.getMapper(TaskInitializeVoConverter.class),
-                new TaskUrlConverter(feProperties),
                 Mockito.mock(TaskActivityService.class),
                 Mockito.mock(TaskBoardAccessValidator.class),
-                Mockito.mock(TaskRetrieveService.class),
+                taskRetrieveService,
                 Mockito.mock(TopicRetrieveService.class),
                 Mockito.mock(ProjectAccessValidator.class),
                 Mockito.mock(MilestoneValidator.class),
@@ -147,6 +138,8 @@ class TaskInitializeCustomFieldTest {
                 Mappers.getMapper(ReminderConverter.class),
                 taskCustomFieldRetrieveService,
                 new TaskCustomFieldValueValidator(Mockito.mock(TeamMemberRetrieveService.class)),
-                Mappers.getMapper(TaskCustomFieldVoConverter.class));
+                Mappers.getMapper(TaskCustomFieldVoConverter.class),
+                Mockito.mock(TeamMemberRetrieveService.class),
+                Mockito.mock(TaskTeamVisibilityMaskService.class));
     }
 }
