@@ -8,7 +8,9 @@ import {
   selectTeamMemberPickerModalInitialSelectionOnMultiple,
   selectTeamMemberPickerModalMultiple,
   selectTeamMemberPickerModalOnPick,
+  selectTeamMemberPickerModalOnRemove,
   selectTeamMemberPickerModalTeamId,
+  selectTeamMemberPickerModalTitle,
   selectTeamMemberPickerModalVisible
 } from "@/store/slice/modalSlice";
 import { useAppDispatch, useTypedSelector } from "@/store";
@@ -16,6 +18,7 @@ import { useAppDispatch, useTypedSelector } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, useEffect, useRef, useState } from "react";
 import { IoClose } from "react-icons/io5";
+import { LuCircleSlash } from "react-icons/lu";
 import Modal from "../modal/Modal";
 import styles from "./TeamMemberPickerModal.module.css";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
@@ -35,6 +38,8 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
   const multiple = useTypedSelector(selectTeamMemberPickerModalMultiple);
   const initialSelectionOnMultiple = useTypedSelector(selectTeamMemberPickerModalInitialSelectionOnMultiple);
   const onPick = useTypedSelector(selectTeamMemberPickerModalOnPick);
+  const title = useTypedSelector(selectTeamMemberPickerModalTitle);
+  const onRemove = useTypedSelector(selectTeamMemberPickerModalOnRemove);
 
   const { currentData: teamMemberListResponse, isFetching } = useRetrieveTeamMembersQuery(
     { teamId: teamId || "" },
@@ -98,10 +103,15 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
     close?.();
   };
 
+  const removeAndClose = () => {
+    onRemove?.();
+    close();
+  };
+
   return (
     <Modal
       visible={visible}
-      title={t("teamMemberPickerModalTitle")}
+      title={title ?? t("teamMemberPickerModalTitle")}
       bodyClass={styles.container}
       hasTitleCloseButton={true}
       requestClose={close}
@@ -119,6 +129,14 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
       </div>
 
       <div className={styles.list}>
+        {!multiple && onRemove && (
+          <Button variant={ButtonVariants.default} className={styles.listItemButton} onClick={removeAndClose}>
+            <span className={styles.listItemIcon}>
+              <LuCircleSlash />
+            </span>
+            {t("teamMemberPickerModalNoMember")}
+          </Button>
+        )}
         {filteredList.map((teamMemberDto) => (
           <Button
             key={`team-member-search-result-list-${teamMemberDto.teamMemberId}`}

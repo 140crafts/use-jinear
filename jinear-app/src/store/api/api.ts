@@ -138,7 +138,9 @@ export const tagTypes = [
     "v1/admin/mcp/analytics",
     "v1/admin/oauth/client/list",
     "v1/admin/mcp/log/list",
-    "v1/admin/instance-info"
+    "v1/admin/instance-info",
+    "v1/task/custom-field/workspace/{workspaceId}/workspace-fields-only",
+    "v1/task/custom-field/team/{teamId}/workspace-and-team-fields"
 ];
 
 export const tagTypesToInvalidateOnNewBackgroundActivity = () => {

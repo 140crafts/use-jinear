@@ -1,8 +1,8 @@
 import cn from "classnames";
 import React, {type ChangeEvent} from "react";
-import styles from "./ReminderOptionRow.module.css";
+import styles from "./CheckboxOptionRow.module.css";
 
-interface ReminderOptionRowProps {
+interface CheckboxOptionRowProps {
     id: string;
     label: string;
     detail?: string | null;
@@ -12,7 +12,7 @@ interface ReminderOptionRowProps {
     children?: React.ReactNode;
 }
 
-const ReminderOptionRow: React.FC<ReminderOptionRowProps> = ({
+const CheckboxOptionRow: React.FC<CheckboxOptionRowProps> = ({
                                                                  id,
                                                                  label,
                                                                  detail,
@@ -40,4 +40,4 @@ const ReminderOptionRow: React.FC<ReminderOptionRowProps> = ({
     );
 };
 
-export default ReminderOptionRow;
+export default CheckboxOptionRow;

@@ -10,6 +10,7 @@ import {
     IoPencilOutline,
     IoPersonAddOutline,
     IoPersonRemoveOutline,
+    IoOptionsOutline,
     IoPlayForwardOutline,
     IoPricetagOutline,
     IoReaderOutline,
@@ -50,7 +51,8 @@ const workspaceIconMap = {
     TASK_CHANGE_COLLABORATOR_LIST: LuUsers,
     TASK_NEW_COMMENT: IoChatboxOutline,
     TASK_PROJECT_ASSIGNMENT_UPDATE: LuBox,
-    TASK_MILESTONE_ASSIGNMENT_UPDATE: LuDiamond
+    TASK_MILESTONE_ASSIGNMENT_UPDATE: LuDiamond,
+    TASK_UPDATE_CUSTOM_FIELD: IoOptionsOutline
 };
 
 const decideWorkspaceActivityIcon = (type: WorkspaceActivityType) => {

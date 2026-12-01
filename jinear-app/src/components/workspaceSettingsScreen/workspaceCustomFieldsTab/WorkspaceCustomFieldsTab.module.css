@@ -1,0 +1,32 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 4rem 0;
+}
+
+.emptyState {
+  padding: 1.5rem 0.75rem;
+  border: 1px dashed var(--c-primary-shade-1);
+  border-radius: var(--border-radius);
+  text-align: center;
+  color: var(--c-secondary-shade-0-op05);
+}
+
+.listFooter {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fieldCount {
+  color: var(--c-secondary-shade-0-op05);
+}

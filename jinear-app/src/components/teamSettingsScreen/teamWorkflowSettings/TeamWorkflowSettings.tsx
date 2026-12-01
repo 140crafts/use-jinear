@@ -2,7 +2,6 @@ import type {TeamMemberRoleType, TeamWorkflowStateGroup} from "@/model/be/jinear
 import {useRetrieveAllFromTeamQuery} from "@/store/api/teamWorkflowStatusApi";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
-import SectionTitle from "../../sectionTitle/SectionTitle";
 import styles from "./TeamWorkflowSettings.module.css";
 import WorkflowGroup from "./workflowGroup/WorkflowGroup";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
@@ -23,10 +22,7 @@ const TeamWorkflowSettings: React.FC<TeamWorkflowSettingsProps> = ({teamId, team
     const editable = teamRole == "ADMIN";
     return (
         <div className={styles.container}>
-            <SectionTitle
-                title={t("teamSettingsScreenWorkflowSectionTitle")}
-                description={t("teamSettingsScreenWorkflowSectionDescription")}
-            />
+            <span>{t("teamSettingsScreenWorkflowSectionDescription")}</span>
             {isTeamWorkflowListLoading && (
                 <div className={styles.loadingContainer}>
                     <CircularLoading size={21}/>

@@ -9,6 +9,7 @@ import type {
     ProjectPriorityType,
     ProjectStateType,
     TaskBoardDto,
+    TaskCustomFieldOptionDto,
     TaskDto,
     TaskInitializeReminderRequest,
     TeamDto,
@@ -208,6 +209,8 @@ export interface TeamMemberPickerModalState extends ModalState {
     multiple?: boolean;
     initialSelectionOnMultiple?: TeamMemberDto[];
     onPick?: (pickedList: TeamMemberDto[]) => void;
+    title?: string;
+    onRemove?: () => void;
 }
 
 export interface TeamWorkflowStatusPickerModalState extends ModalState {
@@ -353,6 +356,19 @@ export interface NoteHistoryModalState extends ModalState {
     richTextId?: string,
     noteTitle?: string,
     onRestore?: (version: RichTextVersionDetailDto) => void
+}
+
+export interface TaskCustomFieldEditorModalState extends ModalState {
+    workspace?: WorkspaceDto,
+    teamOrUndefinedForWorkspaceFields?: TeamDto,
+    taskCustomFieldIdToEdit?: string
+}
+
+export interface TaskCustomFieldOptionPickerModalState extends ModalState {
+    teamIdOfTask?: string,
+    taskCustomFieldId?: string,
+    initiallyPickedOptionIds?: string[],
+    onSubmitPickedOptions?: (pickedOptionsInFieldOrder: TaskCustomFieldOptionDto[]) => void
 }
 
 export interface MaterialFolderPickerModalState extends ModalState {
