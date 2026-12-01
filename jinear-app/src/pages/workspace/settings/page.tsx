@@ -1,6 +1,7 @@
 import TabbedPanel from "@/components/tabbedPanel/TabbedPanel";
 import TabView from "@/components/tabbedPanel/tabView/TabView";
 import WorkspaceInfoTab from "@/components/workspaceSettingsScreen/workspaceInfoTab/WorkspaceInfoTab";
+import WorkspaceBillingTab from "@/components/workspaceSettingsScreen/workspaceBillingTab/WorkspaceBillingTab";
 import {useRetrieveWorkspaceTeamsQuery} from "@/store/api/teamApi";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
@@ -27,6 +28,9 @@ const WorkspaceSettingsScreen: React.FC<WorkspaceSettingsScreenProps> = ({}) => 
             <TabbedPanel initialTabName="workflow">
                 <TabView name="workspace-info" label={t("workspaceSettingsPageWorkspaceInfoTab")}>
                     {workspace && <WorkspaceInfoTab workspace={workspace}/>}
+                </TabView>
+                <TabView name="billing" label={t("billingTitle")}>
+                    {workspace && <WorkspaceBillingTab workspace={workspace}/>}
                 </TabView>
             </TabbedPanel>
         </div>

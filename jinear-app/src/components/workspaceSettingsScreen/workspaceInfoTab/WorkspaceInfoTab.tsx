@@ -1,12 +1,9 @@
-import WorkspaceSubscriptionInfo from "@/components/workspaceSubscriptionInfo/WorkspaceSubscriptionInfo";
-import WorkspaceUpgradeButton from "@/components/workspaceUpgradeButton/WorkspaceUpgradeButton";
 import type {LocaleType, WorkspaceDto} from "@/model/be/jinear-core";
 import {useUpdateWorkspaceProfilePictureMutation} from "@/store/api/workspaceMediaApi";
 import {changeLoadingModalVisibility, closeBasicTextInputModal, popBasicTextInputModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import {HOST} from "@/util/constants";
 import Logger from "@/util/logger";
-import {isWorkspaceInPaidTier} from "@/util/permissionHelper";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {useEffect, useState} from "react";
@@ -33,10 +30,7 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
     const [selectedFile, setSelectedFile] = useState<File | undefined>();
     const [selectedFilePreview, setSelectedFilePreview] = useState<string | undefined>();
 
-    const [updateWorkspaceProfilePicture, {isSuccess, isLoading, isError}] = useUpdateWorkspaceProfilePictureMutation();
-    const workspaceTier = workspace.tier;
-    const workspaceTierLabel = t(`workspaceInfoTabWorkspaceType_Collaborative_${workspaceTier}`);
-    const workspaceTierDetailLabel = t(`workspaceInfoTabWorkspaceType_Collaborative_${workspaceTier}_detail`);
+    const [updateWorkspaceProfilePicture, {isLoading: isUpdateWorkspaceProfilePictureLoading}] = useUpdateWorkspaceProfilePictureMutation();
 
     const [updateWorkspaceTitle, {isLoading: isUpdateWorkspaceTitleLoading}] = useUpdateWorkspaceTitleMutation();
 
@@ -52,6 +46,12 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
             updateWorkspaceProfilePicture({...request, locale: t("localeType") as LocaleType});
         }
     }, [selectedFile]);
+
+    useEffect(() => {
+        if (!isUpdateWorkspaceProfilePictureLoading) {
+            dispatch(changeLoadingModalVisibility({visible: false}));
+        }
+    }, [dispatch, isUpdateWorkspaceProfilePictureLoading]);
 
     const popNewWorkspaceNamePicker = () => {
         dispatch(
@@ -102,18 +102,6 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
                                 {`${HOST?.replace("https://", "")?.replace("http://", "")}/${workspace?.username}`}
                             </Link>
                         </h3>
-                    </div>
-
-                    <div className={styles.workspaceTierContainer}>
-                        <div className={styles.workspaceTierLabelContainer}>
-                            <h3>{workspaceTierLabel}</h3>
-                            <span>{workspaceTierDetailLabel}</span>
-                        </div>
-
-                        <WorkspaceUpgradeButton workspace={workspace} variant={"FULL"}
-                                                className={styles.upgradeButton}/>
-                        {workspace && isWorkspaceInPaidTier(workspace) &&
-                            <WorkspaceSubscriptionInfo workspaceId={workspace.workspaceId}/>}
                     </div>
                 </div>
             </div>

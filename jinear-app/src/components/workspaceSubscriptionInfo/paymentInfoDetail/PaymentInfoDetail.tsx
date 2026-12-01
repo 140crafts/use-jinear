@@ -24,11 +24,9 @@ const PaymentInfoDetail: React.FC<PaymentInfoDetailProps> = ({ subscriptionPayme
 
   return (
     <div className={styles.container}>
-      <div className={styles.date}>{formattedDate}</div>
-      <div className="spacer-w-2" />
+      <div>{formattedDate}</div>
       <div className={styles.priceInfo}>{`${subscriptionPaymentInfo.saleGross} ${subscriptionPaymentInfo.currency}`}</div>
-      <div className="flex-1" />
-      <Button href={subscriptionPaymentInfo.receiptUrl} target="_blank">
+      <Button className={styles.receiptButton} href={subscriptionPaymentInfo.receiptUrl} target="_blank">
         {t("subscriptionReceiptUrlButtonLabel")}
       </Button>
     </div>

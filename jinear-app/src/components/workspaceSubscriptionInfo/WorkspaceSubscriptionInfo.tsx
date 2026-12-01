@@ -56,7 +56,6 @@ const WorkspaceSubscriptionInfo: React.FC<WorkspaceSubscriptionInfoProps> = ({wo
             {isServerFailed && <>{t("genericError")}</>}
             {retrieveSubscriptionInfoResponse?.data.retrieveSubscriptionEditInfo
                 && <>
-                    <h2>{t("billingTitle")}</h2>
                     <div className={styles.subscriptionDetail}>
                         {cancelsAfter ? (
                             <>{t("subscriptionCancelsAfter")?.replace("${date}", cancelsAfter)}</>
@@ -94,7 +93,7 @@ const WorkspaceSubscriptionInfo: React.FC<WorkspaceSubscriptionInfoProps> = ({wo
                     </div>
 
                     <div className={styles.receiptList}>
-                        <h3>{t("subscriptionPastPayments")}</h3>
+                        <h3 className={styles.receiptListTitle}>{t("subscriptionPastPayments")}</h3>
                         {retrieveSubscriptionInfoResponse?.data?.subscriptionPaymentInfoList?.map((subscriptionPaymentInfo) => (
                             <PaymentInfoDetail
                                 key={`${subscriptionPaymentInfo.relatedEntityId}`}

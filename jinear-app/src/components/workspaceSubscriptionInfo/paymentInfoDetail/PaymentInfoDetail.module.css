@@ -1,6 +1,15 @@
 .container {
-  display: flex;
-  flex-direction: row;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceInfo {
+  justify-self: end;
+}
+
+.receiptButton {
+  justify-self: end;
 }
