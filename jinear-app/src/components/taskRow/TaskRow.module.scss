@@ -1,11 +1,21 @@
 @use "../../styles/breakpoints.scss" as *;
 
 .container {
+  position: relative;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   text-align: left;
   gap: 0.5rem;
+}
+
+.container:hover {
+  background-color: var(--c-primary-shade-0-op05);
+}
+
+.container button {
+  position: relative;
+  z-index: 1;
 }
 
 .rowThatAdaptsLayoutToItsWidth {
@@ -31,6 +41,16 @@
   gap: 0.5rem !important;
   width: 100% !important;
   min-width: 0 !important;
+}
+
+.button:hover {
+  background-color: transparent !important;
+}
+
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .line {

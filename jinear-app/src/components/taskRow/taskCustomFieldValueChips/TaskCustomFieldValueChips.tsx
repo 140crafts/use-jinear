@@ -12,6 +12,7 @@ const CHIP_CLASS_AT_POSITION = [styles.firstChip, styles.secondChip];
 
 interface TaskCustomFieldValueChipsProps {
     task: TaskDto;
+    onChipClick: () => void;
 }
 
 const fieldHasValueToShowOnTaskRow = ({taskCustomField, values}: TaskCustomFieldWithValuesDto) => {
@@ -24,7 +25,7 @@ const fieldHasValueToShowOnTaskRow = ({taskCustomField, values}: TaskCustomField
 const shortenForTooltip = (valueText: string) =>
     valueText.length > MAX_VALUE_LENGTH_IN_TOOLTIP ? `${valueText.substring(0, MAX_VALUE_LENGTH_IN_TOOLTIP)}…` : valueText;
 
-const TaskCustomFieldValueChips: React.FC<TaskCustomFieldValueChipsProps> = ({task}) => {
+const TaskCustomFieldValueChips: React.FC<TaskCustomFieldValueChipsProps> = ({task, onChipClick}) => {
     const describeValues = useDescribeTaskCustomFieldValues();
     const fieldsWithValuesToShow = (task.customFieldsWithValues ?? []).filter(fieldHasValueToShowOnTaskRow);
 
@@ -60,7 +61,7 @@ const TaskCustomFieldValueChips: React.FC<TaskCustomFieldValueChipsProps> = ({ta
         );
 
     return (
-        <div className={styles.chipList}>
+        <div className={styles.chipList} onClick={onChipClick}>
             {fieldsWithValuesToShow.slice(0, CHIP_CLASS_AT_POSITION.length).map((fieldWithValues, position) => (
                 <span
                     key={fieldWithValues.taskCustomField.taskCustomFieldId}

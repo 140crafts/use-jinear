@@ -287,7 +287,8 @@ A public endpoint whose body is copied whole into another project is a published
 
 ## Frontend - jinear-app
 
-Applies to the CSS and SCSS modules in `jinear-app/src`.
+Applies to `jinear-app/src`. "Font size" and "Colors and themes" are for the CSS and SCSS
+modules. "Hook callbacks" is for the TypeScript.
 
 ### Font size
 
@@ -340,3 +341,20 @@ the same on every theme, so it can be unreadable or out of place on some of them
   `--c-BABY_POWDER` on `--c-ERROR_RED`. The first version of the "Görevin Konusunu Kaldır" button
   in the topic picker used `--c-ERROR_RED` as the text color of a normal action, and it looked
   wrong.
+
+### Hook callbacks
+
+Pass an arrow function to a React hook: `useEffect`, `useLayoutEffect`, `useMemo`,
+`useCallback` and the other hooks that take a callback.
+
+- Write `useEffect(() => { ... }, [dependencies])`.
+- Do not use a named function expression to tell what the callback does. Give the variables and
+  the functions that the callback uses names that tell it. If the reason cannot be shown in a
+  name and a cleanup would break it, write a short constraint comment (see "Comments").
+
+- Legitimate: the effect in
+  `jinear-app/src/components/modal/taskOverviewModal/TaskOverviewModal.tsx` that closes the modal
+  when the page changes is `useEffect(() => { ... }, [currentPathname, dispatch])`.
+- Not legitimate: the first version of the same effect was
+  `useEffect(function closeWhenALinkInsideNavigatesToAnotherPage() { ... }, [...])`. The name
+  explained the effect, but it broke the arrow function style of the rest of the app.
