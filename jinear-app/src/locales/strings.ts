@@ -1090,6 +1090,10 @@ const translations = {
         en: "has changed a custom field.",
         tr: "bir özel alanı değiştirdi."
     },
+    taskActivityCustomFieldChangedLabel: {
+        en: "has changed the \"${fieldName}\" field.",
+        tr: "\"${fieldName}\" alanını değiştirdi."
+    },
     dateDiffLabelDateInDays: {
         en: "${num} days ago.",
         tr: "${num} gün önce"

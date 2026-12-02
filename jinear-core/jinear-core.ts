@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-11-30 23:11:23.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-02 20:18:13.
 
 export interface BaseDto {
     createdDate: Date;
@@ -94,8 +94,8 @@ export interface PlainAccountProfileDto extends BaseDto {
 export interface InMemoryCacheItem {
     item: any;
     expiresAt: Date;
-    notExpired: boolean;
     expired: boolean;
+    notExpired: boolean;
 }
 
 export interface CalendarDto {
@@ -190,10 +190,10 @@ export interface GmailMessageDto extends BaseDto {
     to: string;
     subject: string;
     body: string;
-    gid: string;
-    gthreadId: string;
     ghistoryId: string;
     ginternalDate: string;
+    gid: string;
+    gthreadId: string;
 }
 
 export interface GoogleHandleTokenDto {
@@ -1263,7 +1263,7 @@ export interface TaskCustomFieldValueDto extends BaseDto {
     taskCustomFieldId: string;
     textValue?: string | null;
     numberValue?: number | null;
-    dateValue?: Date | null;
+    dateValue?: string | null;
     booleanValue?: boolean | null;
     optionId?: string | null;
     accountId?: string | null;
@@ -1841,11 +1841,11 @@ export interface OauthAuthorizeRequest {
     codeChallenge: string;
     codeChallengeMethod: string;
     resource: string;
-    code_challenge: string;
-    redirect_uri: string;
+    code_challenge_method: string;
     response_type: string;
     client_id: string;
-    code_challenge_method: string;
+    redirect_uri: string;
+    code_challenge: string;
 }
 
 export interface OauthClientRegistrationRequest {
@@ -1882,11 +1882,11 @@ export interface OauthTokenRequest {
     refreshToken: string;
     scope: string;
     resource: string;
-    redirect_uri: string;
-    refresh_token: string;
-    code_verifier: string;
-    grant_type: string;
     client_id: string;
+    redirect_uri: string;
+    grant_type: string;
+    code_verifier: string;
+    refresh_token: string;
 }
 
 export interface RetrieveMobileLoginRedirectInfoRequest extends BaseRequest {
@@ -2234,7 +2234,7 @@ export interface TaskCustomFieldUpdateRequest extends BaseRequest {
 export interface TaskCustomFieldValueRequest extends BaseRequest {
     textValue?: string | null;
     numberValue?: number | null;
-    dateValue?: Date | null;
+    dateValue?: string | null;
     booleanValue?: boolean | null;
     optionIds?: string[] | null;
     accountIds?: string[] | null;
@@ -3110,10 +3110,10 @@ export interface BaseEntity {
 
 export interface Resource extends InputStreamSource {
     contentAsByteArray: any;
+    description: string;
+    uri: URI;
     filePath: Path;
     filename: string;
-    uri: URI;
-    description: string;
     open: boolean;
     file: any;
     readable: boolean;
@@ -3234,10 +3234,10 @@ export interface Account extends BaseEntity {
     accountProfileMedia: AccountProfileMedia;
 }
 
-export interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
+export interface URI extends Comparable<URI>, Serializable {
 }
 
-export interface URI extends Comparable<URI>, Serializable {
+export interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
 }
 
 export interface URL extends Serializable {
@@ -3325,10 +3325,10 @@ export interface AccountProfileMedia {
     media: Media;
 }
 
-export interface Watchable {
+export interface Serializable {
 }
 
-export interface Serializable {
+export interface Watchable {
 }
 
 export interface TeamMember extends BaseEntity {

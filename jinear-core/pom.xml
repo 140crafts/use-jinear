@@ -422,6 +422,9 @@
                         <nullableAnnotation>org.checkerframework.checker.nullness.qual.Nullable</nullableAnnotation>
                     </nullableAnnotations>
                     <nullabilityDefinition>nullAndUndefinedInlineUnion</nullabilityDefinition>
+                    <customTypeMappings>
+                        <mapping>java.time.LocalDate:string</mapping>
+                    </customTypeMappings>
                 </configuration>
             </plugin>
         </plugins>

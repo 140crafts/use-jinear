@@ -14,6 +14,8 @@ import BasicTextDiff from "./basicTextDiff/BasicTextDiff";
 import CollaboratorsChangeDiffInfo from "./collaboratorsChangeDiffInfo/CollaboratorsChangeDiffInfo";
 import DescDiffInfo from "./descDiffInfo/DescDiffInfo";
 import DueDateChangeDiffInfo from "./dueDateChangeDiffInfo/DueDateChangeDiffInfo";
+import TaskCustomFieldValueDiffInfo from "./taskCustomFieldValueDiffInfo/TaskCustomFieldValueDiffInfo";
+import {fieldNameOfCustomFieldActivityOrNull} from "./taskCustomFieldValueDiffInfo/taskCustomFieldActivityState";
 import TaskRelationChangedDiffInfo from "./taskRelationChangedDiffInfo/TaskRelationChangedDiffInfo";
 import TitleDiffInfo from "./titleDiffInfo/TitleDiffInfo";
 import TopicDiffInfo from "./topicDiffInfo/TopicDiffInfo";
@@ -46,7 +48,8 @@ const TASK_RELATED_ACTIONS_WITH_DIFF = [
     "TASK_BOARD_ENTRY_REMOVED",
     "TASK_BOARD_ENTRY_ORDER_CHANGE",
     "TASK_PROJECT_ASSIGNMENT_UPDATE",
-    "TASK_MILESTONE_ASSIGNMENT_UPDATE"
+    "TASK_MILESTONE_ASSIGNMENT_UPDATE",
+    "TASK_UPDATE_CUSTOM_FIELD"
 ];
 
 const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
@@ -72,7 +75,10 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
         return t("dateDiffLabelDateJustNow");
     }, [activity.createdDate]);
 
-    const activityDateLabel = t(`taskWorkflowActivityInfoLabel_${activity.type}`) || "";
+    const customFieldNameOrNull = activity.type == "TASK_UPDATE_CUSTOM_FIELD" ? fieldNameOfCustomFieldActivityOrNull(activity) : null;
+    const activityInfoLabel = customFieldNameOrNull
+        ? t("taskActivityCustomFieldChangedLabel").replace("${fieldName}", customFieldNameOrNull)
+        : t(`taskWorkflowActivityInfoLabel_${activity.type}`) || "";
     const userName = activity?.performedByAccount?.username;
 
     return (
@@ -84,11 +90,12 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
             >
                 <Icon size={15} className={styles.icon}/>
                 <span className={styles.infoText}>
-          <b className={styles.userName}>{`${userName}`}</b>
-                    {`${activityDateLabel}`}
-                    <div className="flex-1"/>
-          <p>{`(${dateDiff})`}</p>
-        </span>
+                    <span className={styles.performerAndAction}>
+                        <b className={styles.userName}>{`${userName}`}</b>
+                        {` ${activityInfoLabel}`}
+                    </span>
+                    <p className={styles.dateDiff}>{`(${dateDiff})`}</p>
+                </span>
             </Button>
 
             <div
@@ -196,6 +203,7 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
                             <BasicTextDiff oldState={activity.oldProject?.title || "-"}
                                            newState={activity.newProject?.title || "-"}/>
                         )}
+                        {activity.type == "TASK_UPDATE_CUSTOM_FIELD" && <TaskCustomFieldValueDiffInfo activity={activity}/>}
                         {activity.type == "TASK_MILESTONE_ASSIGNMENT_UPDATE" && (
                             <BasicTextDiff oldState={activity.oldMilestoneDto?.title || "-"}
                                            newState={activity.newMilestoneDto?.title || "-"}/>
