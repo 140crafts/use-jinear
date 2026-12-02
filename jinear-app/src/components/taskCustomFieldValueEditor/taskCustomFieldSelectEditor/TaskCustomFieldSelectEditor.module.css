@@ -12,17 +12,17 @@
   gap: 0.35rem;
 }
 
-.optionPill {
+.optionBox {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.05rem 0.5rem;
   border: 1px solid var(--c-primary-shade-1);
-  border-radius: 999px;
+  border-radius: var(--border-radius);
   background-color: var(--c-primary);
 }
 
-.deletedOptionPill {
+.deletedOptionBox {
   color: var(--c-secondary-shade-0-op05);
   text-decoration: line-through;
 }

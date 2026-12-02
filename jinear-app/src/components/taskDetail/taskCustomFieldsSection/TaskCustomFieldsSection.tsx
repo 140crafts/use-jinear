@@ -1,4 +1,5 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
+import TaskCustomFieldRow from "@/components/taskCustomFieldValueEditor/taskCustomFieldRow/TaskCustomFieldRow";
 import {useWorkspaceOwnerOrAdminOrTeamAdmin} from "@/hooks/useWorkspaceOwnerOrAdminOrTeamAdmin";
 import type {TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
@@ -7,7 +8,7 @@ import React from "react";
 import {useTask} from "../context/TaskDetailContext";
 import TaskSectionHeader from "../taskSectionHeader/TaskSectionHeader";
 import styles from "./TaskCustomFieldsSection.module.css";
-import TaskCustomFieldRow from "./taskCustomFieldRow/TaskCustomFieldRow";
+import TaskCustomFieldValueOfType from "./taskCustomFieldValueOfType/TaskCustomFieldValueOfType";
 
 const TaskCustomFieldsSection: React.FC = () => {
     const {t} = useTranslation();
@@ -41,13 +42,14 @@ const TaskCustomFieldsSection: React.FC = () => {
             </TaskSectionHeader>
             <dl className={styles.fieldList}>
                 {fieldsOfTaskTeam.map((taskCustomField) => (
-                    <TaskCustomFieldRow
-                        key={taskCustomField.taskCustomFieldId}
-                        taskId={task.taskId}
-                        teamIdOfTask={task.teamId}
-                        taskCustomField={taskCustomField}
-                        values={valuesByTaskCustomFieldId.get(taskCustomField.taskCustomFieldId) ?? []}
-                    />
+                    <TaskCustomFieldRow key={taskCustomField.taskCustomFieldId} taskCustomField={taskCustomField}>
+                        <TaskCustomFieldValueOfType
+                            taskId={task.taskId}
+                            teamIdOfTask={task.teamId}
+                            taskCustomField={taskCustomField}
+                            values={valuesByTaskCustomFieldId.get(taskCustomField.taskCustomFieldId) ?? []}
+                        />
+                    </TaskCustomFieldRow>
                 ))}
             </dl>
         </div>
