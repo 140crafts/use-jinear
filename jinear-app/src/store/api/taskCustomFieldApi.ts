@@ -30,6 +30,18 @@ const tagsOfFieldListsThatShowScope = ({workspaceId, teamIdOrNullForWorkspaceFie
         ? [{type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamIdOrNullForWorkspaceFields} as const]
         : [{type: WORKSPACE_FIELDS_ONLY_TAG, id: workspaceId} as const, WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG];
 
+const TASK_LIST_TAGS_THAT_SHOW_FIELD_VALUES = [
+    "v1/task/list/filter",
+    "v1/calendar/event/filter",
+    "v1/task-board/entry/from-task-board/{taskBoardId}",
+    "v1/task-board/entry/from-task-board/{taskBoardId}/filter"
+] as const;
+
+const tagsOfFieldListsAndTaskListsThatShowScope = (taskCustomFieldScope: TaskCustomFieldScope) => [
+    ...tagsOfFieldListsThatShowScope(taskCustomFieldScope),
+    ...TASK_LIST_TAGS_THAT_SHOW_FIELD_VALUES
+];
+
 const placeItemsInRequestedOrderOrNullOnMismatch = <ITEM extends { order: number }>(
     items: ITEM[],
     retrieveIdOfItem: (item: ITEM) => string,
@@ -111,7 +123,7 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 body: taskCustomFieldReorderRequest
             }),
             invalidatesTags: (_result, _err, {workspaceId}) =>
-                tagsOfFieldListsThatShowScope({workspaceId, teamIdOrNullForWorkspaceFields: null}),
+                tagsOfFieldListsAndTaskListsThatShowScope({workspaceId, teamIdOrNullForWorkspaceFields: null}),
             async onQueryStarted({workspaceId, taskCustomFieldReorderRequest}, {dispatch, queryFulfilled}) {
                 const optimisticReorderPatch = dispatch(patchOfCachedFieldListOfScope(
                     {workspaceId, teamIdOrNullForWorkspaceFields: null},
@@ -144,7 +156,10 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 method: "PUT",
                 body: taskCustomFieldReorderRequest
             }),
-            invalidatesTags: (_result, _err, {teamId}) => [{type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamId}],
+            invalidatesTags: (_result, _err, {teamId}) => [
+                {type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamId},
+                ...TASK_LIST_TAGS_THAT_SHOW_FIELD_VALUES
+            ],
             async onQueryStarted({workspaceId, teamId, taskCustomFieldReorderRequest}, {dispatch, queryFulfilled}) {
                 const optimisticReorderPatch = dispatch(patchOfCachedFieldListOfScope(
                     {workspaceId, teamIdOrNullForWorkspaceFields: teamId},
@@ -178,7 +193,7 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 method: "PUT",
                 body: taskCustomFieldUpdateRequest
             }),
-            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsThatShowScope(taskCustomFieldScope)
+            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsAndTaskListsThatShowScope(taskCustomFieldScope)
         }),
         //
         removeCustomFieldAndItsValues: build.mutation<BaseResponse, {
@@ -189,7 +204,7 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 url: `v1/task/custom-field/${taskCustomFieldId}`,
                 method: "DELETE"
             }),
-            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsThatShowScope(taskCustomFieldScope)
+            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsAndTaskListsThatShowScope(taskCustomFieldScope)
         }),
         //
         initializeCustomFieldOption: build.mutation<TaskCustomFieldOptionResponse, {
@@ -216,7 +231,7 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 method: "PUT",
                 body: taskCustomFieldOptionRequest
             }),
-            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsThatShowScope(taskCustomFieldScope),
+            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsAndTaskListsThatShowScope(taskCustomFieldScope),
             async onQueryStarted({taskCustomFieldScope, taskCustomFieldId, taskCustomFieldOptionId, taskCustomFieldOptionRequest}, {dispatch, queryFulfilled}) {
                 const optimisticOptionUpdatePatch = dispatch(patchOfCachedFieldListOfScope(taskCustomFieldScope, (draft) => {
                     const updatedOption = draft.data
@@ -245,7 +260,7 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 url: `v1/task/custom-field/${taskCustomFieldId}/option/${taskCustomFieldOptionId}`,
                 method: "DELETE"
             }),
-            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsThatShowScope(taskCustomFieldScope)
+            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsAndTaskListsThatShowScope(taskCustomFieldScope)
         }),
         //
         reorderCustomFieldOptions: build.mutation<BaseResponse, {
@@ -258,7 +273,7 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 method: "PUT",
                 body: taskCustomFieldOptionReorderRequest
             }),
-            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsThatShowScope(taskCustomFieldScope),
+            invalidatesTags: (_result, _err, {taskCustomFieldScope}) => tagsOfFieldListsAndTaskListsThatShowScope(taskCustomFieldScope),
             async onQueryStarted({taskCustomFieldScope, taskCustomFieldId, taskCustomFieldOptionReorderRequest}, {dispatch, queryFulfilled}) {
                 const optimisticReorderPatch = dispatch(patchOfCachedFieldListOfScope(taskCustomFieldScope, (draft) => {
                     const reorderedField = draft.data.find((taskCustomField) => taskCustomField.taskCustomFieldId == taskCustomFieldId);

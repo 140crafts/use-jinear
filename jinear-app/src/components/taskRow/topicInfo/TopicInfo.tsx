@@ -17,7 +17,7 @@ const TopicInfo: React.FC<TopicInfoProps> = ({topic}) => {
             }}
         >
             <b
-                className="line-clamp"
+                className={cn("line-clamp", styles.topicName)}
                 style={{
                     textAlign: "center",
                     color: topic ? getTextColor(`#${topic.color}`) : undefined,

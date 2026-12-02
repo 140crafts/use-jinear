@@ -1,8 +1,8 @@
+import TaskCustomFieldOptionLabelsWithColorDots
+    from "@/components/taskCustomFieldOptionLabelsWithColorDots/TaskCustomFieldOptionLabelsWithColorDots";
 import type {TaskCustomFieldDto, TaskCustomFieldOptionDto} from "@/model/be/jinear-core";
-import {OPTION_COLOR_WHEN_NONE_IS_SET} from "@/util/taskCustomFieldOptionColors";
 import React from "react";
 import TaskCustomFieldPill from "../taskCustomFieldPill/TaskCustomFieldPill";
-import styles from "./TaskCustomFieldSelectPill.module.css";
 import {usePopTaskCustomFieldOptionPicker} from "./usePopTaskCustomFieldOptionPicker";
 
 interface TaskCustomFieldSelectPillProps {
@@ -19,21 +19,11 @@ const TaskCustomFieldSelectPill: React.FC<TaskCustomFieldSelectPillProps> = ({
                                                                                  onPickedOptionsChange
                                                                              }) => {
     const popOptionPicker = usePopTaskCustomFieldOptionPicker({teamIdOfTask, taskCustomField, pickedOptions, onPickedOptionsChange});
-    const pickedOptionsWithColorDots = pickedOptions.map((pickedOption, pickedOptionIndex) => (
-        <React.Fragment key={pickedOption.taskCustomFieldOptionId}>
-            {pickedOptionIndex != 0 && ", "}
-            <i
-                className={styles.optionColorDot}
-                style={{backgroundColor: `#${pickedOption.color ?? OPTION_COLOR_WHEN_NONE_IS_SET}`}}
-            />
-            {pickedOption.label}
-        </React.Fragment>
-    ));
 
     return (
         <TaskCustomFieldPill
             taskCustomField={taskCustomField}
-            shownValueOrNullWhenEmpty={pickedOptions.length == 0 ? null : pickedOptionsWithColorDots}
+            shownValueOrNullWhenEmpty={pickedOptions.length == 0 ? null : <TaskCustomFieldOptionLabelsWithColorDots options={pickedOptions}/>}
             onClick={popOptionPicker}
             onClear={() => onPickedOptionsChange([])}
         />

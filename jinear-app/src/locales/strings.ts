@@ -1430,13 +1430,9 @@ const translations = {
         en: "Delete Table",
         tr: "Tabloyu Sil"
     },
-    taskRowChangeTaskDates: {
-        en: "Change Dates",
-        tr: "Tarihleri Değiştir"
-    },
-    taskRowBoardsTooltip: {
-        en: "Boards",
-        tr: "Panolar"
+    taskRowMoreActionsLabel: {
+        en: "More actions",
+        tr: "Diğer işlemler"
     },
     taskDetailRemindersButtonLabel: {
         en: "Reminders",

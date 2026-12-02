@@ -1,5 +1,3 @@
-@use "../../../../../../styles/breakpoints.scss" as *;
-
 .itemContainer {
   display: flex;
   flex-direction: row;
@@ -15,11 +13,3 @@
   flex: 1;
 }
 
-@media (max-width: $tablet) {
-  .itemContainer {
-    align-items: flex-start;
-  }
-  .itemDetailButton {
-    margin-top: 0.5rem;
-  }
-}
