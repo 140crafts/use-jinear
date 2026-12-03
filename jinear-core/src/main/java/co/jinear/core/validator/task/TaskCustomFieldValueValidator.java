@@ -36,7 +36,8 @@ import static co.jinear.core.model.enumtype.task.TaskCustomFieldType.TEXT;
 public class TaskCustomFieldValueValidator {
 
     public static final int MAX_TEXT_VALUE_LENGTH = 1024;
-    public static final int MAX_DIGITS_BEFORE_DECIMAL_POINT = 18;
+    // A JavaScript number keeps only 15 digits exactly, so a longer value would change in the browser.
+    public static final int MAX_DIGITS_OF_NUMBER_VALUE = 15;
 
     private static final String NOT_AVAILABLE_IN_TASK_TEAM_MESSAGE_KEY = "task.custom-field.not-available-in-task-team";
     private static final String DUPLICATE_FIELD_MESSAGE_KEY = "task.custom-field.value.duplicate-field";
@@ -45,7 +46,7 @@ public class TaskCustomFieldValueValidator {
     private static final String VALUE_MISSING_MESSAGE_KEY = "task.custom-field.value.missing";
     private static final String VALUE_NOT_FOR_TYPE_MESSAGE_KEY = "task.custom-field.value.not-for-type";
     private static final String TEXT_TOO_LONG_MESSAGE_KEY = "task.custom-field.value.text-too-long";
-    private static final String TOO_MANY_DIGITS_BEFORE_DECIMAL_POINT_MESSAGE_KEY = "task.custom-field.value.too-many-digits-before-decimal-point";
+    private static final String TOO_MANY_DIGITS_MESSAGE_KEY = "task.custom-field.value.too-many-digits";
     private static final String TOO_MANY_DECIMAL_PLACES_MESSAGE_KEY = "task.custom-field.value.too-many-decimal-places";
     private static final String SINGLE_VALUE_ONLY_MESSAGE_KEY = "task.custom-field.value.single-value-only";
     private static final String DUPLICATE_ID_MESSAGE_KEY = "task.custom-field.value.duplicate-id";
@@ -163,10 +164,11 @@ public class TaskCustomFieldValueValidator {
     private void validateNumberDigitsAndDecimalPlaces(TaskCustomFieldDto taskCustomFieldDto, TaskCustomFieldValueVo taskCustomFieldValueVo) {
         BigDecimal number = taskCustomFieldValueVo.getNumberValue().stripTrailingZeros();
         int decimals = Math.max(number.scale(), 0);
-        int digitsBeforeDecimalPoint = number.precision() - number.scale();
+        int digitsBeforeDecimalPoint = Math.max(number.precision() - number.scale(), 0);
+        int digits = digitsBeforeDecimalPoint + decimals;
         int allowedDecimalPlaces = Optional.ofNullable(taskCustomFieldDto.getMaxDecimalPlaces()).orElse(0);
-        if (digitsBeforeDecimalPoint > MAX_DIGITS_BEFORE_DECIMAL_POINT) {
-            throw new BusinessException(TOO_MANY_DIGITS_BEFORE_DECIMAL_POINT_MESSAGE_KEY, MAX_DIGITS_BEFORE_DECIMAL_POINT);
+        if (digits > MAX_DIGITS_OF_NUMBER_VALUE) {
+            throw new BusinessException(TOO_MANY_DIGITS_MESSAGE_KEY, MAX_DIGITS_OF_NUMBER_VALUE);
         }
         if (decimals > allowedDecimalPlaces) {
             throw new BusinessException(TOO_MANY_DECIMAL_PLACES_MESSAGE_KEY, taskCustomFieldDto.getName(), allowedDecimalPlaces);

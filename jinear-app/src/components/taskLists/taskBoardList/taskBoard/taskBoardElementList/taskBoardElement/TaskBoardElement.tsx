@@ -47,7 +47,7 @@ const TaskBoardElement: React.FC<TaskBoardElementProps> = ({ item }) => {
         task={item.task}
         withBottomBorderLine={false}
         customFieldValuesAreShown={true}
-        additionalActionsBeforeMenuButton={
+        additionalActionsAfterMenuButton={
           <Button
             heightVariant={ButtonHeight.short}
             variant={ButtonVariants.filled}

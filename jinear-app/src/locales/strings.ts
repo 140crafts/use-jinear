@@ -7661,6 +7661,10 @@ const translations = {
         en: "Use up to ${count} decimal places.",
         tr: "En fazla ${count} ondalık basamak kullan."
     },
+    taskCustomFieldValueTooManyDigits: {
+        en: "Use up to ${count} digits.",
+        tr: "En fazla ${count} basamak kullan."
+    },
     newTaskFormRequiredCustomFieldsMissing: {
         en: "Fill in the required fields: ${fieldNames}",
         tr: "Zorunlu alanları doldur: ${fieldNames}"

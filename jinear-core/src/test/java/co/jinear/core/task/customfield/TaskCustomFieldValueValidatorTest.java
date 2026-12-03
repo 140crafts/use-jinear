@@ -126,11 +126,31 @@ class TaskCustomFieldValueValidatorTest {
     }
 
     @Test
-    void aNumberLargerThanTheColumnIsRefused() {
+    void aWholeNumberWithMoreDigitsThanABrowserKeepsIsRefused() {
         TaskCustomFieldValueVo value = value("points");
-        value.setNumberValue(new BigDecimal("1".repeat(TaskCustomFieldValueValidator.MAX_DIGITS_BEFORE_DECIMAL_POINT + 1)));
+        value.setNumberValue(new BigDecimal("1".repeat(TaskCustomFieldValueValidator.MAX_DIGITS_OF_NUMBER_VALUE + 1)));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, TEAM_ID), "task.custom-field.value.too-many-digits-before-decimal-point");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, TEAM_ID), "task.custom-field.value.too-many-digits");
+    }
+
+    @Test
+    void decimalsCountTowardTheDigitLimit() {
+        TaskCustomFieldDto price = field("price", TaskCustomFieldType.NUMBER);
+        price.setMaxDecimalPlaces(6);
+        TaskCustomFieldValueVo value = value("price");
+        value.setNumberValue(new BigDecimal("1234567890.123456"));
+
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(price, value, TEAM_ID), "task.custom-field.value.too-many-digits");
+    }
+
+    @Test
+    void aNumberWithAsManyDigitsAsABrowserKeepsIsAccepted() {
+        TaskCustomFieldDto price = field("price", TaskCustomFieldType.NUMBER);
+        price.setMaxDecimalPlaces(6);
+        TaskCustomFieldValueVo value = value("price");
+        value.setNumberValue(new BigDecimal("-123456789.123456000"));
+
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(price, value, TEAM_ID)).doesNotThrowAnyException();
     }
 
     @Test

@@ -42,7 +42,7 @@ const TaskCustomFieldsSection: React.FC = () => {
             </TaskSectionHeader>
             <dl className={styles.fieldList}>
                 {fieldsOfTaskTeam.map((taskCustomField) => (
-                    <TaskCustomFieldRow key={taskCustomField.taskCustomFieldId} taskCustomField={taskCustomField}>
+                    <TaskCustomFieldRow key={`${task.taskId}:${taskCustomField.taskCustomFieldId}`} taskCustomField={taskCustomField}>
                         <TaskCustomFieldValueOfType
                             taskId={task.taskId}
                             teamIdOfTask={task.teamId}

@@ -19,7 +19,7 @@ interface TaskRowProps {
     task: TaskDto;
     readOnly?: boolean;
     customFieldValuesAreShown?: boolean;
-    additionalActionsBeforeMenuButton?: React.ReactNode;
+    additionalActionsAfterMenuButton?: React.ReactNode;
 }
 
 const TaskRow: React.FC<TaskRowProps> = ({
@@ -28,7 +28,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                              withBottomBorderLine = true,
                                              readOnly = false,
                                              customFieldValuesAreShown = false,
-                                             additionalActionsBeforeMenuButton
+                                             additionalActionsAfterMenuButton
                                          }) => {
     const {t} = useTranslation();
     const {taskPath, openTaskPageOnMobileOrOverviewModal, openOverviewModalOnPlainDesktopClick} = useOpenTaskFromList(task);
@@ -81,7 +81,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                             </div>
                         </Button>
                     )}
-                    {additionalActionsBeforeMenuButton}
+                    {additionalActionsAfterMenuButton}
                 </div>
             </div>
         </div>

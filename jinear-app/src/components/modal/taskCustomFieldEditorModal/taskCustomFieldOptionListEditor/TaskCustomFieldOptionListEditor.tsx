@@ -24,7 +24,7 @@ interface TaskCustomFieldOptionListEditorProps {
     submitOrderedOptionKeys: (orderedOptionKeys: string[]) => void;
 }
 
-const lowerCaseTrimmedLabel = (label: string) => label.trim().toLocaleLowerCase();
+const lowerCaseTrimmedLabel = (label: string) => label.trim().toLowerCase();
 
 const TaskCustomFieldOptionListEditor: React.FC<TaskCustomFieldOptionListEditorProps> = ({
                                                                                              options,

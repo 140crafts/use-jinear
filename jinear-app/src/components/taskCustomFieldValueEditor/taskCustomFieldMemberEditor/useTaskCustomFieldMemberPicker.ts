@@ -31,9 +31,13 @@ export const useTaskCustomFieldMemberPicker = ({
 
     const popMemberPicker = () => {
         const pickedAccountIds = pickedMembers.map((member) => member.accountId);
+        const pickedTeamMembers = teamMembersResponse?.data.content.filter(
+            (teamMember) => pickedAccountIds.includes(teamMember.accountId)
+        ) ?? [];
+        const pickedTeamMemberAccountIds = pickedTeamMembers.map((teamMember) => teamMember.accountId);
         const changePickedTeamMembers = (nextPickedTeamMembers: TeamMemberDto[]) => {
             const nextPickedAccountIds = nextPickedTeamMembers.map((teamMember) => teamMember.accountId);
-            if (idListsHaveSameIdsInAnyOrder(nextPickedAccountIds, pickedAccountIds)) {
+            if (idListsHaveSameIdsInAnyOrder(nextPickedAccountIds, pickedTeamMemberAccountIds)) {
                 return;
             }
             if (nextPickedAccountIds.length == 0 && taskCustomField.required) {
@@ -51,9 +55,7 @@ export const useTaskCustomFieldMemberPicker = ({
             visible: true,
             teamId: teamIdOfTask,
             multiple: taskCustomField.allowMultipleValues,
-            initialSelectionOnMultiple: teamMembersResponse?.data.content.filter(
-                (teamMember) => pickedAccountIds.includes(teamMember.accountId)
-            ),
+            initialSelectionOnMultiple: pickedTeamMembers,
             title: taskCustomField.name,
             onPick: changePickedTeamMembers,
             onRemove: taskCustomField.required ? undefined : clearPickedMembers

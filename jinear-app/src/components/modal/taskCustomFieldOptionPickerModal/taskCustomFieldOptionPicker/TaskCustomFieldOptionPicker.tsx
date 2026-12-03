@@ -22,7 +22,7 @@ interface TaskCustomFieldOptionPickerProps {
 
 const MAX_OPTION_LABEL_LENGTH = 255;
 
-const lowerCaseTrimmedLabel = (label: string) => label.trim().toLocaleLowerCase();
+const lowerCaseTrimmedLabel = (label: string) => label.trim().toLowerCase();
 
 const idsOfOptions = (options: TaskCustomFieldOptionDto[]) => options.map((option) => option.taskCustomFieldOptionId);
 
@@ -37,9 +37,8 @@ const TaskCustomFieldOptionPicker: React.FC<TaskCustomFieldOptionPickerProps> = 
     const activeOptions = taskCustomField.activeOptions ?? [];
     const multipleValuesAllowed = taskCustomField.allowMultipleValues;
     const [searchText, setSearchText] = useState("");
-    const [pickedOptions, setPickedOptions] = useState<TaskCustomFieldOptionDto[]>(() =>
-        activeOptions.filter((option) => initiallyPickedOptionIds.includes(option.taskCustomFieldOptionId))
-    );
+    const initiallyPickedActiveOptions = activeOptions.filter((option) => initiallyPickedOptionIds.includes(option.taskCustomFieldOptionId));
+    const [pickedOptions, setPickedOptions] = useState<TaskCustomFieldOptionDto[]>(initiallyPickedActiveOptions);
     const [initializeCustomFieldOption, {isLoading: isOptionCreating}] = useInitializeCustomFieldOptionMutation();
 
     const accountIsWorkspaceAdminOrOwner = useWorkspaceRoleIsAdminOrOwner({workspaceId: taskCustomField.workspaceId});
@@ -63,11 +62,19 @@ const TaskCustomFieldOptionPicker: React.FC<TaskCustomFieldOptionPickerProps> = 
     const noValueRowIsVisible = !multipleValuesAllowed && !taskCustomField.required && searchedLabel.length == 0;
 
     const submitIfChangedAndClose = (nextPickedOptions: TaskCustomFieldOptionDto[]) => {
-        if (idListsHaveSameIdsInAnyOrder(idsOfOptions(nextPickedOptions), initiallyPickedOptionIds)) {
+        if (idListsHaveSameIdsInAnyOrder(idsOfOptions(nextPickedOptions), idsOfOptions(initiallyPickedActiveOptions))) {
             close();
             return;
         }
         submitPickedOptionsAndClose([...nextPickedOptions].sort((first, second) => first.order - second.order));
+    };
+
+    const clearIfAnyPickedAndClose = () => {
+        if (initiallyPickedOptionIds.length == 0) {
+            close();
+            return;
+        }
+        submitPickedOptionsAndClose([]);
     };
 
     const pickOption = (option: TaskCustomFieldOptionDto) => {
@@ -138,10 +145,10 @@ const TaskCustomFieldOptionPicker: React.FC<TaskCustomFieldOptionPickerProps> = 
 
             <div className={styles.list}>
                 {noValueRowIsVisible && (
-                    <Button className={styles.row} disabled={isOptionCreating} onClick={() => submitIfChangedAndClose([])}>
+                    <Button className={styles.row} disabled={isOptionCreating} onClick={clearIfAnyPickedAndClose}>
                         <span className={styles.rowIcon}><LuCircleSlash/></span>
                         <span className={styles.label}>{t("taskCustomFieldOptionPickerNoValue")}</span>
-                        <span className={styles.state}>{pickedOptionIds.length == 0 && <LuCheck/>}</span>
+                        <span className={styles.state}>{initiallyPickedOptionIds.length == 0 && <LuCheck/>}</span>
                     </Button>
                 )}
 
