@@ -52,16 +52,6 @@ public class TaskCustomFieldRetrieveService {
         return mapKnownTypeFieldsWithActiveOptions(workspaceAndTeamFieldsCombined);
     }
 
-    public List<TaskCustomField> retrieveKnownTypeEntitiesOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
-        log.info("Retrieve known type task custom field entities of workspace or team scope has started. workspaceId: {}, teamIdOrNullForWorkspaceFields: {}", workspaceId, teamIdOrNullForWorkspaceFields);
-        List<TaskCustomField> activeFieldsOfScope = Objects.isNull(teamIdOrNullForWorkspaceFields)
-                ? taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(workspaceId)
-                : taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(workspaceId, teamIdOrNullForWorkspaceFields);
-        return activeFieldsOfScope.stream()
-                .filter(this::hasKnownType)
-                .toList();
-    }
-
     public long countActiveFieldsOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
         return Objects.isNull(teamIdOrNullForWorkspaceFields)
                 ? taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNull(workspaceId)

@@ -43,6 +43,6 @@ public class McpUpdateTaskInput {
     private List<String> collaboratorIds;
 
     @Valid
-    @McpField("Custom field values to change, from get_context. Each entry replaces the value of its field; an entry with only fieldId clears the field. Fields that are not in the list stay as they are.")
+    @McpField("Custom field values to change, from get_context. Each entry replaces the value of its field; an entry with only fieldId, or with an empty text or an empty id list, clears the field. Fields that are not in the list stay as they are.")
     private List<McpCustomFieldValueInput> customFieldValues;
 }

@@ -20,6 +20,7 @@ import co.jinear.core.model.request.task.TaskUpdateDescriptionRequest;
 import co.jinear.core.model.request.task.TaskUpdateTitleRequest;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldValueRequest;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -155,7 +156,7 @@ public class UpdateTaskTool implements McpTool {
     }
 
     private boolean hasNoValueWhichMeansClearTheField(McpCustomFieldValueInput customFieldValueInput) {
-        return Objects.isNull(customFieldValueInput.getText())
+        return StringUtils.isBlank(customFieldValueInput.getText())
                && Objects.isNull(customFieldValueInput.getNumber())
                && Objects.isNull(customFieldValueInput.getDate())
                && Objects.isNull(customFieldValueInput.getChecked())

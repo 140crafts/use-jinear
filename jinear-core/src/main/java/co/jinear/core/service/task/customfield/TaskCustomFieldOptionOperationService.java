@@ -77,7 +77,7 @@ public class TaskCustomFieldOptionOperationService {
         log.info("Remove task custom field option has started. taskCustomFieldOptionId: {}, passiveId: {}", taskCustomFieldOptionId, passiveId);
         taskCustomFieldOption.setPassiveId(passiveId);
         taskCustomFieldOptionRepository.saveAndFlush(taskCustomFieldOption);
-        List<TaskCustomFieldOption> remainingActiveOptions = taskCustomFieldOptionRetrieveService.retrieveActiveEntitiesOfFieldInOrder(taskCustomFieldOption.getTaskCustomFieldId());
+        List<TaskCustomFieldOption> remainingActiveOptions = taskCustomFieldOptionRepository.findAllByTaskCustomFieldIdAndPassiveIdIsNullOrderByOrderAsc(taskCustomFieldOption.getTaskCustomFieldId());
         assignOrderOfListPosition(remainingActiveOptions);
         taskCustomFieldOptionRepository.saveAll(remainingActiveOptions);
     }
@@ -85,7 +85,7 @@ public class TaskCustomFieldOptionOperationService {
     @Transactional
     public void reorderOptionsOfField(String taskCustomFieldId, List<String> orderedTaskCustomFieldOptionIds) {
         log.info("Reorder task custom field options has started. taskCustomFieldId: {}, orderedTaskCustomFieldOptionIds: {}", taskCustomFieldId, orderedTaskCustomFieldOptionIds);
-        List<TaskCustomFieldOption> activeOptions = taskCustomFieldOptionRetrieveService.retrieveActiveEntitiesOfFieldInOrder(taskCustomFieldId);
+        List<TaskCustomFieldOption> activeOptions = taskCustomFieldOptionRepository.findAllByTaskCustomFieldIdAndPassiveIdIsNullOrderByOrderAsc(taskCustomFieldId);
         validateOrderedIdsAreExactlyTheActiveOptionsOfField(activeOptions, orderedTaskCustomFieldOptionIds);
         Map<String, TaskCustomFieldOption> activeOptionsById = activeOptions.stream()
                 .collect(Collectors.toMap(TaskCustomFieldOption::getTaskCustomFieldOptionId, Function.identity()));

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -81,7 +82,7 @@ public class TaskCustomFieldOperationService {
         taskCustomField.setPassiveId(passiveId);
         taskCustomFieldRepository.saveAndFlush(taskCustomField);
         taskCustomFieldValueOperationService.passivizeValuesOfFieldOnAllTasks(taskCustomFieldId, passiveId);
-        List<TaskCustomField> remainingFieldsOfScope = taskCustomFieldRetrieveService.retrieveKnownTypeEntitiesOfWorkspaceOrTeamScope(taskCustomField.getWorkspaceId(), taskCustomField.getTeamId());
+        List<TaskCustomField> remainingFieldsOfScope = retrieveKnownTypeEntitiesOfWorkspaceOrTeamScope(taskCustomField.getWorkspaceId(), taskCustomField.getTeamId());
         assignOrderOfListPosition(remainingFieldsOfScope);
         taskCustomFieldRepository.saveAll(remainingFieldsOfScope);
     }
@@ -89,7 +90,7 @@ public class TaskCustomFieldOperationService {
     @Transactional
     public void reorderFieldsOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields, List<String> orderedTaskCustomFieldIds) {
         log.info("Reorder task custom fields of workspace or team scope has started. workspaceId: {}, teamIdOrNullForWorkspaceFields: {}, orderedTaskCustomFieldIds: {}", workspaceId, teamIdOrNullForWorkspaceFields, orderedTaskCustomFieldIds);
-        List<TaskCustomField> knownTypeFieldsOfScope = taskCustomFieldRetrieveService.retrieveKnownTypeEntitiesOfWorkspaceOrTeamScope(workspaceId, teamIdOrNullForWorkspaceFields);
+        List<TaskCustomField> knownTypeFieldsOfScope = retrieveKnownTypeEntitiesOfWorkspaceOrTeamScope(workspaceId, teamIdOrNullForWorkspaceFields);
         validateOrderedIdsAreExactlyTheFieldsOfScope(knownTypeFieldsOfScope, orderedTaskCustomFieldIds);
         Map<String, TaskCustomField> fieldsById = knownTypeFieldsOfScope.stream()
                 .collect(Collectors.toMap(TaskCustomField::getTaskCustomFieldId, Function.identity()));
@@ -98,6 +99,19 @@ public class TaskCustomFieldOperationService {
                 .toList();
         assignOrderOfListPosition(orderedFields);
         taskCustomFieldRepository.saveAll(orderedFields);
+    }
+
+    private List<TaskCustomField> retrieveKnownTypeEntitiesOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
+        List<TaskCustomField> activeFieldsOfScope = Objects.isNull(teamIdOrNullForWorkspaceFields)
+                ? taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(workspaceId)
+                : taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(workspaceId, teamIdOrNullForWorkspaceFields);
+        return activeFieldsOfScope.stream()
+                .filter(this::hasKnownType)
+                .toList();
+    }
+
+    private boolean hasKnownType(TaskCustomField taskCustomField) {
+        return Objects.nonNull(taskCustomField.getFieldType());
     }
 
     private TaskCustomField toEntity(TaskCustomFieldInitializeVo taskCustomFieldInitializeVo, String name, int order) {

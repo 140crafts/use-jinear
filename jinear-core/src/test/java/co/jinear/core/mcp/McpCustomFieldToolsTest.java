@@ -85,6 +85,23 @@ class McpCustomFieldToolsTest {
     }
 
     @Test
+    void updateTaskClearsAFieldWithAnEmptyTextOrAnEmptyIdList() throws Exception {
+        UpdateTaskTool tool = new UpdateTaskTool(taskUpdateManager, taskCustomFieldValueManager);
+
+        McpToolResult result = tool.call(context(), args("""
+                {"taskId":"task-1","customFieldValues":[
+                    {"fieldId":"note","text":"  "},
+                    {"fieldId":"size","optionIds":[]}
+                ]}
+                """));
+
+        assertThat(result.isError()).isFalse();
+        Mockito.verify(taskCustomFieldValueManager).clearFieldValuesOfTask("task-1", "note");
+        Mockito.verify(taskCustomFieldValueManager).clearFieldValuesOfTask("task-1", "size");
+        Mockito.verify(taskCustomFieldValueManager, Mockito.never()).replaceFieldValuesOfTask(any(), any(), any());
+    }
+
+    @Test
     void updateTaskWithAnEmptyCustomFieldListHasNothingToUpdate() throws Exception {
         UpdateTaskTool tool = new UpdateTaskTool(taskUpdateManager, taskCustomFieldValueManager);
 

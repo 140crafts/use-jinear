@@ -34,11 +34,6 @@ public class TaskCustomFieldOptionRetrieveService {
         return taskCustomFieldDtoConverter.map(taskCustomFieldOption);
     }
 
-    public List<TaskCustomFieldOption> retrieveActiveEntitiesOfFieldInOrder(String taskCustomFieldId) {
-        log.info("Retrieve active task custom field option entities of field has started. taskCustomFieldId: {}", taskCustomFieldId);
-        return taskCustomFieldOptionRepository.findAllByTaskCustomFieldIdAndPassiveIdIsNullOrderByOrderAsc(taskCustomFieldId);
-    }
-
     public Map<String, List<TaskCustomFieldOptionDto>> retrieveActiveOptionsGroupedByFieldId(Collection<String> taskCustomFieldIds) {
         log.info("Retrieve active task custom field options grouped by field id has started. taskCustomFieldIds: {}", taskCustomFieldIds);
         if (taskCustomFieldIds.isEmpty()) {
