@@ -4,6 +4,7 @@ import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.task.TaskTeamVisibilityTypeAccessValidator;
 import lombok.RequiredArgsConstructor;
@@ -62,10 +63,58 @@ public class TaskTeamVisibilityMaskService {
         return teamMemberRetrieveService.retrieveMemberships(workspaceId, accountId, List.copyOf(teamIds));
     }
 
+    public List<WorkspaceActivityDto> maskRelationsHiddenFromAccountInEachActivity(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<WorkspaceActivityDto> workspaceActivityDtos) {
+        log.info("Mask relations hidden from account in each activity has started. accountId: {}, activityCount: {}", accountId, workspaceActivityDtos.size());
+        Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = mapTeamMembershipsByTeamId(teamMembershipsOfAccount);
+        workspaceActivityDtos.forEach(workspaceActivityDto -> maskRelationsHiddenFromTeamMembershipsInActivity(accountId, teamMembershipOfAccountByTeamId, workspaceActivityDto));
+        return workspaceActivityDtos;
+    }
+
+    private void maskRelationsHiddenFromTeamMembershipsInActivity(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, WorkspaceActivityDto workspaceActivityDto) {
+        Optional.ofNullable(workspaceActivityDto.getRelatedTask())
+                .ifPresent(relatedTask -> maskRelationsHiddenFromTeamMembershipInTeamOfTask(accountId, teamMembershipOfAccountByTeamId, relatedTask));
+        Optional.ofNullable(workspaceActivityDto.getOldTaskRelationDto())
+                .ifPresent(oldRelation -> maskTasksHiddenFromTeamMembershipsInRelation(accountId, teamMembershipOfAccountByTeamId, oldRelation));
+        Optional.ofNullable(workspaceActivityDto.getNewTaskRelationDto())
+                .ifPresent(newRelation -> maskTasksHiddenFromTeamMembershipsInRelation(accountId, teamMembershipOfAccountByTeamId, newRelation));
+    }
+
+    private void maskTasksHiddenFromTeamMembershipsInRelation(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskRelationDto relation) {
+        maskTaskOfRelationIfHidden(accountId, teamMembershipOfAccountByTeamId, relation);
+        maskRelatedTaskOfRelationIfHidden(accountId, teamMembershipOfAccountByTeamId, relation);
+    }
+
+    private void maskTaskOfRelationIfHidden(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskRelationDto relation) {
+        if (isHiddenFromTeamMemberships(accountId, teamMembershipOfAccountByTeamId, relation.getTask())) {
+            relation.setTaskId(null);
+            relation.setTask(null);
+        }
+    }
+
+    private void maskRelatedTaskOfRelationIfHidden(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskRelationDto relation) {
+        if (isHiddenFromTeamMemberships(accountId, teamMembershipOfAccountByTeamId, relation.getRelatedTask())) {
+            relation.setRelatedTaskId(null);
+            relation.setRelatedTask(null);
+        }
+    }
+
+    private boolean isHiddenFromTeamMemberships(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, RelatedTaskDto relatedTaskDto) {
+        Optional<TeamMemberDto> teamMembershipOfAccountInTeamOfTask = Optional.ofNullable(relatedTaskDto)
+                .map(RelatedTaskDto::getTeamId)
+                .map(teamMembershipOfAccountByTeamId::get);
+        return teamMembershipOfAccountInTeamOfTask
+                .map(teamMemberDto -> !isVisibleToTeamMember(accountId, teamMemberDto, relatedTaskDto))
+                .orElse(true);
+    }
+
     private void maskRelationsHiddenFromTeamMembershipsInEachTask(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<TaskDto> taskDtos) {
-        Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = teamMembershipsOfAccount.stream()
-                .collect(Collectors.toMap(TeamMemberDto::getTeamId, Function.identity()));
+        Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = mapTeamMembershipsByTeamId(teamMembershipsOfAccount);
         taskDtos.forEach(taskDto -> maskRelationsHiddenFromTeamMembershipInTeamOfTask(accountId, teamMembershipOfAccountByTeamId, taskDto));
+    }
+
+    private Map<String, TeamMemberDto> mapTeamMembershipsByTeamId(List<TeamMemberDto> teamMemberships) {
+        return teamMemberships.stream()
+                .collect(Collectors.toMap(TeamMemberDto::getTeamId, Function.identity()));
     }
 
     private void maskRelationsHiddenFromTeamMembershipInTeamOfTask(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskDto taskDto) {

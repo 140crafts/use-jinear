@@ -67,6 +67,33 @@ public final class HiddenRelatedTaskFixture {
         return task;
     }
 
+    public static TaskRelationDto relationFromTaskOfViewerToTaskOfSomeoneElse() {
+        RelatedTaskDto taskOfViewer = new RelatedTaskDto();
+        taskOfViewer.setTaskId("task-of-viewer");
+        taskOfViewer.setOwnerId(VIEWER);
+        taskOfViewer.setTeamId(TEAM_ID);
+        RelatedTaskDto taskOfSomeoneElse = new RelatedTaskDto();
+        taskOfSomeoneElse.setTaskId("task-of-someone-else");
+        taskOfSomeoneElse.setOwnerId("someone-else");
+        taskOfSomeoneElse.setTeamId(TEAM_ID);
+        taskOfSomeoneElse.setTitle("Hidden title");
+        TaskRelationDto relation = new TaskRelationDto();
+        relation.setTaskRelationId("relation-to-a-hidden-task");
+        relation.setRelationType(TaskRelationType.SUBTASK);
+        relation.setTaskId(taskOfViewer.getTaskId());
+        relation.setTask(taskOfViewer);
+        relation.setRelatedTaskId(taskOfSomeoneElse.getTaskId());
+        relation.setRelatedTask(taskOfSomeoneElse);
+        return relation;
+    }
+
+    public static void assertOnlyTheTaskOfSomeoneElseIsMasked(TaskRelationDto relation) {
+        assertThat(relation.getTaskId()).isEqualTo("task-of-viewer");
+        assertThat(relation.getTask()).isNotNull();
+        assertThat(relation.getRelatedTaskId()).isNull();
+        assertThat(relation.getRelatedTask()).isNull();
+    }
+
     public static void assertTheSubtaskOfSomeoneElseIsMasked(TaskDto task) {
         assertThat(task.getRelatedIn()).singleElement().extracting(TaskRelationDto::getTaskRelationId).isEqualTo("subtask-relation");
         assertThat(task.getRelatedIn()).singleElement().extracting(TaskRelationDto::getTask).isNull();

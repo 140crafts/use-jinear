@@ -5,7 +5,6 @@ import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
@@ -21,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -52,17 +52,13 @@ public class WorkspaceActivityFilterManager {
         validateTeamTaskVisibilityAndMemberRoleForAll(memberships);
         WorkspaceActivityFilterVo workspaceActivityFilterVo = workspaceActivityFilterRequestConverter.convert(workspaceActivityFilterRequest, memberships);
         Page<WorkspaceActivityDto> workspaceActivityDtoPage = workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo);
-        Page<WorkspaceActivityDto> workspaceActivityDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInRelatedTasksOfActivities(currentAccount, memberships, workspaceActivityDtoPage);
+        Page<WorkspaceActivityDto> workspaceActivityDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInActivities(currentAccount, memberships, workspaceActivityDtoPage);
         return mapResponse(workspaceActivityDtoPageWithHiddenRelationsMasked);
     }
 
-    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInRelatedTasksOfActivities(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
-        List<TaskDto> relatedTasksOfActivities = workspaceActivityDtoPage.stream()
-                .map(WorkspaceActivityDto::getRelatedTask)
-                .filter(Objects::nonNull)
-                .toList();
-        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, relatedTasksOfActivities);
-        return workspaceActivityDtoPage;
+    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInActivities(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
+        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, teamMembershipsOfAccount, workspaceActivityDtoPage.getContent());
+        return new PageImpl<>(activitiesWithHiddenRelationsMasked, workspaceActivityDtoPage.getPageable(), workspaceActivityDtoPage.getTotalElements());
     }
 
     private List<TeamMemberDto> retrieveMemberships(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, String currentAccount) {

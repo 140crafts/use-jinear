@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
@@ -58,6 +59,37 @@ class TaskTeamVisibilityMaskServiceTest {
         relation.setRelationType(TaskRelationType.SUBTASK);
         relation.setRelatedTask(relatedTask);
         return relation;
+    }
+
+    private RelatedTaskDto relatedTaskInTeamOwnedBy(String teamId, String ownerId) {
+        RelatedTaskDto relatedTask = relatedTaskOwnedBy(ownerId);
+        relatedTask.setTeamId(teamId);
+        return relatedTask;
+    }
+
+    private TaskRelationDto relationBetween(String taskRelationId, RelatedTaskDto task, RelatedTaskDto relatedTask) {
+        TaskRelationDto relation = new TaskRelationDto();
+        relation.setTaskRelationId(taskRelationId);
+        relation.setRelationType(TaskRelationType.SUBTASK);
+        relation.setTaskId(task.getTaskId());
+        relation.setTask(task);
+        relation.setRelatedTaskId(relatedTask.getTaskId());
+        relation.setRelatedTask(relatedTask);
+        return relation;
+    }
+
+    private WorkspaceActivityDto activityOfANewRelation(TaskRelationDto relation) {
+        WorkspaceActivityDto activity = new WorkspaceActivityDto();
+        activity.setTeamId(relation.getTask().getTeamId());
+        activity.setNewTaskRelationDto(relation);
+        return activity;
+    }
+
+    private WorkspaceActivityDto activityOfARemovedRelation(TaskRelationDto relation) {
+        WorkspaceActivityDto activity = new WorkspaceActivityDto();
+        activity.setTeamId(relation.getTask().getTeamId());
+        activity.setOldTaskRelationDto(relation);
+        return activity;
     }
 
     private TaskRelationDto relatedInFrom(String taskRelationId, RelatedTaskDto task) {
@@ -210,5 +242,50 @@ class TaskTeamVisibilityMaskServiceTest {
         taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of());
 
         Mockito.verifyNoInteractions(teamMemberRetrieveService);
+    }
+
+    @Test
+    void aRelationActivityKeepsTheTaskTheViewerSeesAndMasksTheHiddenTaskOnEitherSide() {
+        TeamMemberDto memberMembership = membershipOfViewerIn("team-1", TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TaskRelationDto newRelationToAHiddenTask = relationBetween("new-relation", relatedTaskInTeamOwnedBy("team-1", VIEWER), relatedTaskInTeamOwnedBy("team-1", "someone-else"));
+        TaskRelationDto removedRelationFromAHiddenTask = relationBetween("removed-relation", relatedTaskInTeamOwnedBy("team-1", "someone-else"), relatedTaskInTeamOwnedBy("team-1", VIEWER));
+
+        List<WorkspaceActivityDto> maskedActivities = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(VIEWER, List.of(memberMembership), List.of(activityOfANewRelation(newRelationToAHiddenTask), activityOfARemovedRelation(removedRelationFromAHiddenTask)));
+
+        TaskRelationDto maskedNewRelation = maskedActivities.get(0).getNewTaskRelationDto();
+        assertThat(maskedNewRelation.getTaskId()).isEqualTo("task-of-viewer");
+        assertThat(maskedNewRelation.getTask()).extracting(RelatedTaskDto::getTitle).isEqualTo("Title of viewer");
+        assertThat(maskedNewRelation.getRelatedTaskId()).isNull();
+        assertThat(maskedNewRelation.getRelatedTask()).isNull();
+        TaskRelationDto maskedRemovedRelation = maskedActivities.get(1).getOldTaskRelationDto();
+        assertThat(maskedRemovedRelation.getTaskId()).isNull();
+        assertThat(maskedRemovedRelation.getTask()).isNull();
+        assertThat(maskedRemovedRelation.getRelatedTaskId()).isEqualTo("task-of-viewer");
+        assertThat(maskedRemovedRelation.getRelatedTask()).extracting(RelatedTaskDto::getTitle).isEqualTo("Title of viewer");
+    }
+
+    @Test
+    void aTeamAdminSeesBothTasksOfARelationActivity() {
+        TeamMemberDto adminMembership = membershipOfViewerIn("team-1", TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TaskRelationDto relationBetweenTasksOfOthers = relationBetween("new-relation", relatedTaskInTeamOwnedBy("team-1", "someone-else"), relatedTaskInTeamOwnedBy("team-1", "another-one"));
+
+        List<WorkspaceActivityDto> maskedActivities = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(VIEWER, List.of(adminMembership), List.of(activityOfANewRelation(relationBetweenTasksOfOthers)));
+
+        TaskRelationDto relation = maskedActivities.getFirst().getNewTaskRelationDto();
+        assertThat(relation.getTask()).isNotNull();
+        assertThat(relation.getRelatedTask()).isNotNull();
+    }
+
+    @Test
+    void aRelationActivityInATeamWithoutAMembershipOfTheViewerMasksBothTasks() {
+        TeamMemberDto membershipInAnotherTeam = membershipOfViewerIn("another-team", TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TaskRelationDto relationBetweenTasksOfViewer = relationBetween("new-relation", relatedTaskInTeamOwnedBy("team-1", VIEWER), relatedTaskInTeamOwnedBy("team-1", VIEWER));
+
+        List<WorkspaceActivityDto> maskedActivities = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(VIEWER, List.of(membershipInAnotherTeam), List.of(activityOfANewRelation(relationBetweenTasksOfViewer)));
+
+        TaskRelationDto relation = maskedActivities.getFirst().getNewTaskRelationDto();
+        assertThat(relation.getTaskRelationId()).isEqualTo("new-relation");
+        assertThat(relation.getTask()).isNull();
+        assertThat(relation.getRelatedTask()).isNull();
     }
 }
