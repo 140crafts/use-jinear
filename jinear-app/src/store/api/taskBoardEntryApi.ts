@@ -6,12 +6,9 @@ import type {
 } from "@/model/be/jinear-core";
 import {api} from "./api";
 
-interface IRetrieveFromTaskBoardRequest {
+interface IFilterFromTaskBoardRequest {
     taskBoardId: string;
     page?: number;
-}
-
-interface IFilterFromTaskBoardRequest extends IRetrieveFromTaskBoardRequest {
     body: TaskBoardEntryFilterRequest;
 }
 
@@ -24,7 +21,6 @@ export const taskBoardEntryApi = api.injectEndpoints({
                 body
             }),
             invalidatesTags: (_result, _err, req) => [
-                "v1/task-board/entry/from-task-board/{taskBoardId}",
                 "v1/task-board/entry/from-task-board/{taskBoardId}/filter",
                 "v1/task-board/list/related-with-task/{taskId}",
                 "v1/workspace/activity/filter",
@@ -39,7 +35,6 @@ export const taskBoardEntryApi = api.injectEndpoints({
                 method: "DELETE"
             }),
             invalidatesTags: (_result, _err, req) => [
-                "v1/task-board/entry/from-task-board/{taskBoardId}",
                 "v1/task-board/entry/from-task-board/{taskBoardId}/filter",
                 "v1/task-board/list/related-with-task/{taskId}",
                 "v1/workspace/activity/filter",
@@ -59,7 +54,6 @@ export const taskBoardEntryApi = api.injectEndpoints({
             }),
             invalidatesTags: (_result, _err, req) =>
                 [
-                    "v1/task-board/entry/from-task-board/{taskBoardId}",
                     "v1/task-board/entry/from-task-board/{taskBoardId}/filter"
                 ]
         }),
@@ -79,20 +73,8 @@ export const taskBoardEntryApi = api.injectEndpoints({
             }),
             invalidatesTags: (_result, _err, req) =>
                 [
-                    "v1/task-board/entry/from-task-board/{taskBoardId}",
                     "v1/task-board/entry/from-task-board/{taskBoardId}/filter"
                 ]
-        }),
-        //
-        retrieveFromTaskBoard: build.query<TaskBoardEntryPaginatedResponse, IRetrieveFromTaskBoardRequest>({
-            query: ({taskBoardId, page = 0}: IRetrieveFromTaskBoardRequest) =>
-                `v1/task-board/entry/from-task-board/${taskBoardId}?page=${page}`,
-            providesTags: (_result, _err, req) => [
-                {
-                    type: "v1/task-board/entry/from-task-board/{taskBoardId}",
-                    id: `${req.taskBoardId}-${req.page}`
-                }
-            ]
         }),
         //
         filterFromTaskBoard: build.query<TaskBoardEntryPaginatedResponse, IFilterFromTaskBoardRequest>({
@@ -121,7 +103,6 @@ export const {
     useDeleteTaskBoardEntryMutation,
     useChangeBoardEntryOrderMutation,
     useChangeFilteredBoardEntryOrderMutation,
-    useRetrieveFromTaskBoardQuery,
     useFilterFromTaskBoardQuery
 } = taskBoardEntryApi;
 
@@ -131,7 +112,6 @@ export const {
         deleteTaskBoardEntry,
         changeBoardEntryOrder,
         changeFilteredBoardEntryOrder,
-        retrieveFromTaskBoard,
         filterFromTaskBoard
     }
 } = taskBoardEntryApi;

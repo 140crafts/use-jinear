@@ -25,7 +25,6 @@ import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
-import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -39,7 +38,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Objects;
 
 @Slf4j
 @Service
@@ -51,7 +49,6 @@ public class TaskBoardEntryManager {
     private final SessionInfoService sessionInfoService;
     private final TaskBoardEntryOperationService taskBoardEntryOperationService;
     private final TaskBoardEntryRetrieveService taskBoardEntryRetrieveService;
-    private final TaskBoardEntryListingService taskBoardEntryListingService;
     private final TaskBoardEntryInitializeRequestConverter taskBoardEntryInitializeRequestConverter;
     private final PassiveService passiveService;
     private final TaskBoardRetrieveService taskBoardRetrieveService;
@@ -112,15 +109,6 @@ public class TaskBoardEntryManager {
         return new BaseResponse();
     }
 
-    public TaskBoardEntryPaginatedResponse retrieveFromTaskBoard(String taskBoardId, Integer page) {
-        String currentAccountId = sessionInfoService.currentAccountId();
-        taskBoardAccessValidator.validateHasTaskBoardAccess(taskBoardId, currentAccountId);
-        log.info("Retrieve task board entries from task board has started. currentAccountId: {}", currentAccountId);
-        Page<TaskBoardEntryDto> results = taskBoardEntryListingService.retrieveTaskBoardEntries(taskBoardId, page);
-        Page<TaskBoardEntryDto> resultsWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInTasksOfEntries(currentAccountId, results);
-        return mapResults(resultsWithHiddenRelationsMasked);
-    }
-
     public TaskBoardEntryPaginatedResponse filterFromTaskBoard(String taskBoardId, TaskBoardEntryFilterRequest taskBoardEntryFilterRequest, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
@@ -132,15 +120,6 @@ public class TaskBoardEntryManager {
         Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccount(currentAccountId, teamMemberDto, taskDtoPage);
         Page<TaskBoardEntryDto> results = taskDtoToTaskBoardEntryDtoConverter.convert(taskDtoPageWithHiddenRelationsMasked, taskBoardId);
         return mapResults(results);
-    }
-
-    private Page<TaskBoardEntryDto> maskRelationsHiddenFromAccountInTasksOfEntries(String accountId, Page<TaskBoardEntryDto> taskBoardEntryDtoPage) {
-        List<TaskDto> tasksOfEntries = taskBoardEntryDtoPage.stream()
-                .map(TaskBoardEntryDto::getTask)
-                .filter(Objects::nonNull)
-                .toList();
-        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, tasksOfEntries);
-        return taskBoardEntryDtoPage;
     }
 
     private Page<TaskDto> maskRelationsHiddenFromAccount(String accountId, TeamMemberDto teamMembershipOfAccountInTeamOfBoard, Page<TaskDto> taskDtoPage) {

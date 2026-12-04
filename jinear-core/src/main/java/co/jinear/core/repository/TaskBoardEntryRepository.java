@@ -1,7 +1,6 @@
 package co.jinear.core.repository;
 
 import co.jinear.core.model.entity.task.TaskBoardEntry;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -16,8 +15,6 @@ public interface TaskBoardEntryRepository extends JpaRepository<TaskBoardEntry, 
     Optional<TaskBoardEntry> findByTaskBoardEntryIdAndPassiveIdIsNull(String taskBoardEntryId);
 
     Optional<TaskBoardEntry> findByTaskIdAndTaskBoardIdAndPassiveIdIsNull(String taskId, String taskBoardId);
-
-    Page<TaskBoardEntry> findAllByTaskBoardIdAndPassiveIdIsNullOrderByOrder(String taskListId, Pageable pageable);
 
     List<TaskBoardEntry> findAllByTaskIdAndPassiveIdIsNullOrderByCreatedDateDesc(String taskId,Pageable pageable);
 

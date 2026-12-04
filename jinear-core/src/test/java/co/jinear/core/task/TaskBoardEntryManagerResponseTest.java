@@ -6,7 +6,6 @@ import co.jinear.core.converter.task.TaskDtoToTaskBoardEntryDtoConverter;
 import co.jinear.core.manager.task.TaskBoardEntryManager;
 import co.jinear.core.model.dto.task.PlainTaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskBoardDto;
-import co.jinear.core.model.dto.task.TaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.request.task.TaskBoardEntryFilterRequest;
 import co.jinear.core.model.response.task.TaskBoardEntryPaginatedResponse;
@@ -17,7 +16,6 @@ import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
-import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -39,12 +37,10 @@ import static co.jinear.core.task.HiddenRelatedTaskFixture.assertTheSubtaskOfSom
 import static co.jinear.core.task.HiddenRelatedTaskFixture.maskServiceThatRetrievesMembershipsFrom;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.membershipOfViewerWhoSeesOnlyTheirOwnTasks;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.taskOfViewerWithASubtaskOfSomeoneElse;
-import static co.jinear.core.task.HiddenRelatedTaskFixture.viewerSeesOnlyTheirOwnTasksInTheTeam;
 
 class TaskBoardEntryManagerResponseTest {
 
     private final SessionInfoService sessionInfoService = Mockito.mock(SessionInfoService.class);
-    private final TaskBoardEntryListingService taskBoardEntryListingService = Mockito.mock(TaskBoardEntryListingService.class);
     private final TaskBoardRetrieveService taskBoardRetrieveService = Mockito.mock(TaskBoardRetrieveService.class);
     private final TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter taskBoardEntryFilterRequestToTaskSearchFilterVoConverter = Mockito.mock(TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter.class);
     private final TeamMemberRetrieveService teamMemberRetrieveService = Mockito.mock(TeamMemberRetrieveService.class);
@@ -55,7 +51,6 @@ class TaskBoardEntryManagerResponseTest {
             sessionInfoService,
             Mockito.mock(TaskBoardEntryOperationService.class),
             Mockito.mock(TaskBoardEntryRetrieveService.class),
-            taskBoardEntryListingService,
             Mockito.mock(TaskBoardEntryInitializeRequestConverter.class),
             Mockito.mock(PassiveService.class),
             taskBoardRetrieveService,
@@ -70,18 +65,6 @@ class TaskBoardEntryManagerResponseTest {
     @BeforeEach
     void setUp() {
         Mockito.when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-    }
-
-    @Test
-    void theEntriesOfABoardHaveTheRelatedTasksHiddenFromTheViewerMasked() {
-        TaskBoardEntryDto entry = new TaskBoardEntryDto();
-        entry.setTask(taskOfViewerWithASubtaskOfSomeoneElse());
-        Mockito.when(taskBoardEntryListingService.retrieveTaskBoardEntries("board-1", 0)).thenReturn(new PageImpl<>(List.of(entry)));
-        viewerSeesOnlyTheirOwnTasksInTheTeam(teamMemberRetrieveService);
-
-        TaskBoardEntryPaginatedResponse response = taskBoardEntryManager.retrieveFromTaskBoard("board-1", 0);
-
-        assertTheSubtaskOfSomeoneElseIsMasked(response.getTaskListEntryDtoPageDto().getContent().getFirst().getTask());
     }
 
     @Test
