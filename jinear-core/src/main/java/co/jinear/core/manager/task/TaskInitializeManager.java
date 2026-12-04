@@ -27,6 +27,7 @@ import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
@@ -65,6 +66,7 @@ public class TaskInitializeManager {
     private final TaskCustomFieldValueValidator taskCustomFieldValueValidator;
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskAccessValidator taskAccessValidator;
 
     public TaskResponse initializeTask(TaskInitializeRequest taskInitializeRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -75,7 +77,7 @@ public class TaskInitializeManager {
         validateTeamAccess(currentAccount, taskInitializeRequest);
         validateDueDateIsAfterAssignedDate(taskInitializeRequest.getAssignedDate(), taskInitializeRequest.getDueDate());
         validateTaskBoardAccess(taskInitializeRequest, currentAccount);
-        validateSubtaskAndNewTaskIsInSameTeamAndWorkspace(taskInitializeRequest);
+        validateParentOfSubtaskIsInSameTeamAndWorkspaceAndVisibleToCaller(taskInitializeRequest, currentAccount);
         validateTopicAndNewTaskIsInSameTeamAndWorkspace(taskInitializeRequest);
         validateProjectAndMilestoneId(taskInitializeRequest, currentAccount);
         validateAssigneeHasTeamAndWorkflowAccess(taskInitializeRequest);
@@ -154,13 +156,14 @@ public class TaskInitializeManager {
         }
     }
 
-    private void validateSubtaskAndNewTaskIsInSameTeamAndWorkspace(TaskInitializeRequest taskInitializeRequest) {
+    private void validateParentOfSubtaskIsInSameTeamAndWorkspaceAndVisibleToCaller(TaskInitializeRequest taskInitializeRequest, String currentAccount) {
         String subTaskOf = taskInitializeRequest.getSubTaskOf();
         if (Objects.nonNull(subTaskOf)) {
-            TaskDto taskDto = taskRetrieveService.retrievePlain(subTaskOf);
-            if (!taskInitializeRequest.getTeamId().equalsIgnoreCase(taskDto.getTeamId()) || !taskInitializeRequest.getWorkspaceId().equalsIgnoreCase(taskDto.getWorkspaceId())) {
+            TaskDto parentTaskDto = taskRetrieveService.retrievePlain(subTaskOf);
+            if (!taskInitializeRequest.getTeamId().equalsIgnoreCase(parentTaskDto.getTeamId()) || !taskInitializeRequest.getWorkspaceId().equalsIgnoreCase(parentTaskDto.getWorkspaceId())) {
                 throw new NotValidException();
             }
+            taskAccessValidator.validateTaskAccess(currentAccount, parentTaskDto);
         }
     }
 

@@ -28,6 +28,7 @@ import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import co.jinear.core.validator.task.TaskTeamVisibilityTypeAccessValidator;
@@ -79,7 +80,7 @@ class TaskInitializeResponseTest {
     }
 
     @Test
-    void aParentTaskHiddenFromTheCreatorIsMaskedInTheResponse() {
+    void theResponseStillMasksARelatedTaskThatIsHiddenFromTheCreator() {
         Mockito.when(taskRetrieveService.retrieve("task-1")).thenReturn(newTaskWithParent("someone-else"));
         Mockito.when(teamMemberRetrieveService.retrieveMembership("ws-1", "team-1", CREATOR_ID)).thenReturn(Optional.of(memberOfTeamThatShowsTasksOnlyToOwnerAssigneeAndAdmins()));
 
@@ -150,7 +151,8 @@ class TaskInitializeResponseTest {
                 Mockito.mock(TaskCustomFieldRetrieveService.class),
                 Mockito.mock(TaskCustomFieldValueValidator.class),
                 Mockito.mock(TaskCustomFieldVoConverter.class),
-                new TaskTeamVisibilityMaskService(teamMemberRetrieveService, new TaskTeamVisibilityTypeAccessValidator()));
+                new TaskTeamVisibilityMaskService(teamMemberRetrieveService, new TaskTeamVisibilityTypeAccessValidator()),
+                Mockito.mock(TaskAccessValidator.class));
     }
 
     private TaskDto parentInTheSameTeam() {
