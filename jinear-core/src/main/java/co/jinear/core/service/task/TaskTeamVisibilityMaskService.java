@@ -11,8 +11,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -25,11 +28,30 @@ public class TaskTeamVisibilityMaskService {
 
     public TaskDto maskRelationsHiddenFromAccount(String accountId, TaskDto taskDto) {
         log.info("Mask relations hidden from account has started. accountId: {}, taskId: {}", accountId, taskDto.getTaskId());
-        Optional<TeamMemberDto> teamMembershipOfAccount = teamMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId);
-        teamMembershipOfAccount.ifPresentOrElse(
+        List<TeamMemberDto> teamMembershipOfAccountOrEmptyList = teamMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
+                .stream()
+                .toList();
+        maskRelationsHiddenFromTeamMembershipsInEachTask(accountId, teamMembershipOfAccountOrEmptyList, List.of(taskDto));
+        return taskDto;
+    }
+
+    public List<TaskDto> maskRelationsHiddenFromAccountInEachTask(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<TaskDto> taskDtos) {
+        log.info("Mask relations hidden from account in each task has started. accountId: {}, taskCount: {}", accountId, taskDtos.size());
+        maskRelationsHiddenFromTeamMembershipsInEachTask(accountId, teamMembershipsOfAccount, taskDtos);
+        return taskDtos;
+    }
+
+    private void maskRelationsHiddenFromTeamMembershipsInEachTask(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<TaskDto> taskDtos) {
+        Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = teamMembershipsOfAccount.stream()
+                .collect(Collectors.toMap(TeamMemberDto::getTeamId, Function.identity()));
+        taskDtos.forEach(taskDto -> maskRelationsHiddenFromTeamMembershipInTeamOfTask(accountId, teamMembershipOfAccountByTeamId, taskDto));
+    }
+
+    private void maskRelationsHiddenFromTeamMembershipInTeamOfTask(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskDto taskDto) {
+        Optional<TeamMemberDto> teamMembershipOfAccountInTeamOfTask = Optional.ofNullable(teamMembershipOfAccountByTeamId.get(taskDto.getTeamId()));
+        teamMembershipOfAccountInTeamOfTask.ifPresentOrElse(
                 teamMemberDto -> maskRelationsHiddenFromTeamMember(accountId, teamMemberDto, taskDto),
                 () -> maskAllRelations(taskDto));
-        return taskDto;
     }
 
     private void maskRelationsHiddenFromTeamMember(String accountId, TeamMemberDto teamMemberDto, TaskDto taskDto) {

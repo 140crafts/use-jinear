@@ -12,12 +12,14 @@ import co.jinear.core.model.response.task.TaskSearchResponse;
 import co.jinear.core.model.vo.task.TaskFtsSearchVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskSearchService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -34,13 +36,14 @@ public class TaskSearchManager {
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
     private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskSearchResponse searchTask(TaskSearchRequest taskSearchRequest, int page) {
         String currentAccountId = sessionInfoService.currentAccountId();
         List<TeamMemberDto> teamMemberDtos = validateAccess(currentAccountId, taskSearchRequest);
         log.info("Search task has begun. accountId: {}", currentAccountId);
         Page<TaskDto> taskDtoPage = searchTasks(taskSearchRequest, teamMemberDtos, currentAccountId, page);
-        return mapResponse(taskDtoPage);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, teamMemberDtos, taskDtoPage);
     }
 
     private Page<TaskDto> searchTasks(TaskSearchRequest taskSearchRequest, List<TeamMemberDto> teamMemberDtos, String currentAccountId, int page) {
@@ -99,8 +102,10 @@ public class TaskSearchManager {
         return taskFtsSearchVo;
     }
 
-    private TaskSearchResponse mapResponse(Page<TaskDto> taskDtoPage) {
-        PageDto<TaskDto> data = new PageDto<>(taskDtoPage);
+    private TaskSearchResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<TaskDto> taskDtoPage) {
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
+        Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = new PageImpl<>(tasksWithHiddenRelationsMasked, taskDtoPage.getPageable(), taskDtoPage.getTotalElements());
+        PageDto<TaskDto> data = new PageDto<>(taskDtoPageWithHiddenRelationsMasked);
         TaskSearchResponse response = new TaskSearchResponse();
         response.setResult(data);
         return response;

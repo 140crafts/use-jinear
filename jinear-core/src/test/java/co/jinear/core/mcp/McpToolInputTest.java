@@ -25,6 +25,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectTeamListingService;
 import co.jinear.core.service.task.TaskListingService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.validation.Validation;
@@ -207,7 +208,8 @@ class McpToolInputTest {
                 Mockito.mock(TeamMemberRetrieveService.class),
                 Mockito.mock(TaskFilterRequestConverter.class),
                 Mockito.mock(ProjectTeamListingService.class),
-                Mockito.mock(MilestoneRetrieveService.class));
+                Mockito.mock(MilestoneRetrieveService.class),
+                Mockito.mock(TaskTeamVisibilityMaskService.class));
         TaskFilterRequest request = new TaskFilterRequest();
         request.setWorkspaceId("w");
         request.setSort(FilterSort.TASK_BOARD_ORDER);

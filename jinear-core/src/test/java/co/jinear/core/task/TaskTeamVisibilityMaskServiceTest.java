@@ -27,13 +27,19 @@ class TaskTeamVisibilityMaskServiceTest {
     private final TeamMemberRetrieveService teamMemberRetrieveService = Mockito.mock(TeamMemberRetrieveService.class);
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService = new TaskTeamVisibilityMaskService(teamMemberRetrieveService, new TaskTeamVisibilityTypeAccessValidator());
 
-    private void viewerIsInTheTeamAs(TeamMemberRoleType role, TeamTaskVisibilityType taskVisibility) {
+    private TeamMemberDto membershipOfViewerIn(String teamId, TeamMemberRoleType role, TeamTaskVisibilityType taskVisibility) {
         TeamDto team = new TeamDto();
-        team.setTeamId("team-1");
+        team.setTeamId(teamId);
         team.setTaskVisibility(taskVisibility);
         TeamMemberDto viewerMembership = new TeamMemberDto();
+        viewerMembership.setTeamId(teamId);
         viewerMembership.setTeam(team);
         viewerMembership.setRole(role);
+        return viewerMembership;
+    }
+
+    private void viewerIsInTheTeamAs(TeamMemberRoleType role, TeamTaskVisibilityType taskVisibility) {
+        TeamMemberDto viewerMembership = membershipOfViewerIn("team-1", role, taskVisibility);
         Mockito.when(teamMemberRetrieveService.retrieveMembership("ws-1", "team-1", VIEWER)).thenReturn(Optional.of(viewerMembership));
     }
 
@@ -62,10 +68,14 @@ class TaskTeamVisibilityMaskServiceTest {
     }
 
     private TaskDto taskWithAParentAndASubtaskOf(String ownerId) {
+        return taskInTeamWithAParentAndASubtaskOf("team-1", ownerId);
+    }
+
+    private TaskDto taskInTeamWithAParentAndASubtaskOf(String teamId, String ownerId) {
         TaskDto task = new TaskDto();
-        task.setTaskId("task-1");
+        task.setTaskId("task-in-" + teamId);
         task.setWorkspaceId("ws-1");
-        task.setTeamId("team-1");
+        task.setTeamId(teamId);
         task.setRelations(new LinkedHashSet<>(List.of(relationTo("parent-relation", relatedTaskOwnedBy(ownerId)))));
         task.setRelatedIn(new LinkedHashSet<>(List.of(relatedInFrom("subtask-relation", relatedTaskOwnedBy(ownerId)))));
         return task;
@@ -139,5 +149,39 @@ class TaskTeamVisibilityMaskServiceTest {
 
         assertThat(maskedTask.getRelations()).isEmpty();
         assertThat(maskedTask.getRelatedIn()).isEmpty();
+    }
+
+    @Test
+    void eachTaskInAListIsMaskedByTheMembershipOfTheViewerInTheTeamOfThatTask() {
+        TeamMemberDto adminMembership = membershipOfViewerIn("team-admin", TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TeamMemberDto memberMembership = membershipOfViewerIn("team-member", TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TaskDto taskInTeamOfAdmin = taskInTeamWithAParentAndASubtaskOf("team-admin", "someone-else");
+        TaskDto taskInTeamOfMember = taskInTeamWithAParentAndASubtaskOf("team-member", "someone-else");
+
+        List<TaskDto> maskedTasks = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of(adminMembership, memberMembership), List.of(taskInTeamOfAdmin, taskInTeamOfMember));
+
+        assertThat(maskedTasks.get(0).getRelations()).singleElement().extracting(TaskRelationDto::getRelatedTask).isNotNull();
+        assertThat(maskedTasks.get(0).getRelatedIn()).singleElement().extracting(TaskRelationDto::getTask).isNotNull();
+        assertThat(maskedTasks.get(1).getRelations()).singleElement().satisfies(relation -> assertOnlyIdAndTypeAreLeft(relation, "parent-relation"));
+        assertThat(maskedTasks.get(1).getRelatedIn()).singleElement().satisfies(relation -> assertOnlyIdAndTypeAreLeft(relation, "subtask-relation"));
+    }
+
+    @Test
+    void aTaskInAListFromATeamWithoutAMembershipOfTheViewerGetsAllRelatedTasksMasked() {
+        TeamMemberDto membershipInAnotherTeam = membershipOfViewerIn("another-team", TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+
+        List<TaskDto> maskedTasks = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of(membershipInAnotherTeam), List.of(taskWithAParentAndASubtaskOf(VIEWER)));
+
+        assertThat(maskedTasks.getFirst().getRelations()).singleElement().satisfies(relation -> assertOnlyIdAndTypeAreLeft(relation, "parent-relation"));
+        assertThat(maskedTasks.getFirst().getRelatedIn()).singleElement().satisfies(relation -> assertOnlyIdAndTypeAreLeft(relation, "subtask-relation"));
+    }
+
+    @Test
+    void aListUsesTheGivenMembershipsAndRetrievesNoMembership() {
+        TeamMemberDto memberMembership = membershipOfViewerIn("team-1", TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+
+        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of(memberMembership), List.of(taskWithAParentAndASubtaskOf("someone-else")));
+
+        Mockito.verifyNoInteractions(teamMemberRetrieveService);
     }
 }
