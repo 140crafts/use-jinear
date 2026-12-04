@@ -17,6 +17,7 @@ import org.mockito.Mockito;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -181,6 +182,32 @@ class TaskTeamVisibilityMaskServiceTest {
         TeamMemberDto memberMembership = membershipOfViewerIn("team-1", TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
 
         taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of(memberMembership), List.of(taskWithAParentAndASubtaskOf("someone-else")));
+
+        Mockito.verifyNoInteractions(teamMemberRetrieveService);
+    }
+
+    @Test
+    void aListWithoutMembershipsRetrievesTheMembershipsOfTheViewerInTheTeamsOfTheTasksWithOneQueryForEachWorkspace() {
+        TaskDto taskInTeamOfAdmin = taskInTeamWithAParentAndASubtaskOf("team-admin", "someone-else");
+        TaskDto otherTaskInTeamOfAdmin = taskInTeamWithAParentAndASubtaskOf("team-admin", "someone-else");
+        TaskDto taskInTeamOfMember = taskInTeamWithAParentAndASubtaskOf("team-member", "someone-else");
+        List<TeamMemberDto> membershipsOfViewer = List.of(
+                membershipOfViewerIn("team-admin", TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS),
+                membershipOfViewerIn("team-member", TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS));
+        Mockito.when(teamMemberRetrieveService.retrieveMemberships(Mockito.eq("ws-1"), Mockito.eq(VIEWER), Mockito.argThat(teamIds -> Set.copyOf(teamIds).equals(Set.of("team-admin", "team-member")))))
+                .thenReturn(membershipsOfViewer);
+
+        List<TaskDto> maskedTasks = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of(taskInTeamOfAdmin, otherTaskInTeamOfAdmin, taskInTeamOfMember));
+
+        Mockito.verify(teamMemberRetrieveService, Mockito.times(1)).retrieveMemberships(Mockito.any(), Mockito.any(), Mockito.any());
+        assertThat(maskedTasks.get(0).getRelations()).singleElement().extracting(TaskRelationDto::getRelatedTask).isNotNull();
+        assertThat(maskedTasks.get(1).getRelations()).singleElement().extracting(TaskRelationDto::getRelatedTask).isNotNull();
+        assertThat(maskedTasks.get(2).getRelations()).singleElement().satisfies(relation -> assertOnlyIdAndTypeAreLeft(relation, "parent-relation"));
+    }
+
+    @Test
+    void anEmptyListWithoutMembershipsRetrievesNoMembership() {
+        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(VIEWER, List.of());
 
         Mockito.verifyNoInteractions(teamMemberRetrieveService);
     }

@@ -3,12 +3,14 @@ package co.jinear.core.manager.workspace;
 import co.jinear.core.config.properties.SseProperties;
 import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.PageDto;
+import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityFilterService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -22,6 +24,7 @@ import reactor.core.publisher.Flux;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -34,6 +37,7 @@ public class WorkspaceActivitySseManager {
     private final SseProperties sseProperties;
     private final TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
     private final WorkspaceActivityFilterService workspaceActivityFilterService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public Flux<ServerSentEvent<WorkspaceActivityListResponse>> retrieveWorkspaceLatestActivity(String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -60,7 +64,17 @@ public class WorkspaceActivitySseManager {
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = teamMembershipTeamVisibilityTypeMapConverter.convert(memberships);
         WorkspaceActivityFilterVo workspaceActivityFilterVo = mapVo(workspaceId, teamMemberMap);
         Page<WorkspaceActivityDto> workspaceActivityDtoPage = workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo);
-        return mapResponse(workspaceActivityDtoPage);
+        Page<WorkspaceActivityDto> workspaceActivityDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInRelatedTasksOfActivities(accountId, memberships, workspaceActivityDtoPage);
+        return mapResponse(workspaceActivityDtoPageWithHiddenRelationsMasked);
+    }
+
+    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInRelatedTasksOfActivities(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
+        List<TaskDto> relatedTasksOfActivities = workspaceActivityDtoPage.stream()
+                .map(WorkspaceActivityDto::getRelatedTask)
+                .filter(Objects::nonNull)
+                .toList();
+        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, relatedTasksOfActivities);
+        return workspaceActivityDtoPage;
     }
 
     private WorkspaceActivityFilterVo mapVo(String workspaceId, Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap) {

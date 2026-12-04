@@ -23,6 +23,7 @@ import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
@@ -34,9 +35,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -58,6 +61,7 @@ public class TaskBoardEntryManager {
     private final TeamMemberRetrieveService teamMemberRetrieveService;
     private final TaskListingService taskListingService;
     private final TaskDtoToTaskBoardEntryDtoConverter taskDtoToTaskBoardEntryDtoConverter;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public BaseResponse initializeTaskBoardEntry(TaskBoardEntryInitializeRequest taskBoardInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -113,7 +117,8 @@ public class TaskBoardEntryManager {
         taskBoardAccessValidator.validateHasTaskBoardAccess(taskBoardId, currentAccountId);
         log.info("Retrieve task board entries from task board has started. currentAccountId: {}", currentAccountId);
         Page<TaskBoardEntryDto> results = taskBoardEntryListingService.retrieveTaskBoardEntries(taskBoardId, page);
-        return mapResults(results);
+        Page<TaskBoardEntryDto> resultsWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInTasksOfEntries(currentAccountId, results);
+        return mapResults(resultsWithHiddenRelationsMasked);
     }
 
     public TaskBoardEntryPaginatedResponse filterFromTaskBoard(String taskBoardId, TaskBoardEntryFilterRequest taskBoardEntryFilterRequest, Integer page) {
@@ -124,8 +129,23 @@ public class TaskBoardEntryManager {
         TeamMemberDto teamMemberDto = teamMemberRetrieveService.retrieveMembership(taskBoardDto.getWorkspaceId(), taskBoardDto.getTeamId(), currentAccountId).orElseThrow();
         TaskSearchFilterVo taskSearchFilterVo = taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(taskBoardId, taskBoardEntryFilterRequest, page, List.of(teamMemberDto));
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
-        Page<TaskBoardEntryDto> results = taskDtoToTaskBoardEntryDtoConverter.convert(taskDtoPage, taskBoardId);
+        Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccount(currentAccountId, teamMemberDto, taskDtoPage);
+        Page<TaskBoardEntryDto> results = taskDtoToTaskBoardEntryDtoConverter.convert(taskDtoPageWithHiddenRelationsMasked, taskBoardId);
         return mapResults(results);
+    }
+
+    private Page<TaskBoardEntryDto> maskRelationsHiddenFromAccountInTasksOfEntries(String accountId, Page<TaskBoardEntryDto> taskBoardEntryDtoPage) {
+        List<TaskDto> tasksOfEntries = taskBoardEntryDtoPage.stream()
+                .map(TaskBoardEntryDto::getTask)
+                .filter(Objects::nonNull)
+                .toList();
+        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, tasksOfEntries);
+        return taskBoardEntryDtoPage;
+    }
+
+    private Page<TaskDto> maskRelationsHiddenFromAccount(String accountId, TeamMemberDto teamMembershipOfAccountInTeamOfBoard, Page<TaskDto> taskDtoPage) {
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, List.of(teamMembershipOfAccountInTeamOfBoard), taskDtoPage.getContent());
+        return new PageImpl<>(tasksWithHiddenRelationsMasked, taskDtoPage.getPageable(), taskDtoPage.getTotalElements());
     }
 
     private void initializeWorkspaceActivity(String currentAccountId, String currentAccountSessionId, TaskBoardEntryDto boardEntryDto) {

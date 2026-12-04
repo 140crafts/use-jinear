@@ -21,6 +21,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.calendar.CalendarExternalEventRetrieveService;
 import co.jinear.core.service.calendar.CalendarShareKeyService;
 import co.jinear.core.service.task.TaskListingService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardListingService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -28,12 +29,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
 import java.util.*;
-import java.util.stream.Stream;
 
 import static co.jinear.core.model.enumtype.team.TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS;
 
@@ -52,6 +51,7 @@ public class CalendarEventManager {
     private final CalendarShareKeyService calendarShareKeyService;
     private final CalendarEventsToICalConverter calendarEventsToICalConverter;
     private final TaskBoardListingService taskBoardListingService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public CalendarEventListingResponse filterCalendarEvents(CalendarEventFilterRequest calendarEventFilterRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -66,7 +66,7 @@ public class CalendarEventManager {
         CalendarEventSearchFilterVo calendarEventSearchFilterVo = calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(calendarEventFilterRequest, memberships);
 
         List<CalendarEventDto> all = new ArrayList<>();
-        List<CalendarEventDto> taskCalendarEventDtos = retrieveTaskCalendarEvents(calendarEventSearchFilterVo);
+        List<CalendarEventDto> taskCalendarEventDtos = retrieveTaskCalendarEventsWithRelationsHiddenFromAccountMasked(currentAccount, memberships, calendarEventSearchFilterVo);
         List<CalendarEventDto> externalCalendarOriginatedEvents = calendarExternalEventRetrieveService.retrieveExternalCalendarTasks(currentAccount, calendarEventSearchFilterVo);
         all.addAll(taskCalendarEventDtos);
         all.addAll(externalCalendarOriginatedEvents);
@@ -97,7 +97,7 @@ public class CalendarEventManager {
         List<TeamMemberDto> memberships = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(currentAccount, workspaceId);
         validateTeamTaskVisibilityAndMemberRoleForAll(memberships);
         CalendarEventSearchFilterVo calendarEventSearchFilterVo = calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(workspaceId, start, end, memberships);
-        List<CalendarEventDto> taskCalendarEventDtos = retrieveTaskCalendarEvents(calendarEventSearchFilterVo);
+        List<CalendarEventDto> taskCalendarEventDtos = retrieveTaskCalendarEventsWithRelationsHiddenFromAccountMasked(currentAccount, memberships, calendarEventSearchFilterVo);
 
         return calendarEventsToICalConverter.getICalendarString(workspaceId, taskCalendarEventDtos);
     }
@@ -110,14 +110,12 @@ public class CalendarEventManager {
         return new BaseResponse();
     }
 
-    private List<CalendarEventDto> retrieveTaskCalendarEvents(TaskSearchFilterVo taskSearchFilterVo) {
+    private List<CalendarEventDto> retrieveTaskCalendarEventsWithRelationsHiddenFromAccountMasked(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, TaskSearchFilterVo taskSearchFilterVo) {
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
-        return Optional.of(taskDtoPage)
-                .map(Slice::getContent)
-                .map(Collection::stream)
-                .map(taskDtoStream -> taskDtoStream.map(taskDtoToCalendarEventDtoMapper::map))
-                .map(Stream::toList)
-                .orElseGet(Collections::emptyList);
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
+        return tasksWithHiddenRelationsMasked.stream()
+                .map(taskDtoToCalendarEventDtoMapper::map)
+                .toList();
     }
 
     private void validateWorkspaceAccess(String accountId, String workspaceId) {

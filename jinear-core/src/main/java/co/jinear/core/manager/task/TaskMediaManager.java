@@ -22,6 +22,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
 import co.jinear.core.service.task.media.TaskMediaOperationService;
 import co.jinear.core.service.task.media.TaskMediaRetrieveService;
@@ -39,6 +40,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -57,6 +59,7 @@ public class TaskMediaManager {
     private final TeamRetrieveService teamRetrieveService;
     private final TaskFtsRefreshService taskFtsRefreshService;
     private final MediaRetrieveService mediaRetrieveService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskMediaResponse retrieveTaskMediaList(String taskId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -76,7 +79,18 @@ public class TaskMediaManager {
         PageDto<TaskMediaDto> data = TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS.equals(taskVisibility) ?
                 taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeam(teamDto.getWorkspaceId(), teamDto.getTeamId(), MediaFileUploadStatusType.COMPLETED, page) :
                 taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(teamDto.getWorkspaceId(), teamDto.getTeamId(), currentAccountId, MediaFileUploadStatusType.COMPLETED, page);
-        return mapResponse(data);
+        PageDto<TaskMediaDto> dataWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInTasksOfMedia(currentAccountId, data);
+        return mapResponse(dataWithHiddenRelationsMasked);
+    }
+
+    private PageDto<TaskMediaDto> maskRelationsHiddenFromAccountInTasksOfMedia(String accountId, PageDto<TaskMediaDto> taskMediaDtoPage) {
+        List<TaskDto> tasksOfMedia = taskMediaDtoPage.getContent()
+                .stream()
+                .map(TaskMediaDto::getTask)
+                .filter(Objects::nonNull)
+                .toList();
+        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, tasksOfMedia);
+        return taskMediaDtoPage;
     }
 
     public TaskMediaUploadResponse uploadTaskMedia(String taskId, MultipartFile file) {

@@ -41,6 +41,27 @@ public class TaskTeamVisibilityMaskService {
         return taskDtos;
     }
 
+    public List<TaskDto> maskRelationsHiddenFromAccountInEachTask(String accountId, List<TaskDto> taskDtos) {
+        log.info("Mask relations hidden from account in each task with the memberships retrieved has started. accountId: {}, taskCount: {}", accountId, taskDtos.size());
+        List<TeamMemberDto> teamMembershipsOfAccountInTeamsOfTasks = retrieveTeamMembershipsOfAccountInTeamsOfTasks(accountId, taskDtos);
+        maskRelationsHiddenFromTeamMembershipsInEachTask(accountId, teamMembershipsOfAccountInTeamsOfTasks, taskDtos);
+        return taskDtos;
+    }
+
+    private List<TeamMemberDto> retrieveTeamMembershipsOfAccountInTeamsOfTasks(String accountId, List<TaskDto> taskDtos) {
+        Map<String, Set<String>> teamIdsOfTasksByWorkspaceId = taskDtos.stream()
+                .collect(Collectors.groupingBy(TaskDto::getWorkspaceId, Collectors.mapping(TaskDto::getTeamId, Collectors.toSet())));
+        return teamIdsOfTasksByWorkspaceId.entrySet()
+                .stream()
+                .map(workspaceIdAndTeamIds -> retrieveTeamMembershipsOfAccountInWorkspace(accountId, workspaceIdAndTeamIds.getKey(), workspaceIdAndTeamIds.getValue()))
+                .flatMap(List::stream)
+                .toList();
+    }
+
+    private List<TeamMemberDto> retrieveTeamMembershipsOfAccountInWorkspace(String accountId, String workspaceId, Set<String> teamIds) {
+        return teamMemberRetrieveService.retrieveMemberships(workspaceId, accountId, List.copyOf(teamIds));
+    }
+
     private void maskRelationsHiddenFromTeamMembershipsInEachTask(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<TaskDto> taskDtos) {
         Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = teamMembershipsOfAccount.stream()
                 .collect(Collectors.toMap(TeamMemberDto::getTeamId, Function.identity()));
