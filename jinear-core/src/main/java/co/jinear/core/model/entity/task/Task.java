@@ -110,11 +110,13 @@ public class Task extends BaseEntity {
     @OneToMany(mappedBy = "task")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
+    @BatchSize(size = 100)
     private Set<TaskRelation> relations;
 
     @OneToMany(mappedBy = "relatedTask")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
+    @BatchSize(size = 100)
     private Set<TaskRelation> relatedIn;
 
     @OneToMany(mappedBy = "task")
