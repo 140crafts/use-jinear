@@ -80,7 +80,7 @@ class TaskUpdateManagerAccessTest {
     }
 
     @Test
-    void aNewAssigneeNeedsTeamAccessOnlyAndNotTaskVisibility() {
+    void aNewAssigneeMustBeATeamMemberButNeedsNoTaskVisibility() {
         TaskAssigneeUpdateRequest request = new TaskAssigneeUpdateRequest();
         request.setAssigneeId(NEW_ASSIGNEE);
 
@@ -89,7 +89,17 @@ class TaskUpdateManagerAccessTest {
         Mockito.verify(taskAccessValidator).validateTaskAccess(CALLER, task);
         Mockito.verify(taskAccessValidator, Mockito.never()).validateTaskAccess(Mockito.eq(NEW_ASSIGNEE), Mockito.any(TaskDto.class));
         Mockito.verify(workspaceValidator).validateHasAccess(NEW_ASSIGNEE, "workspace-1");
-        Mockito.verify(teamAccessValidator).validateTeamAccess(NEW_ASSIGNEE, "team-1");
+        Mockito.verify(teamAccessValidator).validateTeamMember(NEW_ASSIGNEE, "team-1");
+    }
+
+    @Test
+    void aNewAssigneeWhoIsNotATeamMemberIsRefusedBeforeTheUpdate() {
+        Mockito.doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamMember(NEW_ASSIGNEE, "team-1");
+        TaskAssigneeUpdateRequest request = new TaskAssigneeUpdateRequest();
+        request.setAssigneeId(NEW_ASSIGNEE);
+
+        assertThatThrownBy(() -> taskUpdateManager.updateTaskAssignee("task-1", request)).isInstanceOf(NoAccessException.class);
+        Mockito.verifyNoInteractions(taskUpdateService);
     }
 
     @Test

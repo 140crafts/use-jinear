@@ -130,7 +130,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateNewAssigneeHasTeamAccess(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
+        validateNewAssigneeIsWorkspaceMemberAndTeamMember(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
         log.info("Update task assignee has started. accountId: {}, taskId: {}, taskAssigneeUpdateRequest: {}", currentAccountId, taskId, taskAssigneeUpdateRequest);
         TaskAssigneeUpdateVo taskAssigneeUpdateVo = taskDatesUpdateVoConverter.map(taskAssigneeUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskAssignee(taskAssigneeUpdateVo);
@@ -223,15 +223,15 @@ public class TaskUpdateManager {
         return taskResponse;
     }
 
-    private void validateNewAssigneeHasTeamAccess(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
+    private void validateNewAssigneeIsWorkspaceMemberAndTeamMember(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
         Optional.of(taskAssigneeUpdateRequest)
                 .map(TaskAssigneeUpdateRequest::getAssigneeId)
-                .ifPresent(newAssignee -> validateHasTeamAccess(taskDto, newAssignee));
+                .ifPresent(newAssignee -> validateIsWorkspaceMemberAndTeamMember(taskDto, newAssignee));
     }
 
-    private void validateHasTeamAccess(TaskDto taskDto, String accountId) {
+    private void validateIsWorkspaceMemberAndTeamMember(TaskDto taskDto, String accountId) {
         workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
-        teamAccessValidator.validateTeamAccess(accountId, taskDto.getTeamId());
+        teamAccessValidator.validateTeamMember(accountId, taskDto.getTeamId());
     }
 
     private void validateDueDateIsAfterAssignedDate(TaskDateUpdateRequest taskDateUpdateRequest, String timeZone) {

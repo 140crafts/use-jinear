@@ -37,6 +37,12 @@ public class TeamAccessValidator {
         }
     }
 
+    public void validateTeamMember(String accountId, String teamId) {
+        if (!isAccountTeamMember(accountId, teamId)) {
+            throw new NoAccessException();
+        }
+    }
+
     public void validateTeamAccess(String accountId, TeamDto teamDto) {
         String workspaceId = teamDto.getWorkspaceId();
         validateTeamAccess(accountId, workspaceId, teamDto.getTeamId());

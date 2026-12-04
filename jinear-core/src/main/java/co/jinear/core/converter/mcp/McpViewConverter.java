@@ -29,6 +29,7 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.enumtype.task.TaskReminderType;
 import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
@@ -57,6 +58,7 @@ import co.jinear.core.model.mcp.view.McpTaskReminderView;
 import co.jinear.core.model.mcp.view.McpNoteEditView;
 import co.jinear.core.model.mcp.view.McpTaskDetailView;
 import co.jinear.core.model.mcp.view.McpTaskView;
+import co.jinear.core.model.mcp.view.McpTeamMemberView;
 import co.jinear.core.model.mcp.view.McpTeamView;
 import co.jinear.core.model.mcp.view.McpTopicView;
 import co.jinear.core.model.mcp.view.McpWorkflowStatusView;
@@ -104,6 +106,17 @@ public class McpViewConverter {
         if (Objects.nonNull(dto.getAccount())) {
             view.setUsername(dto.getAccount().getUsername());
             view.setEmail(dto.getAccount().getEmail());
+        }
+        return view;
+    }
+
+    public McpTeamMemberView teamMember(TeamMemberDto dto) {
+        McpTeamMemberView view = new McpTeamMemberView();
+        view.setTeamId(dto.getTeamId());
+        view.setAccountId(dto.getAccountId());
+        view.setRole(name(dto.getRole()));
+        if (Objects.nonNull(dto.getAccount())) {
+            view.setUsername(dto.getAccount().getUsername());
         }
         return view;
     }

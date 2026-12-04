@@ -80,7 +80,7 @@ public class TaskInitializeManager {
         validateParentOfSubtaskIsInSameTeamAndWorkspaceAndVisibleToCaller(taskInitializeRequest, currentAccount);
         validateTopicAndNewTaskIsInSameTeamAndWorkspace(taskInitializeRequest);
         validateProjectAndMilestoneId(taskInitializeRequest, currentAccount);
-        validateAssigneeHasTeamAndWorkflowAccess(taskInitializeRequest);
+        validateAssigneeIsWorkspaceMemberAndTeamMember(taskInitializeRequest);
         validateAllCollaboratorsHasTeamAndWorkspaceAccess(taskInitializeRequest);
         validateReminderHasItsTaskDates(taskInitializeRequest);
         validateCustomFieldValuesAndRequiredFields(taskInitializeRequest);
@@ -126,13 +126,13 @@ public class TaskInitializeManager {
         }
     }
 
-    private void validateAssigneeHasTeamAndWorkflowAccess(TaskInitializeRequest taskInitializeRequest) {
+    private void validateAssigneeIsWorkspaceMemberAndTeamMember(TaskInitializeRequest taskInitializeRequest) {
         String workspaceId = taskInitializeRequest.getWorkspaceId();
         String teamId = taskInitializeRequest.getTeamId();
         String assignedTo = taskInitializeRequest.getAssignedTo();
         if (StringUtils.isNotBlank(assignedTo)) {
             workspaceValidator.validateHasAccess(assignedTo, workspaceId);
-            teamAccessValidator.validateTeamAccess(assignedTo, teamId);
+            teamAccessValidator.validateTeamMember(assignedTo, teamId);
         }
     }
 

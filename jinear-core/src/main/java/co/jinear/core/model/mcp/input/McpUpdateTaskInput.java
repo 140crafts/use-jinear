@@ -25,7 +25,7 @@ public class McpUpdateTaskInput {
     @McpField("New task body. Plain text or simple HTML.")
     private String description;
 
-    @McpField("Account id of the new assignee. Pass an empty string to unassign.")
+    @McpField("Account id of the new assignee, from list_team_members. The assignee must be a member of the task's team. Pass an empty string to unassign.")
     private String assignedTo;
 
     @JsonDeserialize(using = McpZonedDateTimeDeserializer.class)
@@ -39,7 +39,7 @@ public class McpUpdateTaskInput {
     @McpField("New topic id, from list_topics on the task's team. Pass an empty string to remove the topic.")
     private String topicId;
 
-    @McpField("Account ids of the collaborators, from list_workspace_members. Replaces the whole list; pass an empty list to remove every collaborator.")
+    @McpField("Account ids of the collaborators, from list_team_members. Each collaborator must be a member of the task's team. Replaces the whole list; pass an empty list to remove every collaborator.")
     private List<String> collaboratorIds;
 
     @Valid

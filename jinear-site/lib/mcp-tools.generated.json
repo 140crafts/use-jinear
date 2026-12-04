@@ -573,7 +573,7 @@
         },
         "assignedTo" : {
           "type" : "string",
-          "description" : "Account id of the assignee, from list_workspace_members."
+          "description" : "Account id of the assignee, from list_team_members. The assignee must be a member of the task's team."
         },
         "startDate" : {
           "type" : "string",
@@ -599,7 +599,7 @@
         },
         "collaboratorIds" : {
           "type" : "array",
-          "description" : "Account ids of the collaborators, from list_workspace_members.",
+          "description" : "Account ids of the collaborators, from list_team_members. Each collaborator must be a member of the task's team.",
           "items" : {
             "type" : "string"
           }
@@ -3211,6 +3211,90 @@
       "openWorldHint" : false
     }
   }, {
+    "name" : "list_team_members",
+    "title" : "List team members",
+    "description" : "Lists team members with their account ids, one row for each membership, sorted by team and then by username. With a teamId it lists that one team, for example the team of a task from get_task; without it, every team the signed in account is in. The assignee and the collaborators of a task must be members of its team.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "teamId" : {
+          "type" : "string",
+          "description" : "Team id, for example the teamId of a task from get_task. Leave it out to list the members of every team the signed in account is in."
+        },
+        "page" : {
+          "type" : "integer",
+          "description" : "Zero based page number. Defaults to 0.",
+          "minimum" : 0
+        }
+      },
+      "required" : [ "workspaceId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "items" : {
+          "type" : "array",
+          "description" : "Team memberships, sorted by team and then by username.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "teamId" : {
+                "type" : "string",
+                "description" : "Team this membership belongs to."
+              },
+              "accountId" : {
+                "type" : "string",
+                "description" : "Account id. The assignee and the collaborators of a task in this team take this value."
+              },
+              "username" : {
+                "type" : "string",
+                "description" : "Account handle."
+              },
+              "role" : {
+                "type" : "string",
+                "description" : "Role in the team: ADMIN, MEMBER or GUEST."
+              }
+            },
+            "additionalProperties" : false
+          }
+        },
+        "page" : {
+          "type" : "integer",
+          "description" : "Zero based page number of this result."
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "description" : "Items per page."
+        },
+        "totalElements" : {
+          "type" : "integer",
+          "description" : "Total matching items across all pages."
+        },
+        "totalPages" : {
+          "type" : "integer",
+          "description" : "Total number of pages."
+        },
+        "hasNext" : {
+          "type" : "boolean",
+          "description" : "True when another page is available."
+        }
+      },
+      "required" : [ "items" ],
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "List team members",
+      "readOnlyHint" : true,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
     "name" : "list_teams",
     "title" : "List teams in a workspace",
     "description" : "Lists the teams inside a workspace. Tasks and boards belong to a team, so a teamId from here is needed before creating a task or reading a team's board.",
@@ -3431,7 +3515,7 @@
   }, {
     "name" : "list_workspace_members",
     "title" : "List workspace members",
-    "description" : "Lists the people in a workspace with their account ids. Use it to turn a person's name into the accountId that create_task and update_task take as an assignee.",
+    "description" : "Lists the people in a workspace with their account ids and workspace roles. Use it to turn a person's name into an accountId for filters such as the creator or assignee filters of list_tasks. The assignee and the collaborators of a task come from list_team_members, because they must be members of the task's team.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -4481,7 +4565,7 @@
         },
         "assignedTo" : {
           "type" : "string",
-          "description" : "Account id of the new assignee. Pass an empty string to unassign."
+          "description" : "Account id of the new assignee, from list_team_members. The assignee must be a member of the task's team. Pass an empty string to unassign."
         },
         "startDate" : {
           "type" : "string",
@@ -4499,14 +4583,14 @@
         },
         "collaboratorIds" : {
           "type" : "array",
-          "description" : "Account ids of the collaborators, from list_workspace_members. Replaces the whole list; pass an empty list to remove every collaborator.",
+          "description" : "Account ids of the collaborators, from list_team_members. Each collaborator must be a member of the task's team. Replaces the whole list; pass an empty list to remove every collaborator.",
           "items" : {
             "type" : "string"
           }
         },
         "customFieldValues" : {
           "type" : "array",
-          "description" : "Custom field values to change, from get_context. Each entry replaces the value of its field; an entry with only fieldId clears the field. Fields that are not in the list stay as they are.",
+          "description" : "Custom field values to change, from get_context. Each entry replaces the value of its field; an entry with only fieldId, or with an empty text or an empty id list, clears the field. Fields that are not in the list stay as they are.",
           "items" : {
             "type" : "object",
             "properties" : {
@@ -4671,6 +4755,7 @@
     "list_task_comments" : [ "tasks:read" ],
     "list_task_reminders" : [ "tasks:read" ],
     "list_tasks" : [ "tasks:read" ],
+    "list_team_members" : [ "workspace:read" ],
     "list_teams" : [ "workspace:read" ],
     "list_topics" : [ "workspace:read" ],
     "list_workflow_statuses" : [ "workspace:read" ],
