@@ -12,10 +12,12 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldValueRequest;
+import co.jinear.core.model.response.task.TaskResponse;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldValueService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -48,6 +50,7 @@ class TaskCustomFieldValueManagerTest {
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService = Mockito.mock(TaskCustomFieldRetrieveService.class);
     private final TaskCustomFieldValueService taskCustomFieldValueService = Mockito.mock(TaskCustomFieldValueService.class);
     private final TaskActivityService taskActivityService = Mockito.mock(TaskActivityService.class);
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService = Mockito.mock(TaskTeamVisibilityMaskService.class);
     private final TaskCustomFieldValueManager manager = new TaskCustomFieldValueManager(
             sessionInfoService,
             taskRetrieveService,
@@ -57,7 +60,8 @@ class TaskCustomFieldValueManagerTest {
             taskCustomFieldValueService,
             Mappers.getMapper(TaskCustomFieldVoConverter.class),
             new TaskCustomFieldActivityStateConverter(JsonMapper.builder().build()),
-            taskActivityService);
+            taskActivityService,
+            taskTeamVisibilityMaskService);
 
     private final TaskCustomFieldDto size = size();
 
@@ -181,5 +185,17 @@ class TaskCustomFieldValueManagerTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.not-available-in-task-team");
         Mockito.verifyNoInteractions(taskCustomFieldValueService);
+    }
+
+    @Test
+    void theResponseHasTheRelationsHiddenFromTheCallerMasked() {
+        TaskDto taskAfterUpdate = task(selected("size-m", "M"));
+        Mockito.when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(task(), taskAfterUpdate);
+        TaskDto taskWithHiddenRelationsMasked = task(selected("size-m", "M"));
+        Mockito.when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(taskWithHiddenRelationsMasked);
+
+        TaskResponse response = manager.replaceFieldValuesOfTask(TASK_ID, FIELD_ID, pick("size-m"));
+
+        assertThat(response.getTaskDto()).isSameAs(taskWithHiddenRelationsMasked);
     }
 }

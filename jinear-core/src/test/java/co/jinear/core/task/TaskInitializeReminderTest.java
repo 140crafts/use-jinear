@@ -20,7 +20,6 @@ import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
@@ -169,7 +168,6 @@ class TaskInitializeReminderTest {
                 Mockito.mock(TaskCustomFieldRetrieveService.class),
                 Mockito.mock(TaskCustomFieldValueValidator.class),
                 Mockito.mock(TaskCustomFieldVoConverter.class),
-                Mockito.mock(TeamMemberRetrieveService.class),
                 Mockito.mock(TaskTeamVisibilityMaskService.class));
     }
 

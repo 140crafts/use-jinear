@@ -11,6 +11,7 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldValueService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -33,6 +34,7 @@ public class TaskCustomFieldValueManager {
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     private final TaskCustomFieldActivityStateConverter taskCustomFieldActivityStateConverter;
     private final TaskActivityService taskActivityService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskResponse replaceFieldValuesOfTask(String taskId, String taskCustomFieldId, TaskCustomFieldValueRequest taskCustomFieldValueRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -45,7 +47,7 @@ public class TaskCustomFieldValueManager {
         taskCustomFieldValueService.replaceValuesOfTaskField(taskId, taskCustomFieldValueVo, currentAccountId);
         TaskDto taskDtoAfterUpdate = taskRetrieveService.retrieve(taskId);
         initializeActivityIfValuesChanged(currentAccountId, currentAccountSessionId, taskCustomFieldDto, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        return mapResponse(taskDtoAfterUpdate);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDtoAfterUpdate);
     }
 
     public TaskResponse clearFieldValuesOfTask(String taskId, String taskCustomFieldId) {
@@ -58,7 +60,7 @@ public class TaskCustomFieldValueManager {
         taskCustomFieldValueService.clearValuesOfTaskField(taskId, taskCustomFieldId, currentAccountId);
         TaskDto taskDtoAfterUpdate = taskRetrieveService.retrieve(taskId);
         initializeActivityIfValuesChanged(currentAccountId, currentAccountSessionId, taskCustomFieldDto, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        return mapResponse(taskDtoAfterUpdate);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDtoAfterUpdate);
     }
 
     private TaskDto retrieveTaskAndValidateAccess(String currentAccountId, String taskId) {
@@ -85,9 +87,10 @@ public class TaskCustomFieldValueManager {
         taskActivityService.initializeCustomFieldUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoAfterUpdate, taskCustomFieldDto.getTaskCustomFieldId(), oldStateJson, newStateJson);
     }
 
-    private TaskResponse mapResponse(TaskDto taskDto) {
+    private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
+        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
-        taskResponse.setTaskDto(taskDto);
+        taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;
     }
 }

@@ -139,7 +139,6 @@ class TaskInitializeCustomFieldTest {
                 taskCustomFieldRetrieveService,
                 new TaskCustomFieldValueValidator(Mockito.mock(TeamMemberRetrieveService.class)),
                 Mappers.getMapper(TaskCustomFieldVoConverter.class),
-                Mockito.mock(TeamMemberRetrieveService.class),
                 Mockito.mock(TaskTeamVisibilityMaskService.class));
     }
 }

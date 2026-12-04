@@ -150,8 +150,7 @@ class TaskInitializeResponseTest {
                 Mockito.mock(TaskCustomFieldRetrieveService.class),
                 Mockito.mock(TaskCustomFieldValueValidator.class),
                 Mockito.mock(TaskCustomFieldVoConverter.class),
-                teamMemberRetrieveService,
-                new TaskTeamVisibilityMaskService(new TaskTeamVisibilityTypeAccessValidator()));
+                new TaskTeamVisibilityMaskService(teamMemberRetrieveService, new TaskTeamVisibilityTypeAccessValidator()));
     }
 
     private TaskDto parentInTheSameTeam() {

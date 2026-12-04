@@ -7,7 +7,6 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
@@ -25,7 +24,6 @@ import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
@@ -66,7 +64,6 @@ public class TaskInitializeManager {
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
     private final TaskCustomFieldValueValidator taskCustomFieldValueValidator;
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskResponse initializeTask(TaskInitializeRequest taskInitializeRequest) {
@@ -94,15 +91,7 @@ public class TaskInitializeManager {
         taskActivityService.initializeNewTaskActivity(currentAccount, currentAccountSessionId, initializedTask);
         initializeTaskBoardActivity(taskInitializeRequest, currentAccount, currentAccountSessionId, initializedTask);
         initializeReminders(taskInitializeRequest, currentAccount, initializedTask);
-        TaskDto initializedTaskWithHiddenRelationsMasked = maskRelationsHiddenFromCurrentAccount(currentAccount, initializedTask);
-        return mapResponse(initializedTaskWithHiddenRelationsMasked);
-    }
-
-    private TaskDto maskRelationsHiddenFromCurrentAccount(String currentAccount, TaskDto initializedTask) {
-        Optional<TeamMemberDto> teamMembershipOfCurrentAccount = teamMemberRetrieveService.retrieveMembership(initializedTask.getWorkspaceId(), initializedTask.getTeamId(), currentAccount);
-        return teamMembershipOfCurrentAccount
-                .map(teamMemberDto -> taskTeamVisibilityMaskService.maskRelations(currentAccount, teamMemberDto, initializedTask))
-                .orElse(initializedTask);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccount, initializedTask);
     }
 
     private void validateCustomFieldValuesAndRequiredFields(TaskInitializeRequest taskInitializeRequest) {
@@ -225,9 +214,10 @@ public class TaskInitializeManager {
                 || Objects.nonNull(reminder.getSpecificRemindDate());
     }
 
-    private TaskResponse mapResponse(TaskDto taskDto) {
+    private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
+        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
-        taskResponse.setTaskDto(taskDto);
+        taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;
     }
 }
