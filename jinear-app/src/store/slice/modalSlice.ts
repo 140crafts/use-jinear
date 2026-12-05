@@ -1349,6 +1349,7 @@ export const selectTeamMemberPickerModalWorkspaceId = (state: RootState) => stat
 export const selectTeamMemberPickerModalMultiple = (state: RootState) => state.modal.teamMemberPickerModal?.multiple;
 export const selectTeamMemberPickerModalInitialSelectionOnMultiple = (state: RootState) =>
     state.modal.teamMemberPickerModal?.initialSelectionOnMultiple;
+export const selectTeamMemberPickerModalCurrentAccountId = (state: RootState) => state.modal.teamMemberPickerModal?.currentAccountId;
 export const selectTeamMemberPickerModalOnPick = (state: RootState) => state.modal.teamMemberPickerModal?.onPick;
 export const selectTeamMemberPickerModalTitle = (state: RootState) => state.modal.teamMemberPickerModal?.title;
 export const selectTeamMemberPickerModalOnRemove = (state: RootState) => state.modal.teamMemberPickerModal?.onRemove;

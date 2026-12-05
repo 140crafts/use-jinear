@@ -156,4 +156,16 @@ as
         </rollback>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-600-custom-field-change-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (121, '2026-12-04 00:00:00', null, null, 'WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD', 'TR', '${fieldName} Değişti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (122, '2026-12-04 00:00:00', null, null, 'WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD', 'EN', '${fieldName} Changed');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (121, 122);</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

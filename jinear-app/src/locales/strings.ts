@@ -2471,6 +2471,10 @@ const translations = {
         en: "No team member found",
         tr: "Hiçbir ekip üyesi bulunamadı"
     },
+    teamMemberPickerModalSelectedCount: {
+        en: "${count} selected",
+        tr: "${count} seçili"
+    },
     teamMemberPickerModalSelectButton: {
         en: "Select",
         tr: "Seç"
@@ -7354,8 +7358,8 @@ const translations = {
         tr: "Zorunlu"
     },
     taskCustomFieldDefinitionShownOnTaskRow: {
-        en: "On task row",
-        tr: "Görev satırında"
+        en: "On task rows and cards",
+        tr: "Görev satırlarında ve kartlarında"
     },
     taskCustomFieldDefinitionDragTooltip: {
         en: "Drag to reorder",
@@ -7502,12 +7506,12 @@ const translations = {
         tr: "Yeni bir görevin bu alanda değeri olmalı."
     },
     taskCustomFieldEditorShowOnTaskRowLabel: {
-        en: "Show on task row",
-        tr: "Görev satırında göster"
+        en: "Show on task rows and cards",
+        tr: "Görev satırlarında ve kartlarında göster"
     },
     taskCustomFieldEditorShowOnTaskRowDetail: {
-        en: "The value shows in task lists.",
-        tr: "Değer görev listelerinde görünür."
+        en: "The value shows in task lists and on board cards.",
+        tr: "Değer görev listelerinde ve pano kartlarında görünür."
     },
     taskCustomFieldEditorCancelButton: {
         en: "Cancel",

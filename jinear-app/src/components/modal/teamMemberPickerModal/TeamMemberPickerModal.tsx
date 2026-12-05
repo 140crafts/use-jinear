@@ -5,6 +5,7 @@ import type { TeamMemberDto } from "@/model/be/jinear-core";
 import { useRetrieveTeamMembersQuery } from "@/store/api/teamMemberApi";
 import {
   closeTeamMemberPickerModal,
+  selectTeamMemberPickerModalCurrentAccountId,
   selectTeamMemberPickerModalInitialSelectionOnMultiple,
   selectTeamMemberPickerModalMultiple,
   selectTeamMemberPickerModalOnPick,
@@ -17,11 +18,11 @@ import { useAppDispatch, useTypedSelector } from "@/store";
 
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, useEffect, useRef, useState } from "react";
-import { IoClose } from "react-icons/io5";
-import { LuCircleSlash } from "react-icons/lu";
+import { LuCheck, LuCircleSlash } from "react-icons/lu";
 import Modal from "../modal/Modal";
 import styles from "./TeamMemberPickerModal.module.css";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
+import GradientLine from "@/components/gradientLine/GradientLine";
 
 interface TeamMemberPickerModalProps {
 }
@@ -37,6 +38,7 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
   const teamId = useTypedSelector(selectTeamMemberPickerModalTeamId);
   const multiple = useTypedSelector(selectTeamMemberPickerModalMultiple);
   const initialSelectionOnMultiple = useTypedSelector(selectTeamMemberPickerModalInitialSelectionOnMultiple);
+  const currentAccountId = useTypedSelector(selectTeamMemberPickerModalCurrentAccountId);
   const onPick = useTypedSelector(selectTeamMemberPickerModalOnPick);
   const title = useTypedSelector(selectTeamMemberPickerModalTitle);
   const onRemove = useTypedSelector(selectTeamMemberPickerModalOnRemove);
@@ -80,27 +82,27 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
     dispatch(closeTeamMemberPickerModal());
   };
 
-  const addToSelected = (teamMemberDto: TeamMemberDto) => {
-    if (selectedTeamMembers.filter((t) => t.teamMemberId == teamMemberDto.teamMemberId).length == 0) {
+  const isSelected = (teamMemberDto: TeamMemberDto) =>
+    multiple
+      ? selectedTeamMembers.some((teamMember) => teamMember.teamMemberId == teamMemberDto.teamMemberId)
+      : teamMemberDto.accountId == currentAccountId;
+
+  const toggleSelected = (teamMemberDto: TeamMemberDto) => {
+    if (isSelected(teamMemberDto)) {
+      setSelectedTeamMembers(selectedTeamMembers.filter((teamMember) => teamMember.teamMemberId != teamMemberDto.teamMemberId));
+    } else {
       setSelectedTeamMembers([...selectedTeamMembers, teamMemberDto]);
     }
   };
 
-  const removeFromSelected = (selectedTeamMemberDto: TeamMemberDto) => {
-    const filtered = selectedTeamMembers.filter(
-      (teamMemberDto) => teamMemberDto.teamMemberId != selectedTeamMemberDto.teamMemberId
-    );
-    setSelectedTeamMembers(filtered);
-  };
-
   const pickAndClose = (selectedTeamMemberDto: TeamMemberDto) => {
     onPick?.([selectedTeamMemberDto]);
-    close?.();
+    close();
   };
 
   const submitPickedAndClose = () => {
     onPick?.(selectedTeamMembers);
-    close?.();
+    close();
   };
 
   const removeAndClose = () => {
@@ -117,7 +119,7 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
       requestClose={close}
       height={"height-medium-or-full"}
     >
-      <div className={styles.content}>
+      <div className={styles.searchBar}>
         <input
           ref={inputRef}
           type={"text"}
@@ -127,78 +129,68 @@ const TeamMemberPickerModal: React.FC<TeamMemberPickerModalProps> = ({}) => {
           onChange={onTextChange}
         />
       </div>
+      <div className={styles.line}>
+        <GradientLine />
+      </div>
 
       <div className={styles.list}>
         {!multiple && onRemove && (
-          <Button variant={ButtonVariants.default} className={styles.listItemButton} onClick={removeAndClose}>
-            <span className={styles.listItemIcon}>
-              <LuCircleSlash />
-            </span>
-            {t("teamMemberPickerModalNoMember")}
+          <Button className={styles.row} onClick={removeAndClose}>
+            <LuCircleSlash className={styles.rowIcon} />
+            <span className={styles.name}>{t("teamMemberPickerModalNoMember")}</span>
+            <div className={styles.state}>{!currentAccountId && <LuCheck />}</div>
           </Button>
         )}
+
         {filteredList.map((teamMemberDto) => (
           <Button
             key={`team-member-search-result-list-${teamMemberDto.teamMemberId}`}
-            variant={ButtonVariants.default}
-            className={styles.listItemButton}
-            onClick={() => {
-              multiple ? addToSelected(teamMemberDto) : pickAndClose(teamMemberDto);
-            }}
+            className={styles.row}
+            onClick={() => (multiple ? toggleSelected(teamMemberDto) : pickAndClose(teamMemberDto))}
           >
-            <ProfilePhoto
-              boringAvatarKey={teamMemberDto.account.accountId || ""}
-              url={teamMemberDto.account.profilePicture?.url}
-              wrapperClassName={styles.profilePic}
-            />
-            {teamMemberDto.account.username}
+            <div className={styles.rowIcon}>
+              <ProfilePhoto
+                boringAvatarKey={teamMemberDto.account.accountId || ""}
+                url={teamMemberDto.account.profilePicture?.url}
+                wrapperClassName={styles.profilePic}
+              />
+            </div>
+            <span className={styles.name}>{teamMemberDto.account.username}</span>
+            <div className={styles.state}>{isSelected(teamMemberDto) && <LuCheck />}</div>
           </Button>
         ))}
 
-        <div className={styles.messageContainer}>
-          {teamMemberListResponse && filteredList?.length == 0 && <div>{t("teamMemberPickerModalEmptyState")}</div>}
-          {isFetching && teamMemberListResponse == null && <CircularLoading size={17} />}
-        </div>
+        {isFetching && teamMemberListResponse == null && (
+          <div className={styles.messageContainer}>
+            <CircularLoading size={17} />
+          </div>
+        )}
+
+        {teamMemberListResponse && filteredList.length == 0 && (
+          <div className={styles.messageContainer}>{t("teamMemberPickerModalEmptyState")}</div>
+        )}
       </div>
 
-      {multiple && selectedTeamMembers.length != 0 && (
-        <div className={styles.selectedTopicListContainer}>
-          {selectedTeamMembers.map((teamMember) => (
-            <div key={`selected-team-member-${teamMember.teamMemberId}`} className={styles.selectedTopicContainer}>
-              <div className={styles.selectedTopicName}>
-                <ProfilePhoto
-                  boringAvatarKey={teamMember.account.accountId || ""}
-                  url={teamMember.account.profilePicture?.url}
-                  wrapperClassName={styles.profilePic}
-                />
-                {teamMember.account.username}
-              </div>
-              <Button
-                variant={ButtonVariants.filled2}
-                className={styles.selectedTopicUnselectButton}
-                onClick={() => removeFromSelected(teamMember)}
-              >
-                <IoClose />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
       {multiple && (
-        <div className={styles.actionBar}>
-          <Button heightVariant={ButtonHeight.short} onClick={close}>
-            {t("teamMemberPickerModalCancelButton")}
-          </Button>
-          <Button
-            heightVariant={ButtonHeight.short}
-            variant={ButtonVariants.contrast}
-            className={styles.contButton}
-            onClick={submitPickedAndClose}
-            shortcut="pickerConfirm"
-            disabled={selectedTeamMembers?.length == 0 && !multiple}
-          >
-            {t("teamMemberPickerModalSelectButton")}
-          </Button>
+        <div className={styles.footer}>
+          <GradientLine />
+          <div className={styles.actionBar}>
+            <span className={styles.selectedCount}>
+              {t("teamMemberPickerModalSelectedCount").replace("${count}", `${selectedTeamMembers.length}`)}
+            </span>
+            <Button heightVariant={ButtonHeight.short} onClick={close}>
+              {t("teamMemberPickerModalCancelButton")}
+            </Button>
+            <Button
+              heightVariant={ButtonHeight.short}
+              variant={ButtonVariants.contrast}
+              className={styles.contButton}
+              onClick={submitPickedAndClose}
+              shortcut="pickerConfirm"
+            >
+              {t("teamMemberPickerModalSelectButton")}
+            </Button>
+          </div>
         </div>
       )}
     </Modal>

@@ -84,7 +84,7 @@ public class TaskCustomFieldValueManager {
         }
         String oldStateJson = taskCustomFieldActivityStateConverter.writeAsJson(oldState);
         String newStateJson = taskCustomFieldActivityStateConverter.writeAsJson(newState);
-        taskActivityService.initializeCustomFieldUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoAfterUpdate, taskCustomFieldDto.getTaskCustomFieldId(), oldStateJson, newStateJson);
+        taskActivityService.initializeCustomFieldUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoAfterUpdate, taskCustomFieldDto.getTaskCustomFieldId(), taskCustomFieldDto.getName(), oldStateJson, newStateJson);
     }
 
     private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {

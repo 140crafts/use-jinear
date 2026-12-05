@@ -132,6 +132,7 @@ class TaskCustomFieldValueManagerTest {
                 Mockito.eq(SESSION),
                 any(TaskDto.class),
                 Mockito.eq(FIELD_ID),
+                Mockito.eq("Size"),
                 Mockito.eq("{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[]}"),
                 Mockito.eq("{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[{\"optionIdOrAccountId\":\"size-m\",\"label\":\"M\"}]}"));
     }

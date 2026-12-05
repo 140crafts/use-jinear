@@ -50,11 +50,13 @@ public class TaskSubscriptionMailSendConverter {
             entry(CHECKLIST_ITEM_LABEL_CHANGED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_LABEL_CHANGED),
             entry(CHECKLIST_ITEM_REMOVED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_REMOVED),
             entry(CHECKLIST_ITEM_INITIALIZED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_INITIALIZED),
-            entry(TASK_NEW_COMMENT, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT)
+            entry(TASK_NEW_COMMENT, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT),
+            entry(TASK_UPDATE_CUSTOM_FIELD, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD)
     );
 
     private static final String MAIL_BODY_TITLE = "${notificationTitle}";
     private static final String MAIL_BODY_TEXT = "[${taskTag}] ${taskTitle}";
+    private static final String CUSTOM_FIELD_NAME_TITLE_ARGUMENT = "fieldName";
 
     public GenericInfoWithSubInfoMailWithCtaButtonVo mapToGenericMailWithSubInfoMailVo(TaskSubscriptionWithCommunicationPreferencesDto subscription,
                                                                                        NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
@@ -80,10 +82,21 @@ public class TaskSubscriptionMailSendConverter {
 
     private String retrieveMailBodyTitle(TaskSubscriptionWithCommunicationPreferencesDto subscription, NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
         LocaleStringType titleLocaleStringType = TITLE_MAP.getOrDefault(notifyTaskSubscribersVo.getWorkspaceActivityType(), WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_GENERIC_ACTIVITY);
-        String notificationTitle = localeStringService.retrieveLocalString(titleLocaleStringType, subscription.getLocaleType());
+        String notificationTitleTemplate = localeStringService.retrieveLocalString(titleLocaleStringType, subscription.getLocaleType());
+        Map<String, String> titleArguments = titleArgumentsOf(notifyTaskSubscribersVo);
+        StringSubstitutor titleSubstitutorThatLeavesUserTextAsItIs = new StringSubstitutor(titleArguments);
+        titleSubstitutorThatLeavesUserTextAsItIs.setDisableSubstitutionInValues(true);
+        String notificationTitle = titleSubstitutorThatLeavesUserTextAsItIs.replace(notificationTitleTemplate);
 
         StringSubstitutor sub = new StringSubstitutor(Map.of("notificationTitle", notificationTitle));
+        sub.setDisableSubstitutionInValues(true);
         return sub.replace(MAIL_BODY_TITLE);
+    }
+
+    private Map<String, String> titleArgumentsOf(NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
+        return Optional.ofNullable(notifyTaskSubscribersVo.getCustomFieldName())
+                .map(customFieldName -> Map.of(CUSTOM_FIELD_NAME_TITLE_ARGUMENT, customFieldName))
+                .orElseGet(Map::of);
     }
 
     private String retrieveMailBodyText(NotifyTaskSubscribersVo notifyTaskSubscribersVo, String taskTag) {

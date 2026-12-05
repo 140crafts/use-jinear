@@ -52,7 +52,8 @@ public class TaskSubscriptionNotificationSendConverter {
             entry(CHECKLIST_ITEM_INITIALIZED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_INITIALIZED),
             entry(TASK_NEW_COMMENT, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT),
             entry(ATTACHMENT_ADDED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_ADDED),
-            entry(ATTACHMENT_DELETED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_DELETED)
+            entry(ATTACHMENT_DELETED, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_DELETED),
+            entry(TASK_UPDATE_CUSTOM_FIELD, WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD)
     );
 
     public static final Map<WorkspaceActivityType, NotificationType> NOTIFICATION_TYPE_MAP = Map.ofEntries(
@@ -76,10 +77,12 @@ public class TaskSubscriptionNotificationSendConverter {
             entry(CHECKLIST_ITEM_INITIALIZED, NotificationType.CHECKLIST_ITEM_INITIALIZED),
             entry(TASK_NEW_COMMENT, NotificationType.TASK_NEW_COMMENT),
             entry(ATTACHMENT_ADDED, NotificationType.TASK_ATTACHMENT_ADDED),
-            entry(ATTACHMENT_DELETED, NotificationType.TASK_ATTACHMENT_DELETED)
+            entry(ATTACHMENT_DELETED, NotificationType.TASK_ATTACHMENT_DELETED),
+            entry(TASK_UPDATE_CUSTOM_FIELD, NotificationType.TASK_UPDATE_CUSTOM_FIELD)
     );
 
     private static final String NOTIFICATION_TEXT = "[${taskTag}] ${taskTitle}";
+    private static final String CUSTOM_FIELD_NAME_TITLE_ARGUMENT = "fieldName";
 
     public NotificationSendVo mapToNotificationSendVo(TaskSubscriptionWithCommunicationPreferencesDto subscription,
                                                       NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
@@ -110,7 +113,17 @@ public class TaskSubscriptionNotificationSendConverter {
 
     private String retrieveNotificationTitle(TaskSubscriptionWithCommunicationPreferencesDto subscription, NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
         LocaleStringType titleLocaleStringType = TITLE_MAP.getOrDefault(notifyTaskSubscribersVo.getWorkspaceActivityType(), WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_GENERIC_ACTIVITY);
-        return localeStringService.retrieveLocalString(titleLocaleStringType, subscription.getLocaleType());
+        String titleTemplate = localeStringService.retrieveLocalString(titleLocaleStringType, subscription.getLocaleType());
+        Map<String, String> titleArguments = titleArgumentsOf(notifyTaskSubscribersVo);
+        StringSubstitutor titleSubstitutorThatLeavesUserTextAsItIs = new StringSubstitutor(titleArguments);
+        titleSubstitutorThatLeavesUserTextAsItIs.setDisableSubstitutionInValues(true);
+        return titleSubstitutorThatLeavesUserTextAsItIs.replace(titleTemplate);
+    }
+
+    private Map<String, String> titleArgumentsOf(NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
+        return Optional.ofNullable(notifyTaskSubscribersVo.getCustomFieldName())
+                .map(customFieldName -> Map.of(CUSTOM_FIELD_NAME_TITLE_ARGUMENT, customFieldName))
+                .orElseGet(Map::of);
     }
 
     private String retrieveNotificationText(TaskDto taskDto, String taskTag) {

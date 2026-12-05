@@ -56,6 +56,7 @@ export const useTaskCustomFieldMemberPicker = ({
             teamId: teamIdOfTask,
             multiple: taskCustomField.allowMultipleValues,
             initialSelectionOnMultiple: pickedTeamMembers,
+            currentAccountId: pickedTeamMemberAccountIds[0],
             title: taskCustomField.name,
             onPick: changePickedTeamMembers,
             onRemove: taskCustomField.required ? undefined : clearPickedMembers

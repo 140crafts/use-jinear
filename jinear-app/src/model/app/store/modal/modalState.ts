@@ -208,6 +208,7 @@ export interface TeamMemberPickerModalState extends ModalState {
     teamId?: string;
     multiple?: boolean;
     initialSelectionOnMultiple?: TeamMemberDto[];
+    currentAccountId?: string | null;
     onPick?: (pickedList: TeamMemberDto[]) => void;
     title?: string;
     onRemove?: () => void;

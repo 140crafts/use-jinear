@@ -16,4 +16,6 @@ public class NotifyTaskSubscribersVo {
     private WorkspaceActivityType workspaceActivityType;
     @Nullable
     private String performingAccountSessionId;
+    @Nullable
+    private String customFieldName;
 }
