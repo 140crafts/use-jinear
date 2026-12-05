@@ -37,6 +37,8 @@
 
 .tiptap :global(.tableWrapper) {
   overflow-x: auto;
+  /* A table with resized columns must scroll here, not widen the whole page through the layout flex items. */
+  contain: inline-size;
   margin: 0.75rem 0;
 }
 

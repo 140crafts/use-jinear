@@ -48,7 +48,9 @@ export const buildEditorExtensions = ({
             // Emit the .tableWrapper div from renderHTML too, not just from the editable TableView,
             // so read-only renders get the horizontal scroll container as well.
             renderWrapper: true,
-            lastColumnResizable: false
+            lastColumnResizable: false,
+            // Also the floor of columns with no set width; the default 25px lets them shrink to one letter on phones.
+            cellMinWidth: 100
         }
     }),
     // Task lists serialize their state into data attributes only. Tiptap's stock renderHTML emits
