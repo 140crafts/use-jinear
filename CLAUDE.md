@@ -131,6 +131,33 @@ on them; use them as reference when building their replacements.
 - Any new property, docker compose change etc. should also be added to installation-scripts, docs and if necessary README.md.
 - After a change to the TipTap editor extensions in jinear-app, run `yarn build:note-crdt` and commit `note-crdt.bundle.js`. An old bundle deletes nodes it does not know when an agent edits a note.
 
+## Working Together (hard rule)
+
+Build a large feature together with the maintainer, one part at a time, as in pair
+programming. Never build the whole feature alone in one session.
+
+Why: one large result is too hard to review. When the direction changes halfway, much
+of the work becomes partly wrong, and mistakes hide in it.
+
+A feature is large when it touches more than one layer or project (database, API, MCP,
+jinear-app), or when the result cannot be reviewed in one short sitting. A small fix or
+a change in one layer is not large.
+
+For a large feature:
+
+1. Before you write code, propose a split into small parts. Each part is one reviewable
+   step, for example "tables and entities", "definition endpoints", "value endpoints",
+   "MCP tools". Agree on the split and on the first part.
+2. Build only the agreed part. Then stop and report what changed, what you decided on
+   your own, and the open questions. Make the part small enough that the maintainer can
+   read all of it.
+3. Wait for the review and for an explicit go-ahead before the next part. Do not start
+   the next part on your own judgment, even when the next step looks obvious.
+4. When the direction changes, update the split first, then change the code.
+
+This applies also when the request says "proceed with the feature" or "do the backend
+part". Answer with the split and build only the first part.
+
 ## Coding Style
 
 CODING_STYLE.md holds the house coding rules. Read it before writing code, and follow it.

@@ -9,6 +9,7 @@ import TaskDetailContext from "./context/TaskDetailContext";
 import TaskActionBar from "./taskActionBar/TaskActionBar";
 import TaskBody from "./taskBody/TaskBody";
 import TaskChecklistContainer from "./taskChecklistContainer/TaskChecklistContainer";
+import TaskCustomFieldsSection from "./taskCustomFieldsSection/TaskCustomFieldsSection";
 import TaskComments from "./taskComments/TaskComments";
 import TaskHasUpdatesInfo from "./taskHasUpdatesInfo/TaskHasUpdatesInfo";
 import TaskMediaList from "./taskMediaList/TaskMediaList";
@@ -94,6 +95,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
                     <TaskBody className={styles.taskBody}/>
                     <TaskActionBar className={styles.taskInfo}/>
                     <div className={styles.sections}>
+                        <TaskCustomFieldsSection/>
                         <TaskSubtaskList/>
                         <TaskChecklistContainer/>
                         {filePermissionsExists && (

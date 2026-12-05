@@ -89,7 +89,8 @@ public class WorkspaceActivityDetailRetrieveService {
             TASK_BOARD_ENTRY_ORDER_CHANGE,
             TASK_NEW_COMMENT,
             TASK_PROJECT_ASSIGNMENT_UPDATE,
-            TASK_MILESTONE_ASSIGNMENT_UPDATE
+            TASK_MILESTONE_ASSIGNMENT_UPDATE,
+            TASK_UPDATE_CUSTOM_FIELD
     );
 
     private final RichTextRetrieveService richTextRetrieveService;

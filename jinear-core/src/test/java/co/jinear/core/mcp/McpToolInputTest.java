@@ -7,6 +7,7 @@ import co.jinear.core.exception.NotValidException;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.task.ListTasksTool;
 import co.jinear.core.manager.mcp.tool.task.UpdateTaskTool;
+import co.jinear.core.manager.task.TaskCustomFieldValueManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
 import co.jinear.core.model.dto.PageDto;
@@ -24,6 +25,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectTeamListingService;
 import co.jinear.core.service.task.TaskListingService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.validation.Validation;
@@ -154,7 +156,7 @@ class McpToolInputTest {
     @Test
     void updateTaskRefusesOneDateOnRatherThanClearingTheOther() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("""
                 {"taskId":"task-1","dueDate":"2026-09-01"}
@@ -168,7 +170,7 @@ class McpToolInputTest {
     @Test
     void updateTaskAcceptsBothDatesTogether() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("""
                 {"taskId":"task-1","startDate":"2026-09-01","dueDate":"2026-09-05"}
@@ -181,7 +183,7 @@ class McpToolInputTest {
     @Test
     void updateTaskDoesNotCallTitleRequiredOnAnOptionalField() throws Exception {
         TaskUpdateManager manager = Mockito.mock(TaskUpdateManager.class);
-        UpdateTaskTool tool = new UpdateTaskTool(manager);
+        UpdateTaskTool tool = new UpdateTaskTool(manager, Mockito.mock(TaskCustomFieldValueManager.class));
 
         McpToolResult result = tool.call(context(), args("{\"taskId\":\"task-1\",\"title\":\"\"}"));
 
@@ -191,7 +193,7 @@ class McpToolInputTest {
 
     @Test
     void aToolIsConstructibleWithItsOwnDependenciesAlone() {
-        UpdateTaskTool tool = new UpdateTaskTool(Mockito.mock(TaskUpdateManager.class));
+        UpdateTaskTool tool = new UpdateTaskTool(Mockito.mock(TaskUpdateManager.class), Mockito.mock(TaskCustomFieldValueManager.class));
 
         assertThat(tool.name()).isEqualTo("update_task");
     }
@@ -206,7 +208,8 @@ class McpToolInputTest {
                 Mockito.mock(TeamMemberRetrieveService.class),
                 Mockito.mock(TaskFilterRequestConverter.class),
                 Mockito.mock(ProjectTeamListingService.class),
-                Mockito.mock(MilestoneRetrieveService.class));
+                Mockito.mock(MilestoneRetrieveService.class),
+                Mockito.mock(TaskTeamVisibilityMaskService.class));
         TaskFilterRequest request = new TaskFilterRequest();
         request.setWorkspaceId("w");
         request.setSort(FilterSort.TASK_BOARD_ORDER);

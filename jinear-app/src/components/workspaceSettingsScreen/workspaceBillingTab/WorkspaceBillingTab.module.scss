@@ -1,0 +1,30 @@
+@use "../../../styles/breakpoints.scss" as *;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.workspaceTierContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.workspaceTierLabelContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.upgradeButton {
+  align-self: flex-end;
+}
+
+@media (max-width: $tablet) {
+  .upgradeButton {
+    margin-top: 0.5rem;
+  }
+}

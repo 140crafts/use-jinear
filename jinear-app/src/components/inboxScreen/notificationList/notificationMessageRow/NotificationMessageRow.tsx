@@ -46,6 +46,7 @@ const NOTIFICATION_ICON_MAP = {
   MESSAGING_NEW_MESSAGE_CONVERSATION:LuMessagesSquare,
   TASK_ATTACHMENT_ADDED: IoDocumentAttachOutline,
   TASK_ATTACHMENT_DELETED: IoTrashBinOutline,
+  TASK_UPDATE_CUSTOM_FIELD: IoReaderOutline,
   default: IoNotificationsOutline,
 };
 

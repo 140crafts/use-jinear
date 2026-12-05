@@ -8,6 +8,7 @@ import co.jinear.core.model.response.task.TaskBoardListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskBoardRetrieveResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardListingService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
@@ -21,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -36,6 +38,7 @@ public class TaskBoardListingManager {
     private final TaskAccessValidator taskAccessValidator;
     private final TaskBoardEntryListingService taskBoardEntryListingService;
     private final TaskRetrieveService taskRetrieveService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskBoardRetrieveResponse retrieve(String taskBoardId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -74,14 +77,20 @@ public class TaskBoardListingManager {
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskId);
         taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         log.info("Retrieve tasks board and recent boards has started. currentAccountId: {}", currentAccountId);
-        List<TaskBoardEntryDetailedDto> taskAlreadyInTheseBoards = retrieveTasksBoards(taskId);
+        List<TaskBoardEntryDetailedDto> taskAlreadyInTheseBoards = retrieveTasksBoardsWithRelationsHiddenFromAccountMasked(currentAccountId, taskId);
         PageDto<TaskBoardDto> recentBoardsPageDto = retrieveRecentBoardsTaskNotInAndFilterByName(taskDto, taskAlreadyInTheseBoards, filterRecentsByName);
         TaskAndTaskBoardRelationDto taskAndTaskBoardRelation = mapTaskAndTaskBoardRelationDto(taskAlreadyInTheseBoards, recentBoardsPageDto);
         return mapResponse(taskAndTaskBoardRelation);
     }
 
-    private List<TaskBoardEntryDetailedDto> retrieveTasksBoards(String taskId) {
-        return taskBoardEntryListingService.retrieveAllEntriesRelatedWithTask(taskId);
+    private List<TaskBoardEntryDetailedDto> retrieveTasksBoardsWithRelationsHiddenFromAccountMasked(String accountId, String taskId) {
+        List<TaskBoardEntryDetailedDto> tasksBoardEntries = taskBoardEntryListingService.retrieveAllEntriesRelatedWithTask(taskId);
+        List<TaskDto> taskOfEachEntry = tasksBoardEntries.stream()
+                .map(TaskBoardEntryDto::getTask)
+                .filter(Objects::nonNull)
+                .toList();
+        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, taskOfEachEntry);
+        return tasksBoardEntries;
     }
 
     private PageDto<TaskBoardDto> retrieveRecentBoardsTaskNotInAndFilterByName(TaskDto taskDto, List<TaskBoardEntryDetailedDto> taskAlreadyInTheseBoards, String filterRecentsByName) {

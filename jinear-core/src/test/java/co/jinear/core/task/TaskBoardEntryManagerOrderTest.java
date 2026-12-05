@@ -14,8 +14,8 @@ import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
-import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -38,7 +38,6 @@ class TaskBoardEntryManagerOrderTest {
             Mockito.mock(SessionInfoService.class),
             taskBoardEntryOperationService,
             taskBoardEntryRetrieveService,
-            Mockito.mock(TaskBoardEntryListingService.class),
             Mockito.mock(TaskBoardEntryInitializeRequestConverter.class),
             Mockito.mock(PassiveService.class),
             Mockito.mock(TaskBoardRetrieveService.class),
@@ -47,7 +46,8 @@ class TaskBoardEntryManagerOrderTest {
             Mockito.mock(TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter.class),
             Mockito.mock(TeamMemberRetrieveService.class),
             Mockito.mock(TaskListingService.class),
-            Mockito.mock(TaskDtoToTaskBoardEntryDtoConverter.class));
+            Mockito.mock(TaskDtoToTaskBoardEntryDtoConverter.class),
+            Mockito.mock(TaskTeamVisibilityMaskService.class));
 
     @BeforeEach
     void anOpenBoardWithOrdersZeroToTwo() {

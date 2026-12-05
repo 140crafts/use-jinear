@@ -1,5 +1,6 @@
 package co.jinear.core.model.vo.task;
 
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -30,4 +31,5 @@ public class TaskInitializeVo {
     private String projectId;
     private String milestoneId;
     private List<String> collaboratorIds;
+    private List<TaskCustomFieldValueVo> customFieldValues;
 }

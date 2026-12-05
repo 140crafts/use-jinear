@@ -1,0 +1,19 @@
+.inputWithValidationError {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pillInput {
+  box-sizing: border-box;
+  min-width: 6rem;
+  max-width: 18rem;
+  min-height: 0;
+  padding: 0.25rem 0.75rem;
+  border-color: var(--c-primary-shade-1);
+}
+
+.validationError {
+  color: var(--c-ERROR_RED);
+}

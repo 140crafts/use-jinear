@@ -1,0 +1,55 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  border-radius: var(--border-radius);
+}
+
+.container:hover {
+  background-color: var(--c-primary-shade-0);
+}
+
+.container:hover .actionContainer {
+  display: flex;
+}
+
+.dragHandle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-secondary-shade-0-op05);
+  cursor: var(--cursor-grab);
+}
+
+.dragHandle:active {
+  cursor: var(--cursor-grabbing);
+}
+
+.colorInput {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: var(--cursor-pointer);
+}
+
+.labelInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.actionContainer {
+  display: none;
+  flex-direction: row;
+  gap: 0.5ch;
+}
+
+@media (hover: none) {
+  .actionContainer {
+    display: flex;
+  }
+}

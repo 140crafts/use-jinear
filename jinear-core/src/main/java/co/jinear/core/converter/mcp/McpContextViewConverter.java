@@ -3,6 +3,8 @@ package co.jinear.core.converter.mcp;
 import co.jinear.core.model.dto.account.AccountContextDto;
 import co.jinear.core.model.dto.account.AccountContextTeamDto;
 import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
@@ -11,6 +13,8 @@ import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.mcp.view.McpContextAccountView;
+import co.jinear.core.model.mcp.view.McpContextCustomFieldOptionView;
+import co.jinear.core.model.mcp.view.McpContextCustomFieldView;
 import co.jinear.core.model.mcp.view.McpContextDefaultsView;
 import co.jinear.core.model.mcp.view.McpContextMemberView;
 import co.jinear.core.model.mcp.view.McpContextTeamView;
@@ -28,6 +32,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Component
 public class McpContextViewConverter {
@@ -116,6 +121,7 @@ public class McpContextViewConverter {
         TeamDto team = membership.getTeam();
         List<McpContextWorkflowStatusView> statuses = workflowStatuses(dto.getWorkflowStatuses());
         List<McpContextTopicView> topics = topics(dto.getTopics());
+        List<McpContextCustomFieldView> customFields = customFields(dto.getWorkspaceAndTeamCustomFieldsCombined());
         McpContextTeamView view = new McpContextTeamView();
         view.setTeamId(team.getTeamId());
         view.setName(team.getName());
@@ -123,6 +129,7 @@ public class McpContextViewConverter {
         view.setRole(name(membership.getRole()));
         view.setStatuses(statuses);
         view.setTopics(topics);
+        view.setCustomFields(customFields);
         return view;
     }
 
@@ -147,6 +154,37 @@ public class McpContextViewConverter {
             topics.add(view);
         }
         return topics;
+    }
+
+    private List<McpContextCustomFieldView> customFields(List<TaskCustomFieldDto> dtos) {
+        return Optional.ofNullable(dtos)
+                .orElseGet(List::of)
+                .stream()
+                .map(this::customField)
+                .toList();
+    }
+
+    private McpContextCustomFieldView customField(TaskCustomFieldDto dto) {
+        List<McpContextCustomFieldOptionView> activeOptions = dto.getActiveOptions().stream()
+                .map(this::customFieldOption)
+                .toList();
+        McpContextCustomFieldView view = new McpContextCustomFieldView();
+        view.setFieldId(dto.getTaskCustomFieldId());
+        view.setName(dto.getName());
+        view.setType(name(dto.getFieldType()));
+        view.setRequired(dto.getRequired());
+        view.setAllowMultipleValues(dto.getAllowMultipleValues());
+        view.setMaxDecimalPlaces(dto.getMaxDecimalPlaces());
+        view.setWorkspaceField(Objects.isNull(dto.getTeamId()));
+        view.setActiveOptions(activeOptions);
+        return view;
+    }
+
+    private McpContextCustomFieldOptionView customFieldOption(TaskCustomFieldOptionDto dto) {
+        McpContextCustomFieldOptionView view = new McpContextCustomFieldOptionView();
+        view.setOptionId(dto.getTaskCustomFieldOptionId());
+        view.setLabel(dto.getLabel());
+        return view;
     }
 
     private String offsetDateTime(ZonedDateTime value) {

@@ -10,6 +10,8 @@ import jakarta.validation.constraints.NotNull;
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.lang.reflect.Modifier;
@@ -135,6 +137,11 @@ public class McpSchemaGenerator {
             node.setFormat(McpSchemaNode.FORMAT_DATE_TIME);
             return node;
         }
+        if (LocalDate.class.equals(type)) {
+            McpSchemaNode node = McpSchemaNode.of(McpSchemaNode.TYPE_STRING, description);
+            node.setFormat(McpSchemaNode.FORMAT_DATE);
+            return node;
+        }
         if (type.isEnum()) {
             McpSchemaNode node = McpSchemaNode.of(McpSchemaNode.TYPE_STRING, description);
             node.setEnumValues(constantsOf(type));
@@ -142,10 +149,17 @@ public class McpSchemaGenerator {
         }
         if (List.class.equals(type)) {
             McpSchemaNode node = McpSchemaNode.of(McpSchemaNode.TYPE_ARRAY, description);
-            node.setItems(typed(elementTypeOf(genericType), null, null));
+            node.setItems(inputItem(elementTypeOf(genericType)));
             return node;
         }
         return McpSchemaNode.of(jsonTypeOf(type), description);
+    }
+
+    private static McpSchemaNode inputItem(Class<?> itemType) {
+        if (publishedFields(itemType).isEmpty()) {
+            return typed(itemType, null, null);
+        }
+        return forInput(itemType);
     }
 
     private static Class<?> elementTypeOf(Type genericType) {
@@ -215,6 +229,9 @@ public class McpSchemaGenerator {
         }
         if (Boolean.class.equals(type) || boolean.class.equals(type)) {
             return McpSchemaNode.TYPE_BOOLEAN;
+        }
+        if (BigDecimal.class.equals(type)) {
+            return McpSchemaNode.TYPE_NUMBER;
         }
         throw new BusinessException("mcp.error.unsupported-payload-field-type");
     }

@@ -31,24 +31,6 @@
   display: flex;
 }
 
-.workspaceTierContainer {
-  margin-top: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  align-items: flex-start;
-}
-
-.workspaceTierLabelContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.upgradeButton {
-  align-self: flex-end;
-}
-
 @media (max-width: $tablet) {
   .profileContainer {
     display: flex;
@@ -57,8 +39,5 @@
   }
   .infoContainer {
     width: unset;
-  }
-  .upgradeButton {
-    margin-top: 0.5rem;
   }
 }

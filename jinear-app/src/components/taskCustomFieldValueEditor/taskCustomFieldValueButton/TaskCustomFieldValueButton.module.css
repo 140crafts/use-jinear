@@ -1,0 +1,26 @@
+.valueButton {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.4rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--c-text-color);
+  background: none;
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: var(--cursor-pointer);
+}
+
+.valueButton:hover:not(:disabled) {
+  background-color: var(--c-primary-shade-0);
+}
+
+.valueButton:disabled {
+  cursor: default;
+}
+
+.empty {
+  color: var(--c-secondary-shade-0-op05);
+}

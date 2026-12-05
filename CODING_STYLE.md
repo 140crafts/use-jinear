@@ -89,6 +89,27 @@ Keep it, because it makes the endpoint list easier to read. Reference:
 Generated files, such as `jinear-core/jinear-core.ts`, and third-party code keep the comments
 that their generator or their authors wrote.
 
+## Naming
+
+Applies to all code in this repo: classes, methods, variables, parameters, constants, files,
+endpoints and keys.
+
+A name tells everything that the thing holds or does. A long name is correct when the meaning
+needs it. A short name that hides part of the meaning is a defect, because the reader then
+guesses, and a wrong guess becomes a wrong review or a wrong fix.
+
+- Name a method after everything it returns or changes. When a method returns more than its
+  name says, rename the method.
+- Name a variable or a parameter after what it really holds, not after a part of it.
+- Do not shorten a name to make the line shorter. Break the line instead.
+- When a change makes a name partly wrong, rename it in the same change.
+
+- Legitimate: `retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(workspaceId, teamId)` for a
+  method that returns the workspace fields and the fields of one team in one list.
+- Not legitimate: `retrieveTeamFields` for that method, or `teamFields` and `taskFields` for its
+  result. In the first draft of the custom fields in `TaskInitializeManager`, the name
+  `teamFields` made the reader think that the required workspace fields were not checked.
+
 ## Backend - Java
 
 Applies to `jinear-core` and any future Spring Boot service in this repo.
@@ -266,7 +287,8 @@ A public endpoint whose body is copied whole into another project is a published
 
 ## Frontend - jinear-app
 
-Applies to the CSS and SCSS modules in `jinear-app/src`.
+Applies to `jinear-app/src`. "Font size" and "Colors and themes" are for the CSS and SCSS
+modules. "Hook callbacks" is for the TypeScript.
 
 ### Font size
 
@@ -319,3 +341,20 @@ the same on every theme, so it can be unreadable or out of place on some of them
   `--c-BABY_POWDER` on `--c-ERROR_RED`. The first version of the "Görevin Konusunu Kaldır" button
   in the topic picker used `--c-ERROR_RED` as the text color of a normal action, and it looked
   wrong.
+
+### Hook callbacks
+
+Pass an arrow function to a React hook: `useEffect`, `useLayoutEffect`, `useMemo`,
+`useCallback` and the other hooks that take a callback.
+
+- Write `useEffect(() => { ... }, [dependencies])`.
+- Do not use a named function expression to tell what the callback does. Give the variables and
+  the functions that the callback uses names that tell it. If the reason cannot be shown in a
+  name and a cleanup would break it, write a short constraint comment (see "Comments").
+
+- Legitimate: the effect in
+  `jinear-app/src/components/modal/taskOverviewModal/TaskOverviewModal.tsx` that closes the modal
+  when the page changes is `useEffect(() => { ... }, [currentPathname, dispatch])`.
+- Not legitimate: the first version of the same effect was
+  `useEffect(function closeWhenALinkInsideNavigatesToAnotherPage() { ... }, [...])`. The name
+  explained the effect, but it broke the arrow function style of the rest of the app.

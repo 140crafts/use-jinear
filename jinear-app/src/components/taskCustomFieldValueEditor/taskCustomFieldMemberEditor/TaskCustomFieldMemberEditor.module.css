@@ -1,0 +1,18 @@
+.memberList {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.member {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.profilePhoto {
+  width: 20px !important;
+  height: 20px !important;
+}

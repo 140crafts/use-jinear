@@ -1,0 +1,22 @@
+.multilineText {
+  white-space: pre-wrap;
+}
+
+.editorContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0 calc(0.4rem - 1px);
+}
+
+.validationError {
+  color: var(--c-ERROR_RED);
+}

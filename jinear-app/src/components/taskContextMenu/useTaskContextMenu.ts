@@ -19,3 +19,17 @@ export const useTaskContextMenu = (task?: TaskDto | null) => {
         dispatch(popTaskContextMenu({visible: true, task, x, y}));
     };
 };
+
+export const useTaskContextMenuBelowClickedElement = (task?: TaskDto | null) => {
+    const dispatch = useAppDispatch();
+
+    return (event: React.MouseEvent<HTMLElement>) => {
+        if (!task) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const rect = event.currentTarget.getBoundingClientRect();
+        dispatch(popTaskContextMenu({visible: true, task, x: rect.left, y: rect.bottom}));
+    };
+};

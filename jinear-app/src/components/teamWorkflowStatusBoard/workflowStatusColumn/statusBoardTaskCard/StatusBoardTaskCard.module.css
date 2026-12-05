@@ -1,4 +1,5 @@
 .container {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 0.55rem 1ch;
@@ -11,6 +12,21 @@
 .container:hover {
   cursor: var(--cursor-pointer);
   background-color: var(--c-primary-shade-1);
+}
+
+.container button {
+  position: relative;
+  z-index: 1;
+}
+
+.titleLink {
+  color: inherit;
+}
+
+.titleLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .title {

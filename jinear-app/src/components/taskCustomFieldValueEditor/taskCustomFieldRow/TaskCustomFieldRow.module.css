@@ -1,0 +1,50 @@
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.fieldName {
+  flex: 0 0 35%;
+  min-width: 6rem;
+  max-width: 14rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  margin: 0;
+  color: var(--c-secondary-shade-0);
+}
+
+.typeIcon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--c-secondary-shade-0-op05);
+}
+
+.name {
+  min-width: 0;
+}
+
+.nameClampedToTwoLines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.requiredMarker {
+  color: var(--c-accent);
+}
+
+.fieldValue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}

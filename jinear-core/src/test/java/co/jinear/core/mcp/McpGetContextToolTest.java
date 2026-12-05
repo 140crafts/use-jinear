@@ -13,6 +13,8 @@ import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolRegistry;
 import co.jinear.core.manager.mcp.tool.workspace.GetContextTool;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
@@ -23,6 +25,7 @@ import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
+import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
@@ -31,6 +34,7 @@ import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolResult;
 import co.jinear.core.model.mcp.schema.McpSchemaNode;
+import co.jinear.core.model.mcp.view.McpContextCustomFieldView;
 import co.jinear.core.model.mcp.view.McpContextTeamView;
 import co.jinear.core.model.mcp.view.McpContextView;
 import co.jinear.core.model.mcp.view.McpContextWorkflowStatusView;
@@ -42,6 +46,7 @@ import co.jinear.core.service.mcp.McpDiscoveryService;
 import co.jinear.core.service.mcp.McpToolCallLogService;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
 import co.jinear.core.service.oauth.provider.OauthConnectionService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
@@ -77,6 +82,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -94,13 +100,15 @@ class McpGetContextToolTest {
     private final WorkspaceMemberListingService workspaceMemberListingService = Mockito.mock(WorkspaceMemberListingService.class);
     private final TeamMemberRetrieveService teamMemberRetrieveService = Mockito.mock(TeamMemberRetrieveService.class);
     private final TopicRetrieveService topicRetrieveService = Mockito.mock(TopicRetrieveService.class);
+    private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService = Mockito.mock(TaskCustomFieldRetrieveService.class);
 
     private GetContextTool tool;
 
     @BeforeEach
     void setUp() {
         AccountContextManager manager = new AccountContextManager(sessionInfoService, workspaceValidator, accountRetrieveService,
-                workspaceDisplayPreferenceService, workspaceMemberListingService, teamMemberRetrieveService, topicRetrieveService);
+                workspaceDisplayPreferenceService, workspaceMemberListingService, teamMemberRetrieveService, topicRetrieveService,
+                taskCustomFieldRetrieveService);
         tool = new GetContextTool(manager, new McpContextViewConverter());
 
         Mockito.when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
@@ -178,6 +186,26 @@ class McpGetContextToolTest {
         membership.setRole(role);
         membership.setWorkspace(workspace);
         return membership;
+    }
+
+    private TaskCustomFieldDto customField(String fieldId, String teamId, String name, TaskCustomFieldType type, boolean required, TaskCustomFieldOptionDto... options) {
+        TaskCustomFieldDto field = new TaskCustomFieldDto();
+        field.setTaskCustomFieldId(fieldId);
+        field.setWorkspaceId("ws-1");
+        field.setTeamId(teamId);
+        field.setName(name);
+        field.setFieldType(type);
+        field.setRequired(required);
+        field.setAllowMultipleValues(false);
+        field.setActiveOptions(List.of(options));
+        return field;
+    }
+
+    private TaskCustomFieldOptionDto option(String optionId, String label) {
+        TaskCustomFieldOptionDto option = new TaskCustomFieldOptionDto();
+        option.setTaskCustomFieldOptionId(optionId);
+        option.setLabel(label);
+        return option;
     }
 
     private TeamMemberDto teamMembership(String teamId, String workspaceId, String name, String tag, TeamMemberRoleType role,
@@ -267,6 +295,26 @@ class McpGetContextToolTest {
 
         Mockito.verify(workspaceValidator, Mockito.never()).validateHasAccess(ArgumentMatchers.anyString(), ArgumentMatchers.anyString());
         Mockito.verify(workspaceMemberListingService, Mockito.never()).listAllWorkspaceMembers(ArgumentMatchers.anyString());
+    }
+
+    @Test
+    void aTeamListsItsCustomFieldsWithTheirOptions() throws Exception {
+        Mockito.when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined("ws-1", "team-eng")).thenReturn(List.of(
+                customField("field-client", null, "Client", TaskCustomFieldType.SELECT, true, option("option-acme", "Acme")),
+                customField("field-points", "team-eng", "Story Point", TaskCustomFieldType.NUMBER, false)));
+
+        McpContextView view = call("{}");
+
+        McpContextTeamView engineering = view.getWorkspaces().get(0).getTeams().get(0);
+        assertThat(engineering.getCustomFields()).extracting(McpContextCustomFieldView::getFieldId).containsExactly("field-client", "field-points");
+        McpContextCustomFieldView client = engineering.getCustomFields().get(0);
+        assertThat(client.getType()).isEqualTo("SELECT");
+        assertThat(client.getRequired()).isTrue();
+        assertThat(client.getWorkspaceField()).isTrue();
+        assertThat(client.getActiveOptions()).extracting("optionId", "label").containsExactly(tuple("option-acme", "Acme"));
+        McpContextCustomFieldView storyPoint = engineering.getCustomFields().get(1);
+        assertThat(storyPoint.getWorkspaceField()).isFalse();
+        assertThat(storyPoint.getActiveOptions()).isEmpty();
     }
 
     @Test

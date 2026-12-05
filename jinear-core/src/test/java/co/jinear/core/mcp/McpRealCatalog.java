@@ -51,6 +51,7 @@ import co.jinear.core.manager.mcp.tool.task.SetTaskStatusTool;
 import co.jinear.core.manager.mcp.tool.task.UpdateTaskTool;
 import co.jinear.core.manager.mcp.tool.workspace.GetContextTool;
 import co.jinear.core.manager.mcp.tool.workspace.GetWorkspaceTool;
+import co.jinear.core.manager.mcp.tool.workspace.ListTeamMembersTool;
 import co.jinear.core.manager.mcp.tool.workspace.ListTeamsTool;
 import co.jinear.core.manager.mcp.tool.workspace.ListWorkflowStatusesTool;
 import co.jinear.core.manager.mcp.tool.workspace.ListWorkspaceMembersTool;
@@ -66,12 +67,14 @@ import co.jinear.core.manager.task.TaskBoardEntryManager;
 import co.jinear.core.manager.task.TaskBoardListingManager;
 import co.jinear.core.manager.task.TaskBoardManager;
 import co.jinear.core.manager.task.TaskCommentManager;
+import co.jinear.core.manager.task.TaskCustomFieldValueManager;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskMediaManager;
 import co.jinear.core.manager.task.TaskRetrieveManager;
 import co.jinear.core.manager.task.TaskSearchManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
+import co.jinear.core.manager.team.TeamMemberManager;
 import co.jinear.core.manager.team.TeamRetrieveManager;
 import co.jinear.core.manager.team.TeamWorkflowStatusManager;
 import co.jinear.core.manager.topic.TopicListingManager;
@@ -138,12 +141,13 @@ final class McpRealCatalog {
                 new ListTeamsTool(mock(TeamRetrieveManager.class), viewConverter),
                 new ListWorkflowStatusesTool(mock(TeamWorkflowStatusManager.class), viewConverter),
                 new ListWorkspaceMembersTool(mock(WorkspaceMemberRetrieveManager.class), viewConverter),
+                new ListTeamMembersTool(mock(TeamMemberManager.class), viewConverter),
 
                 new SearchTasksTool(mock(TaskSearchManager.class), viewConverter),
                 new ListTasksTool(mock(TaskListingManager.class), properties(), viewConverter),
                 new GetTaskTool(mock(TaskRetrieveManager.class), viewConverter),
                 new CreateTaskTool(mock(TaskInitializeManager.class), viewConverter),
-                new UpdateTaskTool(mock(TaskUpdateManager.class)),
+                new UpdateTaskTool(mock(TaskUpdateManager.class), mock(TaskCustomFieldValueManager.class)),
                 new SetTaskStatusTool(mock(TaskUpdateManager.class), viewConverter),
                 new ListTaskCommentsTool(mock(TaskCommentManager.class), viewConverter),
                 new AddTaskCommentTool(mock(TaskCommentManager.class)),

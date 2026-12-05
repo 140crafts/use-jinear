@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-11-28 15:33:38.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-03 09:22:57.
 
 export interface BaseDto {
     createdDate: Date;
@@ -43,6 +43,7 @@ export interface AccountContextTeamDto {
     membership: TeamMemberDto;
     workflowStatuses: TeamWorkflowStatusDto[];
     topics: TopicDto[];
+    workspaceAndTeamCustomFieldsCombined: TaskCustomFieldDto[];
 }
 
 export interface AccountContextWorkspaceDto {
@@ -818,8 +819,8 @@ export interface AccountProjectPermissionFlags {
     canInitializePost: boolean;
     canComment: boolean;
     accountWorkspaceAdminOrOwner: boolean;
-    accountIsProjectTeamsMember: boolean;
     accountIsProjectTeamsAdmin: boolean;
+    accountIsProjectTeamsMember: boolean;
 }
 
 export interface AccountProjectPermissionFlagsBuilder {
@@ -1145,6 +1146,7 @@ export interface TaskDto extends BaseDto {
     project?: ProjectDto | null;
     milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
+    customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
 }
 
 export interface TaskFeedItemDto extends BaseDto {
@@ -1229,6 +1231,49 @@ export interface TaskSubscriptionWithCommunicationPreferencesDto {
 export interface UpdateTaskWorkflowDto {
     remindersPassiveId: string;
     taskDto: TaskDto;
+}
+
+export interface TaskCustomFieldDto extends BaseDto {
+    taskCustomFieldId: string;
+    workspaceId: string;
+    teamId?: string | null;
+    name: string;
+    description?: string | null;
+    fieldType: TaskCustomFieldType;
+    order: number;
+    allowMultipleValues: boolean;
+    membersCanAddOptions: boolean;
+    maxDecimalPlaces?: number | null;
+    required: boolean;
+    showOnCard: boolean;
+    activeOptions?: TaskCustomFieldOptionDto[] | null;
+}
+
+export interface TaskCustomFieldOptionDto extends BaseDto {
+    taskCustomFieldOptionId: string;
+    taskCustomFieldId: string;
+    label: string;
+    color?: string | null;
+    order: number;
+}
+
+export interface TaskCustomFieldValueDto extends BaseDto {
+    taskCustomFieldValueId: string;
+    taskId: string;
+    taskCustomFieldId: string;
+    textValue?: string | null;
+    numberValue?: number | null;
+    dateValue?: string | null;
+    booleanValue?: boolean | null;
+    optionId?: string | null;
+    accountId?: string | null;
+    option?: TaskCustomFieldOptionDto | null;
+    account?: PlainAccountProfileDto | null;
+}
+
+export interface TaskCustomFieldWithValuesDto {
+    taskCustomField: TaskCustomFieldDto;
+    values: TaskCustomFieldValueDto[];
 }
 
 export interface TeamDto extends BaseDto {
@@ -1428,6 +1473,7 @@ export interface WorkspacePrefetchTeamDto {
     taskMedia?: TaskPaginatedMediaResponse | null;
     members: TeamMemberListingResponse;
     topics: TopicSearchResponse;
+    workspaceAndTeamCustomFieldsCombined: TaskCustomFieldListingResponse;
 }
 
 export interface WorkspaceSearchDto {
@@ -1795,10 +1841,10 @@ export interface OauthAuthorizeRequest {
     codeChallenge: string;
     codeChallengeMethod: string;
     resource: string;
-    code_challenge: string;
-    redirect_uri: string;
     client_id: string;
     response_type: string;
+    code_challenge: string;
+    redirect_uri: string;
     code_challenge_method: string;
 }
 
@@ -1836,11 +1882,11 @@ export interface OauthTokenRequest {
     refreshToken: string;
     scope: string;
     resource: string;
-    grant_type: string;
-    code_verifier: string;
     refresh_token: string;
-    redirect_uri: string;
+    code_verifier: string;
+    grant_type: string;
     client_id: string;
+    redirect_uri: string;
 }
 
 export interface RetrieveMobileLoginRedirectInfoRequest extends BaseRequest {
@@ -2103,6 +2149,7 @@ export interface TaskInitializeRequest extends BaseRequest {
     milestoneId?: string | null;
     collaboratorIds?: string[] | null;
     reminder?: TaskInitializeReminderRequest | null;
+    customFieldValues?: TaskInitializeCustomFieldValueRequest[] | null;
 }
 
 export interface TaskProjectAndMilestoneUpdateRequest {
@@ -2148,6 +2195,53 @@ export interface TaskUpdateTitleRequest extends BaseRequest {
 
 export interface UpdateChecklistTitleRequest extends BaseRequest {
     title: string;
+}
+
+export interface TaskCustomFieldInitializeRequest extends BaseRequest {
+    name: string;
+    description?: string | null;
+    fieldType: TaskCustomFieldType;
+    allowMultipleValues?: boolean | null;
+    membersCanAddOptions?: boolean | null;
+    maxDecimalPlaces?: number | null;
+    required?: boolean | null;
+    showOnCard?: boolean | null;
+    initialOptions?: TaskCustomFieldOptionRequest[] | null;
+}
+
+export interface TaskCustomFieldOptionReorderRequest extends BaseRequest {
+    orderedTaskCustomFieldOptionIds: string[];
+}
+
+export interface TaskCustomFieldOptionRequest extends BaseRequest {
+    label: string;
+    color?: string | null;
+}
+
+export interface TaskCustomFieldReorderRequest extends BaseRequest {
+    orderedTaskCustomFieldIds: string[];
+}
+
+export interface TaskCustomFieldUpdateRequest extends BaseRequest {
+    name: string;
+    description?: string | null;
+    membersCanAddOptions?: boolean | null;
+    maxDecimalPlaces?: number | null;
+    required?: boolean | null;
+    showOnCard?: boolean | null;
+}
+
+export interface TaskCustomFieldValueRequest extends BaseRequest {
+    textValue?: string | null;
+    numberValue?: number | null;
+    dateValue?: string | null;
+    booleanValue?: boolean | null;
+    optionIds?: string[] | null;
+    accountIds?: string[] | null;
+}
+
+export interface TaskInitializeCustomFieldValueRequest extends TaskCustomFieldValueRequest {
+    taskCustomFieldId: string;
 }
 
 export interface AddTeamMemberRequest extends BaseRequest {
@@ -2723,6 +2817,18 @@ export interface TaskSubscriptionResponse extends BaseResponse {
     data: TaskSubscriptionDto;
 }
 
+export interface TaskCustomFieldListingResponse extends BaseResponse {
+    data: TaskCustomFieldDto[];
+}
+
+export interface TaskCustomFieldOptionResponse extends BaseResponse {
+    data: TaskCustomFieldOptionDto;
+}
+
+export interface TaskCustomFieldResponse extends BaseResponse {
+    data: TaskCustomFieldDto;
+}
+
 export interface FeedContentItemResponse extends BaseResponse {
     data: FeedContentItemDto;
 }
@@ -2875,13 +2981,13 @@ export interface CaptchaResolveVo {
 }
 
 export interface MultipartFile extends InputStreamSource {
-    contentType: string;
-    originalFilename: string;
     name: string;
     bytes: any;
     empty: boolean;
     resource: Resource;
     size: number;
+    contentType: string;
+    originalFilename: string;
 }
 
 export interface McpToolDescriptor {
@@ -3003,15 +3109,15 @@ export interface BaseEntity {
 }
 
 export interface Resource extends InputStreamSource {
-    filePath: Path;
-    filename: string;
-    description: string;
-    uri: URI;
-    contentAsByteArray: any;
     open: boolean;
     file: any;
     readable: boolean;
     url: URL;
+    filename: string;
+    filePath: Path;
+    uri: URI;
+    description: string;
+    contentAsByteArray: any;
 }
 
 export interface InputStreamSource {
@@ -3128,13 +3234,13 @@ export interface Account extends BaseEntity {
     accountProfileMedia: AccountProfileMedia;
 }
 
+export interface URL extends Serializable {
+}
+
 export interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
 }
 
 export interface URI extends Comparable<URI>, Serializable {
-}
-
-export interface URL extends Serializable {
 }
 
 export interface GoogleCalendarConferenceSolutionKey {
@@ -3219,10 +3325,10 @@ export interface AccountProfileMedia {
     media: Media;
 }
 
-export interface Watchable {
+export interface Serializable {
 }
 
-export interface Serializable {
+export interface Watchable {
 }
 
 export interface TeamMember extends BaseEntity {
@@ -3338,7 +3444,7 @@ export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MA
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "PROJECT_MILESTONE" | "PROJECT_DOMAIN" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "PROJECT_MILESTONE" | "PROJECT_DOMAIN" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 
@@ -3390,7 +3496,7 @@ export type NotificationProviderType = "ONE_SIGNAL" | "FIREBASE" | "EXPO";
 
 export type NotificationTargetType = "WEB" | "WEBVIEW";
 
-export type NotificationType = "TASK_REMINDER" | "WORKSPACE_ACTIVITY" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "TASK_NEW_COMMENT" | "TASK_ATTACHMENT_ADDED" | "TASK_ATTACHMENT_DELETED" | "MESSAGING_NEW_MESSAGE_THREAD" | "MESSAGING_NEW_MESSAGE_CONVERSATION";
+export type NotificationType = "TASK_REMINDER" | "WORKSPACE_ACTIVITY" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "TASK_NEW_COMMENT" | "TASK_ATTACHMENT_ADDED" | "TASK_ATTACHMENT_DELETED" | "TASK_UPDATE_CUSTOM_FIELD" | "MESSAGING_NEW_MESSAGE_THREAD" | "MESSAGING_NEW_MESSAGE_CONVERSATION";
 
 export type OauthClientRegistrationType = "DCR" | "CIMD" | "STATIC";
 
@@ -3430,6 +3536,8 @@ export type RobotType = "MESSAGE";
 
 export type TaskBoardStateType = "OPEN" | "CLOSED";
 
+export type TaskCustomFieldType = "TEXT" | "NUMBER" | "SELECT" | "MEMBER" | "DATE" | "CHECKBOX";
+
 export type TaskRelationType = "SUBTASK";
 
 export type TaskReminderType = "ASSIGNED_DATE" | "DUE_DATE" | "SPECIFIC_DATE";
@@ -3460,7 +3568,7 @@ export type UsernameRelatedObjectType = "ACCOUNT" | "WORKSPACE";
 
 export type WorkspaceAccountRoleType = "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
 
-export type WorkspaceActivityType = "MEMBER_JOIN" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "MEMBER_REQUESTED_ACCESS" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "TASK_CHANGE_COLLABORATOR_LIST" | "TASK_NEW_COMMENT" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED" | "TASK_PROJECT_ASSIGNMENT_UPDATE" | "TASK_MILESTONE_ASSIGNMENT_UPDATE" | "TASK_BOARD_ENTRY_INIT" | "TASK_BOARD_ENTRY_REMOVED" | "TASK_BOARD_ENTRY_ORDER_CHANGE";
+export type WorkspaceActivityType = "MEMBER_JOIN" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "MEMBER_REQUESTED_ACCESS" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "TASK_CHANGE_COLLABORATOR_LIST" | "TASK_NEW_COMMENT" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED" | "TASK_PROJECT_ASSIGNMENT_UPDATE" | "TASK_MILESTONE_ASSIGNMENT_UPDATE" | "TASK_BOARD_ENTRY_INIT" | "TASK_BOARD_ENTRY_REMOVED" | "TASK_BOARD_ENTRY_ORDER_CHANGE" | "TASK_UPDATE_CUSTOM_FIELD";
 
 export type WorkspaceContentVisibilityType = "VISIBLE" | "HIDDEN";
 

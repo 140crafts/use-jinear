@@ -1,0 +1,114 @@
+@use "../../../styles/breakpoints.scss" as *;
+
+.chipList {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  max-width: 8rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--c-primary-shade-1);
+  border-radius: var(--border-radius);
+  cursor: var(--cursor-pointer);
+}
+
+.chip > svg {
+  flex-shrink: 0;
+  color: var(--c-secondary-shade-0);
+}
+
+.chipText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hiddenFieldCount {
+  flex-shrink: 0;
+  white-space: pre-line;
+}
+
+.hiddenFieldCount:hover:after {
+  width: max-content;
+  max-width: 20rem;
+}
+
+@mixin show-two-chips {
+  .firstChip,
+  .secondChip,
+  .hiddenFieldCountAfterTwoChips {
+    display: flex;
+  }
+
+  .hiddenFieldCountAfterOneChip,
+  .hiddenFieldCountWithoutChips {
+    display: none;
+  }
+}
+
+@mixin show-one-chip {
+  .firstChip,
+  .hiddenFieldCountAfterOneChip {
+    display: flex;
+  }
+
+  .secondChip,
+  .hiddenFieldCountAfterTwoChips,
+  .hiddenFieldCountWithoutChips {
+    display: none;
+  }
+}
+
+@mixin show-only-hidden-field-count {
+  .hiddenFieldCountWithoutChips {
+    display: flex;
+  }
+
+  .firstChip,
+  .secondChip,
+  .hiddenFieldCountAfterTwoChips,
+  .hiddenFieldCountAfterOneChip {
+    display: none;
+  }
+}
+
+@mixin chip-steps-of-stacked-row {
+  @include show-two-chips;
+
+  @container (max-width: 32.5rem) {
+    @include show-one-chip;
+  }
+
+  @container (max-width: 24.5rem) {
+    @include show-only-hidden-field-count;
+  }
+}
+
+@include show-two-chips;
+
+@container (max-width: 53rem) {
+  @include show-one-chip;
+}
+
+@container (max-width: 44rem) {
+  @include show-only-hidden-field-count;
+}
+
+// 36rem and $tablet are where TaskRow.module.scss stacks the row and moves the chips to a line of their own.
+@container (max-width: 36rem) {
+  @include chip-steps-of-stacked-row;
+}
+
+@media (max-width: $tablet) {
+  @include chip-steps-of-stacked-row;
+}

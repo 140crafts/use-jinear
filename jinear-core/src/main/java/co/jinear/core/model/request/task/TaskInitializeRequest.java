@@ -1,6 +1,7 @@
 package co.jinear.core.model.request.task;
 
 import co.jinear.core.model.request.BaseRequest;
+import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -73,4 +74,8 @@ public class TaskInitializeRequest extends BaseRequest {
     @Valid
     @Nullable
     private TaskInitializeReminderRequest reminder;
+
+    @Valid
+    @Nullable
+    private List<TaskInitializeCustomFieldValueRequest> customFieldValues;
 }

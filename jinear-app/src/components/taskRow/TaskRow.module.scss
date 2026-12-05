@@ -1,11 +1,25 @@
 @use "../../styles/breakpoints.scss" as *;
 
 .container {
+  position: relative;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   text-align: left;
   gap: 0.5rem;
+}
+
+.container:hover {
+  background-color: var(--c-primary-shade-0-op05);
+}
+
+.container button {
+  position: relative;
+  z-index: 1;
+}
+
+.rowThatAdaptsLayoutToItsWidth {
+  container: task-row / inline-size;
 }
 
 .archivedButton {
@@ -26,6 +40,17 @@
   text-align: left !important;
   gap: 0.5rem !important;
   width: 100% !important;
+  min-width: 0 !important;
+}
+
+.button:hover {
+  background-color: transparent !important;
+}
+
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .line {
@@ -39,9 +64,18 @@
   min-width: 5rem;
 }
 
-.rightInfoContainer {
+.taskInfoContainer {
   display: flex;
   flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actionContainer {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
   margin-right: 0.5rem;
@@ -78,11 +112,13 @@
   display: flex;
   flex-direction: row;
   flex: 1;
+  min-width: 0;
 }
 
-@media (max-width: $tablet) {
+@mixin stacked-row-layout {
   .container {
-    flex-direction: column;
+    flex-wrap: wrap;
+    row-gap: 0;
   }
   .button {
     align-items: flex-start !important;
@@ -90,8 +126,24 @@
   .title {
     -webkit-line-clamp: 3;
   }
-  .rightInfoContainer {
-    align-self: flex-end;
+  .taskInfoContainer {
+    order: 1;
+    flex-basis: 100%;
+    min-height: 1.5rem;
     margin-bottom: 0.5rem;
+    // Starts the second line under the title text: status icon (20px), its 1ch side paddings and borders, then the title button's 1px border and 0.75rem padding.
+    padding-left: calc(20px + 2ch + 3px + 0.75rem);
   }
+  .actionContainer {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+  }
+}
+
+@media (max-width: $tablet) {
+  @include stacked-row-layout;
+}
+
+@container task-row (max-width: 36rem) {
+  @include stacked-row-layout;
 }

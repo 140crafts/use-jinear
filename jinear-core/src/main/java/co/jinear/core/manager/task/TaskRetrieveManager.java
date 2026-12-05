@@ -42,8 +42,7 @@ public class TaskRetrieveManager {
         TeamMemberDto teamMemberDto = validateAccess(currentAccountId, workspaceDto, teamDto.getTeamId());
         TaskDto taskDto = taskRetrieveService.retrieve(workspaceDto.getWorkspaceId(), teamDto.getTeamId(), tagNo);
         teamVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
-        taskDto = taskTeamVisibilityMaskService.maskRelations(currentAccountId, teamMemberDto, taskDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     public TaskResponse retrieve(String taskId) {
@@ -53,8 +52,7 @@ public class TaskRetrieveManager {
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithId(taskDto.getWorkspaceId());
         TeamMemberDto teamMemberDto = validateAccess(currentAccountId, workspaceDto, taskDto.getTeamId());
         teamVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
-        taskDto = taskTeamVisibilityMaskService.maskRelations(currentAccountId, teamMemberDto, taskDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     private TeamMemberDto validateAccess(String currentAccountId, WorkspaceDto workspaceDto, String teamId) {
@@ -63,9 +61,10 @@ public class TaskRetrieveManager {
                 .orElseThrow(NoAccessException::new);
     }
 
-    private TaskResponse mapResponse(TaskDto taskDto) {
+    private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
+        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
-        taskResponse.setTaskDto(taskDto);
+        taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;
     }
 }

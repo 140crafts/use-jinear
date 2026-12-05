@@ -3,4 +3,9 @@
   padding: 0.2rem 0.75rem;
   border-radius: var(--border-radius);
   min-width: 8ch;
+  max-width: 10rem;
+}
+
+.topicName {
+  word-break: break-all;
 }

@@ -44,13 +44,6 @@ public class TaskBoardEntryController {
         return taskBoardEntryManager.changeFilteredOrder(taskBoardEntryId, taskBoardEntryIdBefore, taskBoardEntryIdAfter);
     }
 
-    @GetMapping("/from-task-board/{taskBoardId}")
-    @ResponseStatus(HttpStatus.OK)
-    public TaskBoardEntryPaginatedResponse retrieveFromTaskBoard(@PathVariable String taskBoardId,
-                                                                 @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return taskBoardEntryManager.retrieveFromTaskBoard(taskBoardId, page);
-    }
-
     @PostMapping("/from-task-board/{taskBoardId}/filter")
     @ResponseStatus(HttpStatus.OK)
     public TaskBoardEntryPaginatedResponse filterFromTaskBoard(@PathVariable String taskBoardId,

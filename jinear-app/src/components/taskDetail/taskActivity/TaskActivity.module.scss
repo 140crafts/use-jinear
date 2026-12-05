@@ -33,8 +33,18 @@
   width: 100%;
 }
 
+.performerAndAction {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .userName {
   color: var(--c-text-color);
+}
+
+.dateDiff {
+  flex-shrink: 0;
 }
 
 .diffContainer {

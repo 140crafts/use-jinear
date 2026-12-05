@@ -63,7 +63,7 @@ const BaseTaskList: React.FC<BaseTaskListProps> = ({
 
       <div className={cn(styles.content, styles.gradientBg, contentContainerClassName)}>
         {response?.data.content.map((taskDto) => (
-          <TaskRow key={`${id}-list-task-${taskDto.taskId}`} task={taskDto} />
+          <TaskRow key={`${id}-list-task-${taskDto.taskId}`} task={taskDto} customFieldValuesAreShown={true} />
         ))}
 
         {response && !response.data.hasContent && (
