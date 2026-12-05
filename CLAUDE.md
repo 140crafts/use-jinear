@@ -58,6 +58,14 @@ Jinear consists of several projects that work together. Projects lives within si
   Self-host default is unchanged (app stays on the apex); the marketing site is
   an optional, hosted-oriented add-on.
 
+### jinear-tooling
+- Developer tools for the maintainer. Not part of the product, not built in CI and
+  not deployed.
+- `jinear-media-pipeline`: makes the screenshots and videos for jinear-site and
+  social media from a fictional demo workspace. It seeds the demo data through the
+  jinear-core REST API with an instance admin login. The output goes to `out/`
+  (git-ignored), and the maintainer uploads it by hand.
+
 ## Archived / Deprecated Projects (`archive/`)
 
 These projects have been removed from the active build and deployment. They are

@@ -1,0 +1,127 @@
+.media {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.zoomButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+
+  &:hover .zoomHint,
+  &:focus-visible .zoomHint {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: -2px;
+  }
+}
+
+.zoomHint,
+.playbackToggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(28, 26, 22, 0.72);
+  font-size: 15px;
+}
+
+.zoomHint {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.videoFrame {
+  position: relative;
+}
+
+.playbackToggle {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+}
+
+.lightbox {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+
+  &[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &::backdrop {
+    background: rgba(28, 26, 22, 0.86);
+  }
+
+  picture {
+    display: contents;
+  }
+}
+
+.lightboxImage {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.lightboxClose {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.26);
+  }
+}

@@ -1,0 +1,160 @@
+# jinear-media-pipeline
+
+Makes the product screenshots, the short looping clips and the tutorial videos for
+jinear-site and social media. It uses a fictional demo workspace, so no real data shows in
+the output.
+
+The output goes to `out/`, which git ignores. Upload the files by hand.
+
+## Requirements
+
+- Node 24 and yarn
+- ffmpeg on the PATH, with libx264 and libvpx-vp9 (`brew install ffmpeg` has both)
+- A Jinear instance (jinear-core and jinear-app), and the login of an account with the
+  instance ADMIN role
+
+```bash
+yarn install
+npx playwright install chromium
+```
+
+## Commands
+
+Each command reads `.env`. Add a profile name to read `.env.<profile>` instead, for example
+`yarn seed vps` reads `.env.vps`.
+
+| Command                 | What it does                                                          | Output                       |
+|-------------------------|-----------------------------------------------------------------------|------------------------------|
+| `yarn seed`             | Creates the demo company, its people and all of its content.          | `out/seed-result.<profile>.json` |
+| `yarn capture`          | Takes the product screenshots.                                        | `out/site-assets/images/`    |
+| `yarn clips`            | Records the short looping clips for the site.                         | `out/site-assets/videos/`    |
+| `yarn tutorials`        | Records and renders the tutorial videos.                              | `out/tutorials/`             |
+| `yarn mcp-call`         | Calls one MCP tool as the demo owner, for the MCP chat demo.          | `out/mcp-calls.<profile>.jsonl` |
+| `yarn mcp-capture`      | Takes a screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
+
+`capture`, `clips` and `tutorials` accept `--only` with a list of names, for example
+`yarn clips --only search,board-drag`. `yarn tutorials --render-only` renders the videos again
+from the last recordings, without the browser. Use it after a change in `src/video/`.
+
+A full asset run on a fresh instance:
+
+```bash
+yarn seed && yarn capture && yarn clips && yarn tutorials
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill it in. Git ignores all `.env` files except the example.
+
+- `JINEAR_API_URL` is the jinear-core URL. For a local jinear-core, it is
+  `http://localhost:8085`.
+- `JINEAR_APP_URL` is the jinear-app URL. For a local jinear-app, it is
+  `http://localhost:5173`.
+- `JINEAR_ADMIN_EMAIL` and `JINEAR_ADMIN_PASSWORD` are the login of the instance admin. The
+  seed uses it to create the people, and the instance settings tutorial records its pages.
+- `JINEAR_SEED_COMPANY` is the name of the demo company. Leave it empty for asset runs, and
+  the seed uses Brightwave. The site captions show the `brightwave` handle. Set another name
+  for each test run on the same instance, for example `Northwind`.
+
+## Seed the demo workspace
+
+The seed uses the same REST API as jinear-app. It creates:
+
+- one person for each role in `src/seed/scenario.ts`, with a random password;
+- the workspace, with all people as members of the workspace and of its default team;
+- the teams, with their members;
+- the statuses, topics, boards and custom fields;
+- the tasks, with comments, checklists, attachments and dates near today;
+- the notebooks and notes;
+- the folders and files.
+
+The content is in `src/seed/content/demoContent.ts`. Dates are relative to the day of the
+run, so the calendar always shows the current month.
+
+The company name gives the workspace title, the handle (`northwind`) and the email domain
+(`northwind.example`). The `.example` domain is reserved, so no mail goes out. Each person
+also gets email notifications off and inbox notifications on.
+
+People get `first.last` usernames, for example `maya.chen`, from the name pools in
+`src/seed/namePool.ts` (100 first names, 100 last names). The company name decides which
+names are picked. The same company always gets the same people, so the screenshots stay the
+same. Another company gets other people.
+
+The seed result file holds the passwords of the demo people. Do not commit it.
+
+### Rules
+
+- Usernames are unique on the whole instance, so the seed stops when the instance already
+  has the handle or one of the people of the company. Then use another company name. The
+  admin API cannot delete an account, so the names stay taken after a run.
+- For asset runs, use a fresh instance with the default company.
+- The seed waits between requests, so it stays under the rate limit of the instance
+  (`RATE_LIMIT_AUTH_CAPACITY` per account per minute).
+- To change the roles and teams, edit `src/seed/scenario.ts`. Later seed steps refer to
+  people by role, not by name, so the same content works for each company.
+
+## Screenshots
+
+`src/capture/productShots.ts` lists the screenshots. Each one is 1440 x 900 at a device scale
+factor of 2. For each name, `capture` writes the PNG and AVIF and WebP files that are 960,
+1440 and 2880 pixels wide, for example `tasks-1440.avif`.
+
+## Clips
+
+`src/record/productClips.ts` lists the clips. A clip moves a visible cursor, records the
+browser at 2x, and loops: the last frames fade into the first frame. For each name, `clips`
+writes `<name>.mp4` (H.264), `<name>.webm` (VP9) and a poster image in the same sizes as the
+screenshots.
+
+The browser records in slow motion (CSS animations at 0.2 speed), and the video is assembled
+at normal speed. This gives smooth 30 fps video at 2x on a normal computer. A clip puts the
+workspace back as it was before and after the recording.
+
+## Tutorials
+
+`src/tutorials/tutorials.ts` lists the tutorials. A tutorial records the steps with captions
+and zooms, and Remotion (`src/video/`) renders a 1920 x 1080 mp4 with a title card, the
+recording in a frame, the captions and an end card. A tutorial puts the workspace and the
+instance settings back as they were.
+
+## MCP chat demo
+
+The chat demo on jinear-site (`jinear-site/lib/mcp-demo-transcript.json`) is a real
+conversation between Claude and the demo workspace. To make a new one:
+
+1. Ask Claude Code to answer a question about the demo workspace with `yarn mcp-call`. It
+   authorizes as the demo owner over OAuth on the first call, and keeps the token in
+   `out/mcp-authorization.<profile>.json`. `yarn mcp-call list` shows the tools.
+2. Each call goes to `out/mcp-calls.<profile>.jsonl`. Make the transcript from this log and
+   from the answer of Claude. Keep the tool calls in their order.
+3. If the conversation wrote a note, `yarn mcp-capture` takes the `mcp-note` screenshot of it.
+
+## Upload
+
+The site reads the files from
+`https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v4/`, with the
+`images/` and `videos/` folders of `out/site-assets/`. The site does not use the PNG files, so
+the commands do not upload them.
+
+```bash
+gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/images gs://jinear-b0/web-assets/jinear-homescreen-images/v4/images
+gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/videos gs://jinear-b0/web-assets/jinear-homescreen-images/v4/videos
+gcloud storage objects update "gs://jinear-b0/web-assets/jinear-homescreen-images/v4/**" --add-acl-grant=entity=allUsers,role=READER
+```
+
+The bucket uses object ACLs, so a new file is private until the last command makes it public.
+Add `--dry-run` to the rsync commands to see the file list first. gcloud sets the content type from the file
+extension. Make sure that the AVIF files have `image/avif` and the WebM files `video/webm`.
+When you upload new files with the same names, a browser can show the old files
+until its cache expires. For a large change, use a new folder (`v5`) and change
+`PRODUCT_MEDIA_URL` in `jinear-site/utils/constants.ts`.
+
+The tutorial videos in `out/tutorials/` are for YouTube and social media. After you upload a
+tutorial to YouTube, put its video id in the `videoId` field of the matching guide in
+`jinear-site/content/guides/`. The guide page then shows the video.
+
+| Tutorial | Guide |
+|---|---|
+| `team-workflow.mp4` | `give-each-team-its-own-workflow.mdx` |
+| `custom-fields.mp4` | `add-custom-fields-to-tasks.mdx` |
+| `instance-settings.mp4` | `manage-your-jinear-instance.mdx` |

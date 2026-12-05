@@ -3,8 +3,8 @@ import path from "path";
 import matter from "gray-matter";
 
 // File-based content: one Markdown/MDX file per entry under content/<dir>/. No
-// CMS: add or edit a file, commit, and CI rebuilds the static site. The blog and
-// the comparison pages are both collections built on this.
+// CMS: add or edit a file, commit, and CI rebuilds the static site. The blog, the
+// comparison pages and the guides are collections built on this.
 
 const isProd = process.env.NODE_ENV === "production";
 

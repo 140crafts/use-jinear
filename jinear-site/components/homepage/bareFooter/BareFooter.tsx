@@ -20,6 +20,7 @@ const BareFooter: React.FC = () => {
                     <Link className={styles.mcpLink} href="/mcp">
                         MCP<em className={styles.newTag}>new</em>
                     </Link>
+                    <Link href="/guides">Guides</Link>
                     <Link href="/blog">Blog</Link>
                     <Link href="/about">About</Link>
                     <Link href="/terms">Terms</Link>

@@ -4,6 +4,7 @@ import BareNav from "@/components/homepage/bareNav/BareNav";
 import BareFooter from "@/components/homepage/bareFooter/BareFooter";
 import { buildMetadata } from "@/utils/seo";
 import { MCP_DOCS_URL } from "@/utils/constants";
+import McpChatDemo from "@/components/mcpChatDemo/McpChatDemo";
 import VideoEmbed from "@/components/videoEmbed/VideoEmbed";
 import {
   MCP_CLIENTS,
@@ -39,6 +40,10 @@ export default function McpPage() {
           <h1 className={styles.title}>{MCP_PAGE_TITLE}</h1>
           <p className={styles.lede}>{MCP_LEDE}</p>
         </header>
+
+        <div className={styles.demo}>
+          <McpChatDemo showConnectLink={false} />
+        </div>
 
         <article className={styles.body}>
           <h2>Connect it</h2>

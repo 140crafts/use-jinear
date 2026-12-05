@@ -62,7 +62,10 @@
   justify-content: flex-end;
   gap: 0.5rem;
   position: sticky;
-  bottom: 0;
+  /* 1.15rem is the padding of .body in Modal.module.css. */
+  bottom: -1.15rem;
+  margin-bottom: -1.15rem;
   padding-top: 0.75rem;
+  padding-bottom: 1.15rem;
   background-color: var(--c-primary);
 }

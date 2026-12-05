@@ -5,7 +5,7 @@ import styles from "./BareNav.module.scss";
 
 interface BareNavProps {
   /** Bolds the current section's link. */
-  active?: "pricing" | "blog";
+  active?: "pricing" | "guides" | "blog";
 }
 
 const BareNav: React.FC<BareNavProps> = ({ active }) => {
@@ -19,6 +19,9 @@ const BareNav: React.FC<BareNavProps> = ({ active }) => {
       <nav>
         <Link className={active === "pricing" ? styles.here : undefined} href="/pricing">
           Pricing
+        </Link>
+        <Link className={active === "guides" ? styles.here : undefined} href="/guides">
+          Guides
         </Link>
         <a href={SELF_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">
           Self-hosting

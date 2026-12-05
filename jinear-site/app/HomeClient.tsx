@@ -2,46 +2,44 @@ import React from "react";
 import Link from "next/link";
 import BareNav from "@/components/homepage/bareNav/BareNav";
 import BareFooter from "@/components/homepage/bareFooter/BareFooter";
-import { APP_URL, GITHUB_URL, GITLAB_URL, SELF_HOSTING_DOCS_URL } from "@/utils/constants";
+import { APP_URL, GITHUB_URL, GITLAB_URL, MAINTAINER_AVATAR, SELF_HOSTING_DOCS_URL } from "@/utils/constants";
 import PostCard from "@/components/blog/postCard/PostCard";
 import { getAllPosts } from "@/lib/posts";
+import McpChatDemo from "@/components/mcpChatDemo/McpChatDemo";
+import ProductImage from "@/components/productMedia/ProductImage";
+import ProductVideo from "@/components/productMedia/ProductVideo";
 import styles from "./index.module.scss";
 
-const IMG_BASE = "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v3";
 const LATEST_POST_COUNT = 3;
+const PAIRED_LOOK_SIZES = "(min-width: 1088px) 508px, (min-width: 861px) calc(50vw - 36px), calc(100vw - 48px)";
 
-/** A screenshot inside Design A's browser-chrome frame, with a title and caption. */
-function Shot({
-  src,
-  alt,
-  url,
+const Look = ({
+  appPath,
   title,
   caption,
+  children,
 }: {
-  src: string;
-  alt: string;
-  url: string;
+  appPath: string;
   title: string;
   caption: string;
-}) {
-  return (
-    <figure className={styles.look}>
-      <div className={styles.appwin}>
-        <div className={styles.appwinBar}>
-          <i></i>
-          <i></i>
-          <i></i>
-          <span className={styles.url}>{url}</span>
-        </div>
-        <img className={styles.lookMedia} src={src} alt={alt} loading="lazy" decoding="async" />
+  children: React.ReactNode;
+}) => (
+  <figure className={styles.look}>
+    <div className={styles.appwin}>
+      <div className={styles.appwinBar}>
+        <i></i>
+        <i></i>
+        <i></i>
+        <span className={styles.url}>app.jinear.co / brightwave / {appPath}</span>
       </div>
-      <figcaption>
-        <strong className={styles.lookTitle}>{title}</strong>
-        {caption}
-      </figcaption>
-    </figure>
-  );
-}
+      {children}
+    </div>
+    <figcaption>
+      <strong className={styles.lookTitle}>{title}</strong>
+      {caption}
+    </figcaption>
+  </figure>
+);
 
 export default function HomeClient() {
   const latestPosts = getAllPosts().slice(0, LATEST_POST_COUNT);
@@ -121,37 +119,36 @@ export default function HomeClient() {
 
         <section className={styles.blk}>
           <h2>A quick look</h2>
-          <div className={styles.shots} role="region" aria-label="Screenshots of Jinear" tabIndex={0}>
-            <Shot
-              src={`${IMG_BASE}/v2.1-tasks.png`}
-              alt="Tasks and boards in Jinear"
-              url="jinear.co / cagdas / tasks / jinear"
-              title="Tasks and boards"
-              caption="Tasks, lists and boards, all in one place."
-            />
-            <Shot
-              src={`${IMG_BASE}/v2.1-calendar.png`}
-              alt="The calendar in Jinear"
-              url="jinear.co / cagdas / calendar"
-              title="Your month at a glance"
-              caption="A built-in calendar with Google Calendar sync."
-            />
-            <Shot
-              src={`${IMG_BASE}/v2.1-notes.png`}
-              alt="Notes and notebooks in Jinear"
-              url="jinear.co / cagdas / notes"
-              title="Notes, next to the work"
-              caption="Rich-text notes in shared notebooks, with tags and offline drafts."
-            />
-            <Shot
-              src={`${IMG_BASE}/v2.1-files.png`}
-              alt="File storage in Jinear"
-              url="jinear.co / cagdas / files"
-              title="Your files, your storage"
-              caption="Attach files to tasks, kept on your own storage."
-            />
+          <p className={styles.looksLede}>
+            Every screen below comes from a demo workspace of Brightwave, a made up company.
+          </p>
+          <div className={styles.looks}>
+            <Look appPath="calendar" title="Your month at a glance" caption="Tasks with dates sit on the calendar. Drag one to a new day.">
+              <ProductVideo clipName="calendar-drag" label="A task moves two days later on the month calendar." />
+            </Look>
+            <Look appPath="tasks / product" title="Tasks and boards" caption="Drag a task to its next status. Each team has its own workflow.">
+              <ProductVideo clipName="board-drag" label="A task card moves from Started to In review on the board of the Product team." />
+            </Look>
+            <Look appPath="notebook / product" title="Notes, next to the work" caption="Write in shared notebooks and link a task right in the text.">
+              <ProductVideo clipName="note-task-link" label="A task link is added to a line of a note from the task search." />
+            </Look>
+            <div className={styles.lookPair}>
+              <Look appPath="task / prd-4" title="Every detail of a task" caption="Custom fields, subtasks and reminders on one page.">
+                <ProductImage
+                  imageName="task"
+                  alt="A task page with its description, custom fields and subtasks."
+                  sizes={PAIRED_LOOK_SIZES}
+                />
+              </Look>
+              <Look appPath="files" title="Your files, your storage" caption="Folders with access control, kept on your own storage.">
+                <ProductImage
+                  imageName="files"
+                  alt="The files page with shared folders and uploaded documents."
+                  sizes={PAIRED_LOOK_SIZES}
+                />
+              </Look>
+            </div>
           </div>
-          <p className={styles.shotsHint}>Scroll sideways for the rest →</p>
           <div className={styles.note}>
             A self hosted Jinear instance runs as a single Docker Compose stack on your own server.{" "}
             <b>No per-user tax, no lock-in, no vendor reading your tasks.</b> The source is on{" "}
@@ -164,6 +161,15 @@ export default function HomeClient() {
             </a>{" "}
             (AGPL-3.0) Fork it, audit it, change it.
           </div>
+        </section>
+
+        <section className={styles.blk}>
+          <h2>Ask your AI assistant</h2>
+          <p className={styles.looksLede}>
+            Connect Claude or ChatGPT over MCP. It reads your tasks and notes, and writes back with the permissions
+            that you give it.
+          </p>
+          <McpChatDemo showConnectLink={true} />
         </section>
 
         <section className={styles.blk}>
@@ -220,7 +226,7 @@ export default function HomeClient() {
             setup. Nothing on my end says who you are, so hearing that someone found it useful makes my day.
           </p>
           <div className={styles.letterEmailLine}>
-            <img className={styles.letterAvatar} src={`${IMG_BASE}/ben.jpg`} alt="Çağdaş, maker of Jinear" />
+            <img className={styles.letterAvatar} src={MAINTAINER_AVATAR} alt="Çağdaş, maker of Jinear" />
             <a className={styles.letterEmail} href="mailto:cagdas@jinear.co">
               cagdas@jinear.co
             </a>

@@ -1,0 +1,53 @@
+---
+title: "Give each team its own workflow"
+description: "Add a status to the workflow of a team, put the statuses in order, and see the new status as a column on the board of the team."
+pubDate: "2026-12-05"
+order: 1
+tags: ["tasks", "teams"]
+author: "Çağdaş Tunca"
+---
+
+Every team in Jinear has its own workflow: the statuses that its tasks move through. Each
+status is a column on the board of the team. A design team can have "Design sign off", and
+the support team next to it does not see that status.
+
+The statuses sit in five fixed groups: Backlog, Not started, Started, Completed and
+Cancelled. Jinear uses the groups to tell waiting work from work in progress and finished
+work.
+
+Only team admins can change the workflow of a team.
+
+## Add a status
+
+1. Open the team from the side menu.
+2. Select **Team settings**, then the **Workflow** tab.
+3. In the group where the status belongs, select **Add status**.
+4. Type the name, for example "Design sign off", and press Enter.
+
+The board of the team shows the new status as a column at once.
+
+## Put the statuses in order
+
+Drag a status to a new place in its group, or move it one step at a time with the up and
+down arrows. The order applies everywhere: the columns of the board, the status list on a
+task and the status filters. Put the status that your team uses most at the top of its
+group.
+
+## Rename or delete a status
+
+You can rename any status. When you delete a status, Jinear asks first. Tasks that passed
+through it keep their history, and nobody can pick the status again.
+
+## Good to know
+
+- Each group must keep at least one status.
+- A status stays in the group where you added it. To move it to another group, delete it
+  and add it again in that group.
+- A status takes the icon and the color of its group.
+
+## AI assistants use the same workflow
+
+When you connect Claude or ChatGPT to Jinear, the assistant reads the statuses of each
+team and moves tasks to the correct step. Ask "Move the onboarding task to Design sign
+off", and it uses the status that you added here. See the [MCP page](/mcp) to connect an
+assistant.

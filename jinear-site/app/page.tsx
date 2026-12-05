@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { GITHUB_URL, GITLAB_URL, SITE_URL } from "@/utils/constants";
+import { productImageFallbackUrlOf } from "@/lib/productMedia";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
 import HomeClient from "./HomeClient";
 
@@ -11,8 +12,6 @@ export const metadata: Metadata = buildMetadata({
   ogDescription:
     "Self-hostable tasks, calendar, notes and file sharing. AGPL-3.0, installs with one Docker Compose command, no per-user pricing.",
 });
-
-const IMG_BASE = "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v3";
 
 const softwareApplicationJsonLd = {
   "@context": "https://schema.org",
@@ -28,12 +27,7 @@ const softwareApplicationJsonLd = {
   dateCreated: "2022-11",
   author: MAINTAINER_JSON_LD,
   sameAs: [GITHUB_URL, GITLAB_URL],
-  image: [
-    `${IMG_BASE}/v2.1-tasks.png`,
-    `${IMG_BASE}/v2.1-calendar.png`,
-    `${IMG_BASE}/v2.1-notes.png`,
-    `${IMG_BASE}/v2.1-files.png`,
-  ],
+  image: ["tasks", "calendar", "notes", "files"].map(productImageFallbackUrlOf),
   offers: [
     { "@type": "Offer", price: "0", priceCurrency: "USD", name: "Self-Hosted" },
     { "@type": "Offer", price: "0", priceCurrency: "USD", name: "Starter" },
