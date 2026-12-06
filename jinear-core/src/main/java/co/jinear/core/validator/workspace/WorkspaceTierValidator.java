@@ -22,7 +22,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class WorkspaceTierValidator {
 
-    private static final Long BASIC_TIER_MAX_MEMBER_COUNT = 3L;
+    private static final Long BASIC_TIER_MAX_MEMBER_COUNT = 2L;
 
     private final TeamRetrieveService teamRetrieveService;
     private final WorkspaceRetrieveService workspaceRetrieveService;

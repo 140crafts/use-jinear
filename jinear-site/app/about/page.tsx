@@ -54,7 +54,7 @@ const FACTS: { label: string; value: ReactNode }[] = [
     label: "Hosted",
     value: (
       <>
-        <a href={APP_URL}>app.jinear.co</a>. Free for up to 3 people, then {PRO_PRICE}/mo flat for unlimited
+        <a href={APP_URL}>app.jinear.co</a>. Free for up to 2 people, then {PRO_PRICE}/mo flat for unlimited
         people. See <Link href="/pricing">pricing</Link>.
       </>
     ),

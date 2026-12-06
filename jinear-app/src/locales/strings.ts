@@ -2940,8 +2940,8 @@ const translations = {
         tr: "Basit Ortak Çalışma Alanı"
     },
     workspaceInfoTabWorkspaceType_Collaborative_BASIC_detail: {
-        en: "Work with up to 3 people. File sharing not allowed.",
-        tr: "3 Kişiye kadar birlikte çalışılabilir. Dosya paylaşımı yapılamaz."
+        en: "Work with up to 2 people. File sharing not allowed.",
+        tr: "2 Kişiye kadar birlikte çalışılabilir. Dosya paylaşımı yapılamaz."
     },
     workspaceInfoTabWorkspaceType_Collaborative_PRO: {
         en: "Professional Collaborative Workspace",
@@ -3076,8 +3076,8 @@ const translations = {
         tr: "Sınırsız proje"
     },
     pricesPageBasicFeature_collaborative: {
-        en: "Create collaborative workspaces and work with up to 3 people.",
-        tr: "Kolektif çalışma alanları yaratarak 3 Kişiye kadar birlikte çalışın."
+        en: "Create collaborative workspaces and work with up to 2 people.",
+        tr: "Kolektif çalışma alanları yaratarak 2 Kişiye kadar birlikte çalışın."
     },
     pricesPageBasicFeature_Features: {
         en: "Features included: ",
@@ -5304,8 +5304,8 @@ const translations = {
         tr: "İstediğiniz zaman Pro'ya yükseltin, Sıfır Risk!"
     },
     landingPageStartFreeText: {
-        en: "Jinear is free for up to 3 people with unlimited projects. As your business grows, upgrade the subscription to Pro Plan. <br> <br> <a href='/register'><b>Give It a Try!</b></a>",
-        tr: "Jinear, sınırsız proje ile 3 kişiye kadar ücretsizdir. İşletmeniz büyüdükçe, aboneliğinizi Pro Plan'a yükseltin. <br> <br> <a href='/register'><b>Hemen Deneyin!</b></a>"
+        en: "Jinear is free for up to 2 people with unlimited projects. As your business grows, upgrade the subscription to Pro Plan. <br> <br> <a href='/register'><b>Give It a Try!</b></a>",
+        tr: "Jinear, sınırsız proje ile 2 kişiye kadar ücretsizdir. İşletmeniz büyüdükçe, aboneliğinizi Pro Plan'a yükseltin. <br> <br> <a href='/register'><b>Hemen Deneyin!</b></a>"
     },
     landingPageHeroFeature1Title: {
         en: "Your tasks. Your server.",
@@ -5939,8 +5939,8 @@ const translations = {
         tr: "Bulutta başlayın"
     },
     landingPageBottomCtaCloudText: {
-        en: "Free for up to 3 people. No credit card.",
-        tr: "3 kişiye kadar ücretsiz. Kredi kartı gerekmez."
+        en: "Free for up to 2 people. No credit card.",
+        tr: "2 kişiye kadar ücretsiz. Kredi kartı gerekmez."
     },
     landingPageBottomCtaCloudBtn: {
         en: "Create a free account",

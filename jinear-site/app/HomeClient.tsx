@@ -77,7 +77,7 @@ const HomeClient = () => {
             <ForwardChevron />
           </a>
         </div>
-        <p className={styles.heroNote}>No card. Free for up to 3 people.</p>
+        <p className={styles.heroNote}>No card. Free for up to 2 people.</p>
         <AskAiLine className={styles.heroNote} />
       </section>
 
@@ -135,7 +135,7 @@ const HomeClient = () => {
         <div className={styles.priceColumns}>
           <div className={styles.priceColumn}>
             <span className={styles.price}>Free</span>
-            <span className={styles.priceText}>For individuals and teams up to 3 people.</span>
+            <span className={styles.priceText}>For one or two people.</span>
           </div>
           <div className={styles.priceColumn}>
             <span className={styles.price}>

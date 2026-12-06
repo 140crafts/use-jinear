@@ -27,7 +27,7 @@ const productJsonLd = {
       name: "Starter",
       price: "0",
       priceCurrency: "USD",
-      description: "Free hosted plan for workspaces of up to 3 people. No card required.",
+      description: "Free hosted plan for workspaces of up to 2 people. No card required.",
       url: `${SITE_URL}/pricing/`,
     },
     {

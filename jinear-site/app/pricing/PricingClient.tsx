@@ -21,12 +21,12 @@ const PricingClient = () => (
         <div className={styles.plan}>
           <h3 className={styles.planName}>Starter</h3>
           <span className={styles.price}>Free</span>
-          <p className={styles.planText}>For yourself and a couple of people getting started.</p>
+          <p className={styles.planText}>For yourself and one other person getting started.</p>
           <ul className={styles.features}>
             <li>Unlimited tasks, labels and checklists</li>
             <li>Unlimited boards</li>
             <li>Built-in calendar, reminders and Google Calendar sync</li>
-            <li>Workspaces for up to 3 people</li>
+            <li>Workspaces for up to 2 people</li>
           </ul>
           <div className={styles.planActions}>
             <a className={site.tallLink} href={`${APP_URL}/register`} target="_blank" rel="noreferrer">
