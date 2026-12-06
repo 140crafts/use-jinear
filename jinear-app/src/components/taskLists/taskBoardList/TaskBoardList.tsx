@@ -1,14 +1,15 @@
-import PaginatedList from "@/components/paginatedList/PaginatedList";
-import type {TaskBoardDto, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
-import {useRetrieveAllTaskBoardsQuery} from "@/store/api/taskBoardListingApi";
-import useTranslation from "@/locales/useTranslation";
-import React, {useState} from "react";
-import styles from "./TaskBoardList.module.css";
-import TaskBoard from "@/components/taskLists/taskBoardList/taskBoard/TaskBoard";
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import {useAppDispatch} from "@/store";
+import PaginatedList from "@/components/paginatedList/PaginatedList";
+import TaskBoard from "@/components/taskLists/taskBoardList/taskBoard/TaskBoard";
+import type {TaskBoardDto, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
+import useTranslation from "@/locales/useTranslation";
 import {popNewTaskBoardModal} from "@/slice/modalSlice";
-import GradientLine from "@/components/gradientLine/GradientLine.tsx";
+import {useAppDispatch} from "@/store";
+import {useRetrieveAllTaskBoardsQuery} from "@/store/api/taskBoardListingApi";
+import React, {useState} from "react";
+import TaskBoardListToolbar from "./taskBoardListToolbar/TaskBoardListToolbar";
+import styles from "./TaskBoardList.module.css";
+import {useTaskBoardDisplayState} from "./useTaskBoardDisplayState";
 
 interface TaskBoardListProps {
     team: TeamDto;
@@ -17,34 +18,39 @@ interface TaskBoardListProps {
 
 const TaskBoardList: React.FC<TaskBoardListProps> = ({team, workspace}) => {
     const {t} = useTranslation();
-    const [page, setPage] = useState<number>(0);
     const dispatch = useAppDispatch();
+    const [page, setPage] = useState<number>(0);
+    const {filter, viewType, changeFilter, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(team.teamId);
 
     const {
-        data: taskBoardListingResponse,
+        currentData: currentBoardsResponse,
+        data: retainedBoardsResponse,
         isFetching,
         isLoading
     } = useRetrieveAllTaskBoardsQuery({teamId: team.teamId, workspaceId: workspace.workspaceId, page});
-
-    const renderItem = (item: TaskBoardDto, i: number) => {
-        return (
-            <div key={item.taskBoardId}>
-                <TaskBoard taskBoard={item} team={team} workspace={workspace}/>
-                <GradientLine/>
-                <div className={'spacer-h-2'}/>
-            </div>
-        );
-    };
+    const boardsResponse = currentBoardsResponse ?? retainedBoardsResponse;
+    const teamHasNoBoards = boardsResponse != null && boardsResponse.data.totalElements == 0;
 
     const popNewTaskBoard = () => {
         dispatch(popNewTaskBoardModal({visible: true, team, workspace}));
     };
 
+    const renderTaskBoard = (taskBoard: TaskBoardDto) => (
+        <TaskBoard
+            key={taskBoard.taskBoardId}
+            taskBoard={taskBoard}
+            team={team}
+            workspace={workspace}
+            viewType={viewType}
+            filter={filter}
+            page={pageOf(taskBoard.taskBoardId)}
+            onPageChange={(nextPage) => changePageOf(taskBoard.taskBoardId, nextPage)}
+        />
+    );
+
     const emptyComponent = (
         <div className={styles.emptyStateContainer}>
-      <span>
-        {t("taskBoardsListEmptyLabel")}
-      </span>
+            <span>{t("taskBoardsListEmptyLabel")}</span>
             <Button variant={ButtonVariants.filled} heightVariant={ButtonHeight.short} onClick={popNewTaskBoard}>
                 {t("taskBoardsListEmptyButton")}
             </Button>
@@ -53,23 +59,27 @@ const TaskBoardList: React.FC<TaskBoardListProps> = ({team, workspace}) => {
 
     return (
         <div className={styles.container}>
-            <div className={styles.panelNavContainer}>
-                <Button variant={ButtonVariants.filled} heightVariant={ButtonHeight.short} onClick={popNewTaskBoard}>
-                    {t("taskBoardsListEmptyButton")}
-                </Button>
-            </div>
+            {!teamHasNoBoards &&
+                <TaskBoardListToolbar
+                    team={team}
+                    viewType={viewType}
+                    onViewTypeChange={changeViewType}
+                    filter={filter}
+                    onFilterChange={changeFilter}
+                    onNewBoardClick={popNewTaskBoard}
+                />}
             <PaginatedList
                 id={"task-board-list-paginated"}
-                data={taskBoardListingResponse?.data}
+                data={boardsResponse?.data}
                 isFetching={isFetching}
                 isLoading={isLoading}
                 page={page}
                 setPage={setPage}
-                renderItem={renderItem}
+                renderItem={renderTaskBoard}
                 emptyComponent={emptyComponent}
                 hidePaginationOnSinglePages={true}
-                contentContainerClassName={styles.list}
                 containerClassName={styles.listContainer}
+                contentContainerClassName={styles.list}
             />
         </div>
     );

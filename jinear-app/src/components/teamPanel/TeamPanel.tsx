@@ -44,7 +44,7 @@ const TeamPanel: React.FC<TeamPanelProps> = ({workspace, team}) => {
                 icon={<LuAlignStartHorizontal className={'icon'} size={16}/>}
                 buttonClass={styles.tabButton}
             >
-                <TaskBoardList team={team} workspace={workspace}/>
+                <TaskBoardList key={team.teamId} team={team} workspace={workspace}/>
             </TabView>
 
             {/*hasWorkspaceFilePermissions(workspace)*/}

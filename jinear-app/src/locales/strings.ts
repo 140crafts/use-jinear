@@ -2323,17 +2323,21 @@ const translations = {
         en: "Create New Board",
         tr: "Yeni Pano Oluştur"
     },
-    taskBoardEmptyLabel: {
-        en: "There isn't any task in this board.",
-        tr: "Bu panoda herhangi bir görev bulunamadı."
+    taskBoardNoTasksYetLabel: {
+        en: "No tasks on this board yet.",
+        tr: "Bu panoda henüz görev yok."
+    },
+    taskBoardNoTasksYetCreateTaskButton: {
+        en: "Create a task",
+        tr: "Görev oluştur"
+    },
+    taskBoardNoTasksMatchFilterLabel: {
+        en: "No tasks on this board match the filter.",
+        tr: "Bu panoda filtreye uyan görev yok."
     },
     taskBoardIsClosed: {
         en: "This task board is closed.",
         tr: "Pano kapalı."
-    },
-    taskBoardAddTaskButtonLabel: {
-        en: "Add Task",
-        tr: "Görev Ekle"
     },
     taskBoardRemainingDaysLabelDateInDays: {
         en: "${num} days remain",
@@ -2595,17 +2599,9 @@ const translations = {
         en: "Before",
         tr: "Önce"
     },
-    taskListTitleAndViewTypeListTooltip: {
-        en: "List View",
-        tr: "Liste Görünümü"
-    },
     taskListTitleAndViewTypeListLabel: {
         en: "List",
         tr: "Liste"
-    },
-    taskListTitleAndViewTypeStatusColumnsTooltip: {
-        en: "Status",
-        tr: "Durum"
     },
     taskListTitleAndViewTypeStatusColumnsLabel: {
         en: "Status",
@@ -2635,10 +2631,6 @@ const translations = {
         en: "Pick color for board",
         tr: "Renk Seç"
     },
-    taskBoardColorLabel: {
-        en: "Color Code",
-        tr: "Renk Kodu"
-    },
     activeTasksPageTitle: {
         en: "Active Tasks",
         tr: "Aktif Görevler"
@@ -2650,6 +2642,10 @@ const translations = {
     backlogTasksPageTitle: {
         en: "Backlogged Tasks",
         tr: "Geri Plandaki Görevler"
+    },
+    quickFilterBarAll: {
+        en: "All",
+        tr: "Tümü"
     },
     quickFilterBarThisWeek: {
         en: "This Week",

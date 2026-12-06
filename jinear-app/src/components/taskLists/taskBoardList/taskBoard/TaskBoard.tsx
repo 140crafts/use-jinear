@@ -1,95 +1,86 @@
+import type {TaskBoardDto, TeamDto, WorkspaceDto} from "@/be/jinear-core";
+import {useFilterFromTaskBoardQuery} from "@/api/taskBoardEntryApi";
+import CircularLoading from "@/components/circularLoading/CircularLoading";
+import {
+    isTaskBoardQuickFilterEmpty,
+    type TaskBoardQuickFilter,
+    type TaskBoardViewType
+} from "@/components/taskLists/taskBoardList/useTaskBoardDisplayState";
+import {popNewTaskModal} from "@/slice/modalSlice";
+import {useAppDispatch} from "@/store";
 import React from "react";
 import styles from "./TaskBoard.module.css";
-import TaskBoardTitle from "@/components/taskLists/taskBoardList/taskBoard/taskBoardTitle/TaskBoardTitle";
-import type {TaskBoardDto, TeamDto, WorkspaceDto} from "@/be/jinear-core";
-import TaskBoardElementList
-    from "@/components/taskLists/taskBoardList/taskBoard/taskBoardElementList/TaskBoardElementList";
-import TaskBoardColumnView
-    from "@/components/taskLists/taskBoardList/taskBoard/taskBoardColumnView/TaskBoardColumnView";
-import {
-    queryStateJsonObjectParser,
-    queryStateObjectToJsonStringConverter,
-    useQueryState,
-    useSetQueryState
-} from "@/hooks/useQueryState";
-import type {
-    ITaskBoardUrlStateMap
-} from "@/components/taskLists/taskBoardList/taskBoard/taskBoardQuickFilterBar/TaskBoardQuickFilterBar";
+import TaskBoardColumnView from "./taskBoardColumnView/TaskBoardColumnView";
+import TaskBoardElementList from "./taskBoardElementList/TaskBoardElementList";
+import TaskBoardEmptyState from "./taskBoardEmptyState/TaskBoardEmptyState";
+import TaskBoardHeader from "./taskBoardHeader/TaskBoardHeader";
 
 interface TaskBoardProps {
     taskBoard: TaskBoardDto;
     team: TeamDto;
     workspace: WorkspaceDto;
-    staticViewType?: "list" | "column";
+    viewType: TaskBoardViewType;
+    filter: TaskBoardQuickFilter;
+    page: number;
+    onPageChange: (nextPage?: number) => void;
 }
 
-const getTaskBoardDefaultDisplayFormat = (taskBoardId: string): "list" | "column" => {
-    const defaultViewFormat = "list";
-    if (typeof window === "object") {
-        const viewFormat = localStorage.getItem(`task-board-view-${taskBoardId}`) || defaultViewFormat;
-        return ["list", "column"].indexOf(viewFormat) != -1 ? viewFormat as ("list" | "column") : defaultViewFormat;
-    }
-    return defaultViewFormat;
-};
+const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, team, workspace, viewType, filter, page, onPageChange}) => {
+    const dispatch = useAppDispatch();
+    const boardIsOpen = taskBoard.state == "OPEN";
 
-export const setTaskBoardDefaultDisplayFormat = (taskBoardId: string, format: "list" | "column") => {
-    if (typeof window === "object") {
-        localStorage.setItem(`task-board-view-${taskBoardId}`, format);
-    }
-};
+    const {
+        currentData: currentEntriesResponse,
+        data: retainedEntriesResponse,
+        isFetching,
+        isLoading
+    } = useFilterFromTaskBoardQuery({taskBoardId: taskBoard.taskBoardId, page, body: filter});
+    const entriesResponse = currentEntriesResponse ?? retainedEntriesResponse;
+    const boardHasNoMatchingTasks = entriesResponse != null && entriesResponse.data.totalElements == 0;
+    const boardHasMatchingTasks = entriesResponse != null && !boardHasNoMatchingTasks;
 
-const TaskBoard: React.FC<TaskBoardProps> = ({
-                                                 taskBoard,
-                                                 workspace,
-                                                 team
-                                             }) => {
-    const taskBoardFilterMap = useQueryState<ITaskBoardUrlStateMap>("board-filter-map", queryStateJsonObjectParser) ?? {};
-
-    const displayFormat = taskBoardFilterMap?.[taskBoard.taskBoardId]?.viewType || getTaskBoardDefaultDisplayFormat(taskBoard.taskBoardId);
-    const currentPage = taskBoardFilterMap?.[taskBoard.taskBoardId]?.page ?? 0;
-    const setQueryState = useSetQueryState();
-
-    const setPage = (nextPage?: number) => {
-        const page = nextPage ?? 0;
-        const finalTaskBoardFilterMap = taskBoardFilterMap ?? {};
-        finalTaskBoardFilterMap[taskBoard.taskBoardId] = finalTaskBoardFilterMap[taskBoard.taskBoardId] ?? {};
-        // @ts-expect-error ignore
-        finalTaskBoardFilterMap[taskBoard.taskBoardId].page = page;
-        setQueryState("board-filter-map", queryStateObjectToJsonStringConverter(finalTaskBoardFilterMap));
+    const openNewTaskModal = () => {
+        dispatch(popNewTaskModal({visible: true, workspace, team, initialBoard: taskBoard}));
     };
 
-    const setViewtype = (nextViewType: 'column' | 'list') => {
-        const finalTaskBoardFilterMap = taskBoardFilterMap ?? {};
-        finalTaskBoardFilterMap[taskBoard.taskBoardId] = finalTaskBoardFilterMap[taskBoard.taskBoardId] ?? {};
-        // @ts-expect-error ignore
-        finalTaskBoardFilterMap[taskBoard.taskBoardId].viewType = nextViewType;
-        setQueryState("board-filter-map", queryStateObjectToJsonStringConverter(finalTaskBoardFilterMap));
-    }
-
     return (
-        <div className={styles.container}>
-            <TaskBoardTitle
+        <section className={styles.container}>
+            <TaskBoardHeader
                 taskBoard={taskBoard}
                 team={team}
                 workspace={workspace}
-                displayFormat={displayFormat}
-                onViewTypeChange={setViewtype}
+                hoverActionClassName={styles.hoverAction}
+                onCreateTaskClick={openNewTaskModal}
             />
-            <TaskBoardElementList
-                taskBoardId={taskBoard.taskBoardId}
-                boardState={taskBoard.state}
-                className={displayFormat == "list" ? styles.visible : styles.hidden}
-                page={currentPage}
-                setPage={setPage}
-            />
-            <TaskBoardColumnView
-                taskBoardId={taskBoard.taskBoardId}
-                teamId={team.teamId}
-                className={displayFormat == "column" ? styles.visible : styles.hidden}
-                page={currentPage}
-                setPage={setPage}
-            />
-        </div>
+            {entriesResponse == null && isFetching &&
+                <div className={styles.loading}>
+                    <CircularLoading size={12}/>
+                </div>}
+            {boardHasNoMatchingTasks &&
+                <TaskBoardEmptyState
+                    filterIsEmpty={isTaskBoardQuickFilterEmpty(filter)}
+                    onCreateTaskClick={boardIsOpen ? openNewTaskModal : undefined}
+                />}
+            {boardHasMatchingTasks && viewType == "list" &&
+                <TaskBoardElementList
+                    taskBoardId={taskBoard.taskBoardId}
+                    boardState={taskBoard.state}
+                    entriesResponse={entriesResponse}
+                    isFetching={isFetching}
+                    isLoading={isLoading}
+                    page={page}
+                    onPageChange={onPageChange}
+                />}
+            {boardHasMatchingTasks && viewType == "column" &&
+                <TaskBoardColumnView
+                    taskBoardId={taskBoard.taskBoardId}
+                    teamId={team.teamId}
+                    entriesResponse={entriesResponse}
+                    isFetching={isFetching}
+                    page={page}
+                    onPageChange={onPageChange}
+                />}
+        </section>
     );
 };
 

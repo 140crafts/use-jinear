@@ -1,0 +1,33 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.topRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.viewTypeSwitch {
+    display: flex;
+    flex-direction: row;
+    border-radius: var(--border-radius);
+    background-color: var(--c-primary-shade-0);
+}
+
+.newBoardButton,
+.viewTypeButton {
+    gap: 0.5rem;
+}
+
+.viewTypeButton:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.statusColumnsIcon {
+    rotate: 180deg;
+}
