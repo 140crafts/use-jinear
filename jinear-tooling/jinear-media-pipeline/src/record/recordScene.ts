@@ -3,7 +3,7 @@ import {join} from "node:path";
 import type {Page} from "playwright";
 import {packageFile} from "../pipelineEnvironment";
 import {createPerformer, type Performer, type Point} from "./performer";
-import {type ScreenRecording, startScreenRecording} from "./screenRecorder";
+import {type ScreenArea, type ScreenRecording, startScreenRecording} from "./screenRecorder";
 import {durationSecondsOf, encodeMasterVideo} from "./videoEncoding";
 
 export const RECORDING_PLAYBACK_RATE = 0.2;
@@ -19,13 +19,14 @@ export const recordScene = async (
     page: Page,
     sceneName: string,
     startPoint: Point,
-    perform: (performer: Performer, recording: ScreenRecording) => Promise<void>
+    perform: (performer: Performer, recording: ScreenRecording) => Promise<void>,
+    area?: ScreenArea
 ): Promise<RecordedScene> => {
     await page.mouse.move(startPoint.x, startPoint.y);
     const performer = createPerformer(page, RECORDING_PLAYBACK_RATE, startPoint);
     const recordingFolder = recordingFolderOf(sceneName);
     const framesFolder = join(recordingFolder, "frames");
-    const recording = await startScreenRecording(page, framesFolder, RECORDING_PLAYBACK_RATE);
+    const recording = await startScreenRecording(page, framesFolder, RECORDING_PLAYBACK_RATE, area);
     let performed = false;
     try {
         await perform(performer, recording);

@@ -15,11 +15,20 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 interface ProductVideoProps {
   clipName: string;
   label: string;
+  width?: number;
+  height?: number;
+  posterWidth?: number;
 }
 
 const ignorePlaybackRefusal = () => undefined;
 
-const ProductVideo = ({ clipName, label }: ProductVideoProps) => {
+const ProductVideo = ({
+  clipName,
+  label,
+  width = PRODUCT_MEDIA_DISPLAY_WIDTH,
+  height = PRODUCT_MEDIA_DISPLAY_HEIGHT,
+  posterWidth,
+}: ProductVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -51,9 +60,9 @@ const ProductVideo = ({ clipName, label }: ProductVideoProps) => {
       ref={videoRef}
       className={styles.media}
       aria-label={label}
-      poster={productVideoPosterUrlOf(clipName)}
-      width={PRODUCT_MEDIA_DISPLAY_WIDTH}
-      height={PRODUCT_MEDIA_DISPLAY_HEIGHT}
+      poster={productVideoPosterUrlOf(clipName, posterWidth)}
+      width={width}
+      height={height}
       preload="metadata"
       muted
       loop

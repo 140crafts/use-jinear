@@ -15,6 +15,11 @@ const SETTLE_AFTER_NETWORK_IDLE_MILLIS = 700;
 const NETWORK_IDLE_TIMEOUT_MILLIS = 20_000;
 const MAX_PAGE_LOAD_ATTEMPTS = 3;
 
+export interface DemoBrowserOptions {
+    viewport?: {width: number; height: number};
+    deviceScaleFactor?: number;
+}
+
 export interface DemoLogin {
     username: string;
     email: string;
@@ -94,11 +99,16 @@ const logInToContext = async (context: BrowserContext, apiUrl: string, login: De
     }
 };
 
-export const openDemoBrowser = async (appUrl: string, seedResult: FullSeedResult, login: DemoLogin = demoLoginOf(seedResult, "owner")): Promise<DemoBrowser> => {
+export const openDemoBrowser = async (
+    appUrl: string,
+    seedResult: FullSeedResult,
+    login: DemoLogin = demoLoginOf(seedResult, "owner"),
+    {viewport = DEMO_VIEWPORT, deviceScaleFactor = DEMO_DEVICE_SCALE_FACTOR}: DemoBrowserOptions = {}
+): Promise<DemoBrowser> => {
     const browser = await chromium.launch();
     const context = await browser.newContext({
-        viewport: DEMO_VIEWPORT,
-        deviceScaleFactor: DEMO_DEVICE_SCALE_FACTOR,
+        viewport,
+        deviceScaleFactor,
         timezoneId: "UTC",
         locale: "en-US",
         colorScheme: "light",

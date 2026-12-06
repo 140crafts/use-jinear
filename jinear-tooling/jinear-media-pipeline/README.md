@@ -28,11 +28,12 @@ Each command reads `.env`. Add a profile name to read `.env.<profile>` instead, 
 | `yarn seed`             | Creates the demo company, its people and all of its content.          | `out/seed-result.<profile>.json` |
 | `yarn capture`          | Takes the product screenshots.                                        | `out/site-assets/images/`    |
 | `yarn clips`            | Records the short looping clips for the site.                         | `out/site-assets/videos/`    |
+| `yarn appearance-clips` | Makes the square close-up clips of themes, fonts and mouse pointers.  | `out/site-assets/videos/`    |
 | `yarn tutorials`        | Records and renders the tutorial videos.                              | `out/tutorials/`             |
 | `yarn mcp-call`         | Calls one MCP tool as the demo owner, for the MCP chat demo.          | `out/mcp-calls.<profile>.jsonl` |
 | `yarn mcp-capture`      | Takes a wide and a phone screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
 
-`capture`, `clips` and `tutorials` accept `--only` with a list of names, for example
+`capture`, `clips`, `appearance-clips` and `tutorials` accept `--only` with a list of names, for example
 `yarn clips --only search,board-drag`. `yarn tutorials --render-only` renders the videos again
 from the last recordings, without the browser. Use it after a change in `src/video/`.
 
@@ -109,6 +110,31 @@ screenshots.
 The browser records in slow motion (CSS animations at 0.2 speed), and the video is assembled
 at normal speed. This gives smooth 30 fps video at 2x on a normal computer. A clip puts the
 workspace back as it was before and after the recording.
+
+## Appearance clips
+
+`src/appearance/` makes the square clips for the "Make it yours." section of the site. Each
+clip is 960 x 960 and loops. For each name, `appearance-clips` writes `<name>.mp4`,
+`<name>.webm` and a poster image that is 480 and 960 pixels wide.
+
+| Clip | What it shows |
+|---|---|
+| `themes` | One task card on the board in six themes, with fades between them. |
+| `themes-labeled` | The same, with the theme name in a label. |
+| `themes-sidebar` | The sidebar in the same six themes. The accent color shows here. |
+| `fonts` | A close-up of a note title and its first lines in five fonts, with cuts. |
+| `fonts-labeled` | The same, with the font name in a label. |
+| `fonts-fade` | The same, with fades. |
+| `fonts-text` | A close-up of the note text only, with cuts. |
+| `pointer` | The mouse pointer over a task card, with a new cursor at each stop. |
+| `pointer-labeled` | The same, with the cursor name in a label. |
+
+The theme and font clips are made from stills. For each theme or font, the command sets
+`THEME_PREFERENCES` in the local storage of the browser, loads the page again, and takes a
+screenshot of the area. The note close-up hides the tags and the editor toolbar and zooms the
+note, so the first lines sit under the title. The pointer clip is recorded like the other
+clips. Screenshots do not show the real mouse cursor, so an image follows the mouse and shows
+the cursor that the CSS of the element under it asks for.
 
 ## Tutorials
 

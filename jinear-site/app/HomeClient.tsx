@@ -6,6 +6,7 @@ import FeatureCarousel, { type Feature } from "@/components/featureCarousel/Feat
 import PostCard from "@/components/blog/postCard/PostCard";
 import McpChatDemo from "@/components/mcpChatDemo/McpChatDemo";
 import AskAiLine from "@/components/askAi/AskAiLine";
+import AppearanceShowcase from "@/components/appearanceShowcase/AppearanceShowcase";
 import { APP_URL, GITHUB_URL, GITLAB_URL, MAINTAINER_EMAIL, PADDLE_CATALOG, SELF_HOSTING_DOCS_URL } from "@/utils/constants";
 import { getAllPosts } from "@/lib/posts";
 import styles from "./index.module.scss";
@@ -88,6 +89,15 @@ const HomeClient = () => {
           give it.
         </p>
         <McpChatDemo showConnectLink={true} />
+      </section>
+
+      <section className={site.section}>
+        <h2 className={site.sectionTitle}>Make it yours.</h2>
+        <p className={site.sectionText}>
+          Work apps don&apos;t have to feel cold. Pick a theme and a font, and make your pointer a paw, a wand or a
+          rubber duck.
+        </p>
+        <AppearanceShowcase />
       </section>
 
       <section className={site.section}>

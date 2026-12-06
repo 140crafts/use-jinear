@@ -75,3 +75,59 @@ export const encodeLoopingClip = async (masterFile: string, durationSeconds: num
     await runFfmpeg(["-i", masterFile, "-frames:v", "1", posterPngFile]);
     return {mp4File, webmFile, posterPngFile};
 };
+
+export type StillTransition = {kind: "cut"} | {kind: "fade"; seconds: number};
+
+const stillInputArgumentsOf = (stillFile: string, seconds: number) =>
+    ["-loop", "1", "-framerate", String(OUTPUT_FRAMES_PER_SECOND), "-t", seconds.toFixed(3), "-i", stillFile];
+
+const scaledStillFilterOf = (index: number, size: number) =>
+    `[${index}:v]scale=${size}:${size}:flags=lanczos,setsar=1,format=yuv420p[still${index}]`;
+
+const cutSequenceFilterOf = (stillCount: number, size: number) => {
+    const scaledStills = Array.from({length: stillCount}, (_, index) => scaledStillFilterOf(index, size));
+    const concatInputs = Array.from({length: stillCount}, (_, index) => `[still${index}]`).join("");
+    return `${scaledStills.join(";")};${concatInputs}concat=n=${stillCount}:v=1:a=0[sequence]`;
+};
+
+// The first still comes back as the last input, so the last fade ends on the frame the loop starts with.
+const fadeSequenceFilterOf = (stillCount: number, size: number, holdSeconds: number, fadeSeconds: number) => {
+    const scaledStills = Array.from({length: stillCount + 1}, (_, index) => scaledStillFilterOf(index, size));
+    const fades = Array.from({length: stillCount}, (_, index) => {
+        const fromLabel = index === 0 ? "[still0]" : `[faded${index}]`;
+        const toLabel = index === stillCount - 1 ? "[sequence]" : `[faded${index + 1}]`;
+        return `${fromLabel}[still${index + 1}]xfade=transition=fade:duration=${fadeSeconds}:offset=${((index + 1) * holdSeconds).toFixed(3)}${toLabel}`;
+    });
+    return `${scaledStills.join(";")};${fades.join(";")}`;
+};
+
+const sequenceInputsOf = (stillFiles: string[], holdSeconds: number, transition: StillTransition) => {
+    if (transition.kind === "cut") {
+        return stillFiles.flatMap((stillFile) => stillInputArgumentsOf(stillFile, holdSeconds));
+    }
+    const fadingStillInputs = stillFiles.flatMap((stillFile) => stillInputArgumentsOf(stillFile, holdSeconds + transition.seconds));
+    return [...fadingStillInputs, ...stillInputArgumentsOf(stillFiles[0], transition.seconds)];
+};
+
+export const encodeStillSequenceClip = async (stillFiles: string[], holdSeconds: number, transition: StillTransition, size: number, outputFolder: string, name: string): Promise<LoopingClipFiles> => {
+    await mkdir(outputFolder, {recursive: true});
+    const filter = transition.kind === "cut"
+        ? cutSequenceFilterOf(stillFiles.length, size)
+        : fadeSequenceFilterOf(stillFiles.length, size, holdSeconds, transition.seconds);
+    const inputs = sequenceInputsOf(stillFiles, holdSeconds, transition);
+    const mp4File = join(outputFolder, `${name}.mp4`);
+    const webmFile = join(outputFolder, `${name}.webm`);
+    const posterPngFile = join(outputFolder, `${name}-poster.png`);
+    await runFfmpeg([
+        ...inputs, "-filter_complex", filter, "-map", "[sequence]", "-an", "-r", String(OUTPUT_FRAMES_PER_SECOND),
+        "-c:v", "libx264", "-preset", "slow", "-crf", String(WEB_MP4_CRF), "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        mp4File
+    ]);
+    await runFfmpeg([
+        ...inputs, "-filter_complex", filter, "-map", "[sequence]", "-an", "-r", String(OUTPUT_FRAMES_PER_SECOND),
+        "-c:v", "libvpx-vp9", "-crf", String(WEB_WEBM_CRF), "-b:v", "0", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-pix_fmt", "yuv420p",
+        webmFile
+    ]);
+    await runFfmpeg(["-i", stillFiles[0], "-vf", `scale=${size}:${size}:flags=lanczos`, posterPngFile]);
+    return {mp4File, webmFile, posterPngFile};
+};

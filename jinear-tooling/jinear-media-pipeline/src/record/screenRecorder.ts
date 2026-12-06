@@ -17,7 +17,14 @@ const NORMAL_PLAYBACK_RATE = 1;
 
 const frameFileNameOf = (frameIndex: number) => `frame-${String(frameIndex).padStart(6, "0")}.jpg`;
 
-export const startScreenRecording = async (page: Page, framesFolder: string, playbackRate: number): Promise<ScreenRecording> => {
+export interface ScreenArea {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+export const startScreenRecording = async (page: Page, framesFolder: string, playbackRate: number, area?: ScreenArea): Promise<ScreenRecording> => {
     await rm(framesFolder, {recursive: true, force: true});
     await mkdir(framesFolder, {recursive: true});
     const cdpSession = await page.context().newCDPSession(page);
@@ -30,7 +37,7 @@ export const startScreenRecording = async (page: Page, framesFolder: string, pla
     const captureFrames = async () => {
         while (!stopRequested) {
             const requestedAt = performance.now();
-            const jpeg = await page.screenshot({type: "jpeg", quality: FRAME_JPEG_QUALITY, caret: "initial", animations: "allow"});
+            const jpeg = await page.screenshot({type: "jpeg", quality: FRAME_JPEG_QUALITY, caret: "initial", animations: "allow", clip: area});
             const capturedAt = (requestedAt + performance.now()) / 2;
             const fileName = frameFileNameOf(frames.length);
             frames.push({fileName, outputSeconds: ((capturedAt - startedAt) / 1000) * playbackRate});

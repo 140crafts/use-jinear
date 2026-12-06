@@ -56,6 +56,7 @@ export function GET() {
 - Calendar: a built-in calendar, plus Google Calendar sync.
 - Notes: rich-text notes in shared notebooks, with tags and offline drafts.
 - Files: attach files to tasks, create folders, upload data, and define fine-grained access controls.
+- Appearance: more than 60 light and dark themes, nine fonts, text cursor shapes and playful mouse pointers.
 - AI assistants: connect Claude or ChatGPT over MCP and work with all of the above from inside the assistant.
 
 ## Pricing

@@ -2,7 +2,7 @@ import type {BrowserContext} from "playwright";
 
 const CURSOR_ELEMENT_ID = "jinear-demo-cursor";
 
-const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+export const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
 <path d="M5 3 L5 22 L10 17.5 L13.5 25 L17 23.5 L13.6 16.2 L20.5 16.2 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>`;
 
@@ -83,7 +83,7 @@ const installDemoCursor = ({elementId, svg}: CursorSettings) => {
 };
 
 // tsx adds __name() calls to named inner functions; the page has no __name, so the script brings its own.
-const pageScriptOf = <TArgument>(pageFunction: (argument: TArgument) => void, argument: TArgument) =>
+export const pageScriptOf = <TArgument>(pageFunction: (argument: TArgument) => void, argument: TArgument) =>
     `(() => { const __name = (target) => target; (${pageFunction.toString()})(${JSON.stringify(argument)}); })();`;
 
 export const addDemoCursor = (context: BrowserContext) =>

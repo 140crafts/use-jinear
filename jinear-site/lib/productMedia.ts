@@ -5,6 +5,7 @@ export const PRODUCT_MEDIA_DISPLAY_HEIGHT = 900;
 export const PRODUCT_PHONE_MEDIA_DISPLAY_WIDTH = 390;
 export const PRODUCT_PHONE_MEDIA_DISPLAY_HEIGHT = 705;
 export const PRODUCT_PHONE_MEDIA_QUERY = "(max-width: 560px)";
+export const PRODUCT_SQUARE_CLIP_SIZE = 960;
 
 export type ProductImageFormat = "avif" | "webp";
 
@@ -24,5 +25,5 @@ export const productImageFallbackUrlOf = (imageName: string) =>
 
 export const productVideoUrlOf = (clipName: string, extension: "mp4" | "webm") => `${PRODUCT_MEDIA_URL}/videos/${clipName}.${extension}`;
 
-export const productVideoPosterUrlOf = (clipName: string) =>
-  imageVariantUrlOf("videos", `${clipName}-poster`, PRODUCT_VIDEO_POSTER_WIDTH, "webp");
+export const productVideoPosterUrlOf = (clipName: string, width = PRODUCT_VIDEO_POSTER_WIDTH) =>
+  imageVariantUrlOf("videos", `${clipName}-poster`, width, "webp");
