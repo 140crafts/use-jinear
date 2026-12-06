@@ -28,10 +28,16 @@ const CLOSING_HOLD_MILLIS = 1_400;
 
 const TASK_OPEN_TASK_KEY = "widgets";
 const TASK_OPEN_TEAM_USERNAME = "product";
+const TASK_OPEN_CHECKLIST_TITLE = "Widget sizes";
 const TASK_OPEN_CHECKLIST_ITEM_LABEL = "Large widget";
+const TASK_OPEN_CHECKLIST_TOP_PIXELS = 120;
+const TASK_OPEN_OPENING_HOLD_MILLIS = 600;
+const TASK_OPEN_CLOSING_HOLD_MILLIS = 900;
+const TASK_OPEN_DRAGGED_TASK_KEY = "onboarding";
+const TASK_OPEN_DRAG_FROM_STATUS = "Started";
+const TASK_OPEN_DRAG_TO_STATUS = "In review";
 const TEAM_DISPLAY_FORMAT_STORAGE_KEY = `df-${TASK_OPEN_TEAM_USERNAME}`;
 const SCROLLED_SECTION_TOP_PIXELS = 140;
-const SCROLLED_SECTION_BOTTOM_PIXELS = 860;
 const TASK_MODAL_SCROLL_POINT = {x: 720, y: 560};
 
 const modalCloseButtonOf = (modalTitle: Locator) => modalTitle.locator("xpath=preceding-sibling::div[1]//button");
@@ -52,11 +58,6 @@ const scrollDistanceToSectionTopOf = async (locator: Locator, topPixels = SCROLL
     return box.y - topPixels;
 };
 
-const scrollDistanceToSectionBottomOf = async (locator: Locator) => {
-    const box = await boxOf(locator);
-    return box.y + box.height - SCROLLED_SECTION_BOTTOM_PIXELS;
-};
-
 const checklistItemOf = async ({api, paths}: ClipContext, taskKey: string, label: string) => {
     const task = await api.retrieveTask(paths.taskReference(taskKey));
     const checklistItems = (task.checklists ?? []).flatMap((checklist) => checklist.checklistItems);
@@ -67,73 +68,114 @@ const checklistItemOf = async ({api, paths}: ClipContext, taskKey: string, label
     return checklistItem;
 };
 
-const forgetTeamDisplayFormat = async ({demo}: ClipContext) => {
+const forgetStoredValue = async ({demo}: ClipContext, storageKey: string) => {
     if (demo.page.url().startsWith(demo.appUrl)) {
-        await demo.page.evaluate((storageKey) => localStorage.removeItem(storageKey), TEAM_DISPLAY_FORMAT_STORAGE_KEY);
+        await demo.page.evaluate((key) => localStorage.removeItem(key), storageKey);
     }
+};
+
+const dragTaskCardToStatusColumn = async (page: Page, performer: Performer, taskTitle: string, statusName: string) => {
+    const columnTitleBox = await boxOf(page.getByText(statusName, {exact: true}));
+    await performer.drag(page.getByText(taskTitle, {exact: true}), {x: columnTitleBox.x + 60, y: columnTitleBox.y + 90}, 800);
 };
 
 const taskOpen: ProductClip = {
     name: "task-open",
     startPoint: {x: 1150, y: 520},
-    open: async ({demo, paths}) => {
-        await demo.openApp(paths.team(TASK_OPEN_TEAM_USERNAME));
-        await demo.page.getByText("List", {exact: true}).first().click();
-        await demo.waitForQuietPage();
-    },
+    open: ({demo, paths}) => demo.openApp(paths.team(TASK_OPEN_TEAM_USERNAME)),
     perform: async (context, performer) => {
         const page = context.demo.page;
         const taskTitle = seededTaskTitleOf(context, TASK_OPEN_TASK_KEY);
+        const draggedTaskTitle = seededTaskTitleOf(context, TASK_OPEN_DRAGGED_TASK_KEY);
         const modalTitle = page.locator("h3", {hasText: taskTitle});
-        await performer.pause(OPENING_HOLD_MILLIS);
+        await performer.pause(TASK_OPEN_OPENING_HOLD_MILLIS);
+        await dragTaskCardToStatusColumn(page, performer, draggedTaskTitle, TASK_OPEN_DRAG_TO_STATUS);
         await performer.click(page.getByText(taskTitle, {exact: true}).first());
         await modalTitle.waitFor({state: "visible"});
         await performer.moveTo(TASK_MODAL_SCROLL_POINT);
-        await performer.pause(1_800);
-        await performer.scrollBy(await scrollDistanceToSectionTopOf(page.getByText("Sub Tasks", {exact: true})));
-        await performer.pause(900);
+        await performer.scrollBy(await scrollDistanceToSectionTopOf(page.locator(`input[value='${TASK_OPEN_CHECKLIST_TITLE}']`), TASK_OPEN_CHECKLIST_TOP_PIXELS));
         await performer.click(page.locator(`button:has(+ input[value='${TASK_OPEN_CHECKLIST_ITEM_LABEL}'])`));
-        await performer.pause(900);
         await performer.moveTo(TASK_MODAL_SCROLL_POINT);
-        await performer.scrollBy(await scrollDistanceToSectionBottomOf(page.getByRole("button", {name: "New Comment", exact: true})));
-        await performer.pause(2_200);
+        await performer.pause(1_200);
         await performer.click(modalCloseButtonOf(modalTitle));
         await performer.moveTo({x: 1150, y: 520});
-        await performer.pause(CLOSING_HOLD_MILLIS);
+        await performer.pause(TASK_OPEN_CLOSING_HOLD_MILLIS);
     },
     resetState: async (context) => {
         const checklistItem = await checklistItemOf(context, TASK_OPEN_TASK_KEY, TASK_OPEN_CHECKLIST_ITEM_LABEL);
         if (checklistItem.isChecked) {
             await context.api.setChecklistItemChecked(checklistItem.checklistItemId, false);
         }
-        await forgetTeamDisplayFormat(context);
+        const draggedTask = await context.api.retrieveTask(context.paths.taskReference(TASK_OPEN_DRAGGED_TASK_KEY));
+        await context.api.moveTaskToStatus(draggedTask.taskId, TASK_OPEN_TEAM_USERNAME, TASK_OPEN_DRAG_FROM_STATUS);
+        await forgetStoredValue(context, TEAM_DISPLAY_FORMAT_STORAGE_KEY);
     }
 };
 
-const BOARD_DRAG_TASK_KEY = "onboarding";
-const BOARD_DRAG_FROM_STATUS = "Started";
-const BOARD_DRAG_TO_STATUS = "In review";
+const BOARD_DRAG_TEAM_USERNAME = "product";
+const BOARD_DRAG_BOARD_KEY = "sprint25";
+const BOARD_DRAG_BOARD_TITLE = "Sprint 25";
+const BOARD_DRAG_TASK_KEY = "csvExport";
+const BOARD_DRAG_DROP_ON_TASK_KEY = "widgetDarkMode";
+const BOARD_DRAG_REST_POINT = {x: 1180, y: 700};
+const ORIGINAL_BOARD_ENTRY_ORDER_STATE_KEY = "boardDragOriginalEntryOrder";
+
+interface BoardEntryOrder {
+    taskBoardEntryId: string;
+    order: number;
+}
+
+const taskBoardViewStorageKeyOf = ({demo}: ClipContext, teamUsername: string) => {
+    const team = demo.seedResult.teams.find((candidate) => candidate.username === teamUsername);
+    if (!team) {
+        throw new Error(`The seed result has no team ${teamUsername}.`);
+    }
+    return `task-board-view-of-team-${team.teamId}`;
+};
+
+const taskBoardEntryOf = async ({api, demo, paths}: ClipContext, boardKey: string, taskKey: string) => {
+    const taskBoardId = demo.seedResult.content.boards[boardKey];
+    if (!taskBoardId) {
+        throw new Error(`The seed result has no board ${boardKey}.`);
+    }
+    const task = await api.retrieveTask(paths.taskReference(taskKey));
+    const entries = await api.retrieveTaskBoardEntries(taskBoardId);
+    const entry = entries.find((candidate) => candidate.taskId === task.taskId);
+    if (!entry) {
+        throw new Error(`The board ${boardKey} has no task ${taskKey}.`);
+    }
+    return entry;
+};
 
 const boardDrag: ProductClip = {
     name: "board-drag",
-    startPoint: {x: 1180, y: 700},
-    open: ({demo, paths}) => demo.openApp(paths.team("product")),
-    perform: async ({demo}, performer) => {
-        const page = demo.page;
-        const taskTitle = page.getByText(demo.seedResult.content.tasks.find((task) => task.key === BOARD_DRAG_TASK_KEY)?.title ?? "", {exact: true});
-        const targetColumnTitle = page.getByText(BOARD_DRAG_TO_STATUS, {exact: true});
+    startPoint: BOARD_DRAG_REST_POINT,
+    open: async (context) => {
+        const entry = await taskBoardEntryOf(context, BOARD_DRAG_BOARD_KEY, BOARD_DRAG_TASK_KEY);
+        const originalEntryOrder: BoardEntryOrder = {taskBoardEntryId: entry.taskBoardEntryId, order: entry.order};
+        context.state.set(ORIGINAL_BOARD_ENTRY_ORDER_STATE_KEY, originalEntryOrder);
+        await context.demo.openApp(context.paths.teamBoards(BOARD_DRAG_TEAM_USERNAME));
+    },
+    perform: async (context, performer) => {
+        const page = context.demo.page;
+        const board = page.locator("section", {has: page.getByRole("heading", {name: BOARD_DRAG_BOARD_TITLE, exact: true})});
+        const draggedTaskTitle = board.getByText(seededTaskTitleOf(context, BOARD_DRAG_TASK_KEY), {exact: true});
+        const dropOnTaskTitle = board.getByText(seededTaskTitleOf(context, BOARD_DRAG_DROP_ON_TASK_KEY), {exact: true});
         await performer.pause(OPENING_HOLD_MILLIS);
-        const targetBox = await targetColumnTitle.boundingBox();
-        if (!targetBox) {
-            throw new Error(`The ${BOARD_DRAG_TO_STATUS} column is not on the page.`);
-        }
-        await performer.drag(taskTitle, {x: targetBox.x + 60, y: targetBox.y + 90}, 1_100);
-        await performer.moveTo({x: targetBox.x + 260, y: targetBox.y + 520});
+        await performer.drag(draggedTaskTitle, dropOnTaskTitle, 900);
+        await performer.click(page.getByRole("button", {name: "Active", exact: true}));
+        await performer.pause(900);
+        await performer.click(page.getByRole("button", {name: "Status", exact: true}));
+        await performer.moveTo(BOARD_DRAG_REST_POINT);
         await performer.pause(CLOSING_HOLD_MILLIS);
     },
-    resetState: async ({api, paths}) => {
-        const task = await api.retrieveTask(paths.taskReference(BOARD_DRAG_TASK_KEY));
-        await api.moveTaskToStatus(task.taskId, "product", BOARD_DRAG_FROM_STATUS);
+    resetState: async (context) => {
+        const originalEntryOrder = context.state.get(ORIGINAL_BOARD_ENTRY_ORDER_STATE_KEY) as BoardEntryOrder | undefined;
+        if (originalEntryOrder) {
+            await context.api.changeTaskBoardEntryOrder(originalEntryOrder.taskBoardEntryId, originalEntryOrder.order);
+            context.state.delete(ORIGINAL_BOARD_ENTRY_ORDER_STATE_KEY);
+        }
+        await forgetStoredValue(context, taskBoardViewStorageKeyOf(context, BOARD_DRAG_TEAM_USERNAME));
     }
 };
 

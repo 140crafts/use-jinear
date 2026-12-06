@@ -8,6 +8,7 @@ const productTasks = (company: string): DemoTask[] => [
         createdBy: "productLead",
         assignee: "iosEngineer",
         topic: "ios",
+        board: "bugBash",
         title: "Fix crash when a habit is opened from a notification on iOS 18",
         status: "Completed",
         due: day(-6),
@@ -94,6 +95,7 @@ const productTasks = (company: string): DemoTask[] => [
         createdBy: "iosEngineer",
         assignee: "designer",
         topic: "design",
+        board: "sprint25",
         parent: "widgets",
         title: "Widget: dark mode and tinted icons",
         status: "Not Started",
@@ -253,6 +255,7 @@ const productTasks = (company: string): DemoTask[] => [
         createdBy: "designer",
         assignee: "iosEngineer",
         topic: "ios",
+        board: "bugBash",
         title: "iPad split view breaks the stats screen layout",
         status: "Not Started",
         due: day(9),
@@ -264,6 +267,7 @@ const productTasks = (company: string): DemoTask[] => [
         createdBy: "designer",
         assignee: "designer",
         topic: "design",
+        board: "sprint25",
         title: "Accessibility audit: VoiceOver labels on the home screen",
         status: "Not Started",
         due: day(10),
@@ -275,6 +279,7 @@ const productTasks = (company: string): DemoTask[] => [
         createdBy: "backendEngineer",
         assignee: "backendEngineer",
         topic: "backend",
+        board: "sprint25",
         title: "Rate limit the public sync API",
         status: "Backlog",
         fields: [{field: "priority", options: ["medium"]}, {field: "platform", options: ["backend"]}, {field: "estimate", number: 3}]
@@ -284,6 +289,7 @@ const productTasks = (company: string): DemoTask[] => [
         team: "product",
         createdBy: "owner",
         topic: "backend",
+        board: "sprint25",
         title: "Export habit history as CSV",
         status: "Backlog",
         description: "<p>Asked for by 34 users. Useful for people who track habits in a spreadsheet too.</p>",
@@ -688,7 +694,9 @@ export const demoContentOf = (company: string): DemoContent => ({
     ],
     boards: [
         {key: "sprint", team: "product", createdBy: "productLead", title: "Sprint 24", due: day(7), color: "2863d9"},
-        {key: "launch", team: "marketing", createdBy: "marketingLead", title: "2.4 launch", due: day(9), color: "e08a2c"}
+        {key: "launch", team: "marketing", createdBy: "marketingLead", title: "2.4 launch", due: day(9), color: "e08a2c"},
+        {key: "bugBash", team: "product", createdBy: "iosEngineer", title: "Bug bash", due: day(4), color: "d9453b"},
+        {key: "sprint25", team: "product", createdBy: "productLead", title: "Sprint 25", due: day(17), color: "30a46c"}
     ],
     customFields: [
         {

@@ -3,6 +3,7 @@ import type {FullSeedResult} from "../pipelineEnvironment";
 export interface DemoPaths {
     team: (teamUsername: string) => string;
     teamTasks: (teamUsername: string) => string;
+    teamBoards: (teamUsername: string) => string;
     board: (teamUsername: string, boardKey: string) => string;
     task: (taskKey: string) => string;
     taskReference: (taskKey: string) => string;
@@ -29,6 +30,7 @@ export const demoPathsOf = (seedResult: FullSeedResult): DemoPaths => {
     return {
         team: (teamUsername) => `/${handle}/tasks/${teamUsername}`,
         teamTasks: (teamUsername) => `/${handle}/tasks/${teamUsername}/tasks`,
+        teamBoards: (teamUsername) => `/${handle}/tasks/${teamUsername}?tab=boards`,
         board: (teamUsername, boardKey) => `/${handle}/tasks/${teamUsername}/task-boards/${requireValue(content.boards[boardKey], `board ${boardKey}`)}`,
         task: (taskKey) => `/${handle}/task/${taskReference(taskKey)}`,
         taskReference,

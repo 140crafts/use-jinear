@@ -27,13 +27,14 @@ const HOME_FEATURES: Feature[] = [
     description: "Lists, labels, checklists and reminders that don't get in your way.",
     media: { kind: "video", clipName: "task-open" },
     mediaLabel:
-      "A task opens from the task list of the Product team, with its fields, sub tasks, checklist and comments, and a checklist item gets checked.",
+      "A task card moves from Started to In review on the Tasks tab of the Product team. Then a task opens with its sub tasks, checklist, attachment, linked notes and comments, and a checklist item gets checked.",
   },
   {
     name: "Boards",
     description: "Unlimited boards. Drag things where they belong.",
     media: { kind: "video", clipName: "board-drag" },
-    mediaLabel: "A task card moves from Started to In review on the board of the Product team.",
+    mediaLabel:
+      "On the Boards tab of the Product team, a task moves to the top of the Sprint 25 board. Then the Active filter and the Status view apply to all boards at once.",
   },
   {
     name: "Notes",

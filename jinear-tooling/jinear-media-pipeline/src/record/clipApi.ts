@@ -6,6 +6,8 @@ import type {
     MaterialSearchRequest,
     MaterialType,
     ParentMaterialDtoResponse,
+    TaskBoardEntryFilterRequest,
+    TaskBoardEntryPaginatedResponse,
     TaskDateUpdateRequest,
     TaskCustomFieldListingResponse,
     TaskDto,
@@ -22,6 +24,8 @@ export interface ClipApi {
     moveTaskToStatus: (taskId: string, teamUsername: string, statusName: string) => Promise<void>;
     updateTaskDates: (taskId: string, dates: TaskDateUpdateRequest) => Promise<void>;
     setChecklistItemChecked: (checklistItemId: string, checked: boolean) => Promise<void>;
+    retrieveTaskBoardEntries: (taskBoardId: string) => Promise<TaskBoardEntryPaginatedResponse["data"]["content"]>;
+    changeTaskBoardEntryOrder: (taskBoardEntryId: string, order: number) => Promise<void>;
     deleteWorkspaceFilesNamed: (folderName: string, fileName: string) => Promise<void>;
     deleteWorkflowStatusNamed: (teamUsername: string, statusName: string) => Promise<void>;
     deleteTeamCustomFieldNamed: (teamUsername: string, fieldName: string) => Promise<void>;
@@ -83,6 +87,14 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
     const setChecklistItemChecked = async (checklistItemId: string, checked: boolean) => {
         await session.send<BaseResponse>("PUT", `v1/task/checklist/item/${checklistItemId}/${checked}`);
     };
+    const retrieveTaskBoardEntries = async (taskBoardId: string) => {
+        const filterRequest: TaskBoardEntryFilterRequest = {};
+        const response = await session.send<TaskBoardEntryPaginatedResponse>("POST", `v1/task-board/entry/from-task-board/${taskBoardId}/filter`, filterRequest);
+        return response.data.content;
+    };
+    const changeTaskBoardEntryOrder = async (taskBoardEntryId: string, order: number) => {
+        await session.send<BaseResponse>("PUT", `v1/task-board/entry/${taskBoardEntryId}/change-order?newOrder=${order}`);
+    };
     const searchMaterials = async (parentMaterialId: string | undefined, materialType?: MaterialType) => {
         const searchRequest: MaterialSearchRequest = {page: 0, workspaceId, parentMaterialId, materialType};
         const response = await session.send<ParentMaterialDtoResponse>("POST", "v1/material/list/search", searchRequest);
@@ -106,6 +118,8 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
         moveTaskToStatus,
         updateTaskDates,
         setChecklistItemChecked,
+        retrieveTaskBoardEntries,
+        changeTaskBoardEntryOrder,
         deleteWorkspaceFilesNamed,
         deleteWorkflowStatusNamed,
         deleteTeamCustomFieldNamed,
