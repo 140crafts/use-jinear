@@ -236,6 +236,7 @@ const McpChatDemo = ({ showConnectLink }: { showConnectLink: boolean }) => {
     markSendBoxHovered,
     markSendBoxNotHovered,
   } = useChatReplay({
+    chatPanelRef,
     exchangeLengths: exchanges.map((exchange) => ({
       toolCallCount: exchange.toolCalls.length,
       replyWordCount: exchange.replyWordCount,

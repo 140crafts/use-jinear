@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 export type ChatReplayPhase = "idle" | "counting" | "thinking" | "streaming";
 
@@ -16,6 +16,7 @@ export interface ChatReplayExchangeLength {
 }
 
 interface ChatReplayOptions {
+  chatPanelRef: RefObject<HTMLElement>;
   exchangeLengths: ChatReplayExchangeLength[];
   waitSeconds: number;
   hoverSpeedMultiplier: number;
@@ -28,7 +29,13 @@ const THINKING_MILLISECONDS = 750;
 const TOOL_CALL_MILLISECONDS = 380;
 const WORDS_PER_STREAM_STEP = 2;
 const STREAM_STEP_MILLISECONDS = 55;
-const VISIBLE_SHARE_TO_START_COUNTDOWN = 0.6;
+const MAIN_VIEW_ROOT_MARGIN = "0px 0px -35% 0px";
+const MAIN_VIEW_SHARE_TO_START_COUNTDOWN = 0.9;
+const VISIBILITY_THRESHOLD_STEP_COUNT = 20;
+const VISIBILITY_THRESHOLDS = Array.from(
+  { length: VISIBILITY_THRESHOLD_STEP_COUNT + 1 },
+  (_, step) => step / VISIBILITY_THRESHOLD_STEP_COUNT,
+);
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const INITIAL_REPLAY_STATE: ChatReplayState = {
@@ -39,7 +46,13 @@ const INITIAL_REPLAY_STATE: ChatReplayState = {
   autoSendIsOn: true,
 };
 
-export const useChatReplay = ({ exchangeLengths, waitSeconds, hoverSpeedMultiplier }: ChatReplayOptions) => {
+const isMainlyInMainView = ({ isIntersecting, boundingClientRect, intersectionRect, rootBounds }: IntersectionObserverEntry) => {
+  const mainViewHeight = rootBounds?.height ?? window.innerHeight;
+  const heightThatCanBeInMainView = Math.min(boundingClientRect.height, mainViewHeight);
+  return isIntersecting && intersectionRect.height >= heightThatCanBeInMainView * MAIN_VIEW_SHARE_TO_START_COUNTDOWN;
+};
+
+export const useChatReplay = ({ chatPanelRef, exchangeLengths, waitSeconds, hoverSpeedMultiplier }: ChatReplayOptions) => {
   const [replayState, setReplayState] = useState(INITIAL_REPLAY_STATE);
   const replayStateRef = useRef(INITIAL_REPLAY_STATE);
   const sendBoxRef = useRef<HTMLButtonElement>(null);
@@ -206,8 +219,8 @@ export const useChatReplay = ({ exchangeLengths, waitSeconds, hoverSpeedMultipli
   };
 
   useEffect(() => {
-    const sendBox = sendBoxRef.current;
-    if (!sendBox) {
+    const chatPanel = chatPanelRef.current;
+    if (!chatPanel) {
       return stopAllTimers;
     }
     if (typeof IntersectionObserver === "undefined") {
@@ -215,8 +228,8 @@ export const useChatReplay = ({ exchangeLengths, waitSeconds, hoverSpeedMultipli
       return stopAllTimers;
     }
     const firstCountdownObserver = new IntersectionObserver(
-      ([sendBoxEntry]) => {
-        if (!sendBoxEntry.isIntersecting) {
+      ([chatPanelEntry]) => {
+        if (!isMainlyInMainView(chatPanelEntry)) {
           return;
         }
         firstCountdownObserver.disconnect();
@@ -226,10 +239,10 @@ export const useChatReplay = ({ exchangeLengths, waitSeconds, hoverSpeedMultipli
           startCountdown();
         }
       },
-      { threshold: VISIBLE_SHARE_TO_START_COUNTDOWN },
+      { rootMargin: MAIN_VIEW_ROOT_MARGIN, threshold: VISIBILITY_THRESHOLDS },
     );
     firstCountdownObserverRef.current = firstCountdownObserver;
-    firstCountdownObserver.observe(sendBox);
+    firstCountdownObserver.observe(chatPanel);
     return stopAllTimers;
     // The timers read the replay state through refs, so the first render's functions stay correct.
     // eslint-disable-next-line react-hooks/exhaustive-deps
