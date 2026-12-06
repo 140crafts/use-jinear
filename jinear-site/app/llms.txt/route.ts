@@ -61,7 +61,7 @@ export function GET() {
 ## Pricing
 
 - Free: unlimited tasks, boards and calendar for workspaces of up to 3 people. No card required.
-- Team: ${PRO_PRICE}/mo flat for unlimited people, with file attachments, team calendar sharing and priority support.
+- Team: ${PRO_PRICE}/mo flat for unlimited people, with file attachments and team calendar sharing.
 - Self-hosted: free forever under AGPL-3.0, with no feature gating.
 
 The Team price is flat rather than per seat: a team of 4 and a team of 40 pay exactly the same.

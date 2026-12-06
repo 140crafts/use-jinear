@@ -48,7 +48,6 @@ const PricingClient = () => (
             <li>Unlimited people in your workspace</li>
             <li>File attachments with generous storage</li>
             <li>Calendar sharing across your team</li>
-            <li>Priority support (usually &lt; 24h)</li>
           </ul>
           <div className={styles.planActions}>
             <a className={site.primaryButton} href={`${APP_URL}/register`} target="_blank" rel="noreferrer">
