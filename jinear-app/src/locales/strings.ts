@@ -7164,6 +7164,30 @@ const translations = {
         en: "Mitten",
         tr: "Eldiven"
     },
+    themePickerCursorHoverHint: {
+        en: "Hover a tile to try it",
+        tr: "Denemek için bir kutunun üzerine gelin"
+    },
+    themePickerCursorUnavailableHint: {
+        en: "This device has no mouse cursor",
+        tr: "Bu cihazda fare imleci yok"
+    },
+    themePickerFontMonoTag: {
+        en: "Mono",
+        tr: "Mono"
+    },
+    themePickerPreviewLabel: {
+        en: "Preview",
+        tr: "Önizleme"
+    },
+    themePickerPreviewTitle: {
+        en: "Ship the onboarding flow",
+        tr: "Tanıtım akışını yayına al"
+    },
+    themePickerPreviewText: {
+        en: "Review the pricing page copy with design before Friday",
+        tr: "Fiyat sayfası metnini cumadan önce tasarımla birlikte gözden geçir"
+    },
     themePickerOpenButtonTitle: {
         en: "Change theme",
         tr: "Temayı değiştir"

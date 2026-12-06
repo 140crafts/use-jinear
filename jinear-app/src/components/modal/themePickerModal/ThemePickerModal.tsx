@@ -1,18 +1,19 @@
 import Button from "@/components/button";
 import SegmentedControl from "@/components/segmentedControl/SegmentedControl";
+import TabContext from "@/components/tabbedPanel/context/TabContext";
+import TabNavigator from "@/components/tabbedPanel/tabNavigator/TabNavigator";
 import {useThemeSettings} from "@/components/themeProvider/ThemeProvider";
 import useWindowSize from "@/hooks/useWindowSize";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import {closeThemePickerModal, selectThemePickerModalVisible} from "@/store/slice/modalSlice";
-import {THEME_CURSORS} from "@/theme/themeCursors";
-import {THEME_FONTS} from "@/theme/themeFonts";
 import {ALL_THEMES} from "@/theme/themeRegistry";
-import type {CaretShape, ThemeAppearance, ThemeDefinition, ThemeOrigin} from "@/theme/themeTypes";
+import type {ThemeAppearance, ThemeDefinition, ThemeOrigin} from "@/theme/themeTypes";
 import cn from "classnames";
 import React, {type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState} from "react";
 import {IoCheckmark} from "react-icons/io5";
 import Modal from "../modal/Modal";
+import FontAndCursorOptions from "./fontAndCursorOptions/FontAndCursorOptions";
 import ThemeSwatch from "./themeSwatch/ThemeSwatch";
 import styles from "./ThemePickerModal.module.css";
 
@@ -22,8 +23,6 @@ interface ThemePickerModalProps {
 type AppearanceFilter = "all" | ThemeAppearance;
 type PickerTab = "themes" | "options";
 
-const CARET_SHAPES: CaretShape[] = ["auto", "bar", "block", "underscore"];
-
 const ORIGIN_LABEL_KEYS: Record<ThemeOrigin, StringKeys> = {
     jinear: "themePickerOriginJinear",
     vscode: "themePickerOriginVscode",
@@ -31,17 +30,31 @@ const ORIGIN_LABEL_KEYS: Record<ThemeOrigin, StringKeys> = {
     popular: "themePickerOriginPopular",
 };
 
-const CARET_LABEL_KEYS: Record<CaretShape, StringKeys> = {
-    auto: "themePickerCaretAuto",
-    bar: "themePickerCaretBar",
-    block: "themePickerCaretBlock",
-    underscore: "themePickerCaretUnderscore",
+const THEME_STEPS_BY_ARROW_KEY: Record<string, number> = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1};
+
+const themeIdInNextRow = (themeList: HTMLElement, activeThemeId: string, step: number): string | undefined => {
+    const themeCards = Array.from(themeList.querySelectorAll<HTMLElement>("[data-theme-id]"));
+    const activeCard = themeCards.find(themeCard => themeCard.dataset.themeId == activeThemeId);
+    if (!activeCard) {
+        return undefined;
+    }
+    const activeRect = activeCard.getBoundingClientRect();
+    const activeCenter = activeRect.left + activeRect.width / 2;
+    const distancesFromActiveCard = themeCards.map(themeCard => {
+        const rect = themeCard.getBoundingClientRect();
+        return {
+            themeId: themeCard.dataset.themeId,
+            rowDistance: Math.round(step > 0 ? rect.top - activeRect.bottom : activeRect.top - rect.bottom),
+            columnDistance: Math.abs(rect.left + rect.width / 2 - activeCenter),
+        };
+    });
+    const nearestCardInNextRow = distancesFromActiveCard
+        .filter(candidate => candidate.rowDistance >= 0)
+        .sort((first, second) => first.rowDistance - second.rowDistance || first.columnDistance - second.columnDistance)[0];
+    return nearestCardInNextRow?.themeId;
 };
 
-const caretShapeSupported = () => typeof CSS != "undefined" && CSS.supports("caret-shape", "block");
-
-// Touch screens have no mouse cursor, so the option would do nothing there.
-const hasMouseCursor = () => window.matchMedia?.("(pointer: fine)").matches ?? true;
+const isTextInputWithText = (target: EventTarget) => target instanceof HTMLInputElement && target.value != "";
 
 const filterThemes = (query: string, filter: AppearanceFilter): ThemeDefinition[] => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -56,7 +69,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectThemePickerModalVisible);
     const {isMobile} = useWindowSize();
-    const {preferences, selectTheme, previewTheme, setFontId, setCaretShape, setCursorId} = useThemeSettings();
+    const {preferences, selectTheme, previewTheme} = useThemeSettings();
 
     const listRef = useRef<HTMLDivElement | null>(null);
     const [query, setQuery] = useState<string>("");
@@ -65,6 +78,10 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
     const [tab, setTab] = useState<PickerTab>("themes");
 
     const themes = filterThemes(query, filter);
+    const pickerTabs = [
+        {name: "themes", label: t("themePickerTabThemes")},
+        {name: "options", label: t("themePickerTabOptions")},
+    ];
     const activeTheme: ThemeDefinition | undefined = themes.find(item => item.id == activeThemeId) ?? themes[0];
 
     const scrollToTheme = (themeId: string) =>
@@ -110,12 +127,15 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
         if (tab != "themes" || !activeTheme) {
             return;
         }
-        if (event.key == "ArrowDown" || event.key == "ArrowUp") {
+        const step = THEME_STEPS_BY_ARROW_KEY[event.key];
+        const movesToAnotherRow = event.key == "ArrowDown" || event.key == "ArrowUp";
+        if (step != undefined && (movesToAnotherRow || !isTextInputWithText(event.target))) {
             event.preventDefault();
-            const step = event.key == "ArrowDown" ? 1 : -1;
-            const next = themes[(themes.indexOf(activeTheme) + step + themes.length) % themes.length];
-            highlight(next.id);
-            scrollToTheme(next.id);
+            const nextThemeInOrder = themes[(themes.indexOf(activeTheme) + step + themes.length) % themes.length];
+            const nextThemeInRow = movesToAnotherRow && listRef.current ? themeIdInNextRow(listRef.current, activeTheme.id, step) : undefined;
+            const nextThemeId = nextThemeInRow ?? nextThemeInOrder.id;
+            highlight(nextThemeId);
+            scrollToTheme(nextThemeId);
         } else if (event.key == "Enter") {
             event.preventDefault();
             apply(activeTheme.id);
@@ -148,16 +168,9 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
         >
             <div className={styles.container} onKeyDown={onKeyDown}>
                 <div className={styles.tabBar}>
-                    <SegmentedControl
-                        id={"theme-picker-tabs"}
-                        name={"theme-picker-tabs"}
-                        defaultIndex={0}
-                        callback={onTabChange}
-                        segments={[
-                            {label: t("themePickerTabThemes"), value: "themes"},
-                            {label: t("themePickerTabOptions"), value: "options"},
-                        ]}
-                    />
+                    <TabContext.Provider value={{activeTab: pickerTabs.find(pickerTab => pickerTab.name == tab), changeTab: onTabChange}}>
+                        <TabNavigator tabs={pickerTabs}/>
+                    </TabContext.Provider>
                 </div>
 
                 {tab == "themes" &&
@@ -184,7 +197,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
                             />
                         </div>
 
-                        <div className={styles.scrollArea} ref={attachList} onMouseLeave={() => previewTheme(null)}>
+                        <div className={cn(styles.scrollArea, styles.themeList)} ref={attachList} onMouseLeave={() => previewTheme(null)}>
                             {themes.map((item, index) => (
                                 <React.Fragment key={item.id}>
                                     {(index == 0 || themes[index - 1].origin != item.origin) &&
@@ -196,7 +209,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
                                         onMouseOver={() => item.id != activeTheme?.id && highlight(item.id)}
                                         onClick={() => apply(item.id)}
                                     >
-                                        <ThemeSwatch theme={item}/>
+                                        <ThemeSwatch theme={item} className={styles.themeSwatch}/>
                                         <span className={styles.themeName}>{item.name}</span>
                                         {item.id == preferences.themeId && <IoCheckmark size={15} className={styles.currentIcon}/>}
                                     </Button>
@@ -211,29 +224,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
                 {tab == "options" &&
                     <div className={styles.panel}>
                         <div className={cn(styles.scrollArea, styles.options)}>
-                            <div className={styles.selectRow}>
-                                <label htmlFor={"theme-picker-font"}>{t("themePickerFontLabel")}</label>
-                                <select id={"theme-picker-font"} value={preferences.fontId}
-                                        onChange={event => setFontId(event.target.value)}>
-                                    {THEME_FONTS.map(font => <option key={font.id} value={font.id}>{font.name}</option>)}
-                                </select>
-                            </div>
-                            {caretShapeSupported() &&
-                                <div className={styles.selectRow}>
-                                    <label htmlFor={"theme-picker-caret"}>{t("themePickerCaretLabel")}</label>
-                                    <select id={"theme-picker-caret"} value={preferences.caretShape}
-                                            onChange={event => setCaretShape(event.target.value as CaretShape)}>
-                                        {CARET_SHAPES.map(shape => <option key={shape} value={shape}>{t(CARET_LABEL_KEYS[shape])}</option>)}
-                                    </select>
-                                </div>}
-                            {hasMouseCursor() &&
-                                <div className={styles.selectRow}>
-                                    <label htmlFor={"theme-picker-cursor"}>{t("themePickerCursorLabel")}</label>
-                                    <select id={"theme-picker-cursor"} value={preferences.cursorId}
-                                            onChange={event => setCursorId(event.target.value)}>
-                                        {THEME_CURSORS.map(cursor => <option key={cursor.id} value={cursor.id}>{t(cursor.labelKey)}</option>)}
-                                    </select>
-                                </div>}
+                            <FontAndCursorOptions/>
                         </div>
                     </div>}
             </div>
