@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-06 17:58:19.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-06 18:35:15.
 
 export interface BaseDto {
     createdDate: Date;
@@ -818,9 +818,9 @@ export interface SubscriptionPaymentInfoDto extends BaseDto {
 export interface AccountProjectPermissionFlags {
     canInitializePost: boolean;
     canComment: boolean;
-    accountIsProjectTeamsAdmin: boolean;
     accountWorkspaceAdminOrOwner: boolean;
     accountIsProjectTeamsMember: boolean;
+    accountIsProjectTeamsAdmin: boolean;
 }
 
 export interface AccountProjectPermissionFlagsBuilder {
@@ -1841,11 +1841,11 @@ export interface OauthAuthorizeRequest {
     codeChallenge: string;
     codeChallengeMethod: string;
     resource: string;
-    code_challenge_method: string;
-    code_challenge: string;
-    redirect_uri: string;
     client_id: string;
+    redirect_uri: string;
+    code_challenge: string;
     response_type: string;
+    code_challenge_method: string;
 }
 
 export interface OauthClientRegistrationRequest {
@@ -1882,11 +1882,11 @@ export interface OauthTokenRequest {
     refreshToken: string;
     scope: string;
     resource: string;
-    refresh_token: string;
-    grant_type: string;
-    code_verifier: string;
-    redirect_uri: string;
     client_id: string;
+    redirect_uri: string;
+    refresh_token: string;
+    code_verifier: string;
+    grant_type: string;
 }
 
 export interface RetrieveMobileLoginRedirectInfoRequest extends BaseRequest {
@@ -2981,8 +2981,8 @@ export interface CaptchaResolveVo {
 }
 
 export interface MultipartFile extends InputStreamSource {
-    originalFilename: string;
     contentType: string;
+    originalFilename: string;
     name: string;
     bytes: any;
     empty: boolean;
@@ -3109,11 +3109,11 @@ export interface BaseEntity {
 }
 
 export interface Resource extends InputStreamSource {
-    contentAsByteArray: any;
     description: string;
     uri: URI;
-    filePath: Path;
+    contentAsByteArray: any;
     filename: string;
+    filePath: Path;
     open: boolean;
     file: any;
     readable: boolean;

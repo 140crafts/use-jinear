@@ -65,8 +65,11 @@ const MaterialAccessUpdate: React.FC<MaterialAccessUpdateProps> = ({material}) =
         if (value == materialAccessType) {
             return;
         }
+        const previousMaterialAccessType = materialAccessType;
         setMaterialAccessType(value);
-        updateMaterialAccessType({materialId, accessType: value});
+        updateMaterialAccessType({materialId, accessType: value})
+            .unwrap()
+            .catch(() => setMaterialAccessType(previousMaterialAccessType));
         resetList?.();
     };
 

@@ -18,6 +18,7 @@ import co.jinear.core.service.material.MaterialOperationService;
 import co.jinear.core.service.material.MaterialRetrieveService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
+import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -57,7 +58,8 @@ class MaterialOwnerAccessTest {
                 Mockito.mock(MaterialAccessValidationService.class), mockedMaterialAccessService,
                 Mockito.mock(MaterialInitializeFolderRequestToVoConverter.class),
                 Mockito.mock(MaterialInitializeFileUploadRequestToVoConverter.class), materialRetrieveService,
-                Mockito.mock(PassiveService.class), Mockito.mock(WorkspaceMediaLimitQueryService.class));
+                Mockito.mock(PassiveService.class), Mockito.mock(WorkspaceMediaLimitQueryService.class),
+                Mockito.mock(WorkspaceTierValidator.class));
         Mockito.when(sessionInfoService.currentAccountId()).thenReturn("admin");
         Mockito.when(materialRetrieveService.retrieve("material-1")).thenReturn(material(MaterialAccessType.OWNER_ONLY));
 
