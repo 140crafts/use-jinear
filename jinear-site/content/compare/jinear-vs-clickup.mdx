@@ -2,7 +2,8 @@
 title: "Jinear vs ClickUp: Pricing, Features, Self-Hosting"
 description: "ClickUp has far more features and a steeper learning curve. Jinear is a smaller tool for tasks, calendar, notes and files that you can self-host."
 pubDate: "2026-10-20"
-checkedDate: "2026-10-20"
+updatedDate: "2026-12-06"
+checkedDate: "2026-12-06"
 competitor: "ClickUp"
 competitorUrl: "https://clickup.com/pricing"
 tags: ["comparison", "clickup", "project management", "self-hosting", "clickup alternative"]
@@ -15,9 +16,9 @@ afternoon. I build Jinear, so factor that in.
 
 ## The short version
 
-ClickUp's pitch is "one app to replace them all": tasks, docs, whiteboards, chat, goals, time
-tracking, dashboards, automations and AI, with more than a dozen views. It is a lot of software,
-and teams often say it takes time to configure.
+ClickUp's pitch is one AI workspace for all your work: tasks, docs, whiteboards, chat, goals,
+time tracking, dashboards, automations and AI agents, with more than a dozen views. It is a lot
+of software, and teams often say it takes time to configure.
 
 Jinear covers a narrower set: tasks, boards, a calendar, notes and files. It is an open-source
 (AGPL-3.0) ClickUp alternative for teams that do not need all of that software. You can run it on
@@ -28,28 +29,30 @@ your own server, and the hosted Team plan is a flat price.
   rows={[
     ["Hosting", "Hosted, or self-hosted with Docker Compose", "Cloud only"],
     ["Source code", "Open source, AGPL-3.0", "Closed source"],
-    ["Free plan", "Up to 2 people", "Unlimited members, 60 MB of storage in total"],
+    ["Free plan", "Up to 2 people", "Unlimited members, 60 MB of storage in total; Gantt, custom fields and time tracking only as a trial"],
     ["Paid plans", "Team: $24.90/mo flat, unlimited people", "Core $9, Business $17 per user/mo (billed yearly; $12 and $25 monthly); Max $100; Enterprise by quote"],
     ["Views", "List, status board (kanban), calendar", "List, board, calendar, Gantt, timeline, table, workload, mind map and more"],
     ["Time tracking", "None", "Built in"],
-    ["Custom fields and automation", "None", "Yes"],
+    ["Custom fields", "Text, number, select, member, date and checkbox", "Many more types, including formulas"],
+    ["Automation", "None", "Automation builder; 100 actions a month on Free"],
     ["Docs and notes", "Notebooks with nested rich-text notes", "ClickUp Docs, wikis, whiteboards"],
     ["Chat", "None (removed on purpose)", "Built in"],
-    ["AI", "Bring your own: Claude or ChatGPT over MCP", "ClickUp Brain, with a credit allowance per plan"],
+    ["AI", "Bring your own: Claude or ChatGPT over MCP", "ClickUp Brain and AI agents on paid plans, with AI credits per user (none on Free); MCP server"],
     ["Mobile", "Installable web app (PWA)", "Native apps on every platform"],
   ]}
 />
 
 ## Where ClickUp is better
 
-- **Feature depth.** Gantt, time tracking, workload, goals, custom fields, forms, dashboards,
-  whiteboards, chat. Jinear has none of these.
+- **Feature depth.** Gantt, time tracking, workload, goals, forms, dashboards, whiteboards, chat.
+  Jinear has none of these, and its custom fields have fewer types.
 - **Free plan for big groups.** ClickUp's free plan has no member limit. Jinear's hosted free plan
   stops at 2 people (though self-hosted Jinear has no limit at all).
 - **Integrations and automation.** ClickUp connects to most common tools and has an automation
   builder. Jinear has Google Calendar and MCP.
-- **Built-in AI.** ClickUp Brain is part of every plan. Jinear only works with AI through an
-  assistant you already use.
+- **Built-in AI.** ClickUp Brain and AI agents come with every paid plan, and ClickUp has its own
+  MCP server too. The Free plan has no AI. Jinear only works with AI through an assistant you
+  already use.
 - **Apps and maturity.** Native apps, a large company, and years of development.
 
 ## Where Jinear is better

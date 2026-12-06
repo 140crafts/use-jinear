@@ -2,7 +2,8 @@
 title: "Jinear vs Vikunja: Open-Source Task Managers"
 description: "Vikunja and Jinear are AGPL-3.0 task managers you can self-host. Vikunja is a lighter to-do app; Jinear adds a shared calendar, notes and files."
 pubDate: "2026-10-20"
-checkedDate: "2026-10-20"
+updatedDate: "2026-12-06"
+checkedDate: "2026-12-06"
 competitor: "Vikunja"
 competitorUrl: "https://vikunja.io/pricing"
 tags: ["comparison", "vikunja", "open source", "self-hosting"]
@@ -17,10 +18,12 @@ for one person or a household as well as for a team. I build Jinear, so read wit
 
 Both are open source under AGPL-3.0, both self-host with Docker, and both have a paid hosted
 option. They are closer to each other than to anything else on this site's comparison list.
+Vikunja is also testing Vikunja Pro, a paid license for self-hosted installs that adds an admin
+panel, audit logs and time tracking. It is in private beta.
 
 Vikunja is a to-do app first. It has list, kanban, Gantt and table views, labels, filters, task
 relations, and importers from Todoist, Trello and Microsoft To Do. It also has a CalDAV endpoint
-for tasks, which its own docs call experimental.
+for tasks, which its own docs call early alpha.
 
 Jinear is built for shared work, in a small team or at home: tasks with assignees and
 collaborators, a calendar with two-way Google Calendar sync, notebooks, and file storage with
@@ -31,14 +34,14 @@ access control.
   rows={[
     ["License", "AGPL-3.0", "AGPL-3.0"],
     ["Self-hosting", "Docker Compose (several services)", "Docker or a single native binary"],
-    ["Hosted plans", "Free up to 2 people; Team $24.90/mo flat", "Personal 4 EUR/mo, Family 10 EUR/mo, Organization 5 EUR per user/mo"],
+    ["Hosted plans", "Free up to 2 people; Team $24.90/mo flat", "Personal 4 EUR/mo, Family 10 EUR/mo for up to 5 people, Organization 5 EUR per user/mo"],
     ["Views", "List, status board (kanban), calendar", "List, kanban, Gantt, table"],
-    ["Calendar", "Full calendar: month, week, two-day, Google sync both ways, iCal feed", "Gantt view; tasks over CalDAV (experimental)"],
+    ["Calendar", "Full calendar: month, week, two-day, Google sync both ways, iCal feed", "Gantt view; tasks over CalDAV (early alpha)"],
     ["Notes and docs", "Notebooks with nested rich-text notes", "None"],
     ["File storage", "Folders with access control", "Attachments on tasks"],
     ["Import", "None", "Todoist, Trello, Microsoft To Do and more"],
     ["Teams and roles", "Workspaces, teams, owner/admin/member", "Teams and project sharing, link shares"],
-    ["AI", "MCP server for Claude and ChatGPT", "Not built in"],
+    ["AI", "MCP server for Claude and ChatGPT", "Built-in MCP server; works with Claude and Codex, not yet ChatGPT"],
     ["Mobile", "Installable web app (PWA)", "Web app; mobile apps are community projects"],
   ]}
 />
@@ -50,9 +53,11 @@ access control.
   and more care.
 - **More task views.** Gantt and table views. Jinear has no Gantt view.
 - **Importers.** Moving from Todoist or Trello is a few clicks in Vikunja. Jinear has no importer.
-- **Hosted price for a family.** Vikunja's hosted Family plan is 10 EUR a month. Jinear's hosted
-  free plan covers up to 2 people, and a larger household pays the $24.90 Team price.
-- **CalDAV.** You can sync tasks with CalDAV clients, though the feature is marked experimental.
+- **Hosted price for a family.** Vikunja's hosted Family plan is 10 EUR a month for up to 5
+  people. Jinear's hosted free plan covers up to 2 people, and a larger household pays the $24.90
+  Team price.
+- **CalDAV.** You can sync tasks with CalDAV clients, though its docs call the feature early
+  alpha.
 
 ## Where Jinear is better
 
@@ -60,9 +65,11 @@ access control.
   status, and two-way Google Calendar sync.
 - **Notes and files.** Jinear has notebooks for documentation and file storage with folders and
   permissions. Vikunja does not try to do either.
-- **Team features.** Assignees plus collaborators, workflow statuses you define per team, and roles
-  at the workspace level.
-- **AI assistants.** An MCP server lets Claude or ChatGPT work with your tasks, notes and calendar.
+- **Team features.** Assignees plus collaborators, workflow statuses you define per team, custom
+  fields of your own, and roles at the workspace level.
+- **AI assistants.** Both have an MCP server. Vikunja's needs a token in a header and does not
+  work with ChatGPT yet. Jinear's works with Claude and ChatGPT, and also covers notes and the
+  calendar.
 - **A household calendar.** For one person or a family, the shared calendar puts appointments,
   reminders and tasks in one place, next to Google Calendar.
 - **Make it your own.** Jinear has [64 themes, a choice of fonts and six mouse cursors](/blog/themes-fonts-and-mouse-cursors/),

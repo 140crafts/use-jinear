@@ -2,7 +2,10 @@ import { createCollection, type Entry, type EntryFrontmatter, type EntryMeta } f
 
 // File-based blog: one Markdown/MDX file per post under content/blog/.
 
-export type PostFrontmatter = EntryFrontmatter;
+export interface PostFrontmatter extends EntryFrontmatter {
+  /** Absolute URL of a 1200x630 image (or 2x): shown above the post title and used as the social card. */
+  cover?: string;
+}
 export type PostMeta = EntryMeta<PostFrontmatter>;
 export type Post = Entry<PostFrontmatter>;
 

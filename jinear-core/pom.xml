@@ -341,7 +341,7 @@
         <dependency>
             <groupId>co.jinear</groupId>
             <artifactId>jinear-rate-limiter</artifactId>
-            <version>1.0.445-SNAPSHOT</version>
+            <version>0.1.1688</version>
         </dependency>
 
 <!--        <dependency>-->

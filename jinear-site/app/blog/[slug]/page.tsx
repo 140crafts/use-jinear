@@ -6,7 +6,7 @@ import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
 import site from "@/components/sitePage/SitePage.module.scss";
 import { Mdx, mdxComponents } from "@/components/mdx/mdxComponents";
 import { MAINTAINER_NAME, SITE_URL } from "@/utils/constants";
-import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
+import { buildMetadata, MAINTAINER_JSON_LD, OG_IMAGE } from "@/utils/seo";
 import { getAllPosts, getPost, getPublishedSlugs } from "@/lib/posts";
 import styles from "../blog.module.scss";
 
@@ -30,6 +30,7 @@ export function generateMetadata({ params }: Params): Metadata {
     title: post.title,
     description: post.description,
     path: `/blog/${post.slug}/`,
+    image: post.cover ? { ...OG_IMAGE, url: post.cover, alt: post.title } : OG_IMAGE,
     openGraph: {
       type: "article",
       publishedTime: post.pubDate,
@@ -77,6 +78,7 @@ export default function BlogPostPage({ params }: Params) {
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
+    image: post.cover,
     keywords: post.tags?.join(", "),
   };
 
@@ -106,6 +108,7 @@ export default function BlogPostPage({ params }: Params) {
         </Link>
 
         <header className={site.articleHeader}>
+          {post.cover ? <img className={styles.cover} src={post.cover} alt="" /> : null}
           <p className={site.meta}>
             {firstTag && `${firstTag.charAt(0).toUpperCase()}${firstTag.slice(1)} · `}
             <time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>

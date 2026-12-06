@@ -2,7 +2,8 @@
 title: "Jinear vs Basecamp: Two Flat-Priced Tools Compared"
 description: "Basecamp and Jinear both skip per-user pricing. Basecamp is a mature cloud project hub; Jinear is smaller, open source and self-hostable."
 pubDate: "2026-10-20"
-checkedDate: "2026-10-20"
+updatedDate: "2026-12-06"
+checkedDate: "2026-12-06"
 competitor: "Basecamp"
 competitorUrl: "https://basecamp.com/pricing"
 tags: ["comparison", "basecamp", "flat pricing", "self-hosting", "basecamp alternative"]
@@ -17,13 +18,16 @@ and no limit on projects. I build Jinear, so read this with that in mind.
 ## The short version
 
 Of all the tools on this list, Basecamp is the closest to Jinear in spirit. Both charge a flat
-price with unlimited users, and both try to stay simple. Basecamp has been doing this much longer.
+price with no per-user fees, and both try to stay simple. Basecamp has been doing this much
+longer. Since October 2026, each Basecamp plan except Pro Unlimited has a user limit.
 
 Basecamp is organized around projects. Each project gets a set of tools: message board, to-dos,
-card table (kanban), schedule, docs and files, a Campfire chat, and automatic check-ins. It is
-cloud only and closed source. 37signals does release some of its other apps as self-hostable open
-source (Campfire, Writebook and Fizzy, which run on its ONCE server), but Basecamp is not one of
-them.
+card table (kanban), calendar, docs and files, a Campfire chat, and automatic check-ins. It is
+cloud only and closed source. 37signals does publish the code of some of its other apps so you
+can host them yourself: Campfire and Writebook under the MIT license, and its kanban app Fizzy
+under the O'Saasy license, which does not let others sell it as a hosted service. Basecamp is not
+one of them. If Fizzy is the one you are looking at, read
+[Jinear vs Fizzy](/compare/jinear-vs-fizzy/).
 
 Jinear is organized around teams and tasks. It has tasks, boards, a calendar, notes and files. If
 you want a Basecamp alternative that you can self-host, it is one option: open source (AGPL-3.0),
@@ -34,11 +38,11 @@ and you can run all of it on your own server.
   rows={[
     ["Hosting", "Hosted, or self-hosted with Docker Compose", "Cloud only"],
     ["Source code", "Open source, AGPL-3.0", "Closed source"],
-    ["Pricing model", "Flat, unlimited users", "Flat, unlimited users, priced by number of active projects and storage"],
-    ["Free plan", "Up to 2 people, no project limit", "1 project, 1 GB of storage"],
-    ["Paid plans", "Team: $24.90/mo, no project limit", "Freelancer $25/mo (3 projects, 5 GB), Studio $59/mo (10 projects, 25 GB), Pro $99/mo (25 projects, 100 GB), Unlimited $299/mo billed yearly (1 TB)"],
-    ["Tasks", "Assignee, collaborators, subtasks, repeating reminders, custom statuses, file attachments, comments", "To-do lists with assignees and due dates; card tables for kanban"],
-    ["Calendar", "Built in, two-way Google Calendar sync, iCal feed", "Schedule per project, with calendar feeds"],
+    ["Pricing model", "Flat, unlimited users", "Flat price per plan, no per-user fees. Each plan limits users, active projects and storage, except Pro Unlimited"],
+    ["Free plan", "Up to 2 people, no project limit", "1 project, 1 GB of storage, up to 3 users"],
+    ["Paid plans", "Team: $24.90/mo, no user or project limit", "Freelancer $29/mo (5 users, 3 projects, 10 GB), Pro $79/mo (10 users, 8 projects, 25 GB), Pro Plus $99/mo (15 users, 12 projects, 100 GB), Pro Unlimited $199/mo billed yearly (no user or project limit, 1 TB)"],
+    ["Tasks", "Assignee, collaborators, subtasks, repeating reminders, custom statuses, custom fields, file attachments, comments", "To-do lists with assignees, due dates and subtasks; card tables for kanban; time tracking from Pro Plus"],
+    ["Calendar", "Built in, two-way Google Calendar sync, iCal feed", "A calendar in each project and one for all projects, with feeds for other calendar apps"],
     ["Team communication", "Task comments only", "Message boards, Campfire chat, Pings, automatic check-ins"],
     ["Client access", "None", "Built-in client access to projects"],
     ["Docs and files", "Notebooks with nested notes; folders with access control", "Docs and files in each project"],
@@ -53,7 +57,8 @@ and you can run all of it on your own server.
   email and Slack. Jinear has task comments and nothing more. I removed chat from Jinear on
   purpose, so this gap will stay.
 - **Client work.** Basecamp has client access built into each project. If you are an agency that
-  shares progress with clients, Basecamp fits that job well.
+  shares progress with clients, Basecamp fits that job well. Clients count toward the user limit
+  of your plan, except on Pro Unlimited.
 - **Maturity and trust.** Basecamp is a stable, profitable company with about three decades in
   business, a support team, and native apps on every platform. Jinear has been in development
   since November 2022 and has one maintainer: fewer hands than a company, but you talk directly
@@ -65,20 +70,26 @@ and you can run all of it on your own server.
 
 - **Self-hosting.** Basecamp is cloud only. Jinear runs on your own server with every feature
   included, which matters if your data cannot leave your infrastructure.
-- **No project limit.** Basecamp prices by active projects: 3 on Freelancer, 10 on Studio, 25 on
-  Pro. Jinear's Team plan has no limit on teams, boards or tasks.
-- **Task depth.** Subtasks, collaborators next to the assignee, repeating reminders and workflow statuses you define per team.
-- **One calendar for everything.** Jinear's calendar shows all your tasks across teams, with
-  filters, drag to reschedule, and two-way Google Calendar sync. Basecamp's schedules live inside
-  each project.
+- **No user or project limit.** Basecamp limits users and active projects: 5 users and 3
+  projects on Freelancer, 10 and 8 on Pro, 15 and 12 on Pro Plus. Only Pro Unlimited, at $199 a
+  month billed yearly, removes both limits. Jinear's Team plan has no limit on people, teams,
+  boards or tasks.
+- **Task depth.** Collaborators next to the assignee, repeating reminders, workflow statuses you
+  define per team, and custom fields of your own: text, numbers, options, people, dates and
+  checkboxes.
+- **Two-way calendar sync.** Jinear's calendar shows all your tasks across teams, with filters,
+  drag to reschedule, and two-way Google Calendar sync. Basecamp also has a calendar for all
+  projects, and other calendar apps can subscribe to it, but it does not list a two-way sync.
 
 ## What it costs
 
-Both are flat, so team size does not change the price. What changes it is how much you use:
+Neither charges per user. But each Basecamp plan has a user limit, so a bigger team can need a
+higher plan:
 
-- **Basecamp Freelancer**: $25 a month, up to 3 active projects and 5 GB
-- **Basecamp Studio**: $59 a month, up to 10 active projects and 25 GB
-- **Basecamp Pro**: $99 a month, up to 25 active projects and 100 GB
+- **Basecamp Freelancer**: $29 a month, up to 5 users, 3 active projects and 10 GB
+- **Basecamp Pro**: $79 a month, up to 10 users, 8 active projects and 25 GB
+- **Basecamp Pro Plus**: $99 a month, up to 15 users, 12 active projects and 100 GB
+- **Basecamp Pro Unlimited**: $199 a month, billed yearly, no user or project limit, 1 TB
 - **Jinear Team** (billed monthly): $24.90 a month, no project limit
 - **Jinear self-hosted**: $0, plus the cost of your server
 
@@ -87,8 +98,9 @@ Both are flat, so team size does not change the price. What changes it is how mu
 Pick **Basecamp** if your team needs to talk as much as it needs to track tasks, you work with
 clients, you want native apps, and you value a long track record.
 
-Pick **Jinear** if you need to self-host, you run many projects at once, or you want deeper task
-management and one calendar across all your work.
+Pick **Jinear** if you need to self-host, your team is larger than a Basecamp plan allows, you
+run many projects at once, or you want custom fields and a calendar that syncs both ways with
+Google Calendar.
 
 There is no Basecamp importer in Jinear. If you move, you move your to-dos by hand or through an
 AI assistant connected over MCP.
