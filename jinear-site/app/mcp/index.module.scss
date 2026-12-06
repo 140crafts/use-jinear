@@ -1,180 +1,58 @@
-/* Terms: Design A "Bare & Minimal" */
-
-.page {
-  width: 100%;
-  padding: 38px 0 80px;
-  overflow-x: clip;
-}
-
-.demo {
-  margin-top: 36px;
-}
-
-.wrap {
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-.ahead {
-  margin-top: 54px;
-  padding-bottom: 26px;
-  border-bottom: 1px solid var(--border);
-}
-
-.title {
-  font-size: 36px;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.body {
-  margin-top: 32px;
-  font-size: 16px;
-  line-height: 1.7;
-  color: #2b2822;
-
-  > * + * {
-    margin-top: 18px;
-  }
-
-  h2 {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    margin-top: 44px;
-    line-height: 1.25;
-    color: var(--ink);
-  }
+.body .scope {
+  margin-top: 40px;
 
   h3 {
-    font-size: 16px;
-    font-weight: 700;
-    margin-top: 26px;
-    color: var(--ink);
-  }
-
-  a {
-    text-decoration: underline;
-    text-decoration-color: var(--acc);
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1.5px;
-    transition: color 0.15s ease;
-    color: inherit;
-    word-break: normal;
-
-    &:hover {
-      color: var(--acc-deep);
-    }
-  }
-
-  ul {
-    padding-left: 22px;
-    display: grid;
-    gap: 8px;
-  }
-
-  li {
-    padding-left: 4px;
-  }
-
-  li::marker {
-    color: var(--acc);
-  }
-
-  strong,
-  b {
-    font-weight: 700;
-    color: var(--ink);
+    margin-top: 0;
   }
 }
 
-/* MCP page additions on top of the shared bare layout. */
-
-.lede {
-  margin-top: 18px;
-  font-size: 18px;
-  line-height: 1.65;
-  color: var(--ink-2);
-  max-width: 52ch;
-}
-
-.body {
-  code {
-    font-family: var(--mono);
-    font-size: 0.9em;
-    word-break: break-all;
-  }
-
-  ol {
-    padding-left: 22px;
-    display: grid;
-    gap: 8px;
-  }
-
-  li::marker {
-    color: var(--acc);
-  }
-}
-
-.scope {
-  margin-top: 36px;
-  padding-top: 4px;
-}
-
-.scopeCode {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-3);
+.body .scopeCode {
   margin-left: 8px;
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-2);
 }
 
 .scopeText {
-  margin-top: 6px;
-  color: var(--ink-3);
+  margin: 8px 0 0;
   font-size: 15px;
+  color: var(--text-2);
 }
 
 .toolList {
-  margin-top: 16px;
-  display: grid;
-  gap: 1px;
-  border: 1px solid var(--border);
-  background: var(--border);
-  border-radius: 8px;
-  overflow: hidden;
+  margin: 16px 0 0;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .tool {
-  background: #fff;
-  padding: 14px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
 
   dt {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 10px;
-    font-weight: 700;
+    gap: 4px 12px;
+  }
+
+  dt code {
+    padding: 0;
+    background: none;
+    font-size: 15px;
+    font-weight: 600;
   }
 
   dd {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     font-size: 15px;
-    line-height: 1.6;
-    color: var(--ink-3);
+    line-height: 1.47;
+    color: var(--text-2);
   }
 }
 
 .readOnly {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 1px 5px;
-  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-2);
 }

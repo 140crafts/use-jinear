@@ -7,7 +7,7 @@ export interface McpDemoToolCall {
 
 export interface McpDemoResult {
   imageName: string;
-  appPath: string;
+  phoneImageName: string;
   alt: string;
 }
 

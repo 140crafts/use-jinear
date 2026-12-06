@@ -19,13 +19,12 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--acc);
+    outline: 2px solid var(--link);
     outline-offset: -2px;
   }
 }
 
-.zoomHint,
-.playbackToggle {
+.zoomHint {
   position: absolute;
   right: 12px;
   bottom: 12px;
@@ -35,36 +34,11 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  color: #fff;
-  background: rgba(28, 26, 22, 0.72);
+  color: #ffffff;
+  background: rgba(29, 29, 31, 0.72);
   font-size: 15px;
-}
-
-.zoomHint {
   opacity: 0;
   transition: opacity 0.15s ease;
-}
-
-.videoFrame {
-  position: relative;
-}
-
-.playbackToggle {
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  opacity: 0.55;
-  transition: opacity 0.15s ease;
-
-  &:hover,
-  &:focus-visible {
-    opacity: 1;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--acc);
-    outline-offset: 2px;
-  }
 }
 
 .lightbox {
@@ -85,7 +59,7 @@
   }
 
   &::backdrop {
-    background: rgba(28, 26, 22, 0.86);
+    background: rgba(29, 29, 31, 0.86);
   }
 
   picture {
@@ -99,8 +73,7 @@
   max-height: 100%;
   width: auto;
   height: auto;
-  border-radius: 10px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  border-radius: 12px;
 }
 
 .lightboxClose {

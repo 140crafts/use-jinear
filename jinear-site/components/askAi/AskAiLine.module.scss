@@ -1,0 +1,16 @@
+@import "/styles/breakpoints.scss";
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--text-2);
+}
+
+@media (min-width: $ask-ai-card-clearance + 1px) {
+  .line {
+    display: none;
+  }
+}

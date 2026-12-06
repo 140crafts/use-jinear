@@ -1,36 +1,25 @@
 :root {
-    /* ===========================================================
-       Design A: Bare & Minimal (marketing site)
-       Warm off-white, soft orange accent, friendly + tidy.
-       =========================================================== */
-    /* surfaces: near-neutral off-white, only a trace of warmth so the orange
-       accent still sits naturally on it */
-    --bg: #fbfbfa;
-    --bg-sunk: #f4f4f2;
-    --surface: #ffffff;
-    --border: #e7e6e2;
-    --border-2: #dcdad5;
-    /* ink */
-    --ink: #1c1a16;
-    --ink-2: #4f4b43;
-    --ink-3: #8b857a;
-    /* accent: warm orange */
-    --acc: #d96a1a;
-    --acc-deep: #b8550e;
-    --acc-soft: #fbe7cf;
-    --acc-tint: #fff4e7;
-    /* layout: the reading column every marketing page renders inside. Mirrored
-       as $page-width in breakpoints.scss, which media queries use. */
-    --page-width: 660px;
-    /* the floating Ask-AI card. Both are mirrored in breakpoints.scss, which
-       derives the width at which the card clears the reading column. */
+    --text: #1d1d1f;
+    --text-2: #6e6e73;
+    --text-nav: #424245;
+    --link: #0066cc;
+    --hairline: #d2d2d7;
+    --panel: #f5f5f7;
+    --control: #e8e8ed;
+    --control-hover: #dcdce1;
+    --brand: #c2561a;
+    --page-bg: #ffffff;
+    --section-gap: 112px;
+    --panel-radius: 18px;
+    --button-radius: 8px;
+    /* Mirrored as $page-width in breakpoints.scss, which media queries use. */
+    --page-width: 720px;
+    /* Mirrored in breakpoints.scss, which derives the width at which the
+       floating Ask-AI card clears the reading column. */
     --ask-ai-card-width: 244px;
     --ask-ai-card-gutter: 20px;
-    /* misc */
-    --radius: 12px;
-    --radius-sm: 8px;
-    --sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
     /* main variables */
     --c-background: #fdfffc;

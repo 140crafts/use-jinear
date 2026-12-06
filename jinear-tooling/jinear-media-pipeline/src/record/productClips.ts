@@ -1,7 +1,10 @@
 import type {TaskDateUpdateRequest} from "@jinear-core/types";
-import type {Page} from "playwright";
-import type {DemoBrowser} from "../browser/demoBrowser";
+import {join} from "node:path";
+import type {Locator, Page} from "playwright";
+import {type DemoBrowser, demoLoginOf} from "../browser/demoBrowser";
 import type {DemoPaths} from "../browser/demoPaths";
+import {OUT_FOLDER} from "../pipelineEnvironment";
+import type {PersonRole} from "../seed/scenario";
 import type {ClipApi} from "./clipApi";
 import type {Performer, Point} from "./performer";
 
@@ -22,6 +25,90 @@ export interface ProductClip {
 
 const OPENING_HOLD_MILLIS = 900;
 const CLOSING_HOLD_MILLIS = 1_400;
+
+const TASK_OPEN_TASK_KEY = "widgets";
+const TASK_OPEN_TEAM_USERNAME = "product";
+const TASK_OPEN_CHECKLIST_ITEM_LABEL = "Large widget";
+const TEAM_DISPLAY_FORMAT_STORAGE_KEY = `df-${TASK_OPEN_TEAM_USERNAME}`;
+const SCROLLED_SECTION_TOP_PIXELS = 140;
+const SCROLLED_SECTION_BOTTOM_PIXELS = 860;
+const TASK_MODAL_SCROLL_POINT = {x: 720, y: 560};
+
+const modalCloseButtonOf = (modalTitle: Locator) => modalTitle.locator("xpath=preceding-sibling::div[1]//button");
+
+const seededTaskTitleOf = (context: ClipContext, taskKey: string) =>
+    context.demo.seedResult.content.tasks.find((task) => task.key === taskKey)?.title ?? context.paths.taskReference(taskKey);
+
+const boxOf = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (!box) {
+        throw new Error(`The element ${locator} has no box on the page.`);
+    }
+    return box;
+};
+
+const scrollDistanceToSectionTopOf = async (locator: Locator, topPixels = SCROLLED_SECTION_TOP_PIXELS) => {
+    const box = await boxOf(locator);
+    return box.y - topPixels;
+};
+
+const scrollDistanceToSectionBottomOf = async (locator: Locator) => {
+    const box = await boxOf(locator);
+    return box.y + box.height - SCROLLED_SECTION_BOTTOM_PIXELS;
+};
+
+const checklistItemOf = async ({api, paths}: ClipContext, taskKey: string, label: string) => {
+    const task = await api.retrieveTask(paths.taskReference(taskKey));
+    const checklistItems = (task.checklists ?? []).flatMap((checklist) => checklist.checklistItems);
+    const checklistItem = checklistItems.find((candidate) => candidate.label === label);
+    if (!checklistItem) {
+        throw new Error(`The task ${taskKey} has no checklist item ${label}.`);
+    }
+    return checklistItem;
+};
+
+const forgetTeamDisplayFormat = async ({demo}: ClipContext) => {
+    if (demo.page.url().startsWith(demo.appUrl)) {
+        await demo.page.evaluate((storageKey) => localStorage.removeItem(storageKey), TEAM_DISPLAY_FORMAT_STORAGE_KEY);
+    }
+};
+
+const taskOpen: ProductClip = {
+    name: "task-open",
+    startPoint: {x: 1150, y: 520},
+    open: async ({demo, paths}) => {
+        await demo.openApp(paths.team(TASK_OPEN_TEAM_USERNAME));
+        await demo.page.getByText("List", {exact: true}).first().click();
+        await demo.waitForQuietPage();
+    },
+    perform: async (context, performer) => {
+        const page = context.demo.page;
+        const taskTitle = seededTaskTitleOf(context, TASK_OPEN_TASK_KEY);
+        const modalTitle = page.locator("h3", {hasText: taskTitle});
+        await performer.pause(OPENING_HOLD_MILLIS);
+        await performer.click(page.getByText(taskTitle, {exact: true}).first());
+        await modalTitle.waitFor({state: "visible"});
+        await performer.moveTo(TASK_MODAL_SCROLL_POINT);
+        await performer.pause(1_800);
+        await performer.scrollBy(await scrollDistanceToSectionTopOf(page.getByText("Sub Tasks", {exact: true})));
+        await performer.pause(900);
+        await performer.click(page.locator(`button:has(+ input[value='${TASK_OPEN_CHECKLIST_ITEM_LABEL}'])`));
+        await performer.pause(900);
+        await performer.moveTo(TASK_MODAL_SCROLL_POINT);
+        await performer.scrollBy(await scrollDistanceToSectionBottomOf(page.getByRole("button", {name: "New Comment", exact: true})));
+        await performer.pause(2_200);
+        await performer.click(modalCloseButtonOf(modalTitle));
+        await performer.moveTo({x: 1150, y: 520});
+        await performer.pause(CLOSING_HOLD_MILLIS);
+    },
+    resetState: async (context) => {
+        const checklistItem = await checklistItemOf(context, TASK_OPEN_TASK_KEY, TASK_OPEN_CHECKLIST_ITEM_LABEL);
+        if (checklistItem.isChecked) {
+            await context.api.setChecklistItemChecked(checklistItem.checklistItemId, false);
+        }
+        await forgetTeamDisplayFormat(context);
+    }
+};
 
 const BOARD_DRAG_TASK_KEY = "onboarding";
 const BOARD_DRAG_FROM_STATUS = "Started";
@@ -118,41 +205,120 @@ const calendarDrag: ProductClip = {
     }
 };
 
-const SCRATCH_NOTE_STATE_KEY = "noteTaskLinkScratchNoteId";
-const SCRATCH_NOTE_TITLE = "Widget review";
-const SCRATCH_NOTE_HTML = "<p>What we agreed on in the review:</p><ul><li><p>The medium widget keeps four habits.</p></li><li><p>Dark mode uses tinted icons.</p></li></ul>";
+const NOTE_EDIT_NOTEBOOK_KEY = "product";
+const NOTE_EDIT_NOTE_KEY = "releasePlan";
+const NOTE_EDIT_SECTION_TITLE = "Not in this release";
+const NOTE_EDIT_SECTION_TOP_PIXELS = 380;
+const NOTE_EDIT_ANCHOR_TEXT = "A feed of friends' streaks: cancelled after the interviews.";
+const NOTE_EDIT_ADDED_TEXT = "Widget dark mode: moves to 2.4.1, see ";
+const NOTE_EDIT_POINTER_REST_POINT = {x: 1150, y: 700};
+const NOTE_EDIT_TASK_QUERY = "dark mode";
+const NOTE_EDIT_TASK_KEY = "widgetDarkMode";
+const NOTE_SYNC_TIMEOUT_MILLIS = 15_000;
 
-const noteTaskLink: ProductClip = {
-    name: "note-task-link",
-    startPoint: {x: 1150, y: 640},
-    open: async ({demo, api, state}) => {
-        const noteId = await api.createNote("product", SCRATCH_NOTE_TITLE, SCRATCH_NOTE_HTML);
-        state.set(SCRATCH_NOTE_STATE_KEY, noteId);
-        await demo.openApp(`/${demo.seedResult.workspace.handle}/notebook/${demo.seedResult.content.notebooks.product}/note/${noteId}`);
-    },
-    perform: async ({demo}, performer) => {
-        const page = demo.page;
+const noteHistoryButtonOf = (page: Page) => page.locator("[data-tooltip-left='Version history']");
+
+const versionBeforeCurrentOf = (page: Page) =>
+    page.getByRole("button", {name: /Current/}).locator("xpath=following-sibling::button[1]");
+
+const restoreButtonOf = (page: Page) => page.getByRole("button", {name: "Restore", exact: true});
+
+const waitForSyncedNote = (page: Page) => page.getByText("Synced", {exact: true}).waitFor({state: "visible", timeout: NOTE_SYNC_TIMEOUT_MILLIS});
+
+const restoreVersionBeforeCurrentQuietly = async (page: Page) => {
+    await noteHistoryButtonOf(page).click();
+    await versionBeforeCurrentOf(page).click();
+    await restoreButtonOf(page).first().click();
+    await restoreButtonOf(page).last().click();
+    await waitForSyncedNote(page);
+};
+
+const noteEdit: ProductClip = {
+    name: "note-edit",
+    startPoint: NOTE_EDIT_POINTER_REST_POINT,
+    open: ({demo, paths}) => demo.openApp(paths.note(NOTE_EDIT_NOTEBOOK_KEY, NOTE_EDIT_NOTE_KEY)),
+    perform: async (context, performer) => {
+        const page = context.demo.page;
+        const linkedTaskTitle = seededTaskTitleOf(context, NOTE_EDIT_TASK_KEY);
         await performer.pause(OPENING_HOLD_MILLIS);
-        await performer.click(page.getByText("Dark mode uses tinted icons.", {exact: true}));
+        const sectionScrollDistance = await scrollDistanceToSectionTopOf(page.getByText(NOTE_EDIT_SECTION_TITLE, {exact: true}), NOTE_EDIT_SECTION_TOP_PIXELS);
+        await performer.scrollBy(sectionScrollDistance);
+        await performer.click(page.getByText(NOTE_EDIT_ANCHOR_TEXT, {exact: true}));
         await performer.press("End");
         await performer.press("Enter");
-        await performer.type("Follow up on ", 70);
+        await performer.type(NOTE_EDIT_ADDED_TEXT, 55);
         await performer.click(page.locator("[data-tooltip-top='Link a task']"));
         await performer.click(page.getByPlaceholder("Search task by title"));
-        await performer.type("dark mode", 90);
+        await performer.type(NOTE_EDIT_TASK_QUERY, 80);
+        await performer.pause(900);
+        await performer.click(page.getByText(linkedTaskTitle).last());
+        await performer.moveTo(NOTE_EDIT_POINTER_REST_POINT);
+        await performer.pause(900);
+        await waitForSyncedNote(page);
+        await performer.click(noteHistoryButtonOf(page));
         await performer.pause(1_300);
-        await performer.click(page.getByText("Widget: dark mode and tinted icons").last());
-        await performer.pause(500);
-        await performer.moveTo({x: 1180, y: 700});
+        await performer.click(versionBeforeCurrentOf(page));
+        await performer.pause(1_300);
+        await performer.click(restoreButtonOf(page).first());
+        await performer.pause(300);
+        await performer.click(restoreButtonOf(page).last());
+        await performer.moveTo(NOTE_EDIT_POINTER_REST_POINT);
+        await performer.pause(600);
+        await performer.scrollBy(-sectionScrollDistance);
         await performer.pause(CLOSING_HOLD_MILLIS);
     },
-    resetState: async ({api, state}) => {
-        const noteId = state.get(SCRATCH_NOTE_STATE_KEY) as string | undefined;
-        if (noteId) {
-            await api.deleteNote(noteId);
-            state.delete(SCRATCH_NOTE_STATE_KEY);
+    resetState: async ({demo, paths}) => {
+        await demo.openApp(paths.note(NOTE_EDIT_NOTEBOOK_KEY, NOTE_EDIT_NOTE_KEY));
+        const addedTextCount = await demo.page.getByText(NOTE_EDIT_ADDED_TEXT.trim(), {exact: false}).count();
+        if (addedTextCount > 0) {
+            await restoreVersionBeforeCurrentQuietly(demo.page);
         }
     }
 };
 
-export const productClips: ProductClip[] = [boardDrag, search, calendarDrag, noteTaskLink];
+const FILES_UPLOAD_FOLDER_NAME = "Releases";
+const FILES_UPLOAD_FILE_NAME = "app-store-screenshots-draft.png";
+const FILES_UPLOAD_ACCESS_ROLES: PersonRole[] = ["productLead", "marketingLead"];
+const ACCESS_MODAL_SCROLL_POINT = {x: 720, y: 420};
+const ACCESS_MODAL_MEMBER_LIST_TOP_PIXELS = 110;
+
+const filesUpload: ProductClip = {
+    name: "files-upload",
+    startPoint: {x: 1150, y: 640},
+    open: ({demo, paths}) => demo.openApp(paths.files()),
+    perform: async (context, performer) => {
+        const page = context.demo.page;
+        const uploadedFileRow = page.locator("tr", {hasText: FILES_UPLOAD_FILE_NAME});
+        await performer.pause(OPENING_HOLD_MILLIS);
+        await performer.doubleClick(page.getByText(FILES_UPLOAD_FOLDER_NAME, {exact: true}).first());
+        await performer.pause(900);
+        const fileChooser = page.waitForEvent("filechooser");
+        await performer.click(page.getByRole("button", {name: "Upload", exact: true}));
+        await (await fileChooser).setFiles(join(OUT_FOLDER, "demo-files", FILES_UPLOAD_FILE_NAME));
+        await uploadedFileRow.waitFor({state: "visible"});
+        await performer.pause(900);
+        await performer.click(page.getByRole("button", {name: "Close", exact: true}));
+        await performer.click(uploadedFileRow.getByText(FILES_UPLOAD_FILE_NAME, {exact: true}));
+        await performer.click(uploadedFileRow.locator("[data-tooltip-right='Change Access']"));
+        await performer.pause(700);
+        await performer.click(page.getByText("Selected People With Access", {exact: true}));
+        await performer.pause(500);
+        await performer.moveTo(ACCESS_MODAL_SCROLL_POINT);
+        await performer.scrollBy(await scrollDistanceToSectionTopOf(page.getByText("Choose who can access", {exact: true}), ACCESS_MODAL_MEMBER_LIST_TOP_PIXELS));
+        await performer.pause(300);
+        for (const role of FILES_UPLOAD_ACCESS_ROLES) {
+            const username = demoLoginOf(context.demo.seedResult, role).username;
+            await performer.click(page.getByText(username, {exact: true}).locator("xpath=following-sibling::button[1]"));
+            await performer.pause(400);
+        }
+        await performer.pause(700);
+        await performer.click(modalCloseButtonOf(page.locator("h3", {hasText: "Change Material Access"})));
+        await performer.click(page.locator("thead th").first());
+        await performer.moveTo({x: 1150, y: 640});
+        await performer.pause(1_200);
+        await performer.pause(CLOSING_HOLD_MILLIS);
+    },
+    resetState: ({api}) => api.deleteWorkspaceFilesNamed(FILES_UPLOAD_FOLDER_NAME, FILES_UPLOAD_FILE_NAME)
+};
+
+export const productClips: ProductClip[] = [taskOpen, boardDrag, search, calendarDrag, noteEdit, filesUpload];

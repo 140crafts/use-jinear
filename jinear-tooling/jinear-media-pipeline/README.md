@@ -30,7 +30,7 @@ Each command reads `.env`. Add a profile name to read `.env.<profile>` instead, 
 | `yarn clips`            | Records the short looping clips for the site.                         | `out/site-assets/videos/`    |
 | `yarn tutorials`        | Records and renders the tutorial videos.                              | `out/tutorials/`             |
 | `yarn mcp-call`         | Calls one MCP tool as the demo owner, for the MCP chat demo.          | `out/mcp-calls.<profile>.jsonl` |
-| `yarn mcp-capture`      | Takes a screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
+| `yarn mcp-capture`      | Takes a wide and a phone screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
 
 `capture`, `clips` and `tutorials` accept `--only` with a list of names, for example
 `yarn clips --only search,board-drag`. `yarn tutorials --render-only` renders the videos again
@@ -53,7 +53,7 @@ Copy `.env.example` to `.env` and fill it in. Git ignores all `.env` files excep
 - `JINEAR_ADMIN_EMAIL` and `JINEAR_ADMIN_PASSWORD` are the login of the instance admin. The
   seed uses it to create the people, and the instance settings tutorial records its pages.
 - `JINEAR_SEED_COMPANY` is the name of the demo company. Leave it empty for asset runs, and
-  the seed uses Brightwave. The site captions show the `brightwave` handle. Set another name
+  the seed uses Brightwave. The chat demo on the site names the Brightwave workspace. Set another name
   for each test run on the same instance, for example `Northwind`.
 
 ## Seed the demo workspace
@@ -127,7 +127,9 @@ conversation between Claude and the demo workspace. To make a new one:
    `out/mcp-authorization.<profile>.json`. `yarn mcp-call list` shows the tools.
 2. Each call goes to `out/mcp-calls.<profile>.jsonl`. Make the transcript from this log and
    from the answer of Claude. Keep the tool calls in their order.
-3. If the conversation wrote a note, `yarn mcp-capture` takes the `mcp-note` screenshot of it.
+3. If the conversation wrote a note, `yarn mcp-capture` takes the `mcp-note` screenshot of it, and
+   `mcp-note-phone` for phones. The phone screenshot is 390 x 705 at a device scale factor of 2,
+   with the note text under the editor toolbar, and it has only 480 and 780 pixel wide files.
 
 ## Upload
 

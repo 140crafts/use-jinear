@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import BareNav from "@/components/homepage/bareNav/BareNav";
-import BareFooter from "@/components/homepage/bareFooter/BareFooter";
+import SitePage from "@/components/sitePage/SitePage";
+import site from "@/components/sitePage/SitePage.module.scss";
 import {
   APP_URL,
   GITHUB_URL,
@@ -14,7 +14,6 @@ import {
   TELEGRAM_URL,
 } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
-import blogStyles from "../blog/blog.module.scss";
 import styles from "./about.module.scss";
 
 const PRO_PRICE = PADDLE_CATALOG.business_monthly.price;
@@ -94,56 +93,50 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
       />
-      <div className={blogStyles.page}>
-        <div className={blogStyles.wrap}>
-          <BareNav />
+      <SitePage>
+        <h1 className={site.pageTitle}>About Jinear.</h1>
 
-          <h1 className={blogStyles.hero}>About Jinear.</h1>
+        <article className={`${site.articleBody} ${styles.body}`}>
+          <p>
+            Jinear is an open-source task manager with a calendar, notes and file storage. You can use
+            the hosted version or run it on your own server.
+          </p>
 
-          <article className={`${blogStyles.body} ${styles.body}`}>
-            <p>
-              Jinear is an open-source task manager with a calendar, notes and file storage. You can use
-              the hosted version or run it on your own server.
-            </p>
+          <h2>The facts</h2>
+          <dl className={styles.facts}>
+            {FACTS.map(({ label, value }) => (
+              <div key={label} className={styles.fact}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
 
-            <h2>The facts</h2>
-            <dl className={styles.facts}>
-              {FACTS.map(({ label, value }) => (
-                <div key={label} className={styles.fact}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+          <h2>Open source and privacy</h2>
+          <p>
+            Jinear is built in the open. Every change goes to the public repositories on GitHub and GitLab,
+            and every release is tagged there. The hosted version runs the same code as the self-hosted one.
+          </p>
+          <p>
+            A self-hosted instance sends nothing unless its administrator agrees during setup, and then only
+            a daily update check and an anonymous usage report. The{" "}
+            <a href={TELEMETRY_DOCS_URL}>telemetry document</a> lists every field.
+          </p>
 
-            <h2>Open source and privacy</h2>
-            <p>
-              Jinear is built in the open. Every change goes to the public repositories on GitHub and GitLab,
-              and every release is tagged there. The hosted version runs the same code as the self-hosted one.
-            </p>
-            <p>
-              A self-hosted instance sends nothing unless its administrator agrees during setup, and then only
-              a daily update check and an anonymous usage report. The{" "}
-              <a href={TELEMETRY_DOCS_URL}>telemetry document</a> lists every field.
-            </p>
-
-            <h2>What Jinear does not have</h2>
-            <p>So that nobody has to find out the hard way:</p>
-            <ul>
-              <li>No native mobile or desktop apps. It is an installable web app with push notifications.</li>
-              <li>No automation engine and no importer from other tools.</li>
-              <li>No SSO yet.</li>
-              <li>No timeline or Gantt view.</li>
-            </ul>
-            <p>
-              The <Link href="/compare">comparison pages</Link> go into more detail, including where other
-              tools are the better choice.
-            </p>
-          </article>
-
-          <BareFooter />
-        </div>
-      </div>
+          <h2>What Jinear does not have</h2>
+          <p>So that nobody has to find out the hard way:</p>
+          <ul>
+            <li>No native mobile or desktop apps. It is an installable web app with push notifications.</li>
+            <li>No automation engine and no importer from other tools.</li>
+            <li>No SSO yet.</li>
+            <li>No timeline or Gantt view.</li>
+          </ul>
+          <p>
+            The <Link href="/compare">comparison pages</Link> go into more detail, including where other
+            tools are the better choice.
+          </p>
+        </article>
+      </SitePage>
     </>
   );
 }

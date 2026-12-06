@@ -3,8 +3,9 @@ import type {
     InstanceFlagListingResponse,
     InstanceFlagOperationRequest,
     InstanceFlagType,
-    NoteInitializeRequest,
-    NoteInitializeResponse,
+    MaterialSearchRequest,
+    MaterialType,
+    ParentMaterialDtoResponse,
     TaskDateUpdateRequest,
     TaskCustomFieldListingResponse,
     TaskDto,
@@ -14,15 +15,14 @@ import type {
 import type {FullSeedResult} from "../pipelineEnvironment";
 import {type JinearSession, logIn} from "../seed/jinearSession";
 import type {DemoLogin} from "../browser/demoBrowser";
-import {noteBodyStateOf} from "../seed/content/noteBodyState";
 
 export interface ClipApi {
     session: JinearSession;
     retrieveTask: (taskReference: string) => Promise<TaskDto>;
     moveTaskToStatus: (taskId: string, teamUsername: string, statusName: string) => Promise<void>;
     updateTaskDates: (taskId: string, dates: TaskDateUpdateRequest) => Promise<void>;
-    createNote: (notebookKey: string, title: string, html: string) => Promise<string>;
-    deleteNote: (noteId: string) => Promise<void>;
+    setChecklistItemChecked: (checklistItemId: string, checked: boolean) => Promise<void>;
+    deleteWorkspaceFilesNamed: (folderName: string, fileName: string) => Promise<void>;
     deleteWorkflowStatusNamed: (teamUsername: string, statusName: string) => Promise<void>;
     deleteTeamCustomFieldNamed: (teamUsername: string, fieldName: string) => Promise<void>;
     retrieveInstanceFlags: () => Promise<InstanceFlagListingResponse["data"]>;
@@ -80,22 +80,33 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
     const updateTaskDates = async (taskId: string, dates: TaskDateUpdateRequest) => {
         await session.send<TaskResponse>("PUT", `v1/task/update/${taskId}/dates`, dates);
     };
-    const createNote = async (notebookKey: string, title: string, html: string) => {
-        const notebookId = seedResult.content.notebooks[notebookKey];
-        const noteRequest: NoteInitializeRequest = {notebookId, title, bodyState: noteBodyStateOf(title, html)};
-        const response = await session.send<NoteInitializeResponse>("POST", `v1/note/workspace/${workspaceId}/operation`, noteRequest);
-        return response.data.noteId;
+    const setChecklistItemChecked = async (checklistItemId: string, checked: boolean) => {
+        await session.send<BaseResponse>("PUT", `v1/task/checklist/item/${checklistItemId}/${checked}`);
     };
-    const deleteNote = async (noteId: string) => {
-        await session.send<BaseResponse>("DELETE", `v1/note/workspace/${workspaceId}/operation/${noteId}`);
+    const searchMaterials = async (parentMaterialId: string | undefined, materialType?: MaterialType) => {
+        const searchRequest: MaterialSearchRequest = {page: 0, workspaceId, parentMaterialId, materialType};
+        const response = await session.send<ParentMaterialDtoResponse>("POST", "v1/material/list/search", searchRequest);
+        return response.data.content.content;
+    };
+    const deleteWorkspaceFilesNamed = async (folderName: string, fileName: string) => {
+        const folders = await searchMaterials(undefined, "FOLDER");
+        const folder = folders.find((material) => material.name === folderName);
+        if (!folder) {
+            throw new Error(`The workspace has no folder ${folderName}.`);
+        }
+        const folderContent = await searchMaterials(folder.materialId, "FILE");
+        const matchingFiles = folderContent.filter((material) => material.name === fileName);
+        for (const file of matchingFiles) {
+            await session.send<BaseResponse>("DELETE", `v1/material/operation/${file.materialId}/permanent`);
+        }
     };
     return {
         session,
         retrieveTask,
         moveTaskToStatus,
         updateTaskDates,
-        createNote,
-        deleteNote,
+        setChecklistItemChecked,
+        deleteWorkspaceFilesNamed,
         deleteWorkflowStatusNamed,
         deleteTeamCustomFieldNamed,
         retrieveInstanceFlags,

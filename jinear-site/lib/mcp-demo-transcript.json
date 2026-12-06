@@ -25,8 +25,8 @@
       "reply": "Done. The full status is in a new note, \"2.4 release status, December 5\", in the Product notebook.",
       "result": {
         "imageName": "mcp-note",
-        "appPath": "notebook / product",
-        "alt": "The note 2.4 release status, December 5 in the Product notebook, with the tasks that it mentions."
+        "phoneImageName": "mcp-note-phone",
+        "alt": "The note \"2.4 release status, December 5\" in the Product notebook, with the tasks that it mentions."
       }
     }
   ]

@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LuArrowUp, LuCheck, LuChevronDown, LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import { LuArrowUp, LuChevronDown } from "react-icons/lu";
 import ProductImage from "@/components/productMedia/ProductImage";
+import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
+import site from "@/components/sitePage/SitePage.module.scss";
 import {
   type McpDemoExchange,
   type McpDemoReplyBlock,
@@ -13,13 +15,16 @@ import {
 } from "@/lib/mcpDemo";
 import { MCP_DOCS_URL } from "@/utils/constants";
 import { COUNTDOWN_RING_CIRCUMFERENCE, COUNTDOWN_RING_RADIUS, type ChatReplayState, useChatReplay } from "./useChatReplay";
+import { useKeepChatBottomInView } from "./useKeepChatBottomInView";
 import styles from "./McpChatDemo.module.scss";
+
+type DemoSlide = "chat" | "result";
 
 const WAIT_SECONDS = 5;
 const HOVER_SPEED_MULTIPLIER = 0.25;
-const CONVERSATION_END_TOLERANCE_PIXELS = 40;
-const RESULT_IMAGE_SIZES = "(min-width: 901px) 860px, calc(100vw - 48px)";
-const RESULT_SCROLL_EDGE_TOLERANCE_PIXELS = 4;
+const RESULT_IMAGE_SIZES = "(min-width: 760px) 680px, calc(100vw - 64px)";
+const RESULT_SLIDE_DELAY_MILLISECONDS = 1500;
+const SCROLL_POSITION_TOLERANCE_PIXELS = 2;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 interface ExchangeProgress {
@@ -50,13 +55,14 @@ const exchangeProgressOf = (
   };
 };
 
-const WindowDots = () => (
-  <span className={styles.windowDots} aria-hidden="true">
-    <i></i>
-    <i></i>
-    <i></i>
-  </span>
-);
+const scrollLeftOfSlide = (stage: HTMLDivElement, slide: DemoSlide) =>
+  slide === "chat" ? 0 : stage.scrollWidth - stage.clientWidth;
+
+const stageIsAtSlide = (stage: HTMLDivElement, slide: DemoSlide) =>
+  Math.abs(stage.scrollLeft - scrollLeftOfSlide(stage, slide)) <= SCROLL_POSITION_TOLERANCE_PIXELS;
+
+const nearestSlideOf = (stage: HTMLDivElement): DemoSlide =>
+  stage.scrollLeft > scrollLeftOfSlide(stage, "result") / 2 ? "result" : "chat";
 
 const ThinkingDots = ({ assistantName }: { assistantName: string }) => (
   <span className={styles.thinkingDots} role="img" aria-label={`${assistantName} is replying`}>
@@ -88,7 +94,6 @@ const UsedToolCalls = ({ toolCalls }: { toolCalls: McpDemoToolCall[] }) => {
         aria-expanded={toolCallListIsOpen}
         onClick={() => setToolCallListIsOpen((listIsOpen) => !listIsOpen)}
       >
-        <LuCheck className={styles.toolCallDoneIcon} aria-hidden="true" />
         Used {toolCalls.length} Jinear {toolCallNoun}
         <LuChevronDown
           className={toolCallListIsOpen ? styles.usedToolCallsChevronOpen : styles.usedToolCallsChevron}
@@ -151,7 +156,6 @@ const Exchange = ({ exchange, exchangeProgress, assistantName }: ExchangeProps) 
     <div className={styles.exchange}>
       <p className={`${styles.userMessage} ${styles.fadeUp}`}>{exchange.message}</p>
       <div className={`${styles.assistantReply} ${styles.fadeUp}`}>
-        <span className={styles.assistantLabel}>{assistantName}</span>
         {toolCallsAreRunning && shownToolCallCount === 0 && <ThinkingDots assistantName={assistantName} />}
         {runningToolCall && <RunningToolCall toolCall={runningToolCall} toolCallNumber={shownToolCallCount} />}
         {!toolCallsAreRunning && exchange.toolCalls.length > 0 && <UsedToolCalls toolCalls={exchange.toolCalls} />}
@@ -161,101 +165,66 @@ const Exchange = ({ exchange, exchangeProgress, assistantName }: ExchangeProps) 
   );
 };
 
-type ResultScrollDirection = "back" | "forward";
+interface ResultCardProps {
+  result: McpDemoResult;
+  assistantName: string;
+  resultIsWritten: boolean;
+  cardRef: RefObject<HTMLElement>;
+  backToChatButtonRef: RefObject<HTMLButtonElement>;
+  goBackToChat: () => void;
+  replayConversationFromStart: () => void;
+}
 
-const ResultWindow = ({ result, assistantName }: { result: McpDemoResult; assistantName: string }) => {
-  const resultScrollerRef = useRef<HTMLDivElement>(null);
-  const [resultScrollEdges, setResultScrollEdges] = useState({ canScrollBack: false, canScrollForward: false });
-
-  const updateResultScrollEdges = useCallback(() => {
-    const resultScroller = resultScrollerRef.current;
-    if (!resultScroller) {
-      return;
-    }
-    const maximumScrollLeft = resultScroller.scrollWidth - resultScroller.clientWidth;
-    setResultScrollEdges({
-      canScrollBack: resultScroller.scrollLeft > RESULT_SCROLL_EDGE_TOLERANCE_PIXELS,
-      canScrollForward: resultScroller.scrollLeft < maximumScrollLeft - RESULT_SCROLL_EDGE_TOLERANCE_PIXELS,
-    });
-  }, []);
-
-  useEffect(() => {
-    const resultScroller = resultScrollerRef.current;
-    if (!resultScroller) {
-      return;
-    }
-    updateResultScrollEdges();
-    const resultScrollerResizeObserver = new ResizeObserver(updateResultScrollEdges);
-    resultScrollerResizeObserver.observe(resultScroller);
-    return () => resultScrollerResizeObserver.disconnect();
-  }, [updateResultScrollEdges]);
-
-  const scrollResult = (resultScrollDirection: ResultScrollDirection) => {
-    const resultScroller = resultScrollerRef.current;
-    if (!resultScroller) {
-      return;
-    }
-    const directionSign = resultScrollDirection === "forward" ? 1 : -1;
-    const viewerPrefersReducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
-    resultScroller.scrollBy({
-      left: directionSign * resultScroller.clientWidth,
-      behavior: viewerPrefersReducedMotion ? "auto" : "smooth",
-    });
-  };
-
-  return (
-    <figure className={styles.result}>
-      <div ref={resultScrollerRef} className={styles.resultScroller} onScroll={updateResultScrollEdges}>
-        <div className={styles.resultTrack}>
-          <span className={`${styles.snapPoint} ${styles.snapPointStart}`} aria-hidden="true"></span>
-          <span className={`${styles.snapPoint} ${styles.snapPointCenter}`} aria-hidden="true"></span>
-          <span className={`${styles.snapPoint} ${styles.snapPointEnd}`} aria-hidden="true"></span>
-          <div className={styles.resultWindow}>
-            <div className={styles.windowBar}>
-              <WindowDots />
-              <span className={styles.resultUrl}>app.jinear.co / brightwave / {result.appPath}</span>
-              <span className={styles.windowLabel}>
-                <span className={styles.windowLabelDot} aria-hidden="true"></span>
-                Written by {assistantName}
-              </span>
-            </div>
-            <ProductImage
-              imageName={result.imageName}
-              alt={result.alt}
-              sizes={RESULT_IMAGE_SIZES}
-              zoomButtonClassName={styles.resultImageButton}
-            />
-          </div>
-        </div>
+const ResultCard = ({
+  result,
+  assistantName,
+  resultIsWritten,
+  cardRef,
+  backToChatButtonRef,
+  goBackToChat,
+  replayConversationFromStart,
+}: ResultCardProps) => (
+  <section
+    ref={cardRef}
+    className={resultIsWritten ? `${styles.resultCard} ${styles.writtenResultCard}` : styles.resultCard}
+    aria-label={`The note that ${assistantName} wrote`}
+  >
+    <ProductImage
+      imageName={result.imageName}
+      phoneImageName={result.phoneImageName}
+      alt={result.alt}
+      sizes={RESULT_IMAGE_SIZES}
+      zoomButtonClassName={styles.resultImage}
+    />
+    <div className={styles.resultBody}>
+      <p className={styles.resultCaption}>
+        <span className={styles.resultCaptionName}>Written by {assistantName}.</span> {result.alt}
+      </p>
+      <div className={`${styles.endRow} ${styles.resultEndRow}`}>
+        <button ref={backToChatButtonRef} type="button" className={styles.textButton} onClick={goBackToChat}>
+          <BackChevron />
+          Back to the chat
+        </button>
+        <button type="button" className={styles.textButton} onClick={replayConversationFromStart}>
+          Replay from the start
+        </button>
       </div>
-      {resultScrollEdges.canScrollBack && (
-        <button
-          type="button"
-          className={`${styles.resultScrollButton} ${styles.resultScrollButtonBack}`}
-          aria-label="Show the left side of the note"
-          onClick={() => scrollResult("back")}
-        >
-          <LuChevronLeft />
-        </button>
-      )}
-      {resultScrollEdges.canScrollForward && (
-        <button
-          type="button"
-          className={`${styles.resultScrollButton} ${styles.resultScrollButtonForward}`}
-          aria-label="Show the right side of the note"
-          onClick={() => scrollResult("forward")}
-        >
-          <LuChevronRight />
-        </button>
-      )}
-    </figure>
-  );
-};
+    </div>
+  </section>
+);
 
 const McpChatDemo = ({ showConnectLink }: { showConnectLink: boolean }) => {
   const { assistantName, exchanges } = mcpDemoTranscript;
-  const conversationRef = useRef<HTMLDivElement>(null);
-  const conversationIsScrolledToEndRef = useRef(true);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const chatPanelRef = useRef<HTMLElement>(null);
+  const resultCardRef = useRef<HTMLElement>(null);
+  const seeTheNoteButtonRef = useRef<HTMLButtonElement>(null);
+  const backToChatButtonRef = useRef<HTMLButtonElement>(null);
+  const scrollTargetSlideRef = useRef<DemoSlide | null>(null);
+  const focusTargetAfterSlideRef = useRef<HTMLElement | null>(null);
+  const allExchangesWereShownAtOnceRef = useRef(false);
+  const [visibleSlide, setVisibleSlide] = useState<DemoSlide>("chat");
+  useKeepChatBottomInView(chatPanelRef);
   const {
     replayState,
     sendBoxRef,
@@ -280,50 +249,100 @@ const McpChatDemo = ({ showConnectLink }: { showConnectLink: boolean }) => {
   const nextExchange = !exchangeIsInProgress ? exchanges[completedExchangeCount] : undefined;
   const allExchangesAreCompleted = completedExchangeCount >= exchanges.length;
   const resultExchangeIndex = exchanges.findIndex((exchange) => exchange.result !== undefined);
-  const shownResult =
-    resultExchangeIndex >= 0 && completedExchangeCount > resultExchangeIndex ? exchanges[resultExchangeIndex].result : undefined;
+  const transcriptResult = exchanges[resultExchangeIndex]?.result;
+  const resultIsWritten = resultExchangeIndex >= 0 && completedExchangeCount > resultExchangeIndex;
+  const stageIsLocked = !resultIsWritten && visibleSlide === "chat";
 
-  useEffect(() => {
-    const conversation = conversationRef.current;
-    if (conversation && conversationIsScrolledToEndRef.current) {
-      conversation.scrollTop = conversation.scrollHeight;
-    }
-  }, [replayState]);
-
-  const rememberConversationScrollPosition = () => {
-    const conversation = conversationRef.current;
-    if (!conversation) {
+  const showSlide = useCallback((slide: DemoSlide) => {
+    const stage = stageRef.current;
+    if (!stage) {
       return;
     }
-    const distanceToEnd = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight;
-    conversationIsScrolledToEndRef.current = distanceToEnd < CONVERSATION_END_TOLERANCE_PIXELS;
+    if (stageIsAtSlide(stage, slide)) {
+      scrollTargetSlideRef.current = null;
+      setVisibleSlide(slide);
+      return;
+    }
+    scrollTargetSlideRef.current = slide;
+    const viewerPrefersReducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+    stage.scrollTo({ left: scrollLeftOfSlide(stage, slide), behavior: viewerPrefersReducedMotion ? "auto" : "smooth" });
+  }, []);
+
+  useEffect(() => {
+    if (!resultIsWritten || allExchangesWereShownAtOnceRef.current) {
+      return;
+    }
+    const resultSlideTimeout = window.setTimeout(() => showSlide("result"), RESULT_SLIDE_DELAY_MILLISECONDS);
+    return () => window.clearTimeout(resultSlideTimeout);
+  }, [resultIsWritten, showSlide]);
+
+  useEffect(() => {
+    chatPanelRef.current?.toggleAttribute("inert", visibleSlide !== "chat");
+    resultCardRef.current?.toggleAttribute("inert", visibleSlide !== "result");
+    const focusTarget = focusTargetAfterSlideRef.current;
+    focusTargetAfterSlideRef.current = null;
+    focusTarget?.focus({ preventScroll: true });
+  }, [visibleSlide]);
+
+  const followStageScroll = () => {
+    const stage = stageRef.current;
+    if (!stage) {
+      return;
+    }
+    const scrollTargetSlide = scrollTargetSlideRef.current;
+    if (scrollTargetSlide !== null && !stageIsAtSlide(stage, scrollTargetSlide)) {
+      return;
+    }
+    scrollTargetSlideRef.current = null;
+    setVisibleSlide(nearestSlideOf(stage));
+  };
+
+  const stopFollowingScrollTarget = () => {
+    scrollTargetSlideRef.current = null;
+  };
+
+  const openResultSlide = () => {
+    focusTargetAfterSlideRef.current = backToChatButtonRef.current;
+    showSlide("result");
+  };
+
+  const goBackToChat = () => {
+    focusTargetAfterSlideRef.current = seeTheNoteButtonRef.current;
+    showSlide("chat");
+  };
+
+  const showEveryExchange = () => {
+    allExchangesWereShownAtOnceRef.current = true;
+    showAllExchanges();
   };
 
   const replayConversationFromStart = () => {
-    conversationIsScrolledToEndRef.current = true;
+    allExchangesWereShownAtOnceRef.current = false;
+    showSlide("chat");
     replayFromStart();
   };
 
   return (
     <div className={styles.demo}>
-      <div className={shownResult ? `${styles.stage} ${styles.stageWithResult}` : styles.stage}>
-        <section className={`${styles.window} ${styles.chatWindow}`} aria-label={`A conversation with ${assistantName}`}>
-          <div className={styles.windowBar}>
-            <WindowDots />
+      <div
+        ref={stageRef}
+        className={stageIsLocked ? `${styles.stage} ${styles.lockedStage}` : styles.stage}
+        onScroll={followStageScroll}
+        onPointerDown={stopFollowingScrollTarget}
+        onTouchStart={stopFollowingScrollTarget}
+        onWheel={stopFollowingScrollTarget}
+      >
+        <section ref={chatPanelRef} className={styles.chatPanel} aria-label={`A conversation with ${assistantName}`}>
+          <div className={styles.chatHeader}>
             <span className={styles.chatTitle}>{assistantName}</span>
-            <span className={styles.windowLabel}>
-              <span className={styles.windowLabelDot} aria-hidden="true"></span>
-              Jinear connected
-            </span>
+            <span>Jinear connected</span>
           </div>
 
           <div
-            ref={conversationRef}
             className={styles.conversation}
             aria-label="Conversation"
             aria-live="polite"
             aria-busy={exchangeIsInProgress}
-            onScroll={rememberConversationScrollPosition}
           >
             {visibleExchangeCount === 0 && (
               <p className={styles.emptyConversation}>Ask {assistantName} about the Brightwave workspace.</p>
@@ -386,7 +405,7 @@ const McpChatDemo = ({ showConnectLink }: { showConnectLink: boolean }) => {
                     <button type="button" className={styles.textButton} onClick={toggleAutoSend}>
                       {autoSendIsOn ? "Pause" : "Resume"}
                     </button>
-                    <button type="button" className={styles.textButton} onClick={showAllExchanges}>
+                    <button type="button" className={styles.textButton} onClick={showEveryExchange}>
                       Show all
                     </button>
                   </span>
@@ -413,29 +432,54 @@ const McpChatDemo = ({ showConnectLink }: { showConnectLink: boolean }) => {
             {allExchangesAreCompleted && (
               <div className={styles.endRow}>
                 <span>End of conversation</span>
-                <button type="button" className={styles.textButton} onClick={replayConversationFromStart}>
-                  Replay from the start
-                </button>
+                <span className={styles.composerControls}>
+                  {transcriptResult && (
+                    <button
+                      ref={seeTheNoteButtonRef}
+                      type="button"
+                      className={styles.textButton}
+                      onClick={openResultSlide}
+                    >
+                      See the note
+                      <ForwardChevron />
+                    </button>
+                  )}
+                  <button type="button" className={styles.textButton} onClick={replayConversationFromStart}>
+                    Replay from the start
+                  </button>
+                </span>
               </div>
             )}
           </div>
         </section>
 
-        {shownResult && <ResultWindow result={shownResult} assistantName={assistantName} />}
+        {transcriptResult && (
+          <ResultCard
+            result={transcriptResult}
+            assistantName={assistantName}
+            resultIsWritten={resultIsWritten}
+            cardRef={resultCardRef}
+            backToChatButtonRef={backToChatButtonRef}
+            goBackToChat={goBackToChat}
+            replayConversationFromStart={replayConversationFromStart}
+          />
+        )}
       </div>
 
-      <p className={styles.actions}>
+      <div className={site.linkRow}>
         {showConnectLink && (
-          <Link className={styles.link} href="/mcp">
+          <Link href="/mcp">
             Connect your assistant
+            <ForwardChevron />
           </Link>
         )}
-        <a className={styles.link} href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
+        <a href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
           Read the MCP docs
+          <ForwardChevron />
         </a>
-        <span className={styles.disclosure}>
-          A real conversation with {assistantName} on the Brightwave demo workspace, edited for this page.
-        </span>
+      </div>
+      <p className={styles.disclosure}>
+        A real conversation with {assistantName} on the Brightwave demo workspace, edited for this page.
       </p>
     </div>
   );

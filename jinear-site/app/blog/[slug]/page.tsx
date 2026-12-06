@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BareNav from "@/components/homepage/bareNav/BareNav";
-import BareFooter from "@/components/homepage/bareFooter/BareFooter";
+import SitePage from "@/components/sitePage/SitePage";
+import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
+import site from "@/components/sitePage/SitePage.module.scss";
 import { Mdx, mdxComponents } from "@/components/mdx/mdxComponents";
 import { MAINTAINER_NAME, SITE_URL } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
@@ -53,8 +54,9 @@ export default function BlogPostPage({ params }: Params) {
 
   const url = `${SITE_URL}/blog/${post.slug}/`;
   const author = post.author || "Jin";
+  const firstTag = post.tags?.[0];
 
-  // Newest-first list → "Previous" is the newer neighbour, "Next" the older one.
+  // Newest-first list: "Previous" is the newer neighbour, "Next" the older one.
   const all = getAllPosts();
   const idx = all.findIndex((p) => p.slug === post.slug);
   const prev = idx > 0 ? all[idx - 1] : null;
@@ -97,78 +99,70 @@ export default function BlogPostPage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <div className={styles.page}>
-        <div className={styles.wrap}>
-          <BareNav active="blog" />
+      <SitePage activeNavLink="blog">
+        <Link className={site.backLink} href="/blog">
+          <BackChevron />
+          All posts
+        </Link>
 
-          <Link className={styles.back} href="/blog">
-            ← All posts
-          </Link>
-
-          <header className={styles.ahead}>
-            <div className={styles.postMeta}>
-              {post.tags?.length ? <span className={styles.k}>{post.tags[0]}</span> : null}
-              <span className={styles.dotS}></span>
-              <time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>
-            </div>
-            <h1 className={styles.title}>{post.title}</h1>
-            <div className={styles.by}>
-              <img className={styles.av} src={AVATAR} alt={author} />
-              <span className={styles.who}>
-                <b>{author === MAINTAINER_NAME ? <Link href="/about">{author}</Link> : author}</b> <span></span>
-              </span>
-            </div>
-          </header>
-
-          <article className={styles.body}>
-            <Mdx source={post.content} components={mdxComponents} />
-          </article>
-
-          {post.tags?.length ? (
-            <div className={styles.endmatter}>
-              <div className={styles.ptags}>
-                {post.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          <div className={styles.authcard}>
-            <img className={styles.av} src={AVATAR} alt={author} />
-            <div>
-              <h4>Written by {author}</h4>
-              <p>
-                I build and maintain Jinear in the open. Mostly I write here when something ships, or
-                when I&apos;ve changed my mind about how the product should work.
-              </p>
-            </div>
+        <header className={site.articleHeader}>
+          <p className={site.meta}>
+            {firstTag && `${firstTag.charAt(0).toUpperCase()}${firstTag.slice(1)} · `}
+            <time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>
+          </p>
+          <h1 className={site.articleTitle}>{post.title}</h1>
+          <div className={site.byline}>
+            <img className={site.avatar} src={AVATAR} alt="" />
+            <span>
+              By {author === MAINTAINER_NAME ? <Link href="/about">{author}</Link> : author}
+            </span>
           </div>
+        </header>
 
-          {prev || next ? (
-            <nav className={styles.pager}>
-              {prev ? (
-                <Link className={styles.prev} href={`/blog/${prev.slug}`}>
-                  <div className={styles.dir}>← Previous</div>
-                  <div className={styles.pt}>{prev.title}</div>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {next ? (
-                <Link className={styles.next} href={`/blog/${next.slug}`}>
-                  <div className={styles.dir}>Next →</div>
-                  <div className={styles.pt}>{next.title}</div>
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
+        <article className={site.articleBody}>
+          <Mdx source={post.content} components={mdxComponents} />
+        </article>
 
-          <BareFooter />
-        </div>
-      </div>
+        {post.tags?.length ? <p className={styles.tags}>Filed under {post.tags.join(", ")}.</p> : null}
+
+        <section className={styles.authorNote} aria-label="About the author">
+          <img className={styles.authorAvatar} src={AVATAR} alt="" />
+          <div className={styles.authorText}>
+            <p className={styles.authorName}>Written by {author}</p>
+            <p>
+              I build and maintain Jinear in the open. Mostly I write here when something ships, or when I&apos;ve
+              changed my mind about how the product should work.
+            </p>
+          </div>
+        </section>
+
+        {prev || next ? (
+          <nav className={styles.pager} aria-label="More posts">
+            {prev ? (
+              <Link className={styles.pagerLink} href={`/blog/${prev.slug}`}>
+                <span className={styles.pagerDirection}>
+                  <BackChevron />
+                  Previous
+                </span>
+                <span className={styles.pagerTitle}>{prev.title}</span>
+              </Link>
+            ) : (
+              <span className={styles.pagerSpacer} />
+            )}
+            {next ? (
+              <Link className={`${styles.pagerLink} ${styles.pagerNext}`} href={`/blog/${next.slug}`}>
+                <span className={styles.pagerDirection}>
+                  Next
+                  <ForwardChevron />
+                </span>
+                <span className={styles.pagerTitle}>{next.title}</span>
+              </Link>
+            ) : (
+              <span className={styles.pagerSpacer} />
+            )}
+          </nav>
+        ) : null}
+      </SitePage>
     </>
   );
 }

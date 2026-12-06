@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { LuPause, LuPlay } from "react-icons/lu";
+import { useEffect, useRef } from "react";
 import {
   PRODUCT_MEDIA_DISPLAY_HEIGHT,
   PRODUCT_MEDIA_DISPLAY_WIDTH,
@@ -10,79 +9,59 @@ import {
 } from "@/lib/productMedia";
 import styles from "./ProductMedia.module.scss";
 
-const VISIBLE_SHARE_TO_PLAY = 0.4;
+const VISIBLE_SHARE_TO_PLAY = 0.6;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-type ViewerPlaybackChoice = "automatic" | "paused" | "playing";
 
 interface ProductVideoProps {
   clipName: string;
   label: string;
 }
 
+const ignorePlaybackRefusal = () => undefined;
+
 const ProductVideo = ({ clipName, label }: ProductVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [viewerPlaybackChoice, setViewerPlaybackChoice] = useState<ViewerPlaybackChoice>("automatic");
-  const [videoIsPlaying, setVideoIsPlaying] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) {
       return;
     }
-    const viewerPrefersReducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
-    const playsWhileVisible =
-      viewerPlaybackChoice === "playing" || (viewerPlaybackChoice === "automatic" && !viewerPrefersReducedMotion);
-    if (!playsWhileVisible) {
-      video.pause();
-      return;
-    }
-    // React does not render the muted attribute; browsers only autoplay a muted video.
+    const reducedMotionPreference = window.matchMedia(REDUCED_MOTION_QUERY);
+    // React does not render the muted attribute, and browsers only autoplay a muted video.
     video.muted = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          video.play().catch(() => setVideoIsPlaying(false));
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: VISIBLE_SHARE_TO_PLAY },
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [viewerPlaybackChoice]);
-
-  const togglePlayback = () => setViewerPlaybackChoice(videoIsPlaying ? "paused" : "playing");
+    const playWhileMostlyVisible = ([videoVisibility]: IntersectionObserverEntry[]) => {
+      const videoIsMostlyVisible =
+        videoVisibility.isIntersecting && videoVisibility.intersectionRatio >= VISIBLE_SHARE_TO_PLAY;
+      if (videoIsMostlyVisible && !reducedMotionPreference.matches) {
+        video.play().catch(ignorePlaybackRefusal);
+        return;
+      }
+      video.pause();
+    };
+    const videoVisibilityObserver = new IntersectionObserver(playWhileMostlyVisible, {
+      threshold: [0, VISIBLE_SHARE_TO_PLAY],
+    });
+    videoVisibilityObserver.observe(video);
+    return () => videoVisibilityObserver.disconnect();
+  }, []);
 
   return (
-    <div className={styles.videoFrame}>
-      <video
-        ref={videoRef}
-        className={styles.media}
-        aria-label={label}
-        poster={productVideoPosterUrlOf(clipName)}
-        width={PRODUCT_MEDIA_DISPLAY_WIDTH}
-        height={PRODUCT_MEDIA_DISPLAY_HEIGHT}
-        preload="none"
-        muted
-        loop
-        playsInline
-        onPlay={() => setVideoIsPlaying(true)}
-        onPause={() => setVideoIsPlaying(false)}
-      >
-        <source src={productVideoUrlOf(clipName, "mp4")} type="video/mp4" />
-        <source src={productVideoUrlOf(clipName, "webm")} type="video/webm" />
-      </video>
-      <button
-        type="button"
-        className={styles.playbackToggle}
-        onClick={togglePlayback}
-        aria-label={videoIsPlaying ? "Pause the video" : "Play the video"}
-      >
-        {videoIsPlaying ? <LuPause /> : <LuPlay />}
-      </button>
-    </div>
+    <video
+      ref={videoRef}
+      className={styles.media}
+      aria-label={label}
+      poster={productVideoPosterUrlOf(clipName)}
+      width={PRODUCT_MEDIA_DISPLAY_WIDTH}
+      height={PRODUCT_MEDIA_DISPLAY_HEIGHT}
+      preload="metadata"
+      muted
+      loop
+      playsInline
+    >
+      <source src={productVideoUrlOf(clipName, "mp4")} type="video/mp4" />
+      <source src={productVideoUrlOf(clipName, "webm")} type="video/webm" />
+    </video>
   );
 };
 

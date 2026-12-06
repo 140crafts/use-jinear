@@ -18,10 +18,10 @@ const variantsOfWidth = async (sourcePng: Buffer, folder: string, name: string, 
     return [avifFileName, webpFileName];
 };
 
-export const writeImageVariants = async (sourcePng: Buffer, folder: string, name: string) => {
+export const writeImageVariants = async (sourcePng: Buffer, folder: string, name: string, widths = IMAGE_VARIANT_WIDTHS) => {
     await mkdir(folder, {recursive: true});
     const sourceFileName = `${name}.png`;
     await writeFile(join(folder, sourceFileName), sourcePng);
-    const variantFileNames = await Promise.all(IMAGE_VARIANT_WIDTHS.map((width) => variantsOfWidth(sourcePng, folder, name, width)));
+    const variantFileNames = await Promise.all(widths.map((width) => variantsOfWidth(sourcePng, folder, name, width)));
     return [sourceFileName, ...variantFileNames.flat()];
 };

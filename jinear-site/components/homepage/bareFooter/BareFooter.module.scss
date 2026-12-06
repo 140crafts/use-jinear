@@ -1,105 +1,43 @@
-.mini {
-  margin-top: 60px;
-  padding-top: 22px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--ink-3);
+@import "/styles/breakpoints.scss";
 
-  a {
-    color: var(--ink-3);
-    transition: color 0.15s ease;
-  }
-
-  a:hover {
-    color: var(--acc-deep);
-  }
-
-  // The one link in the footer that should catch the eye.
-  a.mcpLink {
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  a.mcpLink:hover {
-    color: var(--acc-deep);
-  }
-}
-
-.wordmark {
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  font-size: 12px;
-  color: var(--ink);
-  // Keep the tracked wordmark from breaking mid-word on narrow screens.
-  white-space: nowrap;
-  display: inline-block;
-}
-
-.columns {
+.footer {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 24px;
-  margin-top: 18px;
+  margin-top: var(--section-gap);
+  padding: 24px 0 56px;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+  line-height: 1.33;
 }
 
-.col {
+.column {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 7px;
+  gap: 10px;
 
-  h3 {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink);
-    margin-bottom: 3px;
-
-    a {
-      color: inherit;
-    }
+  a {
+    color: var(--text-nav);
+    white-space: nowrap;
   }
 }
 
-// Phones: the two short columns sit side by side, and the long Compare list
-// takes the full width below them, split into two columns of its own.
-@media (max-width: 560px) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .col:last-child {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px 24px;
-
-    h3 {
-      grid-column: 1 / -1;
-    }
-  }
-}
-
-// Square mono tag, deliberately unlike the rounded pill the homepage used.
-.newTag {
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--surface);
-  background: var(--acc-deep);
-  border: 1px solid var(--acc-deep);
-  border-radius: 3px;
-  padding: 1px 4px;
-  margin-left: 5px;
-  vertical-align: 1px;
-}
-
-// Links wrap as whole units, never mid-name.
-.mini a {
+.askAiColumn button {
+  color: var(--text-nav);
   white-space: nowrap;
+}
+
+@media (min-width: $ask-ai-card-clearance + 1px) {
+  .askAiColumn {
+    display: none;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  color: var(--text);
 }

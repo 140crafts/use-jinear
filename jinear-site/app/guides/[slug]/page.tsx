@@ -1,14 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BareNav from "@/components/homepage/bareNav/BareNav";
-import BareFooter from "@/components/homepage/bareFooter/BareFooter";
+import SitePage from "@/components/sitePage/SitePage";
+import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
+import site from "@/components/sitePage/SitePage.module.scss";
 import { Mdx, mdxComponents } from "@/components/mdx/mdxComponents";
 import VideoEmbed from "@/components/videoEmbed/VideoEmbed";
 import { MAINTAINER_NAME, SITE_URL } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
 import { getAllGuides, getGuide, getPublishedGuideSlugs, youTubeThumbnailUrlOf } from "@/lib/guides";
-import blogStyles from "../../blog/blog.module.scss";
 import styles from "../guides.module.scss";
 
 interface GuidePageParams {
@@ -96,50 +96,46 @@ const GuidePage = ({ params }: GuidePageParams) => {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <div className={blogStyles.page}>
-        <div className={blogStyles.wrap}>
-          <BareNav active="guides" />
+      <SitePage activeNavLink="guides">
+        <Link className={site.backLink} href="/guides">
+          <BackChevron />
+          All guides
+        </Link>
 
-          <Link className={blogStyles.back} href="/guides">
-            ← All guides
-          </Link>
+        <header className={site.articleHeader}>
+          <p className={site.meta}>
+            Guide · Updated <time dateTime={lastChangeDate}>{formatDate(lastChangeDate)}</time>
+          </p>
+          <h1 className={site.articleTitle}>{guide.title}</h1>
+          <p className={site.articleLede}>{guide.description}</p>
+        </header>
 
-          <header className={blogStyles.ahead}>
-            <div className={blogStyles.postMeta}>
-              <span className={blogStyles.k}>guide</span>
-              <span className={blogStyles.dotS}></span>
-              <time dateTime={lastChangeDate}>Updated {formatDate(lastChangeDate)}</time>
-            </div>
-            <h1 className={blogStyles.title}>{guide.title}</h1>
-            <p className={styles.guideLede}>{guide.description}</p>
-          </header>
+        {guide.videoId && (
+          <div className={styles.video}>
+            <VideoEmbed id={guide.videoId} title={guide.title} />
+          </div>
+        )}
 
-          {guide.videoId && (
-            <div className={styles.video}>
-              <VideoEmbed id={guide.videoId} title={guide.title} />
-            </div>
-          )}
+        <article className={site.articleBody}>
+          <Mdx source={guide.content} components={mdxComponents} />
+        </article>
 
-          <article className={blogStyles.body}>
-            <Mdx source={guide.content} components={mdxComponents} />
-          </article>
-
-          {otherGuides.length > 0 && (
-            <section className={`${blogStyles.blk} ${styles.others}`}>
-              <h2>Other guides</h2>
-              <ul>
-                {otherGuides.map((otherGuide) => (
-                  <li key={otherGuide.slug}>
-                    <Link href={`/guides/${otherGuide.slug}`}>{otherGuide.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <BareFooter />
-        </div>
-      </div>
+        {otherGuides.length > 0 && (
+          <section className={site.related}>
+            <h2 className={site.relatedTitle}>Other guides</h2>
+            <ul className={site.relatedList}>
+              {otherGuides.map((otherGuide) => (
+                <li key={otherGuide.slug}>
+                  <Link href={`/guides/${otherGuide.slug}`}>
+                    {otherGuide.title}
+                    <ForwardChevron />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </SitePage>
     </>
   );
 };

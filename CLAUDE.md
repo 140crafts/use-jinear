@@ -51,9 +51,15 @@ Jinear consists of several projects that work together. Projects lives within si
 - SEO/AI-bot infra: per-route metadata, JSON-LD (Organization / Product /
   BlogPosting), `app/sitemap.ts`, `app/robots.ts` (allows AI crawlers),
   `/llms.txt`, and `/blog/rss.xml`.
-- Reuses jinear-web's design system (`styles/*`) and homepage/pricing components,
-  with the Redux/auth coupling stripped; English-only for now. CTAs link to the
-  app via `NEXT_PUBLIC_APP_URL`.
+- Has its own design system, not jinear-web's: a white page, one 720px column,
+  the system font stack, grey panels and hairlines instead of boxes, blue links
+  with "›", and black primary buttons. Brand orange is only the dot of the
+  wordmark. The tokens are in `styles/variables.css`. Every page renders inside
+  `components/sitePage/SitePage.tsx` (nav, column, footer), and
+  `SitePage.module.scss` holds the shared title, section, list and article
+  classes. Most of `components/homepage/*` is old jinear-web code that no page
+  uses; only `bareNav` and `bareFooter` are live.
+- English-only for now. CTAs link to the app via `NEXT_PUBLIC_APP_URL`.
 - Hosted topology: apex `jinear.co` → jinear-site, `app.jinear.co` → jinear-app.
   Self-host default is unchanged (app stays on the apex); the marketing site is
   an optional, hosted-oriented add-on.

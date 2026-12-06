@@ -11,7 +11,9 @@ export interface Performer {
     moveTo: (target: Point, outputMillis?: number) => Promise<void>;
     moveToElement: (locator: Locator, offset?: Partial<Point>) => Promise<Point>;
     click: (locator: Locator, offset?: Partial<Point>) => Promise<void>;
+    doubleClick: (locator: Locator, offset?: Partial<Point>) => Promise<void>;
     drag: (from: Locator, to: Locator | Point, outputMillis?: number) => Promise<void>;
+    scrollBy: (deltaY: number, outputMillis?: number) => Promise<void>;
     type: (text: string, outputMillisPerCharacter?: number) => Promise<void>;
     press: (key: string) => Promise<void>;
 }
@@ -33,6 +35,8 @@ const typingRhythmOf = (characterIndex: number) => 0.6 + ((characterIndex * 37) 
 const distanceBetween = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 
 const naturalMoveOutputMillisOf = (distance: number) => Math.min(1_100, Math.max(380, 300 + distance * 0.45));
+
+const naturalScrollOutputMillisOf = (distance: number) => Math.min(1_600, Math.max(500, 350 + Math.abs(distance) * 1.2));
 
 const curvedPointOf = (from: Point, to: Point, progress: number): Point => {
     const bend = distanceBetween(from, to) * 0.08;
@@ -84,6 +88,12 @@ export const createPerformer = (page: Page, playbackRate: number, startPoint: Po
         await page.mouse.up();
         await pause(AFTER_CLICK_OUTPUT_MILLIS);
     };
+    const doubleClick = async (locator: Locator, offset?: Partial<Point>) => {
+        const target = await moveToElement(locator, offset);
+        await pause(120);
+        await page.mouse.dblclick(target.x, target.y);
+        await pause(AFTER_CLICK_OUTPUT_MILLIS);
+    };
     const drag = async (from: Locator, to: Locator | Point, outputMillis?: number) => {
         const start = await moveToElement(from);
         await pause(150);
@@ -96,6 +106,19 @@ export const createPerformer = (page: Page, playbackRate: number, startPoint: Po
         await page.mouse.up();
         await pause(AFTER_CLICK_OUTPUT_MILLIS);
     };
+    const scrollBy = async (deltaY: number, outputMillis = naturalScrollOutputMillisOf(deltaY)) => {
+        const stepCount = Math.max(1, Math.round(outputMillis / MOVE_STEP_OUTPUT_MILLIS));
+        const startedAt = performance.now();
+        let scrolledPixels = 0;
+        for (let step = 1; step <= stepCount; step += 1) {
+            const targetPixels = Math.round(deltaY * easeInOutCubic(step / stepCount));
+            if (targetPixels !== scrolledPixels) {
+                await page.mouse.wheel(0, targetPixels - scrolledPixels);
+                scrolledPixels = targetPixels;
+            }
+            await sleep(startedAt + realMillisOf(step * MOVE_STEP_OUTPUT_MILLIS) - performance.now());
+        }
+    };
     const type = async (text: string, outputMillisPerCharacter = DEFAULT_TYPING_OUTPUT_MILLIS_PER_CHARACTER) => {
         for (const [index, character] of [...text].entries()) {
             await page.keyboard.type(character);
@@ -106,5 +129,5 @@ export const createPerformer = (page: Page, playbackRate: number, startPoint: Po
         await page.keyboard.press(key);
         await pause(AFTER_CLICK_OUTPUT_MILLIS);
     };
-    return {playbackRate, pause, moveTo, moveToElement, click, drag, type, press};
+    return {playbackRate, pause, moveTo, moveToElement, click, doubleClick, drag, scrollBy, type, press};
 };

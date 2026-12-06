@@ -1,13 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BareNav from "@/components/homepage/bareNav/BareNav";
-import BareFooter from "@/components/homepage/bareFooter/BareFooter";
+import SitePage from "@/components/sitePage/SitePage";
+import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
+import site from "@/components/sitePage/SitePage.module.scss";
+import AskAiLine from "@/components/askAi/AskAiLine";
 import { Mdx, mdxComponents } from "@/components/mdx/mdxComponents";
 import { MAINTAINER_NAME, SITE_URL } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
 import { getAllComparisons, getComparison, getPublishedComparisonSlugs } from "@/lib/comparisons";
-import blogStyles from "../../blog/blog.module.scss";
 import styles from "../compare.module.scss";
 
 const AVATAR = "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v3/ben.jpg";
@@ -105,62 +106,61 @@ export default function ComparisonPage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <div className={blogStyles.page}>
-        <div className={blogStyles.wrap}>
-          <BareNav />
+      <SitePage>
+        <Link className={site.backLink} href="/compare">
+          <BackChevron />
+          All comparisons
+        </Link>
 
-          <Link className={blogStyles.back} href="/compare">
-            ← All comparisons
-          </Link>
-
-          <header className={blogStyles.ahead}>
-            <div className={blogStyles.postMeta}>
-              <span className={blogStyles.k}>comparison</span>
-              <span className={blogStyles.dotS}></span>
-              <time dateTime={comparison.updatedDate || comparison.pubDate}>
-                {formatDate(comparison.updatedDate || comparison.pubDate)}
-              </time>
-            </div>
-            <h1 className={blogStyles.title}>{comparison.title}</h1>
-            <div className={blogStyles.by}>
-              <img className={blogStyles.av} src={AVATAR} alt={author} />
-              <span className={blogStyles.who}>
-                <b>{author === MAINTAINER_NAME ? <Link href="/about">{author}</Link> : author}</b> <span>builds Jinear</span>
-              </span>
-            </div>
-            {comparison.competitorUrl && comparison.checkedDate ? (
-              <p className={styles.checked}>
-                {comparison.competitor}&apos;s pricing and features were checked on{" "}
-                <time dateTime={comparison.checkedDate}>{formatDate(comparison.checkedDate)}</time>.
-                Prices change, so confirm on{" "}
-                <a href={comparison.competitorUrl} target="_blank" rel="noopener noreferrer">
-                  their site
-                </a>{" "}
-                before you decide. If something here is wrong, email cagdas@jinear.co and I will fix it.
-              </p>
-            ) : null}
-          </header>
-
-          <article className={blogStyles.body}>
-            <Mdx source={comparison.content} components={mdxComponents} />
-          </article>
-
-          {others.length ? (
-            <section className={`${blogStyles.blk} ${styles.others}`}>
-              <h2>Other comparisons</h2>
-              <ul>
-                {others.map((other) => (
-                  <li key={other.slug}>
-                    <Link href={`/compare/${other.slug}`}>Jinear vs {other.competitor}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <header className={site.articleHeader}>
+          <p className={site.meta}>
+            Comparison · Updated{" "}
+            <time dateTime={comparison.updatedDate || comparison.pubDate}>
+              {formatDate(comparison.updatedDate || comparison.pubDate)}
+            </time>
+          </p>
+          <h1 className={site.articleTitle}>{comparison.title}</h1>
+          <div className={site.byline}>
+            <img className={site.avatar} src={AVATAR} alt="" />
+            <span>
+              By {author === MAINTAINER_NAME ? <Link href="/about">{author}</Link> : author}, who builds Jinear
+            </span>
+          </div>
+          {comparison.competitorUrl && comparison.checkedDate ? (
+            <p className={styles.checked}>
+              {comparison.competitor}&apos;s pricing and features were checked on{" "}
+              <time dateTime={comparison.checkedDate}>{formatDate(comparison.checkedDate)}</time>. Prices change, so
+              confirm on{" "}
+              <a href={comparison.competitorUrl} target="_blank" rel="noopener noreferrer">
+                their site
+              </a>{" "}
+              before you decide. If something here is wrong, email cagdas@jinear.co and I will fix it.
+            </p>
           ) : null}
+        </header>
 
-          <BareFooter />
-        </div>
-      </div>
+        <article className={site.articleBody}>
+          <Mdx source={comparison.content} components={mdxComponents} />
+        </article>
+
+        <AskAiLine className={styles.askAi} />
+
+        {others.length ? (
+          <section className={site.related}>
+            <h2 className={site.relatedTitle}>Other comparisons</h2>
+            <ul className={site.relatedList}>
+              {others.map((other) => (
+                <li key={other.slug}>
+                  <Link href={`/compare/${other.slug}`}>
+                    Jinear vs {other.competitor}
+                    <ForwardChevron />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </SitePage>
     </>
   );
 }
