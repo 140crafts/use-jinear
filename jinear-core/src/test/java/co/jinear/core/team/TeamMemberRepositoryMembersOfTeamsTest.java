@@ -25,15 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EntityScan(basePackages = "co.jinear.core.model.entity")
 @EnableJpaRepositories(basePackages = "co.jinear.core.repository",
         includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = TeamMemberRepository.class))
-@TestPropertySource(properties = {
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.liquibase.enabled=false",
-        "spring.datasource.url=jdbc:h2:mem:team-member-members-of-teams;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password="
-})
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:team-member-members-of-teams;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1")
 class TeamMemberRepositoryMembersOfTeamsTest {
 
     @Autowired

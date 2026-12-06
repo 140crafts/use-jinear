@@ -67,16 +67,7 @@ import static org.assertj.core.api.Assertions.tuple;
         TaskCustomFieldValueDtoConverterImpl.class,
         TaskCustomFieldOperationServiceTest.Mocks.class
 })
-@TestPropertySource(properties = {
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.properties.hibernate.globally_quoted_identifiers=true",
-        "spring.liquibase.enabled=false",
-        "spring.datasource.url=jdbc:h2:mem:task-custom-field;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password="
-})
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:task-custom-field;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1")
 class TaskCustomFieldOperationServiceTest {
 
     private static final String WORKSPACE_ID = "workspace-1";

@@ -27,14 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EntityScan(basePackages = "co.jinear.core.model.entity")
 @EnableJpaRepositories(basePackages = "co.jinear.core.repository.oauth")
 @TestPropertySource(properties = {
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
         "spring.jpa.properties.hibernate.generate_statistics=true",
-        "spring.liquibase.enabled=false",
-        "spring.datasource.url=jdbc:h2:mem:task-relation-batch-loading;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password="
+        "spring.datasource.url=jdbc:h2:mem:task-relation-batch-loading;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"
 })
 class TaskRelationBatchLoadingTest {
 

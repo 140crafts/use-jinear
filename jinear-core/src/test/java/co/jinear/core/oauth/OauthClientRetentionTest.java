@@ -23,15 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @EntityScan(basePackages = "co.jinear.core.model.entity.oauth")
 @EnableJpaRepositories(basePackages = "co.jinear.core.repository.oauth")
-@TestPropertySource(properties = {
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.liquibase.enabled=false",
-        "spring.datasource.url=jdbc:h2:mem:oauth-retention;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password="
-})
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:oauth-retention;DB_CLOSE_DELAY=-1")
 class OauthClientRetentionTest {
 
     private static final Date CUTOFF = DateHelper.substractDays(DateHelper.now(), 7);
