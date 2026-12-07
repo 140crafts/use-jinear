@@ -15,7 +15,7 @@
   gap: 0.3rem;
   min-width: 0;
   max-width: 8rem;
-  padding: 0.2rem 0.5rem;
+  padding: 0.1rem 0.5rem;
   border: 1px solid var(--c-primary-shade-1);
   border-radius: var(--border-radius);
   cursor: var(--cursor-pointer);
@@ -85,11 +85,15 @@
 @mixin chip-steps-of-stacked-row {
   @include show-two-chips;
 
-  @container (max-width: 32.5rem) {
+  .chipList {
+    flex-shrink: 0;
+  }
+
+  @container (max-width: 36rem) {
     @include show-one-chip;
   }
 
-  @container (max-width: 24.5rem) {
+  @container (max-width: 28rem) {
     @include show-only-hidden-field-count;
   }
 }
@@ -104,7 +108,7 @@
   @include show-only-hidden-field-count;
 }
 
-// 36rem and $tablet are where TaskRow.module.scss stacks the row and moves the chips to a line of their own.
+// 36rem and $tablet are where TaskRow.module.scss stacks the row; the chips then share the second line with the task actions.
 @container (max-width: 36rem) {
   @include chip-steps-of-stacked-row;
 }

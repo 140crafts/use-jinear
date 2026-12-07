@@ -6,12 +6,13 @@ import styles from "./TopicInfo.module.css";
 
 interface TopicInfoProps {
     topic: TopicDto;
+    className?: string;
 }
 
-const TopicInfo: React.FC<TopicInfoProps> = ({topic}) => {
+const TopicInfo: React.FC<TopicInfoProps> = ({topic, className}) => {
     return (
         <div
-            className={cn(styles.container)}
+            className={cn(styles.container, className)}
             style={{
                 backgroundColor: topic ? `#${topic?.color}` : undefined,
             }}

@@ -64,7 +64,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                     {customFieldValuesAreShown && (
                         <TaskCustomFieldValueChips task={task} onChipClick={openTaskPageOnMobileOrOverviewModal}/>
                     )}
-                    {task.topic && <TopicInfo topic={task.topic}/>}
+                    {task.topic && <TopicInfo topic={task.topic} className={styles.topic}/>}
                 </div>
                 <div className={styles.actionContainer}>
                     <AssigneeCell task={task} readOnly={readOnly} buttonVariant={ButtonVariants.default}/>
