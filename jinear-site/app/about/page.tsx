@@ -22,7 +22,7 @@ const TELEMETRY_DOCS_URL = `${GITHUB_URL}/blob/main/docs/telemetry.md`;
 export const metadata: Metadata = buildMetadata({
   title: "About Jinear: Facts, License, Privacy and Limits",
   description:
-    "Jinear is an open-source, self-hostable task manager with a calendar, notes and files. Its license, plans, stack, privacy, and what it does not have.",
+    "Jinear is an open-source, self-hostable task manager with a calendar, notes and files. Its license, plans, stack, privacy, how it's built, and what it does not have.",
   path: "/about/",
 });
 
@@ -121,6 +121,24 @@ export default function AboutPage() {
             A self-hosted instance sends nothing unless its administrator agrees during setup, and then only
             a daily update check and an anonymous usage report. The{" "}
             <a href={TELEMETRY_DOCS_URL}>telemetry document</a> lists every field.
+          </p>
+
+          <h2 id="vibe-coded">Is Jinear vibe coded?</h2>
+          <p>
+            No. I wrote most of Jinear by hand, long before LLMs were a thing, and in the app, I don&apos;t
+            accept code that I couldn&apos;t write myself or haven&apos;t read. For a long time the models
+            didn&apos;t impress me, but the recent ones are good enough to pair with. I love pair programming,
+            and on a solo project that was never an option. Now it is closer.
+          </p>
+          <p>
+            Many people hand a model the whole job and keep whatever looks good enough. I don&apos;t like that.
+            My pair takes one small part at a time, never a hundred files at once, and I follow the logic and
+            review it as we go. So it&apos;s not vibe coded, but AI does help build parts of it.
+          </p>
+          <p>
+            I&apos;m more relaxed about things outside the app, like this website and the tools that make its
+            screenshots and videos. AI writes most of that code, and I check how it looks and reads, not every
+            line.
           </p>
 
           <h2>What Jinear does not have</h2>

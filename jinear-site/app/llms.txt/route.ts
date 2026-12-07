@@ -91,7 +91,7 @@ ${mcpSummaryMarkdown()}
 - [MCP](${SITE_URL}/mcp/): Connect Claude or ChatGPT to Jinear. Setup steps and the full tool list.
 - [Guides](${SITE_URL}/guides/): Step by step guides for one task each, such as team workflows, custom fields and instance settings.
 - [Blog](${SITE_URL}/blog/): Release notes and updates.
-- [About](${SITE_URL}/about/): Key facts (license, plans, stack), privacy, and what Jinear does not have.
+- [About](${SITE_URL}/about/): Key facts (license, plans, stack), privacy, why Jinear is not vibe coded, and what Jinear does not have.
 - [Compare](${SITE_URL}/compare/): Jinear compared with Trello, Asana, Notion, Jira and other tools, including where they are the better pick.
 - [Terms](${SITE_URL}/terms/): Terms of service and privacy.
 

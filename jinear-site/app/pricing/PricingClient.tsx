@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SitePage from "@/components/sitePage/SitePage";
 import { ForwardChevron } from "@/components/sitePage/Chevrons";
 import site from "@/components/sitePage/SitePage.module.scss";
@@ -102,10 +103,21 @@ const PricingClient = () => (
     <section className={`${site.section} ${styles.faqSection}`}>
       <h2 className={site.sectionTitle}>A few honest answers.</h2>
       <ul className={site.entryList}>
-        {PRICING_FAQ.map(({ question, answer }) => (
+        {PRICING_FAQ.map(({ question, answer, link }) => (
           <li key={question} className={site.entry}>
             <h3 className={site.entryTitle}>{question}</h3>
-            <p className={site.entryText}>{answer}</p>
+            <p className={site.entryText}>
+              {answer}
+              {link ? (
+                <>
+                  {" "}
+                  <Link href={link.href}>
+                    {link.label}
+                    <ForwardChevron />
+                  </Link>
+                </>
+              ) : null}
+            </p>
           </li>
         ))}
       </ul>
