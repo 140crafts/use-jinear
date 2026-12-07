@@ -11,6 +11,7 @@ import co.jinear.core.model.entity.workspace.Workspace;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
@@ -109,11 +110,13 @@ public class Task extends BaseEntity {
     @OneToMany(mappedBy = "task")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
+    @BatchSize(size = 100)
     private Set<TaskRelation> relations;
 
     @OneToMany(mappedBy = "relatedTask")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
+    @BatchSize(size = 100)
     private Set<TaskRelation> relatedIn;
 
     @OneToMany(mappedBy = "task")
@@ -150,4 +153,10 @@ public class Task extends BaseEntity {
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
     private Set<TaskCollaborator> taskCollaborators;
+
+    @OneToMany(mappedBy = "task")
+    @SQLRestriction("passive_id is null")
+    @OrderBy("createdDate ASC")
+    @BatchSize(size = 100)
+    private Set<TaskCustomFieldValue> activeCustomFieldValues;
 }

@@ -16,6 +16,8 @@ import styles from "./NewTaskForm.module.scss";
 import BoardPickerButton, {type IBoardPickerButtonRef} from "./boardPickerButton/BoardPickerButton";
 import CollaboratorPickerButton, {type ICollaboratorPickerButtonRef} from "./collaboratorPickerButton/CollaboratorPickerButton";
 import DatePickerButton from "./datePickerButton/DatePickerButton";
+import NewTaskCustomFieldsSection from "./newTaskCustomFieldsSection/NewTaskCustomFieldsSection";
+import {useNewTaskCustomFieldValues} from "./newTaskCustomFieldsSection/useNewTaskCustomFieldValues";
 import RelatedFeedItemButton from "./relatedFeedItemButton/RelatedFeedItemButton";
 import ReminderPickerButton from "./reminderPickerButton/ReminderPickerButton";
 import TeamMemberPickerButton, {type ITeamMemberPickerButtonRef} from "./teamMemberPickerButton/TeamMemberPickerButton";
@@ -70,6 +72,7 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
         formState: {errors}
     } = useForm<TaskInitializeRequest>();
     const [selectedTeam, setSelectedTeam] = useState<TeamDto>(initialTeam);
+    const newTaskCustomFieldValues = useNewTaskCustomFieldValues(selectedTeam.teamId);
     const workspaceId = workspace.workspaceId;
     const assignedDate = watch("assignedDate");
     const dueDate = watch("dueDate");
@@ -165,6 +168,16 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
         if (isInitializeTaskLoading) {
             return;
         }
+        const requiredCustomFieldsWithoutValue = newTaskCustomFieldValues.requiredFieldsWithoutValue;
+        if (requiredCustomFieldsWithoutValue.length != 0) {
+            const namesOfRequiredCustomFieldsWithoutValue = requiredCustomFieldsWithoutValue
+                .map((taskCustomField) => taskCustomField.name)
+                .join(", ");
+            toast(t("newTaskFormRequiredCustomFieldsMissing").replace("${fieldNames}", namesOfRequiredCustomFieldsWithoutValue));
+            return;
+        }
+        const customFieldValues = newTaskCustomFieldValues.valueRequestsOfFilledFields();
+        data.customFieldValues = customFieldValues.length == 0 ? undefined : customFieldValues;
         initializeTask(data);
     };
 
@@ -292,6 +305,11 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
                         />
                     </Shortcut>
                 </div>
+
+                <NewTaskCustomFieldsSection
+                    teamIdOfTask={selectedTeam.teamId}
+                    newTaskCustomFieldValues={newTaskCustomFieldValues}
+                />
 
                 {/* <DescriptionInput labelClass={styles.label} inputClass={styles.textAreaInput} register={register} setValue={setValue} /> */}
             </div>

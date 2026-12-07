@@ -2,7 +2,8 @@
 title: "Jinear vs Nextcloud: Self-Hosted Tasks and Files"
 description: "Nextcloud is a self-hosted suite for files, calendar, office and chat. Jinear is a smaller, task-first tool. Which one to run, or why to run both."
 pubDate: "2026-10-20"
-checkedDate: "2026-10-20"
+updatedDate: "2026-12-06"
+checkedDate: "2026-12-06"
 competitor: "Nextcloud"
 competitorUrl: "https://nextcloud.com/pricing/"
 tags: ["comparison", "nextcloud", "open source", "self-hosting"]
@@ -29,14 +30,14 @@ self-hostable.
   rows={[
     ["License", "AGPL-3.0", "AGPL"],
     ["Self-hosting", "Docker Compose, every feature included", "Many options: Docker, AIO, packages, appliances"],
-    ["Paid options", "Hosted Team plan, $24.90/mo flat", "Enterprise support from 100 users, priced per user per year"],
-    ["Task management", "Core of the product: assignee, collaborators, subtasks, reminders, custom statuses", "Deck (kanban boards) and the Tasks app (CalDAV to-dos)"],
+    ["Paid options", "Hosted Team plan, $24.90/mo flat", "Enterprise support from 100 users, from 71.29 EUR per user per year; Nextcloud One hosting for smaller teams"],
+    ["Task management", "Core of the product: assignee, collaborators, subtasks, reminders, custom statuses, custom fields", "Deck (kanban boards with a Gantt view) and the Tasks app (CalDAV to-dos)"],
     ["Calendar", "Tasks and events together, two-way Google Calendar sync, iCal feed", "Full CalDAV calendar server and web app"],
     ["Files", "Folders with access control, attach to tasks", "Nextcloud's core: sync clients, sharing, versions, office editing"],
     ["Notes and docs", "Notebooks with nested rich-text notes", "Notes app, Collectives wiki, Nextcloud Office"],
     ["Chat and video", "None", "Nextcloud Talk"],
     ["Mobile", "Installable web app (PWA)", "Native Files, Talk and other apps; any CalDAV client for calendar"],
-    ["AI", "MCP server for Claude and ChatGPT", "Nextcloud Assistant, with local or remote models"],
+    ["AI", "MCP server for Claude and ChatGPT", "Nextcloud Assistant with local or remote models, and an MCP server through the Context Agent app"],
   ]}
 />
 
@@ -46,21 +47,23 @@ self-hostable.
   Jinear does not try to replace any of that except calendar and basic file storage.
 - **Files.** Desktop sync clients, versions, sharing links and online editing. Jinear's file
   storage is a place to keep and share files, not a Dropbox replacement.
-- **Standards.** CalDAV and CardDAV mean your phone's built-in calendar and contacts apps just
-  work. Jinear offers an iCal feed and Google Calendar sync, not a CalDAV server.
+- **Standards.** CalDAV and CardDAV mean the iPhone's built-in calendar and contacts apps just
+  work, and Android works through the DAVx5 app. Jinear offers an iCal feed and Google Calendar
+  sync, not a CalDAV server.
 - **Community and support.** A huge community, years of history, and paid enterprise support if
   your organization needs it.
 
 ## Where Jinear is better
 
-- **Task management.** Deck is a simple kanban board. Jinear's tasks have assignees and
-  collaborators, subtasks, repeating reminders, checklists and per-team
-  workflow statuses, and they show up on the calendar.
+- **Task management.** Deck is a kanban board. Since 2026 it also has start dates, card
+  dependencies and a Gantt view. Jinear's tasks have assignees and collaborators, subtasks,
+  repeating reminders, checklists, per-team workflow statuses and custom fields of your own.
 - **One product, not a set of apps.** Tasks, calendar, notes and files are designed together, with
   one UI and one permission model. In Nextcloud they are separate apps with separate release
   cycles.
 - **Less to maintain.** Nextcloud's app system is powerful, but upgrades across many apps take
-  care. Jinear is one stack with one version.
+  care. Nextcloud shipped three major versions in 2026, and you cannot skip a major version when
+  you upgrade. Jinear is one stack with one version.
 
 ## Which one should you pick?
 

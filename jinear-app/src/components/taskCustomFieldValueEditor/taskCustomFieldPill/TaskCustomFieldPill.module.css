@@ -1,0 +1,32 @@
+.pillContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 18rem;
+}
+
+.pillContent > svg {
+  flex-shrink: 0;
+}
+
+.singleLineText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fieldNameBeforeValue {
+  flex-shrink: 0;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-secondary-shade-0);
+}
+
+.requiredMarker {
+  color: var(--c-secondary-shade-0);
+}

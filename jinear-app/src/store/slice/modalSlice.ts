@@ -15,7 +15,6 @@ import type {
     CalendarShareEventsModalState,
     ChangeTaskAssigneeModalState,
     ChangeTaskDateModalState,
-    ChangeTaskTopicModalState,
     ChangeTaskWorkflowStatusModalState,
     ChannelListModalState,
     ChannelSettingsModalState,
@@ -40,6 +39,8 @@ import type {
     NotebookPickerModalState,
     NoteTagPickerModalState,
     NoteHistoryModalState,
+    TaskCustomFieldEditorModalState,
+    TaskCustomFieldOptionPickerModalState,
     NotFoundModalState,
     NotificationPermissionModalState,
     PasswordChangeModalState,
@@ -92,9 +93,6 @@ const initialState = {
         visible: false
     },
     changeTaskWorkflowStatusModal: {
-        visible: false
-    },
-    changeTaskTopicModal: {
         visible: false
     },
     changeTaskDateModal: {
@@ -278,6 +276,12 @@ const initialState = {
     noteHistoryModal: {
         visible: false
     },
+    taskCustomFieldEditorModal: {
+        visible: false
+    },
+    taskCustomFieldOptionPickerModal: {
+        visible: false
+    },
     uploadStatusModal: {
         visible: false
     },
@@ -323,7 +327,6 @@ const initialState = {
     newTaskModal: null | NewTaskModalState;
     newTopicModal: null | NewTopicModalState;
     changeTaskWorkflowStatusModal: null | ChangeTaskWorkflowStatusModalState;
-    changeTaskTopicModal: null | ChangeTaskTopicModalState;
     changeTaskDateModal: null | ChangeTaskDateModalState;
     changeTaskAssigneeModal: null | ChangeTaskAssigneeModalState;
     newWorkspaceModal: null | ModalState;
@@ -383,6 +386,8 @@ const initialState = {
     notebookPickerModal: null | NotebookPickerModalState,
     noteTagPickerModal: null | NoteTagPickerModalState,
     noteHistoryModal: null | NoteHistoryModalState,
+    taskCustomFieldEditorModal: null | TaskCustomFieldEditorModalState,
+    taskCustomFieldOptionPickerModal: null | TaskCustomFieldOptionPickerModalState,
     uploadStatusModal: null | UploadStatusModalState;
     materialAccessModal: null | MaterialAccessModalState;
     adminAccountPickerModal: null | AdminAccountPickerModalState;
@@ -444,12 +449,6 @@ const slice = createSlice({
             state.changeTaskWorkflowStatusModal = {visible: false};
         },
 
-        popChangeTaskTopicModal: (state, action: PayloadAction<ChangeTaskTopicModalState>) => {
-            state.changeTaskTopicModal = {visible: true, task: action.payload.task};
-        },
-        closeChangeTaskTopicModal: (state, action: PayloadAction<void>) => {
-            state.changeTaskTopicModal = {visible: false};
-        },
 
         popChangeTaskDateModal: (state, action: PayloadAction<ChangeTaskDateModalState>) => {
             state.changeTaskDateModal = {...action.payload, visible: true};
@@ -859,6 +858,18 @@ const slice = createSlice({
         closeNoteHistoryModal: (state, action: PayloadAction<void>) => {
             state.noteHistoryModal = initialState.noteHistoryModal;
         },
+        popTaskCustomFieldEditorModal: (state, action: PayloadAction<TaskCustomFieldEditorModalState>) => {
+            state.taskCustomFieldEditorModal = {...action.payload, visible: true};
+        },
+        closeTaskCustomFieldEditorModal: (state, action: PayloadAction<void>) => {
+            state.taskCustomFieldEditorModal = initialState.taskCustomFieldEditorModal;
+        },
+        popTaskCustomFieldOptionPickerModal: (state, action: PayloadAction<TaskCustomFieldOptionPickerModalState>) => {
+            state.taskCustomFieldOptionPickerModal = {...action.payload, visible: true};
+        },
+        closeTaskCustomFieldOptionPickerModal: (state, action: PayloadAction<void>) => {
+            state.taskCustomFieldOptionPickerModal = initialState.taskCustomFieldOptionPickerModal;
+        },
 
         pushDataToUploadStatusModalQueue: (state, action: PayloadAction<IPresignedUploadData[]>) => {
             const queuedItems = action.payload.map(toQueuedUploadItem);
@@ -1008,8 +1019,6 @@ export const {
     closeNewTopicModal,
     popChangeTaskWorkflowStatusModal,
     closeChangeTaskWorkflowStatusModal,
-    popChangeTaskTopicModal,
-    closeChangeTaskTopicModal,
     popChangeTaskDateModal,
     closeChangeTaskDateModal,
     popChangeTaskAssigneeModal,
@@ -1128,6 +1137,10 @@ export const {
     closeNoteTagPickerModal,
     popNoteHistoryModal,
     closeNoteHistoryModal,
+    popTaskCustomFieldEditorModal,
+    closeTaskCustomFieldEditorModal,
+    popTaskCustomFieldOptionPickerModal,
+    closeTaskCustomFieldOptionPickerModal,
     closeUploadStatusModal,
     pushDataToUploadStatusModalQueue,
     setUploadStatusModalItemStatus,
@@ -1205,15 +1218,12 @@ export const selectNewTaskModalInitialBoard = (state: RootState) =>
 export const selectNewTopicModalVisible = (state: RootState) => state.modal.newTopicModal?.visible;
 export const selectNewTopicModalWorkspace = (state: RootState) => state.modal.newTopicModal?.workspace;
 export const selectNewTopicModalTeam = (state: RootState) => state.modal.newTopicModal?.team;
+export const selectNewTopicModalInitialName = (state: RootState) => state.modal.newTopicModal?.initialName;
 
 export const selectChangeTaskWorkflowStatusModalVisible = (state: RootState) =>
     state.modal.changeTaskWorkflowStatusModal?.visible;
 export const selectChangeTaskWorkflowStatusModalTask = (state: RootState) => state.modal.changeTaskWorkflowStatusModal?.task;
 
-export const selectChangeTaskTopicModalVisible = (state: RootState) => state.modal.changeTaskTopicModal?.visible;
-export const selectChangeTaskTopicModalTaskId = (state: RootState) => state.modal.changeTaskTopicModal?.task?.taskId;
-export const selectChangeTaskTopicModalTeamId = (state: RootState) => state.modal.changeTaskTopicModal?.task?.teamId;
-export const selectChangeTaskTopicModalTaskCurrentTopicId = (state: RootState) => state.modal.changeTaskTopicModal?.task?.topicId;
 
 export const selectChangeTaskDateModalVisible = (state: RootState) => state.modal.changeTaskDateModal?.visible;
 export const selectChangeTaskDateModalTaskId = (state: RootState) => state.modal.changeTaskDateModal?.task?.taskId;
@@ -1329,6 +1339,9 @@ export const selectTopicPickerModalMultiple = (state: RootState) => state.modal.
 export const selectTopicPickerModalInitialSelectionOnMultiple = (state: RootState) =>
     state.modal.topicPickerModal?.initialSelectionOnMultiple;
 export const selectTopicPickerModalOnPick = (state: RootState) => state.modal.topicPickerModal?.onPick;
+export const selectTopicPickerModalCurrentTopicId = (state: RootState) => state.modal.topicPickerModal?.currentTopicId;
+export const selectTopicPickerModalOnRemove = (state: RootState) => state.modal.topicPickerModal?.onRemove;
+export const selectTopicPickerModalTitle = (state: RootState) => state.modal.topicPickerModal?.title;
 
 export const selectTeamMemberPickerModalVisible = (state: RootState) => state.modal.teamMemberPickerModal?.visible;
 export const selectTeamMemberPickerModalTeamId = (state: RootState) => state.modal.teamMemberPickerModal?.teamId;
@@ -1336,7 +1349,10 @@ export const selectTeamMemberPickerModalWorkspaceId = (state: RootState) => stat
 export const selectTeamMemberPickerModalMultiple = (state: RootState) => state.modal.teamMemberPickerModal?.multiple;
 export const selectTeamMemberPickerModalInitialSelectionOnMultiple = (state: RootState) =>
     state.modal.teamMemberPickerModal?.initialSelectionOnMultiple;
+export const selectTeamMemberPickerModalCurrentAccountId = (state: RootState) => state.modal.teamMemberPickerModal?.currentAccountId;
 export const selectTeamMemberPickerModalOnPick = (state: RootState) => state.modal.teamMemberPickerModal?.onPick;
+export const selectTeamMemberPickerModalTitle = (state: RootState) => state.modal.teamMemberPickerModal?.title;
+export const selectTeamMemberPickerModalOnRemove = (state: RootState) => state.modal.teamMemberPickerModal?.onRemove;
 
 export const selectTeamWorkflowStatusPickerModalVisible = (state: RootState) =>
     state.modal.teamWorkflowStatusPickerModal?.visible;
@@ -1493,6 +1509,17 @@ export const selectNoteHistoryModalWorkspace = (state: RootState) => state.modal
 export const selectNoteHistoryModalRichTextId = (state: RootState) => state.modal.noteHistoryModal?.richTextId;
 export const selectNoteHistoryModalNoteTitle = (state: RootState) => state.modal.noteHistoryModal?.noteTitle;
 export const selectNoteHistoryModalOnRestore = (state: RootState) => state.modal.noteHistoryModal?.onRestore;
+
+export const selectTaskCustomFieldEditorModalVisible = (state: RootState) => state.modal.taskCustomFieldEditorModal?.visible;
+export const selectTaskCustomFieldEditorModalWorkspace = (state: RootState) => state.modal.taskCustomFieldEditorModal?.workspace;
+export const selectTaskCustomFieldEditorModalTeamOrUndefinedForWorkspaceFields = (state: RootState) => state.modal.taskCustomFieldEditorModal?.teamOrUndefinedForWorkspaceFields;
+export const selectTaskCustomFieldEditorModalTaskCustomFieldIdToEdit = (state: RootState) => state.modal.taskCustomFieldEditorModal?.taskCustomFieldIdToEdit;
+
+export const selectTaskCustomFieldOptionPickerModalVisible = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.visible;
+export const selectTaskCustomFieldOptionPickerModalTeamIdOfTask = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.teamIdOfTask;
+export const selectTaskCustomFieldOptionPickerModalTaskCustomFieldId = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.taskCustomFieldId;
+export const selectTaskCustomFieldOptionPickerModalInitiallyPickedOptionIds = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.initiallyPickedOptionIds;
+export const selectTaskCustomFieldOptionPickerModalOnSubmitPickedOptions = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.onSubmitPickedOptions;
 
 export const selectUploadStatusModalVisible = (state: RootState) => state.modal.uploadStatusModal?.visible;
 export const selectUploadStatusModalPresignedUploadData = (state: RootState) => state.modal.uploadStatusModal?.presignedUploadData;

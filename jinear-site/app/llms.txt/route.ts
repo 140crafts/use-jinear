@@ -8,6 +8,7 @@ import {
 } from "@/utils/constants";
 import { getAllPosts } from "@/lib/posts";
 import { getAllComparisons } from "@/lib/comparisons";
+import { getAllGuides } from "@/lib/guides";
 import { mcpSummaryMarkdown } from "@/lib/mcp";
 
 // Emitted at /llms.txt during `next build`. Follows the llms.txt convention:
@@ -28,6 +29,10 @@ export function GET() {
       (post) =>
         `- [${oneLine(post.title)}](${SITE_URL}/blog/${post.slug}/) (${post.pubDate}): ${oneLine(post.description)}`
     )
+    .join("\n");
+
+  const guideLines = getAllGuides()
+    .map((guide) => `- [${oneLine(guide.title)}](${SITE_URL}/guides/${guide.slug}/): ${oneLine(guide.description)}`)
     .join("\n");
 
   const comparisonLines = getAllComparisons()
@@ -51,12 +56,13 @@ export function GET() {
 - Calendar: a built-in calendar, plus Google Calendar sync.
 - Notes: rich-text notes in shared notebooks, with tags and offline drafts.
 - Files: attach files to tasks, create folders, upload data, and define fine-grained access controls.
+- Appearance: more than 60 light and dark themes, nine fonts, text cursor shapes and playful mouse pointers.
 - AI assistants: connect Claude or ChatGPT over MCP and work with all of the above from inside the assistant.
 
 ## Pricing
 
-- Free: unlimited tasks, boards and calendar for workspaces of up to 3 people. No card required.
-- Team: ${PRO_PRICE}/mo flat for unlimited people, with file attachments, team calendar sharing and priority support.
+- Free: unlimited tasks, boards and calendar for workspaces of up to 2 people. No card required.
+- Team: ${PRO_PRICE}/mo flat for unlimited people, with file attachments and team calendar sharing.
 - Self-hosted: free forever under AGPL-3.0, with no feature gating.
 
 The Team price is flat rather than per seat: a team of 4 and a team of 40 pay exactly the same.
@@ -83,10 +89,15 @@ ${mcpSummaryMarkdown()}
 - [Home](${SITE_URL}/): Overview of Jinear: task management, calendar, file storage and notes.
 - [Pricing](${SITE_URL}/pricing/): Free self-hosting vs. hosted plans. No per-user pricing.
 - [MCP](${SITE_URL}/mcp/): Connect Claude or ChatGPT to Jinear. Setup steps and the full tool list.
-- [Blog](${SITE_URL}/blog/): Guides and updates.
-- [About](${SITE_URL}/about/): Key facts (license, plans, stack), privacy, and what Jinear does not have.
+- [Guides](${SITE_URL}/guides/): Step by step guides for one task each, such as team workflows, custom fields and instance settings.
+- [Blog](${SITE_URL}/blog/): Release notes and updates.
+- [About](${SITE_URL}/about/): Key facts (license, plans, stack), privacy, why Jinear is not vibe coded, and what Jinear does not have.
 - [Compare](${SITE_URL}/compare/): Jinear compared with Trello, Asana, Notion, Jira and other tools, including where they are the better pick.
 - [Terms](${SITE_URL}/terms/): Terms of service and privacy.
+
+## Guides
+
+${guideLines}
 
 ## Blog posts
 
@@ -100,7 +111,7 @@ ${comparisonLines}
 
 ## Optional
 
-- [Full text](${SITE_URL}/llms-full.txt): This index plus the MCP page with its tool list, every blog post and every comparison in full.
+- [Full text](${SITE_URL}/llms-full.txt): This index plus the MCP page with its tool list, every guide, every blog post and every comparison in full.
 - [RSS feed](${SITE_URL}/blog/rss.xml): New posts.
 - [Sitemap](${SITE_URL}/sitemap.xml): Every page on this site.
 - [Hosted app](${APP_URL}): Sign in or create an account.

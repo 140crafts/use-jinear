@@ -4,6 +4,7 @@ import co.jinear.core.model.dto.account.AccountContextDto;
 import co.jinear.core.model.dto.account.AccountContextTeamDto;
 import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
@@ -15,6 +16,7 @@ import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
@@ -45,6 +47,7 @@ public class AccountContextManager {
     private final WorkspaceMemberListingService workspaceMemberListingService;
     private final TeamMemberRetrieveService teamMemberRetrieveService;
     private final TopicRetrieveService topicRetrieveService;
+    private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
 
     public AccountContextDto retrieveAccountContext(String workspaceId, boolean includeMembers) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -166,9 +169,11 @@ public class AccountContextManager {
         TeamDto team = teamMembership.getTeam();
         List<TeamWorkflowStatusDto> workflowStatuses = workflowStatusesInBoardOrder(team.getWorkflowStatuses());
         List<TopicDto> topics = topicRetrieveService.retrieveAllTeamTopics(team.getTeamId());
+        List<TaskCustomFieldDto> workspaceAndTeamCustomFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(team.getWorkspaceId(), team.getTeamId());
         accountContextTeamDto.setMembership(teamMembership);
         accountContextTeamDto.setWorkflowStatuses(workflowStatuses);
         accountContextTeamDto.setTopics(topics);
+        accountContextTeamDto.setWorkspaceAndTeamCustomFieldsCombined(workspaceAndTeamCustomFieldsCombined);
     }
 
     private List<TeamWorkflowStatusDto> workflowStatusesInBoardOrder(Set<TeamWorkflowStatusDto> workflowStatuses) {

@@ -1,0 +1,22 @@
+.container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-left: -0.5rem;
+}
+
+.container .quickFilter,
+.container .quickFilter:hover {
+    padding: 0.25rem 0.5rem;
+    color: var(--c-link-color);
+}
+
+.container .selectedQuickFilter,
+.container .selectedQuickFilter:hover {
+    font-weight: 600;
+    color: var(--c-text-color);
+}
+
+.container .quickFilter:focus:not(:focus-visible) {
+    outline: none;
+}

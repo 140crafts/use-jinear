@@ -29,4 +29,7 @@ public class McpTaskDetailView extends McpTaskView {
 
     @McpField("Boards the task is on.")
     private List<McpTaskBoardEntryView> boards;
+
+    @McpField("Custom fields that have a value on this task. get_context lists all the fields of the team.")
+    private List<McpTaskCustomFieldView> customFieldsWithValues;
 }

@@ -5,3 +5,7 @@
   width: var(--page);
   align-self: center;
 }
+
+.tabContent {
+  gap: 2rem;
+}

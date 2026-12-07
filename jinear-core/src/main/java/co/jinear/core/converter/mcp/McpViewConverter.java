@@ -24,8 +24,12 @@ import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskReminderDto;
 import co.jinear.core.model.dto.task.TaskReminderScheduleDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.enumtype.task.TaskReminderType;
 import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
@@ -47,16 +51,20 @@ import co.jinear.core.model.mcp.view.McpNotebookView;
 import co.jinear.core.model.mcp.view.McpTaskAttachmentView;
 import co.jinear.core.model.mcp.view.McpTaskBoardEntryView;
 import co.jinear.core.model.mcp.view.McpTaskCollaboratorView;
+import co.jinear.core.model.mcp.view.McpTaskCustomFieldValueView;
+import co.jinear.core.model.mcp.view.McpTaskCustomFieldView;
 import co.jinear.core.model.mcp.view.McpTaskRelationView;
 import co.jinear.core.model.mcp.view.McpTaskReminderView;
 import co.jinear.core.model.mcp.view.McpNoteEditView;
 import co.jinear.core.model.mcp.view.McpTaskDetailView;
 import co.jinear.core.model.mcp.view.McpTaskView;
+import co.jinear.core.model.mcp.view.McpTeamMemberView;
 import co.jinear.core.model.mcp.view.McpTeamView;
 import co.jinear.core.model.mcp.view.McpTopicView;
 import co.jinear.core.model.mcp.view.McpWorkflowStatusView;
 import co.jinear.core.model.mcp.view.McpWorkspaceMembershipView;
 import co.jinear.core.model.mcp.view.McpWorkspaceView;
+import co.jinear.core.system.util.TaskCustomFieldValueLabelHelper;
 import org.springframework.stereotype.Component;
 
 import java.time.ZonedDateTime;
@@ -98,6 +106,17 @@ public class McpViewConverter {
         if (Objects.nonNull(dto.getAccount())) {
             view.setUsername(dto.getAccount().getUsername());
             view.setEmail(dto.getAccount().getEmail());
+        }
+        return view;
+    }
+
+    public McpTeamMemberView teamMember(TeamMemberDto dto) {
+        McpTeamMemberView view = new McpTeamMemberView();
+        view.setTeamId(dto.getTeamId());
+        view.setAccountId(dto.getAccountId());
+        view.setRole(name(dto.getRole()));
+        if (Objects.nonNull(dto.getAccount())) {
+            view.setUsername(dto.getAccount().getUsername());
         }
         return view;
     }
@@ -149,6 +168,25 @@ public class McpViewConverter {
         view.setRelatedIn(mapAll(dto.getRelatedIn(), this::taskRelation));
         view.setChecklists(mapAll(dto.getChecklists(), this::checklist));
         view.setBoards(mapAll(dto.getTaskBoardEntries(), this::taskBoardEntry));
+        view.setCustomFieldsWithValues(mapAll(dto.getCustomFieldsWithValues(), this::customFieldWithValues));
+        return view;
+    }
+
+    private McpTaskCustomFieldView customFieldWithValues(TaskCustomFieldWithValuesDto dto) {
+        TaskCustomFieldDto taskCustomField = dto.getTaskCustomField();
+        McpTaskCustomFieldView view = new McpTaskCustomFieldView();
+        view.setFieldId(taskCustomField.getTaskCustomFieldId());
+        view.setName(taskCustomField.getName());
+        view.setType(name(taskCustomField.getFieldType()));
+        view.setValues(mapAll(dto.getValues(), this::customFieldValue));
+        return view;
+    }
+
+    private McpTaskCustomFieldValueView customFieldValue(TaskCustomFieldValueDto dto) {
+        McpTaskCustomFieldValueView view = new McpTaskCustomFieldValueView();
+        view.setOptionIdOrAccountId(TaskCustomFieldValueLabelHelper.optionIdOrAccountIdOf(dto));
+        view.setLabel(TaskCustomFieldValueLabelHelper.labelOf(dto));
+        view.setOptionDeleted(TaskCustomFieldValueLabelHelper.isOptionDeleted(dto));
         return view;
     }
 

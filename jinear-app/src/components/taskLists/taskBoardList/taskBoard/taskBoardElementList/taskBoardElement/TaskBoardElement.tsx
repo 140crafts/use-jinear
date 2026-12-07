@@ -28,7 +28,7 @@ const TaskBoardElement: React.FC<TaskBoardElementProps> = ({ item }) => {
     deleteTaskBoardEntry({ taskBoardEntryId: item.taskBoardEntryId, taskBoardId: item.taskBoardId });
   };
 
-  const popAreYouSureModalForLogout = () => {
+  const popRemoveFromBoardConfirmation = () => {
     dispatch(
       popDialogModal({
         visible: true,
@@ -42,17 +42,22 @@ const TaskBoardElement: React.FC<TaskBoardElementProps> = ({ item }) => {
 
   return (
     <div className={styles.itemContainer}>
-      <TaskRow className={styles.taskRow} task={item.task} withBottomBorderLine={false} />
-      <Button
-        heightVariant={ButtonHeight.short}
-        className={styles.itemDetailButton}
-        variant={ButtonVariants.filled}
-        data-tooltip-right={t("taskBoardItemRemoveElementTooltip")}
-        onClick={popAreYouSureModalForLogout}
-      >
-        <IoRemoveCircleOutline size={14} />
-      </Button>
-      <div className="spacer-w-1" />
+      <TaskRow
+        className={styles.taskRow}
+        task={item.task}
+        withBottomBorderLine={false}
+        customFieldValuesAreShown={true}
+        additionalActionsAfterMenuButton={
+          <Button
+            heightVariant={ButtonHeight.short}
+            variant={ButtonVariants.filled}
+            data-tooltip-right={t("taskBoardItemRemoveElementTooltip")}
+            onClick={popRemoveFromBoardConfirmation}
+          >
+            <IoRemoveCircleOutline size={14} />
+          </Button>
+        }
+      />
     </div>
   );
 };

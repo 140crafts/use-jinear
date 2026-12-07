@@ -1,0 +1,144 @@
+.carousel {
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.arrows {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arrowButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--control);
+  cursor: pointer;
+  transition: background-color var(--fade) ease, opacity var(--fade) ease;
+
+  svg path {
+    stroke: var(--text);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--control-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.activeTab {
+  font-weight: 500;
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--text);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+    border-radius: var(--panel-radius);
+  }
+}
+
+.slide {
+  display: flex;
+  flex: 0 0 88%;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.frame {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+
+  video,
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.caption {
+  margin: 0;
+  padding-right: 16px;
+  color: var(--text-2);
+}
+
+.captionName {
+  font-weight: 600;
+  color: var(--text);
+}

@@ -1,0 +1,132 @@
+---
+title: "Release v0.1.1689. Custom Fields, One Toolbar for Boards, and a New Appearance Picker."
+description: "Tasks can have fields of your own now: text, numbers, options, people, dates and checkboxes. All boards of a team share one toolbar for the view and the filters. The theme, font and mouse pointer picker got a redesign, and the task window shows the notes that mention a task."
+pubDate: "2026-12-06"
+tags: ["changelog", "tasks", "self-hosting"]
+author: "Çağdaş Tunca"
+cover: "https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-597-custom-fields-one-toolbar-for-boards-and-a-new-appearance-picker/cover.png"
+---
+
+The biggest part of this release is custom fields. A title, a status, an assignee and two
+dates go a long way, but every team has that one more thing it wants to write on a task:
+a story point, a customer, a platform, a reviewer. Now you can add it. The rest of the
+post is about boards, the task window and the appearance settings.
+
+## Custom fields
+
+A custom field is a field of your own on every task. There are six types:
+
+- **Text** for a short text.
+- **Number** for points or hours, with the number of decimal places you choose.
+- **Select** for a value from a list of options. Each option has a color.
+- **Member** for people of the team, for example a reviewer.
+- **Date** for a day.
+- **Checkbox** for yes or no.
+
+A select or member field can take one value or many. With **Members can add options**,
+people create a new option right from the picker in a task, without a trip to the
+settings.
+
+There are two places for fields:
+
+- **Workspace fields** show on the tasks of every team. Workspace admins add them in the
+  workspace settings, under **Custom fields**.
+- **Team fields** show only on the tasks of that team. You find them in the team
+  settings, in the new **Custom fields** tab. A task shows the workspace fields first.
+
+You can drag the fields into the order you want. Two settings decide how loud a field is:
+
+- **Required:** a new task must have a value for the field. The new task form asks for it.
+- **Show on task rows and cards:** the value shows in task lists and on board cards, not
+  only in the task window.
+
+Custom fields are in the new task form, in the task window, in task lists and on board
+cards. A change to a field shows in the task activity, and the people who follow the task
+get a notification with the name of the field.
+
+AI assistants know your fields too. They read them with the task, and they can fill them
+in when they create or update a task. If yours does not know about them yet, start a new
+chat.
+
+## One toolbar for all boards
+
+The Boards tab of a team has one toolbar now. The view switch (**List** or **Status**
+columns) and the quick filters (**This week**, **This month**, **Active**, **Undone**,
+**Backlog** and **Archived**) apply to all boards of the team at once. Jinear remembers
+the view you picked for each team.
+
+Each board got a compact header. Click the color dot to give the board a color. The
+pencil next to the title renames the board, and the lock closes it. The due date shows how
+many days are left. **Add Task** puts a task that already exists on the board, and
+**Create Task** adds a new one.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v4/videos/board-drag.mp4" aria-label="Moving a task to the top of a board, then filtering all boards and switching them to status columns" autoPlay loop muted playsInline />
+
+## The task window
+
+- **Notes that mention a task.** The last release let you link tasks inside a note. Now
+  the task window lists the notes that link to the task, under **Notes mentioning this
+  task**.
+- **Clear sections.** Each part of the task window has its own section with a header, so
+  a long task is easier to scan.
+- **Checklist items** have **Save** and **Delete** buttons while you edit them. Enter no
+  longer adds the same item twice.
+- **Topics.** The topic picker got a redesign, with a **No topic** option.
+- **Task rows** in lists open the task wherever you click them, and a **More actions** menu
+  holds the rest.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v4/videos/task-open.mp4" aria-label="Moving a task card to another status, then opening a task with its sub tasks, checklist, files, notes and comments" autoPlay loop muted playsInline />
+
+## Themes, fonts and mouse pointers
+
+The appearance settings use the same tabs as the rest of the app now. On a computer, the
+themes show as a grid of cards, so you can compare them at a glance. Fonts and mouse
+pointers are tiles instead of dropdowns. A preview shows text in the font, and when you
+hover a pointer tile, your mouse pointer turns into it, so you can try it before you pick
+it.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v4/videos/themes-labeled.mp4" aria-label="Switching between themes in the appearance settings" autoPlay loop muted playsInline />
+
+## Smaller things
+
+- **Tables in notes** scroll in their own box, and their columns stay wide enough to read
+  on a phone.
+- **File access.** The access window of a file got a redesign. When a file is shared with
+  selected people, its owner always keeps access to it.
+- **Workspaces.** Jinear opens the workspace you used last when you come back, and a short
+  message tells you when you switch to another workspace.
+- **Teams.** Only the people who can manage a team see the actions for its members.
+- **Who sees what.** Related tasks, sub tasks, activity and search show only the tasks you
+  can see. The assignee of a task must be a member of its team.
+
+## On app.jinear.co
+
+Two changes for the hosted plans. They do not apply to a self-hosted Jinear:
+
+- The free plan is for workspaces of up to 2 people. Workspaces that already have more
+  members keep them.
+- Sharing a file with anyone who has the link is part of the Team plan.
+
+## Updating to this version
+
+Nothing has to change before you pull. Take a backup and update the way you always do:
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+The database adds what custom fields need by itself. If you have your own scripts that
+call the Jinear API, read the API part of the
+[upgrade guide](https://gitlab.com/140crafts/use-jinear/-/blob/main/docs/upgrading.md).
+It also tells how to go back to the previous version. Going back does not need a database
+restore, but it needs one SQL command.
+
+---
+
+If a field type you need is missing, or a board filter does not work the way you expect,
+write to me.
+
+The whole thing is on [GitLab](https://gitlab.com/140crafts/use-jinear) and
+[GitHub](https://github.com/140crafts/use-jinear).

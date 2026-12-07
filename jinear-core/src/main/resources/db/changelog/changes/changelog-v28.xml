@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="cagdas.tunca" id="jin-597-give-owner-access-to-grained-materials">
+        <customChange class="co.jinear.core.config.liquibase.GrainedMaterialOwnerAccessBackfillChange"/>
+        <rollback/>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-597-create-mv-note-task-link-ignoring-task-numbers-over-nine-digits">
+        <!-- @formatter:off -->
+        <sql>
+            drop materialized view if exists mv_note_task_link;
+
+            create materialized view mv_note_task_link
+as
+            select distinct n.note_id,
+                            t.task_id
+            from note n
+                     inner join rich_text rt on rt.rich_text_id = n.rich_text_id and rt.passive_id is null
+                     inner join username un on un.related_object_id = n.workspace_id and un.passive_id is null
+                     cross join lateral regexp_matches(rt.value, 'href="(?:https?://[^/"]+)?/([^/"]+)/task/([A-Za-z0-9]+)-([0-9]{1,9})"', 'g') as link
+                     inner join team tm on tm.workspace_id = n.workspace_id and lower(tm.tag) = lower(link[2]) and tm.passive_id is null
+                     inner join task t on t.team_id = tm.team_id and t.team_tag_no = cast(link[3] as integer) and t.passive_id is null
+            where n.passive_id is null
+              and lower(un.username) = lower(link[1]);
+
+            create unique index idx_mv_note_task_link_note_id_task_id on mv_note_task_link (note_id, task_id);
+            create index idx_mv_note_task_link_task_id on mv_note_task_link (task_id);
+        </sql>
+        <!-- @formatter:on-->
+        <rollback>
+            <sql>drop materialized view mv_note_task_link;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-600-create-task-custom-field">
+        <createTable tableName="task_custom_field">
+            <column name="task_custom_field_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="workspace_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="team_id" type="char(26)"/>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="varchar(1024)"/>
+            <column name="field_type" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="allow_multiple_values" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="members_can_add_options" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_decimal_places" type="int"/>
+            <column name="required" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="show_on_card" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="task_custom_field" indexName="idx_task_custom_field_workspace_id_team_id">
+            <column name="workspace_id"/>
+            <column name="team_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="task_custom_field"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-600-create-task-custom-field-option">
+        <createTable tableName="task_custom_field_option">
+            <column name="task_custom_field_option_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="task_custom_field_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="color" type="varchar(6)"/>
+            <column name="order" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="task_custom_field_option" indexName="idx_task_custom_field_option_task_custom_field_id">
+            <column name="task_custom_field_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="task_custom_field_option"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-600-create-task-custom-field-value">
+        <createTable tableName="task_custom_field_value">
+            <column name="task_custom_field_value_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="task_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="task_custom_field_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="text_value" type="varchar(1024)"/>
+            <column name="number_value" type="numeric(24, 6)"/>
+            <column name="date_value" type="date"/>
+            <column name="boolean_value" type="boolean"/>
+            <column name="option_id" type="char(26)"/>
+            <column name="account_id" type="char(26)"/>
+        </createTable>
+        <createIndex tableName="task_custom_field_value" indexName="idx_task_custom_field_value_task_id">
+            <column name="task_id"/>
+        </createIndex>
+        <createIndex tableName="task_custom_field_value" indexName="idx_task_custom_field_value_field_id_option_id">
+            <column name="task_custom_field_id"/>
+            <column name="option_id"/>
+        </createIndex>
+        <createIndex tableName="task_custom_field_value" indexName="idx_task_custom_field_value_field_id_account_id">
+            <column name="task_custom_field_id"/>
+            <column name="account_id"/>
+        </createIndex>
+        <createIndex tableName="task_custom_field_value" indexName="idx_task_custom_field_value_field_id_number_value">
+            <column name="task_custom_field_id"/>
+            <column name="number_value"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="task_custom_field_value"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-600-custom-field-change-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (121, '2026-12-04 00:00:00', null, null, 'WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD', 'TR', '${fieldName} Değişti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (122, '2026-12-04 00:00:00', null, null, 'WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD', 'EN', '${fieldName} Changed');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (121, 122);</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

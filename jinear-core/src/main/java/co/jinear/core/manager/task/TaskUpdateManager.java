@@ -23,10 +23,12 @@ import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.TaskUpdateService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.system.util.ZonedDateHelper;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +51,7 @@ public class TaskUpdateManager {
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
     private final TeamAccessValidator teamAccessValidator;
+    private final TaskAccessValidator taskAccessValidator;
     private final TaskRetrieveService taskRetrieveService;
     private final TaskUpdateService taskUpdateService;
     private final TaskActivityService taskActivityService;
@@ -59,6 +62,7 @@ public class TaskUpdateManager {
     private final ProjectRetrieveService projectRetrieveService;
     private final MilestoneRetrieveService milestoneRetrieveService;
     private final TaskCollaboratorService taskCollaboratorService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public BaseResponse updateTaskTitle(String taskId, TaskUpdateTitleRequest taskUpdateTitleRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -91,7 +95,7 @@ public class TaskUpdateManager {
         TaskDto taskDto = updateTaskWorkflowDto.getTaskDto();
         taskActivityService.initializeStatusUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
         assignRemindersPassiveIdOwnershipIfExists(currentAccountId, updateTaskWorkflowDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     public TaskResponse updateTaskTopic(String taskId, String topicId) {
@@ -102,7 +106,7 @@ public class TaskUpdateManager {
         log.info("Update task topic has started. accountId: {}, taskId: {}, topicId: {}", currentAccountId, taskId, topicId);
         TaskDto taskDto = taskUpdateService.updateTaskTopic(taskId, topicId);
         taskActivityService.initializeTopicUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     public TaskResponse removeTaskTopic(String taskId) {
@@ -119,19 +123,19 @@ public class TaskUpdateManager {
         TaskDatesUpdateVo taskDatesUpdateVo = taskDatesUpdateVoConverter.map(taskDateUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskDates(taskDatesUpdateVo);
         taskActivityService.initializeDatesUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     public TaskResponse updateTaskAssignee(String taskId, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateNewAssigneeHasTaskAccess(taskId, taskAssigneeUpdateRequest);
+        validateNewAssigneeIsWorkspaceMemberAndTeamMember(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
         log.info("Update task assignee has started. accountId: {}, taskId: {}, taskAssigneeUpdateRequest: {}", currentAccountId, taskId, taskAssigneeUpdateRequest);
         TaskAssigneeUpdateVo taskAssigneeUpdateVo = taskDatesUpdateVoConverter.map(taskAssigneeUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskAssignee(taskAssigneeUpdateVo);
         taskActivityService.initializeAssigneeUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     public TaskResponse updateTaskCollaborators(String taskId, TaskCollaboratorUpdateRequest taskCollaboratorUpdateRequest) {
@@ -143,7 +147,7 @@ public class TaskUpdateManager {
         taskCollaboratorService.upsertTaskCollaborators(taskId, taskCollaboratorUpdateRequest.getCollaboratorIds());
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
         taskActivityService.initializeCollaboratorUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     public TaskResponse updateTaskProjectAndMilestone(String taskId, TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest) {
@@ -164,7 +168,7 @@ public class TaskUpdateManager {
         if (!StringUtils.equalsIgnoreCase(taskDtoBeforeUpdate.getMilestoneId(), taskDto.getMilestoneId())) {
             taskActivityService.initializeTaskMilestoneAssignmentUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
         }
-        return mapResponse(taskDto);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     private void validateAtLeastProjectOrMilestoneChanged(TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest, TaskDto taskDtoBeforeUpdate) {
@@ -175,8 +179,7 @@ public class TaskUpdateManager {
 
     private TaskDto validateAccess(String taskId, String currentAccountId) {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
-        workspaceValidator.validateHasAccess(currentAccountId, taskDto.getWorkspaceId());
-        teamAccessValidator.validateTeamAccess(currentAccountId, taskDto.getTeamId());
+        taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         return taskDto;
     }
 
@@ -213,16 +216,22 @@ public class TaskUpdateManager {
         return taskTitleUpdateVo;
     }
 
-    private TaskResponse mapResponse(TaskDto taskDto) {
+    private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
+        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
-        taskResponse.setTaskDto(taskDto);
+        taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;
     }
 
-    private void validateNewAssigneeHasTaskAccess(String taskId, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
+    private void validateNewAssigneeIsWorkspaceMemberAndTeamMember(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
         Optional.of(taskAssigneeUpdateRequest)
                 .map(TaskAssigneeUpdateRequest::getAssigneeId)
-                .ifPresent(newAssignee -> validateAccess(taskId, newAssignee));
+                .ifPresent(newAssignee -> validateIsWorkspaceMemberAndTeamMember(taskDto, newAssignee));
+    }
+
+    private void validateIsWorkspaceMemberAndTeamMember(TaskDto taskDto, String accountId) {
+        workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
+        teamAccessValidator.validateTeamMember(accountId, taskDto.getTeamId());
     }
 
     private void validateDueDateIsAfterAssignedDate(TaskDateUpdateRequest taskDateUpdateRequest, String timeZone) {

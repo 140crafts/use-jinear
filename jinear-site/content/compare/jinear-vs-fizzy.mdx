@@ -1,0 +1,104 @@
+---
+title: "Jinear vs Fizzy: Two Boards You Can Host Yourself"
+description: "Fizzy is the free kanban app from 37signals, source-available and easy to self-host. Jinear is open source (AGPL-3.0) and adds a calendar, notes, files and custom fields."
+pubDate: "2026-12-06"
+checkedDate: "2026-12-06"
+competitor: "Fizzy"
+competitorUrl: "https://www.fizzy.do/"
+tags: ["comparison", "fizzy", "37signals", "kanban", "self-hosting", "fizzy alternative"]
+author: "Çağdaş Tunca"
+---
+
+Short answer: if you want a simple kanban board for bugs, issues and ideas, Fizzy is hard to
+beat. It is free in the cloud, free to self-host, and it comes from the company behind Basecamp.
+Jinear is the better choice if a board is only one part of the job, and you also want due dates
+on a team calendar, notes, files and fields of your own. I build Jinear, so read with that in
+mind.
+
+## The short version
+
+Fizzy is the kanban app from 37signals, launched in December 2025. You put cards on boards and
+move them across columns. Cards have assignees, tags, steps, comments and attachments. Fizzy
+keeps boards tidy by itself: by default, a card that nobody touches for 30 days moves to **Not
+Now**. It has no due dates, no calendar and no docs.
+
+Fizzy is free. The cloud version has no paid plan, and 37signals says Basecamp and HEY pay for
+it. You can also run it on your own server. The code is public under the O'Saasy license: you can
+use, change and share it, but you cannot sell it to others as a hosted service. That makes it
+source-available, not open source in the OSI sense.
+
+Jinear is a smaller product, built by one person since November 2022. A board of tasks is one
+part of it, next to a calendar, notes and file storage. It is open source under AGPL-3.0, and the
+self-hosted version has every feature.
+
+<CompareTable
+  competitor="Fizzy"
+  rows={[
+    ["License", "Open source, AGPL-3.0", "Source-available, O'Saasy license: no competing hosted service"],
+    ["Hosted price", "Free up to 2 people; Team $24.90/mo flat, unlimited people", "Free, unlimited people, 1 GB of files per account"],
+    ["Self-hosting", "Docker Compose stack: PostgreSQL, Redis, file storage, backend, app, gateway", "One container, SQLite by default (MySQL optional), with the ONCE installer or plain Docker"],
+    ["Boards", "List and status board (kanban), workflow statuses per team", "Kanban columns of your own, plus Not Now, Maybe? and Done"],
+    ["Tasks", "Assignee, collaborators, subtasks, checklists, start and due dates, repeating reminders, custom fields", "Assignees, tags, steps (checklists), comments, attachments; no due dates"],
+    ["Calendar", "Built in, two-way Google Calendar sync, iCal feed", "None"],
+    ["Notes and files", "Notebooks with nested notes; folders with access control", "Attachments on cards"],
+    ["Sharing", "Workspaces, teams, guests; public file links on the Team plan or self-hosted", "Boards for the whole account or some people; read-only public boards"],
+    ["API and webhooks", "No public API tokens, no webhooks", "REST API with access tokens, webhooks"],
+    ["AI assistants", "MCP server for Claude and ChatGPT, also on self-hosted installs", "Hosted MCP server for the cloud; a CLI with a local MCP mode for any install"],
+    ["Mobile", "Installable web app (PWA)", "Native iPhone and Android apps; installable web app on desktop"],
+    ["Import", "None", "Only from a Fizzy export"],
+  ]}
+/>
+
+## Where Fizzy is better
+
+- **Price.** Fizzy's cloud is free for any number of people, with 1 GB of files. Jinear's hosted
+  free plan stops at 2 people.
+- **Simple to run.** Fizzy is one container with SQLite, and ONCE installs, updates and backs it
+  up. Jinear runs several services (PostgreSQL, Redis, file storage, backend, app and gateway),
+  so it needs more memory and more care.
+- **Native apps.** Fizzy has iPhone and Android apps. Jinear is an installable web app. It sends
+  push notifications, but it is not a native app.
+- **A company behind it.** 37signals has run Basecamp for decades. Jinear has one maintainer:
+  fewer hands, but you talk directly to the person who writes the code.
+- **Tools for scripts.** A REST API with access tokens, webhooks, and a CLI that also works with a
+  self-hosted install. Jinear has no webhooks and no API tokens for scripts.
+- **Boards that clean themselves.** Auto close moves old cards out of the way, and Bubble Up
+  shows the cards that people ignore. Jinear has no automation.
+
+## Where Jinear is better
+
+- **Open source.** AGPL-3.0 is an OSI-approved license. Anyone may host Jinear for others, as long
+  as they offer its users the source code of their version. The O'Saasy license forbids a
+  competing hosted service.
+- **Dates and a calendar.** Fizzy cards have no due dates. Jinear tasks have start and due dates,
+  repeating reminders, and a calendar with month, week and two-day views, drag to reschedule and
+  two-way Google Calendar sync.
+- **More than a board.** Notebooks for documentation, and file storage with folders and access
+  control. With Fizzy, you add other tools for those.
+- **Task structure.** Subtasks, collaborators next to the assignee, workflow statuses you define
+  per team, and custom fields: text, numbers, options, people, dates and checkboxes.
+- **AI on your own server.** Jinear's MCP server is part of every install, so Claude or ChatGPT can
+  work with a self-hosted Jinear. Fizzy's hosted MCP server serves its cloud; a self-hosted Fizzy
+  uses the CLI or the API.
+
+## What it costs
+
+- **Fizzy cloud**: $0, for any number of people, with 1 GB of files
+- **Fizzy self-hosted**: $0, plus the cost of your server
+- **Jinear hosted free plan**: $0, for up to 2 people
+- **Jinear Team** (billed monthly): $24.90 a month, for any number of people
+- **Jinear self-hosted**: $0, plus the cost of your server
+
+## Which one should you pick?
+
+Pick **Fizzy** if a kanban board is all you need, you want it free in the cloud, you want native
+phone apps, or you want the smallest thing to run on your own server.
+
+Pick **Jinear** if your work has dates, you want tasks, a calendar, notes and files in one tool,
+you need fields of your own on tasks, or you want an OSI open-source license.
+
+Fizzy belongs to the 37signals family, next to Basecamp. If you are also weighing Basecamp, read
+[Jinear vs Basecamp](/compare/jinear-vs-basecamp/).
+
+There is no Fizzy importer in Jinear. If you move, you move your cards by hand or through an AI
+assistant connected over MCP.

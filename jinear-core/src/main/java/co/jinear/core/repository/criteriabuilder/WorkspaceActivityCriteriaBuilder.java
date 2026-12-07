@@ -1,6 +1,7 @@
 package co.jinear.core.repository.criteriabuilder;
 
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
+import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -14,8 +15,15 @@ import java.util.Objects;
 @Component
 public class WorkspaceActivityCriteriaBuilder {
 
+    private static final List<WorkspaceActivityType> KNOWN_TYPES = List.of(WorkspaceActivityType.values());
+
     public void addPassiveIdIsNull(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
         Predicate predicate = criteriaBuilder.isNull(root.<String>get("passiveId"));
+        predicateList.add(predicate);
+    }
+
+    public void addKnownTypes(Root<WorkspaceActivity> root, List<Predicate> predicateList) {
+        Predicate predicate = root.<WorkspaceActivityType>get("type").in(KNOWN_TYPES);
         predicateList.add(predicate);
     }
 

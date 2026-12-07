@@ -1,6 +1,6 @@
 import PaginatedList from "@/components/paginatedList/PaginatedList";
-import type {TaskBoardEntryDto, TaskBoardStateType} from "@/be/jinear-core";
-import {useChangeFilteredBoardEntryOrderMutation, useFilterFromTaskBoardQuery} from "@/api/taskBoardEntryApi";
+import type {TaskBoardEntryDto, TaskBoardEntryPaginatedResponse, TaskBoardStateType} from "@/be/jinear-core";
+import {useChangeFilteredBoardEntryOrderMutation} from "@/api/taskBoardEntryApi";
 
 import {changeLoadingModalVisibility} from "@/slice/modalSlice";
 import {useAppDispatch} from "@/store";
@@ -10,18 +10,16 @@ import React, {useEffect, useState} from "react";
 import styles from "./TaskBoardElementList.module.scss";
 import TaskBoardElement from "./taskBoardElement/TaskBoardElement";
 import cn from "classnames";
-import {queryStateJsonObjectParser, useQueryState} from "@/hooks/useQueryState";
-import type {
-  ITaskBoardUrlStateMap
-} from "@/components/taskLists/taskBoardList/taskBoard/taskBoardQuickFilterBar/TaskBoardQuickFilterBar";
 import {toast} from "react-hot-toast";
 
 interface TaskBoardElementListProps {
   taskBoardId: string;
-  className?: string;
   boardState: TaskBoardStateType;
+  entriesResponse: TaskBoardEntryPaginatedResponse;
+  isFetching: boolean;
+  isLoading: boolean;
   page: number;
-  setPage: (nextPage?: number) => void;
+  onPageChange: (nextPage?: number) => void;
 }
 
 const logger = Logger("TaskBoardElementList");
@@ -29,21 +27,15 @@ const logger = Logger("TaskBoardElementList");
 const TaskBoardElementList: React.FC<TaskBoardElementListProps> = ({
                                                                      taskBoardId,
                                                                      boardState,
-                                                                     className,
-                                                                     page = 0,
-                                                                     setPage
+                                                                     entriesResponse,
+                                                                     isFetching,
+                                                                     isLoading,
+                                                                     page,
+                                                                     onPageChange
                                                                    }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
-  const taskBoardFilterMap = useQueryState<ITaskBoardUrlStateMap>("board-filter-map", queryStateJsonObjectParser) ?? {};
-  const thisBoardsFilter = taskBoardFilterMap[taskBoardId] ?? {};
-
-  const { data: taskBoardElementsResponse, isFetching, isLoading } = useFilterFromTaskBoardQuery({
-    taskBoardId,
-    page,
-    body: thisBoardsFilter
-  });
   const [changeFilteredBoardEntryOrder, { isLoading: isChangeBoardFilteredEntryOrderLoading }] = useChangeFilteredBoardEntryOrderMutation();
 
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -89,8 +81,8 @@ const TaskBoardElementList: React.FC<TaskBoardElementListProps> = ({
       return;
     }
 
-    if (taskBoardElementsResponse?.data?.content) {
-      const orderedArray = [...taskBoardElementsResponse.data.content];
+    if (entriesResponse.data.content) {
+      const orderedArray = [...entriesResponse.data.content];
       const [removedElement] = orderedArray.splice(draggedIndex, 1);
       orderedArray.splice(dropIndex, 0, removedElement);
 
@@ -129,16 +121,15 @@ const TaskBoardElementList: React.FC<TaskBoardElementListProps> = ({
   };
 
   return (
-    <div className={cn(styles.container, className)}>
+    <div className={styles.container}>
       <PaginatedList
         id={`task-board-element-paginated-${taskBoardId}`}
-        data={taskBoardElementsResponse?.data}
+        data={entriesResponse.data}
         isFetching={isFetching}
         isLoading={isLoading}
         page={page}
-        setPage={setPage}
+        setPage={onPageChange}
         renderItem={renderItem}
-        emptyLabel={t("taskBoardEmptyLabel")}
         hidePaginationOnSinglePages={true}
         contentContainerClassName={styles.taskRowContainer}
       />

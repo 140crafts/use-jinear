@@ -31,6 +31,8 @@ export const MAINTAINER_EMAIL = "cagdas@jinear.co";
 export const MAINTAINER_AVATAR =
   "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v3/ben.jpg";
 
+export const PRODUCT_MEDIA_URL = "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v4";
+
 export const MCP_DOCS_URL =
   "https://gitlab.com/140crafts/use-jinear/-/tree/main/docs/mcp";
 

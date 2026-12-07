@@ -1,0 +1,166 @@
+.preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--c-primary-shade-1);
+    border-radius: var(--border-radius-m);
+}
+
+.previewLabel {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--c-secondary-shade-1);
+}
+
+.previewText {
+    color: var(--c-secondary-shade-0);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    h3 {
+        margin: 0;
+    }
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.sectionHint {
+    color: var(--c-secondary-shade-1);
+}
+
+.fontGrid,
+.tileGrid {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.fontGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tileGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.section .tile {
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--border-radius-m);
+    background-color: var(--c-primary-shade-0);
+    overflow-wrap: break-word;
+}
+
+.section .tile:hover {
+    background-color: var(--c-primary-shade-1);
+}
+
+.section .tile:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.section .selectedTile {
+    border-color: var(--c-accent);
+    box-shadow: 0 0 0 1px var(--c-accent);
+}
+
+.unavailableTileGrid {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
+
+.section .fontTile {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.sample {
+    font-weight: 400;
+    color: var(--c-secondary-shade-1);
+}
+
+.fontName {
+    flex: 1;
+    min-width: 0;
+}
+
+.monoTag {
+    color: var(--c-secondary-shade-1);
+}
+
+.section .caretTile {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.section .cursorTile {
+    flex-direction: column;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+}
+
+.cursorIcon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* Caret sizes and the blink rate match what Chromium draws for these shapes at the end of a line of text. */
+.caretSample {
+    display: inline-flex;
+    align-items: center;
+}
+
+.caretSample::after {
+    content: "";
+    height: 1.125em;
+    animation: caretBlink 1s step-end infinite;
+}
+
+.barCaret::after {
+    width: 1px;
+    background-color: var(--c-caret);
+}
+
+.blockCaret::after {
+    width: 0.5625em;
+    background-color: var(--c-caret);
+}
+
+.underscoreCaret::after {
+    width: 0.5625em;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--c-caret);
+}
+
+@keyframes caretBlink {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caretSample::after {
+        animation: none;
+    }
+}
+
+@media (max-width: 425px) {
+    .caretGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

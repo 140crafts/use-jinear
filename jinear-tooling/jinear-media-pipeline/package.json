@@ -1,0 +1,30 @@
+{
+  "name": "jinear-media-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "tsx src/seed/runSeed.ts",
+    "capture": "tsx src/capture/runCapture.ts",
+    "clips": "tsx src/record/runClips.ts",
+    "appearance-clips": "tsx src/appearance/runAppearanceClips.ts",
+    "tutorials": "tsx src/tutorials/runTutorials.ts",
+    "mcp-call": "tsx src/mcp/runMcpCall.ts",
+    "mcp-capture": "tsx src/mcp/runMcpCapture.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@types/node": "^24.12.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "^1.65.2",
+    "react": "^19",
+    "react-dom": "^19",
+    "remotion": "4.0.548",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.2"
+  }
+}

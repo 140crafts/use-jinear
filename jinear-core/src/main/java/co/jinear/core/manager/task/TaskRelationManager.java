@@ -36,9 +36,10 @@ public class TaskRelationManager {
     public TaskRelationResponse initializeTaskRelation(TaskRelationInitializeRequest taskRelationInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         validateRequest(taskRelationInitializeRequest);
-        validateTaskAccess.validateTaskAccess(currentAccountId, taskRelationInitializeRequest.getTaskId());
-        TaskDto relatedTaskDto = taskRetrieveService.retrievePlain(taskRelationInitializeRequest.getRelatedTaskId());
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskRelationInitializeRequest.getTaskId());
+        validateTaskAccess.validateTaskAccess(currentAccountId, taskDto);
+        TaskDto relatedTaskDto = taskRetrieveService.retrievePlain(taskRelationInitializeRequest.getRelatedTaskId());
+        validateTaskAccess.validateTaskAccess(currentAccountId, relatedTaskDto);
         validateTasksSameTeamAndWorkspace(relatedTaskDto, taskDto);
 
         TaskRelationInitializeVo taskRelationInitializeVo = taskRelationInitializeVoConverter.map(taskRelationInitializeRequest, currentAccountId, taskDto);

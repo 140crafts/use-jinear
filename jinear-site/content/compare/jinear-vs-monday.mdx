@@ -2,7 +2,8 @@
 title: "Jinear vs monday.com: Pricing and Self-Hosting"
 description: "monday.com sells customizable boards per seat, three seats minimum. Jinear is open source, flat priced and self-hostable. The trade-offs, plainly."
 pubDate: "2026-10-20"
-checkedDate: "2026-10-20"
+updatedDate: "2026-12-06"
+checkedDate: "2026-12-06"
 competitor: "monday.com"
 competitorUrl: "https://monday.com/pricing"
 tags: ["comparison", "monday.com", "project management", "self-hosting", "monday.com alternative"]
@@ -20,8 +21,8 @@ monday.com is a board builder. Each board is a table of items with columns you c
 people, dates, numbers, formulas), and you add views, automations, integrations and dashboards on
 top. It is used well beyond software teams: marketing, sales, operations, HR.
 
-Jinear is a fixed-shape tool for tasks, a calendar, notes and files. You cannot add columns, but
-there is also less to configure. It is an open-source (AGPL-3.0), self-hostable monday.com
+Jinear is a fixed-shape tool for tasks, a calendar, notes and files. You can add a few custom
+fields to tasks, but there are no formulas or dashboards, and there is also less to configure. It is an open-source (AGPL-3.0), self-hostable monday.com
 alternative with a flat price.
 
 <CompareTable
@@ -29,12 +30,12 @@ alternative with a flat price.
   rows={[
     ["Hosting", "Hosted, or self-hosted with Docker Compose", "Cloud only"],
     ["Source code", "Open source, AGPL-3.0", "Closed source"],
-    ["Free plan", "Up to 3 people", "Up to 2 seats, 3 boards, 3 docs"],
+    ["Free plan", "Up to 2 people", "Up to 2 seats, 3 boards, 3 docs"],
     ["Paid plans", "Team: $24.90/mo flat, unlimited people", "Basic $9, Standard $12, Pro $19 per seat/mo (billed yearly), minimum 3 seats; Enterprise by quote"],
     ["How seats are sold", "Not per seat", "In fixed bundles (3, 5, 10, 15 and so on)"],
     ["Views", "List, status board (kanban), calendar", "Table, kanban, calendar, Gantt, timeline, charts and more"],
-    ["Custom columns", "None", "Many column types"],
-    ["Automation and integrations", "None, apart from Google Calendar and MCP", "Monthly action quotas by plan"],
+    ["Custom columns", "Custom fields: text, number, select, member, date, checkbox", "Many column types, including formulas"],
+    ["Automation and integrations", "None, apart from Google Calendar and MCP", "Quotas from Standard (250 actions a month, 25,000 on Pro); official MCP server on all plans"],
     ["Time tracking", "None", "From Pro"],
     ["Docs and notes", "Notebooks with nested rich-text notes", "monday Docs"],
     ["Mobile", "Installable web app (PWA)", "Native iOS and Android apps"],
@@ -44,11 +45,11 @@ alternative with a flat price.
 ## Where monday.com is better
 
 - **Customization.** Columns, formulas, dashboards and views let you model almost any process.
-  Jinear's task model is fixed.
+  Jinear has six types of custom fields, and no formulas or dashboards.
 - **Automation and integrations.** monday.com can move items, notify people and sync with other
   tools on rules. Jinear cannot.
-- **Planning views.** Gantt, timeline and workload views exist on its paid plans. Jinear has no
-  timeline view.
+- **Planning views.** Gantt and timeline views start at Standard, and workload at Pro. Jinear has
+  no timeline view.
 - **Cross-department use.** monday.com is built for marketing, sales and operations teams too.
   Jinear is built for small teams doing project work.
 - **Company and support.** A large vendor with sales, onboarding and support teams. Jinear has
@@ -72,7 +73,8 @@ alternative with a flat price.
 - **Jinear self-hosted**: $0, plus the cost of your server
 
 monday.com shows prices in your local currency, so the numbers on its page may look different
-from these US dollar prices.
+from these US dollar prices. Each paid plan also has a monthly AI credit charge. monday.com
+currently waives it for teams under 20 seats, so these are the totals its page shows today.
 
 ## Which one should you pick?
 

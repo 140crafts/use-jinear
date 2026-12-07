@@ -1,0 +1,13 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.dragOver {
+  box-shadow: inset 0 -2px 0 0 var(--c-accent);
+}

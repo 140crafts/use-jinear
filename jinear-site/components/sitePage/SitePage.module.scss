@@ -1,0 +1,318 @@
+@use "breakpoints.scss" as *;
+
+.page {
+  width: 100%;
+  padding: 0 20px;
+  overflow-x: clip;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+}
+
+.pageTitle {
+  max-width: 640px;
+  margin: 0;
+  font-size: clamp(40px, 10vw, 52px);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+
+.articleTitle {
+  margin: 0;
+  font-size: clamp(32px, 8vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.lede {
+  max-width: 600px;
+  margin: 20px 0 0;
+  font-size: 21px;
+  line-height: 1.38;
+  color: var(--text-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: var(--section-gap);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+.sectionText {
+  max-width: 600px;
+  margin: 0;
+  color: var(--text-2);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--button-radius);
+  background: var(--text);
+  color: #ffffff;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--fade) ease;
+
+  &:hover {
+    background: #333336;
+    color: #ffffff;
+    text-decoration: none;
+  }
+}
+
+.tallLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.backLink {
+  align-self: flex-start;
+  font-size: 14px;
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.entryList {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--hairline);
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+
+  a {
+    color: var(--text);
+  }
+}
+
+.entryText {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.articleHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.articleLede {
+  margin: 4px 0 0;
+  font-size: 21px;
+  line-height: 1.38;
+  color: var(--text-2);
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.articleBody {
+  margin-top: 48px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text);
+
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  > * + * {
+    margin-top: 20px;
+  }
+
+  h2 {
+    margin-top: 48px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    margin-top: 32px;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  h2 + *,
+  h3 + * {
+    margin-top: 12px;
+  }
+
+  ul,
+  ol {
+    padding-left: 22px;
+  }
+
+  li {
+    padding-left: 4px;
+  }
+
+  li + li {
+    margin-top: 8px;
+  }
+
+  li::marker {
+    color: var(--text-2);
+  }
+
+  li > ul,
+  li > ol {
+    margin-top: 8px;
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  blockquote {
+    padding: 0 0 0 20px;
+    border-left: 2px solid var(--hairline);
+    color: var(--text-2);
+  }
+
+  pre {
+    padding: 16px 20px;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 12px;
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre;
+  }
+
+  code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: 0.85em;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  pre code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  hr {
+    height: 1px;
+    margin: 48px 0;
+    border: 0;
+    background: var(--hairline);
+  }
+
+  img,
+  video {
+    width: 100%;
+    height: auto;
+    border-radius: var(--panel-radius);
+  }
+}
+
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 80px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+}
+
+.relatedTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.relatedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Last in the file, so its margin wins over the margin reset of the element it sits on.
+.pageBody {
+  margin-top: 64px;
+}

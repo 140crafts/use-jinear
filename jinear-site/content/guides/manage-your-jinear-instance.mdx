@@ -1,0 +1,82 @@
+---
+title: "Manage your Jinear instance"
+description: "On a self-hosted Jinear, decide who can sign up, who can create workspaces and whether AI assistants can connect, from Instance Settings."
+pubDate: "2026-12-05"
+order: 3
+tags: ["self-hosting", "admin"]
+videoId: "meHBW68cnys"
+author: "Çağdaş Tunca"
+---
+
+Instance Settings apply to the whole server of a self-hosted Jinear. Only the instance
+admin sees them. There is one instance admin, and you set this account in the `.env`
+file of your installation, not in the app.
+
+## Turn on the instance admin
+
+The installer asks about the instance admin during setup. To turn it on later, set these
+three values in `.env` in your install folder, then restart:
+
+```bash
+MANAGEMENT_ENABLED=true
+MANAGEMENT_ADMIN_EMAIL=admin@your-domain.com
+MANAGEMENT_ADMIN_PASSWORD=changeme
+```
+
+```bash
+docker compose up -d
+```
+
+Do not use spaces or special characters in the password. On each start, Jinear creates
+the account for that email, or gives an existing account the admin role, and sets the
+password from `.env`. To change the password, change it in
+`.env` and restart. If you set `MANAGEMENT_ENABLED=false`, the account loses the admin
+role at the next start, and its data stays.
+
+## Open Instance Settings
+
+Sign in with the admin account, and select **Instance Settings** in the side menu. The
+first page, **General Settings**, has a switch for each feature that not every server
+needs. When you turn a feature off, the app hides it and the server refuses it.
+
+## Who can sign up
+
+- **Register with Email** lets anyone create an account with an email address and a
+  password. Turn it off to close registration and add people yourself on the
+  **Accounts** page.
+- **Forgot Password** shows the password reset on the login screen. It needs a mail
+  server.
+- **Sign in with Email Code** sends a single use code instead of a password. It needs
+  a mail server.
+- **Sign in with Google** and **Sign in with Apple** need credentials that you set up
+  for your server.
+
+## Who can create workspaces
+
+**Workspace Creation** lets members create new workspaces. Turn it off to keep one
+workspace on the server, and let people join it by invitation.
+
+## Integrations
+
+- **Google Calendar Integration** lets members see the events of a Google Calendar in
+  Jinear. It needs Google OAuth credentials. Calendars that are already connected keep
+  syncing when you turn it off.
+- **AI Assistant Connections** lets members connect Claude or ChatGPT to the server. The
+  MCP server must also be on in the server configuration (`MCP_ENABLED` and
+  `OAUTH_ENABLED` in `.env`). Assistants that are already connected keep working when
+  you turn the switch off, until a member disconnects them.
+
+Some features need settings in the server configuration as well as the switch. The
+[self-hosting guide](https://github.com/140crafts/use-jinear/blob/main/jinear-installation-scripts/README.md)
+and the [MCP setup guide](https://gitlab.com/140crafts/use-jinear/-/tree/main/docs/mcp)
+tell you which.
+
+## The other pages
+
+- **Workspaces** lists every workspace on the server with its owner. You can create a
+  workspace for any account, rename it, add and remove members, or delete it.
+- **Teams** lists the teams of each workspace, with their members.
+- **Accounts** lists every account. Create an account with an email and a password, or
+  set a new password for someone who lost theirs. They change it at their next sign in.
+- **AI Assistants** shows how much the MCP server is used, which assistant apps
+  registered, and the recent calls.

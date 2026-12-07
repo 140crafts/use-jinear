@@ -31,18 +31,14 @@ body {
   padding: 0;
   border: 0;
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
   font-family: var(--sans);
-  background-color: var(--bg);
-  color: var(--ink);
+  background-color: var(--page-bg);
+  color: var(--text);
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-::selection {
-  background: var(--acc-soft);
-  color: var(--acc-deep);
 }
 
 // No scrollbars anywhere on this site, the page's own bar included. Windows
@@ -66,8 +62,12 @@ body::-webkit-scrollbar,
 
 a {
   overflow-wrap: anywhere;
-  color: var(--c-link-color);
+  color: var(--link);
   text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .title {
@@ -536,17 +536,16 @@ mark {
 /* endregion */
 
 blockquote {
-  border-left: 2px solid var(--acc);
+  border-left: 2px solid var(--hairline);
   padding: 4px 0 4px 20px;
   margin-top: 0;
   margin-bottom: 0;
 }
 
 pre {
-  background-color: var(--bg-sunk);
-  color: var(--ink-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  background-color: var(--panel);
+  color: var(--text);
+  border-radius: 12px;
   padding: 16px 18px;
   margin-top: 0;
   margin-bottom: 0;

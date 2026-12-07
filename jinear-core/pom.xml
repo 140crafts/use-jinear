@@ -341,7 +341,7 @@
         <dependency>
             <groupId>co.jinear</groupId>
             <artifactId>jinear-rate-limiter</artifactId>
-            <version>1.0.445-SNAPSHOT</version>
+            <version>0.1.1688</version>
         </dependency>
 
 <!--        <dependency>-->
@@ -422,6 +422,9 @@
                         <nullableAnnotation>org.checkerframework.checker.nullness.qual.Nullable</nullableAnnotation>
                     </nullableAnnotations>
                     <nullabilityDefinition>nullAndUndefinedInlineUnion</nullabilityDefinition>
+                    <customTypeMappings>
+                        <mapping>java.time.LocalDate:string</mapping>
+                    </customTypeMappings>
                 </configuration>
             </plugin>
         </plugins>

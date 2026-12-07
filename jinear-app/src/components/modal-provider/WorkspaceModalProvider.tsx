@@ -24,7 +24,6 @@ import NewWorkspaceModal from "@/components/modal/newWorkspaceModal/NewWorkspace
 import TaskAssigneeChangeModal
     from "@/components/modal/taskDetailModals/taskAssigneeChangeModal/TaskAssigneeChangeModal.tsx";
 import TaskDateChangeModal from "@/components/modal/taskDetailModals/taskDateChangeModal/TaskDateChangeModal.tsx";
-import TaskTopicChangeModal from "@/components/modal/taskDetailModals/taskTopicChangeModal/TaskTopicChangeModal.tsx";
 import TaskTaskBoardModal from "@/components/modal/taskTaskBoardModal/TaskTaskBoardModal.tsx";
 import WorkflowChangeStatusModal
     from "@/components/modal/taskDetailModals/workflowChangeStatus/WorkflowChangeStatusModal.tsx";
@@ -52,6 +51,8 @@ import NotebookInitializeModal from "@/components/modal/notebookInitializeModal/
 import NotebookPickerModal from "@/components/modal/notebookPickerModal/NotebookPickerModal.tsx";
 import NoteTagPickerModal from "@/components/modal/noteTagPickerModal/NoteTagPickerModal.tsx";
 import NoteHistoryModal from "@/components/modal/noteHistoryModal/NoteHistoryModal.tsx";
+import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditorModal/TaskCustomFieldEditorModal";
+import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
 import TaskContextMenu from "@/components/taskContextMenu/TaskContextMenu.tsx";
 
 interface WorkspaceModalProviderProps {
@@ -80,7 +81,6 @@ const workspaceModals: any = (
         <NewWorkspaceModal/>
         <TaskAssigneeChangeModal/>
         <TaskDateChangeModal/>
-        <TaskTopicChangeModal/>
         <TaskTaskBoardModal/>
         <WorkflowChangeStatusModal/>
         <NewTaskModal/>
@@ -104,6 +104,8 @@ const workspaceModals: any = (
         <NotebookPickerModal/>
         <NoteTagPickerModal/>
         <NoteHistoryModal/>
+        <TaskCustomFieldEditorModal/>
+        <TaskCustomFieldOptionPickerModal/>
 
         <PasswordChangeModal/>
         <UploadStatusModal/>

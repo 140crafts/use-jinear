@@ -5,6 +5,10 @@
   flex: 1;
 }
 
+.container .taskRowContainer {
+  min-height: 0;
+}
+
 .draggableBoardElementContainer:active {
   background-color: var(--c-primary);
 }

@@ -1,17 +1,16 @@
-import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import TaskDetail from "@/components/taskDetail/TaskDetail";
 import useWindowSize from "@/hooks/useWindowSize";
 import {useRetrieveWithWorkspaceNameAndTeamTagNoQuery} from "@/store/api/taskApi";
 import {
-    closeTaskOverviewModal, selectTaskOverviewModalTask,
+    closeTaskOverviewModal,
+    selectTaskOverviewModalTask,
     selectTaskOverviewModalTaskTag,
     selectTaskOverviewModalVisible,
     selectTaskOverviewModalWorkspaceName,
 } from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
-import useTranslation from "@/locales/useTranslation";
-import React from "react";
-import {IoResize} from "react-icons/io5";
+import React, {useEffect} from "react";
+import {useLocation} from "react-router-dom";
 import Modal from "../modal/Modal";
 import styles from "./TaskOverviewModal.module.scss";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
@@ -26,6 +25,11 @@ const TaskOverviewModal: React.FC<TaskOverviewModalProps> = ({}) => {
     const taskTag = useTypedSelector(selectTaskOverviewModalTaskTag);
     const workspaceName = useTypedSelector(selectTaskOverviewModalWorkspaceName);
     const task = useTypedSelector(selectTaskOverviewModalTask);
+    const {pathname: currentPathname} = useLocation();
+
+    useEffect(() => {
+        dispatch(closeTaskOverviewModal());
+    }, [currentPathname, dispatch]);
 
     const {
         currentData: taskResponse,

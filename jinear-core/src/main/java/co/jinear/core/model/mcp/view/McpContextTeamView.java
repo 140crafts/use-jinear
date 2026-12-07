@@ -29,4 +29,7 @@ public class McpContextTeamView {
 
     @McpField("Topics this team uses to label its tasks.")
     private List<McpContextTopicView> topics;
+
+    @McpField("Custom fields of this team's tasks: the workspace fields first, then the team's own fields. Set their values with customFieldValues on create_task and update_task.")
+    private List<McpContextCustomFieldView> customFields;
 }

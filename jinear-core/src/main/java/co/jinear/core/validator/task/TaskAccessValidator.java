@@ -1,9 +1,11 @@
 package co.jinear.core.validator.task;
 
 
+import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +17,8 @@ import org.springframework.stereotype.Component;
 public class TaskAccessValidator {
 
     private final TaskRetrieveService taskRetrieveService;
-    private final TeamAccessValidator teamAccessValidator;
+    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final TaskTeamVisibilityTypeAccessValidator taskTeamVisibilityTypeAccessValidator;
     private final WorkspaceValidator workspaceValidator;
 
     public void validateTaskAccess(String accountId, String taskId) {
@@ -24,9 +27,13 @@ public class TaskAccessValidator {
     }
 
     public void validateTaskAccess(String accountId, TaskDto taskDto) {
-        final String workspaceId = taskDto.getWorkspaceId();
-        final String teamId = taskDto.getTeamId();
-        workspaceValidator.validateHasAccess(accountId, workspaceId);
-        teamAccessValidator.validateTeamAccess(accountId, workspaceId, teamId);
+        workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
+        TeamMemberDto teamMemberDto = retrieveTeamMembership(accountId, taskDto);
+        taskTeamVisibilityTypeAccessValidator.validateTaskAccess(accountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
+    }
+
+    private TeamMemberDto retrieveTeamMembership(String accountId, TaskDto taskDto) {
+        return teamMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
+                .orElseThrow(NoAccessException::new);
     }
 }

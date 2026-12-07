@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import BareNav from "@/components/homepage/bareNav/BareNav";
-import BareFooter from "@/components/homepage/bareFooter/BareFooter";
+import SitePage from "@/components/sitePage/SitePage";
+import site from "@/components/sitePage/SitePage.module.scss";
 import {
   APP_URL,
   GITHUB_URL,
@@ -14,7 +14,6 @@ import {
   TELEGRAM_URL,
 } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
-import blogStyles from "../blog/blog.module.scss";
 import styles from "./about.module.scss";
 
 const PRO_PRICE = PADDLE_CATALOG.business_monthly.price;
@@ -23,7 +22,7 @@ const TELEMETRY_DOCS_URL = `${GITHUB_URL}/blob/main/docs/telemetry.md`;
 export const metadata: Metadata = buildMetadata({
   title: "About Jinear: Facts, License, Privacy and Limits",
   description:
-    "Jinear is an open-source, self-hostable task manager with a calendar, notes and files. Its license, plans, stack, privacy, and what it does not have.",
+    "Jinear is an open-source, self-hostable task manager with a calendar, notes and files. Its license, plans, stack, privacy, how it's built, and what it does not have.",
   path: "/about/",
 });
 
@@ -55,7 +54,7 @@ const FACTS: { label: string; value: ReactNode }[] = [
     label: "Hosted",
     value: (
       <>
-        <a href={APP_URL}>app.jinear.co</a>. Free for up to 3 people, then {PRO_PRICE}/mo flat for unlimited
+        <a href={APP_URL}>app.jinear.co</a>. Free for up to 2 people, then {PRO_PRICE}/mo flat for unlimited
         people. See <Link href="/pricing">pricing</Link>.
       </>
     ),
@@ -94,56 +93,68 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
       />
-      <div className={blogStyles.page}>
-        <div className={blogStyles.wrap}>
-          <BareNav />
+      <SitePage>
+        <h1 className={site.pageTitle}>About Jinear.</h1>
 
-          <h1 className={blogStyles.hero}>About Jinear.</h1>
+        <article className={`${site.articleBody} ${styles.body}`}>
+          <p>
+            Jinear is an open-source task manager with a calendar, notes and file storage. You can use
+            the hosted version or run it on your own server.
+          </p>
 
-          <article className={`${blogStyles.body} ${styles.body}`}>
-            <p>
-              Jinear is an open-source task manager with a calendar, notes and file storage. You can use
-              the hosted version or run it on your own server.
-            </p>
+          <h2>The facts</h2>
+          <dl className={styles.facts}>
+            {FACTS.map(({ label, value }) => (
+              <div key={label} className={styles.fact}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
 
-            <h2>The facts</h2>
-            <dl className={styles.facts}>
-              {FACTS.map(({ label, value }) => (
-                <div key={label} className={styles.fact}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+          <h2>Open source and privacy</h2>
+          <p>
+            Jinear is built in the open. Every change goes to the public repositories on GitHub and GitLab,
+            and every release is tagged there. The hosted version runs the same code as the self-hosted one.
+          </p>
+          <p>
+            A self-hosted instance sends nothing unless its administrator agrees during setup, and then only
+            a daily update check and an anonymous usage report. The{" "}
+            <a href={TELEMETRY_DOCS_URL}>telemetry document</a> lists every field.
+          </p>
 
-            <h2>Open source and privacy</h2>
-            <p>
-              Jinear is built in the open. Every change goes to the public repositories on GitHub and GitLab,
-              and every release is tagged there. The hosted version runs the same code as the self-hosted one.
-            </p>
-            <p>
-              A self-hosted instance sends nothing unless its administrator agrees during setup, and then only
-              a daily update check and an anonymous usage report. The{" "}
-              <a href={TELEMETRY_DOCS_URL}>telemetry document</a> lists every field.
-            </p>
+          <h2 id="vibe-coded">Is Jinear vibe coded?</h2>
+          <p>
+            No. I wrote most of Jinear by hand, long before LLMs were a thing, and in the app, I don&apos;t
+            accept code that I couldn&apos;t write myself or haven&apos;t read. For a long time the models
+            didn&apos;t impress me, but the recent ones are good enough to pair with. I love pair programming,
+            and on a solo project that was never an option. Now it is closer.
+          </p>
+          <p>
+            Many people hand a model the whole job and keep whatever looks good enough. I don&apos;t like that.
+            My pair takes one small part at a time, never a hundred files at once, and I follow the logic and
+            review it as we go. So it&apos;s not vibe coded, but AI does help build parts of it.
+          </p>
+          <p>
+            I&apos;m more relaxed about things outside the app, like this website and the tools that make its
+            screenshots and videos. AI writes most of that code, and I check how it looks and reads, not every
+            line.
+          </p>
 
-            <h2>What Jinear does not have</h2>
-            <p>So that nobody has to find out the hard way:</p>
-            <ul>
-              <li>No native mobile or desktop apps. It is an installable web app with push notifications.</li>
-              <li>No automation engine and no importer from other tools.</li>
-              <li>No SSO yet.</li>
-              <li>No timeline or Gantt view.</li>
-            </ul>
-            <p>
-              The <Link href="/compare">comparison pages</Link> go into more detail, including where other
-              tools are the better choice.
-            </p>
-          </article>
-
-          <BareFooter />
-        </div>
-      </div>
+          <h2>What Jinear does not have</h2>
+          <p>So that nobody has to find out the hard way:</p>
+          <ul>
+            <li>No native mobile or desktop apps. It is an installable web app with push notifications.</li>
+            <li>No automation engine and no importer from other tools.</li>
+            <li>No SSO yet.</li>
+            <li>No timeline or Gantt view.</li>
+          </ul>
+          <p>
+            The <Link href="/compare">comparison pages</Link> go into more detail, including where other
+            tools are the better choice.
+          </p>
+        </article>
+      </SitePage>
     </>
   );
 }

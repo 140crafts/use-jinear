@@ -622,10 +622,6 @@ const translations = {
         en: "Settings",
         tr: "Ayarlar"
     },
-    teamSettingsScreenWorkflowSectionTitle: {
-        en: "Workflow",
-        tr: "İş Akışı"
-    },
     teamSettingsScreenWorkflowSectionDescription: {
         en: "Workflows define the type and order of statuses that tasks go through from start to completion Here you can customize and re-order the workflow statuses.",
         tr: "İş akışları görevlerin başlangıçtan bitişe dek geçeceği durumları belirtir. Buradan iş akış durumlarını kişiselleştirebilirsiniz."
@@ -778,6 +774,14 @@ const translations = {
         en: "Delete",
         tr: "Sil"
     },
+    topicFormDeleteAreYouSureTitle: {
+        en: "Delete Topic",
+        tr: "Konuyu Sil"
+    },
+    topicFormDeleteAreYouSureText: {
+        en: "Are you sure you want to delete this topic?",
+        tr: "Bu konuyu silmek istediğinizden emin misiniz?"
+    },
     topicListScreenTitle: {
         en: "Topics",
         tr: "Konular"
@@ -889,22 +893,6 @@ const translations = {
     taskDetailChangeTopicTooltip: {
         en: "Change task topic",
         tr: "İşin konusunu değiştir"
-    },
-    changeTaskTopicModalTitle: {
-        en: "Change Task Topic",
-        tr: "İşin Konusunu Değiştir"
-    },
-    changeTaskTopicModalFilterLabel: {
-        en: "Filter by topic name and assign new topic",
-        tr: "Konu adına göre filtrele ve yeni bir konu ata"
-    },
-    changeTaskTopicModalFilteredListEmpty: {
-        en: "No topic found",
-        tr: "Hiçbir konu bulunamadı"
-    },
-    changeTaskTopicModalRemoveTopic: {
-        en: "Remove Task Topic",
-        tr: "Görevin Konusunu Kaldır"
     },
     changeTaskDateTitle: {
         en: "Change Task Dates",
@@ -1097,6 +1085,14 @@ const translations = {
     taskWorkflowActivityInfoLabel_TASK_MILESTONE_ASSIGNMENT_UPDATE: {
         en: "has updated project milestone assignment.",
         tr: "proje hedef noktası atamasını güncelledi."
+    },
+    taskWorkflowActivityInfoLabel_TASK_UPDATE_CUSTOM_FIELD: {
+        en: "has changed a custom field.",
+        tr: "bir özel alanı değiştirdi."
+    },
+    taskActivityCustomFieldChangedLabel: {
+        en: "has changed the \"${fieldName}\" field.",
+        tr: "\"${fieldName}\" alanını değiştirdi."
     },
     dateDiffLabelDateInDays: {
         en: "${num} days ago.",
@@ -1434,13 +1430,9 @@ const translations = {
         en: "Delete Table",
         tr: "Tabloyu Sil"
     },
-    taskRowChangeTaskDates: {
-        en: "Change Dates",
-        tr: "Tarihleri Değiştir"
-    },
-    taskRowBoardsTooltip: {
-        en: "Boards",
-        tr: "Panolar"
+    taskRowMoreActionsLabel: {
+        en: "More actions",
+        tr: "Diğer işlemler"
     },
     taskDetailRemindersButtonLabel: {
         en: "Reminders",
@@ -2090,6 +2082,14 @@ const translations = {
         en: "Delete checklist",
         tr: "Kontrol Listesini Sil"
     },
+    checklistItemSaveButton: {
+        en: "Save",
+        tr: "Kaydet"
+    },
+    checklistItemDeleteButtonTooltip: {
+        en: "Delete item",
+        tr: "Maddeyi Sil"
+    },
     checklistDeleteAreYouSureTitle: {
         en: "Delete checklist",
         tr: "Kontrol Listesini Sil"
@@ -2323,17 +2323,21 @@ const translations = {
         en: "Create New Board",
         tr: "Yeni Pano Oluştur"
     },
-    taskBoardEmptyLabel: {
-        en: "There isn't any task in this board.",
-        tr: "Bu panoda herhangi bir görev bulunamadı."
+    taskBoardNoTasksYetLabel: {
+        en: "No tasks on this board yet.",
+        tr: "Bu panoda henüz görev yok."
+    },
+    taskBoardNoTasksYetCreateTaskButton: {
+        en: "Create a task",
+        tr: "Görev oluştur"
+    },
+    taskBoardNoTasksMatchFilterLabel: {
+        en: "No tasks on this board match the filter.",
+        tr: "Bu panoda filtreye uyan görev yok."
     },
     taskBoardIsClosed: {
         en: "This task board is closed.",
         tr: "Pano kapalı."
-    },
-    taskBoardAddTaskButtonLabel: {
-        en: "Add Task",
-        tr: "Görev Ekle"
     },
     taskBoardRemainingDaysLabelDateInDays: {
         en: "${num} days remain",
@@ -2431,6 +2435,18 @@ const translations = {
         en: "Cancel",
         tr: "Vazgeç"
     },
+    topicPickerModalNoTopic: {
+        en: "No topic",
+        tr: "Konu yok"
+    },
+    topicPickerModalSelectedCount: {
+        en: "${count} selected",
+        tr: "${count} seçili"
+    },
+    topicPickerModalTaskTopicTitle: {
+        en: "Change Task Topic",
+        tr: "İşin Konusunu Değiştir"
+    },
     newTaskFormPickTopicButtonLabel: {
         en: "Assign a topic",
         tr: "Bir konu ata"
@@ -2447,6 +2463,10 @@ const translations = {
         en: "Team Members",
         tr: "Ekip Üyeleri"
     },
+    teamMemberPickerModalNoMember: {
+        en: "No member",
+        tr: "Üye yok"
+    },
     teamMemberPickerModalFilterPlaceholder: {
         en: "Filter by username",
         tr: "Kullanıcı adına göre filtrele"
@@ -2454,6 +2474,10 @@ const translations = {
     teamMemberPickerModalEmptyState: {
         en: "No team member found",
         tr: "Hiçbir ekip üyesi bulunamadı"
+    },
+    teamMemberPickerModalSelectedCount: {
+        en: "${count} selected",
+        tr: "${count} seçili"
     },
     teamMemberPickerModalSelectButton: {
         en: "Select",
@@ -2575,17 +2599,9 @@ const translations = {
         en: "Before",
         tr: "Önce"
     },
-    taskListTitleAndViewTypeListTooltip: {
-        en: "List View",
-        tr: "Liste Görünümü"
-    },
     taskListTitleAndViewTypeListLabel: {
         en: "List",
         tr: "Liste"
-    },
-    taskListTitleAndViewTypeStatusColumnsTooltip: {
-        en: "Status",
-        tr: "Durum"
     },
     taskListTitleAndViewTypeStatusColumnsLabel: {
         en: "Status",
@@ -2615,10 +2631,6 @@ const translations = {
         en: "Pick color for board",
         tr: "Renk Seç"
     },
-    taskBoardColorLabel: {
-        en: "Color Code",
-        tr: "Renk Kodu"
-    },
     activeTasksPageTitle: {
         en: "Active Tasks",
         tr: "Aktif Görevler"
@@ -2630,6 +2642,10 @@ const translations = {
     backlogTasksPageTitle: {
         en: "Backlogged Tasks",
         tr: "Geri Plandaki Görevler"
+    },
+    quickFilterBarAll: {
+        en: "All",
+        tr: "Tümü"
     },
     quickFilterBarThisWeek: {
         en: "This Week",
@@ -2924,8 +2940,8 @@ const translations = {
         tr: "Basit Ortak Çalışma Alanı"
     },
     workspaceInfoTabWorkspaceType_Collaborative_BASIC_detail: {
-        en: "Work with up to 3 people. File sharing not allowed.",
-        tr: "3 Kişiye kadar birlikte çalışılabilir. Dosya paylaşımı yapılamaz."
+        en: "Work with up to 2 people. File sharing not allowed.",
+        tr: "2 Kişiye kadar birlikte çalışılabilir. Dosya paylaşımı yapılamaz."
     },
     workspaceInfoTabWorkspaceType_Collaborative_PRO: {
         en: "Professional Collaborative Workspace",
@@ -3060,8 +3076,8 @@ const translations = {
         tr: "Sınırsız proje"
     },
     pricesPageBasicFeature_collaborative: {
-        en: "Create collaborative workspaces and work with up to 3 people.",
-        tr: "Kolektif çalışma alanları yaratarak 3 Kişiye kadar birlikte çalışın."
+        en: "Create collaborative workspaces and work with up to 2 people.",
+        tr: "Kolektif çalışma alanları yaratarak 2 Kişiye kadar birlikte çalışın."
     },
     pricesPageBasicFeature_Features: {
         en: "Features included: ",
@@ -3346,6 +3362,10 @@ const translations = {
     workspaceSwitchModalTitle: {
         en: "Switch Workspace",
         tr: "Çalışma Alanını Değiştir"
+    },
+    workspaceSwitchedToast: {
+        en: "Switched to workspace ${title}",
+        tr: "${title} çalışma alanına geçildi"
     },
     moreMenuActionModalTitle: {
         en: "More",
@@ -5284,8 +5304,8 @@ const translations = {
         tr: "İstediğiniz zaman Pro'ya yükseltin, Sıfır Risk!"
     },
     landingPageStartFreeText: {
-        en: "Jinear is free for up to 3 people with unlimited projects. As your business grows, upgrade the subscription to Pro Plan. <br> <br> <a href='/register'><b>Give It a Try!</b></a>",
-        tr: "Jinear, sınırsız proje ile 3 kişiye kadar ücretsizdir. İşletmeniz büyüdükçe, aboneliğinizi Pro Plan'a yükseltin. <br> <br> <a href='/register'><b>Hemen Deneyin!</b></a>"
+        en: "Jinear is free for up to 2 people with unlimited projects. As your business grows, upgrade the subscription to Pro Plan. <br> <br> <a href='/register'><b>Give It a Try!</b></a>",
+        tr: "Jinear, sınırsız proje ile 2 kişiye kadar ücretsizdir. İşletmeniz büyüdükçe, aboneliğinizi Pro Plan'a yükseltin. <br> <br> <a href='/register'><b>Hemen Deneyin!</b></a>"
     },
     landingPageHeroFeature1Title: {
         en: "Your tasks. Your server.",
@@ -5589,7 +5609,7 @@ const translations = {
     },
     materialListRowAccessOnlyYouTooltip: {
         en: "Only You",
-        tr: "Yanlızca Siz"
+        tr: "Yalnızca Siz"
     },
     materialListRowGrainedAccessAccountCount: {
         en: "{number} User(s)",
@@ -5632,13 +5652,17 @@ const translations = {
         en: "Only {user} can access this file.",
         tr: "Bu dosyaya yalnızca {user} erişebilir."
     },
-    materialAccessSaving: {
-        en: "Saving",
-        tr: "Kayıt ediliyor"
-    },
     materialAccessListMembersTitle: {
-        en: "Workspace members that can access file",
-        tr: "Dosyaya erişebilecek alışma alanı üyeleri"
+        en: "Choose who can access",
+        tr: "Erişebilecek üyeleri seçin"
+    },
+    materialAccessTypeSectionTitle: {
+        en: "Who can access",
+        tr: "Kimler erişebilir"
+    },
+    materialAccessTypeOwnerOnlyLabel: {
+        en: "Only Owner",
+        tr: "Yalnızca Oluşturan"
     },
     materialAccessListAdd: {
         en: "Add",
@@ -5646,7 +5670,11 @@ const translations = {
     },
     materialAccessListRevoke: {
         en: "Revoke",
-        tr: "Sil"
+        tr: "Kaldır"
+    },
+    materialAccessListOwner: {
+        en: "Owner",
+        tr: "Oluşturan"
     },
     materialAccessUpdated: {
         en: "File access updated successfully.",
@@ -5911,8 +5939,8 @@ const translations = {
         tr: "Bulutta başlayın"
     },
     landingPageBottomCtaCloudText: {
-        en: "Free for up to 3 people. No credit card.",
-        tr: "3 kişiye kadar ücretsiz. Kredi kartı gerekmez."
+        en: "Free for up to 2 people. No credit card.",
+        tr: "2 kişiye kadar ücretsiz. Kredi kartı gerekmez."
     },
     landingPageBottomCtaCloudBtn: {
         en: "Create a free account",
@@ -6121,7 +6149,7 @@ const translations = {
     },
     notebookDraftsTitle: {
         en: 'Drafts',
-        tr: 'Tasklaklar'
+        tr: 'Taslaklar'
     },
     notebookEmptyStateTitle: {
         en: 'No notes yet',
@@ -6150,6 +6178,10 @@ const translations = {
     untitledNote: {
         en: 'Untitled',
         tr: 'Başlıksız'
+    },
+    taskLinkingNoteListTitle: {
+        en: "Notes mentioning this task",
+        tr: "Bu görevden bahseden notlar"
     },
     draftCouldNotBeSaved: {
         en: "Couldn't be saved, open to recover",
@@ -7128,6 +7160,30 @@ const translations = {
         en: "Mitten",
         tr: "Eldiven"
     },
+    themePickerCursorHoverHint: {
+        en: "Hover a tile to try it",
+        tr: "Denemek için bir kutunun üzerine gelin"
+    },
+    themePickerCursorUnavailableHint: {
+        en: "This device has no mouse cursor",
+        tr: "Bu cihazda fare imleci yok"
+    },
+    themePickerFontMonoTag: {
+        en: "Mono",
+        tr: "Mono"
+    },
+    themePickerPreviewLabel: {
+        en: "Preview",
+        tr: "Önizleme"
+    },
+    themePickerPreviewTitle: {
+        en: "Ship the onboarding flow",
+        tr: "Tanıtım akışını yayına al"
+    },
+    themePickerPreviewText: {
+        en: "Review the pricing page copy with design before Friday",
+        tr: "Fiyat sayfası metnini cumadan önce tasarımla birlikte gözden geçir"
+    },
     themePickerOpenButtonTitle: {
         en: "Change theme",
         tr: "Temayı değiştir"
@@ -7256,6 +7312,422 @@ const translations = {
     noteHistoryRestoreAreYouSureConfirmLabel: {
         en: "Restore",
         tr: "Geri yükle"
+    },
+    workspaceSettingsPageCustomFieldsTab: {
+        en: "Custom fields",
+        tr: "Özel alanlar"
+    },
+    workspaceCustomFieldsTabDescription: {
+        en: "Fields for the tasks of all teams in this workspace. Tasks show them before the team fields.",
+        tr: "Bu çalışma alanındaki tüm ekiplerin görevleri için alanlar. Görevler bu alanları ekip alanlarından önce gösterir."
+    },
+    workspaceCustomFieldsTabEmpty: {
+        en: "This workspace has no custom fields.",
+        tr: "Bu çalışma alanında özel alan yok."
+    },
+    workspaceCustomFieldsTabFieldCount: {
+        en: "${count} of ${limit} workspace fields",
+        tr: "Çalışma alanı alanları: ${count} / ${limit}"
+    },
+    taskCustomFieldType_TEXT: {
+        en: "Text",
+        tr: "Metin"
+    },
+    taskCustomFieldType_NUMBER: {
+        en: "Number",
+        tr: "Sayı"
+    },
+    taskCustomFieldType_SELECT: {
+        en: "Select",
+        tr: "Seçim"
+    },
+    taskCustomFieldType_MEMBER: {
+        en: "Member",
+        tr: "Üye"
+    },
+    taskCustomFieldType_DATE: {
+        en: "Date",
+        tr: "Tarih"
+    },
+    taskCustomFieldType_CHECKBOX: {
+        en: "Checkbox",
+        tr: "Onay kutusu"
+    },
+    taskCustomFieldDefinitionOptionCountOne: {
+        en: "1 option",
+        tr: "1 seçenek"
+    },
+    taskCustomFieldDefinitionOptionCountMany: {
+        en: "${count} options",
+        tr: "${count} seçenek"
+    },
+    taskCustomFieldDefinitionDecimalPlacesOne: {
+        en: "1 decimal place",
+        tr: "1 ondalık basamak"
+    },
+    taskCustomFieldDefinitionDecimalPlacesMany: {
+        en: "${count} decimal places",
+        tr: "${count} ondalık basamak"
+    },
+    taskCustomFieldDefinitionAllowsMultipleValues: {
+        en: "Many values",
+        tr: "Birden çok değer"
+    },
+    taskCustomFieldDefinitionRequired: {
+        en: "Required",
+        tr: "Zorunlu"
+    },
+    taskCustomFieldDefinitionShownOnTaskRow: {
+        en: "On task rows and cards",
+        tr: "Görev satırlarında ve kartlarında"
+    },
+    taskCustomFieldDefinitionDragTooltip: {
+        en: "Drag to reorder",
+        tr: "Sıralamak için sürükleyin"
+    },
+    taskCustomFieldDefinitionMoveUpTooltip: {
+        en: "Move up",
+        tr: "Yukarı taşı"
+    },
+    taskCustomFieldDefinitionMoveDownTooltip: {
+        en: "Move down",
+        tr: "Aşağı taşı"
+    },
+    workspaceCustomFieldsTabNewFieldButton: {
+        en: "New field",
+        tr: "Yeni alan"
+    },
+    taskCustomFieldDefinitionEditTooltip: {
+        en: "Edit",
+        tr: "Düzenle"
+    },
+    taskCustomFieldDefinitionDeleteTooltip: {
+        en: "Delete",
+        tr: "Sil"
+    },
+    taskCustomFieldRemoveAreYouSureTitle: {
+        en: "Delete ${name}?",
+        tr: "${name} silinsin mi?"
+    },
+    taskCustomFieldRemoveAreYouSureText: {
+        en: "All tasks lose their values for this field. You cannot undo this.",
+        tr: "Tüm görevler bu alandaki değerlerini kaybeder. Bunu geri alamazsın."
+    },
+    taskCustomFieldRemoveAreYouSureConfirmLabel: {
+        en: "Delete",
+        tr: "Sil"
+    },
+    taskCustomFieldEditorModalNewWorkspaceFieldTitle: {
+        en: "New workspace field",
+        tr: "Çalışma alanı için yeni alan"
+    },
+    taskCustomFieldEditorModalEditTitle: {
+        en: "Edit field",
+        tr: "Alanı düzenle"
+    },
+    taskCustomFieldEditorNameLabel: {
+        en: "Name",
+        tr: "Ad"
+    },
+    taskCustomFieldEditorDescriptionLabel: {
+        en: "Description",
+        tr: "Açıklama"
+    },
+    taskCustomFieldEditorOptionalHint: {
+        en: "Optional",
+        tr: "İsteğe bağlı"
+    },
+    taskCustomFieldEditorTypeLabel: {
+        en: "Type",
+        tr: "Tür"
+    },
+    taskCustomFieldEditorTypeHint: {
+        en: "You cannot change it later.",
+        tr: "Sonra değiştiremezsin."
+    },
+    taskCustomFieldEditorTypeLockedHint: {
+        en: "You cannot change the type of a field.",
+        tr: "Bir alanın türünü değiştiremezsin."
+    },
+    taskCustomFieldTypeDetail_TEXT: {
+        en: "Short text",
+        tr: "Kısa metin"
+    },
+    taskCustomFieldTypeDetail_NUMBER: {
+        en: "Points, hours",
+        tr: "Puan, saat"
+    },
+    taskCustomFieldTypeDetail_SELECT: {
+        en: "From a list",
+        tr: "Listeden"
+    },
+    taskCustomFieldTypeDetail_MEMBER: {
+        en: "Team members",
+        tr: "Ekip üyeleri"
+    },
+    taskCustomFieldTypeDetail_DATE: {
+        en: "A day",
+        tr: "Bir gün"
+    },
+    taskCustomFieldTypeDetail_CHECKBOX: {
+        en: "Yes or no",
+        tr: "Evet ya da hayır"
+    },
+    taskCustomFieldEditorOptionsLabel: {
+        en: "Options",
+        tr: "Seçenekler"
+    },
+    taskCustomFieldEditorOptionsSaveAtOnceHint: {
+        en: "Option changes save at once.",
+        tr: "Seçenek değişiklikleri hemen kaydedilir."
+    },
+    taskCustomFieldEditorDecimalPlacesLabel: {
+        en: "Decimal places",
+        tr: "Ondalık basamak"
+    },
+    taskCustomFieldEditorAllowMultipleValuesLabel: {
+        en: "Allow many values",
+        tr: "Birden çok değere izin ver"
+    },
+    taskCustomFieldEditorAllowMultipleOptionsDetail: {
+        en: "A task can have more than one option. You cannot change it later.",
+        tr: "Bir görev birden çok seçenek alabilir. Sonra değiştiremezsin."
+    },
+    taskCustomFieldEditorAllowMultipleMembersDetail: {
+        en: "A task can have more than one member. You cannot change it later.",
+        tr: "Bir görev birden çok üye alabilir. Sonra değiştiremezsin."
+    },
+    taskCustomFieldEditorAllowsMultipleValuesLocked: {
+        en: "A task can have many values. You cannot change this.",
+        tr: "Bir görev birden çok değer alabilir. Bu değiştirilemez."
+    },
+    taskCustomFieldEditorAllowsSingleValueLocked: {
+        en: "A task can have one value. You cannot change this.",
+        tr: "Bir görev tek değer alabilir. Bu değiştirilemez."
+    },
+    taskCustomFieldEditorMembersCanAddOptionsLabel: {
+        en: "Members can add options",
+        tr: "Üyeler seçenek ekleyebilir"
+    },
+    taskCustomFieldEditorMembersCanAddOptionsDetail: {
+        en: "Members create a new option from the picker in a task.",
+        tr: "Üyeler bir görevdeki seçiciden yeni seçenek oluşturabilir."
+    },
+    taskCustomFieldEditorNoTypeSettings: {
+        en: "This type has no more settings.",
+        tr: "Bu türün başka ayarı yok."
+    },
+    taskCustomFieldEditorRequiredLabel: {
+        en: "Required",
+        tr: "Zorunlu"
+    },
+    taskCustomFieldEditorRequiredDetail: {
+        en: "A new task must have a value.",
+        tr: "Yeni bir görevin bu alanda değeri olmalı."
+    },
+    taskCustomFieldEditorShowOnTaskRowLabel: {
+        en: "Show on task rows and cards",
+        tr: "Görev satırlarında ve kartlarında göster"
+    },
+    taskCustomFieldEditorShowOnTaskRowDetail: {
+        en: "The value shows in task lists and on board cards.",
+        tr: "Değer görev listelerinde ve pano kartlarında görünür."
+    },
+    taskCustomFieldEditorCancelButton: {
+        en: "Cancel",
+        tr: "Vazgeç"
+    },
+    taskCustomFieldEditorSaveButton: {
+        en: "Save",
+        tr: "Kaydet"
+    },
+    taskCustomFieldEditorCreateButton: {
+        en: "Create field",
+        tr: "Alanı oluştur"
+    },
+    taskCustomFieldOptionDragTooltip: {
+        en: "Drag to reorder",
+        tr: "Sıralamak için sürükleyin"
+    },
+    taskCustomFieldOptionColorLabel: {
+        en: "Option color",
+        tr: "Seçenek rengi"
+    },
+    taskCustomFieldOptionLabelLabel: {
+        en: "Option label",
+        tr: "Seçenek etiketi"
+    },
+    taskCustomFieldOptionRemoveTooltip: {
+        en: "Remove option",
+        tr: "Seçeneği kaldır"
+    },
+    taskCustomFieldOptionNewOptionPlaceholder: {
+        en: "New option",
+        tr: "Yeni seçenek"
+    },
+    taskCustomFieldOptionAddButton: {
+        en: "Add",
+        tr: "Ekle"
+    },
+    taskCustomFieldOptionLabelTaken: {
+        en: "An option with the label \"${label}\" already exists.",
+        tr: "\"${label}\" etiketli bir seçenek zaten var."
+    },
+    taskCustomFieldOptionLimitReached: {
+        en: "A field can have up to ${limit} options.",
+        tr: "Bir alanın en fazla ${limit} seçeneği olabilir."
+    },
+    taskCustomFieldOptionRemoveAreYouSureTitle: {
+        en: "Remove this option?",
+        tr: "Bu seçenek kaldırılsın mı?"
+    },
+    taskCustomFieldOptionRemoveAreYouSureText: {
+        en: "Tasks keep this value, and it shows as deleted. You cannot pick it again.",
+        tr: "Görevler bu değeri korur ve değer silinmiş olarak görünür. Bu seçeneği bir daha seçemezsin."
+    },
+    taskCustomFieldOptionRemoveAreYouSureConfirmLabel: {
+        en: "Remove",
+        tr: "Kaldır"
+    },
+    taskCustomFieldEditorModalNewTeamFieldTitle: {
+        en: "New field for ${teamName}",
+        tr: "${teamName} için yeni alan"
+    },
+    teamSettingsPageGeneralTab: {
+        en: "General",
+        tr: "Genel"
+    },
+    teamSettingsPageWorkflowTab: {
+        en: "Workflow",
+        tr: "İş Akışı"
+    },
+    teamSettingsPageCustomFieldsTab: {
+        en: "Custom fields",
+        tr: "Özel alanlar"
+    },
+    teamCustomFieldSettingsDescription: {
+        en: "Extra fields for the tasks of this team. Tasks show the workspace fields first.",
+        tr: "Bu ekibin görevleri için ek alanlar. Görevler önce çalışma alanı alanlarını gösterir."
+    },
+    teamCustomFieldSettingsWorkspaceFieldsGroupLabel: {
+        en: "From workspace",
+        tr: "Çalışma alanından"
+    },
+    teamCustomFieldSettingsWorkspaceFieldsGroupHint: {
+        en: "Edit them in workspace settings",
+        tr: "Çalışma alanı ayarlarında düzenle"
+    },
+    teamCustomFieldSettingsWorkspaceFieldsGroupReadOnlyHint: {
+        en: "Workspace admins edit these fields.",
+        tr: "Bu alanları çalışma alanı yöneticileri düzenler."
+    },
+    teamCustomFieldSettingsWorkspaceFieldsEmpty: {
+        en: "No workspace fields yet. Workspace fields show on the tasks of every team.",
+        tr: "Henüz çalışma alanı alanı yok. Çalışma alanı alanları her ekibin görevlerinde görünür."
+    },
+    teamCustomFieldSettingsWorkspaceFieldsEmptyLink: {
+        en: "Add them in workspace settings",
+        tr: "Çalışma alanı ayarlarından ekle"
+    },
+    teamCustomFieldSettingsTeamOwnFieldsGroupLabel: {
+        en: "This team",
+        tr: "Bu ekip"
+    },
+    teamCustomFieldSettingsTeamOwnFieldsEmpty: {
+        en: "This team has no custom fields of its own.",
+        tr: "Bu ekibin kendi özel alanı yok."
+    },
+    teamCustomFieldSettingsNewFieldButton: {
+        en: "New field",
+        tr: "Yeni alan"
+    },
+    teamCustomFieldSettingsFieldCount: {
+        en: "${count} of ${limit} team fields",
+        tr: "Ekip alanları: ${count} / ${limit}"
+    },
+    taskCustomFieldsSectionTitle: {
+        en: "Fields",
+        tr: "Alanlar"
+    },
+    taskCustomFieldsSectionManageButton: {
+        en: "Manage",
+        tr: "Yönet"
+    },
+    taskCustomFieldValueEmpty: {
+        en: "Empty",
+        tr: "Boş"
+    },
+    taskCustomFieldValueOptionDeleted: {
+        en: "Option deleted",
+        tr: "Seçenek silindi"
+    },
+    taskCustomFieldValueChecked: {
+        en: "Yes",
+        tr: "Evet"
+    },
+    taskCustomFieldValueUnchecked: {
+        en: "No",
+        tr: "Hayır"
+    },
+    taskCustomFieldValueRequiredCannotBeEmpty: {
+        en: "This field is required, so it cannot be empty.",
+        tr: "Bu alan zorunlu, boş bırakılamaz."
+    },
+    taskCustomFieldValueNotANumber: {
+        en: "Write a number, for example 12.5.",
+        tr: "Bir sayı yaz, örneğin 12,5."
+    },
+    taskCustomFieldValueWholeNumberOnly: {
+        en: "Write a whole number.",
+        tr: "Tam sayı yaz."
+    },
+    taskCustomFieldValueTooManyDecimalPlaces: {
+        en: "Use up to ${count} decimal places.",
+        tr: "En fazla ${count} ondalık basamak kullan."
+    },
+    taskCustomFieldValueTooManyDigits: {
+        en: "Use up to ${count} digits.",
+        tr: "En fazla ${count} basamak kullan."
+    },
+    newTaskFormRequiredCustomFieldsMissing: {
+        en: "Fill in the required fields: ${fieldNames}",
+        tr: "Zorunlu alanları doldur: ${fieldNames}"
+    },
+    taskCustomFieldOptionPickerSearchPlaceholder: {
+        en: "Search options",
+        tr: "Seçeneklerde ara"
+    },
+    taskCustomFieldOptionPickerSearchOrCreatePlaceholder: {
+        en: "Search or create an option",
+        tr: "Seçenek ara veya oluştur"
+    },
+    taskCustomFieldOptionPickerNoValue: {
+        en: "No value",
+        tr: "Değer yok"
+    },
+    taskCustomFieldOptionPickerCreateOption: {
+        en: "Create \"${label}\"",
+        tr: "\"${label}\" oluştur"
+    },
+    taskCustomFieldOptionPickerFieldHasNoOptions: {
+        en: "This field has no options yet.",
+        tr: "Bu alanda henüz seçenek yok."
+    },
+    taskCustomFieldOptionPickerNoOptionMatches: {
+        en: "No option matches your search.",
+        tr: "Aramana uyan seçenek yok."
+    },
+    taskCustomFieldOptionPickerPickedCount: {
+        en: "${count} selected",
+        tr: "${count} seçili"
+    },
+    taskCustomFieldOptionPickerCancelButton: {
+        en: "Cancel",
+        tr: "Vazgeç"
+    },
+    taskCustomFieldOptionPickerDoneButton: {
+        en: "Done",
+        tr: "Tamam"
     },
 
 };

@@ -1,9 +1,10 @@
 import { Fragment } from "react";
 import { Metadata } from "next";
-import BareNav from "@/components/homepage/bareNav/BareNav";
-import BareFooter from "@/components/homepage/bareFooter/BareFooter";
+import SitePage from "@/components/sitePage/SitePage";
+import site from "@/components/sitePage/SitePage.module.scss";
 import { buildMetadata } from "@/utils/seo";
 import { MCP_DOCS_URL } from "@/utils/constants";
+import McpChatDemo from "@/components/mcpChatDemo/McpChatDemo";
 import VideoEmbed from "@/components/videoEmbed/VideoEmbed";
 import {
   MCP_CLIENTS,
@@ -31,93 +32,89 @@ export const metadata: Metadata = buildMetadata({
 
 export default function McpPage() {
   return (
-    <div className={styles.page}>
-      <div className={styles.wrap}>
-        <BareNav />
+    <SitePage>
+      <h1 className={site.pageTitle}>{MCP_PAGE_TITLE}</h1>
+      <p className={site.lede}>{MCP_LEDE}</p>
 
-        <header className={styles.ahead}>
-          <h1 className={styles.title}>{MCP_PAGE_TITLE}</h1>
-          <p className={styles.lede}>{MCP_LEDE}</p>
-        </header>
-
-        <article className={styles.body}>
-          <h2>Connect it</h2>
-          <p>
-            You need a server address. On the hosted version it is{" "}
-            <code>{MCP_SERVER_URL}</code>. On your own server it is your API domain with{" "}
-            <code>/mcp</code> on the end, and every member finds it in their profile with a copy
-            button.
-          </p>
-
-          {MCP_CLIENTS.map((client) => (
-            <Fragment key={client.name}>
-              <h3>In {client.name}</h3>
-              <ol>
-                {client.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-              <VideoEmbed id={client.videoId} title={client.videoTitle} />
-            </Fragment>
-          ))}
-
-          <p>
-            Self-hosting? Your instance has to be reachable from the internet over HTTPS, because those
-            assistants connect from their own servers rather than from your browser. The{" "}
-            <a href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
-              setup guide
-            </a>{" "}
-            covers the configuration, and the proxy to use when your instance is on a private network.
-          </p>
-
-          <h2>What it can do</h2>
-          <p>{mcpToolSummary()}</p>
-          <ul>
-            {MCP_NOTES.map((note) => (
-              <li key={note.lead}>
-                <strong>{note.lead}</strong>
-                {note.rest}
-              </li>
-            ))}
-          </ul>
-
-          <h2>Every tool</h2>
-          <p>
-            Grouped by the permission it asks for. This list shows the hosted version. A self-hosted
-            server can run a different version; it lists its exact tools at your API domain with{" "}
-            <code>{MCP_MANIFEST_PATH}</code> on the end.
-          </p>
-
-          {MCP_SCOPES.map((entry) => {
-            const scopeTools = mcpToolsForScope(entry.scope);
-            return (
-              <section key={entry.scope} className={styles.scope}>
-                <h3>
-                  {entry.label} <code className={styles.scopeCode}>{entry.scope}</code>
-                </h3>
-                <p className={styles.scopeText}>{entry.text}</p>
-                {scopeTools.length > 0 && (
-                  <dl className={styles.toolList}>
-                    {scopeTools.map((tool) => (
-                      <div key={`${entry.scope}-${tool.name}`} className={styles.tool}>
-                        <dt>
-                          <code>{tool.name}</code>
-                          {tool.annotations.readOnlyHint && (
-                            <span className={styles.readOnly}>read only</span>
-                          )}
-                        </dt>
-                        <dd>{tool.description}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </section>
-            );
-          })}
-        </article>
-
-        <BareFooter />
+      <div className={site.pageBody}>
+        <McpChatDemo showConnectLink={false} />
       </div>
-    </div>
+
+      <article className={`${site.articleBody} ${styles.body}`}>
+        <h2>Connect it</h2>
+        <p>
+          You need a server address. On the hosted version it is{" "}
+          <code>{MCP_SERVER_URL}</code>. On your own server it is your API domain with{" "}
+          <code>/mcp</code> on the end, and every member finds it in their profile with a copy
+          button.
+        </p>
+
+        {MCP_CLIENTS.map((client) => (
+          <Fragment key={client.name}>
+            <h3>In {client.name}</h3>
+            <ol>
+              {client.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <VideoEmbed id={client.videoId} title={client.videoTitle} />
+          </Fragment>
+        ))}
+
+        <p>
+          Self-hosting? Your instance has to be reachable from the internet over HTTPS, because those
+          assistants connect from their own servers rather than from your browser. The{" "}
+          <a href={MCP_DOCS_URL} target="_blank" rel="noreferrer">
+            setup guide
+          </a>{" "}
+          covers the configuration, and the proxy to use when your instance is on a private network.
+        </p>
+
+        <h2>What it can do</h2>
+        <p>{mcpToolSummary()}</p>
+        <ul>
+          {MCP_NOTES.map((note) => (
+            <li key={note.lead}>
+              <strong>{note.lead}</strong>
+              {note.rest}
+            </li>
+          ))}
+        </ul>
+
+        <h2>Every tool</h2>
+        <p>
+          Grouped by the permission it asks for. This list shows the hosted version. A self-hosted
+          server can run a different version; it lists its exact tools at your API domain with{" "}
+          <code>{MCP_MANIFEST_PATH}</code> on the end.
+        </p>
+
+        {MCP_SCOPES.map((entry) => {
+          const scopeTools = mcpToolsForScope(entry.scope);
+          return (
+            <section key={entry.scope} className={styles.scope}>
+              <h3>
+                {entry.label} <code className={styles.scopeCode}>{entry.scope}</code>
+              </h3>
+              <p className={styles.scopeText}>{entry.text}</p>
+              {scopeTools.length > 0 && (
+                <dl className={styles.toolList}>
+                  {scopeTools.map((tool) => (
+                    <div key={`${entry.scope}-${tool.name}`} className={styles.tool}>
+                      <dt>
+                        <code>{tool.name}</code>
+                        {tool.annotations.readOnlyHint && (
+                          <span className={styles.readOnly}>Read only</span>
+                        )}
+                      </dt>
+                      <dd>{tool.description}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
+          );
+        })}
+      </article>
+    </SitePage>
   );
 }

@@ -17,7 +17,7 @@ import {
     toReminderRequest,
     validateReminderForm
 } from "../reminderForm";
-import ReminderOptionRow from "../reminderOptionRow/ReminderOptionRow";
+import CheckboxOptionRow from "@/components/checkboxOptionRow/CheckboxOptionRow";
 import ReminderSummary from "../reminderSummary/ReminderSummary";
 import SpecificDateReminderSection from "../specificDateReminderSection/SpecificDateReminderSection";
 import styles from "./NewReminderForm.module.css";
@@ -87,7 +87,7 @@ const NewReminderForm: React.FC<NewReminderFormProps> = ({task, draft, onDraftSa
     return (
         <form autoComplete="off" id="initialize-task-reminder-form" className={styles.form} onSubmit={submit}>
             <div className={styles.options}>
-                <ReminderOptionRow
+                <CheckboxOptionRow
                     id="reminder-at-assigned-date"
                     label={t("taskNewReminderModalOnAssignedDateLabel")}
                     detail={assignedDateHint ? t(assignedDateHint) : formatOptionDate(assignedDate, hasPreciseAssignedDate)}
@@ -96,7 +96,7 @@ const NewReminderForm: React.FC<NewReminderFormProps> = ({task, draft, onDraftSa
                     onChange={atAssignedDate => update({atAssignedDate})}
                 />
                 <GradientLine/>
-                <ReminderOptionRow
+                <CheckboxOptionRow
                     id="reminder-at-due-date"
                     label={t("taskNewReminderModalOnDueDateLabel")}
                     detail={dueDateHint ? t(dueDateHint) : formatOptionDate(dueDate, hasPreciseDueDate)}
@@ -105,14 +105,14 @@ const NewReminderForm: React.FC<NewReminderFormProps> = ({task, draft, onDraftSa
                     onChange={atDueDate => update({atDueDate})}
                 />
                 <GradientLine/>
-                <ReminderOptionRow
+                <CheckboxOptionRow
                     id="reminder-at-specific-date"
                     label={t("taskNewReminderModalSpecificDateLabel")}
                     checked={form.atSpecificDate}
                     onChange={atSpecificDate => update({atSpecificDate})}
                 >
                     <SpecificDateReminderSection form={form} onChange={update} errors={submitted ? errors : {}}/>
-                </ReminderOptionRow>
+                </CheckboxOptionRow>
             </div>
 
             <div className={styles.footer}>

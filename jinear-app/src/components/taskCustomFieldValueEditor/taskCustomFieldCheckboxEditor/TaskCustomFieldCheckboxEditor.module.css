@@ -1,0 +1,25 @@
+.toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.4rem;
+  color: var(--c-text-color);
+  background: none;
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: var(--cursor-pointer);
+}
+
+.toggle:hover:not(:disabled) {
+  background-color: var(--c-primary-shade-0);
+}
+
+.toggle:disabled {
+  cursor: default;
+}
+
+.toggle[aria-checked="true"] svg {
+  color: var(--c-accent);
+}

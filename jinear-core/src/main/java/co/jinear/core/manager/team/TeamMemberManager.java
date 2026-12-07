@@ -92,6 +92,26 @@ public class TeamMemberManager {
         return mapToResponse(teamMemberDtoPage);
     }
 
+    public TeamMemberListingResponse retrieveMembersOfTeamInWorkspace(String workspaceId, String teamId, int page) {
+        String accountId = sessionInfoService.currentAccountId();
+        teamAccessValidator.validateTeamAccess(accountId, workspaceId, teamId);
+        log.info("Retrieve members of team in workspace has started. workspaceId: {}, teamId: {}, page: {}, accountId: {}", workspaceId, teamId, page, accountId);
+        Page<TeamMemberDto> membersOfTeam = teamMemberListingService.retrieveMembersOfTeamsInTeamAndUsernameOrder(workspaceId, List.of(teamId), page);
+        return mapToResponse(membersOfTeam);
+    }
+
+    public TeamMemberListingResponse retrieveMembersOfEveryTeamOfCurrentAccountInWorkspace(String workspaceId, int page) {
+        String accountId = sessionInfoService.currentAccountId();
+        workspaceValidator.validateHasAccess(accountId, workspaceId);
+        log.info("Retrieve members of every team of current account in workspace has started. workspaceId: {}, page: {}, accountId: {}", workspaceId, page, accountId);
+        List<String> teamIdsOfCurrentAccount = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(accountId, workspaceId)
+                .stream()
+                .map(TeamMemberDto::getTeamId)
+                .toList();
+        Page<TeamMemberDto> membersOfTeams = teamMemberListingService.retrieveMembersOfTeamsInTeamAndUsernameOrder(workspaceId, teamIdsOfCurrentAccount, page);
+        return mapToResponse(membersOfTeams);
+    }
+
     public TeamMembershipsResponse retrieveMemberships(String workspaceId) {
         String accountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(accountId, workspaceId);

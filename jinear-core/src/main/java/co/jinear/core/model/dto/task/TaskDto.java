@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.project.MilestoneDto;
 import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
@@ -15,6 +16,7 @@ import lombok.ToString;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Set;
 
 @Getter
@@ -70,4 +72,6 @@ public class TaskDto extends BaseDto {
     private MilestoneDto milestone;
     @Nullable
     private Set<TaskCollaboratorDto> taskCollaborators;
+    @Nullable
+    private List<TaskCustomFieldWithValuesDto> customFieldsWithValues;
 }

@@ -12,12 +12,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TeamMemberListingService {
 
     private final int PAGE_SIZE = 500;
+    private static final int MEMBERS_OF_TEAMS_PAGE_SIZE = 100;
 
     private final TeamMemberRepository teamMemberRepository;
     private final AccountRetrieveService accountRetrieveService;
@@ -29,6 +32,16 @@ public class TeamMemberListingService {
         return teamMemberRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc(teamId, PageRequest.of(page, PAGE_SIZE))
                 .map(teamMemberConverter::map)
                 .map(this::fillAccountDtoIfPresent);
+    }
+
+    public Page<TeamMemberDto> retrieveMembersOfTeamsInTeamAndUsernameOrder(String workspaceId, List<String> teamIds, int page) {
+        log.info("Retrieve members of teams in team and username order has started. workspaceId: {}, teamIds: {}, page: {}", workspaceId, teamIds, page);
+        PageRequest pageRequest = PageRequest.of(page, MEMBERS_OF_TEAMS_PAGE_SIZE);
+        if (teamIds.isEmpty()) {
+            return Page.empty(pageRequest);
+        }
+        return teamMemberRepository.findAllInTeamsOfWorkspaceOrderedByTeamAndUsername(workspaceId, teamIds, pageRequest)
+                .map(teamMemberConverter::map);
     }
 
     private TeamMemberDto fillAccountDtoIfPresent(TeamMemberDto teamMemberDto) {

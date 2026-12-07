@@ -1,8 +1,8 @@
 .container {
     display: flex;
     flex-shrink: 0;
-    width: 44px;
-    height: 28px;
+    width: calc(44px * var(--theme-swatch-scale, 1));
+    height: calc(28px * var(--theme-swatch-scale, 1));
     overflow: hidden;
     border-width: 1px;
     border-style: solid;
@@ -10,7 +10,7 @@
 }
 
 .sidebar {
-    width: 12px;
+    width: calc(12px * var(--theme-swatch-scale, 1));
     height: 100%;
 }
 
@@ -19,24 +19,24 @@
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    gap: 3px;
-    padding: 0 4px;
+    gap: calc(3px * var(--theme-swatch-scale, 1));
+    padding: 0 calc(4px * var(--theme-swatch-scale, 1));
 }
 
 .line {
-    height: 2px;
+    height: calc(2px * var(--theme-swatch-scale, 1));
     width: 100%;
-    border-radius: 1px;
+    border-radius: calc(1px * var(--theme-swatch-scale, 1));
 }
 
 .shortLine {
-    height: 2px;
+    height: calc(2px * var(--theme-swatch-scale, 1));
     width: 60%;
-    border-radius: 1px;
+    border-radius: calc(1px * var(--theme-swatch-scale, 1));
 }
 
 .accent {
-    height: 5px;
-    width: 12px;
-    border-radius: 1px;
+    height: calc(5px * var(--theme-swatch-scale, 1));
+    width: calc(12px * var(--theme-swatch-scale, 1));
+    border-radius: calc(1px * var(--theme-swatch-scale, 1));
 }

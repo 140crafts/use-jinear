@@ -42,7 +42,13 @@ const TeamMemberPickerButton = ({ teamId, register, setValue }: TeamMemberPicker
   };
 
   const popTeamMemberPicker = () => {
-    dispatch(popTeamMemberPickerModal({ visible: true, multiple: false, teamId, onPick: onModalPick }));
+    dispatch(popTeamMemberPickerModal({
+      visible: true,
+      multiple: false,
+      teamId,
+      currentAccountId: selectedTeamMember?.accountId,
+      onPick: onModalPick
+    }));
   };
 
   const deselect = () => {

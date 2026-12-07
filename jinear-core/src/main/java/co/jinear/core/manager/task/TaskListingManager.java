@@ -19,12 +19,14 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectTeamListingService;
 import co.jinear.core.service.task.TaskListingService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -47,6 +49,7 @@ public class TaskListingManager {
     private final TaskFilterRequestConverter taskFilterRequestConverter;
     private final ProjectTeamListingService projectTeamListingService;
     private final MilestoneRetrieveService milestoneRetrieveService;
+    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskListingPaginatedResponse filterTasks(TaskFilterRequest taskFilterRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -60,7 +63,7 @@ public class TaskListingManager {
 
         TaskSearchFilterVo taskSearchFilterVo = taskFilterRequestConverter.convert(taskFilterRequest, memberships);
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
-        return mapResponse(taskDtoPage);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccount, memberships, taskDtoPage);
     }
 
     private void validateTaskBoardOrder(TaskFilterRequest taskFilterRequest) {
@@ -156,9 +159,11 @@ public class TaskListingManager {
                 });
     }
 
-    private TaskListingPaginatedResponse mapResponse(Page<TaskDto> taskDtoPage) {
+    private TaskListingPaginatedResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<TaskDto> taskDtoPage) {
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
+        Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = new PageImpl<>(tasksWithHiddenRelationsMasked, taskDtoPage.getPageable(), taskDtoPage.getTotalElements());
         TaskListingPaginatedResponse taskListingPaginatedResponse = new TaskListingPaginatedResponse();
-        taskListingPaginatedResponse.setTaskDtoPage(new PageDto<>(taskDtoPage));
+        taskListingPaginatedResponse.setTaskDtoPage(new PageDto<>(taskDtoPageWithHiddenRelationsMasked));
         return taskListingPaginatedResponse;
     }
 

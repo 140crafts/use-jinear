@@ -5,6 +5,8 @@ import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,4 +38,17 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, String> 
     List<TeamMember> findAllByTeamIdAndPassiveIdIsNull(String teamId);
 
     List<TeamMember> findAllByWorkspaceIdAndPassiveIdIsNull(String workspaceId);
+
+    @Query("""
+            select teamMember from TeamMember teamMember
+                left join teamMember.account account
+                left join account.username accountUsername
+            where teamMember.workspaceId = :workspaceId
+                and teamMember.teamId in :teamIds
+                and teamMember.passiveId is null
+            order by teamMember.teamId asc, accountUsername.username asc, teamMember.teamMemberId asc
+            """)
+    Page<TeamMember> findAllInTeamsOfWorkspaceOrderedByTeamAndUsername(@Param("workspaceId") String workspaceId,
+                                                                       @Param("teamIds") List<String> teamIds,
+                                                                       Pageable pageable);
 }

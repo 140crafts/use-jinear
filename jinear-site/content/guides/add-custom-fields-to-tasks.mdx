@@ -1,0 +1,70 @@
+---
+title: "Add custom fields to tasks"
+description: "Track effort, platform, a reviewer or anything else your team needs, with your own fields on the tasks of a team or of the whole workspace."
+pubDate: "2026-12-05"
+order: 2
+tags: ["tasks", "custom fields"]
+videoId: "OoqBTzIsGw8"
+author: "Çağdaş Tunca"
+---
+
+Custom fields add your own data to tasks: an estimate, a platform, a reviewer, a due
+version. A field belongs to one team or to the whole workspace. A task shows the fields
+of the workspace first, then the fields of its team.
+
+Team admins add the fields of their team. Workspace admins add the fields of the
+workspace, and they can also change the fields of every team.
+
+## Field types
+
+- **Text**: short text.
+- **Number**: points or hours, with the number of decimal places that you choose.
+- **Select**: one option from a list, or many options when you allow many values.
+- **Member**: one team member, or many when you allow many values.
+- **Date**: a day.
+- **Checkbox**: yes or no.
+
+You cannot change the type of a field after you create it.
+
+## Add a field to a team
+
+1. Open the team from the side menu.
+2. Select **Team settings**, then the **Custom fields** tab.
+3. Select **New field**.
+4. Type a name, and select a type. A description is optional.
+5. For a Select field, type each option in **New option** and press Enter.
+6. Choose the settings that you need:
+   - **Required**: a new task must have a value.
+   - **Show on task rows and cards**: the value shows in task lists and on the cards of
+     the board.
+7. Select **Create field**.
+
+Every task of the team now has the field.
+
+## Add a field to the whole workspace
+
+Select the settings icon next to the name of the workspace, then **Workspace Settings**.
+Open the **Custom fields** tab and select **New field**. The steps are the same as for a
+team field.
+
+## Fill in a value
+
+Open a task. Under **Fields**, select the field and pick or type the value. A field
+with no value shows "Empty". When the field shows on task rows and cards, the value also
+shows on the board.
+
+## Good to know
+
+- Drag the fields to change their order, or use the up and down arrows.
+- For a Select field, you can let members add options from the picker in a task.
+- When you remove an option, tasks keep it as their value, and it shows as deleted.
+  Nobody can pick it again.
+- When you delete a field, all tasks lose their values for it. You cannot undo this.
+- A team and a workspace can have a limited number of fields. The settings show how
+  many you use.
+
+## AI assistants can use the fields too
+
+When you connect Claude or ChatGPT to Jinear, the assistant reads the fields of each
+team and sets their values when it creates or updates a task. Ask "Set the effort of the
+widgets task to Medium", and it does. See the [MCP page](/mcp) to connect an assistant.

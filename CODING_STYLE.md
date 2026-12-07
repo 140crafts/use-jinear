@@ -3,8 +3,8 @@
 House rules for writing code in this monorepo. Each rule names a real file you can open, so
 the standard stays checkable instead of aspirational.
 
-This is the first version. It covers release compatibility and comments for the whole repo,
-and the Java backend. Frontend sections come later.
+It covers release compatibility and comments for the whole repo, the Java backend, and the
+first rules for `jinear-app`. More frontend sections come later.
 
 ## Release compatibility
 
@@ -88,6 +88,27 @@ Keep it, because it makes the endpoint list easier to read. Reference:
 
 Generated files, such as `jinear-core/jinear-core.ts`, and third-party code keep the comments
 that their generator or their authors wrote.
+
+## Naming
+
+Applies to all code in this repo: classes, methods, variables, parameters, constants, files,
+endpoints and keys.
+
+A name tells everything that the thing holds or does. A long name is correct when the meaning
+needs it. A short name that hides part of the meaning is a defect, because the reader then
+guesses, and a wrong guess becomes a wrong review or a wrong fix.
+
+- Name a method after everything it returns or changes. When a method returns more than its
+  name says, rename the method.
+- Name a variable or a parameter after what it really holds, not after a part of it.
+- Do not shorten a name to make the line shorter. Break the line instead.
+- When a change makes a name partly wrong, rename it in the same change.
+
+- Legitimate: `retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(workspaceId, teamId)` for a
+  method that returns the workspace fields and the fields of one team in one list.
+- Not legitimate: `retrieveTeamFields` for that method, or `teamFields` and `taskFields` for its
+  result. In the first draft of the custom fields in `TaskInitializeManager`, the name
+  `teamFields` made the reader think that the required workspace fields were not checked.
 
 ## Backend - Java
 
@@ -263,3 +284,77 @@ A public endpoint whose body is copied whole into another project is a published
 - It is pretty printed, so the copied file stays readable in a diff. Add the type to
   `config/jackson/PublishedDocumentJsonConfiguration.java`; never turn on indentation on the
   shared `ObjectMapper`.
+
+## Frontend - jinear-app
+
+Applies to `jinear-app/src`. "Font size" and "Colors and themes" are for the CSS and SCSS
+modules. "Hook callbacks" is for the TypeScript.
+
+### Font size
+
+Do not set `font-size` in a component style. The text then uses the size of its parent, and
+the global type scale in `jinear-app/src/styles/app.scss` sets that size: `body` is
+`0.75rem`, and `h1` to `h4`, `.title`, `.subtitle` and `.subtitle2` give the larger sizes.
+A size chosen by eye in one component does not match the text next to it.
+
+- When text must be larger or smaller, use the element or the class from the type scale
+  (`<h3>`, `.subtitle2`) instead of a new value.
+- Set `font-size` only when the design gives a size for that element, and you know why the
+  type scale cannot give it. Without that information, leave `font-size` out.
+
+- Legitimate: the username `<span>` in
+  `jinear-app/src/components/modal/materialAccessModal/materialAccessList/MaterialAccessList.tsx`
+  has no `font-size`, so it matches the rest of the modal.
+- Not legitimate: the first version of `.ownerLabel` in the same component's
+  `MaterialAccessList.module.css` had `font-size: 0.875rem`. It was larger than the username
+  next to it and looked out of place.
+
+### Colors and themes
+
+The app has many themes: the Jinear themes and themes from VS Code, JetBrains and other popular
+editors, in light and dark. A theme sets the color variables through
+`jinear-app/src/theme/themeVariables.ts`. A color that does not come from these variables stays
+the same on every theme, so it can be unreadable or out of place on some of them.
+
+- Use the theme variables:
+  - backgrounds, surfaces and lines: `--c-primary`, `--c-primary-shade-0`, `--c-primary-shade-1`;
+  - text: `--c-text-color`, `--c-secondary-shade-0`, `--c-secondary-shade-1`;
+  - highlight: `--c-accent`;
+  - error and success states: `--c-ERROR_RED`, `--c-SUCCESS_GREEN`.
+- Do not write a hex or rgb value, or a fixed brand color such as `--c-JINEAR_ORANGE` or
+  `--c-BABY_POWDER`, in a component style.
+- Text on a colored background uses the pair of that background: `--c-on-accent` on
+  `--c-accent`. A color that a user chose, such as a topic color, gets its text color from
+  `getTextColor` in `jinear-app/src/util/colorHelper.ts`. `--c-ERROR_RED` has no pair, so do not
+  put text on a red background.
+- Use color for a state, not for decoration. An action, also a remove action, uses the normal
+  text color, and an icon can show what it does. Keep `--c-ERROR_RED` for an error message or a
+  failed state.
+- Before you finish, look at a new color with one light and one dark theme from the theme picker.
+
+- Legitimate: the `.brandColor` button variant in
+  `jinear-app/src/components/button/index.module.css` uses `--c-accent` with `--c-on-accent`.
+  `jinear-app/src/components/taskDetail/taskActionBar/changeTopicButton/ChangeTopicButton.tsx`
+  uses `getTextColor` for the text on the topic color.
+- Not legitimate: the delete button in
+  `jinear-app/src/components/form/topicForm/TopicForm.module.css` puts the fixed white
+  `--c-BABY_POWDER` on `--c-ERROR_RED`. The first version of the "Görevin Konusunu Kaldır" button
+  in the topic picker used `--c-ERROR_RED` as the text color of a normal action, and it looked
+  wrong.
+
+### Hook callbacks
+
+Pass an arrow function to a React hook: `useEffect`, `useLayoutEffect`, `useMemo`,
+`useCallback` and the other hooks that take a callback.
+
+- Write `useEffect(() => { ... }, [dependencies])`.
+- Do not use a named function expression to tell what the callback does. Give the variables and
+  the functions that the callback uses names that tell it. If the reason cannot be shown in a
+  name and a cleanup would break it, write a short constraint comment (see "Comments").
+
+- Legitimate: the effect in
+  `jinear-app/src/components/modal/taskOverviewModal/TaskOverviewModal.tsx` that closes the modal
+  when the page changes is `useEffect(() => { ... }, [currentPathname, dispatch])`.
+- Not legitimate: the first version of the same effect was
+  `useEffect(function closeWhenALinkInsideNavigatesToAnotherPage() { ... }, [...])`. The name
+  explained the effect, but it broke the arrow function style of the rest of the app.

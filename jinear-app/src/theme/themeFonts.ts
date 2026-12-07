@@ -2,7 +2,7 @@ import type {ThemeFont} from "@/theme/themeTypes";
 
 export const DEFAULT_FONT_ID = "inter";
 
-// Inter is already loaded by styles/fonts.css. The other Google fonts load on demand, only when a user picks them.
+// Inter is already loaded by styles/fonts.css. The other Google fonts load on demand: the picked one, and all of them while the Font & cursor tab is open.
 export const THEME_FONTS: ThemeFont[] = [
     {id: DEFAULT_FONT_ID, name: "Inter", family: `"Inter", sans-serif`},
     {id: "system", name: "System", family: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`},

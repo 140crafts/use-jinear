@@ -1,14 +1,11 @@
 package co.jinear.core.task;
 
-import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.converter.reminder.ReminderConverter;
 import co.jinear.core.converter.task.TaskInitializeVoConverter;
-import co.jinear.core.converter.task.TaskUrlConverter;
+import co.jinear.core.converter.task.customfield.TaskCustomFieldVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.reminder.RepeatType;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
@@ -19,13 +16,16 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
+import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
+import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
+import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.validation.ConstraintViolation;
@@ -51,10 +51,10 @@ class TaskInitializeReminderTest {
 
     private final TaskInitializeService taskInitializeService = Mockito.mock(TaskInitializeService.class);
     private final TeamRetrieveService teamRetrieveService = Mockito.mock(TeamRetrieveService.class);
-    private final WorkspaceRetrieveService workspaceRetrieveService = Mockito.mock(WorkspaceRetrieveService.class);
     private final SessionInfoService sessionInfoService = Mockito.mock(SessionInfoService.class);
     private final TaskInitializeVoConverter taskInitializeVoConverter = Mockito.mock(TaskInitializeVoConverter.class);
     private final TaskReminderOperationService taskReminderOperationService = Mockito.mock(TaskReminderOperationService.class);
+    private final TaskRetrieveService taskRetrieveService = Mockito.mock(TaskRetrieveService.class);
     private final TaskInitializeManager manager = manager();
 
     @BeforeEach
@@ -62,16 +62,15 @@ class TaskInitializeReminderTest {
         Mockito.when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         Mockito.when(teamRetrieveService.checkTeamExistenceWithState("ws-1", "team-1", TeamStateType.ACTIVE)).thenReturn(true);
         Mockito.when(taskInitializeVoConverter.map(any(TaskInitializeRequest.class))).thenReturn(new TaskInitializeVo());
-        Mockito.when(taskInitializeService.initializeTask(any(TaskInitializeVo.class))).thenReturn(task());
-        Mockito.when(teamRetrieveService.retrieveTeam("team-1")).thenReturn(new TeamDto());
-        Mockito.when(workspaceRetrieveService.retrieveWorkspaceWithId("ws-1")).thenReturn(new WorkspaceDto());
+        Mockito.when(taskInitializeService.initializeTaskAndReturnTaskId(any(TaskInitializeVo.class))).thenReturn("task-1");
+        Mockito.when(taskRetrieveService.retrieve("task-1")).thenReturn(task());
     }
 
     @Test
     void aTaskWithoutAReminderCreatesNoReminder() {
         manager.initializeTask(request());
 
-        Mockito.verify(taskInitializeService).initializeTask(any(TaskInitializeVo.class));
+        Mockito.verify(taskInitializeService).initializeTaskAndReturnTaskId(any(TaskInitializeVo.class));
         Mockito.verify(taskReminderOperationService, Mockito.never()).initializeTaskReminders(any());
     }
 
@@ -121,7 +120,7 @@ class TaskInitializeReminderTest {
         assertThatThrownBy(() -> manager.initializeTask(request))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.init.reminder-needs-assigned-date");
-        Mockito.verify(taskInitializeService, Mockito.never()).initializeTask(any());
+        Mockito.verify(taskInitializeService, Mockito.never()).initializeTaskAndReturnTaskId(any());
     }
 
     @Test
@@ -134,7 +133,7 @@ class TaskInitializeReminderTest {
         assertThatThrownBy(() -> manager.initializeTask(request))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.init.reminder-needs-due-date");
-        Mockito.verify(taskInitializeService, Mockito.never()).initializeTask(any());
+        Mockito.verify(taskInitializeService, Mockito.never()).initializeTaskAndReturnTaskId(any());
     }
 
     @Test
@@ -152,25 +151,26 @@ class TaskInitializeReminderTest {
     }
 
     private TaskInitializeManager manager() {
-        FeProperties feProperties = new FeProperties();
-        feProperties.setTaskUrl("https://app.jinear.co/{workspaceName}/task/{taskTag}");
         return new TaskInitializeManager(
                 taskInitializeService,
                 teamRetrieveService,
-                workspaceRetrieveService,
                 sessionInfoService,
                 Mockito.mock(WorkspaceValidator.class),
                 Mockito.mock(TeamAccessValidator.class),
                 taskInitializeVoConverter,
-                new TaskUrlConverter(feProperties),
                 Mockito.mock(TaskActivityService.class),
                 Mockito.mock(TaskBoardAccessValidator.class),
-                Mockito.mock(TaskRetrieveService.class),
+                taskRetrieveService,
                 Mockito.mock(TopicRetrieveService.class),
                 Mockito.mock(ProjectAccessValidator.class),
                 Mockito.mock(MilestoneValidator.class),
                 taskReminderOperationService,
-                Mappers.getMapper(ReminderConverter.class));
+                Mappers.getMapper(ReminderConverter.class),
+                Mockito.mock(TaskCustomFieldRetrieveService.class),
+                Mockito.mock(TaskCustomFieldValueValidator.class),
+                Mockito.mock(TaskCustomFieldVoConverter.class),
+                Mockito.mock(TaskTeamVisibilityMaskService.class),
+                Mockito.mock(TaskAccessValidator.class));
     }
 
     private TaskInitializeRequest request() {

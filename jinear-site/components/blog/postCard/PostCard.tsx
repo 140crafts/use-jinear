@@ -1,33 +1,36 @@
-import React from "react";
 import Link from "next/link";
 import type { PostMeta } from "@/lib/posts";
-import styles from "./PostCard.module.scss";
+import site from "@/components/sitePage/SitePage.module.scss";
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+const SENTENCE_END_PATTERN = /(?<=[.!?])\s+/;
+
+const formatDate = (isoDate: string) =>
+  new Date(isoDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+const capitalized = (word: string) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+
+const leadingSentencesOf = (text: string, sentenceCount: number) =>
+  text.split(SENTENCE_END_PATTERN).slice(0, sentenceCount).join(" ");
 
 interface PostCardProps {
   post: PostMeta;
+  titleLevel: "h2" | "h3";
+  excerptSentenceCount?: number;
 }
 
-/** One post in a list: meta row, title link and description. Shared by the blog listing and the homepage. */
-const PostCard: React.FC<PostCardProps> = ({ post }) => {
+const PostCard = ({ post, titleLevel: TitleTag, excerptSentenceCount }: PostCardProps) => {
+  const firstTag = post.tags?.[0];
+  const excerpt = excerptSentenceCount ? leadingSentencesOf(post.description, excerptSentenceCount) : post.description;
   return (
-    <li className={styles.item}>
-      <div className={styles.meta}>
-        {post.tags?.length ? <span className={styles.tag}>{post.tags[0]}</span> : null}
-        <span className={styles.dot}></span>
+    <li className={site.entry}>
+      <p className={site.meta}>
+        {firstTag && `${capitalized(firstTag)} · `}
         <time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>
-      </div>
-      <h3 className={styles.title}>
+      </p>
+      <TitleTag className={site.entryTitle}>
         <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-      </h3>
-      <p className={styles.excerpt}>{post.description}</p>
+      </TitleTag>
+      <p className={site.entryText}>{excerpt}</p>
     </li>
   );
 };

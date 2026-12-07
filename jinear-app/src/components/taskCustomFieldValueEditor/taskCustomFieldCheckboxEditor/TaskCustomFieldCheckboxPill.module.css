@@ -1,0 +1,27 @@
+.pillContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 18rem;
+}
+
+.pillContent > svg {
+  flex-shrink: 0;
+}
+
+.checkedIcon {
+  color: var(--c-accent);
+}
+
+.singleLineText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.requiredMarker {
+  color: var(--c-secondary-shade-0);
+}

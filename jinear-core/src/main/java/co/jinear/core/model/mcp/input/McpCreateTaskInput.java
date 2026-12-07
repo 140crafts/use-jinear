@@ -2,6 +2,7 @@ package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.mcp.schema.McpField;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,7 +26,7 @@ public class McpCreateTaskInput extends McpWorkspaceScopedInput {
     @McpField("Task body. Plain text or simple HTML.")
     private String description;
 
-    @McpField("Account id of the assignee, from list_workspace_members.")
+    @McpField("Account id of the assignee, from list_team_members. The assignee must be a member of the task's team.")
     private String assignedTo;
 
     @JsonDeserialize(using = McpZonedDateTimeDeserializer.class)
@@ -45,6 +46,10 @@ public class McpCreateTaskInput extends McpWorkspaceScopedInput {
     @McpField("Task id of the parent task. The new task becomes its subtask. The parent must be in the same team.")
     private String parentTaskId;
 
-    @McpField("Account ids of the collaborators, from list_workspace_members.")
+    @McpField("Account ids of the collaborators, from list_team_members. Each collaborator must be a member of the task's team.")
     private List<String> collaboratorIds;
+
+    @Valid
+    @McpField("Values for the custom fields of the team, from get_context. Supply one entry for each field that has required true.")
+    private List<McpCustomFieldValueInput> customFieldValues;
 }

@@ -1,11 +1,25 @@
 @use "../../styles/breakpoints.scss" as *;
 
 .container {
+  position: relative;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   text-align: left;
   gap: 0.5rem;
+}
+
+.container:hover {
+  background-color: var(--c-primary-shade-0-op05);
+}
+
+.container button {
+  position: relative;
+  z-index: 1;
+}
+
+.rowThatAdaptsLayoutToItsWidth {
+  container: task-row / inline-size;
 }
 
 .archivedButton {
@@ -26,6 +40,17 @@
   text-align: left !important;
   gap: 0.5rem !important;
   width: 100% !important;
+  min-width: 0 !important;
+}
+
+.button:hover {
+  background-color: transparent !important;
+}
+
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .line {
@@ -39,9 +64,18 @@
   min-width: 5rem;
 }
 
-.rightInfoContainer {
+.taskInfoContainer {
   display: flex;
   flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actionContainer {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
   margin-right: 0.5rem;
@@ -78,20 +112,39 @@
   display: flex;
   flex-direction: row;
   flex: 1;
+  min-width: 0;
+}
+
+@mixin stacked-row-layout {
+  .container {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .mainInfoContainer {
+    flex-basis: 100%;
+  }
+  .taskInfoContainer {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+  // An auto margin and not justify-content: flex-end, so chips that do not fit overflow into the gap before the actions and not past the row's left edge.
+  .taskInfoContainer > :first-child {
+    margin-left: auto;
+  }
+  .taskInfoContainer .topic {
+    min-width: 0;
+  }
+  .actionContainer {
+    margin-bottom: 0.5rem;
+  }
 }
 
 @media (max-width: $tablet) {
-  .container {
-    flex-direction: column;
-  }
-  .button {
-    align-items: flex-start !important;
-  }
-  .title {
-    -webkit-line-clamp: 3;
-  }
-  .rightInfoContainer {
-    align-self: flex-end;
-    margin-bottom: 0.5rem;
-  }
+  @include stacked-row-layout;
+}
+
+@container task-row (max-width: 36rem) {
+  @include stacked-row-layout;
 }

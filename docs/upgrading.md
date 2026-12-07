@@ -16,6 +16,66 @@ turning a new feature on, not for keeping the server running.
 
 ---
 
+## v0.1.1689
+
+Nothing has to change before you pull.
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+**The database updates itself.** Liquibase adds the tables for custom fields. It also gives
+the owner of each file shared with **Selected People With Access** an access row of their
+own.
+
+### API
+
+If you have your own scripts that call the API, check them for these changes:
+
+- `GET /v1/task-board/entry/from-task-board/{taskBoardId}` is removed. Use
+  `POST /v1/task-board/entry/from-task-board/{taskBoardId}/filter` with the body `{}`.
+- The assignee of a task must be a member of the team of the task. This is also true for
+  workspace admins and owners.
+- A subtask or a task relation can point only to a task that you can see.
+
+### Rolling back
+
+Pin the previous images of `jinear-core` and `jinear-app`:
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-core:v0.1.1688
+```
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-app:v0.1.1688
+```
+
+The older version cannot read the activity rows of custom field changes. Hide them before
+it starts:
+
+```bash
+cd ~/jinear
+docker compose stop jinear-core
+docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+UPDATE workspace_activity SET passive_id = 'v0.1.1689-rollback'
+WHERE activity_type = 'TASK_UPDATE_CUSTOM_FIELD';
+SQL
+docker compose up -d
+```
+
+There is no need to restore the database. The older version ignores the custom field
+tables. When you update to v0.1.1689 again, show the hidden rows again:
+
+```bash
+docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+UPDATE workspace_activity SET passive_id = NULL WHERE passive_id = 'v0.1.1689-rollback';
+SQL
+```
+
+---
+
 ## v0.1.1688
 
 ### Before you pull: encrypted values are no longer read

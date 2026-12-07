@@ -9,7 +9,7 @@ import AskAiCard from "@/components/askAi/AskAiCard";
 import {CSPostHogProvider} from "@/components/postHogProvider/CSPostHogProvider";
 
 export const viewport: Viewport = {
-    themeColor: "#fbfaf7",
+    themeColor: "#ffffff",
     width: "device-width",
     initialScale: 1,
 };

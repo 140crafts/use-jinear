@@ -51,12 +51,26 @@ Jinear consists of several projects that work together. Projects lives within si
 - SEO/AI-bot infra: per-route metadata, JSON-LD (Organization / Product /
   BlogPosting), `app/sitemap.ts`, `app/robots.ts` (allows AI crawlers),
   `/llms.txt`, and `/blog/rss.xml`.
-- Reuses jinear-web's design system (`styles/*`) and homepage/pricing components,
-  with the Redux/auth coupling stripped; English-only for now. CTAs link to the
-  app via `NEXT_PUBLIC_APP_URL`.
+- Has its own design system, not jinear-web's: a white page, one 720px column,
+  the system font stack, grey panels and hairlines instead of boxes, blue links
+  with "›", and black primary buttons. Brand orange is only the dot of the
+  wordmark. The tokens are in `styles/variables.css`. Every page renders inside
+  `components/sitePage/SitePage.tsx` (nav, column, footer), and
+  `SitePage.module.scss` holds the shared title, section, list and article
+  classes. Most of `components/homepage/*` is old jinear-web code that no page
+  uses; only `bareNav` and `bareFooter` are live.
+- English-only for now. CTAs link to the app via `NEXT_PUBLIC_APP_URL`.
 - Hosted topology: apex `jinear.co` → jinear-site, `app.jinear.co` → jinear-app.
   Self-host default is unchanged (app stays on the apex); the marketing site is
   an optional, hosted-oriented add-on.
+
+### jinear-tooling
+- Developer tools for the maintainer. Not part of the product, not built in CI and
+  not deployed.
+- `jinear-media-pipeline`: makes the screenshots and videos for jinear-site and
+  social media from a fictional demo workspace. It seeds the demo data through the
+  jinear-core REST API with an instance admin login. The output goes to `out/`
+  (git-ignored), and the maintainer uploads it by hand.
 
 ## Archived / Deprecated Projects (`archive/`)
 
@@ -130,6 +144,33 @@ on them; use them as reference when building their replacements.
 - Prefer adding to existing services over creating new ones; avoid adding new infrastructure dependencies; don't introduce new libraries for problems already solved by the current stack.
 - Any new property, docker compose change etc. should also be added to installation-scripts, docs and if necessary README.md.
 - After a change to the TipTap editor extensions in jinear-app, run `yarn build:note-crdt` and commit `note-crdt.bundle.js`. An old bundle deletes nodes it does not know when an agent edits a note.
+
+## Working Together (hard rule)
+
+Build a large feature together with the maintainer, one part at a time, as in pair
+programming. Never build the whole feature alone in one session.
+
+Why: one large result is too hard to review. When the direction changes halfway, much
+of the work becomes partly wrong, and mistakes hide in it.
+
+A feature is large when it touches more than one layer or project (database, API, MCP,
+jinear-app), or when the result cannot be reviewed in one short sitting. A small fix or
+a change in one layer is not large.
+
+For a large feature:
+
+1. Before you write code, propose a split into small parts. Each part is one reviewable
+   step, for example "tables and entities", "definition endpoints", "value endpoints",
+   "MCP tools". Agree on the split and on the first part.
+2. Build only the agreed part. Then stop and report what changed, what you decided on
+   your own, and the open questions. Make the part small enough that the maintainer can
+   read all of it.
+3. Wait for the review and for an explicit go-ahead before the next part. Do not start
+   the next part on your own judgment, even when the next step looks obvious.
+4. When the direction changes, update the split first, then change the code.
+
+This applies also when the request says "proceed with the feature" or "do the backend
+part". Answer with the split and build only the first part.
 
 ## Coding Style
 

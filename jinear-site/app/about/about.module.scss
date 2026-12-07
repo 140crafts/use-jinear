@@ -1,38 +1,34 @@
-/* The about page reuses the blog's layout (app/blog/blog.module.scss); this is the facts list. */
-
-.facts {
-  margin: 0;
-  border-top: 1px solid var(--border);
+.body .facts {
+  margin-top: 16px;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .fact {
-  display: grid;
-  grid-template-columns: 180px 1fr;
+  display: flex;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
+  border-top: 1px solid var(--hairline);
 
   dt {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    color: var(--ink-3);
-    padding-top: 4px;
+    flex: 0 0 180px;
+    font-size: 15px;
+    color: var(--text-2);
   }
 
   dd {
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
-    font-size: 16px;
   }
 }
 
 @media (max-width: 560px) {
   .fact {
-    grid-template-columns: 1fr;
+    flex-direction: column;
     gap: 2px;
-  }
-}
 
-.body h2 {
-  text-align: left;
+    dt {
+      flex-basis: auto;
+    }
+  }
 }

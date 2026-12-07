@@ -3,27 +3,30 @@ import Link from "next/link";
 import { GITHUB_URL, GITLAB_URL, SELF_HOSTING_DOCS_URL } from "@/utils/constants";
 import styles from "./BareNav.module.scss";
 
+export type BareNavLink = "pricing" | "guides" | "blog";
+
 interface BareNavProps {
-  /** Bolds the current section's link. */
-  active?: "pricing" | "blog";
+  active?: BareNavLink;
 }
 
-const BareNav: React.FC<BareNavProps> = ({ active }) => {
+const BareNav = ({ active }: BareNavProps) => {
+  const classNameOf = (navLink: BareNavLink) => (active === navLink ? styles.here : undefined);
   return (
-    <div className={styles.topbar}>
-      <Link href="/">
-        <span className={styles.wordmark}>
-          JINEAR<span className={styles.dot}>.</span>
-        </span>
+    <nav className={styles.topbar} aria-label="Main">
+      <Link className={styles.wordmark} href="/">
+        JINEAR<span className={styles.dot}>.</span>
       </Link>
-      <nav>
-        <Link className={active === "pricing" ? styles.here : undefined} href="/pricing">
+      <div className={styles.links}>
+        <Link className={classNameOf("pricing")} href="/pricing">
           Pricing
+        </Link>
+        <Link className={classNameOf("guides")} href="/guides">
+          Guides
         </Link>
         <a href={SELF_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">
           Self-hosting
         </a>
-        <Link className={active === "blog" ? styles.here : undefined} href="/blog">
+        <Link className={classNameOf("blog")} href="/blog">
           Blog
         </Link>
         <a href={GITLAB_URL} target="_blank" rel="noreferrer">
@@ -32,8 +35,8 @@ const BareNav: React.FC<BareNavProps> = ({ active }) => {
         <a href={GITHUB_URL} target="_blank" rel="noreferrer">
           GitHub
         </a>
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 };
 

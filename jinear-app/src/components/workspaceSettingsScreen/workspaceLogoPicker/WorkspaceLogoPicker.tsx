@@ -37,7 +37,7 @@ const WorkspaceLogoPicker: React.FC<WorkspaceLogoPickerProps> = ({
   }, [selectedFile]);
 
   const pickPhoto = () => {
-    if (!disabled) {
+    if (disabled) {
       return;
     }
     logger.log({ selectedFilePreview });

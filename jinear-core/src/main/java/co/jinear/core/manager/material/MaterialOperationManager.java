@@ -14,11 +14,13 @@ import co.jinear.core.model.response.material.MaterialInitializeFileUploadRespon
 import co.jinear.core.model.vo.material.MaterialFileInitializeVo;
 import co.jinear.core.model.vo.material.MaterialFolderInitializeVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.material.MaterialAccessService;
 import co.jinear.core.service.material.MaterialAccessValidationService;
 import co.jinear.core.service.material.MaterialOperationService;
 import co.jinear.core.service.material.MaterialRetrieveService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
+import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,15 +35,18 @@ public class MaterialOperationManager {
     private final WorkspaceValidator workspaceValidator;
     private final MaterialOperationService materialOperationService;
     private final MaterialAccessValidationService materialAccessValidationService;
+    private final MaterialAccessService materialAccessService;
     private final MaterialInitializeFolderRequestToVoConverter materialInitializeFolderRequestToVoConverter;
     private final MaterialInitializeFileUploadRequestToVoConverter materialInitializeFileUploadRequestToVoConverter;
     private final MaterialRetrieveService materialRetrieveService;
     private final PassiveService passiveService;
     private final WorkspaceMediaLimitQueryService workspaceMediaLimitQueryService;
+    private final WorkspaceTierValidator workspaceTierValidator;
 
     public BaseResponse initializeFolder(MaterialInitializeFolderRequest materialInitializeFolderRequest, String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
+        workspaceTierValidator.validateWorkspaceCanShareMaterialWithAnyoneWithLink(workspaceId, materialInitializeFolderRequest.getMaterialAccessType());
         log.info("Initialize folder has started. currentAccountId: {}", currentAccountId);
         MaterialFolderInitializeVo materialFolderInitializeVo = materialInitializeFolderRequestToVoConverter.convert(materialInitializeFolderRequest, workspaceId, currentAccountId);
         materialOperationService.initialize(materialFolderInitializeVo);
@@ -71,6 +76,7 @@ public class MaterialOperationManager {
     public MaterialInitializeFileUploadResponse initializeFileUpload(MaterialInitializeFileUploadRequest materialInitializeFileUploadRequest, String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
+        workspaceTierValidator.validateWorkspaceCanShareMaterialWithAnyoneWithLink(workspaceId, materialInitializeFileUploadRequest.getMaterialAccessType());
         workspaceMediaLimitQueryService.validateWorkspaceStorageLimitNotExceeded(workspaceId, materialInitializeFileUploadRequest.getFileSize());
         if (materialInitializeFileUploadRequest.getParentMaterialId() != null) {
             materialAccessValidationService.validateMaterialReadAccess(currentAccountId, materialInitializeFileUploadRequest.getParentMaterialId());
@@ -106,8 +112,10 @@ public class MaterialOperationManager {
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
+        workspaceTierValidator.validateWorkspaceCanShareMaterialWithAnyoneWithLink(materialDto.getWorkspaceId(), materialAccessType);
         log.info("Update access type has started. currentAccountId: {}", currentAccountId);
         materialOperationService.updateAccessType(materialId, materialAccessType, currentAccountId);
+        materialAccessService.giveOwnerAccessIfGrained(materialId, materialDto.getOwnerId(), materialAccessType);
         return new BaseResponse();
     }
 

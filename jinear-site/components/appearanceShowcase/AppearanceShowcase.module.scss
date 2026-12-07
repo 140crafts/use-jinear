@@ -1,0 +1,56 @@
+.clips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // The clips start on a white app page, so a faint inner line keeps the frame visible on the white site.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    pointer-events: none;
+  }
+}
+
+.caption {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.captionName {
+  font-weight: 600;
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .clips {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

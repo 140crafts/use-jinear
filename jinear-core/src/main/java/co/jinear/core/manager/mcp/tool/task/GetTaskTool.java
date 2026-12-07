@@ -5,6 +5,7 @@ import co.jinear.core.manager.mcp.tool.McpTool;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolDefinitionBuilder;
 import co.jinear.core.manager.task.TaskRetrieveManager;
+import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
@@ -30,7 +31,8 @@ public class GetTaskTool implements McpTool {
                 .named("get_task")
                 .title("Get one task")
                 .description("Reads a single task in full by its human readable reference such as ENG-42: its body, collaborators, "
-                             + "relations such as subtasks and blockers, checklists with their items, and the boards it is on. "
+                             + "relations such as subtasks and blockers, checklists with their items, the boards it is on, "
+                             + "and the values of its custom fields. "
                              + "Use it after search_tasks or list_tasks when the details of a specific task are needed. "
                              + "Comments, attachments, reminders and activity have their own list tools.")
                 .input(McpSchemaGenerator.forInput(McpGetTaskInput.class))
@@ -45,7 +47,9 @@ public class GetTaskTool implements McpTool {
         McpGetTaskInput input = args.bind(McpGetTaskInput.class);
         TaskResponse response = taskRetrieveManager.retrieveWithWorkspaceNameAndTeamTagNo(
                 input.getWorkspaceUsername(), input.getTeamTag(), input.getTaskNumber());
-        context.setWorkspaceId(response.getTaskDto().getWorkspaceId());
-        return McpToolResult.of(McpTaskDetailEnvelopeView.of(mcpViewConverter.taskDetail(response.getTaskDto())));
+        TaskDto taskDto = response.getTaskDto();
+        context.setWorkspaceId(taskDto.getWorkspaceId());
+        McpTaskDetailView taskDetailView = mcpViewConverter.taskDetail(taskDto);
+        return McpToolResult.of(McpTaskDetailEnvelopeView.of(taskDetailView));
     }
 }
