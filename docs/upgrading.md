@@ -16,7 +16,7 @@ turning a new feature on, not for keeping the server running.
 
 ---
 
-## v0.1.1689
+## v0.1.1690
 
 Nothing has to change before you pull.
 
@@ -59,18 +59,18 @@ it starts:
 cd ~/jinear
 docker compose stop jinear-core
 docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
-UPDATE workspace_activity SET passive_id = 'v0.1.1689-rollback'
+UPDATE workspace_activity SET passive_id = 'v0.1.1690-rollback'
 WHERE activity_type = 'TASK_UPDATE_CUSTOM_FIELD';
 SQL
 docker compose up -d
 ```
 
 There is no need to restore the database. The older version ignores the custom field
-tables. When you update to v0.1.1689 again, show the hidden rows again:
+tables. When you update to v0.1.1690 again, show the hidden rows again:
 
 ```bash
 docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
-UPDATE workspace_activity SET passive_id = NULL WHERE passive_id = 'v0.1.1689-rollback';
+UPDATE workspace_activity SET passive_id = NULL WHERE passive_id = 'v0.1.1690-rollback';
 SQL
 ```
 
