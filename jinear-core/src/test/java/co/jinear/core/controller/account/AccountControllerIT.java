@@ -3,19 +3,33 @@ package co.jinear.core.controller.account;
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.workspace.AccountsWorkspacePerspectiveDto;
+import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.request.account.ConfirmEmailRequest;
 import co.jinear.core.model.request.account.ResendConfirmEmailRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
+import co.jinear.core.system.JwtHelper;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,6 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AccountControllerIT extends BaseIT {
 
     private static final String ACCOUNT_BASE_URL = "/v1/account";
+    private static final String INSTANCE_FLAG_LIST_URL = "/v1/instance-flag/list";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String UNCONFIRMED_ACCOUNT_ID = "it-account-unconfirmed";
     private static final String GENERATED_ACCOUNT_ID = "it-account-generated";
@@ -34,9 +49,15 @@ class AccountControllerIT extends BaseIT {
     private static final String PASSWORD = "it-password";
     private static final String EMAIL_ALREADY_CONFIRMED_ERROR_CODE = "16002";
     private static final String CONFIRM_EMAIL_CODE_INVALID_ERROR_CODE = "16005";
+    private static final String OTHER_SECRET = "a-secret-that-this-instance-does-not-use";
+    private static final String SESSION_INFO_ID = "it-session-info";
+    private static final Duration SESSION_OFFSET = Duration.ofHours(1);
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Value("${jwt.secret}")
+    private String jwtSecret;
 
     @Test
     void should_retrieve_current_account_with_workspaces_and_session() {
@@ -90,6 +111,74 @@ class AccountControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_session_token_signed_with_another_secret() {
+        List<String> authorities = toAuthorityNames(RoleType.USER);
+        Date expiration = buildDateFromNow(SESSION_OFFSET);
+        String token = buildSignedSessionToken(authorities, expiration, OTHER_SECRET);
+
+        EntityExchangeResult<Void> result = retrieveCurrentAccountWithToken(token);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_unsigned_session_token() {
+        List<String> authorities = toAuthorityNames(RoleType.USER);
+        Date expiration = buildDateFromNow(SESSION_OFFSET);
+        Map<String, Object> claims = buildSessionClaims(authorities);
+        String token = Jwts.builder()
+                .setClaims(claims)
+                .setSubject(OWNER_ACCOUNT_ID)
+                .setExpiration(expiration)
+                .compact();
+
+        EntityExchangeResult<Void> result = retrieveCurrentAccountWithToken(token);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_session_token_with_changed_authorities() {
+        List<String> userAuthorities = toAuthorityNames(RoleType.USER);
+        List<String> adminAuthorities = toAuthorityNames(RoleType.ADMIN);
+        Date expiration = buildDateFromNow(SESSION_OFFSET);
+        String userToken = buildSignedSessionToken(userAuthorities, expiration, jwtSecret);
+        String adminToken = buildSignedSessionToken(adminAuthorities, expiration, OTHER_SECRET);
+        String[] userTokenParts = userToken.split("\\.");
+        String[] adminTokenParts = adminToken.split("\\.");
+        String forgedToken = String.join(".", userTokenParts[0], adminTokenParts[1], userTokenParts[2]);
+
+        EntityExchangeResult<Void> result = retrieveCurrentAccountWithToken(forgedToken);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_expired_session_token_as_unauthorized() {
+        List<String> authorities = toAuthorityNames(RoleType.USER);
+        Duration pastOffset = SESSION_OFFSET.negated();
+        Date expiration = buildDateFromNow(pastOffset);
+        String token = buildSignedSessionToken(authorities, expiration, jwtSecret);
+
+        EntityExchangeResult<Void> result = retrieveCurrentAccountWithToken(token);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @Disabled("JIN-629")
+    void should_ignore_expired_session_token_on_public_endpoint() {
+        List<String> authorities = toAuthorityNames(RoleType.USER);
+        Duration pastOffset = SESSION_OFFSET.negated();
+        Date expiration = buildDateFromNow(pastOffset);
+        String token = buildSignedSessionToken(authorities, expiration, jwtSecret);
+
+        EntityExchangeResult<Void> result = retrieveInstanceFlagsWithToken(token);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
     }
 
     @Test
@@ -269,5 +358,55 @@ class AccountControllerIT extends BaseIT {
         request.setPassword(password);
         request.setCode(code);
         return request;
+    }
+
+    private EntityExchangeResult<Void> retrieveInstanceFlagsWithToken(String token) {
+        return restTestClient.get()
+                .uri(INSTANCE_FLAG_LIST_URL)
+                .header(HttpHeaders.COOKIE, JwtHelper.JWT_COOKIE + "=" + token)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+    }
+
+    private EntityExchangeResult<Void> retrieveCurrentAccountWithToken(String token) {
+        return restTestClient.get()
+                .uri(ACCOUNT_BASE_URL)
+                .header(HttpHeaders.COOKIE, JwtHelper.JWT_COOKIE + "=" + token)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+    }
+
+    private String buildSignedSessionToken(List<String> authorities, Date expiration, String secret) {
+        Map<String, Object> claims = buildSessionClaims(authorities);
+        byte[] signingKey = secret.getBytes(StandardCharsets.UTF_8);
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(OWNER_ACCOUNT_ID)
+                .setExpiration(expiration)
+                .signWith(SignatureAlgorithm.HS512, signingKey)
+                .compact();
+    }
+
+    private Map<String, Object> buildSessionClaims(List<String> authorities) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(JwtHelper.AUTHORITIES, authorities);
+        claims.put(JwtHelper.SESSION_INFO_ID, SESSION_INFO_ID);
+        claims.put(JwtHelper.LOCALE, "EN");
+        return claims;
+    }
+
+    private List<String> toAuthorityNames(RoleType roleType) {
+        return roleType.getGrantedAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+    }
+
+    private Date buildDateFromNow(Duration offset) {
+        Instant now = Instant.now();
+        Instant instant = now.plus(offset);
+        return Date.from(instant);
     }
 }

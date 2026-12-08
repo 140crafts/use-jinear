@@ -53,9 +53,8 @@ public class LoginManager {
     @Transactional
     public AuthResponse emailOtpLoginComplete(AuthCompleteRequest authCompleteRequest, HttpServletResponse response) {
         log.info("Email otp login complete has started. authCompleteRequest: {}", authCompleteRequest);
-        ProviderType providerType = authCompleteRequest.getProvider();
         AuthVo authVo = authVoConverter.map(authCompleteRequest);
-        AuthResponseVo authResponseVo = retrieveStrategyAndAuth(providerType, authVo);
+        AuthResponseVo authResponseVo = retrieveStrategyAndAuth(OTP_MAIL, authVo);
         String token = initializeSessionInfoAndGenerateJwtToken(OTP_MAIL, authResponseVo);
         AuthResponse authResponse = mapResponse(token);
         authCookieManager.addAuthCookie(token, response);

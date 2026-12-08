@@ -1,7 +1,6 @@
 package co.jinear.core.converter.auth;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.request.auth.AuthCompleteRequest;
 import co.jinear.core.model.request.auth.AuthInitializeRequest;
@@ -41,7 +40,6 @@ class AuthVoConverterTest extends BaseTest {
         authCompleteRequest.setEmail(EMAIL);
         authCompleteRequest.setCsrf(CSRF);
         authCompleteRequest.setCode(CODE);
-        authCompleteRequest.setProvider(ProviderType.OTP_MAIL);
         authCompleteRequest.setTimeZone("GMT+03:00");
         authCompleteRequest.setLocale(LocaleType.TR);
 

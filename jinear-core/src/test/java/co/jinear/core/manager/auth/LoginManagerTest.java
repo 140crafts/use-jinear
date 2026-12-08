@@ -128,7 +128,6 @@ class LoginManagerTest extends BaseTest {
     @Test
     void should_complete_email_otp_login_with_session_cookie_locale_and_time_zone() {
         AuthCompleteRequest request = new AuthCompleteRequest();
-        request.setProvider(ProviderType.OTP_MAIL);
         request.setLocale(LocaleType.TR);
         request.setTimeZone(TIME_ZONE);
         AuthVo authVo = new AuthVo();
@@ -157,7 +156,6 @@ class LoginManagerTest extends BaseTest {
     @Test
     void should_not_create_session_when_email_otp_authentication_fails() {
         AuthCompleteRequest request = new AuthCompleteRequest();
-        request.setProvider(ProviderType.OTP_MAIL);
         AuthVo authVo = new AuthVo();
         when(authVoConverter.map(request)).thenReturn(authVo);
         when(authenticationStrategyFactory.getStrategy(ProviderType.OTP_MAIL)).thenReturn(authenticationStrategy);

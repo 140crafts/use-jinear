@@ -2,6 +2,7 @@ package co.jinear.core.service.auth;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
+import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
@@ -16,6 +17,7 @@ import co.jinear.core.service.auth.apple.AppleUserOperationService;
 import co.jinear.core.service.client.apple.SignInWithAppleCallerService;
 import co.jinear.core.service.client.apple.model.IdTokenPayload;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
@@ -144,6 +146,22 @@ class AppleAuthenticationStrategyTest extends BaseTest {
                 .isInstanceOf(BusinessException.class);
 
         verifyNoInteractions(accountRetrieveService, appleUserOperationService, accountInitializeService, accountEmailOwnershipService, accountRoleService);
+    }
+
+    @Test
+    @Disabled("JIN-628")
+    void should_not_log_in_to_existing_account_when_apple_email_is_not_verified() {
+        IdTokenPayload idTokenPayload = buildIdTokenPayload();
+        idTokenPayload.setEmailVerified(Boolean.FALSE);
+        AccountDto accountDto = buildAccountDto(ACCOUNT_ID);
+        AuthVo authVo = buildAuthVo(Boolean.TRUE);
+        when(signInWithAppleCallerService.appleAuth(AUTHORIZATION_CODE, true)).thenReturn(idTokenPayload);
+        Mockito.lenient().when(accountRetrieveService.retrieveByEmailOptional(APPLE_EMAIL)).thenReturn(Optional.of(accountDto));
+
+        assertThatThrownBy(() -> appleAuthenticationStrategy.auth(authVo))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(accountEmailOwnershipService, accountRoleService, accountInitializeService, appleUserOperationService);
     }
 
     private IdTokenPayload buildIdTokenPayload() {

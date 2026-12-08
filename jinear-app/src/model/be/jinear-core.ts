@@ -1532,7 +1532,6 @@ export interface RegisterViaMailRequest extends BaseRequest {
 
 export interface AuthCompleteRequest extends BaseRequest {
     email: string;
-    provider: ProviderType;
     csrf: string;
     code: string;
     timeZone: string;

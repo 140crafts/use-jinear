@@ -6,17 +6,23 @@ import co.jinear.core.model.request.account.register.RegisterViaMailRequest;
 import co.jinear.core.model.request.auth.LoginWithPasswordRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.auth.AuthResponse;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/base_workspace_add.sql")
 @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/base_workspace_revert.sql")
+@SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
 class AccountRegisterControllerIT extends BaseIT {
 
     private static final String REGISTER_URL = "/v1/account/register/email";
@@ -24,6 +30,9 @@ class AccountRegisterControllerIT extends BaseIT {
     private static final String NEW_EMAIL = "newcomer@jinear.test";
     private static final String NEW_PASSWORD = "newcomer-password";
     private static final String OWNER_EMAIL = "owner@jinear.test";
+    private static final String OWNER_EMAIL_IN_CAPITALS = "OWNER@JINEAR.TEST";
+    private static final String OWNER_PASSWORD = "it-password";
+    private static final String CHOSEN_ACCOUNT_ID = "it-chosen-account-id";
     private static final String EMAIL_IN_USE_ERROR_CODE = "16001";
 
     @Autowired
@@ -149,6 +158,92 @@ class AccountRegisterControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
         Integer accountCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account WHERE email = ?", Integer.class, NEW_EMAIL);
         assertThat(accountCount).isZero();
+    }
+
+    @Test
+    void should_keep_existing_password_when_registration_uses_an_email_in_use() {
+        RegisterViaMailRequest request = buildRegisterViaMailRequest(OWNER_EMAIL);
+        register(request);
+
+        EntityExchangeResult<BaseResponse> ownerLogin = loginWithPassword(OWNER_EMAIL, OWNER_PASSWORD);
+        EntityExchangeResult<BaseResponse> registrantLogin = loginWithPassword(OWNER_EMAIL, NEW_PASSWORD);
+
+        assertThat(ownerLogin.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(registrantLogin.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    @Test
+    @Disabled("JIN-627")
+    void should_refuse_registration_when_email_differs_only_in_letter_case() {
+        RegisterViaMailRequest request = buildRegisterViaMailRequest(OWNER_EMAIL_IN_CAPITALS);
+
+        EntityExchangeResult<BaseResponse> result = register(request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EMAIL_IN_USE_ERROR_CODE);
+        Integer accountCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account WHERE LOWER(email) = ?", Integer.class, OWNER_EMAIL);
+        assertThat(accountCount).isEqualTo(1);
+    }
+
+    @Test
+    void should_ignore_account_id_and_roles_sent_with_registration() {
+        Map<String, String> adminRole = Map.of("role", "ADMIN");
+        Map<String, Object> requestBody = Map.of(
+                "email", NEW_EMAIL,
+                "password", NEW_PASSWORD,
+                "accountId", CHOSEN_ACCOUNT_ID,
+                "role", "ADMIN",
+                "roles", List.of(adminRole));
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(REGISTER_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(requestBody)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        String accountId = jdbcTemplate.queryForObject("SELECT account_id FROM account WHERE email = ?", String.class, NEW_EMAIL);
+        List<String> roles = jdbcTemplate.queryForList("SELECT role FROM account_role WHERE account_id = ?", String.class, accountId);
+        assertThat(accountId).isNotEqualTo(CHOSEN_ACCOUNT_ID);
+        assertThat(roles).containsExactly("USER");
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_revert.sql")
+    void should_refuse_registration_when_registration_is_closed() {
+        RegisterViaMailRequest request = buildRegisterViaMailRequest(NEW_EMAIL);
+
+        EntityExchangeResult<BaseResponse> result = register(request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        Integer accountCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account WHERE email = ?", Integer.class, NEW_EMAIL);
+        assertThat(accountCount).isZero();
+    }
+
+    private EntityExchangeResult<BaseResponse> register(RegisterViaMailRequest request) {
+        return restTestClient.post()
+                .uri(REGISTER_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+    }
+
+    private EntityExchangeResult<BaseResponse> loginWithPassword(String email, String password) {
+        LoginWithPasswordRequest request = new LoginWithPasswordRequest();
+        request.setEmail(email);
+        request.setPassword(password);
+        return restTestClient.post()
+                .uri(PASSWORD_LOGIN_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
     }
 
     private RegisterViaMailRequest buildRegisterViaMailRequest(String email) {

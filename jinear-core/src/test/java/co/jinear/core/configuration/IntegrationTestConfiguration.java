@@ -6,6 +6,7 @@ import co.jinear.ratelimiter.resolver.ClientIpResolver;
 import co.jinear.ratelimiter.resolver.DefaultClientIpResolver;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 
 @TestConfiguration
 public class IntegrationTestConfiguration {
@@ -19,5 +20,11 @@ public class IntegrationTestConfiguration {
     public ClientIpResolver clientIpResolver() {
         RateLimitProperties rateLimitProperties = new RateLimitProperties();
         return new DefaultClientIpResolver(rateLimitProperties);
+    }
+
+    @Bean
+    @Primary
+    public FakeGoogleAuthClient fakeGoogleAuthClient() {
+        return new FakeGoogleAuthClient();
     }
 }

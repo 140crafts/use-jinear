@@ -113,7 +113,6 @@ const LoginWith2FaMailModal: React.FC<LoginWith2FaMailModalProps> = ({}) => {
             email: requestTokenResponse?.email,
             csrf: requestTokenResponse?.csrf,
             code,
-            provider: "OTP_MAIL",
             locale: t("localeType") as LocaleType,
             timeZone: format(new Date(), "OOOO"),
         });
