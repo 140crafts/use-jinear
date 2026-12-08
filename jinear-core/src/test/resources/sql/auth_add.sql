@@ -1,0 +1,2 @@
+INSERT INTO token (token_id, related_object, token_type, unique_token, common_token, expires_at, idate) VALUES ('it-token-single-use', 'it-account-member', 'SINGLE_USE_LOGIN_TOKEN', 'it-single-use-unique-token', 'it-single-use-common-token', 4102444800000, CURRENT_TIMESTAMP);
+INSERT INTO token (token_id, related_object, token_type, unique_token, common_token, expires_at, idate) VALUES ('it-token-single-use-expired', 'it-account-member', 'SINGLE_USE_LOGIN_TOKEN', 'it-expired-unique-token', 'it-expired-common-token', 1000, CURRENT_TIMESTAMP);

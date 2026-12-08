@@ -1,0 +1,11 @@
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, idate) VALUES ('jpa-notebook-public', 'jpa-workspace', 'jpa-account-owner', 'Public', NULL, 2, TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, idate) VALUES ('jpa-notebook-private', 'jpa-workspace', 'jpa-account-owner', 'Private', NULL, 0, TIMESTAMP '2026-01-01 11:00:00');
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, idate) VALUES ('jpa-notebook-shared', 'jpa-workspace', 'jpa-account-owner', 'Shared', NULL, 1, TIMESTAMP '2026-01-01 12:00:00');
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, idate) VALUES ('jpa-notebook-shared-left', 'jpa-workspace', 'jpa-account-owner', 'Shared left', NULL, 1, TIMESTAMP '2026-01-01 13:00:00');
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, idate) VALUES ('jpa-notebook-member-own', 'jpa-workspace', 'jpa-account-member', 'Member own', NULL, 0, TIMESTAMP '2026-01-01 14:00:00');
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, passive_id, idate) VALUES ('jpa-notebook-deleted', 'jpa-workspace', 'jpa-account-owner', 'Deleted', NULL, 2, 'jpa-passive', TIMESTAMP '2026-01-01 15:00:00');
+INSERT INTO notebook (notebook_id, workspace_id, owner_id, title, description, visibility, idate) VALUES ('jpa-notebook-other-workspace', 'jpa-workspace-other', 'jpa-account-owner', 'Other workspace', NULL, 2, TIMESTAMP '2026-01-01 16:00:00');
+
+INSERT INTO notebook_member (notebook_member_id, notebook_id, account_id, workspace_id, idate) VALUES ('jpa-notebook-member-shared', 'jpa-notebook-shared', 'jpa-account-member', 'jpa-workspace', TIMESTAMP '2026-01-01 12:30:00');
+INSERT INTO notebook_member (notebook_member_id, notebook_id, account_id, workspace_id, idate) VALUES ('jpa-notebook-member-shared-other', 'jpa-notebook-shared', 'jpa-account-other', 'jpa-workspace', TIMESTAMP '2026-01-01 12:40:00');
+INSERT INTO notebook_member (notebook_member_id, notebook_id, account_id, workspace_id, passive_id, idate) VALUES ('jpa-notebook-member-left', 'jpa-notebook-shared-left', 'jpa-account-member', 'jpa-workspace', 'jpa-passive-left', TIMESTAMP '2026-01-01 13:30:00');

@@ -1,0 +1,21 @@
+SET REFERENTIAL_INTEGRITY FALSE;
+
+DELETE FROM task_feed_item WHERE task_feed_item_id = 'it-task-feed-item';
+DELETE FROM feed WHERE feed_id = 'it-task-feed';
+
+DELETE FROM task_subscription WHERE task_subscription_id IN ('it-task-subscription-first-owner', 'it-task-subscription-first-member');
+
+DELETE FROM task_relation WHERE task_relation_id IN ('it-task-relation-subtask', 'it-task-relation-hidden');
+
+DELETE FROM task WHERE task_id IN ('it-task-first', 'it-task-second', 'it-task-subtask', 'it-task-completed', 'it-task-deleted', 'it-task-hidden-parent', 'it-task-hidden-child', 'it-task-private', 'it-task-outsider');
+
+DELETE FROM topic_seq WHERE topic_seq_id = 9101;
+DELETE FROM topic WHERE topic_id IN ('it-task-topic', 'it-task-topic-private');
+
+DELETE FROM team_workflow_status WHERE team_workflow_status_id IN ('it-task-hidden-status-backlog', 'it-task-private-status-backlog');
+
+DELETE FROM team_member WHERE team_member_id IN ('it-task-team-member-hidden-owner', 'it-task-team-member-hidden-member', 'it-task-team-member-private-owner');
+
+DELETE FROM team WHERE team_id IN ('it-task-team-hidden', 'it-task-team-private');
+
+SET REFERENTIAL_INTEGRITY TRUE;

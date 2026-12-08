@@ -1,0 +1,415 @@
+package co.jinear.core.controller.task;
+
+import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.enumtype.task.TaskRelationType;
+import co.jinear.core.model.request.task.TaskInitializeRequest;
+import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.task.TaskResponse;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+
+import java.time.Duration;
+import java.time.ZonedDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/task_add.sql"})
+@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/task_revert.sql", "classpath:sql/base_workspace_revert.sql"})
+class TaskControllerIT extends BaseIT {
+
+    private static final String TASK_BASE_URL = "/v1/task";
+    private static final String TASK_BY_TAG_URL = "/v1/task/from-workspace/{workspaceName}/{taskTag}";
+    private static final String OWNER_ACCOUNT_ID = "it-account-owner";
+    private static final String MEMBER_ACCOUNT_ID = "it-account-member";
+    private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
+    private static final String WORKSPACE_ID = "it-workspace";
+    private static final String WORKSPACE_USERNAME = "jinear-it";
+    private static final String TEAM_ID = "it-team";
+    private static final String HIDDEN_TEAM_ID = "it-task-team-hidden";
+    private static final String PRIVATE_TEAM_ID = "it-task-team-private";
+    private static final String TOPIC_ID = "it-task-topic";
+    private static final String TOPIC_OF_PRIVATE_TEAM_ID = "it-task-topic-private";
+    private static final String FIRST_TASK_ID = "it-task-first";
+    private static final String HIDDEN_CHILD_TASK_ID = "it-task-hidden-child";
+    private static final String BACKLOG_STATUS_ID = "it-status-backlog";
+    private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
+    private static final String NO_ACCESS_ERROR_CODE = "002";
+    private static final String NOT_FOUND_ERROR_CODE = "001";
+    private static final String NOT_VALID_ERROR_CODE = "003";
+    private static final String ASSIGNED_DATE_AFTER_DUE_DATE_ERROR_CODE = "18001";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void should_initialize_task_with_next_team_and_topic_tag_numbers_when_account_is_team_member() {
+        ZonedDateTime assignedDate = ZonedDateTime.parse("2026-12-10T09:00:00Z");
+        ZonedDateTime dueDate = ZonedDateTime.parse("2026-12-12T17:00:00Z");
+        TaskInitializeRequest request = new TaskInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTopicId(TOPIC_ID);
+        request.setTitle("Prepare the demo");
+        request.setDescription("<p>Show the board</p>");
+        request.setAssignedTo(OWNER_ACCOUNT_ID);
+        request.setAssignedDate(assignedDate);
+        request.setDueDate(dueDate);
+        request.setHasPreciseAssignedDate(true);
+        request.setHasPreciseDueDate(false);
+
+        EntityExchangeResult<TaskResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        TaskDto taskDto = result.getResponseBody().getTaskDto();
+        assertThat(taskDto.getTaskId()).isNotBlank();
+        assertThat(taskDto.getTitle()).isEqualTo("Prepare the demo");
+        assertThat(taskDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
+        assertThat(taskDto.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(taskDto.getTeamTagNo()).isEqualTo(6);
+        assertThat(taskDto.getTopicId()).isEqualTo(TOPIC_ID);
+        assertThat(taskDto.getTopicTagNo()).isEqualTo(2);
+        assertThat(taskDto.getOwnerId()).isEqualTo(MEMBER_ACCOUNT_ID);
+        assertThat(taskDto.getAssignedTo()).isEqualTo(OWNER_ACCOUNT_ID);
+        assertThat(taskDto.getAssignedDate().toInstant()).isEqualTo(assignedDate.toInstant());
+        assertThat(taskDto.getDueDate().toInstant()).isEqualTo(dueDate.toInstant());
+        assertThat(taskDto.getHasPreciseAssignedDate()).isTrue();
+        assertThat(taskDto.getHasPreciseDueDate()).isFalse();
+        assertThat(taskDto.getWorkflowStatusId()).isEqualTo(BACKLOG_STATUS_ID);
+        assertThat(taskDto.getDescription().getValue()).isEqualTo("<p>Show the board</p>");
+        String taskId = taskDto.getTaskId();
+        List<String> subscribedAccountIds = jdbcTemplate.queryForList("select account_id from task_subscription where task_id = ? and passive_id is null", String.class, taskId);
+        assertThat(subscribedAccountIds).containsExactlyInAnyOrder(MEMBER_ACCOUNT_ID, OWNER_ACCOUNT_ID);
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            List<String> activityTypes = jdbcTemplate.queryForList("select activity_type from workspace_activity where task_id = ?", String.class, taskId);
+            assertThat(activityTypes).containsExactly("TASK_INITIALIZED");
+        });
+    }
+
+    @Test
+    void should_initialize_subtask_related_to_its_parent() {
+        TaskInitializeRequest request = new TaskInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTitle("Collect the commits");
+        request.setSubTaskOf(FIRST_TASK_ID);
+
+        EntityExchangeResult<TaskResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        TaskDto taskDto = result.getResponseBody().getTaskDto();
+        assertThat(taskDto.getRelations())
+                .singleElement()
+                .satisfies(relation -> {
+                    assertThat(relation.getRelationType()).isEqualTo(TaskRelationType.SUBTASK);
+                    assertThat(relation.getTaskId()).isEqualTo(taskDto.getTaskId());
+                    assertThat(relation.getRelatedTaskId()).isEqualTo(FIRST_TASK_ID);
+                    assertThat(relation.getRelatedTask().getTitle()).isEqualTo("Write release notes");
+                });
+        String taskId = taskDto.getTaskId();
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            List<String> activityTypes = jdbcTemplate.queryForList("select activity_type from workspace_activity where task_id = ?", String.class, taskId);
+            assertThat(activityTypes).containsExactlyInAnyOrder("TASK_INITIALIZED", "RELATION_INITIALIZED");
+        });
+    }
+
+    @Test
+    void should_refuse_task_initialization_when_account_is_not_in_workspace() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+        assertThat(countTasksWithTitle("Plan the sprint")).isZero();
+    }
+
+    @Test
+    void should_refuse_task_initialization_when_account_is_not_in_team() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(PRIVATE_TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+        assertThat(countTasksWithTitle("Plan the sprint")).isZero();
+    }
+
+    @Test
+    void should_refuse_task_initialization_without_session() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_task_initialization_when_title_is_blank() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        request.setTitle(" ");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_task_initialization_when_assigned_date_is_after_due_date() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        request.setAssignedDate(ZonedDateTime.parse("2026-12-12T09:00:00Z"));
+        request.setDueDate(ZonedDateTime.parse("2026-12-10T09:00:00Z"));
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(ASSIGNED_DATE_AFTER_DUE_DATE_ERROR_CODE);
+        assertThat(countTasksWithTitle("Plan the sprint")).isZero();
+    }
+
+    @Test
+    void should_refuse_subtask_initialization_when_parent_is_hidden_from_account() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(HIDDEN_TEAM_ID);
+        request.setSubTaskOf(HIDDEN_CHILD_TASK_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+        assertThat(countTasksWithTitle("Plan the sprint")).isZero();
+    }
+
+    @Test
+    void should_refuse_task_initialization_when_topic_is_in_another_team() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        request.setTopicId(TOPIC_OF_PRIVATE_TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.PRECONDITION_FAILED);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_VALID_ERROR_CODE);
+        assertThat(countTasksWithTitle("Plan the sprint")).isZero();
+    }
+
+    @Test
+    void should_refuse_task_initialization_when_assignee_is_not_in_workspace() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        request.setAssignedTo(OUTSIDER_ACCOUNT_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+        assertThat(countTasksWithTitle("Plan the sprint")).isZero();
+    }
+
+    @Test
+    void should_retrieve_task_by_workspace_name_and_team_tag() {
+        EntityExchangeResult<TaskResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        TaskDto taskDto = result.getResponseBody().getTaskDto();
+        assertThat(taskDto.getTaskId()).isEqualTo(FIRST_TASK_ID);
+        assertThat(taskDto.getTitle()).isEqualTo("Write release notes");
+        assertThat(taskDto.getTeamTagNo()).isEqualTo(1);
+        assertThat(taskDto.getTopicId()).isEqualTo(TOPIC_ID);
+        assertThat(taskDto.getTopic().getTag()).isEqualTo("api");
+        assertThat(taskDto.getOwnerId()).isEqualTo(OWNER_ACCOUNT_ID);
+        assertThat(taskDto.getAssignedTo()).isEqualTo(MEMBER_ACCOUNT_ID);
+        assertThat(taskDto.getWorkflowStatus().getName()).isEqualTo("Backlog");
+        assertThat(taskDto.getRelatedIn())
+                .singleElement()
+                .satisfies(relation -> {
+                    assertThat(relation.getTaskRelationId()).isEqualTo("it-task-relation-subtask");
+                    assertThat(relation.getTaskId()).isEqualTo("it-task-subtask");
+                    assertThat(relation.getTask().getTitle()).isEqualTo("Draft changelog");
+                });
+    }
+
+    @Test
+    void should_mask_related_task_that_is_hidden_from_team_member() {
+        EntityExchangeResult<TaskResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        TaskDto taskDto = result.getResponseBody().getTaskDto();
+        assertThat(taskDto.getTaskId()).isEqualTo("it-task-hidden-parent");
+        assertThat(taskDto.getRelatedIn())
+                .singleElement()
+                .satisfies(maskedRelation -> {
+                    assertThat(maskedRelation.getTaskRelationId()).isEqualTo("it-task-relation-hidden");
+                    assertThat(maskedRelation.getRelationType()).isEqualTo(TaskRelationType.SUBTASK);
+                    assertThat(maskedRelation.getTaskId()).isNull();
+                    assertThat(maskedRelation.getTask()).isNull();
+                });
+    }
+
+    @Test
+    void should_show_related_task_to_team_admin() {
+        EntityExchangeResult<TaskResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getTaskDto().getRelatedIn())
+                .singleElement()
+                .satisfies(relation -> {
+                    assertThat(relation.getTaskId()).isEqualTo(HIDDEN_CHILD_TASK_ID);
+                    assertThat(relation.getTask().getTitle()).isEqualTo("Secret of owner");
+                });
+    }
+
+    @Test
+    void should_refuse_task_retrieval_when_task_is_hidden_from_team_member() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-2")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_task_retrieval_when_account_is_not_in_team() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "prv-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_task_retrieval_when_account_is_not_in_workspace() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+    }
+
+    @Test
+    void should_return_not_found_when_task_is_deleted() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-5")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_task_retrieval_without_session() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-1")
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private TaskInitializeRequest buildTaskInitializeRequest(String teamId) {
+        TaskInitializeRequest request = new TaskInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(teamId);
+        request.setTitle("Plan the sprint");
+        return request;
+    }
+
+    private Integer countTasksWithTitle(String title) {
+        return jdbcTemplate.queryForObject("select count(*) from task where title = ?", Integer.class, title);
+    }
+}

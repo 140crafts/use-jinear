@@ -1,0 +1,1 @@
+INSERT INTO task (task_id, workspace_id, team_id, owner_id, workflow_status_id, title, team_tag_no, idate) VALUES ('it-note-linked-task', 'it-workspace', 'it-team', 'it-account-owner', 'it-status-backlog', 'Linked from notes', 1, TIMESTAMP '2026-01-06 10:00:00');
