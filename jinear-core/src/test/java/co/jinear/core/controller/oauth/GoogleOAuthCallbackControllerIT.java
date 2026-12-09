@@ -121,7 +121,6 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-623")
     void should_not_log_in_to_existing_account_when_google_email_is_not_verified() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_NOT_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
@@ -134,7 +133,6 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-623")
     void should_not_create_account_when_google_email_is_not_verified() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(NEW_EMAIL, EMAIL_NOT_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);

@@ -67,6 +67,28 @@ class NoteRetrieveServiceTest extends BaseTest {
     }
 
     @Test
+    void should_retrieve_optional_active_note() {
+        Note note = buildNote(NOTE_ID);
+        NoteDto noteDto = buildNoteDto(NOTE_ID);
+        when(noteRepository.findByNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(Optional.of(note));
+        when(noteDtoConverter.convert(note)).thenReturn(noteDto);
+
+        Optional<NoteDto> result = noteRetrieveService.retrieveOptional(NOTE_ID);
+
+        assertThat(result).containsSame(noteDto);
+    }
+
+    @Test
+    void should_return_empty_optional_when_note_does_not_exist() {
+        when(noteRepository.findByNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(Optional.empty());
+
+        Optional<NoteDto> result = noteRetrieveService.retrieveOptional(NOTE_ID);
+
+        assertThat(result).isEmpty();
+        verifyNoInteractions(noteDtoConverter);
+    }
+
+    @Test
     void should_retrieve_active_note_entity() {
         Note note = buildNote(NOTE_ID);
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(Optional.of(note));

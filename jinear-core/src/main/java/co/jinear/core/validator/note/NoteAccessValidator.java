@@ -31,14 +31,14 @@ public class NoteAccessValidator {
         }
     }
 
+    public void validateCanRead(String accountId, String workspaceId, NoteDto note) {
+        workspaceValidator.validateHasAccess(accountId, workspaceId);
+        validateNoteAccess(accountId, workspaceId, note);
+    }
+
     public void validateCanEdit(String accountId, String workspaceId, NoteDto note) {
         workspaceValidator.validateHasAccess(accountId, workspaceId);
-        if (!workspaceId.equalsIgnoreCase(note.getWorkspaceId())) {
-            throw new NoAccessException();
-        }
-        if (!accountId.equalsIgnoreCase(note.getOwnerId())) {
-            validateNonOwnerAccess(accountId, workspaceId, note);
-        }
+        validateNoteAccess(accountId, workspaceId, note);
     }
 
     public List<NoteDto> filterReadable(String accountId, String workspaceId, List<NoteDto> notes) {
@@ -72,6 +72,15 @@ public class NoteAccessValidator {
             return true;
         }
         return Objects.nonNull(note.getNotebookId()) && readableNotebookIds.contains(note.getNotebookId());
+    }
+
+    private void validateNoteAccess(String accountId, String workspaceId, NoteDto note) {
+        if (!workspaceId.equalsIgnoreCase(note.getWorkspaceId())) {
+            throw new NoAccessException();
+        }
+        if (!accountId.equalsIgnoreCase(note.getOwnerId())) {
+            validateNonOwnerAccess(accountId, workspaceId, note);
+        }
     }
 
     private void validateNonOwnerAccess(String accountId, String workspaceId, NoteDto note) {

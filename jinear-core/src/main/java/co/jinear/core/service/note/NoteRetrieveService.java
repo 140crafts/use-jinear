@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -30,6 +31,12 @@ public class NoteRetrieveService {
         return noteRepository.findByNoteIdAndPassiveIdIsNull(noteId)
                 .map(noteDtoConverter::convert)
                 .orElseThrow(NotFoundException::new);
+    }
+
+    public Optional<NoteDto> retrieveOptional(String noteId) {
+        log.info("Retrieve optional note has started. noteId: {}", noteId);
+        return noteRepository.findByNoteIdAndPassiveIdIsNull(noteId)
+                .map(noteDtoConverter::convert);
     }
 
     public Note retrieveEntity(String noteId) {

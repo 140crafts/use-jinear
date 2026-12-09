@@ -174,6 +174,67 @@ class NoteAccessValidatorTest extends BaseTest {
     }
 
     @Test
+    void should_allow_the_owner_to_read_own_draft() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, null, WORKSPACE_ID);
+
+        noteAccessValidator.validateCanRead(NOTE_OWNER_ID, WORKSPACE_ID, noteDto);
+
+        verify(workspaceValidator).validateHasAccess(NOTE_OWNER_ID, WORKSPACE_ID);
+        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+    }
+
+    @Test
+    void should_throw_exception_when_another_member_reads_a_draft() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, null, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> noteAccessValidator.validateCanRead(VIEWER_ID, WORKSPACE_ID, noteDto))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+    }
+
+    @Test
+    void should_allow_another_member_with_notebook_access_to_read_a_notebook_note() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, NOTEBOOK_ID, WORKSPACE_ID);
+        NotebookDto notebookDto = buildNotebook(NOTEBOOK_ID, WORKSPACE_ID);
+        when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
+
+        noteAccessValidator.validateCanRead(VIEWER_ID, WORKSPACE_ID, noteDto);
+
+        verify(notebookAccessValidator).validateHasAccess(VIEWER_ID, notebookDto);
+    }
+
+    @Test
+    void should_throw_exception_when_another_member_reads_a_note_without_notebook_access() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, NOTEBOOK_ID, WORKSPACE_ID);
+        NotebookDto notebookDto = buildNotebook(NOTEBOOK_ID, WORKSPACE_ID);
+        when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
+        doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(VIEWER_ID, notebookDto);
+
+        assertThatThrownBy(() -> noteAccessValidator.validateCanRead(VIEWER_ID, WORKSPACE_ID, noteDto))
+                .isInstanceOf(NoAccessException.class);
+    }
+
+    @Test
+    void should_throw_exception_when_a_note_of_another_workspace_is_read_through_this_workspace() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, null, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> noteAccessValidator.validateCanRead(NOTE_OWNER_ID, OTHER_WORKSPACE_ID, noteDto))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+    }
+
+    @Test
+    void should_throw_exception_when_reading_without_workspace_access() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, null, WORKSPACE_ID);
+        doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(NOTE_OWNER_ID, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> noteAccessValidator.validateCanRead(NOTE_OWNER_ID, WORKSPACE_ID, noteDto))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
     void should_leave_out_a_note_in_a_notebook_without_access() {
         NotebookDto notebookDto = buildNotebook(NOTEBOOK_ID, WORKSPACE_ID);
         NoteDto noteDto = buildNote(NOTE_OWNER_ID, NOTEBOOK_ID, WORKSPACE_ID);

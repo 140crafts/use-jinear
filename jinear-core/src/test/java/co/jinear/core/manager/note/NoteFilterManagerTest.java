@@ -14,6 +14,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.note.NoteFilterService;
 import co.jinear.core.service.note.NoteRetrieveService;
 import co.jinear.core.service.note.notebook.NotebookRetrieveService;
+import co.jinear.core.validator.note.NoteAccessValidator;
 import co.jinear.core.validator.notebook.NotebookAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,10 +26,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -49,6 +52,8 @@ class NoteFilterManagerTest extends BaseTest {
     @Mock
     private NotebookAccessValidator notebookAccessValidator;
     @Mock
+    private NoteAccessValidator noteAccessValidator;
+    @Mock
     private NoteFilterRequestToVoConverter noteFilterRequestToVoConverter;
     @Mock
     private NoteFilterService noteFilterService;
@@ -64,6 +69,7 @@ class NoteFilterManagerTest extends BaseTest {
                 workspaceValidator,
                 notebookRetrieveService,
                 notebookAccessValidator,
+                noteAccessValidator,
                 noteFilterRequestToVoConverter,
                 noteFilterService,
                 noteRetrieveService
@@ -160,6 +166,61 @@ class NoteFilterManagerTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(noteFilterRequestToVoConverter, noteFilterService);
+    }
+
+    @Test
+    void should_validate_read_access_of_the_requested_note_before_filtering() {
+        NoteFilterRequest request = buildRequest(null, Boolean.FALSE);
+        request.setNoteId(FIRST_NOTE_ID);
+        NoteDto requestedNoteDto = buildNote(FIRST_NOTE_ID);
+        Optional<NoteDto> requestedNote = Optional.of(requestedNoteDto);
+        NoteFilterVo noteFilterVo = new NoteFilterVo();
+        Page<NoteDto> noteDtoPage = new PageImpl<>(List.of(requestedNoteDto));
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(noteRetrieveService.retrieveOptional(FIRST_NOTE_ID)).thenReturn(requestedNote);
+        when(noteFilterRequestToVoConverter.map(request, ACCOUNT_ID)).thenReturn(noteFilterVo);
+        when(noteFilterService.filter(noteFilterVo)).thenReturn(noteDtoPage);
+
+        NotePaginatedResponse response = noteFilterManager.filter(request);
+
+        assertThat(response.getNoteDtoPageDto().getContent()).containsExactly(requestedNoteDto);
+        InOrder inOrder = Mockito.inOrder(noteAccessValidator, noteFilterService);
+        inOrder.verify(noteAccessValidator).validateCanRead(ACCOUNT_ID, WORKSPACE_ID, requestedNoteDto);
+        inOrder.verify(noteFilterService).filter(noteFilterVo);
+    }
+
+    @Test
+    void should_not_filter_when_account_cannot_read_the_requested_note() {
+        NoteFilterRequest request = buildRequest(null, Boolean.FALSE);
+        request.setNoteId(FIRST_NOTE_ID);
+        NoteDto requestedNoteDto = buildNote(FIRST_NOTE_ID);
+        Optional<NoteDto> requestedNote = Optional.of(requestedNoteDto);
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(noteRetrieveService.retrieveOptional(FIRST_NOTE_ID)).thenReturn(requestedNote);
+        doThrow(new NoAccessException()).when(noteAccessValidator).validateCanRead(ACCOUNT_ID, WORKSPACE_ID, requestedNoteDto);
+
+        assertThatThrownBy(() -> noteFilterManager.filter(request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(noteFilterRequestToVoConverter, noteFilterService);
+    }
+
+    @Test
+    void should_filter_without_note_access_check_when_requested_note_does_not_exist() {
+        NoteFilterRequest request = buildRequest(null, Boolean.FALSE);
+        request.setNoteId(FIRST_NOTE_ID);
+        NoteFilterVo noteFilterVo = new NoteFilterVo();
+        Page<NoteDto> noteDtoPage = new PageImpl<>(List.of());
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(noteRetrieveService.retrieveOptional(FIRST_NOTE_ID)).thenReturn(Optional.empty());
+        when(noteFilterRequestToVoConverter.map(request, ACCOUNT_ID)).thenReturn(noteFilterVo);
+        when(noteFilterService.filter(noteFilterVo)).thenReturn(noteDtoPage);
+
+        NotePaginatedResponse response = noteFilterManager.filter(request);
+
+        assertThat(response.getNoteDtoPageDto().getContent()).isEmpty();
+        verifyNoInteractions(noteAccessValidator);
+        verify(noteFilterService).filter(noteFilterVo);
     }
 
     private NoteFilterRequest buildRequest(String notebookId, Boolean includePath) {

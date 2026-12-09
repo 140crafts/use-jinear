@@ -33,6 +33,10 @@ class NoteFilterControllerIT extends BaseIT {
     private static final String SECOND_ROOT_NOTE_ID = "it-note-second-root";
     private static final String MEMBER_DRAFT_NOTE_ID = "it-note-draft-member";
     private static final String OWNER_DRAFT_NOTE_ID = "it-note-draft-owner";
+    private static final String PRIVATE_NOTE_ID = "it-note-private";
+    private static final String SHARED_NOTE_ID = "it-note-shared";
+    private static final String OUTSIDER_NOTE_ID = "it-note-outsider";
+    private static final String UNKNOWN_NOTE_ID = "it-note-unknown";
     private static final String LINKED_TASK_ID = "it-note-linked-task";
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String NOT_FOUND_ERROR_CODE = "001";
@@ -151,6 +155,70 @@ class NoteFilterControllerIT extends BaseIT {
     }
 
     @Test
+    void should_retrieve_note_of_shared_notebook_by_id_only_for_notebook_member() {
+        NoteFilterRequest request = buildNoteIdRequest(SHARED_NOTE_ID);
+
+        EntityExchangeResult<PageDtoResponse<NoteDto>> result = filter(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getPageData().getContent())
+                .extracting(NoteDto::getNoteId)
+                .containsExactly(SHARED_NOTE_ID);
+    }
+
+    @Test
+    void should_retrieve_own_draft_by_id_only() {
+        NoteFilterRequest request = buildNoteIdRequest(OWNER_DRAFT_NOTE_ID);
+
+        EntityExchangeResult<PageDtoResponse<NoteDto>> result = filter(OWNER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getPageData().getContent())
+                .extracting(NoteDto::getNoteId)
+                .containsExactly(OWNER_DRAFT_NOTE_ID);
+    }
+
+    @Test
+    void should_return_empty_page_when_note_id_is_unknown() {
+        NoteFilterRequest request = buildNoteIdRequest(UNKNOWN_NOTE_ID);
+
+        EntityExchangeResult<PageDtoResponse<NoteDto>> result = filter(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getPageData().getContent()).isEmpty();
+    }
+
+    @Test
+    void should_refuse_note_of_private_notebook_of_another_account_by_id_only() {
+        NoteFilterRequest request = buildNoteIdRequest(PRIVATE_NOTE_ID);
+
+        EntityExchangeResult<BaseResponse> result = filterExpectingError(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_draft_of_another_account_by_id_only() {
+        NoteFilterRequest request = buildNoteIdRequest(OWNER_DRAFT_NOTE_ID);
+
+        EntityExchangeResult<BaseResponse> result = filterExpectingError(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_note_of_another_workspace_by_id_only() {
+        NoteFilterRequest request = buildNoteIdRequest(OUTSIDER_NOTE_ID);
+
+        EntityExchangeResult<BaseResponse> result = filterExpectingError(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
     void should_refuse_filter_when_account_is_not_in_workspace() {
         NoteFilterRequest request = new NoteFilterRequest();
         request.setWorkspaceId(WORKSPACE_ID);
@@ -236,6 +304,23 @@ class NoteFilterControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private NoteFilterRequest buildNoteIdRequest(String noteId) {
+        NoteFilterRequest request = new NoteFilterRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setNoteId(noteId);
+        return request;
+    }
+
+    private EntityExchangeResult<BaseResponse> filterExpectingError(String accountId, NoteFilterRequest request) {
+        return restTestClient.post()
+                .uri(NOTE_FILTER_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
     }
 
     private EntityExchangeResult<PageDtoResponse<NoteDto>> filter(String accountId, NoteFilterRequest request) {

@@ -4,6 +4,7 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.google.AuthTokenResponseToGoogleAuthTokenVoConverter;
 import co.jinear.core.converter.google.GoogleScopeConverter;
 import co.jinear.core.converter.google.TokenInfoResponseToInitializeOrUpdateTokenInfoVoConverter;
+import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.google.GoogleHandleTokenDto;
 import co.jinear.core.model.dto.google.GoogleTokenDto;
 import co.jinear.core.model.dto.google.GoogleTokenScopeDto;
@@ -43,6 +44,8 @@ class GoogleCallbackHandlerServiceTest extends BaseTest {
     private static final String GOOGLE_USER_INFO_ID = "google-user-info-id";
     private static final String GOOGLE_TOKEN_ID = "google-token-id";
     private static final String PASSIVE_ID = "scope-deletion-passive-id";
+    private static final String EMAIL_VERIFIED = "true";
+    private static final String EMAIL_NOT_VERIFIED = "false";
 
     @Mock
     private GoogleOAuthApiCallerService googleOAuthApiCallerService;
@@ -86,6 +89,7 @@ class GoogleCallbackHandlerServiceTest extends BaseTest {
         authTokenResponse = new AuthTokenResponse();
         authTokenResponse.setIdToken(ID_TOKEN);
         tokenInfoResponse = new TokenInfoResponse();
+        tokenInfoResponse.setEmailVerified(EMAIL_VERIFIED);
         initializeOrUpdateTokenInfoVo = new InitializeOrUpdateTokenInfoVo();
         initializeOrUpdateGoogleAuthTokenVo = new InitializeOrUpdateGoogleAuthTokenVo();
         googleUserInfoDto = new GoogleUserInfoDto();
@@ -169,6 +173,43 @@ class GoogleCallbackHandlerServiceTest extends BaseTest {
                 .isInstanceOf(IllegalStateException.class);
 
         verifyNoInteractions(googleUserInfoOperationService, googleTokenOperationService, googleTokenScopeOperationService);
+    }
+
+    @Test
+    void should_refuse_login_and_store_nothing_when_google_email_is_not_verified() {
+        tokenInfoResponse.setEmailVerified(EMAIL_NOT_VERIFIED);
+        when(googleOAuthApiCallerService.getToken(any(GetAuthTokenVo.class))).thenReturn(authTokenResponse);
+        when(googleOAuthApiCallerService.tokenInfo(ID_TOKEN)).thenReturn(tokenInfoResponse);
+
+        assertThatThrownBy(() -> googleCallbackHandlerService.handleToken(CODE, SCOPES, UserConsentPurposeType.LOGIN))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(googleUserInfoOperationService, googleTokenOperationService, googleTokenScopeOperationService);
+    }
+
+    @Test
+    void should_refuse_login_when_google_does_not_tell_whether_email_is_verified() {
+        tokenInfoResponse.setEmailVerified(null);
+        when(googleOAuthApiCallerService.getToken(any(GetAuthTokenVo.class))).thenReturn(authTokenResponse);
+        when(googleOAuthApiCallerService.tokenInfo(ID_TOKEN)).thenReturn(tokenInfoResponse);
+
+        assertThatThrownBy(() -> googleCallbackHandlerService.handleToken(CODE, SCOPES, UserConsentPurposeType.LOGIN))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(googleUserInfoOperationService, googleTokenOperationService, googleTokenScopeOperationService);
+    }
+
+    @Test
+    void should_attach_calendar_when_google_email_is_not_verified() {
+        tokenInfoResponse.setEmailVerified(EMAIL_NOT_VERIFIED);
+        stubSuccessfulExchange();
+        GoogleTokenDto googleTokenDto = buildGoogleTokenDto(null);
+        when(googleTokenOperationService.initializeOrUpdateGoogleToken(initializeOrUpdateGoogleAuthTokenVo)).thenReturn(googleTokenDto);
+
+        GoogleHandleTokenDto result = googleCallbackHandlerService.handleToken(CODE, SCOPES, UserConsentPurposeType.ATTACH_CALENDAR);
+
+        assertThat(result.getGoogleUserInfoDto()).isSameAs(googleUserInfoDto);
+        verify(googleTokenScopeOperationService).initializeAll(scopeVos);
     }
 
     private GoogleTokenDto buildGoogleTokenDto(Set<GoogleTokenScopeDto> scopes) {
