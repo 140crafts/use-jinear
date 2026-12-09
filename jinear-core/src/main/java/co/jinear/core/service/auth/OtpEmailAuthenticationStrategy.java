@@ -15,6 +15,7 @@ import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.account.AccountRoleService;
 import co.jinear.core.service.token.TokenService;
+import co.jinear.core.validator.account.AccountRegistrationValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
@@ -33,6 +34,7 @@ public class OtpEmailAuthenticationStrategy implements AuthenticationStrategy {
     private final AccountInitializeService accountInitializeService;
     private final AccountEmailOwnershipService accountEmailOwnershipService;
     private final AccountRoleService accountRoleService;
+    private final AccountRegistrationValidator accountRegistrationValidator;
 
     @Override
     public AuthResponseVo auth(AuthVo authVo) {
@@ -82,6 +84,7 @@ public class OtpEmailAuthenticationStrategy implements AuthenticationStrategy {
     }
 
     private String createAccountIfNotFound(String email) {
+        accountRegistrationValidator.validateRegistrationIsOpen();
         AccountInitializeVo accountInitializeVo = new AccountInitializeVo();
         accountInitializeVo.setEmail(email);
         accountInitializeVo.setEmailConfirmed(Boolean.TRUE);

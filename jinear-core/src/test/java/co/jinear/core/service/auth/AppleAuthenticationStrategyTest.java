@@ -16,6 +16,7 @@ import co.jinear.core.service.account.AccountRoleService;
 import co.jinear.core.service.auth.apple.AppleUserOperationService;
 import co.jinear.core.service.client.apple.SignInWithAppleCallerService;
 import co.jinear.core.service.client.apple.model.IdTokenPayload;
+import co.jinear.core.validator.account.AccountRegistrationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -58,6 +62,8 @@ class AppleAuthenticationStrategyTest extends BaseTest {
     private AccountEmailOwnershipService accountEmailOwnershipService;
     @Mock
     private AccountRoleService accountRoleService;
+    @Mock
+    private AccountRegistrationValidator accountRegistrationValidator;
 
     private AppleAuthenticationStrategy appleAuthenticationStrategy;
 
@@ -69,7 +75,8 @@ class AppleAuthenticationStrategyTest extends BaseTest {
                 signInWithAppleCallerService,
                 accountInitializeService,
                 accountEmailOwnershipService,
-                accountRoleService
+                accountRoleService,
+                accountRegistrationValidator
         );
     }
 
@@ -136,6 +143,22 @@ class AppleAuthenticationStrategyTest extends BaseTest {
         assertThat(accountInitializeVo.getEmailConfirmed()).isTrue();
         assertThat(accountInitializeVo.getPassword()).isNotBlank();
         assertThat(accountInitializeVo.getLocale()).isEqualTo(LocaleType.TR);
+    }
+
+    @Test
+    void should_refuse_new_account_and_not_link_apple_user_when_registration_is_closed() {
+        IdTokenPayload idTokenPayload = buildIdTokenPayload();
+        when(signInWithAppleCallerService.appleAuth(AUTHORIZATION_CODE, false)).thenReturn(idTokenPayload);
+        when(accountRetrieveService.retrieveByEmailOptional(APPLE_EMAIL)).thenReturn(Optional.empty());
+        when(appleUserOperationService.retrieveAccountIdWithAppleUserId(APPLE_SUB)).thenReturn(Optional.empty());
+        doThrow(new BusinessException("account.registration-closed")).when(accountRegistrationValidator).validateRegistrationIsOpen();
+
+        assertThatThrownBy(() -> appleAuthenticationStrategy.auth(buildAuthVo(Boolean.FALSE)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.registration-closed");
+
+        verifyNoInteractions(accountInitializeService, accountEmailOwnershipService, accountRoleService);
+        verify(appleUserOperationService, never()).initialize(any(IdTokenPayload.class), anyString());
     }
 
     @Test

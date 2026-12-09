@@ -12,6 +12,7 @@ import co.jinear.core.service.account.AccountEmailOwnershipService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.account.AccountRoleService;
+import co.jinear.core.validator.account.AccountRegistrationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -28,6 +29,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -47,6 +49,8 @@ class OAuthEmailAuthenticationStrategyTest extends BaseTest {
     private AccountEmailOwnershipService accountEmailOwnershipService;
     @Mock
     private AccountRoleService accountRoleService;
+    @Mock
+    private AccountRegistrationValidator accountRegistrationValidator;
 
     private OAuthEmailAuthenticationStrategy oAuthEmailAuthenticationStrategy;
 
@@ -56,7 +60,8 @@ class OAuthEmailAuthenticationStrategyTest extends BaseTest {
                 accountRetrieveService,
                 accountInitializeService,
                 accountEmailOwnershipService,
-                accountRoleService
+                accountRoleService,
+                accountRegistrationValidator
         );
     }
 
@@ -100,6 +105,18 @@ class OAuthEmailAuthenticationStrategyTest extends BaseTest {
         assertThat(initializeCaptor.getValue().getEmail()).isEqualTo(EMAIL);
         assertThat(initializeCaptor.getValue().getEmailConfirmed()).isTrue();
         verify(accountEmailOwnershipService).confirmEmailOwnership(NEW_ACCOUNT_ID);
+    }
+
+    @Test
+    void should_refuse_new_account_when_registration_is_closed() {
+        when(accountRetrieveService.retrieveByEmailOptional(EMAIL)).thenReturn(Optional.empty());
+        doThrow(new BusinessException("account.registration-closed")).when(accountRegistrationValidator).validateRegistrationIsOpen();
+
+        assertThatThrownBy(() -> oAuthEmailAuthenticationStrategy.auth(buildAuthVo(EMAIL)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.registration-closed");
+
+        verifyNoInteractions(accountInitializeService, accountEmailOwnershipService, accountRoleService);
     }
 
     @Test

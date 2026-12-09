@@ -60,6 +60,7 @@ class AuthControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String VALIDATION_FAIL_ERROR_CODE = "99997";
+    private static final String REGISTRATION_CLOSED_ERROR_CODE = "16006";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -490,7 +491,6 @@ class AuthControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-624")
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_add.sql")
     @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_revert.sql")
     void should_not_create_account_with_email_otp_code_when_registration_is_closed() {
@@ -499,8 +499,23 @@ class AuthControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = completeEmailOtpLogin(request);
 
         assertThat(result.getStatus().is4xxClientError()).isTrue();
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(REGISTRATION_CLOSED_ERROR_CODE);
         Integer accountCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account WHERE email = ?", Integer.class, NEW_EMAIL);
         assertThat(accountCount).isZero();
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_revert.sql")
+    void should_log_in_existing_account_with_email_otp_code_when_registration_is_closed() {
+        String csrf = initializeEmailOtpLogin(OWNER_EMAIL);
+        String loginCode = readLoginCode(csrf);
+        AuthCompleteRequest request = buildAuthCompleteRequest(OWNER_EMAIL, csrf, loginCode);
+
+        EntityExchangeResult<BaseResponse> result = completeEmailOtpLogin(request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
     }
 
     @Test

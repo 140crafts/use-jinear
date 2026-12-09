@@ -13,6 +13,7 @@ import co.jinear.core.service.account.AccountRoleService;
 import co.jinear.core.service.auth.apple.AppleUserOperationService;
 import co.jinear.core.service.client.apple.SignInWithAppleCallerService;
 import co.jinear.core.service.client.apple.model.IdTokenPayload;
+import co.jinear.core.validator.account.AccountRegistrationValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -34,6 +35,7 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     private final AccountInitializeService accountInitializeService;
     private final AccountEmailOwnershipService accountEmailOwnershipService;
     private final AccountRoleService accountRoleService;
+    private final AccountRegistrationValidator accountRegistrationValidator;
 
     @Override
     public AuthResponseVo auth(AuthVo authVo) {
@@ -71,6 +73,7 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     }
 
     private AccountDto registerAccount(IdTokenPayload idTokenPayload, LocaleType locale) {
+        accountRegistrationValidator.validateRegistrationIsOpen();
         AccountInitializeVo accountInitializeVo = mapAccountInitializeVo(idTokenPayload, locale);
         AccountDto accountDto = accountInitializeService.initializeAccount(accountInitializeVo);
         appleUserOperationService.initialize(idTokenPayload, accountDto.getAccountId());

@@ -159,6 +159,34 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_revert.sql")
+    void should_not_create_account_with_google_login_when_registration_is_closed() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(NEW_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = loginWithGoogle();
+
+        assertThat(result.getStatus().is4xxClientError()).isTrue();
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
+        assertThat(countAccounts(NEW_EMAIL)).isZero();
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/account_registration_closed_revert.sql")
+    void should_log_in_existing_account_with_google_when_registration_is_closed() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = loginWithGoogle();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isEqualTo(1);
+    }
+
+    @Test
     void should_redirect_to_the_home_page_and_set_the_session_cookie_for_an_existing_account() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);

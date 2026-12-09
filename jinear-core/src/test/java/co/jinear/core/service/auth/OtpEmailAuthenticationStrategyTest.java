@@ -17,6 +17,8 @@ import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.account.AccountRoleService;
 import co.jinear.core.service.token.TokenService;
+import co.jinear.core.validator.account.AccountRegistrationValidator;
+import co.jinear.core.exception.BusinessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -61,6 +63,8 @@ class OtpEmailAuthenticationStrategyTest extends BaseTest {
     private AccountEmailOwnershipService accountEmailOwnershipService;
     @Mock
     private AccountRoleService accountRoleService;
+    @Mock
+    private AccountRegistrationValidator accountRegistrationValidator;
 
     private OtpEmailAuthenticationStrategy otpEmailAuthenticationStrategy;
 
@@ -71,7 +75,8 @@ class OtpEmailAuthenticationStrategyTest extends BaseTest {
                 accountRetrieveService,
                 accountInitializeService,
                 accountEmailOwnershipService,
-                accountRoleService
+                accountRoleService,
+                accountRegistrationValidator
         );
     }
 
@@ -145,6 +150,33 @@ class OtpEmailAuthenticationStrategyTest extends BaseTest {
         assertThat(initializeCaptor.getValue().getEmailConfirmed()).isTrue();
         assertThat(initializeCaptor.getValue().getPassword()).isNull();
         verify(tokenService).passivizeToken(TOKEN_ID, NEW_ACCOUNT_ID, PassiveReason.EMAIL_LOGIN_TOKEN_USED);
+    }
+
+    @Test
+    void should_refuse_new_account_and_keep_token_when_registration_is_closed() {
+        givenValidToken();
+        when(accountRetrieveService.retrieveByEmailOptional(EMAIL)).thenReturn(Optional.empty());
+        doThrow(new BusinessException("account.registration-closed")).when(accountRegistrationValidator).validateRegistrationIsOpen();
+
+        assertThatThrownBy(() -> otpEmailAuthenticationStrategy.auth(buildAuthVo(REAL_CODE)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.registration-closed");
+
+        verifyNoInteractions(accountInitializeService, accountEmailOwnershipService, accountRoleService);
+        verify(tokenService, never()).passivizeToken(anyString(), anyString(), any(PassiveReason.class));
+    }
+
+    @Test
+    void should_log_in_existing_account_without_registration_check() {
+        givenValidToken();
+        AccountDto accountDto = new AccountDto();
+        accountDto.setAccountId(ACCOUNT_ID);
+        when(accountRetrieveService.retrieveByEmailOptional(EMAIL)).thenReturn(Optional.of(accountDto));
+
+        AuthResponseVo authResponseVo = otpEmailAuthenticationStrategy.auth(buildAuthVo(REAL_CODE));
+
+        assertThat(authResponseVo.getAccountId()).isEqualTo(ACCOUNT_ID);
+        verifyNoInteractions(accountRegistrationValidator, accountInitializeService);
     }
 
     @Test
