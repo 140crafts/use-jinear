@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,6 +28,8 @@ class NoteCrdtEngineTest extends BaseTest {
 
     private static final String EMPTY_DOC = "AAA=";
     private static final JsonMapper JSON_MAPPER = JsonMapper.builderWithJackson2Defaults().build();
+    private static final int CONTEXT_COUNT = 2;
+    private static final String EMPTY_DOC_STATES = "[\"AAA=\"]";
 
     private static NoteCrdtContextPool sharedContextPool;
 
@@ -38,6 +41,7 @@ class NoteCrdtEngineTest extends BaseTest {
     @BeforeAll
     static void startContextPool() {
         sharedContextPool = new NoteCrdtContextPool();
+        warmUpEveryContext();
     }
 
     @AfterAll
@@ -140,8 +144,12 @@ class NoteCrdtEngineTest extends BaseTest {
 
     @Test
     void should_run_on_many_threads() {
-        List<CompletableFuture<String>> calls = IntStream.range(0, 8)
-                .mapToObj(index -> CompletableFuture.supplyAsync(() -> readSingleParagraph(index)))
+        List<List<String>> statesOfEveryDocument = IntStream.range(0, 8)
+                .mapToObj(this::writeSingleParagraph)
+                .toList();
+
+        List<CompletableFuture<String>> calls = statesOfEveryDocument.stream()
+                .map(this::readHtmlAsync)
                 .toList();
 
         List<String> results = calls.stream()
@@ -192,9 +200,31 @@ class NoteCrdtEngineTest extends BaseTest {
                 .hasMessage("note.error.document.read-failed");
     }
 
-    private String readSingleParagraph(int index) {
+    private static void warmUpEveryContext() {
+        List<CompletableFuture<String>> warmUps = Stream.generate(NoteCrdtEngineTest::readEmptyDocAsync)
+                .limit(CONTEXT_COUNT)
+                .toList();
+        warmUps.forEach(CompletableFuture::join);
+    }
+
+    private static CompletableFuture<String> readEmptyDocAsync() {
+        return CompletableFuture.supplyAsync(NoteCrdtEngineTest::readEmptyDoc);
+    }
+
+    private static String readEmptyDoc() {
+        return sharedContextPool.execute("read", EMPTY_DOC_STATES);
+    }
+
+    private List<String> writeSingleParagraph(int index) {
         List<String> emptyStates = List.of(EMPTY_DOC);
-        List<String> states = apply(emptyStates, "<p>" + index + "</p>", null);
+        return apply(emptyStates, "<p>" + index + "</p>", null);
+    }
+
+    private CompletableFuture<String> readHtmlAsync(List<String> states) {
+        return CompletableFuture.supplyAsync(() -> readHtml(states));
+    }
+
+    private String readHtml(List<String> states) {
         NoteContentDto content = noteCrdtEngine.read(states);
         return content.getHtml();
     }
