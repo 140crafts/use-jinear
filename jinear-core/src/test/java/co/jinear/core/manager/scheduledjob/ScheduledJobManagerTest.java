@@ -1,0 +1,248 @@
+package co.jinear.core.manager.scheduledjob;
+
+import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.manager.reminder.ReminderProcessManager;
+import co.jinear.core.manager.telemetry.InstanceReportSendManager;
+import co.jinear.core.model.entity.material.Material;
+import co.jinear.core.model.entity.media.Media;
+import co.jinear.core.model.vo.media.RemoveMediaVo;
+import co.jinear.core.service.material.MaterialFtsRefreshService;
+import co.jinear.core.service.material.MaterialRetrieveService;
+import co.jinear.core.service.mcp.analytics.McpRetentionService;
+import co.jinear.core.service.media.MediaOperationService;
+import co.jinear.core.service.media.MediaRetrieveService;
+import co.jinear.core.service.note.NoteFtsRefreshService;
+import co.jinear.core.service.oauth.provider.OauthRetentionService;
+import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
+import co.jinear.core.service.task.TaskFtsRefreshService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+class ScheduledJobManagerTest extends BaseTest {
+
+    private static final String FIRST_MEDIA_ID = "first-media-id";
+    private static final String SECOND_MEDIA_ID = "second-media-id";
+    private static final String MATERIAL_MEDIA_ID = "material-media-id";
+    private static final String MATERIAL_PASSIVE_ID = "material-passive-id";
+
+    @Mock
+    private MediaRetrieveService mediaRetrieveService;
+    @Mock
+    private MediaOperationService mediaOperationService;
+    @Mock
+    private ProjectDomainCnameOperatorService projectDomainCnameOperatorService;
+    @Mock
+    private MaterialRetrieveService materialRetrieveService;
+    @Mock
+    private ReminderProcessManager reminderProcessManager;
+    @Mock
+    private TaskFtsRefreshService taskFtsRefreshService;
+    @Mock
+    private NoteFtsRefreshService noteFtsRefreshService;
+    @Mock
+    private MaterialFtsRefreshService materialFtsRefreshService;
+    @Mock
+    private McpRetentionService mcpRetentionService;
+    @Mock
+    private OauthRetentionService oauthRetentionService;
+    @Mock
+    private InstanceReportSendManager instanceReportSendManager;
+
+    private ScheduledJobManager scheduledJobManager;
+
+    @BeforeEach
+    void setUp() {
+        scheduledJobManager = new ScheduledJobManager(
+                mediaRetrieveService,
+                mediaOperationService,
+                projectDomainCnameOperatorService,
+                materialRetrieveService,
+                reminderProcessManager,
+                taskFtsRefreshService,
+                noteFtsRefreshService,
+                materialFtsRefreshService,
+                mcpRetentionService,
+                oauthRetentionService,
+                instanceReportSendManager
+        );
+    }
+
+    @Test
+    void should_send_instance_report() {
+        scheduledJobManager.sendInstanceReport();
+
+        verify(instanceReportSendManager).sendReport();
+    }
+
+    @Test
+    void should_swallow_the_failure_when_instance_report_fails() {
+        doThrow(new IllegalStateException("report endpoint is down")).when(instanceReportSendManager).sendReport();
+
+        scheduledJobManager.sendInstanceReport();
+
+        verify(instanceReportSendManager).sendReport();
+    }
+
+    @Test
+    void should_roll_up_before_pruning_mcp_usage() {
+        scheduledJobManager.rollUpAndPruneMcpUsage();
+
+        InOrder inOrder = Mockito.inOrder(mcpRetentionService);
+        inOrder.verify(mcpRetentionService).rollUpYesterday();
+        inOrder.verify(mcpRetentionService).pruneExpired();
+        inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_not_prune_mcp_usage_when_roll_up_fails() {
+        doThrow(new IllegalStateException("roll up failed")).when(mcpRetentionService).rollUpYesterday();
+
+        scheduledJobManager.rollUpAndPruneMcpUsage();
+
+        verify(mcpRetentionService, never()).pruneExpired();
+    }
+
+    @Test
+    void should_prune_expired_oauth_records() {
+        scheduledJobManager.pruneExpiredOauthRecords();
+
+        verify(oauthRetentionService).pruneExpired();
+    }
+
+    @Test
+    void should_swallow_the_failure_when_oauth_prune_fails() {
+        doThrow(new IllegalStateException("prune failed")).when(oauthRetentionService).pruneExpired();
+
+        scheduledJobManager.pruneExpiredOauthRecords();
+
+        verify(oauthRetentionService).pruneExpired();
+    }
+
+    @Test
+    void should_update_every_expired_temporary_public_media_as_private() {
+        List<String> expiredMediaIds = List.of(FIRST_MEDIA_ID, SECOND_MEDIA_ID);
+        when(mediaRetrieveService.retrieveAllTemporaryPublicAndExpired()).thenReturn(expiredMediaIds);
+
+        scheduledJobManager.updateAllTemporaryPublicMedia();
+
+        verify(mediaOperationService).updateMediaAsPrivate(FIRST_MEDIA_ID);
+        verify(mediaOperationService).updateMediaAsPrivate(SECOND_MEDIA_ID);
+    }
+
+    @Test
+    void should_continue_with_next_media_when_one_media_update_fails() {
+        List<String> expiredMediaIds = List.of(FIRST_MEDIA_ID, SECOND_MEDIA_ID);
+        when(mediaRetrieveService.retrieveAllTemporaryPublicAndExpired()).thenReturn(expiredMediaIds);
+        doThrow(new IllegalStateException("storage failure")).when(mediaOperationService).updateMediaAsPrivate(FIRST_MEDIA_ID);
+
+        scheduledJobManager.updateAllTemporaryPublicMedia();
+
+        verify(mediaOperationService).updateMediaAsPrivate(SECOND_MEDIA_ID);
+    }
+
+    @Test
+    void should_do_nothing_when_no_temporary_public_media_expired() {
+        when(mediaRetrieveService.retrieveAllTemporaryPublicAndExpired()).thenReturn(List.of());
+
+        scheduledJobManager.updateAllTemporaryPublicMedia();
+
+        verifyNoInteractions(mediaOperationService);
+    }
+
+    @Test
+    void should_check_existence_of_every_waiting_for_upload_media() {
+        Media firstMedia = new Media();
+        Media secondMedia = new Media();
+        Page<Media> mediaPage = new PageImpl<>(List.of(firstMedia, secondMedia));
+        when(mediaRetrieveService.retrieveWaitingForUploadMedia()).thenReturn(mediaPage);
+
+        scheduledJobManager.checkAndUpdateWaitingForUploadMedia();
+
+        verify(mediaOperationService).checkExistenceAndUpdateStatus(firstMedia);
+        verify(mediaOperationService).checkExistenceAndUpdateStatus(secondMedia);
+    }
+
+    @Test
+    void should_continue_with_next_waiting_media_when_one_check_fails() {
+        Media firstMedia = new Media();
+        Media secondMedia = new Media();
+        Page<Media> mediaPage = new PageImpl<>(List.of(firstMedia, secondMedia));
+        when(mediaRetrieveService.retrieveWaitingForUploadMedia()).thenReturn(mediaPage);
+        doThrow(new IllegalStateException("storage failure")).when(mediaOperationService).checkExistenceAndUpdateStatus(firstMedia);
+
+        scheduledJobManager.checkAndUpdateWaitingForUploadMedia();
+
+        verify(mediaOperationService).checkExistenceAndUpdateStatus(secondMedia);
+    }
+
+    @Test
+    void should_delete_media_of_deleted_materials() {
+        Material material = new Material();
+        material.setMediaId(MATERIAL_MEDIA_ID);
+        material.setPassiveId(MATERIAL_PASSIVE_ID);
+        Page<Material> materialPage = new PageImpl<>(List.of(material));
+        when(materialRetrieveService.retrieveDeletedMaterialWithMediaPendingForDeletion(0)).thenReturn(materialPage);
+
+        scheduledJobManager.retrieveDeletedMaterialWithMediaPendingForDeletionAndDeleteTheirMedia();
+
+        ArgumentCaptor<RemoveMediaVo> removeMediaVoCaptor = ArgumentCaptor.forClass(RemoveMediaVo.class);
+        verify(mediaOperationService).deleteMedia(removeMediaVoCaptor.capture());
+        RemoveMediaVo removeMediaVo = removeMediaVoCaptor.getValue();
+        assertThat(removeMediaVo.getMediaId()).isEqualTo(MATERIAL_MEDIA_ID);
+        assertThat(removeMediaVo.getExistingPassiveId()).isEqualTo(MATERIAL_PASSIVE_ID);
+    }
+
+    @Test
+    void should_not_delete_any_media_when_no_deleted_material_is_pending() {
+        Page<Material> emptyPage = new PageImpl<>(List.of());
+        when(materialRetrieveService.retrieveDeletedMaterialWithMediaPendingForDeletion(0)).thenReturn(emptyPage);
+
+        scheduledJobManager.retrieveDeletedMaterialWithMediaPendingForDeletionAndDeleteTheirMedia();
+
+        verify(mediaOperationService, never()).deleteMedia(any(RemoveMediaVo.class));
+    }
+
+    @Test
+    void should_process_upcoming_reminders() {
+        scheduledJobManager.processUpcomingReminders();
+
+        verify(reminderProcessManager).remindUpcomingJobs();
+    }
+
+    @Test
+    void should_refresh_task_fts_materialized_view() {
+        scheduledJobManager.refreshTaskFtsMaterializedView();
+
+        verify(taskFtsRefreshService).refreshIfDirty();
+    }
+
+    @Test
+    void should_refresh_note_fts_materialized_view() {
+        scheduledJobManager.refreshNoteFtsMaterializedView();
+
+        verify(noteFtsRefreshService).refreshIfDirty();
+    }
+
+    @Test
+    void should_refresh_material_fts_materialized_view() {
+        scheduledJobManager.refreshMaterialFtsMaterializedView();
+
+        verify(materialFtsRefreshService).refreshIfDirty();
+    }
+}

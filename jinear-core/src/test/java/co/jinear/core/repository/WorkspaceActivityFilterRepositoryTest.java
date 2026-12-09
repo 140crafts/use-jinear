@@ -4,6 +4,7 @@ import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
+import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
@@ -143,6 +144,117 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
 
         assertThat(activityIds(page)).containsExactly("jpa-waf-team-2-task");
         assertThat(page.getTotalElements()).isEqualTo(2);
+    }
+
+    @Test
+    void should_filter_by_task_owner() {
+        WorkspaceActivityFilterVo ownerFilter = buildFilter(visibleTeamMap(TEAM_TWO_ID));
+        ownerFilter.setOwnerIds(List.of(MEMBER_ACCOUNT_ID));
+        WorkspaceActivityFilterVo otherOwnerFilter = buildFilter(visibleTeamMap(TEAM_TWO_ID));
+        otherOwnerFilter.setOwnerIds(List.of(ACCOUNT_ID));
+
+        Page<WorkspaceActivity> ownerPage = workspaceActivityFilterRepository.filterBy(ownerFilter);
+        Page<WorkspaceActivity> otherOwnerPage = workspaceActivityFilterRepository.filterBy(otherOwnerFilter);
+
+        assertThat(activityIds(ownerPage)).containsExactly("jpa-waf-team-2-task");
+        assertThat(otherOwnerPage.getContent()).isEmpty();
+    }
+
+    @Test
+    void should_filter_by_task_assignee() {
+        WorkspaceActivityFilterVo assigneeFilter = buildFilter(visibleTeamMap(TEAM_TWO_ID));
+        assigneeFilter.setAssigneeIds(List.of("jpa-waf-other"));
+        WorkspaceActivityFilterVo otherAssigneeFilter = buildFilter(visibleTeamMap(TEAM_TWO_ID));
+        otherAssigneeFilter.setAssigneeIds(List.of(MEMBER_ACCOUNT_ID));
+
+        Page<WorkspaceActivity> assigneePage = workspaceActivityFilterRepository.filterBy(assigneeFilter);
+        Page<WorkspaceActivity> otherAssigneePage = workspaceActivityFilterRepository.filterBy(otherAssigneeFilter);
+
+        assertThat(activityIds(assigneePage)).containsExactly("jpa-waf-team-2-task");
+        assertThat(otherAssigneePage.getContent()).isEmpty();
+    }
+
+    @Test
+    void should_sort_by_creation_date_in_both_directions() {
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
+                TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS,
+                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS),
+                        buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS)));
+        WorkspaceActivityFilterVo ascendingFilter = buildFilter(teamMemberMap);
+        ascendingFilter.setTaskFilterSort(FilterSort.IDATE_ASC);
+        WorkspaceActivityFilterVo descendingFilter = buildFilter(teamMemberMap);
+        descendingFilter.setTaskFilterSort(FilterSort.IDATE_DESC);
+
+        Page<WorkspaceActivity> ascendingPage = workspaceActivityFilterRepository.filterBy(ascendingFilter);
+        Page<WorkspaceActivity> descendingPage = workspaceActivityFilterRepository.filterBy(descendingFilter);
+
+        assertThat(activityIds(ascendingPage)).containsExactly("jpa-waf-known", "jpa-waf-team-2", "jpa-waf-team-2-task");
+        assertThat(activityIds(descendingPage)).containsExactly("jpa-waf-team-2-task", "jpa-waf-team-2", "jpa-waf-known");
+    }
+
+    @Test
+    void should_return_only_activities_of_tasks_owned_by_the_member_when_member_of_restricted_team_filters_by_owner() {
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
+                TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS,
+                List.of(buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, MEMBER_ACCOUNT_ID)));
+        WorkspaceActivityFilterVo filterVo = buildFilter(teamMemberMap);
+        filterVo.setOwnerIds(List.of(ACCOUNT_ID));
+
+        Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterVo);
+
+        assertThat(activityIds(page)).containsExactly("jpa-waf-team-2-task");
+    }
+
+    @Test
+    void should_return_only_activities_of_tasks_assigned_to_the_member_when_member_of_restricted_team_filters_by_assignee() {
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
+                TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS,
+                List.of(buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, "jpa-waf-other")));
+        WorkspaceActivityFilterVo filterVo = buildFilter(teamMemberMap);
+        filterVo.setAssigneeIds(List.of(ACCOUNT_ID));
+
+        Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterVo);
+
+        assertThat(activityIds(page)).containsExactly("jpa-waf-team-2-task");
+    }
+
+    @Test
+    void should_return_no_activity_when_member_of_restricted_team_filters_by_owner_and_assignee_of_a_task_that_is_only_owned() {
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
+                TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS,
+                List.of(buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, MEMBER_ACCOUNT_ID)));
+        WorkspaceActivityFilterVo filterVo = buildFilter(teamMemberMap);
+        filterVo.setOwnerIds(List.of(MEMBER_ACCOUNT_ID));
+        filterVo.setAssigneeIds(List.of(MEMBER_ACCOUNT_ID));
+
+        Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterVo);
+
+        assertThat(page.getContent()).isEmpty();
+    }
+
+    @Test
+    void should_combine_visible_and_restricted_teams() {
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
+                TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS,
+                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS)),
+                TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS,
+                List.of(buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, MEMBER_ACCOUNT_ID)));
+        insertTaskActivityOfTeamOne();
+        WorkspaceActivityFilterVo filterVo = buildFilter(teamMemberMap);
+
+        Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterVo);
+
+        assertThat(activityIds(page)).containsExactly("jpa-waf-team-1-task", "jpa-waf-team-2-task");
+        assertThat(page.getTotalElements()).isEqualTo(2);
+    }
+
+    private void insertTaskActivityOfTeamOne() {
+        testEntityManager.getEntityManager()
+                .createNativeQuery("insert into task (task_id, workspace_id, team_id, owner_id, team_tag_no, title, idate) values ('jpa-waf-task-team-1', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-account', 1, 'Task', timestamp '2026-01-01 09:00:00')")
+                .executeUpdate();
+        testEntityManager.getEntityManager()
+                .createNativeQuery("insert into workspace_activity (workspace_activity_id, workspace_id, team_id, task_id, activity_type, performed_by, related_object_id, idate) values ('jpa-waf-team-1-task', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-task-team-1', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', timestamp '2026-01-01 16:00:00')")
+                .executeUpdate();
     }
 
     private void insertActivityWithTypeFromALaterRelease() {
