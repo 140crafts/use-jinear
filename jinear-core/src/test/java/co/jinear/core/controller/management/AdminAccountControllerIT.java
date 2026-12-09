@@ -1,0 +1,445 @@
+package co.jinear.core.controller.management;
+
+import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.request.management.AdminAccountCreateRequest;
+import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest;
+import co.jinear.core.model.response.BaseResponse;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import tools.jackson.databind.JsonNode;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/admin_account_add.sql"})
+@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/admin_account_revert.sql", "classpath:sql/base_workspace_revert.sql"})
+class AdminAccountControllerIT extends BaseIT {
+
+    private static final String ACCOUNT_LIST_URL = "/v1/admin/account/list?page={page}";
+    private static final String ACCOUNT_BASE_URL = "/v1/admin/account";
+    private static final String ACCOUNT_PASSWORD_URL = "/v1/admin/account/{accountId}/password";
+    private static final String ACCOUNT_WORKSPACES_URL = "/v1/admin/account/{accountId}/workspaces";
+    private static final String ACCOUNT_TEAMS_URL = "/v1/admin/account/{accountId}/teams";
+    private static final String ADMIN_ACCOUNT_ID = "it-account-admin";
+    private static final String OWNER_ACCOUNT_ID = "it-account-owner";
+    private static final String MEMBER_ACCOUNT_ID = "it-account-member";
+    private static final String UNKNOWN_ACCOUNT_ID = "it-account-unknown";
+    private static final String NEW_ACCOUNT_EMAIL = "created-by-admin@jinear.test";
+    private static final String NEW_ACCOUNT_PASSWORD = "created-password";
+    private static final String NOT_FOUND_ERROR_CODE = "001";
+    private static final String EMAIL_IN_USE_ERROR_CODE = "16001";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void should_list_all_accounts_for_admin() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(ACCOUNT_LIST_URL, 0)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        JsonNode page = result.getResponseBody().path("data");
+        List<String> accountIds = page.path("content").valueStream()
+                .map(account -> account.path("accountId").asString())
+                .toList();
+        assertThat(accountIds).containsExactlyInAnyOrder(ADMIN_ACCOUNT_ID, OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID, "it-account-outsider");
+        assertThat(page.path("totalElements").asLong()).isEqualTo(4L);
+    }
+
+    @Test
+    void should_list_empty_page_after_the_last_account_for_admin() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(ACCOUNT_LIST_URL, 5)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        JsonNode page = result.getResponseBody().path("data");
+        assertThat(page.path("content").size()).isZero();
+        assertThat(page.path("totalElements").asLong()).isEqualTo(4L);
+    }
+
+    @Test
+    void should_refuse_account_listing_for_non_admin() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(ACCOUNT_LIST_URL, 0)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_refuse_account_listing_without_session() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(ACCOUNT_LIST_URL, 0)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_create_confirmed_account_without_workspace_for_admin() {
+        AdminAccountCreateRequest request = createRequest(NEW_ACCOUNT_EMAIL, NEW_ACCOUNT_PASSWORD);
+
+        EntityExchangeResult<JsonNode> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        JsonNode account = result.getResponseBody().path("data");
+        String createdAccountId = account.path("accountId").asString();
+        assertThat(createdAccountId).isNotBlank();
+        assertThat(account.path("email").asString()).isEqualTo(NEW_ACCOUNT_EMAIL);
+        assertThat(account.path("emailConfirmed").asBoolean()).isTrue();
+        Integer workspaceMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM workspace_member WHERE account_id = ?", Integer.class, createdAccountId);
+        Integer passwordCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account_password WHERE account_id = ?", Integer.class, createdAccountId);
+        Integer userRoleCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account_role WHERE account_id = ? AND role = 'USER'", Integer.class, createdAccountId);
+        assertThat(workspaceMemberCount).isZero();
+        assertThat(passwordCount).isEqualTo(1);
+        assertThat(userRoleCount).isEqualTo(1);
+    }
+
+    @Test
+    void should_refuse_account_creation_when_email_is_in_use() {
+        AdminAccountCreateRequest request = createRequest("owner@jinear.test", NEW_ACCOUNT_PASSWORD);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EMAIL_IN_USE_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_account_creation_when_email_is_not_an_email() {
+        AdminAccountCreateRequest request = createRequest("not-an-email", NEW_ACCOUNT_PASSWORD);
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_account_creation_when_password_is_shorter_than_six_characters() {
+        AdminAccountCreateRequest request = createRequest(NEW_ACCOUNT_EMAIL, "12345");
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_account_creation_when_email_is_blank() {
+        AdminAccountCreateRequest request = createRequest("", NEW_ACCOUNT_PASSWORD);
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_account_creation_for_non_admin() {
+        AdminAccountCreateRequest request = createRequest(NEW_ACCOUNT_EMAIL, NEW_ACCOUNT_PASSWORD);
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+        Integer createdCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account WHERE email = ?", Integer.class, NEW_ACCOUNT_EMAIL);
+        assertThat(createdCount).isZero();
+    }
+
+    @Test
+    void should_refuse_account_creation_without_session() {
+        AdminAccountCreateRequest request = createRequest(NEW_ACCOUNT_EMAIL, NEW_ACCOUNT_PASSWORD);
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(ACCOUNT_BASE_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_update_password_and_mark_it_auto_generated_for_admin() {
+        AdminAccountPasswordUpdateRequest request = passwordRequest("brand-new-password");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(ACCOUNT_PASSWORD_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<Boolean> autoGeneratedFlags = jdbcTemplate.queryForList("SELECT auto_generated FROM account_password WHERE account_id = ? AND passive_id IS NULL", Boolean.class, MEMBER_ACCOUNT_ID);
+        List<String> activeHashes = jdbcTemplate.queryForList("SELECT password FROM account_password WHERE account_id = ? AND passive_id IS NULL", String.class, MEMBER_ACCOUNT_ID);
+        assertThat(autoGeneratedFlags).containsExactly(Boolean.TRUE);
+        assertThat(activeHashes).hasSize(1);
+        assertThat(activeHashes.getFirst()).isNotEqualTo("brand-new-password");
+    }
+
+    @Test
+    void should_refuse_password_update_when_account_does_not_exist() {
+        AdminAccountPasswordUpdateRequest request = passwordRequest("brand-new-password");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(ACCOUNT_PASSWORD_URL, UNKNOWN_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_password_update_when_password_is_too_short() {
+        AdminAccountPasswordUpdateRequest request = passwordRequest("12345");
+
+        EntityExchangeResult<Void> result = restTestClient.put()
+                .uri(ACCOUNT_PASSWORD_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_password_update_when_password_is_missing() {
+        AdminAccountPasswordUpdateRequest request = new AdminAccountPasswordUpdateRequest();
+
+        EntityExchangeResult<Void> result = restTestClient.put()
+                .uri(ACCOUNT_PASSWORD_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_password_update_for_non_admin() {
+        AdminAccountPasswordUpdateRequest request = passwordRequest("brand-new-password");
+
+        EntityExchangeResult<Void> result = restTestClient.put()
+                .uri(ACCOUNT_PASSWORD_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+        List<Boolean> autoGeneratedFlags = jdbcTemplate.queryForList("SELECT auto_generated FROM account_password WHERE account_id = ? AND passive_id IS NULL", Boolean.class, MEMBER_ACCOUNT_ID);
+        assertThat(autoGeneratedFlags).containsExactly(Boolean.FALSE);
+    }
+
+    @Test
+    void should_refuse_password_update_without_session() {
+        AdminAccountPasswordUpdateRequest request = passwordRequest("brand-new-password");
+
+        EntityExchangeResult<Void> result = restTestClient.put()
+                .uri(ACCOUNT_PASSWORD_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_list_workspace_memberships_of_an_account_for_admin() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(ACCOUNT_WORKSPACES_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        JsonNode memberships = result.getResponseBody().path("data");
+        assertThat(memberships.size()).isEqualTo(1);
+        assertThat(memberships.get(0).path("workspaceId").asString()).isEqualTo("it-workspace");
+        assertThat(memberships.get(0).path("role").asString()).isEqualTo("MEMBER");
+    }
+
+    @Test
+    void should_list_no_workspace_memberships_for_an_account_without_membership() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(ACCOUNT_WORKSPACES_URL, ADMIN_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().path("data").size()).isZero();
+    }
+
+    @Test
+    void should_refuse_workspace_memberships_when_account_does_not_exist() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(ACCOUNT_WORKSPACES_URL, UNKNOWN_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_workspace_memberships_for_non_admin() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(ACCOUNT_WORKSPACES_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_refuse_workspace_memberships_without_session() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(ACCOUNT_WORKSPACES_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_list_team_memberships_of_an_account_for_admin() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(ACCOUNT_TEAMS_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        JsonNode memberships = result.getResponseBody().path("data");
+        assertThat(memberships.size()).isEqualTo(1);
+        assertThat(memberships.get(0).path("teamId").asString()).isEqualTo("it-team");
+        assertThat(memberships.get(0).path("accountId").asString()).isEqualTo(MEMBER_ACCOUNT_ID);
+    }
+
+    @Test
+    void should_refuse_team_memberships_when_account_does_not_exist() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(ACCOUNT_TEAMS_URL, UNKNOWN_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_team_memberships_for_non_admin() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(ACCOUNT_TEAMS_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_refuse_team_memberships_without_session() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(ACCOUNT_TEAMS_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private AdminAccountCreateRequest createRequest(String email, String password) {
+        AdminAccountCreateRequest request = new AdminAccountCreateRequest();
+        request.setEmail(email);
+        request.setPassword(password);
+        return request;
+    }
+
+    private AdminAccountPasswordUpdateRequest passwordRequest(String newPassword) {
+        AdminAccountPasswordUpdateRequest request = new AdminAccountPasswordUpdateRequest();
+        request.setNewPassword(newPassword);
+        return request;
+    }
+}

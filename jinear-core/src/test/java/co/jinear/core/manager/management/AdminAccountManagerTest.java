@@ -1,0 +1,202 @@
+package co.jinear.core.manager.management;
+
+import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.exception.NotFoundException;
+import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
+import co.jinear.core.model.enumtype.localestring.LocaleType;
+import co.jinear.core.model.request.management.AdminAccountCreateRequest;
+import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest;
+import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.account.AccountRetrieveResponse;
+import co.jinear.core.model.response.management.AdminAccountListingResponse;
+import co.jinear.core.model.response.team.TeamMembershipsResponse;
+import co.jinear.core.model.response.workspace.AccountWorkspacesResponse;
+import co.jinear.core.model.vo.account.AccountInitializeVo;
+import co.jinear.core.model.vo.account.password.AccountPasswordVo;
+import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.account.AccountInitializeService;
+import co.jinear.core.service.account.AccountPasswordService;
+import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+class AdminAccountManagerTest extends BaseTest {
+
+    private static final String ADMIN_ACCOUNT_ID = "admin-account-1";
+    private static final String TARGET_ACCOUNT_ID = "target-account-1";
+
+    @Mock
+    private SessionInfoService sessionInfoService;
+    @Mock
+    private AccountRetrieveService accountRetrieveService;
+    @Mock
+    private AccountInitializeService accountInitializeService;
+    @Mock
+    private AccountPasswordService accountPasswordService;
+    @Mock
+    private WorkspaceMemberListingService workspaceMemberListingService;
+    @Mock
+    private TeamMemberRetrieveService teamMemberRetrieveService;
+
+    private AdminAccountManager adminAccountManager;
+
+    @BeforeEach
+    void setUp() {
+        adminAccountManager = new AdminAccountManager(
+                sessionInfoService,
+                accountRetrieveService,
+                accountInitializeService,
+                accountPasswordService,
+                workspaceMemberListingService,
+                teamMemberRetrieveService
+        );
+    }
+
+    @Test
+    void should_retrieve_all_accounts_as_a_page() {
+        AccountDto accountDto = new AccountDto();
+        Page<AccountDto> accountDtoPage = new PageImpl<>(List.of(accountDto));
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        when(accountRetrieveService.retrieveAllAccounts(2)).thenReturn(accountDtoPage);
+
+        AdminAccountListingResponse response = adminAccountManager.retrieveAllAccounts(2);
+
+        assertThat(response.getAccountDtoPage().getContent()).containsExactly(accountDto);
+        assertThat(response.getAccountDtoPage().getTotalElements()).isEqualTo(1L);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService);
+        inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(accountRetrieveService).retrieveAllAccounts(2);
+        inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_create_a_confirmed_account_without_initial_workspace() {
+        AdminAccountCreateRequest request = new AdminAccountCreateRequest();
+        request.setEmail("created@jinear.test");
+        request.setPassword("created-password");
+        request.setLocale(LocaleType.TR);
+        AccountDto accountDto = new AccountDto();
+        accountDto.setAccountId(TARGET_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        when(accountInitializeService.initializeAccount(Mockito.any(AccountInitializeVo.class))).thenReturn(accountDto);
+
+        AccountRetrieveResponse response = adminAccountManager.createAccount(request);
+
+        assertThat(response.getAccountDto()).isSameAs(accountDto);
+        ArgumentCaptor<AccountInitializeVo> captor = ArgumentCaptor.forClass(AccountInitializeVo.class);
+        verify(accountInitializeService).initializeAccount(captor.capture());
+        AccountInitializeVo initializeVo = captor.getValue();
+        assertThat(initializeVo.getEmail()).isEqualTo("created@jinear.test");
+        assertThat(initializeVo.getPassword()).isEqualTo("created-password");
+        assertThat(initializeVo.getEmailConfirmed()).isTrue();
+        assertThat(initializeVo.getInitialWorkspaceCreationSkipped()).isTrue();
+        assertThat(initializeVo.getLocale()).isEqualTo(LocaleType.TR);
+    }
+
+    @Test
+    void should_update_password_as_auto_generated_after_the_account_is_checked() {
+        AdminAccountPasswordUpdateRequest request = new AdminAccountPasswordUpdateRequest();
+        request.setNewPassword("brand-new-password");
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+
+        BaseResponse response = adminAccountManager.updatePassword(TARGET_ACCOUNT_ID, request);
+
+        assertThat(response).isNotNull();
+        ArgumentCaptor<AccountPasswordVo> captor = ArgumentCaptor.forClass(AccountPasswordVo.class);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, accountPasswordService);
+        inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
+        inOrder.verify(accountPasswordService).updateAccountPassword(captor.capture());
+        inOrder.verifyNoMoreInteractions();
+        AccountPasswordVo passwordVo = captor.getValue();
+        assertThat(passwordVo.getAccountId()).isEqualTo(TARGET_ACCOUNT_ID);
+        assertThat(passwordVo.getClearText()).isEqualTo("brand-new-password");
+        assertThat(passwordVo.getAutoGenerated()).isTrue();
+    }
+
+    @Test
+    void should_not_update_password_when_account_does_not_exist() {
+        AdminAccountPasswordUpdateRequest request = new AdminAccountPasswordUpdateRequest();
+        request.setNewPassword("brand-new-password");
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        doThrow(new NotFoundException()).when(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
+
+        assertThatThrownBy(() -> adminAccountManager.updatePassword(TARGET_ACCOUNT_ID, request))
+                .isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(accountPasswordService);
+    }
+
+    @Test
+    void should_retrieve_workspace_memberships_after_the_account_is_checked() {
+        DetailedWorkspaceMemberDto membership = new DetailedWorkspaceMemberDto();
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(TARGET_ACCOUNT_ID)).thenReturn(List.of(membership));
+
+        AccountWorkspacesResponse response = adminAccountManager.retrieveWorkspaceMemberships(TARGET_ACCOUNT_ID);
+
+        assertThat(response.getWorkspaces()).containsExactly(membership);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, workspaceMemberListingService);
+        inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
+        inOrder.verify(workspaceMemberListingService).retrieveAccountsWorkspaceMemberships(TARGET_ACCOUNT_ID);
+        inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_not_retrieve_workspace_memberships_when_account_does_not_exist() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        doThrow(new NotFoundException()).when(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
+
+        assertThatThrownBy(() -> adminAccountManager.retrieveWorkspaceMemberships(TARGET_ACCOUNT_ID))
+                .isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(workspaceMemberListingService);
+    }
+
+    @Test
+    void should_retrieve_team_memberships_after_the_account_is_checked() {
+        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(TARGET_ACCOUNT_ID)).thenReturn(List.of(teamMemberDto));
+
+        TeamMembershipsResponse response = adminAccountManager.retrieveTeamMemberships(TARGET_ACCOUNT_ID);
+
+        assertThat(response.getTeamMemberDtoList()).containsExactly(teamMemberDto);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, teamMemberRetrieveService);
+        inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
+        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamMembershipsOfAnAccount(TARGET_ACCOUNT_ID);
+        inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_not_retrieve_team_memberships_when_account_does_not_exist() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+        doThrow(new NotFoundException()).when(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
+
+        assertThatThrownBy(() -> adminAccountManager.retrieveTeamMemberships(TARGET_ACCOUNT_ID))
+                .isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(teamMemberRetrieveService);
+    }
+}

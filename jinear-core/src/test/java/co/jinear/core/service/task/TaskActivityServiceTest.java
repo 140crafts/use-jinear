@@ -12,16 +12,15 @@ import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
 import co.jinear.core.service.task.taskreachout.TaskReachOutService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityService;
+import java.time.ZonedDateTime;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
-
-import java.time.ZonedDateTime;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -494,5 +493,27 @@ class TaskActivityServiceTest extends BaseTest {
         taskBoardEntryDto.setTaskBoardId(BOARD_ID);
         taskBoardEntryDto.setTask(taskDto);
         return taskBoardEntryDto;
+    }
+
+    @Test
+    void should_create_custom_field_activity_with_both_states_and_give_field_name_to_subscriber_notification() {
+        TaskDto taskDto = new TaskDto();
+        taskDto.setTaskId("task-1");
+        taskDto.setWorkspaceId("ws-1");
+        taskDto.setTeamId("team-1");
+        String oldState = "{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[]}";
+        String newState = "{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[{\"optionIdOrAccountId\":\"size-m\",\"label\":\"M\"}]}";
+
+        taskActivityService.initializeCustomFieldUpdateActivity("caller", "session-1", taskDto, "field-1", "Size", oldState, newState);
+
+        verify(workspaceActivityService).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
+        assertThat(workspaceActivityCreateVoCaptor.getValue().getType()).isEqualTo(WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD);
+        assertThat(workspaceActivityCreateVoCaptor.getValue().getRelatedObjectId()).isEqualTo("field-1");
+        assertThat(workspaceActivityCreateVoCaptor.getValue().getOldState()).isEqualTo(oldState);
+        assertThat(workspaceActivityCreateVoCaptor.getValue().getNewState()).isEqualTo(newState);
+        verify(taskReachOutService).notifyTaskSubscribers(notifyTaskSubscribersVoCaptor.capture());
+        assertThat(notifyTaskSubscribersVoCaptor.getValue().getWorkspaceActivityType()).isEqualTo(WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD);
+        assertThat(notifyTaskSubscribersVoCaptor.getValue().getPerformingAccountSessionId()).isEqualTo("session-1");
+        assertThat(notifyTaskSubscribersVoCaptor.getValue().getCustomFieldName()).isEqualTo("Size");
     }
 }

@@ -8,14 +8,18 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.enumtype.reminder.RepeatType;
+import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
+import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
 import co.jinear.core.model.response.task.TaskResponse;
 import co.jinear.core.model.vo.task.InitializeTaskRemindersVo;
 import co.jinear.core.model.vo.task.TaskInitializeVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
@@ -24,6 +28,7 @@ import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.project.MilestoneValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
@@ -32,16 +37,18 @@ import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
+import java.time.ZonedDateTime;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 
-import java.time.ZonedDateTime;
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -102,6 +109,8 @@ class TaskInitializeManagerTest extends BaseTest {
     private TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     @Mock
     private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    @Mock
+    private TeamMemberRetrieveService teamMemberRetrieveService;
     @Mock
     private TaskAccessValidator taskAccessValidator;
 
@@ -588,5 +597,93 @@ class TaskInitializeManagerTest extends BaseTest {
         topicDto.setTeamId(teamId);
         topicDto.setWorkspaceId(workspaceId);
         return topicDto;
+    }
+
+    @Test
+    void should_throw_exception_when_new_task_lacks_value_of_required_custom_field() {
+        TaskInitializeManager managerWithRealCustomFieldCollaborators = managerWithRealCustomFieldCollaborators();
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(true);
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
+                customField("client", "Client", true),
+                customField("notes", "Notes", false)));
+        TaskInitializeRequest request = requestWithCustomFieldValues(customFieldText("notes", "later"));
+
+        assertThatThrownBy(() -> managerWithRealCustomFieldCollaborators.initializeTask(request))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("task.custom-field.value.required-missing");
+
+        verifyNoInteractions(taskInitializeService);
+    }
+
+    @Test
+    void should_give_custom_field_values_to_new_task() {
+        TaskInitializeManager managerWithRealCustomFieldCollaborators = managerWithRealCustomFieldCollaborators();
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(true);
+        when(taskInitializeService.initializeTaskAndReturnTaskId(any(TaskInitializeVo.class))).thenReturn(TASK_ID);
+        when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(buildTaskDto(TASK_ID, TEAM_ID));
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
+                customField("client", "Client", true),
+                customField("notes", "Notes", false)));
+        TaskInitializeRequest request = requestWithCustomFieldValues(customFieldText("client", "Acme"), customFieldText("notes", "later"));
+
+        managerWithRealCustomFieldCollaborators.initializeTask(request);
+
+        ArgumentCaptor<TaskInitializeVo> taskInitializeVoCaptor = ArgumentCaptor.forClass(TaskInitializeVo.class);
+        verify(taskInitializeService).initializeTaskAndReturnTaskId(taskInitializeVoCaptor.capture());
+        assertThat(taskInitializeVoCaptor.getValue().getCustomFieldValues())
+                .extracting(TaskCustomFieldValueVo::getTaskCustomFieldId, TaskCustomFieldValueVo::getTextValue)
+                .containsExactly(
+                        tuple("client", "Acme"),
+                        tuple("notes", "later"));
+    }
+
+    private TaskInitializeManager managerWithRealCustomFieldCollaborators() {
+        return new TaskInitializeManager(
+                taskInitializeService,
+                teamRetrieveService,
+                sessionInfoService,
+                workspaceValidator,
+                teamAccessValidator,
+                Mappers.getMapper(TaskInitializeVoConverter.class),
+                taskActivityService,
+                taskBoardAccessValidator,
+                taskRetrieveService,
+                topicRetrieveService,
+                projectAccessValidator,
+                milestoneValidator,
+                taskReminderOperationService,
+                reminderConverter,
+                taskCustomFieldRetrieveService,
+                new TaskCustomFieldValueValidator(teamMemberRetrieveService),
+                Mappers.getMapper(TaskCustomFieldVoConverter.class),
+                taskTeamVisibilityMaskService,
+                taskAccessValidator
+        );
+    }
+
+    private TaskCustomFieldDto customField(String fieldId, String name, boolean required) {
+        TaskCustomFieldDto field = new TaskCustomFieldDto();
+        field.setTaskCustomFieldId(fieldId);
+        field.setWorkspaceId(WORKSPACE_ID);
+        field.setName(name);
+        field.setFieldType(TaskCustomFieldType.TEXT);
+        field.setRequired(required);
+        field.setActiveOptions(List.of());
+        return field;
+    }
+
+    private TaskInitializeCustomFieldValueRequest customFieldText(String fieldId, String text) {
+        TaskInitializeCustomFieldValueRequest value = new TaskInitializeCustomFieldValueRequest();
+        value.setTaskCustomFieldId(fieldId);
+        value.setTextValue(text);
+        return value;
+    }
+
+    private TaskInitializeRequest requestWithCustomFieldValues(TaskInitializeCustomFieldValueRequest... values) {
+        TaskInitializeRequest request = buildRequest();
+        request.setCustomFieldValues(List.of(values));
+        return request;
     }
 }

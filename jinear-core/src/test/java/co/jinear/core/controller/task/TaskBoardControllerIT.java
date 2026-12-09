@@ -1,0 +1,314 @@
+package co.jinear.core.controller.task;
+
+import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.dto.task.TaskBoardDto;
+import co.jinear.core.model.enumtype.task.TaskBoardStateType;
+import co.jinear.core.model.request.task.TaskBoardInitializeRequest;
+import co.jinear.core.model.request.task.TaskBoardUpdateColorRequest;
+import co.jinear.core.model.request.task.TaskBoardUpdateDueDateRequest;
+import co.jinear.core.model.request.task.TaskBoardUpdateStateRequest;
+import co.jinear.core.model.request.task.TaskBoardUpdateTitleRequest;
+import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.task.TaskBoardResponse;
+import co.jinear.core.model.response.task.TaskBoardRetrieveResponse;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/task_board_add.sql"})
+@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/task_board_revert.sql", "classpath:sql/base_workspace_revert.sql"})
+class TaskBoardControllerIT extends BaseIT {
+
+    private static final String TASK_BOARD_BASE_URL = "/v1/task-board";
+    private static final String OWNER_ACCOUNT_ID = "it-account-owner";
+    private static final String MEMBER_ACCOUNT_ID = "it-account-member";
+    private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
+    private static final String WORKSPACE_ID = "it-workspace";
+    private static final String TEAM_ID = "it-team";
+    private static final String SPRINT_BOARD_ID = "it-board-sprint";
+    private static final String DELETED_BOARD_ID = "it-board-deleted";
+    private static final String INVALID_COLOR_ERROR_CODE = "006";
+
+    @Test
+    void should_initialize_task_board_when_account_is_team_member() {
+        TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTitle("Sprint Two");
+        request.setColor("F76707");
+
+        EntityExchangeResult<TaskBoardResponse> result = restTestClient.post()
+                .uri(TASK_BOARD_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TaskBoardResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        String taskBoardId = result.getResponseBody().getTaskBoardDto().getTaskBoardId();
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(taskBoardId);
+        assertThat(persistedTaskBoardDto.getTitle()).isEqualTo("Sprint Two");
+        assertThat(persistedTaskBoardDto.getColor()).isEqualTo("F76707");
+        assertThat(persistedTaskBoardDto.getState()).isEqualTo(TaskBoardStateType.OPEN);
+        assertThat(persistedTaskBoardDto.getOwnerId()).isEqualTo(MEMBER_ACCOUNT_ID);
+        assertThat(persistedTaskBoardDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
+        assertThat(persistedTaskBoardDto.getTeamId()).isEqualTo(TEAM_ID);
+    }
+
+    @Test
+    void should_refuse_task_board_initialization_when_color_is_not_hex() {
+        TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTitle("Sprint Two");
+        request.setColor("GGGGGG");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BOARD_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(INVALID_COLOR_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_task_board_initialization_when_title_is_blank() {
+        TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTitle(" ");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BOARD_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_task_board_initialization_when_account_is_not_team_member() {
+        TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTitle("Sprint Two");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TASK_BOARD_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_refuse_task_board_initialization_without_session() {
+        TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setTitle("Sprint Two");
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(TASK_BOARD_BASE_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_update_task_board_title() {
+        TaskBoardUpdateTitleRequest request = new TaskBoardUpdateTitleRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setTitle("Sprint One Renamed");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/title")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getTitle()).isEqualTo("Sprint One Renamed");
+    }
+
+    @Test
+    void should_refuse_task_board_title_update_when_account_is_not_team_member() {
+        TaskBoardUpdateTitleRequest request = new TaskBoardUpdateTitleRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setTitle("Hijacked");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/title")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getTitle()).isEqualTo("Sprint One");
+    }
+
+    @Test
+    void should_refuse_task_board_title_update_when_board_is_deleted() {
+        TaskBoardUpdateTitleRequest request = new TaskBoardUpdateTitleRequest();
+        request.setTaskBoardId(DELETED_BOARD_ID);
+        request.setTitle("Revived");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/title")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void should_update_task_board_due_date() {
+        ZonedDateTime dueDate = ZonedDateTime.of(2026, 3, 15, 17, 0, 0, 0, ZoneOffset.UTC);
+        TaskBoardUpdateDueDateRequest request = new TaskBoardUpdateDueDateRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setDueDate(dueDate);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/due-date")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getDueDate().toInstant()).isEqualTo(dueDate.toInstant());
+    }
+
+    @Test
+    void should_update_task_board_state_to_closed() {
+        TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setState(TaskBoardStateType.CLOSED);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/state")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getState()).isEqualTo(TaskBoardStateType.CLOSED);
+    }
+
+    @Test
+    void should_refuse_task_board_state_update_without_state() {
+        TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/state")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_task_board_state_update_when_account_is_not_team_member() {
+        TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setState(TaskBoardStateType.CLOSED);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/state")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_update_task_board_color() {
+        TaskBoardUpdateColorRequest request = new TaskBoardUpdateColorRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setColor("37B24D");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/color")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getColor()).isEqualTo("37B24D");
+    }
+
+    @Test
+    void should_refuse_task_board_color_update_when_color_is_longer_than_six_characters() {
+        TaskBoardUpdateColorRequest request = new TaskBoardUpdateColorRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setColor("37B24DD");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/color")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getColor()).isEqualTo("1C7ED6");
+    }
+
+    private TaskBoardDto retrieveTaskBoard(String taskBoardId) {
+        EntityExchangeResult<TaskBoardRetrieveResponse> result = restTestClient.get()
+                .uri(TASK_BOARD_BASE_URL + "/{taskBoardId}", taskBoardId)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TaskBoardRetrieveResponse.class)
+                .returnResult();
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        return result.getResponseBody().getTaskBoardDto();
+    }
+}

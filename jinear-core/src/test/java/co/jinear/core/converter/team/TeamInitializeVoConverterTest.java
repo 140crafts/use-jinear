@@ -1,0 +1,70 @@
+package co.jinear.core.converter.team;
+
+import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.enumtype.localestring.LocaleType;
+import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
+import co.jinear.core.model.enumtype.team.TeamStateType;
+import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.team.TeamVisibilityType;
+import co.jinear.core.model.request.team.TeamInitializeRequest;
+import co.jinear.core.model.vo.team.TeamInitializeVo;
+import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TeamInitializeVoConverterTest extends BaseTest {
+
+    private static final String CURRENT_ACCOUNT_ID = "account-1";
+    private static final String WORKSPACE_ID = "workspace-1";
+    private static final String NAME = "Engineering";
+    private static final String USERNAME = "engineering";
+    private static final String TAG = "eng";
+
+    private final TeamInitializeVoConverter converter = Mappers.getMapper(TeamInitializeVoConverter.class);
+
+    @Test
+    void should_map() {
+        TeamInitializeRequest request = new TeamInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setName(NAME);
+        request.setUsername(USERNAME);
+        request.setTag(TAG);
+        request.setVisibility(TeamVisibilityType.HIDDEN);
+        request.setJoinMethod(TeamJoinMethodType.ON_DEMAND);
+        request.setTaskVisibility(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        request.setLocale(LocaleType.TR);
+
+        TeamInitializeVo result = converter.map(request, CURRENT_ACCOUNT_ID);
+
+        assertThat(result.getInitializedBy()).isEqualTo(CURRENT_ACCOUNT_ID);
+        assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
+        assertThat(result.getName()).isEqualTo(NAME);
+        assertThat(result.getUsername()).isEqualTo(USERNAME);
+        assertThat(result.getTag()).isEqualTo(TAG);
+        assertThat(result.getVisibility()).isEqualTo(TeamVisibilityType.HIDDEN);
+        assertThat(result.getJoinMethod()).isEqualTo(TeamJoinMethodType.ON_DEMAND);
+        assertThat(result.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        assertThat(result.getLocale()).isEqualTo(LocaleType.TR);
+        assertThat(result.getTeamState()).isEqualTo(TeamStateType.ACTIVE);
+    }
+
+    @Test
+    void should_map_request_defaults() {
+        TeamInitializeRequest request = new TeamInitializeRequest();
+
+        TeamInitializeVo result = converter.map(request, CURRENT_ACCOUNT_ID);
+
+        assertThat(result.getVisibility()).isEqualTo(TeamVisibilityType.VISIBLE);
+        assertThat(result.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        assertThat(result.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        assertThat(result.getLocale()).isEqualTo(LocaleType.EN);
+    }
+
+    @Test
+    void should_map_to_null_when_request_and_account_are_null() {
+        TeamInitializeVo result = converter.map(null, null);
+
+        assertThat(result).isNull();
+    }
+}

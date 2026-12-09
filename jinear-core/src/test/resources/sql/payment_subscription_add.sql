@@ -1,0 +1,1 @@
+INSERT INTO subscription (subscription_id, payments_service_subscription_id, status, workspace_id, account_id, idate) VALUES ('it-subscription', 'it-paddle-subscription', 1, 'it-workspace', 'it-account-owner', CURRENT_TIMESTAMP);

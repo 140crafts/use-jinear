@@ -1,0 +1,4 @@
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, color, idate) VALUES ('it-topic-backend', 'it-workspace', 'it-team', 'it-account-owner', 'Backend', 'be', '1C7ED6', TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, color, idate) VALUES ('it-topic-frontend', 'it-workspace', 'it-team', 'it-account-owner', 'Frontend', 'fe', 'F76707', TIMESTAMP '2026-01-02 10:00:00');
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, color, passive_id, idate) VALUES ('it-topic-deleted', 'it-workspace', 'it-team', 'it-account-owner', 'Release', 'rel', '2B8A3E', 'it-passive-topic', TIMESTAMP '2026-01-03 10:00:00');
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, color, idate) VALUES ('it-topic-outsider', 'it-workspace-outsider', 'it-team-outsider', 'it-account-outsider', 'Backstage', 'bs', '862E9C', TIMESTAMP '2026-01-04 10:00:00');

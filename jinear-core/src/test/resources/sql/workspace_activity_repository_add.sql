@@ -1,0 +1,7 @@
+SET REFERENTIAL_INTEGRITY FALSE;
+
+INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-wa-team-1-old', 'jpa-wa-workspace-1', 'jpa-wa-team-1', 'MEMBER_JOIN', 'jpa-wa-account', 'jpa-wa-account', TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-wa-team-2-latest', 'jpa-wa-workspace-1', 'jpa-wa-team-2', 'MEMBER_JOIN', 'jpa-wa-account', 'jpa-wa-account', TIMESTAMP '2026-01-01 11:00:00');
+INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-wa-team-3', 'jpa-wa-workspace-1', 'jpa-wa-team-3', 'MEMBER_JOIN', 'jpa-wa-account', 'jpa-wa-account', TIMESTAMP '2026-01-01 12:00:00');
+INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, passive_id, idate) VALUES ('jpa-wa-team-1-removed', 'jpa-wa-workspace-1', 'jpa-wa-team-1', 'MEMBER_JOIN', 'jpa-wa-account', 'jpa-wa-account', 'jpa-passive', TIMESTAMP '2026-01-01 13:00:00');
+INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-wa-other-workspace', 'jpa-wa-workspace-2', 'jpa-wa-team-1', 'MEMBER_JOIN', 'jpa-wa-account', 'jpa-wa-account', TIMESTAMP '2026-01-01 14:00:00');

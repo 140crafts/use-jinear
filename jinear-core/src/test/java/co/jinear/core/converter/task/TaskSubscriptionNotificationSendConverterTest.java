@@ -134,4 +134,33 @@ class TaskSubscriptionNotificationSendConverterTest extends BaseTest {
         notifyTaskSubscribersVo.setPerformingAccountSessionId(SESSION_ID);
         return notifyTaskSubscribersVo;
     }
+
+    @Test
+    void should_map_custom_field_change_with_own_type_and_title_with_field_name() {
+        TaskSubscriptionWithCommunicationPreferencesDto subscription = buildSubscription(true);
+        TaskDto taskDto = buildTask();
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyVo(taskDto, WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD);
+        notifyTaskSubscribersVo.setCustomFieldName("Story Points");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn(TASK_TAG);
+        when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD, LocaleType.TR)).thenReturn("${fieldName} Changed");
+
+        NotificationSendVo notificationSendVo = taskSubscriptionNotificationSendConverter.mapToNotificationSendVo(subscription, notifyTaskSubscribersVo);
+
+        assertThat(notificationSendVo.getTitle()).isEqualTo("Story Points Changed");
+        assertThat(notificationSendVo.getNotificationType()).isEqualTo(NotificationType.TASK_UPDATE_CUSTOM_FIELD);
+    }
+
+    @Test
+    void should_keep_field_name_that_looks_like_placeholder_as_it_is() {
+        TaskSubscriptionWithCommunicationPreferencesDto subscription = buildSubscription(true);
+        TaskDto taskDto = buildTask();
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyVo(taskDto, WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD);
+        notifyTaskSubscribersVo.setCustomFieldName("${fieldName}");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn(TASK_TAG);
+        when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD, LocaleType.TR)).thenReturn("${fieldName} Changed");
+
+        NotificationSendVo notificationSendVo = taskSubscriptionNotificationSendConverter.mapToNotificationSendVo(subscription, notifyTaskSubscribersVo);
+
+        assertThat(notificationSendVo.getTitle()).isEqualTo("${fieldName} Changed");
+    }
 }

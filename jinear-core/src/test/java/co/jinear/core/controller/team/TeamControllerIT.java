@@ -1,0 +1,369 @@
+package co.jinear.core.controller.team;
+
+import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
+import co.jinear.core.model.enumtype.team.TeamStateType;
+import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.request.team.TeamInitializeRequest;
+import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.team.TeamListingResponse;
+import co.jinear.core.model.response.team.TeamResponse;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/team_add.sql"})
+@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/team_revert.sql", "classpath:sql/base_workspace_revert.sql"})
+class TeamControllerIT extends BaseIT {
+
+    private static final String TEAM_BASE_URL = "/v1/team";
+    private static final String OWNER_ACCOUNT_ID = "it-account-owner";
+    private static final String MEMBER_ACCOUNT_ID = "it-account-member";
+    private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
+    private static final String WORKSPACE_ID = "it-workspace";
+    private static final String TEAM_ID = "it-team";
+    private static final String PRIVATE_TEAM_ID = "it-team-private";
+    private static final String OPEN_TEAM_ID = "it-team-open";
+    private static final String ARCHIVED_TEAM_ID = "it-team-archived";
+    private static final String OUTSIDER_WORKSPACE_ID = "it-workspace-outsider";
+    private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
+    private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
+    private static final String TEAM_NAME_TAKEN_ERROR_CODE = "14002";
+    private static final String TEAM_TAG_TAKEN_ERROR_CODE = "14003";
+    private static final String TEAM_USERNAME_TAKEN_ERROR_CODE = "14004";
+    private static final String EXCEEDS_TIER_LIMITS_ERROR_CODE = "14100";
+    private static final String TEAM_QUERY = "SELECT team_id, initialized_by, task_visibility, team_state, join_method FROM team WHERE workspace_id = ? AND name = ?";
+    private static final String TEAM_COUNT_QUERY = "SELECT COUNT(*) FROM team WHERE workspace_id = ?";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void should_initialize_team_with_creator_as_admin_and_default_workflow() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Design Ops", "Design Ops", "DSG");
+
+        EntityExchangeResult<TeamResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TeamResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        TeamDto teamDto = result.getResponseBody().getTeamDto();
+        assertThat(teamDto.getName()).isEqualTo("Design Ops");
+        assertThat(teamDto.getTag()).isEqualTo("dsg");
+        assertThat(teamDto.getUsername()).isEqualTo("design-ops");
+        assertThat(teamDto.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        assertThat(teamDto.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        assertThat(teamDto.getTeamState()).isEqualTo(TeamStateType.ACTIVE);
+        String teamId = teamDto.getTeamId();
+        Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, WORKSPACE_ID, "Design Ops");
+        assertThat(storedTeam.get("team_id")).isEqualTo(teamId);
+        assertThat(storedTeam.get("initialized_by")).isEqualTo(MEMBER_ACCOUNT_ID);
+        List<Map<String, Object>> teamMembers = jdbcTemplate.queryForList("SELECT account_id, role FROM team_member WHERE team_id = ? AND passive_id IS NULL", teamId);
+        assertThat(teamMembers).hasSize(1);
+        assertThat(teamMembers.getFirst().get("account_id")).isEqualTo(MEMBER_ACCOUNT_ID);
+        assertThat(teamMembers.getFirst().get("role")).isEqualTo(0);
+        List<String> workflowStateGroups = jdbcTemplate.queryForList("SELECT workflow_state_group FROM team_workflow_status WHERE team_id = ? AND passive_id IS NULL", String.class, teamId);
+        assertThat(workflowStateGroups).containsExactlyInAnyOrder("BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED");
+    }
+
+    @Test
+    void should_initialize_team_that_syncs_members_with_workspace() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Everyone", "everyone", "EVR");
+        request.setJoinMethod(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
+
+        EntityExchangeResult<TeamResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TeamResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        String teamId = result.getResponseBody().getTeamDto().getTeamId();
+        List<String> teamMemberAccountIds = jdbcTemplate.queryForList("SELECT account_id FROM team_member WHERE team_id = ? AND passive_id IS NULL", String.class, teamId);
+        assertThat(teamMemberAccountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            List<Map<String, Object>> activities = jdbcTemplate.queryForList("SELECT activity_type, performed_by, related_object_id FROM workspace_activity WHERE team_id = ?", teamId);
+            assertThat(activities).hasSize(1);
+            assertThat(activities.getFirst().get("activity_type")).isEqualTo("MEMBER_JOIN");
+            assertThat(activities.getFirst().get("performed_by")).isEqualTo(OWNER_ACCOUNT_ID);
+            assertThat(activities.getFirst().get("related_object_id")).isEqualTo(MEMBER_ACCOUNT_ID);
+        });
+    }
+
+    @Test
+    void should_initialize_team_with_restricted_task_visibility_on_pro_workspace() {
+        TeamInitializeRequest request = buildInitializeRequest(OUTSIDER_WORKSPACE_ID, "Secret", "secret", "SCR");
+        request.setTaskVisibility(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+
+        EntityExchangeResult<TeamResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TeamResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        assertThat(result.getResponseBody().getTeamDto().getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, OUTSIDER_WORKSPACE_ID, "Secret");
+        assertThat(storedTeam.get("task_visibility")).isEqualTo(1);
+    }
+
+    @Test
+    void should_refuse_restricted_task_visibility_on_basic_workspace() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Secret", "secret", "SCR");
+        request.setTaskVisibility(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EXCEEDS_TIER_LIMITS_ERROR_CODE);
+        assertThat(countTeams(WORKSPACE_ID)).isEqualTo(4);
+    }
+
+    @Test
+    void should_refuse_team_initialization_when_name_is_taken() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Jinear IT", "fresh", "FRS");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(TEAM_NAME_TAKEN_ERROR_CODE);
+        assertThat(countTeams(WORKSPACE_ID)).isEqualTo(4);
+    }
+
+    @Test
+    void should_refuse_team_initialization_when_tag_is_taken() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Fresh", "fresh", "JIT");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(TEAM_TAG_TAKEN_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_team_initialization_when_username_is_taken() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Fresh", "PIT", "FRS");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(TEAM_USERNAME_TAKEN_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_team_initialization_when_account_is_not_in_workspace() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Fresh", "fresh", "FRS");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+        assertThat(countTeams(WORKSPACE_ID)).isEqualTo(4);
+    }
+
+    @Test
+    void should_refuse_team_initialization_when_name_is_blank() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, " ", "fresh", "FRS");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void should_refuse_team_initialization_without_session() {
+        TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Fresh", "fresh", "FRS");
+
+        EntityExchangeResult<Void> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_list_every_team_of_workspace_for_workspace_owner() {
+        EntityExchangeResult<TeamListingResponse> result = restTestClient.get()
+                .uri(TEAM_BASE_URL + "/from-workspace/{workspaceId}", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TeamListingResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<String> teamIds = result.getResponseBody().getTeamDtoList().stream()
+                .map(TeamDto::getTeamId)
+                .toList();
+        assertThat(teamIds).containsExactly(TEAM_ID, PRIVATE_TEAM_ID, OPEN_TEAM_ID, ARCHIVED_TEAM_ID);
+    }
+
+    @Test
+    void should_list_only_own_teams_for_workspace_member() {
+        EntityExchangeResult<TeamListingResponse> result = restTestClient.get()
+                .uri(TEAM_BASE_URL + "/from-workspace/{workspaceId}", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TeamListingResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<String> teamIds = result.getResponseBody().getTeamDtoList().stream()
+                .map(TeamDto::getTeamId)
+                .toList();
+        assertThat(teamIds).containsExactly(TEAM_ID);
+    }
+
+    @Test
+    void should_refuse_team_listing_when_account_is_not_in_workspace() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TEAM_BASE_URL + "/from-workspace/{workspaceId}", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+    }
+
+    @Test
+    void should_update_task_visibility_of_team_on_pro_workspace() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", OUTSIDER_TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM team WHERE team_id = ?", Integer.class, OUTSIDER_TEAM_ID);
+        assertThat(taskVisibility).isEqualTo(1);
+    }
+
+    @Test
+    void should_refuse_task_visibility_update_on_basic_workspace() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EXCEEDS_TIER_LIMITS_ERROR_CODE);
+        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
+        assertThat(taskVisibility).isZero();
+    }
+
+    @Test
+    void should_refuse_task_visibility_update_when_account_is_not_team_admin() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_archive_team_when_account_is_workspace_owner() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", PRIVATE_TEAM_ID, TeamStateType.ARCHIVED)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, PRIVATE_TEAM_ID);
+        assertThat(teamState).isEqualTo(TeamStateType.ARCHIVED.getValue());
+    }
+
+    @Test
+    void should_refuse_team_state_update_when_account_is_not_team_admin() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", TEAM_ID, TeamStateType.ARCHIVED)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
+        assertThat(teamState).isEqualTo(TeamStateType.ACTIVE.getValue());
+    }
+
+    private TeamInitializeRequest buildInitializeRequest(String workspaceId, String name, String username, String tag) {
+        TeamInitializeRequest request = new TeamInitializeRequest();
+        request.setWorkspaceId(workspaceId);
+        request.setName(name);
+        request.setUsername(username);
+        request.setTag(tag);
+        return request;
+    }
+
+    private Integer countTeams(String workspaceId) {
+        return jdbcTemplate.queryForObject(TEAM_COUNT_QUERY, Integer.class, workspaceId);
+    }
+}

@@ -1,0 +1,180 @@
+package co.jinear.core.controller.notification;
+
+import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import tools.jackson.databind.JsonNode;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/notification_add.sql"})
+@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/notification_revert.sql", "classpath:sql/base_workspace_revert.sql"})
+class NotificationEventControllerIT extends BaseIT {
+
+    private static final String NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}";
+    private static final String TEAM_NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}/team/{teamId}";
+    private static final String UNREAD_COUNT_URL = "/v1/notification/event/{workspaceId}/unread-count";
+    private static final String IS_READ_SQL = "select is_read from notification_event where notification_event_id = ?";
+    private static final String WORKSPACE_ID = "it-workspace";
+    private static final String TEAM_ID = "it-team";
+    private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
+    private static final String OWNER_ACCOUNT_ID = "it-account-owner";
+    private static final String MEMBER_ACCOUNT_ID = "it-account-member";
+    private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
+    private static final String NOTIFICATION_IDS_PATH = "$.data.content[*].notificationEventId";
+    private static final String NOTIFICATION_TYPES_PATH = "$.data.content[*].notificationType";
+    private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
+    private static final String NO_ACCESS_ERROR_CODE = "002";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void should_list_notifications_of_the_account_newest_first_without_messages_and_deleted_ones() {
+        EntityExchangeResult<JsonNode> result = retrieveNotifications(OWNER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        String body = result.getResponseBody().toString();
+        List<String> notificationIds = JsonPath.read(body, NOTIFICATION_IDS_PATH);
+        List<String> notificationTypes = JsonPath.read(body, NOTIFICATION_TYPES_PATH);
+        assertThat(notificationIds).containsExactly("it-notification-task-closed", "it-notification-task-created", "it-notification-read");
+        assertThat(notificationTypes).containsExactly("TASK_CLOSED", "TASK_INITIALIZED", "TASK_NEW_COMMENT");
+    }
+
+    @Test
+    void should_mark_listed_workspace_notifications_as_read() {
+        EntityExchangeResult<JsonNode> result = retrieveNotifications(OWNER_ACCOUNT_ID);
+        EntityExchangeResult<RetrieveUnreadNotificationEventCountResponse> countResult = retrieveUnreadCount(OWNER_ACCOUNT_ID);
+        Boolean otherWorkspaceIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-other-workspace");
+        Boolean memberNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-member");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(countResult.getResponseBody().getUnreadNotificationCount()).isZero();
+        assertThat(otherWorkspaceIsRead).isFalse();
+        assertThat(memberNotificationIsRead).isFalse();
+    }
+
+    @Test
+    void should_return_unread_count_without_deleted_notifications() {
+        EntityExchangeResult<RetrieveUnreadNotificationEventCountResponse> result = retrieveUnreadCount(OWNER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getUnreadNotificationCount()).isEqualTo(3L);
+    }
+
+    @Test
+    void should_list_team_notifications_of_the_account() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(TEAM_NOTIFICATIONS_URL, WORKSPACE_ID, TEAM_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<String> notificationIds = JsonPath.read(result.getResponseBody().toString(), NOTIFICATION_IDS_PATH);
+        assertThat(notificationIds).containsExactly("it-notification-task-created", "it-notification-read");
+    }
+
+    @Disabled("JIN-639")
+    @Test
+    void should_mark_listed_team_notifications_as_read() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(TEAM_NOTIFICATIONS_URL, WORKSPACE_ID, TEAM_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+        EntityExchangeResult<RetrieveUnreadNotificationEventCountResponse> countResult = retrieveUnreadCount(OWNER_ACCOUNT_ID);
+        Boolean teamNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-task-created");
+        Boolean noTeamNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-task-closed");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(teamNotificationIsRead).isTrue();
+        assertThat(noTeamNotificationIsRead).isFalse();
+        assertThat(countResult.getResponseBody().getUnreadNotificationCount()).isEqualTo(1L);
+    }
+
+    @Test
+    void should_list_only_own_notifications_for_a_member() {
+        EntityExchangeResult<JsonNode> result = retrieveNotifications(MEMBER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<String> notificationIds = JsonPath.read(result.getResponseBody().toString(), NOTIFICATION_IDS_PATH);
+        assertThat(notificationIds).containsExactly("it-notification-member");
+    }
+
+    @Test
+    void should_refuse_team_notifications_when_account_has_no_team_access() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TEAM_NOTIFICATIONS_URL, WORKSPACE_ID, OUTSIDER_TEAM_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_notifications_when_account_is_not_in_workspace() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(NOTIFICATIONS_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_unread_count_when_account_is_not_in_workspace() {
+        EntityExchangeResult<RetrieveUnreadNotificationEventCountResponse> result = retrieveUnreadCount(OUTSIDER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_notifications_without_session() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(NOTIFICATIONS_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private EntityExchangeResult<JsonNode> retrieveNotifications(String accountId) {
+        return restTestClient.get()
+                .uri(NOTIFICATIONS_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+    }
+
+    private EntityExchangeResult<RetrieveUnreadNotificationEventCountResponse> retrieveUnreadCount(String accountId) {
+        return restTestClient.get()
+                .uri(UNREAD_COUNT_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .exchange()
+                .expectBody(RetrieveUnreadNotificationEventCountResponse.class)
+                .returnResult();
+    }
+}
