@@ -14,5 +14,7 @@ public interface OauthConnectionRepository extends JpaRepository<OauthConnection
 
     Optional<OauthConnection> findFirstByAccountIdAndClientIdAndPassiveIdIsNull(String accountId, String clientId);
 
+    List<OauthConnection> findAllByClientIdAndPassiveIdIsNull(String clientId);
+
     long countByPassiveIdIsNull();
 }

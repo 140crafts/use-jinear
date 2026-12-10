@@ -136,6 +136,18 @@ class OauthConnectionServiceTest extends BaseTest {
     }
 
     @Test
+    void should_retrieve_the_ids_of_the_active_connections_of_a_client() {
+        OauthConnection first = buildConnection();
+        OauthConnection second = buildConnection();
+        second.setOauthConnectionId("connection-2");
+        when(oauthConnectionRepository.findAllByClientIdAndPassiveIdIsNull(CLIENT_ID)).thenReturn(List.of(first, second));
+
+        List<String> connectionIds = oauthConnectionService.retrieveActiveConnectionIdsOfClient(CLIENT_ID);
+
+        assertThat(connectionIds).containsExactly(CONNECTION_ID, "connection-2");
+    }
+
+    @Test
     void should_count_the_active_connections() {
         when(oauthConnectionRepository.countByPassiveIdIsNull()).thenReturn(7L);
 

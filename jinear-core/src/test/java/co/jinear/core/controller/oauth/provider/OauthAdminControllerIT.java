@@ -31,6 +31,9 @@ class OauthAdminControllerIT extends BaseIT {
     private static final String DESKTOP_CLIENT_ID = "it-oauth-client-desktop";
     private static final String REVOKED_CLIENT_ID = "it-oauth-client-revoked";
     private static final String MEMBER_REFRESH_TOKEN = "it-oauth-refresh-member.it-refresh-secret";
+    private static final String MEMBER_REFRESH_TOKEN_ID = "it-oauth-refresh-member";
+    private static final String MEMBER_CONNECTION_ID = "it-oauth-connection-member";
+    private static final String OWNER_CONNECTION_ID = "it-oauth-connection-owner";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -160,7 +163,19 @@ class OauthAdminControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-630")
+    void should_end_connections_and_refresh_tokens_of_the_revoked_client_only() {
+        EntityExchangeResult<BaseResponse> result = revokeClient(ASSISTANT_CLIENT_ID, buildAdminHeaders(OWNER_ACCOUNT_ID));
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        String memberConnectionPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM oauth_connection WHERE oauth_connection_id = ?", String.class, MEMBER_CONNECTION_ID);
+        String memberRefreshTokenPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM oauth_refresh_token WHERE oauth_refresh_token_id = ?", String.class, MEMBER_REFRESH_TOKEN_ID);
+        String ownerConnectionPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM oauth_connection WHERE oauth_connection_id = ?", String.class, OWNER_CONNECTION_ID);
+        assertThat(memberConnectionPassiveId).isNotNull();
+        assertThat(memberRefreshTokenPassiveId).isNotNull();
+        assertThat(ownerConnectionPassiveId).isNull();
+    }
+
+    @Test
     void should_refuse_refresh_with_a_client_that_an_admin_revoked() {
         revokeClient(ASSISTANT_CLIENT_ID, buildAdminHeaders(OWNER_ACCOUNT_ID));
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();

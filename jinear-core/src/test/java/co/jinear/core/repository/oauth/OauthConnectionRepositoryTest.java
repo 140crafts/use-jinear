@@ -79,6 +79,20 @@ class OauthConnectionRepositoryTest extends BaseJpaTest {
     }
 
     @Test
+    void should_list_the_active_connections_of_a_client_across_accounts() {
+        OauthConnection first = saveConnection(ACCOUNT_ID, "jpa-client-a", 1, false);
+        OauthConnection second = saveConnection("jpa-account-2", "jpa-client-a", 2, false);
+        saveConnection("jpa-account-3", "jpa-client-a", 1, true);
+        saveConnection(ACCOUNT_ID, "jpa-client-b", 1, false);
+
+        List<OauthConnection> connections = oauthConnectionRepository.findAllByClientIdAndPassiveIdIsNull("jpa-client-a");
+
+        assertThat(connections)
+                .extracting(OauthConnection::getOauthConnectionId)
+                .containsExactlyInAnyOrder(first.getOauthConnectionId(), second.getOauthConnectionId());
+    }
+
+    @Test
     void should_count_only_the_active_connections() {
         saveConnection(ACCOUNT_ID, "jpa-client-a", 1, false);
         saveConnection("jpa-account-2", "jpa-client-b", 1, false);

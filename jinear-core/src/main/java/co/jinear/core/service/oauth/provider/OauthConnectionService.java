@@ -59,6 +59,13 @@ public class OauthConnectionService {
                 .toList();
     }
 
+    public List<String> retrieveActiveConnectionIdsOfClient(String clientId) {
+        return oauthConnectionRepository.findAllByClientIdAndPassiveIdIsNull(clientId)
+                .stream()
+                .map(OauthConnection::getOauthConnectionId)
+                .toList();
+    }
+
     public long countActive() {
         return oauthConnectionRepository.countByPassiveIdIsNull();
     }

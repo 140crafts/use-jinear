@@ -6,6 +6,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.oauth.OauthAuthorizationCodeDto;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.dto.oauth.OauthRefreshTokenDto;
+import co.jinear.core.model.entity.oauth.OauthClient;
 import co.jinear.core.model.request.oauth.OauthClientRegistrationRequest;
 import co.jinear.core.model.request.oauth.OauthRevokeRequest;
 import co.jinear.core.model.request.oauth.OauthTokenRequest;
@@ -45,6 +46,7 @@ class OauthTokenManagerTest extends BaseTest {
     private static final String CODE = "code-id.secret";
     private static final String REFRESH_TOKEN = "token-id.secret";
     private static final String CONNECTION_ID = "connection-1";
+    private static final String CLIENT_ID = "client-1";
     private static final String INVALID_GRANT = "oauth.error.invalid-grant";
     private static final String DISABLED = "oauth.error.disabled";
 
@@ -155,11 +157,14 @@ class OauthTokenManagerTest extends BaseTest {
         refreshToken.setOauthRefreshTokenId("token-id");
         refreshToken.setOauthConnectionId(CONNECTION_ID);
         OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setClientId(CLIENT_ID);
         connection.setGrantedScopes(List.of("tasks:read", "tasks:write"));
         Set<String> effective = new LinkedHashSet<>(Set.of("tasks:read"));
         OauthTokenResponse tokenResponse = new OauthTokenResponse();
+        OauthClient client = new OauthClient();
         when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.of(client));
         when(oauthScopeService.negotiateRefreshScopes(connection.getGrantedScopes(), "tasks:read")).thenReturn(effective);
         when(oauthRefreshTokenService.rotate("token-id")).thenReturn("rotated.secret");
         when(oauthTokenIssueService.issue(connection, effective, "rotated.secret")).thenReturn(tokenResponse);
@@ -167,9 +172,10 @@ class OauthTokenManagerTest extends BaseTest {
         OauthTokenResponse response = oauthTokenManager.token(request);
 
         assertThat(response).isSameAs(tokenResponse);
-        InOrder inOrder = Mockito.inOrder(oauthRefreshTokenService, oauthConnectionService, oauthTokenRequestValidator, oauthScopeService, oauthTokenIssueService);
+        InOrder inOrder = Mockito.inOrder(oauthRefreshTokenService, oauthConnectionService, oauthClientService, oauthTokenRequestValidator, oauthScopeService, oauthTokenIssueService);
         inOrder.verify(oauthRefreshTokenService).redeem(REFRESH_TOKEN);
         inOrder.verify(oauthConnectionService).retrieveOptional(CONNECTION_ID);
+        inOrder.verify(oauthClientService).retrieveOptional(CLIENT_ID);
         inOrder.verify(oauthTokenRequestValidator).validateRefreshTokenGrant(request);
         inOrder.verify(oauthScopeService).negotiateRefreshScopes(connection.getGrantedScopes(), "tasks:read");
         inOrder.verify(oauthRefreshTokenService).rotate("token-id");
@@ -191,14 +197,35 @@ class OauthTokenManagerTest extends BaseTest {
     }
 
     @Test
+    void should_refuse_a_refresh_when_the_client_of_the_connection_was_revoked() {
+        OauthTokenRequest request = buildRefreshRequest(null);
+        OauthRefreshTokenDto refreshToken = new OauthRefreshTokenDto();
+        refreshToken.setOauthConnectionId(CONNECTION_ID);
+        OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setClientId(CLIENT_ID);
+        when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> oauthTokenManager.token(request))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(INVALID_GRANT);
+        verify(oauthRefreshTokenService, never()).rotate(any(String.class));
+        verifyNoInteractions(oauthTokenIssueService);
+    }
+
+    @Test
     void should_not_rotate_the_refresh_token_when_the_scopes_are_refused() {
         OauthTokenRequest request = buildRefreshRequest("notes:read");
         OauthRefreshTokenDto refreshToken = new OauthRefreshTokenDto();
         refreshToken.setOauthConnectionId(CONNECTION_ID);
         OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setClientId(CLIENT_ID);
         connection.setGrantedScopes(List.of("tasks:read"));
+        OauthClient client = new OauthClient();
         when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.of(client));
         when(oauthScopeService.negotiateRefreshScopes(connection.getGrantedScopes(), "notes:read")).thenThrow(new BusinessException(INVALID_GRANT));
 
         assertThatThrownBy(() -> oauthTokenManager.token(request))
