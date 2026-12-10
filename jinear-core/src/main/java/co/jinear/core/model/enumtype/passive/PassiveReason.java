@@ -23,6 +23,7 @@ public enum PassiveReason {
     REPORT_RESOLVE_GUILTY(11),
     REPORT_RESOLVE_NOT_GUILTY(12),
     UNFOLLOW(13),
+    // Keep: rows in the passive table can hold this value after its login flow is removed.
     SINGLE_LOGIN_TOKEN_USED(14),
     TICKET_RESOLVE(200),
     WAIT_LIST_PASSCODE_USED(300),

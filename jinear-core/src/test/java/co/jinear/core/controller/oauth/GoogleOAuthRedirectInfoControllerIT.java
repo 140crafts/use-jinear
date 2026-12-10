@@ -1,12 +1,14 @@
 package co.jinear.core.controller.oauth;
 
 import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.manager.auth.AuthCookieManager;
 import co.jinear.core.model.request.oauth.RetrieveMobileLoginRedirectInfoRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.auth.AuthRedirectInfoResponse;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
@@ -15,6 +17,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,6 +40,7 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
     private static final String WORKSPACE_ID = "it-workspace";
     private static final String OUTSIDER_WORKSPACE_ID = "it-workspace-outsider";
     private static final String CSRF = "it-csrf-value";
+    private static final Duration STATE_COOKIE_MAX_AGE = Duration.ofMinutes(10);
 
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/google_login_add.sql")
@@ -55,6 +59,18 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
         assertThat(parameters.get("redirect_uri")).isEqualTo(LOGIN_CALLBACK_URL);
         assertThat(parameters.get("response_type")).isEqualTo("code");
         assertThat(parameters.get("scope")).contains("openid").doesNotContain("calendar").doesNotContain("gmail");
+        assertStateTokenMatchesStateCookie(parameters, result);
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/google_login_add.sql")
+    void should_give_each_login_redirect_info_a_new_state_token() {
+        EntityExchangeResult<AuthRedirectInfoResponse> firstResult = retrieveLoginRedirectInfo();
+        EntityExchangeResult<AuthRedirectInfoResponse> secondResult = retrieveLoginRedirectInfo();
+
+        ResponseCookie firstStateCookie = firstResult.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE);
+        ResponseCookie secondStateCookie = secondResult.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE);
+        assertThat(firstStateCookie.getValue()).isNotEqualTo(secondStateCookie.getValue());
     }
 
     @Test
@@ -66,6 +82,7 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE)).isNull();
     }
 
     @Test
@@ -85,6 +102,7 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
         Map<String, String> parameters = parse(result.getResponseBody().getRedirectUrl());
         assertThat(parameters.get("redirect_uri")).isEqualTo(LOGIN_CALLBACK_URL);
         assertThat(parameters.get("state")).contains(CSRF);
+        assertThat(result.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE)).isNull();
     }
 
     @Test
@@ -128,6 +146,7 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
         assertThat(parameters.get("redirect_uri")).isEqualTo(ATTACH_CALENDAR_CALLBACK_URL);
         assertThat(parameters.get("state")).contains(WORKSPACE_ID);
         assertThat(parameters.get("scope")).contains("calendar");
+        assertStateTokenMatchesStateCookie(parameters, result);
     }
 
     @Test
@@ -143,6 +162,7 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = retrieveAttachRedirectInfo(ATTACH_CALENDAR_URL, OUTSIDER_WORKSPACE_ID, MEMBER_ACCOUNT_ID, BaseResponse.class);
 
         assertThat(result.getStatus().is4xxClientError()).isTrue();
+        assertThat(result.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE)).isNull();
     }
 
     @Test
@@ -166,6 +186,7 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
         Map<String, String> parameters = parse(result.getResponseBody().getRedirectUrl());
         assertThat(parameters.get("redirect_uri")).isEqualTo(ATTACH_MAIL_CALLBACK_URL);
         assertThat(parameters.get("state")).contains(WORKSPACE_ID);
+        assertStateTokenMatchesStateCookie(parameters, result);
     }
 
     @Test
@@ -195,6 +216,24 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = retrieveAttachRedirectInfo(ATTACH_MAIL_URL, oversizedWorkspaceId, MEMBER_ACCOUNT_ID, BaseResponse.class);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    private EntityExchangeResult<AuthRedirectInfoResponse> retrieveLoginRedirectInfo() {
+        return restTestClient.get()
+                .uri(LOGIN_URL)
+                .exchange()
+                .expectBody(AuthRedirectInfoResponse.class)
+                .returnResult();
+    }
+
+    private void assertStateTokenMatchesStateCookie(Map<String, String> parameters, EntityExchangeResult<AuthRedirectInfoResponse> result) {
+        ResponseCookie stateCookie = result.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE);
+        assertThat(stateCookie).isNotNull();
+        assertThat(stateCookie.isHttpOnly()).isTrue();
+        assertThat(stateCookie.getPath()).isEqualTo("/");
+        assertThat(stateCookie.getMaxAge()).isEqualTo(STATE_COOKIE_MAX_AGE);
+        assertThat(stateCookie.getValue()).isNotBlank();
+        assertThat(parameters.get("state")).contains("\"stateToken\":\"" + stateCookie.getValue() + "\"");
     }
 
     private <T> EntityExchangeResult<T> retrieveAttachRedirectInfo(String url, String workspaceId, String accountId, Class<T> responseType) {

@@ -32,6 +32,7 @@ import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.token.TokenService;
 import co.jinear.core.system.JwtHelper;
+import co.jinear.core.validator.oauth.GoogleOAuthStateValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletResponse;
@@ -71,25 +72,28 @@ public class GoogleOAuthCallbackManager {
     private final FeProperties feProperties;
     private final TokenService tokenService;
     private final InstanceFlagService instanceFlagService;
+    private final GoogleOAuthStateValidator googleOAuthStateValidator;
 
-    public AuthResponse login(String code, String scopes, String state, HttpServletResponse response) {
+    public AuthResponse login(String code, String scopes, String state, String stateCookieToken, HttpServletResponse response) {
         instanceFlagService.validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_GOOGLE, Boolean.TRUE);
         log.info("Login with google has started.");
+        AttachAccountStateParameters parameters = parseState(state);
+        validateStateAndInvalidateStateCookie(parameters, stateCookieToken, response);
         GoogleHandleTokenDto googleHandleTokenDto = googleCallbackHandlerService.handleToken(code, scopes, UserConsentPurposeType.LOGIN);
         AuthResponseVo authResponseVo = authenticateWithGoogleUserInfo(googleHandleTokenDto);
         assignExistingTokenDeletionOwnership(googleHandleTokenDto, authResponseVo.getAccountId());
         initializeIntegration(googleHandleTokenDto, IntegrationScopeType.LOGIN, authResponseVo.getAccountId());
-        return Optional.ofNullable(state)
-                .map(s -> gson.fromJson(state, AttachAccountStateParameters.class))
+        return Optional.of(parameters)
                 .filter(AttachAccountStateParameters::getAppLogin)
                 .map(params -> generateSingleUseTokenAndRedirectToWebContinue(response, authResponseVo, params))
                 .orElseGet(() -> addAuthCookieAndRedirectToWebHome(response, authResponseVo));
     }
 
-    public void attachMail(String code, String scopes, String state) {
+    public void attachMail(String code, String scopes, String state, String stateCookieToken, HttpServletResponse response) {
         instanceFlagService.validateFlagValueMatches(InstanceFlagType.ATTACH_GOOGLE_CALENDAR, Boolean.TRUE);
         String currentAccountId = sessionInfoService.currentAccountId();
-        AttachAccountStateParameters parameters = gson.fromJson(state, AttachAccountStateParameters.class);
+        AttachAccountStateParameters parameters = parseState(state);
+        validateStateAndInvalidateStateCookie(parameters, stateCookieToken, response);
         String workspaceId = parameters.getWorkspaceId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         log.info("Attach mail has started. currentAccountId: {}, parameters: {}", currentAccountId, parameters);
@@ -100,9 +104,10 @@ public class GoogleOAuthCallbackManager {
         initializeFeed(currentAccountId, workspaceId, googleHandleTokenDto, integrationInfoId);
     }
 
-    public void attachCalendar(String code, String scopes, String state) {
+    public void attachCalendar(String code, String scopes, String state, String stateCookieToken, HttpServletResponse response) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        AttachAccountStateParameters parameters = gson.fromJson(state, AttachAccountStateParameters.class);
+        AttachAccountStateParameters parameters = parseState(state);
+        validateStateAndInvalidateStateCookie(parameters, stateCookieToken, response);
         String workspaceId = parameters.getWorkspaceId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         log.info("Attach calendar has started. currentAccountId: {}", currentAccountId);
@@ -111,6 +116,17 @@ public class GoogleOAuthCallbackManager {
         assignExistingTokenDeletionOwnership(googleHandleTokenDto, currentAccountId);
         String integrationInfoId = initializeIntegration(googleHandleTokenDto, IntegrationScopeType.CALENDAR, currentAccountId);
         initializeCalendar(currentAccountId, workspaceId, googleHandleTokenDto, integrationInfoId);
+    }
+
+    private AttachAccountStateParameters parseState(String state) {
+        return Optional.ofNullable(state)
+                .map(stateJson -> gson.fromJson(stateJson, AttachAccountStateParameters.class))
+                .orElseGet(AttachAccountStateParameters::new);
+    }
+
+    private void validateStateAndInvalidateStateCookie(AttachAccountStateParameters parameters, String stateCookieToken, HttpServletResponse response) {
+        googleOAuthStateValidator.validateStateTokenMatchesCookie(parameters.getStateToken(), stateCookieToken);
+        authCookieManager.invalidateGoogleOAuthStateCookie(response);
     }
 
     private void initializeCalendar(String currentAccountId, String workspaceId, GoogleHandleTokenDto googleHandleTokenDto, String integrationInfoId) {

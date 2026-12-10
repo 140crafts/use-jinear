@@ -16,22 +16,35 @@ import static co.jinear.core.system.JwtHelper.JWT_TOKEN_VALIDITY;
 @RequiredArgsConstructor
 public class AuthCookieManager {
 
+    public static final String GOOGLE_OAUTH_STATE_COOKIE = "GOOGLE_OAUTH_STATE";
+    private static final long GOOGLE_OAUTH_STATE_COOKIE_MAX_AGE_SECONDS = 10 * 60;
+
     private final JwtHelper jwtHelper;
 
     public void addAuthCookie(String token, HttpServletResponse response) {
         long maxAgeSeconds = JWT_TOKEN_VALIDITY * 24 * 60 * 60;
-        ResponseCookie responseCookie = generateResponseCookie(token, maxAgeSeconds);
+        ResponseCookie responseCookie = generateResponseCookie(JWT_COOKIE, token, maxAgeSeconds);
         response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString());
     }
 
     public void invalidateAuthCookie(HttpServletResponse response) {
-        ResponseCookie responseCookie = generateResponseCookie(null, 0);
+        ResponseCookie responseCookie = generateResponseCookie(JWT_COOKIE, null, 0);
         response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString());
     }
 
-    private ResponseCookie generateResponseCookie(String token, long maxAgeSeconds) {
+    public void addGoogleOAuthStateCookie(String stateToken, HttpServletResponse response) {
+        ResponseCookie responseCookie = generateResponseCookie(GOOGLE_OAUTH_STATE_COOKIE, stateToken, GOOGLE_OAUTH_STATE_COOKIE_MAX_AGE_SECONDS);
+        response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString());
+    }
+
+    public void invalidateGoogleOAuthStateCookie(HttpServletResponse response) {
+        ResponseCookie responseCookie = generateResponseCookie(GOOGLE_OAUTH_STATE_COOKIE, null, 0);
+        response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString());
+    }
+
+    private ResponseCookie generateResponseCookie(String cookieName, String cookieValue, long maxAgeSeconds) {
         ResponseCookie.ResponseCookieBuilder responseCookieBuilder = ResponseCookie
-                .from(JWT_COOKIE, token)
+                .from(cookieName, cookieValue)
                 .secure(jwtHelper.isSecure())
                 .httpOnly(true)
                 .path("/")

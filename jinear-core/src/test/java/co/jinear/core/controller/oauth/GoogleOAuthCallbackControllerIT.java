@@ -2,20 +2,29 @@ package co.jinear.core.controller.oauth;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.configuration.FakeGoogleAuthClient;
+import co.jinear.core.manager.auth.AuthCookieManager;
 import co.jinear.core.model.request.auth.LoginWithPasswordRequest;
 import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.auth.AuthRedirectInfoResponse;
 import co.jinear.core.system.JwtHelper;
 import co.jinear.core.system.gcloud.auth.model.response.TokenInfoResponse;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 
@@ -28,6 +37,10 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
 
     private static final String LOGIN_CALLBACK_URL = "/v1/oauth/google/callback/login";
     private static final String ATTACH_CALENDAR_CALLBACK_URL = "/v1/oauth/google/callback/attach-calendar";
+    private static final String ATTACH_MAIL_CALLBACK_URL = "/v1/oauth/google/callback/attach-mail";
+    private static final String LOGIN_REDIRECT_INFO_URL = "/v1/oauth/google/redirect-info/login";
+    private static final String STATE_TOKEN = "it-state-token";
+    private static final String OTHER_STATE_TOKEN = "it-other-state-token";
     private static final String HOME_URL = "https://app.jinear.test/";
     private static final String MOBILE_REDIRECT_URL = "https://app.jinear.test/mobile-redirect";
     private static final String MOBILE_CSRF = "it-mobile-csrf";
@@ -60,6 +73,11 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @BeforeEach
+    void startWithNoTokenExchange() {
+        fakeGoogleAuthClient.reset();
+    }
 
     @AfterEach
     void resetGoogleIdentity() {
@@ -213,12 +231,138 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
+    void should_log_in_with_the_state_and_the_state_cookie_of_the_login_redirect_info() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+        EntityExchangeResult<AuthRedirectInfoResponse> redirectInfo = retrieveLoginRedirectInfo();
+        String state = extractState(redirectInfo);
+        String stateCookieToken = extractStateCookieToken(redirectInfo);
+
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, stateCookieToken);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isEqualTo(1);
+    }
+
+    @Test
+    void should_refuse_a_google_login_whose_state_was_started_in_another_browser() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+        EntityExchangeResult<AuthRedirectInfoResponse> otherBrowserRedirectInfo = retrieveLoginRedirectInfo();
+        EntityExchangeResult<AuthRedirectInfoResponse> ownBrowserRedirectInfo = retrieveLoginRedirectInfo();
+        String otherBrowserState = extractState(otherBrowserRedirectInfo);
+        String ownBrowserStateCookieToken = extractStateCookieToken(ownBrowserRedirectInfo);
+
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, otherBrowserState, ownBrowserStateCookieToken);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isZero();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
+    void should_refuse_a_google_login_without_the_state_cookie_of_the_browser() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+        String state = buildLoginState(STATE_TOKEN);
+
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, null);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isZero();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
+    void should_refuse_a_google_login_when_the_state_token_does_not_match_the_state_cookie() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+        String state = buildLoginState(STATE_TOKEN);
+
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, OTHER_STATE_TOKEN);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isZero();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
+    void should_refuse_a_google_login_without_a_state() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, null, STATE_TOKEN);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
+    void should_clear_the_state_cookie_after_a_google_login() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = loginWithGoogle();
+
+        ResponseCookie stateCookie = result.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
+        assertThat(stateCookie).isNotNull();
+        assertThat(stateCookie.getValue()).isEmpty();
+        assertThat(stateCookie.getMaxAge()).isZero();
+    }
+
+    @Test
+    void should_refuse_calendar_attach_without_the_state_cookie_of_the_browser() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(CONNECTED_GOOGLE_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = attach(ATTACH_CALENDAR_CALLBACK_URL, WORKSPACE_ID, GOOGLE_SCOPE, null);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(countGoogleUserInfo(CONNECTED_GOOGLE_EMAIL)).isZero();
+        assertThat(countCalendars(WORKSPACE_ID, MEMBER_ACCOUNT_ID, CONNECTED_GOOGLE_EMAIL)).isZero();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
+    void should_refuse_calendar_attach_when_the_state_token_does_not_match_the_state_cookie() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(CONNECTED_GOOGLE_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = attach(ATTACH_CALENDAR_CALLBACK_URL, WORKSPACE_ID, GOOGLE_SCOPE, OTHER_STATE_TOKEN);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(countGoogleUserInfo(CONNECTED_GOOGLE_EMAIL)).isZero();
+        assertThat(countCalendars(WORKSPACE_ID, MEMBER_ACCOUNT_ID, CONNECTED_GOOGLE_EMAIL)).isZero();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/google_calendar_flag_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/google_calendar_flag_revert.sql")
+    void should_refuse_mail_attach_without_the_state_cookie_of_the_browser() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(CONNECTED_GOOGLE_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> result = attach(ATTACH_MAIL_CALLBACK_URL, WORKSPACE_ID, GOOGLE_SCOPE, null);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(countGoogleUserInfo(CONNECTED_GOOGLE_EMAIL)).isZero();
+        assertThat(fakeGoogleAuthClient.countTokenExchanges()).isZero();
+    }
+
+    @Test
     void should_hand_a_single_use_token_to_the_mobile_app_instead_of_a_cookie() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
-        String state = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\"}";
+        String state = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\",\"stateToken\":\"" + STATE_TOKEN + "\"}";
 
-        EntityExchangeResult<String> result = loginWithGoogle(state);
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, STATE_TOKEN);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
         String location = result.getResponseHeaders().getLocation().toString();
@@ -238,9 +382,9 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     void should_refuse_a_mobile_login_with_another_clients_google_token() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, OTHER_GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
-        String state = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\"}";
+        String state = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\",\"stateToken\":\"" + STATE_TOKEN + "\"}";
 
-        EntityExchangeResult<String> result = loginWithGoogle(state);
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, STATE_TOKEN);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         Integer tokenCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM token WHERE related_object = ?", Integer.class, OWNER_ACCOUNT_ID);
@@ -386,15 +530,9 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
         String scopesWithUnknownScope = GOOGLE_SCOPE + " " + UNKNOWN_GOOGLE_SCOPE;
+        String state = buildLoginState(STATE_TOKEN);
 
-        EntityExchangeResult<String> result = restTestClient.get()
-                .uri(uriBuilder -> uriBuilder.path(LOGIN_CALLBACK_URL)
-                        .queryParam("code", GOOGLE_CODE)
-                        .queryParam("scope", scopesWithUnknownScope)
-                        .build())
-                .exchange()
-                .expectBody(String.class)
-                .returnResult();
+        EntityExchangeResult<String> result = loginWithGoogle(scopesWithUnknownScope, state, STATE_TOKEN);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
         assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
@@ -402,14 +540,19 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     private EntityExchangeResult<String> attachCalendar(String workspaceId, String scopes) {
-        String state = "{\"workspaceId\":\"" + workspaceId + "\"}";
+        return attach(ATTACH_CALENDAR_CALLBACK_URL, workspaceId, scopes, STATE_TOKEN);
+    }
+
+    private EntityExchangeResult<String> attach(String callbackUrl, String workspaceId, String scopes, String stateCookieToken) {
+        String state = "{\"workspaceId\":\"" + workspaceId + "\",\"stateToken\":\"" + STATE_TOKEN + "\"}";
         return restTestClient.get()
-                .uri(uriBuilder -> uriBuilder.path(ATTACH_CALENDAR_CALLBACK_URL)
+                .uri(uriBuilder -> uriBuilder.path(callbackUrl)
                         .queryParam("code", GOOGLE_CODE)
                         .queryParam("scope", scopes)
                         .queryParam("state", "{state}")
                         .build(Map.of("state", state)))
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .headers(headers -> addStateCookie(headers, stateCookieToken))
                 .exchange()
                 .expectBody(String.class)
                 .returnResult();
@@ -432,23 +575,55 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     private EntityExchangeResult<String> loginWithGoogle() {
-        return loginWithGoogle(null);
+        String state = buildLoginState(STATE_TOKEN);
+        return loginWithGoogle(GOOGLE_SCOPE, state, STATE_TOKEN);
     }
 
-    private EntityExchangeResult<String> loginWithGoogle(String state) {
+    private EntityExchangeResult<String> loginWithGoogle(String scope, String state, String stateCookieToken) {
         return restTestClient.get()
                 .uri(uriBuilder -> {
                     uriBuilder.path(LOGIN_CALLBACK_URL)
                             .queryParam("code", GOOGLE_CODE)
-                            .queryParam("scope", GOOGLE_SCOPE);
+                            .queryParam("scope", "{scope}");
                     if (state != null) {
                         uriBuilder.queryParam("state", "{state}");
                     }
-                    return uriBuilder.build(Map.of("state", Objects.requireNonNullElse(state, "")));
+                    return uriBuilder.build(Map.of("scope", scope, "state", Objects.requireNonNullElse(state, "")));
                 })
+                .headers(headers -> addStateCookie(headers, stateCookieToken))
                 .exchange()
                 .expectBody(String.class)
                 .returnResult();
+    }
+
+    private EntityExchangeResult<AuthRedirectInfoResponse> retrieveLoginRedirectInfo() {
+        return restTestClient.get()
+                .uri(LOGIN_REDIRECT_INFO_URL)
+                .exchange()
+                .expectBody(AuthRedirectInfoResponse.class)
+                .returnResult();
+    }
+
+    private String extractState(EntityExchangeResult<AuthRedirectInfoResponse> redirectInfo) {
+        String redirectUrl = redirectInfo.getResponseBody().getRedirectUrl();
+        MultiValueMap<String, String> queryParams = UriComponentsBuilder.fromUriString(redirectUrl).build().getQueryParams();
+        String encodedState = queryParams.getFirst("state");
+        return URLDecoder.decode(encodedState, StandardCharsets.UTF_8);
+    }
+
+    private String extractStateCookieToken(EntityExchangeResult<AuthRedirectInfoResponse> redirectInfo) {
+        ResponseCookie stateCookie = redirectInfo.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE);
+        return stateCookie.getValue();
+    }
+
+    private String buildLoginState(String stateToken) {
+        return "{\"stateToken\":\"" + stateToken + "\"}";
+    }
+
+    private void addStateCookie(HttpHeaders headers, String stateCookieToken) {
+        if (stateCookieToken != null) {
+            headers.add(HttpHeaders.COOKIE, AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE + "=" + stateCookieToken);
+        }
     }
 
     private EntityExchangeResult<BaseResponse> loginWithPassword(String email, String password) {

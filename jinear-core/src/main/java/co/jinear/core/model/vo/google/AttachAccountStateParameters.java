@@ -15,4 +15,5 @@ public class AttachAccountStateParameters {
     private Boolean appLogin = Boolean.FALSE;
     @JsonProperty("c")
     private String csrf;
+    private String stateToken;
 }

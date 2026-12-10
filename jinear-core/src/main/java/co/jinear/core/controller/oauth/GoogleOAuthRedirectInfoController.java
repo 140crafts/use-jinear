@@ -3,6 +3,7 @@ package co.jinear.core.controller.oauth;
 import co.jinear.core.manager.oauth.GoogleOAuthRedirectInfoManager;
 import co.jinear.core.model.request.oauth.RetrieveMobileLoginRedirectInfoRequest;
 import co.jinear.core.model.response.auth.AuthRedirectInfoResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +22,8 @@ public class GoogleOAuthRedirectInfoController {
 
     @GetMapping("/login")
     @ResponseStatus(HttpStatus.OK)
-    public AuthRedirectInfoResponse retrieveLoginRedirectInfo() {
-        return googleOAuthRedirectInfoManager.retrieveLoginRedirectUrl();
+    public AuthRedirectInfoResponse retrieveLoginRedirectInfo(HttpServletResponse response) {
+        return googleOAuthRedirectInfoManager.retrieveLoginRedirectUrl(response);
     }
 
     @PostMapping("/mobile-login")
@@ -34,14 +35,14 @@ public class GoogleOAuthRedirectInfoController {
     @Validated
     @GetMapping("/attach-mail")
     @ResponseStatus(HttpStatus.OK)
-    public AuthRedirectInfoResponse retrieveAccountAttachRedirectUrl(@RequestParam @Size(max = 26) String workspaceId) {
-        return googleOAuthRedirectInfoManager.retrieveAttachMailUrl(workspaceId);
+    public AuthRedirectInfoResponse retrieveAccountAttachRedirectUrl(@RequestParam @Size(max = 26) String workspaceId, HttpServletResponse response) {
+        return googleOAuthRedirectInfoManager.retrieveAttachMailUrl(workspaceId, response);
     }
 
     @Validated
     @GetMapping("/attach-calendar")
     @ResponseStatus(HttpStatus.OK)
-    public AuthRedirectInfoResponse retrieveCalendarAttachRedirectUrl(@RequestParam @Size(max = 26) String workspaceId) {
-        return googleOAuthRedirectInfoManager.retrieveAttachCalendarUrl(workspaceId);
+    public AuthRedirectInfoResponse retrieveCalendarAttachRedirectUrl(@RequestParam @Size(max = 26) String workspaceId, HttpServletResponse response) {
+        return googleOAuthRedirectInfoManager.retrieveAttachCalendarUrl(workspaceId, response);
     }
 }

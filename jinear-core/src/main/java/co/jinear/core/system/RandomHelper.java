@@ -4,6 +4,7 @@ import de.huxhorn.sulky.ulid.ULID;
 import lombok.experimental.UtilityClass;
 
 import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Locale;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -12,6 +13,7 @@ import java.util.stream.Collectors;
 public class RandomHelper {
     private static final String PASSWORD_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int PASSWORD_LENGTH = 16;
+    private static final int URL_SAFE_TOKEN_BYTE_LENGTH = 32;
     private static final Random random = new SecureRandom();
 
     public static String generateULID(){
@@ -36,5 +38,11 @@ public class RandomHelper {
                 .mapToObj(PASSWORD_CHARACTERS::charAt)
                 .map(String::valueOf)
                 .collect(Collectors.joining());
+    }
+
+    public static String generateUrlSafeToken() {
+        byte[] tokenBytes = new byte[URL_SAFE_TOKEN_BYTE_LENGTH];
+        random.nextBytes(tokenBytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
     }
 }

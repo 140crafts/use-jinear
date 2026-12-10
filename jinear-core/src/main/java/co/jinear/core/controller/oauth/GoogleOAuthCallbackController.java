@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
+import static co.jinear.core.manager.auth.AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -27,8 +29,9 @@ public class GoogleOAuthCallbackController {
     public void login(@RequestParam @Size(max = 4048) String code,
                       @Size(max = 4048) @RequestParam String scope,
                       @Size(max = 4048) @RequestParam(required = false) String state,
+                      @CookieValue(name = GOOGLE_OAUTH_STATE_COOKIE, required = false) String stateCookieToken,
                       HttpServletResponse response) throws IOException {
-        googleOAuthCallbackManager.login(code, scope, state, response);
+        googleOAuthCallbackManager.login(code, scope, state, stateCookieToken, response);
         response.sendRedirect(feProperties.getHomeUrl());
     }
 
@@ -38,8 +41,9 @@ public class GoogleOAuthCallbackController {
     public void attachMail(@RequestParam @Size(max = 4048) String code,
                            @Size(max = 4048) @RequestParam String scope,
                            @Size(max = 4048) @RequestParam String state,
+                           @CookieValue(name = GOOGLE_OAUTH_STATE_COOKIE, required = false) String stateCookieToken,
                            HttpServletResponse response) throws IOException {
-        googleOAuthCallbackManager.attachMail(code, scope, state);
+        googleOAuthCallbackManager.attachMail(code, scope, state, stateCookieToken, response);
         response.sendRedirect(feProperties.getHomeUrl());
     }
 
@@ -49,8 +53,9 @@ public class GoogleOAuthCallbackController {
     public void attachCalendar(@RequestParam @Size(max = 4048) String code,
                                @Size(max = 4048) @RequestParam String scope,
                                @Size(max = 4048) @RequestParam String state,
+                               @CookieValue(name = GOOGLE_OAUTH_STATE_COOKIE, required = false) String stateCookieToken,
                                HttpServletResponse response) throws IOException {
-        googleOAuthCallbackManager.attachCalendar(code, scope, state);
+        googleOAuthCallbackManager.attachCalendar(code, scope, state, stateCookieToken, response);
         response.sendRedirect(feProperties.getHomeUrl());
     }
 }

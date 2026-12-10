@@ -17,6 +17,23 @@ class RandomHelperTest extends BaseTest {
     private static final String PASSWORD_PATTERN = "[A-Za-z0-9]{16}";
     private static final String EMAIL_CODE_PATTERN = "[1-9]\\d{5}";
     private static final String ULID_PATTERN = "[0-9a-z]{26}";
+    private static final String URL_SAFE_TOKEN_PATTERN = "[A-Za-z0-9_-]{43}";
+
+    @Test
+    void should_generate_url_safe_token_of_thirty_two_random_bytes() {
+        String token = RandomHelper.generateUrlSafeToken();
+
+        assertThat(token).matches(URL_SAFE_TOKEN_PATTERN);
+    }
+
+    @Test
+    void should_not_repeat_url_safe_tokens() {
+        Set<String> tokens = Stream.generate(RandomHelper::generateUrlSafeToken)
+                .limit(SAMPLE_SIZE)
+                .collect(Collectors.toSet());
+
+        assertThat(tokens).hasSize(SAMPLE_SIZE);
+    }
 
     @Test
     void should_generate_random_password_of_sixteen_letters_and_digits() {

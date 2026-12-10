@@ -10,6 +10,7 @@ public enum ProviderType {
     OTP_MAIL,
     PASSWORD_MAIL,
     SIGN_IN_WITH_APPLE,
+    // Keep: rows in the session_info table can hold this value after its login flow is removed.
     SINGLE_USE_LOGIN_TOKEN,
     OAUTH_CONNECTION;
 }

@@ -16,6 +16,7 @@ public class FakeGoogleAuthClient implements GoogleAuthClient {
     private static final int EXPIRES_IN_SECONDS = 3600;
 
     private TokenInfoResponse tokenInfoResponse;
+    private int tokenExchangeCount;
 
     public void returnTokenInfo(TokenInfoResponse tokenInfoResponse) {
         this.tokenInfoResponse = tokenInfoResponse;
@@ -23,10 +24,16 @@ public class FakeGoogleAuthClient implements GoogleAuthClient {
 
     public void reset() {
         tokenInfoResponse = null;
+        tokenExchangeCount = 0;
+    }
+
+    public int countTokenExchanges() {
+        return tokenExchangeCount;
     }
 
     @Override
     public AuthTokenResponse getToken(GoogleAuthTokenRequest request) {
+        tokenExchangeCount++;
         return buildAuthTokenResponse();
     }
 

@@ -33,12 +33,14 @@ import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.token.TokenService;
 import co.jinear.core.system.JwtHelper;
+import co.jinear.core.validator.oauth.GoogleOAuthStateValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -48,6 +50,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -64,6 +67,10 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     private static final String INTEGRATION_INFO_ID = "integration-1";
     private static final String HOME_URL = "https://app.jinear.test/";
     private static final String MOBILE_REDIRECT = "https://app.jinear.test/mobile-redirect?x=1";
+    private static final String STATE_TOKEN = "state-token-1";
+    private static final String OTHER_STATE_TOKEN = "state-token-2";
+    private static final String LOGIN_STATE = "{\"stateToken\":\"state-token-1\"}";
+    private static final String ATTACH_STATE = "{\"workspaceId\":\"workspace-1\",\"stateToken\":\"state-token-1\"}";
 
     @Mock
     private AuthenticationStrategyFactory authenticationStrategyFactory;
@@ -97,6 +104,8 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     private TokenService tokenService;
     @Mock
     private InstanceFlagService instanceFlagService;
+    @Mock
+    private GoogleOAuthStateValidator googleOAuthStateValidator;
 
     private GoogleOAuthCallbackManager googleOAuthCallbackManager;
 
@@ -122,7 +131,8 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
                 calendarOperationService,
                 feProperties,
                 tokenService,
-                instanceFlagService
+                instanceFlagService,
+                googleOAuthStateValidator
         );
     }
 
@@ -132,20 +142,20 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         doThrow(new BusinessException("management.instance-flag.disabled")).when(instanceFlagService)
                 .validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_GOOGLE, Boolean.TRUE);
 
-        assertThatThrownBy(() -> googleOAuthCallbackManager.login(CODE, SCOPES, null, response))
+        assertThatThrownBy(() -> googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, STATE_TOKEN, response))
                 .isInstanceOf(BusinessException.class);
         verifyNoInteractions(googleCallbackHandlerService);
         verifyNoInteractions(authenticationStrategyFactory);
     }
 
     @Test
-    void should_login_set_the_cookie_and_redirect_home_without_a_state() {
+    void should_login_set_the_cookie_and_redirect_home_for_a_web_login() {
         MockHttpServletResponse response = new MockHttpServletResponse();
         stubLogin(null);
         when(sessionInfoService.initialize(ProviderType.OAUTH_MAIL, ACCOUNT_ID)).thenReturn("session-1");
         when(jwtHelper.generateToken(any(AuthResponseVo.class), any(String.class))).thenReturn("jwt-1");
 
-        AuthResponse authResponse = googleOAuthCallbackManager.login(CODE, SCOPES, null, response);
+        AuthResponse authResponse = googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, STATE_TOKEN, response);
 
         assertThat(authResponse.getToken()).isEqualTo("jwt-1");
         assertThat(response.getRedirectedUrl()).isEqualTo(HOME_URL);
@@ -155,13 +165,51 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     }
 
     @Test
+    void should_check_the_state_token_and_clear_the_state_cookie_before_the_token_exchange_on_login() {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        stubLogin(null);
+        when(sessionInfoService.initialize(ProviderType.OAUTH_MAIL, ACCOUNT_ID)).thenReturn("session-1");
+        when(jwtHelper.generateToken(any(AuthResponseVo.class), any(String.class))).thenReturn("jwt-1");
+
+        googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, STATE_TOKEN, response);
+
+        InOrder inOrder = inOrder(googleOAuthStateValidator, authCookieManager, googleCallbackHandlerService);
+        inOrder.verify(googleOAuthStateValidator).validateStateTokenMatchesCookie(STATE_TOKEN, STATE_TOKEN);
+        inOrder.verify(authCookieManager).invalidateGoogleOAuthStateCookie(response);
+        inOrder.verify(googleCallbackHandlerService).handleToken(CODE, SCOPES, UserConsentPurposeType.LOGIN);
+    }
+
+    @Test
+    void should_refuse_login_before_the_token_exchange_when_the_state_token_does_not_match_the_cookie() {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        doThrow(new NoAccessException()).when(googleOAuthStateValidator).validateStateTokenMatchesCookie(STATE_TOKEN, OTHER_STATE_TOKEN);
+
+        assertThatThrownBy(() -> googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, OTHER_STATE_TOKEN, response))
+                .isInstanceOf(NoAccessException.class);
+        verifyNoInteractions(googleCallbackHandlerService);
+        verifyNoInteractions(authenticationStrategyFactory);
+        verifyNoInteractions(authCookieManager);
+    }
+
+    @Test
+    void should_refuse_login_without_a_state() {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        doThrow(new NoAccessException()).when(googleOAuthStateValidator).validateStateTokenMatchesCookie(null, STATE_TOKEN);
+
+        assertThatThrownBy(() -> googleOAuthCallbackManager.login(CODE, SCOPES, null, STATE_TOKEN, response))
+                .isInstanceOf(NoAccessException.class);
+        verifyNoInteractions(googleCallbackHandlerService);
+        verifyNoInteractions(authCookieManager);
+    }
+
+    @Test
     void should_login_to_the_web_when_the_state_is_not_an_app_login() {
         MockHttpServletResponse response = new MockHttpServletResponse();
         stubLogin(null);
         when(sessionInfoService.initialize(ProviderType.OAUTH_MAIL, ACCOUNT_ID)).thenReturn("session-1");
         when(jwtHelper.generateToken(any(AuthResponseVo.class), any(String.class))).thenReturn("jwt-1");
 
-        googleOAuthCallbackManager.login(CODE, SCOPES, "{\"appLogin\":false,\"csrf\":\"c\"}", response);
+        googleOAuthCallbackManager.login(CODE, SCOPES, "{\"appLogin\":false,\"csrf\":\"c\",\"stateToken\":\"state-token-1\"}", STATE_TOKEN, response);
 
         assertThat(response.getRedirectedUrl()).isEqualTo(HOME_URL);
         verifyNoInteractions(tokenService);
@@ -173,7 +221,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         stubLogin(null);
 
-        AuthResponse authResponse = googleOAuthCallbackManager.login(CODE, SCOPES, "{\"appLogin\":true,\"csrf\":\"csrf-1\"}", response);
+        AuthResponse authResponse = googleOAuthCallbackManager.login(CODE, SCOPES, "{\"appLogin\":true,\"csrf\":\"csrf-1\",\"stateToken\":\"state-token-1\"}", STATE_TOKEN, response);
 
         assertThat(authResponse).isNull();
         ArgumentCaptor<GenerateTokenVo> captor = ArgumentCaptor.forClass(GenerateTokenVo.class);
@@ -195,7 +243,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         when(sessionInfoService.initialize(ProviderType.OAUTH_MAIL, ACCOUNT_ID)).thenReturn("session-1");
         when(jwtHelper.generateToken(any(AuthResponseVo.class), any(String.class))).thenReturn("jwt-1");
 
-        googleOAuthCallbackManager.login(CODE, SCOPES, null, response);
+        googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, STATE_TOKEN, response);
 
         verify(passiveService).assignOwnership("passive-1", ACCOUNT_ID);
     }
@@ -207,7 +255,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         when(sessionInfoService.initialize(ProviderType.OAUTH_MAIL, ACCOUNT_ID)).thenReturn("session-1");
         when(jwtHelper.generateToken(any(AuthResponseVo.class), any(String.class))).thenReturn("jwt-1");
 
-        googleOAuthCallbackManager.login(CODE, SCOPES, null, response);
+        googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, STATE_TOKEN, response);
 
         ArgumentCaptor<AuthVo> captor = ArgumentCaptor.forClass(AuthVo.class);
         verify(authenticationStrategy).auth(captor.capture());
@@ -219,10 +267,10 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(googleCallbackHandlerService.handleToken(CODE, SCOPES, UserConsentPurposeType.LOGIN)).thenThrow(new BusinessException("google.error"));
 
-        assertThatThrownBy(() -> googleOAuthCallbackManager.login(CODE, SCOPES, null, response))
+        assertThatThrownBy(() -> googleOAuthCallbackManager.login(CODE, SCOPES, LOGIN_STATE, STATE_TOKEN, response))
                 .isInstanceOf(BusinessException.class);
         verifyNoInteractions(authenticationStrategyFactory);
-        verifyNoInteractions(authCookieManager);
+        verify(authCookieManager, never()).addAuthCookie(any(String.class), any());
     }
 
     @Test
@@ -230,7 +278,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         stubAttachCalendar("{\"workspaceId\":\"workspace-1\"}");
         when(calendarRetrieveService.checkCalendarExist(WORKSPACE_ID, ACCOUNT_ID, INTEGRATION_INFO_ID)).thenReturn(Boolean.FALSE);
 
-        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, "{\"workspaceId\":\"workspace-1\"}");
+        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, STATE_TOKEN, new MockHttpServletResponse());
 
         ArgumentCaptor<InitializeCalendarVo> captor = ArgumentCaptor.forClass(InitializeCalendarVo.class);
         verify(calendarOperationService).initializeCalendar(captor.capture());
@@ -246,7 +294,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         stubAttachCalendar("{\"workspaceId\":\"workspace-1\"}");
         when(calendarRetrieveService.checkCalendarExist(WORKSPACE_ID, ACCOUNT_ID, INTEGRATION_INFO_ID)).thenReturn(Boolean.TRUE);
 
-        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, "{\"workspaceId\":\"workspace-1\"}");
+        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, STATE_TOKEN, new MockHttpServletResponse());
 
         verifyNoInteractions(calendarOperationService);
     }
@@ -257,7 +305,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         handled.setPassiveIdForScopeDeletion("passive-2");
         when(calendarRetrieveService.checkCalendarExist(WORKSPACE_ID, ACCOUNT_ID, INTEGRATION_INFO_ID)).thenReturn(Boolean.TRUE);
 
-        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, "{\"workspaceId\":\"workspace-1\"}");
+        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, STATE_TOKEN, new MockHttpServletResponse());
 
         verify(passiveService).assignOwnership("passive-2", ACCOUNT_ID);
     }
@@ -267,11 +315,51 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         doThrow(new NoAccessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThatThrownBy(() -> googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, "{\"workspaceId\":\"workspace-1\"}"))
+        assertThatThrownBy(() -> googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, STATE_TOKEN, new MockHttpServletResponse()))
                 .isInstanceOf(NoAccessException.class);
         verifyNoInteractions(googleCallbackHandlerService);
         verifyNoInteractions(integrationHandleService);
         verifyNoInteractions(calendarOperationService);
+    }
+
+    @Test
+    void should_check_the_state_token_and_clear_the_state_cookie_before_the_token_exchange_on_attach() {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        stubAttachCalendar(ATTACH_STATE);
+        when(calendarRetrieveService.checkCalendarExist(WORKSPACE_ID, ACCOUNT_ID, INTEGRATION_INFO_ID)).thenReturn(Boolean.TRUE);
+
+        googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, STATE_TOKEN, response);
+
+        InOrder inOrder = inOrder(googleOAuthStateValidator, authCookieManager, googleCallbackHandlerService);
+        inOrder.verify(googleOAuthStateValidator).validateStateTokenMatchesCookie(STATE_TOKEN, STATE_TOKEN);
+        inOrder.verify(authCookieManager).invalidateGoogleOAuthStateCookie(response);
+        inOrder.verify(googleCallbackHandlerService).handleToken(CODE, SCOPES, UserConsentPurposeType.ATTACH_CALENDAR);
+    }
+
+    @Test
+    void should_refuse_attaching_a_calendar_when_the_state_token_does_not_match_the_cookie() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        doThrow(new NoAccessException()).when(googleOAuthStateValidator).validateStateTokenMatchesCookie(STATE_TOKEN, OTHER_STATE_TOKEN);
+
+        assertThatThrownBy(() -> googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, OTHER_STATE_TOKEN, new MockHttpServletResponse()))
+                .isInstanceOf(NoAccessException.class);
+        verifyNoInteractions(googleCallbackHandlerService);
+        verifyNoInteractions(integrationHandleService);
+        verifyNoInteractions(calendarOperationService);
+        verifyNoInteractions(authCookieManager);
+    }
+
+    @Test
+    void should_refuse_attaching_a_mail_when_the_state_token_does_not_match_the_cookie() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        doThrow(new NoAccessException()).when(googleOAuthStateValidator).validateStateTokenMatchesCookie(STATE_TOKEN, OTHER_STATE_TOKEN);
+
+        assertThatThrownBy(() -> googleOAuthCallbackManager.attachMail(CODE, SCOPES, ATTACH_STATE, OTHER_STATE_TOKEN, new MockHttpServletResponse()))
+                .isInstanceOf(NoAccessException.class);
+        verifyNoInteractions(googleCallbackHandlerService);
+        verifyNoInteractions(integrationHandleService);
+        verifyNoInteractions(feedOperationService);
+        verifyNoInteractions(authCookieManager);
     }
 
     @Test
@@ -280,7 +368,7 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         when(googleScopeConverter.convert(SCOPES)).thenReturn(List.of(GoogleScopeType.values()));
         when(googleCallbackHandlerService.handleToken(CODE, SCOPES, UserConsentPurposeType.ATTACH_CALENDAR)).thenThrow(new BusinessException("google.error"));
 
-        assertThatThrownBy(() -> googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, "{\"workspaceId\":\"workspace-1\"}"))
+        assertThatThrownBy(() -> googleOAuthCallbackManager.attachCalendar(CODE, SCOPES, ATTACH_STATE, STATE_TOKEN, new MockHttpServletResponse()))
                 .isInstanceOf(BusinessException.class);
         verifyNoInteractions(integrationHandleService);
         verifyNoInteractions(calendarOperationService);
