@@ -2,7 +2,6 @@ package co.jinear.core.manager.oauth;
 
 import co.jinear.core.manager.auth.AuthCookieManager;
 import co.jinear.core.model.enumtype.management.InstanceFlagType;
-import co.jinear.core.model.request.oauth.RetrieveMobileLoginRedirectInfoRequest;
 import co.jinear.core.model.response.auth.AuthRedirectInfoResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.google.GoogleRedirectInfoService;
@@ -30,13 +29,6 @@ public class GoogleOAuthRedirectInfoManager {
         log.info("Retrieve login redirect url has started.");
         String stateToken = generateStateTokenAndAddStateCookie(response);
         String redirectUrl = googleRedirectInfoService.retrieveLoginUrl(stateToken);
-        return new AuthRedirectInfoResponse(redirectUrl);
-    }
-
-    public AuthRedirectInfoResponse retrieveMobileLoginRedirectUrl(RetrieveMobileLoginRedirectInfoRequest retrieveMobileLoginRedirectInfoRequest) {
-        instanceFlagService.validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_GOOGLE, Boolean.TRUE);
-        log.info("Retrieve mobile login redirect url has started.");
-        String redirectUrl = googleRedirectInfoService.retrieveMobileLoginUrl(retrieveMobileLoginRedirectInfoRequest.getCsrf());
         return new AuthRedirectInfoResponse(redirectUrl);
     }
 

@@ -49,10 +49,4 @@ public class AuthController {
     public AuthResponse loginWithApple(@Valid @RequestBody LoginWithAppleRequest loginWithAppleRequest, HttpServletResponse response) {
         return loginManager.loginWithApple(loginWithAppleRequest, response);
     }
-
-    @PostMapping("/single-use-token")
-    @ResponseStatus(HttpStatus.OK)
-    public AuthResponse loginWithSingleUseToken(@Valid @RequestBody SingleUseTokenLoginRequest singleUseTokenLoginRequest, HttpServletResponse response) {
-        return loginManager.loginWithSingleUseToken(singleUseTokenLoginRequest, response);
-    }
 }

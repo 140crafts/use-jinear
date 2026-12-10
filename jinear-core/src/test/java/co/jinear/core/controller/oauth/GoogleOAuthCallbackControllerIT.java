@@ -42,7 +42,6 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     private static final String STATE_TOKEN = "it-state-token";
     private static final String OTHER_STATE_TOKEN = "it-other-state-token";
     private static final String HOME_URL = "https://app.jinear.test/";
-    private static final String MOBILE_REDIRECT_URL = "https://app.jinear.test/mobile-redirect";
     private static final String MOBILE_CSRF = "it-mobile-csrf";
     private static final String PASSWORD_LOGIN_URL = "/v1/auth/password/email";
     private static final String GOOGLE_CODE = "it-google-code";
@@ -357,38 +356,20 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
-    void should_hand_a_single_use_token_to_the_mobile_app_instead_of_a_cookie() {
+    void should_log_in_with_the_auth_cookie_when_an_old_state_asks_for_the_mobile_app_login() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
-        String state = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\",\"stateToken\":\"" + STATE_TOKEN + "\"}";
+        String oldMobileAppLoginState = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\",\"stateToken\":\"" + STATE_TOKEN + "\"}";
 
-        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, STATE_TOKEN);
+        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, oldMobileAppLoginState, STATE_TOKEN);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
-        String location = result.getResponseHeaders().getLocation().toString();
-        assertThat(location).startsWith(MOBILE_REDIRECT_URL + "&u=");
-        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
-        String uniqueToken = location.substring((MOBILE_REDIRECT_URL + "&u=").length());
-        Map<String, Object> storedToken = jdbcTemplate.queryForMap(
-                "SELECT related_object, token_type, common_token FROM token WHERE unique_token = ?", uniqueToken);
-        assertThat(storedToken)
-                .containsEntry("related_object", OWNER_ACCOUNT_ID)
-                .containsEntry("token_type", "SINGLE_USE_LOGIN_TOKEN")
-                .containsEntry("common_token", MOBILE_CSRF);
-        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isZero();
-    }
-
-    @Test
-    void should_refuse_a_mobile_login_with_another_clients_google_token() {
-        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, OTHER_GOOGLE_CLIENT_ID);
-        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
-        String state = "{\"appLogin\":true,\"csrf\":\"" + MOBILE_CSRF + "\",\"stateToken\":\"" + STATE_TOKEN + "\"}";
-
-        EntityExchangeResult<String> result = loginWithGoogle(GOOGLE_SCOPE, state, STATE_TOKEN);
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-        Integer tokenCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM token WHERE related_object = ?", Integer.class, OWNER_ACCOUNT_ID);
-        assertThat(tokenCount).isZero();
+        assertThat(result.getResponseHeaders().getLocation().toString()).isEqualTo(HOME_URL);
+        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isEqualTo(1);
+        Integer singleUseLoginTokenCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM token WHERE related_object = ? AND token_type = 'SINGLE_USE_LOGIN_TOKEN'", Integer.class, OWNER_ACCOUNT_ID);
+        assertThat(singleUseLoginTokenCount).isZero();
     }
 
     @Test

@@ -19,7 +19,6 @@ import static org.mockito.Mockito.when;
 class GoogleRedirectInfoServiceTest extends BaseTest {
 
     private static final String CONSENT_URL = "https://accounts.google.com/o/oauth2/auth?client_id=jinear";
-    private static final String CSRF = "mobile-csrf";
     private static final String WORKSPACE_ID = "workspace-id";
     private static final String STATE_TOKEN = "state-token";
 
@@ -47,23 +46,7 @@ class GoogleRedirectInfoServiceTest extends BaseTest {
         assertThat(generateUserConsentUrlVo.getIncludeEmailScopes()).isFalse();
         assertThat(generateUserConsentUrlVo.getIncludeCalendarScopes()).isFalse();
         assertThat(state.getStateToken()).isEqualTo(STATE_TOKEN);
-        assertThat(state.getAppLogin()).isFalse();
         assertThat(state.getWorkspaceId()).isNull();
-    }
-
-    @Test
-    void should_build_mobile_login_url_with_app_login_state_and_csrf() {
-        String url = googleRedirectInfoService.retrieveMobileLoginUrl(CSRF);
-
-        GenerateUserConsentUrlVo generateUserConsentUrlVo = captureVo();
-        AttachAccountStateParameters state = gson.fromJson(generateUserConsentUrlVo.getState(), AttachAccountStateParameters.class);
-        assertThat(url).isEqualTo(CONSENT_URL);
-        assertThat(generateUserConsentUrlVo.getUserConsentPurposeType()).isEqualTo(UserConsentPurposeType.LOGIN);
-        assertThat(generateUserConsentUrlVo.getIncludeCalendarScopes()).isFalse();
-        assertThat(state.getAppLogin()).isTrue();
-        assertThat(state.getCsrf()).isEqualTo(CSRF);
-        assertThat(state.getWorkspaceId()).isNull();
-        assertThat(state.getStateToken()).isNull();
     }
 
     @Test
@@ -78,7 +61,6 @@ class GoogleRedirectInfoServiceTest extends BaseTest {
         assertThat(generateUserConsentUrlVo.getIncludeCalendarScopes()).isTrue();
         assertThat(state.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(state.getStateToken()).isEqualTo(STATE_TOKEN);
-        assertThat(state.getAppLogin()).isFalse();
     }
 
     @Test

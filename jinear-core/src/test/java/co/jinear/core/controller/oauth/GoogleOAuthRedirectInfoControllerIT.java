@@ -2,7 +2,6 @@ package co.jinear.core.controller.oauth;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.manager.auth.AuthCookieManager;
-import co.jinear.core.model.request.oauth.RetrieveMobileLoginRedirectInfoRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.auth.AuthRedirectInfoResponse;
 import org.junit.jupiter.api.Disabled;
@@ -87,53 +86,19 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
 
     @Test
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/google_login_add.sql")
-    void should_retrieve_mobile_login_redirect_info_with_the_csrf_in_the_state() {
-        RetrieveMobileLoginRedirectInfoRequest request = buildMobileRequest(CSRF);
+    void should_not_give_a_google_url_from_the_removed_mobile_login() {
+        Map<String, String> mobileLoginBody = Map.of("csrf", CSRF);
 
-        EntityExchangeResult<AuthRedirectInfoResponse> result = restTestClient.post()
+        EntityExchangeResult<String> result = restTestClient.post()
                 .uri(MOBILE_LOGIN_URL)
                 .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
+                .body(mobileLoginBody)
                 .exchange()
-                .expectBody(AuthRedirectInfoResponse.class)
+                .expectBody(String.class)
                 .returnResult();
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        Map<String, String> parameters = parse(result.getResponseBody().getRedirectUrl());
-        assertThat(parameters.get("redirect_uri")).isEqualTo(LOGIN_CALLBACK_URL);
-        assertThat(parameters.get("state")).contains(CSRF);
+        assertThat(result.getStatus().is4xxClientError()).isTrue();
         assertThat(result.getResponseCookies().getFirst(AuthCookieManager.GOOGLE_OAUTH_STATE_COOKIE)).isNull();
-    }
-
-    @Test
-    void should_refuse_mobile_login_redirect_info_when_sign_in_with_google_is_disabled() {
-        RetrieveMobileLoginRedirectInfoRequest request = buildMobileRequest(CSRF);
-
-        EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(MOBILE_LOGIN_URL)
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(BaseResponse.class)
-                .returnResult();
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-    }
-
-    @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/google_login_add.sql")
-    void should_refuse_mobile_login_redirect_info_without_a_csrf() {
-        RetrieveMobileLoginRedirectInfoRequest request = buildMobileRequest(null);
-
-        EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(MOBILE_LOGIN_URL)
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(BaseResponse.class)
-                .returnResult();
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -243,12 +208,6 @@ class GoogleOAuthRedirectInfoControllerIT extends BaseIT {
                 .exchange()
                 .expectBody(responseType)
                 .returnResult();
-    }
-
-    private RetrieveMobileLoginRedirectInfoRequest buildMobileRequest(String csrf) {
-        RetrieveMobileLoginRedirectInfoRequest request = new RetrieveMobileLoginRedirectInfoRequest();
-        request.setCsrf(csrf);
-        return request;
     }
 
     private Map<String, String> parse(String redirectUrl) {

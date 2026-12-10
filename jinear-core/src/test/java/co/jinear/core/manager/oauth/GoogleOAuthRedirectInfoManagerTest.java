@@ -5,7 +5,6 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.manager.auth.AuthCookieManager;
 import co.jinear.core.model.enumtype.management.InstanceFlagType;
-import co.jinear.core.model.request.oauth.RetrieveMobileLoginRedirectInfoRequest;
 import co.jinear.core.model.response.auth.AuthRedirectInfoResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.google.GoogleRedirectInfoService;
@@ -89,29 +88,6 @@ class GoogleOAuthRedirectInfoManagerTest extends BaseTest {
                 .isInstanceOf(BusinessException.class);
         verifyNoInteractions(googleRedirectInfoService);
         verifyNoInteractions(authCookieManager);
-    }
-
-    @Test
-    void should_retrieve_the_mobile_login_url_with_the_csrf_value() {
-        RetrieveMobileLoginRedirectInfoRequest request = new RetrieveMobileLoginRedirectInfoRequest();
-        request.setCsrf("csrf-1");
-        when(googleRedirectInfoService.retrieveMobileLoginUrl("csrf-1")).thenReturn("https://accounts.google.test/mobile");
-
-        AuthRedirectInfoResponse response = googleOAuthRedirectInfoManager.retrieveMobileLoginRedirectUrl(request);
-
-        assertThat(response.getRedirectUrl()).isEqualTo("https://accounts.google.test/mobile");
-        verifyNoInteractions(authCookieManager);
-    }
-
-    @Test
-    void should_refuse_the_mobile_login_url_when_google_login_is_off() {
-        RetrieveMobileLoginRedirectInfoRequest request = new RetrieveMobileLoginRedirectInfoRequest();
-        request.setCsrf("csrf-1");
-        doThrow(new BusinessException(FLAG_OFF)).when(instanceFlagService).validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_GOOGLE, Boolean.TRUE);
-
-        assertThatThrownBy(() -> googleOAuthRedirectInfoManager.retrieveMobileLoginRedirectUrl(request))
-                .isInstanceOf(BusinessException.class);
-        verifyNoInteractions(googleRedirectInfoService);
     }
 
     @Test

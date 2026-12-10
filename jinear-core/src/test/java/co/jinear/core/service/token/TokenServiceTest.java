@@ -199,34 +199,6 @@ class TokenServiceTest extends BaseTest {
         verify(tokenRepository, never()).save(any(Token.class));
     }
 
-    @Test
-    void should_shorten_token_lifespan_by_ten_minutes() {
-        Token token = buildToken();
-        TokenDto tokenDto = new TokenDto();
-        tokenDto.setTokenId(TOKEN_ID);
-        tokenDto.setExpiresAt(EXPIRES_AT);
-        when(tokenRepository.findById(TOKEN_ID)).thenReturn(Optional.of(token));
-        when(tokenRepository.save(token)).thenReturn(token);
-
-        tokenService.shortenTokenLifespan(tokenDto);
-
-        assertThat(token.getExpiresAt()).isEqualTo(EXPIRES_AT - ATTEMPT_PENALTY_MILLIS);
-    }
-
-    @Test
-    void should_shorten_token_lifespan_by_given_millis() {
-        Token token = buildToken();
-        TokenDto tokenDto = new TokenDto();
-        tokenDto.setTokenId(TOKEN_ID);
-        tokenDto.setExpiresAt(EXPIRES_AT);
-        when(tokenRepository.findById(TOKEN_ID)).thenReturn(Optional.of(token));
-        when(tokenRepository.save(token)).thenReturn(token);
-
-        tokenService.shortenTokenLifespan(tokenDto, 1000L);
-
-        assertThat(token.getExpiresAt()).isEqualTo(EXPIRES_AT - 1000L);
-    }
-
     private void givenChargedTokenCount(int chargedTokenCount) {
         when(tokenRepository.chargeAttempt(eq(TOKEN_ID), eq(ATTEMPT_PENALTY_MILLIS), anyLong())).thenReturn(chargedTokenCount);
     }

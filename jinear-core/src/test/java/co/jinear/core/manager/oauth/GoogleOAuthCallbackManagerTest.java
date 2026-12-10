@@ -14,12 +14,10 @@ import co.jinear.core.model.enumtype.google.UserConsentPurposeType;
 import co.jinear.core.model.enumtype.integration.IntegrationProvider;
 import co.jinear.core.model.enumtype.integration.IntegrationScopeType;
 import co.jinear.core.model.enumtype.management.InstanceFlagType;
-import co.jinear.core.model.enumtype.token.TokenType;
 import co.jinear.core.model.response.auth.AuthResponse;
 import co.jinear.core.model.vo.auth.AuthResponseVo;
 import co.jinear.core.model.vo.auth.AuthVo;
 import co.jinear.core.model.vo.calendar.InitializeCalendarVo;
-import co.jinear.core.model.vo.token.GenerateTokenVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.auth.AuthenticationStrategy;
 import co.jinear.core.service.auth.AuthenticationStrategyFactory;
@@ -31,13 +29,11 @@ import co.jinear.core.service.google.GoogleCallbackHandlerService;
 import co.jinear.core.service.integration.IntegrationHandleService;
 import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.passive.PassiveService;
-import co.jinear.core.service.token.TokenService;
 import co.jinear.core.system.JwtHelper;
 import co.jinear.core.validator.oauth.GoogleOAuthStateValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
@@ -66,7 +62,6 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     private static final String USER_INFO_ID = "google-user-1";
     private static final String INTEGRATION_INFO_ID = "integration-1";
     private static final String HOME_URL = "https://app.jinear.test/";
-    private static final String MOBILE_REDIRECT = "https://app.jinear.test/mobile-redirect?x=1";
     private static final String STATE_TOKEN = "state-token-1";
     private static final String OTHER_STATE_TOKEN = "state-token-2";
     private static final String LOGIN_STATE = "{\"stateToken\":\"state-token-1\"}";
@@ -101,8 +96,6 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     @Mock
     private CalendarOperationService calendarOperationService;
     @Mock
-    private TokenService tokenService;
-    @Mock
     private InstanceFlagService instanceFlagService;
     @Mock
     private GoogleOAuthStateValidator googleOAuthStateValidator;
@@ -113,7 +106,6 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     void setUp() {
         FeProperties feProperties = new FeProperties();
         feProperties.setHomeUrl(HOME_URL);
-        feProperties.setMobileLoginRedirect(MOBILE_REDIRECT);
         googleOAuthCallbackManager = new GoogleOAuthCallbackManager(
                 authenticationStrategyFactory,
                 passiveService,
@@ -130,7 +122,6 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
                 calendarRetrieveService,
                 calendarOperationService,
                 feProperties,
-                tokenService,
                 instanceFlagService,
                 googleOAuthStateValidator
         );
@@ -161,7 +152,6 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
         assertThat(response.getRedirectedUrl()).isEqualTo(HOME_URL);
         verify(authCookieManager).addAuthCookie("jwt-1", response);
         verify(integrationHandleService).initializeOrUpdateInfo(ACCOUNT_ID, IntegrationProvider.GOOGLE, IntegrationScopeType.LOGIN, USER_INFO_ID);
-        verifyNoInteractions(tokenService);
     }
 
     @Test
@@ -203,37 +193,18 @@ class GoogleOAuthCallbackManagerTest extends BaseTest {
     }
 
     @Test
-    void should_login_to_the_web_when_the_state_is_not_an_app_login() {
+    void should_login_to_the_web_with_the_auth_cookie_when_an_old_state_asks_for_an_app_login() {
         MockHttpServletResponse response = new MockHttpServletResponse();
         stubLogin(null);
         when(sessionInfoService.initialize(ProviderType.OAUTH_MAIL, ACCOUNT_ID)).thenReturn("session-1");
         when(jwtHelper.generateToken(any(AuthResponseVo.class), any(String.class))).thenReturn("jwt-1");
+        String oldAppLoginState = "{\"appLogin\":true,\"csrf\":\"csrf-1\",\"stateToken\":\"state-token-1\"}";
 
-        googleOAuthCallbackManager.login(CODE, SCOPES, "{\"appLogin\":false,\"csrf\":\"c\",\"stateToken\":\"state-token-1\"}", STATE_TOKEN, response);
+        AuthResponse authResponse = googleOAuthCallbackManager.login(CODE, SCOPES, oldAppLoginState, STATE_TOKEN, response);
 
+        assertThat(authResponse.getToken()).isEqualTo("jwt-1");
         assertThat(response.getRedirectedUrl()).isEqualTo(HOME_URL);
-        verifyNoInteractions(tokenService);
-    }
-
-    @Test
-    @Disabled("JIN-625")
-    void should_hand_an_app_login_a_single_use_token_and_set_no_cookie() {
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        stubLogin(null);
-
-        AuthResponse authResponse = googleOAuthCallbackManager.login(CODE, SCOPES, "{\"appLogin\":true,\"csrf\":\"csrf-1\",\"stateToken\":\"state-token-1\"}", STATE_TOKEN, response);
-
-        assertThat(authResponse).isNull();
-        ArgumentCaptor<GenerateTokenVo> captor = ArgumentCaptor.forClass(GenerateTokenVo.class);
-        verify(tokenService).generateToken(captor.capture());
-        GenerateTokenVo generated = captor.getValue();
-        assertThat(generated.getTokenType()).isEqualTo(TokenType.SINGLE_USE_LOGIN_TOKEN);
-        assertThat(generated.getRelatedObject()).isEqualTo(ACCOUNT_ID);
-        assertThat(generated.getCommonToken()).isEqualTo("csrf-1");
-        assertThat(generated.getTtl()).isEqualTo(300_000L);
-        assertThat(response.getRedirectedUrl()).isEqualTo(MOBILE_REDIRECT + "&u=" + generated.getUniqueToken());
-        verify(authCookieManager, never()).addAuthCookie(any(String.class), any());
-        verify(sessionInfoService, never()).initialize(any(), any());
+        verify(authCookieManager).addAuthCookie("jwt-1", response);
     }
 
     @Test

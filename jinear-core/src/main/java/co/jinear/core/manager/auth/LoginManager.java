@@ -18,7 +18,6 @@ import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.system.JwtHelper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -85,18 +84,6 @@ public class LoginManager {
         return authResponse;
     }
 
-    public AuthResponse loginWithSingleUseToken(@Valid SingleUseTokenLoginRequest singleUseTokenLoginRequest, HttpServletResponse response) {
-        instanceFlagService.validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_EMAIL_CODE, Boolean.TRUE);
-        log.info("Login with single use token has started. singleUseTokenLoginRequest: {}", singleUseTokenLoginRequest);
-        AuthVo authVo = mapRequest(singleUseTokenLoginRequest);
-        AuthResponseVo authResponseVo = retrieveStrategyAndAuth(SINGLE_USE_LOGIN_TOKEN, authVo);
-        String token = initializeSessionInfoAndGenerateJwtToken(SINGLE_USE_LOGIN_TOKEN, authResponseVo);
-        AuthResponse authResponse = mapResponse(token);
-        authCookieManager.addAuthCookie(token, response);
-        updateAccountLocaleAndTimeZone(authResponseVo.getAccountId(), singleUseTokenLoginRequest.getLocale(), singleUseTokenLoginRequest.getTimeZone());
-        return authResponse;
-    }
-
     private AuthResponseVo retrieveStrategyAndAuth(ProviderType providerType, AuthVo authVo) {
         log.info("Retrieve strategy and auth has started for providerType: {}", providerType);
         AuthenticationStrategy authenticationStrategy = authenticationStrategyFactory.getStrategy(providerType);
@@ -136,14 +123,6 @@ public class LoginManager {
         authVo.setCode(loginWithAppleRequest.getCode());
         authVo.setLocale(loginWithAppleRequest.getLocale());
         authVo.setWebClient(loginWithAppleRequest.getWebClient());
-        return authVo;
-    }
-
-    private AuthVo mapRequest(SingleUseTokenLoginRequest singleUseTokenLoginRequest) {
-        AuthVo authVo = new AuthVo();
-        authVo.setCode(singleUseTokenLoginRequest.getUniqueToken());
-        authVo.setCsrf(singleUseTokenLoginRequest.getCommonToken());
-        authVo.setLocale(singleUseTokenLoginRequest.getLocale());
         return authVo;
     }
 }

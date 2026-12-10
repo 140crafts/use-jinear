@@ -7,13 +7,11 @@ import co.jinear.core.model.request.auth.AuthCompleteRequest;
 import co.jinear.core.model.request.auth.AuthInitializeRequest;
 import co.jinear.core.model.request.auth.LoginWithAppleRequest;
 import co.jinear.core.model.request.auth.LoginWithPasswordRequest;
-import co.jinear.core.model.request.auth.SingleUseTokenLoginRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
 import co.jinear.core.model.response.auth.AuthInitializeResponse;
 import co.jinear.core.model.response.auth.AuthResponse;
 import co.jinear.core.system.JwtHelper;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -49,7 +47,6 @@ class AuthControllerIT extends BaseIT {
     private static final String TIME_ZONE = "GMT+03:00";
     private static final String SINGLE_USE_UNIQUE_TOKEN = "it-single-use-unique-token";
     private static final String SINGLE_USE_COMMON_TOKEN = "it-single-use-common-token";
-    private static final String EXPIRED_SINGLE_USE_UNIQUE_TOKEN = "it-expired-unique-token";
     private static final String EXPIRED_EMAIL_LOGIN_CSRF = "it-expired-email-login-csrf";
     private static final String EXPIRED_EMAIL_LOGIN_CODE = "123456";
     private static final String NEWCOMER_EMAIL_LOGIN_CSRF = "it-newcomer-email-login-csrf";
@@ -436,44 +433,21 @@ class AuthControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_single_use_token_login_with_email_otp_token() {
-        String csrf = initializeEmailOtpLogin(OWNER_EMAIL);
-        String loginCode = readLoginCode(csrf);
-        SingleUseTokenLoginRequest request = new SingleUseTokenLoginRequest();
-        request.setUniqueToken(csrf);
-        request.setCommonToken(loginCode);
+    void should_not_log_in_with_a_single_use_token_that_is_still_in_the_database() {
+        Map<String, String> singleUseTokenLoginBody = Map.of("uniqueToken", SINGLE_USE_UNIQUE_TOKEN, "commonToken", SINGLE_USE_COMMON_TOKEN);
 
-        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+        EntityExchangeResult<String> result = restTestClient.post()
                 .uri(AUTH_BASE_URL + "/single-use-token")
                 .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
+                .body(singleUseTokenLoginBody)
                 .exchange()
-                .expectBody(BaseResponse.class)
-                .returnResult();
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(countSessions(OWNER_ACCOUNT_ID)).isZero();
-        String tokenPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM token WHERE unique_token = ?", String.class, csrf);
-        assertThat(tokenPassiveId).isNull();
-    }
-
-    @Test
-    @Disabled("JIN-625")
-    void should_refuse_single_use_token_login_when_common_token_does_not_match() {
-        SingleUseTokenLoginRequest request = buildSingleUseTokenLoginRequest(SINGLE_USE_UNIQUE_TOKEN);
-        request.setCommonToken("another-common-token");
-
-        EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(AUTH_BASE_URL + "/single-use-token")
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(BaseResponse.class)
+                .expectBody(String.class)
                 .returnResult();
 
         assertThat(result.getStatus().is4xxClientError()).isTrue();
-        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNull();
         assertThat(countSessions(MEMBER_ACCOUNT_ID)).isZero();
+        String tokenPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM token WHERE unique_token = ?", String.class, SINGLE_USE_UNIQUE_TOKEN);
+        assertThat(tokenPassiveId).isNull();
     }
 
     @Test
@@ -516,67 +490,6 @@ class AuthControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
-    }
-
-    @Test
-    void should_login_with_single_use_token_and_use_the_token() {
-        SingleUseTokenLoginRequest request = buildSingleUseTokenLoginRequest(SINGLE_USE_UNIQUE_TOKEN);
-
-        EntityExchangeResult<AuthResponse> result = restTestClient.post()
-                .uri(AUTH_BASE_URL + "/single-use-token")
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(AuthResponse.class)
-                .returnResult();
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        String token = result.getResponseBody().getToken();
-        assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE).getValue()).isEqualTo(token);
-        String tokenPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM token WHERE token_id = 'it-token-single-use'", String.class);
-        String provider = jdbcTemplate.queryForObject("SELECT provider FROM session_info WHERE account_id = ?", String.class, MEMBER_ACCOUNT_ID);
-        assertThat(tokenPassiveId).isNotNull();
-        assertThat(provider).isEqualTo(ProviderType.SINGLE_USE_LOGIN_TOKEN.name());
-    }
-
-    @Test
-    void should_refuse_single_use_token_login_when_token_was_already_used() {
-        SingleUseTokenLoginRequest request = buildSingleUseTokenLoginRequest(SINGLE_USE_UNIQUE_TOKEN);
-        restTestClient.post()
-                .uri(AUTH_BASE_URL + "/single-use-token")
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(AuthResponse.class)
-                .returnResult();
-
-        EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(AUTH_BASE_URL + "/single-use-token")
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(BaseResponse.class)
-                .returnResult();
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
-    }
-
-    @Test
-    void should_refuse_single_use_token_login_when_token_is_expired() {
-        SingleUseTokenLoginRequest request = buildSingleUseTokenLoginRequest(EXPIRED_SINGLE_USE_UNIQUE_TOKEN);
-
-        EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(AUTH_BASE_URL + "/single-use-token")
-                .headers(headers -> headers.addAll(buildGuestHeaders()))
-                .body(request)
-                .exchange()
-                .expectBody(BaseResponse.class)
-                .returnResult();
-
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
-        Integer sessionCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM session_info", Integer.class);
-        assertThat(sessionCount).isZero();
     }
 
     @Test
@@ -683,13 +596,6 @@ class AuthControllerIT extends BaseIT {
         request.setCsrf(csrf);
         request.setCode(code);
         request.setTimeZone(TIME_ZONE);
-        return request;
-    }
-
-    private SingleUseTokenLoginRequest buildSingleUseTokenLoginRequest(String uniqueToken) {
-        SingleUseTokenLoginRequest request = new SingleUseTokenLoginRequest();
-        request.setUniqueToken(uniqueToken);
-        request.setCommonToken(SINGLE_USE_COMMON_TOKEN);
         return request;
     }
 }

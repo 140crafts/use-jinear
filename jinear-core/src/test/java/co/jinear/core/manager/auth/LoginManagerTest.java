@@ -11,7 +11,6 @@ import co.jinear.core.model.request.auth.AuthCompleteRequest;
 import co.jinear.core.model.request.auth.AuthInitializeRequest;
 import co.jinear.core.model.request.auth.LoginWithAppleRequest;
 import co.jinear.core.model.request.auth.LoginWithPasswordRequest;
-import co.jinear.core.model.request.auth.SingleUseTokenLoginRequest;
 import co.jinear.core.model.response.auth.AuthInitializeResponse;
 import co.jinear.core.model.response.auth.AuthResponse;
 import co.jinear.core.model.vo.auth.AuthResponseVo;
@@ -38,7 +37,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -51,7 +49,6 @@ class LoginManagerTest extends BaseTest {
     private static final String SESSION_INFO_ID = "session-info-1";
     private static final String JWT_TOKEN = "jwt-token-1";
     private static final String TIME_ZONE = "GMT+03:00";
-    private static final String CSRF = "csrf-1";
     private static final String CODE = "123456";
 
     @Mock
@@ -267,46 +264,6 @@ class LoginManagerTest extends BaseTest {
         doThrow(new BusinessException("common.error.system.validation-fail")).when(instanceFlagService).validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_APPLE, Boolean.TRUE);
 
         assertThatThrownBy(() -> loginManager.loginWithApple(request, httpServletResponse))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(authenticationStrategyFactory, sessionInfoService, jwtHelper, authCookieManager);
-    }
-
-    @Test
-    void should_login_with_single_use_token_and_map_tokens() {
-        SingleUseTokenLoginRequest request = new SingleUseTokenLoginRequest();
-        request.setUniqueToken("unique-token-1");
-        request.setCommonToken(CSRF);
-        request.setTimeZone(TIME_ZONE);
-        request.setLocale(null);
-        AuthResponseVo authResponseVo = buildAuthResponseVo();
-        when(authenticationStrategyFactory.getStrategy(ProviderType.SINGLE_USE_LOGIN_TOKEN)).thenReturn(authenticationStrategy);
-        when(authenticationStrategy.auth(any(AuthVo.class))).thenReturn(authResponseVo);
-        when(sessionInfoService.initialize(ProviderType.SINGLE_USE_LOGIN_TOKEN, ACCOUNT_ID)).thenReturn(SESSION_INFO_ID);
-        when(jwtHelper.generateToken(authResponseVo, SESSION_INFO_ID)).thenReturn(JWT_TOKEN);
-
-        AuthResponse response = loginManager.loginWithSingleUseToken(request, httpServletResponse);
-
-        assertThat(response.getToken()).isEqualTo(JWT_TOKEN);
-        ArgumentCaptor<AuthVo> authVoCaptor = ArgumentCaptor.forClass(AuthVo.class);
-        InOrder inOrder = Mockito.inOrder(instanceFlagService, authenticationStrategy, authCookieManager, accountUpdateService);
-        inOrder.verify(instanceFlagService).validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_EMAIL_CODE, Boolean.TRUE);
-        inOrder.verify(authenticationStrategy).auth(authVoCaptor.capture());
-        inOrder.verify(authCookieManager).addAuthCookie(JWT_TOKEN, httpServletResponse);
-        inOrder.verify(accountUpdateService).updateAccountTimeZone(ACCOUNT_ID, TIME_ZONE);
-        inOrder.verifyNoMoreInteractions();
-        verify(accountUpdateService, never()).updateAccountLocale(any(), any());
-        AuthVo authVo = authVoCaptor.getValue();
-        assertThat(authVo.getCode()).isEqualTo("unique-token-1");
-        assertThat(authVo.getCsrf()).isEqualTo(CSRF);
-    }
-
-    @Test
-    void should_throw_exception_when_email_code_sign_in_is_disabled_on_single_use_token_login() {
-        SingleUseTokenLoginRequest request = new SingleUseTokenLoginRequest();
-        doThrow(new BusinessException("common.error.system.validation-fail")).when(instanceFlagService).validateFlagValueMatches(InstanceFlagType.SIGN_IN_WITH_EMAIL_CODE, Boolean.TRUE);
-
-        assertThatThrownBy(() -> loginManager.loginWithSingleUseToken(request, httpServletResponse))
                 .isInstanceOf(BusinessException.class);
 
         verifyNoInteractions(authenticationStrategyFactory, sessionInfoService, jwtHelper, authCookieManager);
