@@ -176,7 +176,7 @@ class OauthTokenManagerTest extends BaseTest {
         inOrder.verify(oauthRefreshTokenService).redeem(REFRESH_TOKEN);
         inOrder.verify(oauthConnectionService).retrieveOptional(CONNECTION_ID);
         inOrder.verify(oauthClientService).retrieveOptional(CLIENT_ID);
-        inOrder.verify(oauthTokenRequestValidator).validateRefreshTokenGrant(request);
+        inOrder.verify(oauthTokenRequestValidator).validateRefreshTokenGrant(request, connection);
         inOrder.verify(oauthScopeService).negotiateRefreshScopes(connection.getGrantedScopes(), "tasks:read");
         inOrder.verify(oauthRefreshTokenService).rotate("token-id");
         inOrder.verify(oauthTokenIssueService).issue(connection, effective, "rotated.secret");
@@ -206,6 +206,26 @@ class OauthTokenManagerTest extends BaseTest {
         when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
         when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> oauthTokenManager.token(request))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(INVALID_GRANT);
+        verify(oauthRefreshTokenService, never()).rotate(any(String.class));
+        verifyNoInteractions(oauthTokenIssueService);
+    }
+
+    @Test
+    void should_not_rotate_the_refresh_token_when_it_belongs_to_another_client() {
+        OauthTokenRequest request = buildRefreshRequest(null);
+        OauthRefreshTokenDto refreshToken = new OauthRefreshTokenDto();
+        refreshToken.setOauthConnectionId(CONNECTION_ID);
+        OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setClientId(CLIENT_ID);
+        OauthClient client = new OauthClient();
+        when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.of(client));
+        doThrow(new BusinessException(INVALID_GRANT)).when(oauthTokenRequestValidator).validateRefreshTokenGrant(request, connection);
 
         assertThatThrownBy(() -> oauthTokenManager.token(request))
                 .isInstanceOf(BusinessException.class)

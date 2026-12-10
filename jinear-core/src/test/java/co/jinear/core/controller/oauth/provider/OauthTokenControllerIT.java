@@ -48,6 +48,7 @@ class OauthTokenControllerIT extends BaseIT {
     private static final String CONNECTION_LIST_URL = "/v1/oauth/connection/list";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String CLIENT_ID = "it-oauth-client-assistant";
+    private static final String OTHER_CLIENT_ID = "it-oauth-client-desktop";
     private static final String REDIRECT_URI = "https://assistant.jinear.test/callback";
     private static final String RESOURCE = "https://api.jinear.test/mcp";
     private static final String CODE_VERIFIER = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
@@ -662,14 +663,29 @@ class OauthTokenControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-631")
     void should_refuse_refresh_when_client_id_belongs_to_another_client() {
         MultiValueMap<String, String> form = refreshTokenForm(MEMBER_REFRESH_TOKEN);
-        form.set("client_id", "it-oauth-client-desktop");
+        form.set("client_id", OTHER_CLIENT_ID);
 
         EntityExchangeResult<String> result = postToken(form, String.class);
 
         assertRefused(result);
+    }
+
+    @Test
+    void should_keep_the_refresh_token_usable_by_its_client_after_another_client_was_refused() {
+        MultiValueMap<String, String> otherClientForm = refreshTokenForm(MEMBER_REFRESH_TOKEN);
+        otherClientForm.set("client_id", OTHER_CLIENT_ID);
+        MultiValueMap<String, String> ownClientForm = refreshTokenForm(MEMBER_REFRESH_TOKEN);
+
+        EntityExchangeResult<String> refusedResult = postToken(otherClientForm, String.class);
+        EntityExchangeResult<OauthTokenResponse> ownClientResult = postToken(ownClientForm, OauthTokenResponse.class);
+
+        assertRefused(refusedResult);
+        assertThat(ownClientResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(ownClientResult.getResponseBody().getRefreshToken()).isNotEqualTo(MEMBER_REFRESH_TOKEN);
+        List<String> connectionIds = retrieveMemberConnectionIds();
+        assertThat(connectionIds).contains(MEMBER_CONNECTION_ID);
     }
 
     private EntityExchangeResult<Void> revokeMemberConnection() {

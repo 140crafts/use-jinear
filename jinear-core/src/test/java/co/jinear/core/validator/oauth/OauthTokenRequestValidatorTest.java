@@ -3,6 +3,7 @@ package co.jinear.core.validator.oauth;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.oauth.OauthAuthorizationCodeDto;
+import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.request.oauth.OauthTokenRequest;
 import co.jinear.core.service.oauth.provider.PkceValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,21 +114,46 @@ class OauthTokenRequestValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_check_only_the_resource_on_a_refresh_grant() {
+    void should_check_the_client_and_the_resource_on_a_refresh_grant() {
         OauthTokenRequest request = buildRequest();
+        OauthConnectionDto connection = buildConnection();
 
-        oauthTokenRequestValidator.validateRefreshTokenGrant(request);
+        oauthTokenRequestValidator.validateRefreshTokenGrant(request, connection);
 
         verify(oauthResourceIndicatorValidator).validateResourceMatches(RESOURCE, INVALID_GRANT);
         verifyNoInteractions(pkceValidator);
     }
 
     @Test
+    void should_pass_a_refresh_grant_without_a_client_id() {
+        OauthTokenRequest request = buildRequest();
+        request.setClientId(null);
+        OauthConnectionDto connection = buildConnection();
+
+        oauthTokenRequestValidator.validateRefreshTokenGrant(request, connection);
+
+        verify(oauthResourceIndicatorValidator).validateResourceMatches(RESOURCE, INVALID_GRANT);
+    }
+
+    @Test
+    void should_throw_when_the_refresh_token_belongs_to_another_client() {
+        OauthTokenRequest request = buildRequest();
+        request.setClientId("client-2");
+        OauthConnectionDto connection = buildConnection();
+
+        assertThatThrownBy(() -> oauthTokenRequestValidator.validateRefreshTokenGrant(request, connection))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(INVALID_GRANT);
+        verifyNoInteractions(oauthResourceIndicatorValidator);
+    }
+
+    @Test
     void should_throw_on_a_refresh_grant_for_another_resource() {
         OauthTokenRequest request = buildRequest();
+        OauthConnectionDto connection = buildConnection();
         doThrow(new BusinessException(INVALID_GRANT)).when(oauthResourceIndicatorValidator).validateResourceMatches(any(), anyString());
 
-        assertThatThrownBy(() -> oauthTokenRequestValidator.validateRefreshTokenGrant(request))
+        assertThatThrownBy(() -> oauthTokenRequestValidator.validateRefreshTokenGrant(request, connection))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(INVALID_GRANT);
     }
@@ -147,5 +173,11 @@ class OauthTokenRequestValidatorTest extends BaseTest {
         code.setRedirectUri(REDIRECT_URI);
         code.setCodeChallenge(CHALLENGE);
         return code;
+    }
+
+    private OauthConnectionDto buildConnection() {
+        OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setClientId(CLIENT_ID);
+        return connection;
     }
 }

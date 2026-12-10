@@ -93,7 +93,7 @@ public class OauthTokenManager {
         OauthConnectionDto connection = oauthConnectionService.retrieveOptional(refreshToken.getOauthConnectionId())
                 .orElseThrow(() -> new BusinessException("oauth.error.invalid-grant"));
         validateClientIsActive(connection.getClientId());
-        oauthTokenRequestValidator.validateRefreshTokenGrant(oauthTokenRequest);
+        oauthTokenRequestValidator.validateRefreshTokenGrant(oauthTokenRequest, connection);
 
         Set<String> effective = oauthScopeService.negotiateRefreshScopes(
                 connection.getGrantedScopes(), oauthTokenRequest.getScope());
