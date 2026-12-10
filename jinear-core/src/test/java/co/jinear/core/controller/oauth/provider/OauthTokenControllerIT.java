@@ -9,7 +9,6 @@ import co.jinear.core.model.response.oauth.OauthConsentResponse;
 import co.jinear.core.model.response.oauth.OauthTokenResponse;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.system.oauth.OauthTokenHelper;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -595,7 +594,6 @@ class OauthTokenControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-632")
     void should_answer_mcp_call_without_a_bearer_token_with_an_authentication_challenge() {
         EntityExchangeResult<String> result = postMcpPing(null);
 
@@ -629,7 +627,6 @@ class OauthTokenControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-632")
     void should_answer_reused_authorization_code_with_rfc_6749_invalid_grant_error() {
         String code = obtainAuthorizationCode(PENDING_REQUEST_ID);
         MultiValueMap<String, String> form = authorizationCodeForm(code);
@@ -643,7 +640,6 @@ class OauthTokenControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-632")
     void should_answer_registration_without_redirect_uris_with_invalid_request_error() {
         String request = """
                 {"client_name":"Claude"}

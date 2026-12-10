@@ -34,6 +34,7 @@ class OauthAuthorizeControllerIT extends BaseIT {
     private static final String EXPIRED_REQUEST_ID = "it-oauth-request-expired";
     private static final String ANSWERED_REQUEST_ID = "it-oauth-request-answered";
     private static final String MEMBER_CONNECTION_ID = "it-oauth-connection-member";
+    private static final String REQUEST_EXPIRED_ERROR_CODE = "705";
     private static final int SEEDED_CODE_COUNT = 1;
     private static final String CODE_COUNT_SQL = "SELECT COUNT(*) FROM oauth_authorization_code WHERE client_id = ? AND account_id = ?";
 
@@ -220,6 +221,14 @@ class OauthAuthorizeControllerIT extends BaseIT {
         assertThat(result.getStatus().is4xxClientError()).isTrue();
         Integer codeCount = jdbcTemplate.queryForObject(CODE_COUNT_SQL, Integer.class, CLIENT_ID, MEMBER_ACCOUNT_ID);
         assertThat(codeCount).isEqualTo(SEEDED_CODE_COUNT);
+    }
+
+    @Test
+    void should_answer_a_refused_consent_with_the_jinear_error_envelope() {
+        EntityExchangeResult<BaseResponse> result = submitConsentExpectingError(EXPIRED_REQUEST_ID, Boolean.TRUE, MEMBER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(REQUEST_EXPIRED_ERROR_CODE);
     }
 
     @Test

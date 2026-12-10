@@ -4,6 +4,8 @@ import co.jinear.core.exception.mcp.McpAuthChallengeException;
 import co.jinear.core.exception.mcp.McpDisabledException;
 import co.jinear.core.model.response.mcp.McpProtocolErrorResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * {@code GeneralApiAdvice}.
  */
 @Slf4j
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class McpApiAdvice {
 

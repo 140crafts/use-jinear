@@ -34,6 +34,7 @@ class OauthAdminControllerIT extends BaseIT {
     private static final String MEMBER_REFRESH_TOKEN_ID = "it-oauth-refresh-member";
     private static final String MEMBER_CONNECTION_ID = "it-oauth-connection-member";
     private static final String OWNER_CONNECTION_ID = "it-oauth-connection-owner";
+    private static final String INVALID_CLIENT_ERROR_CODE = "700";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -137,6 +138,14 @@ class OauthAdminControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = revokeClient("it-oauth-client-unknown", buildAdminHeaders(OWNER_ACCOUNT_ID));
 
         assertThat(result.getStatus().is4xxClientError()).isTrue();
+    }
+
+    @Test
+    void should_answer_revoking_an_unknown_client_with_the_jinear_error_envelope() {
+        EntityExchangeResult<BaseResponse> result = revokeClient("it-oauth-client-unknown", buildAdminHeaders(OWNER_ACCOUNT_ID));
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(INVALID_CLIENT_ERROR_CODE);
     }
 
     @Test

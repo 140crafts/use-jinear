@@ -1,7 +1,6 @@
 package co.jinear.core.controller.oauth.provider;
 
 import co.jinear.core.configuration.BaseIT;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -292,7 +291,6 @@ class OauthAuthorizeRedirectControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-632")
     void should_render_a_refusal_page_when_the_redirect_uri_is_not_registered() {
         Map<String, String> parameters = validParameters();
         parameters.put("redirect_uri", "https://evil.jinear.test/callback");
