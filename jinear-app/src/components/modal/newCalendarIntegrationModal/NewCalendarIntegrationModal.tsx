@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import useWindowSize from "@/hooks/useWindowSize";
-import {useRetrieveAttachCalendarRedirectInfoQuery} from "@/store/api/googleOAuthApi";
+import {useLazyRetrieveAttachCalendarRedirectInfoQuery} from "@/store/api/googleOAuthApi";
 import {
     closeNewCalendarIntegrationModal,
     selectNewCalendarIntegrationModalVisible,
@@ -12,7 +12,7 @@ import React from "react";
 import {IoLogoGoogle} from "react-icons/io5";
 import Modal from "../modal/Modal";
 import styles from "./NewCalendarIntegrationModal.module.css";
-import {useInstanceFlag} from "@/hooks/useInstanceFlag";
+import {useGoogleOAuthRedirect} from "@/hooks/useGoogleOAuthRedirect";
 
 interface NewCalendarIntegrationModalProps {
 }
@@ -23,10 +23,9 @@ const NewCalendarIntegrationModal: React.FC<NewCalendarIntegrationModalProps> = 
     const visible = useTypedSelector(selectNewCalendarIntegrationModalVisible);
     const workspaceId = useTypedSelector(selectNewCalendarIntegrationModalWorkspaceId);
     const {isMobile} = useWindowSize();
-    const attachCalendarEnabled = useInstanceFlag("ATTACH_GOOGLE_CALENDAR");
-    const {data: retrieveAttachCalendarRedirectInfoResponse, isLoading} = useRetrieveAttachCalendarRedirectInfoQuery(
-        {workspaceId: workspaceId || ""},
-        {skip: !workspaceId || !attachCalendarEnabled}
+    const [retrieveAttachCalendarRedirectInfo] = useLazyRetrieveAttachCalendarRedirectInfoQuery();
+    const {redirectToGoogle, isRedirecting} = useGoogleOAuthRedirect(
+        () => retrieveAttachCalendarRedirectInfo({workspaceId: workspaceId || ""}).unwrap()
     );
     const close = () => {
         dispatch(closeNewCalendarIntegrationModal());
@@ -45,13 +44,12 @@ const NewCalendarIntegrationModal: React.FC<NewCalendarIntegrationModalProps> = 
             <span className={styles.subInfoText}>{t("newCalendarIntegrationModalLabelSubtext")}</span>
             <div className="spacer-h-4"/>
             <Button
-                loading={isLoading}
-                disabled={isLoading}
+                loading={isRedirecting}
+                disabled={isRedirecting}
                 className={styles.addButton}
                 variant={ButtonVariants.contrast}
                 heightVariant={ButtonHeight.short}
-                href={retrieveAttachCalendarRedirectInfoResponse?.redirectUrl}
-                target="_blank"
+                onClick={redirectToGoogle}
             >
                 <IoLogoGoogle/>
                 {t("newCalendarIntegrationModalAddGoogleCalendarLabel")}

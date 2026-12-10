@@ -12,9 +12,10 @@ import SignInWithAppleButton from "@/components/sign-in-with-apple-button/SignIn
 import FormTitle from "@/components/form/form-title/FormTitle.tsx";
 import {Link} from "react-router-dom";
 import {usePasswordLogin} from "@/hooks/usePasswordLogin.ts";
-import {useRetrieveLoginRedirectInfoQuery} from "@/store/api/googleOAuthApi.ts";
+import {useLazyRetrieveLoginRedirectInfoQuery} from "@/store/api/googleOAuthApi.ts";
 import {changeLoginWith2FaMailModalVisibility} from "@/slice/modalSlice.ts";
 import {useInstanceFlag} from "@/hooks/useInstanceFlag.ts";
+import {useGoogleOAuthRedirect} from "@/hooks/useGoogleOAuthRedirect.ts";
 
 
 interface LoginWithMailFormProps {
@@ -39,9 +40,11 @@ const LoginWithMailForm: React.FC<LoginWithMailFormProps> = ({className, initial
     const hasOtherMethods = googleEnabled || appleEnabled || emailCodeEnabled;
 
     const {login, isLoading} = usePasswordLogin();
+    const [retrieveLoginRedirectInfo] = useLazyRetrieveLoginRedirectInfoQuery();
     const {
-        data: authRedirectInfoResponse,
-    } = useRetrieveLoginRedirectInfoQuery(undefined, {skip: !googleEnabled});
+        redirectToGoogle,
+        isRedirecting: isGoogleRedirecting
+    } = useGoogleOAuthRedirect(() => retrieveLoginRedirectInfo().unwrap());
     const {register, setValue, handleSubmit, setFocus} = useForm<ILoginWithMailForm>();
 
     useEffect(() => {
@@ -109,8 +112,9 @@ const LoginWithMailForm: React.FC<LoginWithMailFormProps> = ({className, initial
                     <div className={styles.otherMethodsContainer}>
                         {googleEnabled &&
                             <Button
-                                disabled={isLoading}
-                                href={authRedirectInfoResponse?.redirectUrl}
+                                disabled={isLoading || isGoogleRedirecting}
+                                loading={isGoogleRedirecting}
+                                onClick={redirectToGoogle}
                                 variant={ButtonVariants.outline}
                                 className={styles.iconButton}
                             >

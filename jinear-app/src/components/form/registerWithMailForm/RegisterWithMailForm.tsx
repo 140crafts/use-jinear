@@ -13,12 +13,13 @@ import styles from "./RegisterWithMailForm.module.css";
 import OrLine from "@/components/or-line/or-line";
 import {IoLogoGoogle} from "react-icons/io5";
 import {isWebView} from "@/util/webviewUtils";
-import {useRetrieveLoginRedirectInfoQuery} from "@/api/googleOAuthApi";
+import {useLazyRetrieveLoginRedirectInfoQuery} from "@/api/googleOAuthApi";
 import SignInWithAppleButton from "@/components/sign-in-with-apple-button/SignInWithAppleButton";
 import {useNavigate} from "react-router-dom";
 import {usePasswordLogin} from "@/hooks/usePasswordLogin.ts";
 import {TERMS} from "@/util/constants.ts";
 import {useInstanceFlag} from "@/hooks/useInstanceFlag";
+import {useGoogleOAuthRedirect} from "@/hooks/useGoogleOAuthRedirect";
 
 interface RegisterWithMailFormProps {
     className?: string;
@@ -45,10 +46,11 @@ const RegisterWithMailForm: React.FC<RegisterWithMailFormProps> = ({className}) 
     const googleEnabled = useInstanceFlag("SIGN_IN_WITH_GOOGLE") && !_isWebView;
     const appleEnabled = useInstanceFlag("SIGN_IN_WITH_APPLE") && !_isWebView;
     const hasOtherMethods = googleEnabled || appleEnabled;
+    const [retrieveLoginRedirectInfo] = useLazyRetrieveLoginRedirectInfoQuery();
     const {
-        data: authRedirectInfoResponse,
-        isLoading: isAuthRedirectRetrieveLoading
-    } = useRetrieveLoginRedirectInfoQuery(undefined, {skip: !googleEnabled});
+        redirectToGoogle,
+        isRedirecting: isGoogleRedirecting
+    } = useGoogleOAuthRedirect(() => retrieveLoginRedirectInfo().unwrap());
 
     const {
         register,
@@ -150,8 +152,9 @@ const RegisterWithMailForm: React.FC<RegisterWithMailFormProps> = ({className}) 
                     <div className={styles.otherMethodsContainer}>
                         {googleEnabled && (
                             <Button
-                                disabled={isLoading}
-                                href={authRedirectInfoResponse?.redirectUrl}
+                                disabled={isLoading || isGoogleRedirecting}
+                                loading={isGoogleRedirecting}
+                                onClick={redirectToGoogle}
                                 variant={ButtonVariants.outline}
                                 className={styles.iconButton}
                             >
