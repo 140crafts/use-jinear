@@ -114,12 +114,23 @@ class WorkspaceMediaManagerTest extends BaseTest {
     void should_retrieve_workspace_media_usage_and_limits() {
         WorkspaceMediaUsageDto workspaceMediaUsageDto = new WorkspaceMediaUsageDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceMemberService.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(Boolean.TRUE);
         when(workspaceMediaLimitQueryService.retrieveWorkspaceMediaUsage(WORKSPACE_ID)).thenReturn(workspaceMediaUsageDto);
 
         WorkspaceMediaLimitResponse response = workspaceMediaManager.retrieveLimits(WORKSPACE_ID);
 
         assertThat(response.getWorkspaceMediaUsageDto()).isSameAs(workspaceMediaUsageDto);
-        verify(workspaceMemberService).isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID);
+        verify(workspaceMemberService).validateAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID);
+    }
+
+    @Test
+    void should_throw_exception_when_account_outside_workspace_retrieves_limits() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        doThrow(new BusinessException("workspace.not-a-member")).when(workspaceMemberService).validateAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> workspaceMediaManager.retrieveLimits(WORKSPACE_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("workspace.not-a-member");
+
+        verifyNoInteractions(workspaceMediaLimitQueryService);
     }
 }

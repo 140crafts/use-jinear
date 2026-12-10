@@ -47,7 +47,7 @@ public class WorkspaceMediaManager {
 
     public WorkspaceMediaLimitResponse retrieveLimits(String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        workspaceMemberService.isAccountWorkspaceMember(currentAccountId, workspaceId);
+        workspaceMemberService.validateAccountWorkspaceMember(currentAccountId, workspaceId);
         log.info("Retrieve limits has started. workspaceId: {}, currentAccountId: {}", workspaceId, currentAccountId);
         WorkspaceMediaUsageDto workspaceMediaUsageDto = workspaceMediaLimitQueryService.retrieveWorkspaceMediaUsage(workspaceId);
         return mapResponse(workspaceMediaUsageDto);

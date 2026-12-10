@@ -5,7 +5,6 @@ import co.jinear.core.model.dto.workspace.WorkspaceMediaUsageDto;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.workspace.WorkspaceMediaLimitResponse;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -82,7 +81,6 @@ class WorkspaceMediaControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-642")
     void should_refuse_media_limits_for_account_outside_workspace() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(WORKSPACE_MEDIA_BASE_URL + "/{workspaceId}/limits", WORKSPACE_ID)

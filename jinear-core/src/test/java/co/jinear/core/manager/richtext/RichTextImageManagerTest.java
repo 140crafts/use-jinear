@@ -65,7 +65,8 @@ class RichTextImageManagerTest extends BaseTest {
 
         assertThat(response.getAccessibleMediaDto()).isSameAs(accessibleMediaDto);
         ArgumentCaptor<InitializeMediaVo> initializeMediaVoCaptor = ArgumentCaptor.forClass(InitializeMediaVo.class);
-        InOrder inOrder = Mockito.inOrder(workspaceTierValidator, mediaOperationService);
+        InOrder inOrder = Mockito.inOrder(workspaceMemberService, workspaceTierValidator, mediaOperationService);
+        inOrder.verify(workspaceMemberService).validateAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(workspaceTierValidator).validateWorkspaceHasFileUploadAccess(WORKSPACE_ID);
         inOrder.verify(mediaOperationService).initializeMedia(initializeMediaVoCaptor.capture());
         InitializeMediaVo initializeMediaVo = initializeMediaVoCaptor.getValue();
@@ -76,6 +77,20 @@ class RichTextImageManagerTest extends BaseTest {
         assertThat(initializeMediaVo.getMediaOwnerType()).isEqualTo(MediaOwnerType.RICH_TEXT);
         assertThat(initializeMediaVo.getVisibility()).isEqualTo(MediaVisibilityType.PUBLIC);
         assertThat(initializeMediaVo.getOwnershipStatus()).isEqualTo(MediaFileOwnershipStatusType.WAITING);
+    }
+
+    @Test
+    void should_throw_exception_when_account_is_not_a_workspace_member() {
+        MockMultipartFile file = new MockMultipartFile("file", "diagram.png", "image/png", new byte[]{1, 2, 3});
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        doThrow(new BusinessException("workspace.not-a-member")).when(workspaceMemberService).validateAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> richTextImageManager.upload(WORKSPACE_ID, file))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("workspace.not-a-member");
+
+        verifyNoInteractions(workspaceTierValidator);
+        verifyNoInteractions(mediaOperationService);
     }
 
     @Test

@@ -35,7 +35,7 @@ public class RichTextImageManager {
     }
 
     private void validateAccountAndWorkspaceTier(String workspaceId, String currentAccountId) {
-        workspaceMemberService.isAccountWorkspaceMember(currentAccountId, workspaceId);
+        workspaceMemberService.validateAccountWorkspaceMember(currentAccountId, workspaceId);
         workspaceTierValidator.validateWorkspaceHasFileUploadAccess(workspaceId);
     }
 
