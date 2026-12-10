@@ -12,7 +12,6 @@ import co.jinear.core.model.enumtype.task.TaskReminderType;
 import co.jinear.core.model.vo.mail.TaskReminderMailVo;
 import co.jinear.core.system.util.ZonedDateHelper;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
@@ -87,7 +86,6 @@ class TaskReminderMailVoMapperTest extends BaseTest {
     }
 
     @Test
-    @Disabled("JIN-635")
     void should_map_mail_without_local_date_when_account_has_no_time_zone() {
         TaskDto taskDto = task();
         when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");

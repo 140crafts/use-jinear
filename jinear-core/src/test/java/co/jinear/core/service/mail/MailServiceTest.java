@@ -212,6 +212,24 @@ class MailServiceTest extends BaseTest {
     }
 
     @Test
+    void should_send_task_reminder_mail_without_a_date_in_subject_when_the_account_has_no_time_zone() throws Exception {
+        givenConnection();
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TYPE_DUE_DATE, LocaleType.EN)).thenReturn("Due date");
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TITLE, LocaleType.EN)).thenReturn("${taskTag} ${taskTitle} ${reminderTypeText}");
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TEXT, LocaleType.EN)).thenReturn("Reminder text");
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_GO_TO_TASK, LocaleType.EN)).thenReturn("Go to task");
+        TaskReminderMailVo mailVo = new TaskReminderMailVo(EMAIL, LocaleType.EN, "task-1", "JIT-7", "Write tests", "Task detail", TaskReminderType.DUE_DATE, "jinear-it", null);
+
+        mailService.sendTaskReminderMail(mailVo);
+
+        MimeMessage message = captureSentMessage();
+        assertThat(message.getSubject()).isEqualTo("JIT-7 Write tests Due date");
+        assertThat(readContent(message))
+                .contains("https://app.jinear.test/jinear-it/task/JIT-7", "Reminder text", "Go to task", "Task detail")
+                .doesNotContain("${");
+    }
+
+    @Test
     void should_close_connection_when_send_fails() throws Exception {
         givenConnection();
         when(localeStringService.retrieveLocalString(LocaleStringType.NEW_PASSWORD_TITLE, LocaleType.EN)).thenReturn("New password");

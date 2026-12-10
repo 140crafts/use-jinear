@@ -47,7 +47,7 @@ public class TaskReminderMailVoMapper {
     }
 
     private void mapLocaleDate(String timeZone, ReminderJobDto reminderJobDto, TaskReminderMailVo taskReminderMailVo) {
-        Optional.of(timeZone)
+        Optional.ofNullable(timeZone)
                 .map(ZoneId::of)
                 .map(userZoneId -> reminderJobDto.getDate().withZoneSameInstant(userZoneId))
                 .map(ZonedDateHelper::formatWithDateTimeFormat1)
