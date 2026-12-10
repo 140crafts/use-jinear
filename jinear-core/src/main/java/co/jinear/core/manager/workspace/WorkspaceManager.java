@@ -134,7 +134,7 @@ public class WorkspaceManager {
 
     public BaseResponse updateTitle(String workspaceId, WorkspaceTitleUpdateRequest workspaceTitleUpdateRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        workspaceValidator.isWorkspaceAdminOrOwner(currentAccountId, workspaceId);
+        workspaceValidator.validateHasAdminAccess(currentAccountId, workspaceId);
         log.info("Update workspace title has started. currentAccountId: {}", currentAccountId);
         workspaceUpdateService.updateWorkspaceTitle(workspaceId, workspaceTitleUpdateRequest.getTitle());
         return new BaseResponse();

@@ -24,7 +24,7 @@ public class RobotManagementManager {
 
     public RobotSecretResponse initializeRobot(RobotInitializeRequest robotInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        workspaceValidator.isWorkspaceAdminOrOwner(currentAccountId, robotInitializeRequest.getWorkspaceId());
+        workspaceValidator.validateHasAdminAccess(currentAccountId, robotInitializeRequest.getWorkspaceId());
         log.info("Initialize robot has started. currentAccountId: {}", currentAccountId);
         RobotSecretDto robotSecretDto = robotOperationService.initializeRobot(robotInitializeRequest.getName(), robotInitializeRequest.getWorkspaceId(), robotInitializeRequest.getRobotType());
         return mapResponse(robotSecretDto);
@@ -33,7 +33,7 @@ public class RobotManagementManager {
     public RobotSecretResponse regenerateToken(String robotId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         RobotDto robotDto = robotRetrieveService.retrieve(robotId);
-        workspaceValidator.isWorkspaceAdminOrOwner(currentAccountId, robotDto.getWorkspaceId());
+        workspaceValidator.validateHasAdminAccess(currentAccountId, robotDto.getWorkspaceId());
         log.info("Initialize robot has started. currentAccountId: {}", currentAccountId);
         RobotSecretDto robotSecretDto = robotOperationService.resetToken(robotId);
         return mapResponse(robotSecretDto);

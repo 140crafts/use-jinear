@@ -42,6 +42,8 @@ class WorkspaceControllerIT extends BaseIT {
     private static final String NEW_WORKSPACE_HANDLE = "acme-labs";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String USERNAME_TAKEN_ERROR_CODE = "19001";
+    private static final String NO_ACCESS_ERROR_CODE = "002";
+    private static final String WORKSPACE_TITLE_SQL = "SELECT title FROM workspace WHERE workspace_id = ?";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -258,5 +260,37 @@ class WorkspaceControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
         String title = jdbcTemplate.queryForObject("SELECT title FROM workspace WHERE workspace_id = ?", String.class, WORKSPACE_ID);
         assertThat(title).isEqualTo("Jinear IT");
+    }
+
+    @Test
+    void should_refuse_workspace_title_update_for_member_without_admin_role() {
+        EntityExchangeResult<BaseResponse> result = updateWorkspaceTitle(MEMBER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+        String title = jdbcTemplate.queryForObject(WORKSPACE_TITLE_SQL, String.class, WORKSPACE_ID);
+        assertThat(title).isEqualTo("Jinear IT");
+    }
+
+    @Test
+    void should_refuse_workspace_title_update_for_account_outside_workspace() {
+        EntityExchangeResult<BaseResponse> result = updateWorkspaceTitle(OUTSIDER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+        String title = jdbcTemplate.queryForObject(WORKSPACE_TITLE_SQL, String.class, WORKSPACE_ID);
+        assertThat(title).isEqualTo("Jinear IT");
+    }
+
+    private EntityExchangeResult<BaseResponse> updateWorkspaceTitle(String accountId) {
+        WorkspaceTitleUpdateRequest request = new WorkspaceTitleUpdateRequest();
+        request.setTitle("Jinear Renamed");
+        return restTestClient.put()
+                .uri(WORKSPACE_BASE_URL + "/update/{workspaceId}/title", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
     }
 }

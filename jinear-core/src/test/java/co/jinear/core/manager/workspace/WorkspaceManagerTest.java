@@ -377,8 +377,23 @@ class WorkspaceManagerTest extends BaseTest {
         BaseResponse response = workspaceManager.updateTitle(WORKSPACE_ID, request);
 
         assertThat(response).isNotNull();
-        verify(workspaceUpdateService).updateWorkspaceTitle(WORKSPACE_ID, "New Title");
+        InOrder inOrder = Mockito.inOrder(workspaceValidator, workspaceUpdateService);
+        inOrder.verify(workspaceValidator).validateHasAdminAccess(ACCOUNT_ID, WORKSPACE_ID);
+        inOrder.verify(workspaceUpdateService).updateWorkspaceTitle(WORKSPACE_ID, "New Title");
         verify(workspaceInitializeService, never()).initializeWorkspace(any());
+    }
+
+    @Test
+    void should_not_update_workspace_title_without_admin_access() {
+        WorkspaceTitleUpdateRequest request = new WorkspaceTitleUpdateRequest();
+        request.setTitle("New Title");
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        doThrow(new NoAccessException()).when(workspaceValidator).validateHasAdminAccess(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> workspaceManager.updateTitle(WORKSPACE_ID, request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(workspaceUpdateService);
     }
 
     private WorkspaceInitializeVo buildInitializeVo(String title, String handle) {

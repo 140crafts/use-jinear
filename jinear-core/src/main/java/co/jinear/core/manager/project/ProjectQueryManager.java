@@ -40,7 +40,7 @@ public class ProjectQueryManager {
         log.info("Retrieve project has started. currentAccountId: {}", currentAccountId);
         ProjectDto projectDto = projectRetrieveService.retrieve(projectId);
         if (Boolean.TRUE.equals(projectDto.getArchived())) {
-            workspaceValidator.isWorkspaceAdminOrOwner(currentAccountId, projectDto.getWorkspaceId());
+            workspaceValidator.validateHasAdminAccess(currentAccountId, projectDto.getWorkspaceId());
         }
         return mapResponse(projectDto);
     }
@@ -65,7 +65,7 @@ public class ProjectQueryManager {
 
     public ProjectListingPaginatedResponse retrieveArchived(String workspaceId, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        workspaceValidator.isWorkspaceAdminOrOwner(currentAccountId, workspaceId);
+        workspaceValidator.validateHasAdminAccess(currentAccountId, workspaceId);
         log.info("Retrieve archived projects has started. currentAccountId: {}, workspaceId: {}, page: {}", currentAccountId, workspaceId, page);
         Page<ProjectDto> projectsPage = projectListingService.retrieveArchivedWorkspaceProjects(workspaceId, page);
         return mapResponse(projectsPage);
