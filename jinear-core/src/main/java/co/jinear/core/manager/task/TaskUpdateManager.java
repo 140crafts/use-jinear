@@ -8,6 +8,7 @@ import co.jinear.core.model.dto.project.MilestoneDto;
 import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
+import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.request.task.*;
 import co.jinear.core.model.response.BaseResponse;
@@ -26,6 +27,7 @@ import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.TaskUpdateService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
+import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.system.util.ZonedDateHelper;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -63,6 +65,7 @@ public class TaskUpdateManager {
     private final MilestoneRetrieveService milestoneRetrieveService;
     private final TaskCollaboratorService taskCollaboratorService;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
 
     public BaseResponse updateTaskTitle(String taskId, TaskUpdateTitleRequest taskUpdateTitleRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -90,6 +93,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
+        validateWorkflowStatusIsInTaskTeam(taskDtoBeforeUpdate, workflowStatusId);
         log.info("Update task workflow status has started. accountId: {}, taskId: {}, newWorkflowStatusId: {}", currentAccountId, taskId, workflowStatusId);
         UpdateTaskWorkflowDto updateTaskWorkflowDto = taskUpdateService.updateTaskWorkflow(taskId, workflowStatusId);
         TaskDto taskDto = updateTaskWorkflowDto.getTaskDto();
@@ -190,6 +194,14 @@ public class TaskUpdateManager {
             teamAccessValidator.validateAllHasTeamAccess(accountIds, taskDto.getTeamId());
         }
         return taskDto;
+    }
+
+    private void validateWorkflowStatusIsInTaskTeam(TaskDto taskDto, String workflowStatusId) {
+        TeamWorkflowStatusDto workflowStatus = teamWorkflowStatusRetrieveService.retrieve(workflowStatusId);
+        boolean isInTaskTeam = taskDto.getTeamId().equals(workflowStatus.getTeamId());
+        if (!isInTaskTeam) {
+            throw new BusinessException("task.workflow-status.not-in-task-team");
+        }
     }
 
     private void validateTaskAndTopicIsInSameTeam(TaskDto taskDto, String topicId) {
