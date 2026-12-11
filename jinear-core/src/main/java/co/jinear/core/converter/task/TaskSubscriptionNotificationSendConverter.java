@@ -128,8 +128,9 @@ public class TaskSubscriptionNotificationSendConverter {
 
     private String retrieveNotificationText(TaskDto taskDto, String taskTag) {
         String taskTitle = taskDto.getTitle();
-        StringSubstitutor sub = new StringSubstitutor(Map.of("taskTag", taskTag, "taskTitle", taskTitle));
-        return sub.replace(NOTIFICATION_TEXT);
+        StringSubstitutor textSubstitutorThatLeavesUserTextAsItIs = new StringSubstitutor(Map.of("taskTag", taskTag, "taskTitle", taskTitle));
+        textSubstitutorThatLeavesUserTextAsItIs.setDisableSubstitutionInValues(true);
+        return textSubstitutorThatLeavesUserTextAsItIs.replace(NOTIFICATION_TEXT);
     }
 
     private String retrieveTaskUrl(TaskDto taskDto, String taskTag) {

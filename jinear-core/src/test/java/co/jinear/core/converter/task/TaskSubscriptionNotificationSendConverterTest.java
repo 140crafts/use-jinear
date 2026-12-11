@@ -163,4 +163,18 @@ class TaskSubscriptionNotificationSendConverterTest extends BaseTest {
 
         assertThat(notificationSendVo.getTitle()).isEqualTo("${fieldName} Changed");
     }
+
+    @Test
+    void should_keep_task_title_that_looks_like_placeholder_as_it_is() {
+        TaskSubscriptionWithCommunicationPreferencesDto subscription = buildSubscription(true);
+        TaskDto taskDto = buildTask();
+        taskDto.setTitle("Pay $5 for ${taskTag} and ${taskTitle}");
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyVo(taskDto, WorkspaceActivityType.EDIT_TASK_TITLE);
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn(TASK_TAG);
+        when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_TITLE, LocaleType.TR)).thenReturn("Task title changed");
+
+        NotificationSendVo notificationSendVo = taskSubscriptionNotificationSendConverter.mapToNotificationSendVo(subscription, notifyTaskSubscribersVo);
+
+        assertThat(notificationSendVo.getText()).isEqualTo("[jit-12] Pay $5 for ${taskTag} and ${taskTitle}");
+    }
 }

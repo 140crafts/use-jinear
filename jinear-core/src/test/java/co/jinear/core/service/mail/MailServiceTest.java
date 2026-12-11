@@ -164,6 +164,17 @@ class MailServiceTest extends BaseTest {
     }
 
     @Test
+    void should_send_generic_mail_with_dollar_signs_and_backslashes_in_texts_taken_literally() throws Exception {
+        givenConnection();
+        GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = new GenericInfoWithSubInfoMailWithCtaButtonVo(EMAIL, LocaleType.EN, "[JIT-7] Pay $5", "Price $1 changed", "[JIT-7] Pay $5 \\ fee", "Sub text", "https://app.jinear.test/task", "Open task");
+
+        mailService.sendGenericInfoWithSubInfoWithCtaButtonMail(mailVo);
+
+        MimeMessage message = captureSentMessage();
+        assertThat(readContent(message)).contains("Price $1 changed", "[JIT-7] Pay $5 \\ fee");
+    }
+
+    @Test
     void should_send_generic_mail_without_cta() throws Exception {
         givenConnection();
         GenericInfoWithSubInfoMailVo mailVo = new GenericInfoWithSubInfoMailVo(EMAIL, LocaleType.EN, "Info", "Body title", "Body text", "Sub text");
@@ -227,6 +238,22 @@ class MailServiceTest extends BaseTest {
         assertThat(readContent(message))
                 .contains("https://app.jinear.test/jinear-it/task/JIT-7", "Reminder text", "Go to task", "Task detail")
                 .doesNotContain("${");
+    }
+
+    @Test
+    void should_send_task_reminder_mail_with_dollar_signs_and_backslashes_in_task_texts_taken_literally() throws Exception {
+        givenConnection();
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TYPE_DUE_DATE, LocaleType.EN)).thenReturn("Due date");
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TITLE, LocaleType.EN)).thenReturn("${taskTag} ${taskTitle} ${reminderTypeText}");
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TEXT, LocaleType.EN)).thenReturn("Reminder text");
+        when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_GO_TO_TASK, LocaleType.EN)).thenReturn("Go to task");
+        TaskReminderMailVo mailVo = new TaskReminderMailVo(EMAIL, LocaleType.EN, "task-1", "JIT-7", "Pay $5 \\ fee", "<p>Budget $1</p>", TaskReminderType.DUE_DATE, "jinear-it", "08.12.2026");
+
+        mailService.sendTaskReminderMail(mailVo);
+
+        MimeMessage message = captureSentMessage();
+        assertThat(message.getSubject()).isEqualTo("JIT-7 Pay $5 \\ fee Due date - 08.12.2026");
+        assertThat(readContent(message)).contains("Pay $5 \\ fee", "<p>Budget $1</p>");
     }
 
     @Test

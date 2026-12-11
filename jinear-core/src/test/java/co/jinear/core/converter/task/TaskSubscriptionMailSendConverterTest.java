@@ -94,6 +94,22 @@ class TaskSubscriptionMailSendConverterTest extends BaseTest {
         assertThat(mailVo.getHref()).isEqualTo("https://app.jinear.test//task/jit-12");
     }
 
+    @Test
+    void should_keep_task_title_that_looks_like_placeholder_as_it_is() {
+        TaskSubscriptionWithCommunicationPreferencesDto subscription = buildSubscription();
+        TaskDto taskDto = buildTask();
+        taskDto.setTitle("Pay $5 for ${taskTag} and ${taskTitle}");
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyVo(taskDto, WorkspaceActivityType.EDIT_TASK_TITLE);
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn(TASK_TAG);
+        when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_TITLE, LocaleType.EN)).thenReturn("Task title changed");
+        when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_SUBTEXT_VISIT_TASK_PAGE_TO_GET_MORE_DETAIL, LocaleType.EN)).thenReturn("Visit the task page for more detail.");
+        when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_CTA_LABEL, LocaleType.EN)).thenReturn("Open task");
+
+        GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = taskSubscriptionMailSendConverter.mapToGenericMailWithSubInfoMailVo(subscription, notifyTaskSubscribersVo);
+
+        assertThat(mailVo.getMailBodyText()).isEqualTo("[jit-12] Pay $5 for ${taskTag} and ${taskTitle}");
+    }
+
     private TaskSubscriptionWithCommunicationPreferencesDto buildSubscription() {
         return new TaskSubscriptionWithCommunicationPreferencesDto("account-member", "member@jinear.test", LocaleType.EN, "Europe/Istanbul", true, false);
     }

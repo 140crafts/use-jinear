@@ -29,8 +29,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static co.jinear.core.system.NormalizeHelper.EMPTY_STRING;
 
@@ -79,7 +77,7 @@ public class MailService {
     public void sendMailConfirmationMail(LoginMailVo loginMailVo) throws Exception {
         LocaleType preferredLocale = Optional.ofNullable(loginMailVo.getPreferredLocale()).orElse(LocaleType.EN);
         String title = localeStringService.retrieveLocalString(LocaleStringType.MAIL_CONFIRMATION_TITLE, preferredLocale)
-                .replaceAll(Pattern.quote("${code}"), loginMailVo.getEmailCode());
+                .replace("${code}", loginMailVo.getEmailCode());
         String text = localeStringService.retrieveLocalString(LocaleStringType.MAIL_CONFIRMATION_TEXT, preferredLocale);
         String mailBody = retrieveMailTemplate("email-login-token-mail.html");
         mailBody = fillLoginMailTemplate(loginMailVo, title, text, mailBody);
@@ -93,11 +91,11 @@ public class MailService {
         String text = localeStringService.retrieveLocalString(LocaleStringType.PASSWORD_RESET_TEXT, preferredLocale);
         String ctaLabel = localeStringService.retrieveLocalString(LocaleStringType.PASSWORD_RESET_CTA_LABEL, preferredLocale);
         String mailBody = retrieveMailTemplate("reset-password-mail.html");
-        String href = feProperties.getPasswordResetUrl().replaceAll(Pattern.quote("{token}"), accountEngageMailVo.getToken());
-        mailBody = mailBody.replaceAll(Pattern.quote("${title}"), title)
-                .replaceAll(Pattern.quote("${text}"), text)
-                .replaceAll(Pattern.quote("${confirm}"), ctaLabel)
-                .replaceAll(Pattern.quote("${href}"), href);
+        String href = feProperties.getPasswordResetUrl().replace("{token}", accountEngageMailVo.getToken());
+        mailBody = mailBody.replace("${title}", title)
+                .replace("${text}", text)
+                .replace("${confirm}", ctaLabel)
+                .replace("${href}", href);
         sendMail(new SendMailVo(accountEngageMailVo.getEmail(), title, mailBody));
     }
 
@@ -107,9 +105,9 @@ public class MailService {
         String title = localeStringService.retrieveLocalString(LocaleStringType.NEW_PASSWORD_TITLE, preferredLocale);
         String text = localeStringService.retrieveLocalString(LocaleStringType.NEW_PASSWORD_TEXT, preferredLocale);
         String mailBody = retrieveMailTemplate("new-password-mail.html");
-        mailBody = mailBody.replaceAll(Pattern.quote("${title}"), title)
-                .replaceAll(Pattern.quote("${text}"), text)
-                .replaceAll(Pattern.quote("${token}"), accountEngageMailVo.getToken());
+        mailBody = mailBody.replace("${title}", title)
+                .replace("${text}", text)
+                .replace("${token}", accountEngageMailVo.getToken());
         sendMail(new SendMailVo(accountEngageMailVo.getEmail(), title, mailBody));
     }
 
@@ -120,24 +118,24 @@ public class MailService {
         String taskReminderTypeText = localeStringService.retrieveLocalString(taskReminderTypeLocaleString, preferredLocale);
 
         String title = localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TITLE, preferredLocale);
-        title = title.replaceAll(Pattern.quote("${taskTag}"), taskReminderMailVo.getTaskTag())
-                .replaceAll(Pattern.quote("${taskTitle}"), taskReminderMailVo.getTaskTitle())
-                .replaceAll(Pattern.quote("${reminderTypeText}"), taskReminderTypeText);
+        title = title.replace("${taskTag}", taskReminderMailVo.getTaskTag())
+                .replace("${taskTitle}", taskReminderMailVo.getTaskTitle())
+                .replace("${reminderTypeText}", taskReminderTypeText);
 
         String reminderText = localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TEXT, preferredLocale);
 
-        String taskCtaHref = feProperties.getTaskUrl().replaceAll(Pattern.quote("{workspaceName}"), taskReminderMailVo.getWorkspaceUsername())
-                .replaceAll(Pattern.quote("{taskTag}"), taskReminderMailVo.getTaskTag());
+        String taskCtaHref = feProperties.getTaskUrl().replace("{workspaceName}", taskReminderMailVo.getWorkspaceUsername())
+                .replace("{taskTag}", taskReminderMailVo.getTaskTag());
         String ctaLabel = localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_GO_TO_TASK, preferredLocale);
 
         String mailBody = retrieveMailTemplate("task-reminder-mail.html");
-        mailBody = mailBody.replaceAll(Pattern.quote("${reminderTypeText}"), taskReminderTypeText)
-                .replaceAll(Pattern.quote("${reminderText}"), reminderText)
-                .replaceAll(Pattern.quote("${taskTag}"), taskReminderMailVo.getTaskTag())
-                .replaceAll(Pattern.quote("${taskTitle}"), taskReminderMailVo.getTaskTitle())
-                .replaceAll(Pattern.quote("${taskDescription}"), taskReminderMailVo.getTaskDetail())
-                .replaceAll(Pattern.quote("${href}"), taskCtaHref)
-                .replaceAll(Pattern.quote("${ctaLabel}"), ctaLabel);
+        mailBody = mailBody.replace("${reminderTypeText}", taskReminderTypeText)
+                .replace("${reminderText}", reminderText)
+                .replace("${taskTag}", taskReminderMailVo.getTaskTag())
+                .replace("${taskTitle}", taskReminderMailVo.getTaskTitle())
+                .replace("${taskDescription}", taskReminderMailVo.getTaskDetail())
+                .replace("${href}", taskCtaHref)
+                .replace("${ctaLabel}", ctaLabel);
 
         StringBuilder titleStringBuilder = new StringBuilder(title);
         Optional.of(taskReminderMailVo)
@@ -156,13 +154,13 @@ public class MailService {
         LocaleType preferredLocale = Optional.ofNullable(workspaceInvitationMailVo.getPreferredLocale()).orElse(LocaleType.EN);
 
         String titleMail = localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_INVITATION_TITLE_MAIL, preferredLocale);
-        titleMail = titleMail.replaceAll(Pattern.quote("${fromName}"), Matcher.quoteReplacement(workspaceInvitationMailVo.getSenderName()))
-                .replaceAll(Pattern.quote("${workspaceName}"), Matcher.quoteReplacement(workspaceInvitationMailVo.getWorkspaceName()));
+        titleMail = titleMail.replace("${fromName}", workspaceInvitationMailVo.getSenderName())
+                .replace("${workspaceName}", workspaceInvitationMailVo.getWorkspaceName());
         titleMail = applyBrandingPlaceholders(titleMail);
 
         String titleBody = localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_INVITATION_TITLE_BODY, preferredLocale);
-        titleBody = titleBody.replaceAll(Pattern.quote("${fromName}"), Matcher.quoteReplacement(workspaceInvitationMailVo.getSenderName()))
-                .replaceAll(Pattern.quote("${workspaceName}"), Matcher.quoteReplacement(workspaceInvitationMailVo.getWorkspaceName()));
+        titleBody = titleBody.replace("${fromName}", workspaceInvitationMailVo.getSenderName())
+                .replace("${workspaceName}", workspaceInvitationMailVo.getWorkspaceName());
 
         String text = localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_INVITATION_TEXT, preferredLocale);
         String ctaLabel = localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_INVITATION_CTA_LABEL, preferredLocale);
@@ -170,38 +168,38 @@ public class MailService {
 
         String mailBody = retrieveMailTemplate("email-workspace-invitation-mail.html");
 
-        String href = feProperties.getWorkspaceInvitationUrl().replaceAll(Pattern.quote("{token}"), Matcher.quoteReplacement(workspaceInvitationMailVo.getToken()));
+        String href = feProperties.getWorkspaceInvitationUrl().replace("{token}", workspaceInvitationMailVo.getToken());
 
-        mailBody = mailBody.replaceAll(Pattern.quote("${title}"), Matcher.quoteReplacement(titleBody))
-                .replaceAll(Pattern.quote("${text}"), Matcher.quoteReplacement(text))
-                .replaceAll(Pattern.quote("${confirm}"), Matcher.quoteReplacement(ctaLabel))
-                .replaceAll(Pattern.quote("${href}"), Matcher.quoteReplacement(href));
+        mailBody = mailBody.replace("${title}", titleBody)
+                .replace("${text}", text)
+                .replace("${confirm}", ctaLabel)
+                .replace("${href}", href);
         sendMail(new SendMailVo(workspaceInvitationMailVo.getEmail(), titleMail, mailBody));
     }
 
     @Async
     public void sendGenericInfoWithSubInfoMail(GenericInfoWithSubInfoMailVo genericInfoWithSubInfoMail) throws Exception {
         String mailBody = retrieveMailTemplate("generic-info-with-sub-info-mail.html")
-                .replaceAll(Pattern.quote("${mailBodyTitle}"), Optional.of(genericInfoWithSubInfoMail).map(GenericInfoWithSubInfoMailVo::getMailBodyTitle).orElse(EMPTY_STRING))
-                .replaceAll(Pattern.quote("${mailBodyText}"), Optional.of(genericInfoWithSubInfoMail).map(GenericInfoWithSubInfoMailVo::getMailBodyText).orElse(EMPTY_STRING))
-                .replaceAll(Pattern.quote("${mailBodySubtext}"), Optional.of(genericInfoWithSubInfoMail).map(GenericInfoWithSubInfoMailVo::getMailBodySubtext).orElse(EMPTY_STRING));
+                .replace("${mailBodyTitle}", Optional.of(genericInfoWithSubInfoMail).map(GenericInfoWithSubInfoMailVo::getMailBodyTitle).orElse(EMPTY_STRING))
+                .replace("${mailBodyText}", Optional.of(genericInfoWithSubInfoMail).map(GenericInfoWithSubInfoMailVo::getMailBodyText).orElse(EMPTY_STRING))
+                .replace("${mailBodySubtext}", Optional.of(genericInfoWithSubInfoMail).map(GenericInfoWithSubInfoMailVo::getMailBodySubtext).orElse(EMPTY_STRING));
         sendMail(new SendMailVo(genericInfoWithSubInfoMail.getEmail(), genericInfoWithSubInfoMail.getMailTitle(), mailBody));
     }
 
     @Async
     public void sendGenericInfoWithSubInfoWithCtaButtonMail(GenericInfoWithSubInfoMailWithCtaButtonVo genericInfoWithSubInfoMailWithCtaButtonVo) throws Exception {
         String mailBody = retrieveMailTemplate("generic-info-with-sub-info-mail-with-cta.html")
-                .replaceAll(Pattern.quote("${mailBodyTitle}"), Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getMailBodyTitle).orElse(EMPTY_STRING))
-                .replaceAll(Pattern.quote("${mailBodyText}"), Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getMailBodyText).orElse(EMPTY_STRING))
-                .replaceAll(Pattern.quote("${mailBodySubtext}"), Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getMailBodySubtext).orElse(EMPTY_STRING))
-                .replaceAll(Pattern.quote("${href}"), Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getHref).orElse(EMPTY_STRING))
-                .replaceAll(Pattern.quote("${ctaLabel}"), Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getCtaLabel).orElse(EMPTY_STRING));
+                .replace("${mailBodyTitle}", Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getMailBodyTitle).orElse(EMPTY_STRING))
+                .replace("${mailBodyText}", Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getMailBodyText).orElse(EMPTY_STRING))
+                .replace("${mailBodySubtext}", Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getMailBodySubtext).orElse(EMPTY_STRING))
+                .replace("${href}", Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getHref).orElse(EMPTY_STRING))
+                .replace("${ctaLabel}", Optional.of(genericInfoWithSubInfoMailWithCtaButtonVo).map(GenericInfoWithSubInfoMailWithCtaButtonVo::getCtaLabel).orElse(EMPTY_STRING));
         sendMail(new SendMailVo(genericInfoWithSubInfoMailWithCtaButtonVo.getEmail(), genericInfoWithSubInfoMailWithCtaButtonVo.getMailTitle(), mailBody));
     }
 
     private String retrieveLoginMailTitle(LoginMailVo loginMailVo, LocaleType preferredLocale) {
         String title = localeStringService.retrieveLocalString(LocaleStringType.LOGIN_MAIL_TITLE, preferredLocale);
-        return title.replaceAll(Pattern.quote("${code}"), loginMailVo.getEmailCode());
+        return title.replace("${code}", loginMailVo.getEmailCode());
 
     }
 
@@ -210,17 +208,17 @@ public class MailService {
     }
 
     private String fillLoginMailTemplate(LoginMailVo loginMailVo, String title, String text, String mailBody) {
-        return mailBody.replaceAll(Pattern.quote("${title}"), title)
-                .replaceAll(Pattern.quote("${text}"), text)
-                .replaceAll(Pattern.quote("${token}"), loginMailVo.getEmailCode());
+        return mailBody.replace("${title}", title)
+                .replace("${text}", text)
+                .replace("${token}", loginMailVo.getEmailCode());
     }
 
     private String applyBrandingPlaceholders(String content) {
         return content
-                .replaceAll(Pattern.quote("${logoUrl}"), mailProperties.getLogoUrl())
-                .replaceAll(Pattern.quote("${footerUrl}"), mailProperties.getFooterUrl())
-                .replaceAll(Pattern.quote("${footerText}"), mailProperties.getFooterText())
-                .replaceAll(Pattern.quote("${appName}"), mailProperties.getAppName());
+                .replace("${logoUrl}", mailProperties.getLogoUrl())
+                .replace("${footerUrl}", mailProperties.getFooterUrl())
+                .replace("${footerText}", mailProperties.getFooterText())
+                .replace("${appName}", mailProperties.getAppName());
     }
 
     private String retrieveMailTemplate(String fileName) throws IOException {
