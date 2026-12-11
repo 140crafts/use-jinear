@@ -506,7 +506,6 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-647")
     void should_log_in_when_google_returns_a_scope_that_jinear_does_not_know() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
@@ -518,6 +517,19 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
         assertThat(result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
         assertThat(countActiveGoogleScopes()).isEqualTo(GRANTED_SCOPE_COUNT);
+    }
+
+    @Test
+    void should_attach_calendar_when_google_returns_a_scope_that_jinear_does_not_know() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(CONNECTED_GOOGLE_EMAIL, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+        String scopesWithUnknownScope = GOOGLE_SCOPE + " " + UNKNOWN_GOOGLE_SCOPE;
+
+        EntityExchangeResult<String> result = attachCalendar(WORKSPACE_ID, scopesWithUnknownScope);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
+        assertThat(countActiveGoogleScopes()).isEqualTo(GRANTED_SCOPE_COUNT);
+        assertThat(countCalendars(WORKSPACE_ID, MEMBER_ACCOUNT_ID, CONNECTED_GOOGLE_EMAIL)).isEqualTo(1);
     }
 
     private EntityExchangeResult<String> attachCalendar(String workspaceId, String scopes) {

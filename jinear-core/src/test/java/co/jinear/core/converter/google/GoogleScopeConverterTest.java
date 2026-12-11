@@ -46,6 +46,13 @@ class GoogleScopeConverterTest extends BaseTest {
     }
 
     @Test
+    void should_skip_a_scope_that_jinear_does_not_know() {
+        List<GoogleScopeType> result = googleScopeConverter.convert("openid https://www.googleapis.com/auth/gmail.readonly email");
+
+        assertThat(result).containsExactly(GoogleScopeType.OPEN_ID, GoogleScopeType.USERINFO_EMAIL);
+    }
+
+    @Test
     void should_throw_when_scopes_are_null() {
         assertThatThrownBy(() -> googleScopeConverter.convert(null))
                 .isInstanceOf(NullPointerException.class);
