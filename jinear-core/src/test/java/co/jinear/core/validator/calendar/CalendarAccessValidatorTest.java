@@ -6,7 +6,6 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.calendar.CalendarDto;
 import co.jinear.core.service.calendar.CalendarMemberRetrieveService;
 import co.jinear.core.service.calendar.CalendarRetrieveService;
-import co.jinear.core.service.workspace.member.WorkspaceMemberService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -27,8 +26,6 @@ class CalendarAccessValidatorTest extends BaseTest {
     private CalendarMemberRetrieveService calendarMemberRetrieveService;
     @Mock
     private CalendarRetrieveService calendarRetrieveService;
-    @Mock
-    private WorkspaceMemberService workspaceMemberService;
 
     private CalendarAccessValidator calendarAccessValidator;
 
@@ -36,8 +33,7 @@ class CalendarAccessValidatorTest extends BaseTest {
     void setUp() {
         calendarAccessValidator = new CalendarAccessValidator(
                 calendarMemberRetrieveService,
-                calendarRetrieveService,
-                workspaceMemberService
+                calendarRetrieveService
         );
     }
 
@@ -58,28 +54,26 @@ class CalendarAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_accept_admin_access_of_the_calendar_owner_who_is_workspace_admin() {
+    void should_accept_the_calendar_owner() {
         when(calendarRetrieveService.retrieveCalendar(CALENDAR_ID)).thenReturn(buildCalendar());
-        when(workspaceMemberService.doesAccountHaveWorkspaceAdminAccess(OWNER_ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
 
-        assertThatCode(() -> calendarAccessValidator.validateHasAdminAccess(OWNER_ACCOUNT_ID, CALENDAR_ID))
+        assertThatCode(() -> calendarAccessValidator.validateIsCalendarOwner(OWNER_ACCOUNT_ID, CALENDAR_ID))
                 .doesNotThrowAnyException();
     }
 
     @Test
-    void should_throw_exception_on_admin_access_when_account_is_neither_owner_nor_workspace_admin() {
+    void should_throw_exception_when_account_is_not_the_calendar_owner() {
         when(calendarRetrieveService.retrieveCalendar(CALENDAR_ID)).thenReturn(buildCalendar());
-        when(workspaceMemberService.doesAccountHaveWorkspaceAdminAccess(OTHER_ACCOUNT_ID, WORKSPACE_ID)).thenReturn(false);
 
-        assertThatThrownBy(() -> calendarAccessValidator.validateHasAdminAccess(OTHER_ACCOUNT_ID, CALENDAR_ID))
+        assertThatThrownBy(() -> calendarAccessValidator.validateIsCalendarOwner(OTHER_ACCOUNT_ID, CALENDAR_ID))
                 .isInstanceOf(NoAccessException.class);
     }
 
     @Test
-    void should_throw_exception_on_admin_access_when_calendar_is_not_found() {
+    void should_throw_exception_on_owner_check_when_calendar_is_not_found() {
         when(calendarRetrieveService.retrieveCalendar(CALENDAR_ID)).thenThrow(new NotFoundException());
 
-        assertThatThrownBy(() -> calendarAccessValidator.validateHasAdminAccess(OWNER_ACCOUNT_ID, CALENDAR_ID))
+        assertThatThrownBy(() -> calendarAccessValidator.validateIsCalendarOwner(OWNER_ACCOUNT_ID, CALENDAR_ID))
                 .isInstanceOf(NotFoundException.class);
     }
 

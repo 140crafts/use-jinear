@@ -44,7 +44,7 @@ public class NotificationEventListingManager {
         log.info("Retrieve notifications has started. accountId: {}, workspaceId: {}, teamId: {}, page: {}", currentAccountId, workspaceId, teamId, page);
         TeamNotificationEventListingVo teamNotificationEventListingVo = mapVo(workspaceId, teamId, currentAccountId, page);
         Page<NotificationEventDto> eventDtoPage = notificationEventListingService.retrieveTeamNotificationEvents(teamNotificationEventListingVo);
-        notificationEventOperationService.updateAllAsRead(currentAccountId, teamId, workspaceId);
+        notificationEventOperationService.updateAllAsRead(currentAccountId, workspaceId, teamId);
         return mapUnreadCountResponse(eventDtoPage);
     }
 

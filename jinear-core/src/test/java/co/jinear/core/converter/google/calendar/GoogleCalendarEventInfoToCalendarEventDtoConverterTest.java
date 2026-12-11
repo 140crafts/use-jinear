@@ -10,7 +10,6 @@ import co.jinear.core.system.gcloud.googleapis.model.calendar.enumtype.GoogleCal
 import co.jinear.core.system.gcloud.googleapis.model.calendar.response.GoogleCalendarEventListResponse;
 import co.jinear.core.system.gcloud.googleapis.model.calendar.vo.GoogleCalendarEventDate;
 import co.jinear.core.system.gcloud.googleapis.model.calendar.vo.GoogleCalendarEventInfo;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -121,7 +120,6 @@ class GoogleCalendarEventInfoToCalendarEventDtoConverterTest extends BaseTest {
     }
 
     @Test
-    @Disabled("JIN-645")
     void should_start_all_day_event_at_midnight_of_the_calendar_time_zone() {
         GoogleCalendarEventInfo eventInfo = eventInfo();
         eventInfo.setStart(date("2026-03-01"));

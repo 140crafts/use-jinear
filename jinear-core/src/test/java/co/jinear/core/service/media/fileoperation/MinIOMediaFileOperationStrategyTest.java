@@ -22,7 +22,6 @@ import io.minio.errors.ErrorResponseException;
 import io.minio.messages.ErrorResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -158,7 +157,6 @@ class MinIOMediaFileOperationStrategyTest extends BaseTest {
         assertThat(result.getBucketName()).isEqualTo(PUBLIC_BUCKET);
     }
 
-    @Disabled("JIN-640")
     @Test
     void should_expire_upload_window_after_the_signed_url_duration_in_minutes() throws Exception {
         when(minIoProperties.getSignedUrlDuration()).thenReturn(30);

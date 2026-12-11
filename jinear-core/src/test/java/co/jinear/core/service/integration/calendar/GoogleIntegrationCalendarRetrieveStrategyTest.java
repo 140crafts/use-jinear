@@ -23,14 +23,12 @@ import co.jinear.core.system.gcloud.googleapis.model.calendar.vo.GoogleCalendarE
 import co.jinear.core.system.gcloud.googleapis.model.calendar.vo.GoogleCalendarEventInfo;
 import co.jinear.core.system.gcloud.googleapis.model.calendar.vo.GoogleCalendarInfo;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
-import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -382,8 +380,7 @@ class GoogleIntegrationCalendarRetrieveStrategyTest extends BaseTest {
     }
 
     @Test
-    @Disabled("JIN-644")
-    void should_update_event_end_date_from_the_due_date_when_it_is_not_precise() {
+    void should_update_event_end_date_to_the_day_after_the_due_date_when_it_is_not_precise() {
         IntegrationInfoDto integrationInfoDto = integrationInfoDto();
         GoogleCalendarEventInfo currentEvent = currentEvent();
         UpdateExternalEventDatesVo vo = updateDatesVo(Boolean.FALSE, Boolean.FALSE);
@@ -395,9 +392,27 @@ class GoogleIntegrationCalendarRetrieveStrategyTest extends BaseTest {
 
         verify(googleApisClient).updateEvent(Mockito.eq(ACCESS_TOKEN), Mockito.eq(CALENDAR_SOURCE_ID), eventCaptor.capture());
         GoogleCalendarEventInfo sentEvent = eventCaptor.getValue();
-        LocalDate startDate = LocalDate.parse(sentEvent.getStart().getDate());
-        LocalDate endDate = LocalDate.parse(sentEvent.getEnd().getDate());
-        assertThat(endDate).isAfter(startDate);
+        assertThat(sentEvent.getStart().getDate()).isEqualTo("2026-03-01");
+        assertThat(sentEvent.getEnd().getDate()).isEqualTo("2026-03-04");
+        assertThat(sentEvent.getEnd().getDateTime()).isNull();
+    }
+
+    @Test
+    void should_end_a_one_day_event_on_the_next_day_when_dates_are_not_precise() {
+        IntegrationInfoDto integrationInfoDto = integrationInfoDto();
+        GoogleCalendarEventInfo currentEvent = currentEvent();
+        UpdateExternalEventDatesVo vo = updateDatesVo(Boolean.FALSE, Boolean.FALSE);
+        vo.setDueDate(vo.getAssignedDate());
+        ArgumentCaptor<GoogleCalendarEventInfo> eventCaptor = ArgumentCaptor.forClass(GoogleCalendarEventInfo.class);
+        stubValidatedToken();
+        when(googleApisClient.retrieveEvent(ACCESS_TOKEN, CALENDAR_SOURCE_ID, EVENT_ID)).thenReturn(currentEvent);
+
+        strategy.updateCalendarEventDates(integrationInfoDto, vo);
+
+        verify(googleApisClient).updateEvent(Mockito.eq(ACCESS_TOKEN), Mockito.eq(CALENDAR_SOURCE_ID), eventCaptor.capture());
+        GoogleCalendarEventInfo sentEvent = eventCaptor.getValue();
+        assertThat(sentEvent.getStart().getDate()).isEqualTo("2026-03-01");
+        assertThat(sentEvent.getEnd().getDate()).isEqualTo("2026-03-02");
     }
 
     @Test

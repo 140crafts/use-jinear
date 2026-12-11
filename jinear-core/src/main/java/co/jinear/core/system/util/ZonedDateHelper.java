@@ -5,12 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.zone.ZoneRules;
-import java.util.Date;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -105,11 +105,9 @@ public class ZonedDateHelper {
     }
 
     public static ZonedDateTime parseWithDateTimeFormat4(String dateStr, String zoneId) {
-        Date date = DateHelper.parseDate(DATE_TIME_FORMAT_4, dateStr);
-        return Optional.ofNullable(date)
-                .map(Date::toInstant)
-                .map(instant -> instant.atZone(ZoneId.of(zoneId)))
-                .orElse(null);
+        LocalDate date = LocalDate.parse(dateStr);
+        ZoneId zone = ZoneId.of(zoneId);
+        return date.atStartOfDay(zone);
     }
 
     public static void main(String[] args) {

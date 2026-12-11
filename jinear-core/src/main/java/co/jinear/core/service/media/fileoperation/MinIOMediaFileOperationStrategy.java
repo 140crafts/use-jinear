@@ -77,7 +77,8 @@ public class MinIOMediaFileOperationStrategy implements MediaFileOperationStrate
 
             String presignedUrl = presignClient.getPresignedObjectUrl(args);
 
-            WaitingMediaResultVo waitingMediaResultVo = new WaitingMediaResultVo(new URL(presignedUrl), ZonedDateTime.now().plus(minIoProperties.getSignedUrlDuration(), ChronoUnit.MILLIS));
+            ZonedDateTime uploadWindowExpiresAt = ZonedDateTime.now().plus(signedUrlDuration, ChronoUnit.MINUTES);
+            WaitingMediaResultVo waitingMediaResultVo = new WaitingMediaResultVo(new URL(presignedUrl), uploadWindowExpiresAt);
             waitingMediaResultVo.setBucketName(bucketName);
             return waitingMediaResultVo;
         } catch (Exception e) {

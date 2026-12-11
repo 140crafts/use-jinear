@@ -11,7 +11,6 @@ import co.jinear.core.model.vo.media.MediaInitializeResultVo;
 import co.jinear.core.model.vo.media.WaitingMediaResultVo;
 import co.jinear.core.system.gcloud.storage.CloudStorage;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -134,7 +133,6 @@ class GoogleCloudStorageMediaFileOperationStrategyTest extends BaseTest {
         }
     }
 
-    @Disabled("JIN-640")
     @Test
     void should_expire_upload_window_after_the_signed_url_duration_in_minutes() throws Exception {
         URL signedUrl = URI.create("https://signed.example/put").toURL();

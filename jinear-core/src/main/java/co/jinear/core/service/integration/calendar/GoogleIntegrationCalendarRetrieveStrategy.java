@@ -173,7 +173,8 @@ public class GoogleIntegrationCalendarRetrieveStrategy implements IntegrationCal
         if (Boolean.TRUE.equals(updateExternalEventDatesVo.getHasPreciseDueDate())) {
             nextEnd.setDateTime(ZonedDateHelper.formatWithDateTimeFormat5(nextEndDateTime));
         } else {
-            nextEnd.setDate(ZonedDateHelper.formatWithDateTimeFormat4(nextStartDateTime));
+            ZonedDateTime dayAfterDueDate = nextEndDateTime.plusDays(1);
+            nextEnd.setDate(ZonedDateHelper.formatWithDateTimeFormat4(dayAfterDueDate));
         }
         googleCalendarEventInfo.setEnd(nextEnd);
 

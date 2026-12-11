@@ -3,7 +3,6 @@ package co.jinear.core.controller.calendar;
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.response.BaseResponse;
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -111,7 +110,6 @@ class CalendarMemberControllerIT extends BaseIT {
         assertThat(memberCount).isZero();
     }
 
-    @Disabled("JIN-638")
     @Test
     void should_add_member_when_account_is_calendar_owner_but_not_workspace_admin() {
         EntityExchangeResult<BaseResponse> result = addMember(MEMBER_ACCOUNT_ID, MEMBER_CALENDAR_ID, OWNER_ACCOUNT_ID);
@@ -121,14 +119,14 @@ class CalendarMemberControllerIT extends BaseIT {
         assertThat(memberCount).isEqualTo(1L);
     }
 
-    @Disabled("JIN-638")
     @Test
-    void should_add_member_when_account_is_workspace_admin_but_not_calendar_owner() {
+    void should_refuse_adding_member_when_account_is_workspace_admin_but_not_calendar_owner() {
         EntityExchangeResult<BaseResponse> result = addMember(OWNER_ACCOUNT_ID, MEMBER_CALENDAR_ID, OWNER_ACCOUNT_ID);
         Long memberCount = jdbcTemplate.queryForObject(ACTIVE_MEMBER_COUNT_SQL, Long.class, MEMBER_CALENDAR_ID, OWNER_ACCOUNT_ID);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(memberCount).isEqualTo(1L);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+        assertThat(memberCount).isZero();
     }
 
     @Test
@@ -175,6 +173,27 @@ class CalendarMemberControllerIT extends BaseIT {
     void should_refuse_kick_when_account_is_neither_calendar_owner_nor_workspace_admin() {
         EntityExchangeResult<BaseResponse> result = kickMember(MEMBER_ACCOUNT_ID, OWNER_CALENDAR_ID, OWNER_ACCOUNT_ID);
         Long memberCount = jdbcTemplate.queryForObject(ACTIVE_MEMBER_COUNT_SQL, Long.class, OWNER_CALENDAR_ID, OWNER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+        assertThat(memberCount).isEqualTo(1L);
+    }
+
+    @Test
+    void should_kick_member_when_account_is_calendar_owner_but_not_workspace_admin() {
+        addMember(MEMBER_ACCOUNT_ID, MEMBER_CALENDAR_ID, OWNER_ACCOUNT_ID);
+
+        EntityExchangeResult<BaseResponse> result = kickMember(MEMBER_ACCOUNT_ID, MEMBER_CALENDAR_ID, OWNER_ACCOUNT_ID);
+        Long memberCount = jdbcTemplate.queryForObject(ACTIVE_MEMBER_COUNT_SQL, Long.class, MEMBER_CALENDAR_ID, OWNER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(memberCount).isZero();
+    }
+
+    @Test
+    void should_refuse_kick_when_account_is_workspace_admin_but_not_calendar_owner() {
+        EntityExchangeResult<BaseResponse> result = kickMember(OWNER_ACCOUNT_ID, MEMBER_CALENDAR_ID, MEMBER_ACCOUNT_ID);
+        Long memberCount = jdbcTemplate.queryForObject(ACTIVE_MEMBER_COUNT_SQL, Long.class, MEMBER_CALENDAR_ID, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);

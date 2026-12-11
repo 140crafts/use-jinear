@@ -6,7 +6,6 @@ import co.jinear.core.model.dto.calendar.ExternalCalendarSourceDto;
 import co.jinear.core.service.cache.InMemoryCacheService;
 import co.jinear.core.system.gcloud.googleapis.model.calendar.request.RetrieveEventListRequest;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
@@ -141,7 +140,6 @@ class GoogleCalendarInMemoryCacheServiceTest extends BaseTest {
     }
 
     @Test
-    @Disabled("JIN-643")
     void should_get_cached_calendar_source() {
         ExternalCalendarSourceDto source = new ExternalCalendarSourceDto();
         when(inMemoryCacheService.get(SOURCE_KEY)).thenReturn(source);

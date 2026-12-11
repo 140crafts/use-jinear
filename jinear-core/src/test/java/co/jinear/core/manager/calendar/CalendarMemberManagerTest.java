@@ -121,7 +121,7 @@ class CalendarMemberManagerTest extends BaseTest {
     }
 
     @Test
-    void should_add_member_after_admin_access_check() {
+    void should_add_member_after_calendar_owner_check() {
         CalendarDto calendarDto = new CalendarDto();
         calendarDto.setWorkspaceId(WORKSPACE_ID);
         AddCalendarMemberVo vo = new AddCalendarMemberVo();
@@ -132,15 +132,15 @@ class CalendarMemberManagerTest extends BaseTest {
 
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(calendarAccessValidator, calendarRetrieveService, addCalendarMemberVoConverter, calendarMemberOperationService);
-        inOrder.verify(calendarAccessValidator).validateHasAdminAccess(ACCOUNT_ID, CALENDAR_ID);
+        inOrder.verify(calendarAccessValidator).validateIsCalendarOwner(ACCOUNT_ID, CALENDAR_ID);
         inOrder.verify(calendarRetrieveService).retrieveCalendar(CALENDAR_ID);
         inOrder.verify(addCalendarMemberVoConverter).map(calendarDto, OTHER_ACCOUNT_ID);
         inOrder.verify(calendarMemberOperationService).addCalendarMember(vo);
     }
 
     @Test
-    void should_not_add_member_when_account_has_no_admin_access() {
-        doThrow(new NoAccessException()).when(calendarAccessValidator).validateHasAdminAccess(ACCOUNT_ID, CALENDAR_ID);
+    void should_not_add_member_when_account_is_not_the_calendar_owner() {
+        doThrow(new NoAccessException()).when(calendarAccessValidator).validateIsCalendarOwner(ACCOUNT_ID, CALENDAR_ID);
 
         assertThatThrownBy(() -> calendarMemberManager.addCalendarMember(CALENDAR_ID, OTHER_ACCOUNT_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -156,15 +156,15 @@ class CalendarMemberManagerTest extends BaseTest {
 
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(calendarAccessValidator, passiveService, calendarMemberOperationService);
-        inOrder.verify(calendarAccessValidator).validateHasAdminAccess(ACCOUNT_ID, CALENDAR_ID);
+        inOrder.verify(calendarAccessValidator).validateIsCalendarOwner(ACCOUNT_ID, CALENDAR_ID);
         inOrder.verify(passiveService).createUserActionPassive();
         inOrder.verify(calendarMemberOperationService).removeCalendarMember(CALENDAR_ID, OTHER_ACCOUNT_ID, PASSIVE_ID);
         inOrder.verify(passiveService).assignOwnership(PASSIVE_ID, OTHER_ACCOUNT_ID);
     }
 
     @Test
-    void should_not_kick_member_when_account_has_no_admin_access() {
-        doThrow(new NoAccessException()).when(calendarAccessValidator).validateHasAdminAccess(ACCOUNT_ID, CALENDAR_ID);
+    void should_not_kick_member_when_account_is_not_the_calendar_owner() {
+        doThrow(new NoAccessException()).when(calendarAccessValidator).validateIsCalendarOwner(ACCOUNT_ID, CALENDAR_ID);
 
         assertThatThrownBy(() -> calendarMemberManager.kickCalendarMember(CALENDAR_ID, OTHER_ACCOUNT_ID))
                 .isInstanceOf(NoAccessException.class);

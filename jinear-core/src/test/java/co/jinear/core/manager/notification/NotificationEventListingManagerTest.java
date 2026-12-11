@@ -92,16 +92,18 @@ class NotificationEventListingManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_team_notifications_after_team_access_check() {
+    void should_retrieve_team_notifications_after_team_access_check_then_mark_them_as_read() {
         NotificationEventDto eventDto = new NotificationEventDto();
         when(notificationEventListingService.retrieveTeamNotificationEvents(any(TeamNotificationEventListingVo.class))).thenReturn(new PageImpl<>(List.of(eventDto)));
 
         NotificationEventListingResponse response = notificationEventListingManager.retrieveTeamNotifications(WORKSPACE_ID, TEAM_ID, 1);
 
         ArgumentCaptor<TeamNotificationEventListingVo> captor = ArgumentCaptor.forClass(TeamNotificationEventListingVo.class);
-        InOrder inOrder = inOrder(teamAccessValidator, notificationEventListingService);
+        InOrder inOrder = inOrder(teamAccessValidator, notificationEventListingService, notificationEventOperationService);
         inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verify(notificationEventListingService).retrieveTeamNotificationEvents(captor.capture());
+        inOrder.verify(notificationEventOperationService).updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        inOrder.verifyNoMoreInteractions();
         assertThat(captor.getValue().getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(captor.getValue().getTeamId()).isEqualTo(TEAM_ID);
         assertThat(captor.getValue().getCurrentAccountId()).isEqualTo(ACCOUNT_ID);

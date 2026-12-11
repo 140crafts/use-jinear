@@ -3,6 +3,7 @@ package co.jinear.core.system.util;
 import co.jinear.core.configuration.BaseTest;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -106,5 +107,12 @@ class ZonedDateHelperTest extends BaseTest {
 
         assertThat(parsed.getZone()).isEqualTo(ZoneId.of("Europe/Istanbul"));
         assertThat(parsed.toLocalDate()).hasToString("2026-11-11");
+    }
+
+    @Test
+    void should_parse_a_date_as_midnight_of_the_given_zone() {
+        ZonedDateTime parsed = ZonedDateHelper.parseWithDateTimeFormat4("2026-03-01", "America/Los_Angeles");
+
+        assertThat(parsed).isEqualTo(LocalDate.of(2026, 3, 1).atStartOfDay(ZoneId.of("America/Los_Angeles")));
     }
 }

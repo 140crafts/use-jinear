@@ -4,7 +4,6 @@ import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -86,7 +85,6 @@ class NotificationEventControllerIT extends BaseIT {
         assertThat(notificationIds).containsExactly("it-notification-task-created", "it-notification-read");
     }
 
-    @Disabled("JIN-639")
     @Test
     void should_mark_listed_team_notifications_as_read() {
         EntityExchangeResult<JsonNode> result = restTestClient.get()

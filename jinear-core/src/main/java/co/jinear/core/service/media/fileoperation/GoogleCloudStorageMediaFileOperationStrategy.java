@@ -63,8 +63,10 @@ public class GoogleCloudStorageMediaFileOperationStrategy implements MediaFileOp
     public WaitingMediaResultVo presignUrl(String path, String contentType, MediaVisibilityType visibility, long fileSizeInBytes) {
         String bucketName = gCloudProperties.getBucketName();
         log.info("Presign url has started. path: {}, contentType: {}", path, contentType);
-        URL url = CloudStorage.generateV4PutSignedUrl(bucketName, path, contentType, gCloudProperties.getSignedUrlDuration(), fileSizeInBytes);
-        WaitingMediaResultVo waitingMediaResultVo = new WaitingMediaResultVo(url, ZonedDateTime.now().plus(gCloudProperties.getSignedUrlDuration(), ChronoUnit.MILLIS));
+        Long signedUrlDuration = gCloudProperties.getSignedUrlDuration();
+        URL url = CloudStorage.generateV4PutSignedUrl(bucketName, path, contentType, signedUrlDuration, fileSizeInBytes);
+        ZonedDateTime uploadWindowExpiresAt = ZonedDateTime.now().plus(signedUrlDuration, ChronoUnit.MINUTES);
+        WaitingMediaResultVo waitingMediaResultVo = new WaitingMediaResultVo(url, uploadWindowExpiresAt);
         waitingMediaResultVo.setBucketName(bucketName);
         return waitingMediaResultVo;
     }
