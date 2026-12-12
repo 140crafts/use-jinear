@@ -22,7 +22,7 @@ export interface PipelineArguments {
 export const parsePipelineArguments = (commandArguments: string[]): PipelineArguments => {
     const onlyFlagIndex = commandArguments.indexOf("--only");
     const onlyValue = onlyFlagIndex >= 0 ? commandArguments[onlyFlagIndex + 1] ?? "" : "";
-    const positionalArguments = commandArguments.filter((argument, index) => !argument.startsWith("--") && index !== onlyFlagIndex + 1);
+    const positionalArguments = commandArguments.filter((argument, index) => !argument.startsWith("--") && (onlyFlagIndex < 0 || index !== onlyFlagIndex + 1));
     return {
         profileName: positionalArguments[0],
         only: onlyValue.split(",").map((name) => name.trim()).filter((name) => name.length > 0)

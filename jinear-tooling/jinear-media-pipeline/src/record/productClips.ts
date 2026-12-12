@@ -247,12 +247,12 @@ const calendarDrag: ProductClip = {
     }
 };
 
-const NOTE_EDIT_NOTEBOOK_KEY = "product";
-const NOTE_EDIT_NOTE_KEY = "releasePlan";
+export const NOTE_EDIT_NOTEBOOK_KEY = "product";
+export const NOTE_EDIT_NOTE_KEY = "releasePlan";
 const NOTE_EDIT_SECTION_TITLE = "Not in this release";
 const NOTE_EDIT_SECTION_TOP_PIXELS = 380;
-const NOTE_EDIT_ANCHOR_TEXT = "A feed of friends' streaks: cancelled after the interviews.";
-const NOTE_EDIT_ADDED_TEXT = "Widget dark mode: moves to 2.4.1, see ";
+export const NOTE_EDIT_ANCHOR_TEXT = "A feed of friends' streaks: cancelled after the interviews.";
+export const NOTE_EDIT_ADDED_TEXT = "Widget dark mode: moves to 2.4.1, see ";
 const NOTE_EDIT_POINTER_REST_POINT = {x: 1150, y: 700};
 const NOTE_EDIT_TASK_QUERY = "dark mode";
 const NOTE_EDIT_TASK_KEY = "widgetDarkMode";
