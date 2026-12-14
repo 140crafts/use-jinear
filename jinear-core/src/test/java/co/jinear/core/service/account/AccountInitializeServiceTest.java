@@ -38,6 +38,7 @@ class AccountInitializeServiceTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String EMAIL = "newcomer@jinear.test";
+    private static final String EMAIL_WITH_CAPITAL_LETTERS_AND_SPACES = "  NewComer@Jinear.TEST ";
     private static final String USERNAME_FROM_EMAIL = "newcomer";
     private static final String PASSWORD = "strong-password";
 
@@ -172,6 +173,38 @@ class AccountInitializeServiceTest extends BaseTest {
         accountInitializeService.initializeAccount(accountInitializeVo);
 
         verifyNoInteractions(workspaceInitializeService);
+    }
+
+    @Test
+    void should_check_and_store_email_in_lower_case_without_spaces_when_email_has_capital_letters_and_spaces() {
+        AccountInitializeVo accountInitializeVo = buildAccountInitializeVo(PASSWORD, Boolean.TRUE, LocaleType.EN);
+        accountInitializeVo.setEmail(EMAIL_WITH_CAPITAL_LETTERS_AND_SPACES);
+        AccountDto accountDto = new AccountDto();
+        stubNewAccount(accountDto);
+
+        accountInitializeService.initializeAccount(accountInitializeVo);
+
+        ArgumentCaptor<Account> accountCaptor = ArgumentCaptor.forClass(Account.class);
+        ArgumentCaptor<InitializeUsernameVo> usernameCaptor = ArgumentCaptor.forClass(InitializeUsernameVo.class);
+        verify(accountRetrieveService).retrieveByEmailOptional(EMAIL);
+        verify(accountRepository).save(accountCaptor.capture());
+        verify(usernameService).assignUsername(usernameCaptor.capture());
+        verify(slackService).sendEventMessage("New Account with email: " + EMAIL);
+        assertThat(accountCaptor.getValue().getEmail()).isEqualTo(EMAIL);
+        assertThat(usernameCaptor.getValue().getUsername()).isEqualTo(USERNAME_FROM_EMAIL);
+    }
+
+    @Test
+    void should_refuse_email_in_use_when_new_email_differs_only_in_letter_case() {
+        AccountInitializeVo accountInitializeVo = buildAccountInitializeVo(PASSWORD, Boolean.TRUE, LocaleType.EN);
+        accountInitializeVo.setEmail(EMAIL_WITH_CAPITAL_LETTERS_AND_SPACES);
+        when(accountRetrieveService.retrieveByEmailOptional(EMAIL)).thenReturn(Optional.of(new AccountDto()));
+
+        assertThatThrownBy(() -> accountInitializeService.initializeAccount(accountInitializeVo))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.email-in-use");
+
+        verifyNoInteractions(accountRepository, accountRoleService, usernameService, accountPasswordService, workspaceInitializeService, slackService);
     }
 
     @Test

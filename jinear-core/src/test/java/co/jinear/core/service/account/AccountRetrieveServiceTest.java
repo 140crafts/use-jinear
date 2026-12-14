@@ -35,6 +35,7 @@ class AccountRetrieveServiceTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String OTHER_ACCOUNT_ID = "account-2";
     private static final String EMAIL = "user@jinear.test";
+    private static final String EMAIL_IN_CAPITALS_WITH_SPACES = " USER@JINEAR.TEST  ";
     private static final int ALL_ACCOUNTS_PAGE_SIZE = 50;
 
     @Mock
@@ -110,11 +111,23 @@ class AccountRetrieveServiceTest extends BaseTest {
     }
 
     @Test
+    void should_look_up_account_with_normalized_email_when_email_has_capital_letters_and_spaces() {
+        Account account = new Account();
+        AccountDto accountDto = new AccountDto();
+        when(accountRepository.findByEmailAndPassiveIdIsNull(EMAIL)).thenReturn(Optional.of(account));
+        when(accountDtoConverter.map(account)).thenReturn(accountDto);
+
+        assertThat(accountRetrieveService.retrieveByEmail(EMAIL_IN_CAPITALS_WITH_SPACES)).isSameAs(accountDto);
+        assertThat(accountRetrieveService.retrieveByEmailOptional(EMAIL_IN_CAPITALS_WITH_SPACES)).containsSame(accountDto);
+    }
+
+    @Test
     void should_throw_not_found_when_email_does_not_exist() {
         when(accountRepository.findByEmailAndPassiveIdIsNull(EMAIL)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> accountRetrieveService.retrieveByEmail(EMAIL))
                 .isInstanceOf(NotFoundException.class);
+        assertThat(accountRetrieveService.retrieveByEmailOptional(EMAIL)).isEmpty();
     }
 
     @Test

@@ -2,6 +2,7 @@ package co.jinear.core.controller.management;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.request.management.AdminAccountCreateRequest;
+import co.jinear.core.model.request.management.AdminAccountEmailUpdateRequest;
 import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,6 +25,7 @@ class AdminAccountControllerIT extends BaseIT {
     private static final String ACCOUNT_LIST_URL = "/v1/admin/account/list?page={page}";
     private static final String ACCOUNT_BASE_URL = "/v1/admin/account";
     private static final String ACCOUNT_PASSWORD_URL = "/v1/admin/account/{accountId}/password";
+    private static final String ACCOUNT_EMAIL_URL = "/v1/admin/account/{accountId}/email";
     private static final String ACCOUNT_WORKSPACES_URL = "/v1/admin/account/{accountId}/workspaces";
     private static final String ACCOUNT_TEAMS_URL = "/v1/admin/account/{accountId}/teams";
     private static final String ADMIN_ACCOUNT_ID = "it-account-admin";
@@ -33,6 +36,10 @@ class AdminAccountControllerIT extends BaseIT {
     private static final String NEW_ACCOUNT_PASSWORD = "created-password";
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String EMAIL_IN_USE_ERROR_CODE = "16001";
+    private static final String EMAIL_IN_USE_BY_ANOTHER_ACCOUNT_ERROR_CODE = "16007";
+    private static final String MEMBER_EMAIL = "member@jinear.test";
+    private static final String OWNER_EMAIL = "owner@jinear.test";
+    private static final String ACCOUNT_EMAIL_QUERY = "SELECT email FROM account WHERE account_id = ?";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -440,6 +447,105 @@ class AdminAccountControllerIT extends BaseIT {
     private AdminAccountPasswordUpdateRequest passwordRequest(String newPassword) {
         AdminAccountPasswordUpdateRequest request = new AdminAccountPasswordUpdateRequest();
         request.setNewPassword(newPassword);
+        return request;
+    }
+
+    @Test
+    void should_store_email_in_lower_case_as_confirmed_for_admin_when_mail_is_not_configured() {
+        EntityExchangeResult<BaseResponse> result = updateEmail(MEMBER_ACCOUNT_ID, "Renewed.Member@Jinear.TEST", ADMIN_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> member = jdbcTemplate.queryForMap("SELECT email, email_confirmed FROM account WHERE account_id = ?", MEMBER_ACCOUNT_ID);
+        assertThat(member.get("email")).isEqualTo("renewed.member@jinear.test");
+        assertThat(member.get("email_confirmed")).isEqualTo(Boolean.TRUE);
+    }
+
+    @Test
+    void should_refuse_email_change_when_another_account_uses_the_email_in_other_letter_case() {
+        EntityExchangeResult<BaseResponse> result = updateEmail(MEMBER_ACCOUNT_ID, "OWNER@jinear.test", ADMIN_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EMAIL_IN_USE_BY_ANOTHER_ACCOUNT_ERROR_CODE);
+        assertThat(jdbcTemplate.queryForObject(ACCOUNT_EMAIL_QUERY, String.class, MEMBER_ACCOUNT_ID)).isEqualTo(MEMBER_EMAIL);
+    }
+
+    @Test
+    void should_move_email_to_another_account_after_admin_gives_the_first_account_a_duplicate_marker() {
+        EntityExchangeResult<BaseResponse> markResult = updateEmail(OWNER_ACCOUNT_ID, "owner@jinear.test+dup3", ADMIN_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> moveResult = updateEmail(MEMBER_ACCOUNT_ID, OWNER_EMAIL, ADMIN_ACCOUNT_ID);
+
+        assertThat(markResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(moveResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(jdbcTemplate.queryForObject(ACCOUNT_EMAIL_QUERY, String.class, OWNER_ACCOUNT_ID)).isEqualTo("owner@jinear.test+dup3");
+        assertThat(jdbcTemplate.queryForObject(ACCOUNT_EMAIL_QUERY, String.class, MEMBER_ACCOUNT_ID)).isEqualTo(OWNER_EMAIL);
+    }
+
+    @Test
+    void should_invalidate_confirm_email_and_reset_password_tokens_when_admin_changes_email() {
+        jdbcTemplate.update("INSERT INTO token (token_id, related_object, token_type, unique_token, common_token, expires_at, idate) VALUES ('it-token-admin-email-confirm', ?, 'CONFIRM_EMAIL', 'it-unique-admin-email-confirm', '111111', 4102444800000, CURRENT_TIMESTAMP)", MEMBER_ACCOUNT_ID);
+        jdbcTemplate.update("INSERT INTO token (token_id, related_object, token_type, unique_token, common_token, expires_at, idate) VALUES ('it-token-admin-email-reset', ?, 'RESET_PASSWORD', 'it-unique-admin-email-reset', '222222', 4102444800000, CURRENT_TIMESTAMP)", MEMBER_ACCOUNT_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateEmail(MEMBER_ACCOUNT_ID, "renewed.member@jinear.test", ADMIN_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Integer activeTokenCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM token WHERE token_id IN ('it-token-admin-email-confirm', 'it-token-admin-email-reset') AND passive_id IS NULL", Integer.class);
+        assertThat(activeTokenCount).isZero();
+    }
+
+    @Test
+    void should_refuse_email_change_when_account_does_not_exist() {
+        EntityExchangeResult<BaseResponse> result = updateEmail(UNKNOWN_ACCOUNT_ID, "renewed.member@jinear.test", ADMIN_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_email_change_when_email_is_not_an_email() {
+        AdminAccountEmailUpdateRequest request = emailRequest("not-an-email");
+
+        EntityExchangeResult<Void> result = restTestClient.put()
+                .uri(ACCOUNT_EMAIL_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(jdbcTemplate.queryForObject(ACCOUNT_EMAIL_QUERY, String.class, MEMBER_ACCOUNT_ID)).isEqualTo(MEMBER_EMAIL);
+    }
+
+    @Test
+    void should_refuse_email_change_for_non_admin() {
+        AdminAccountEmailUpdateRequest request = emailRequest("renewed.member@jinear.test");
+
+        EntityExchangeResult<Void> result = restTestClient.put()
+                .uri(ACCOUNT_EMAIL_URL, MEMBER_ACCOUNT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+        assertThat(jdbcTemplate.queryForObject(ACCOUNT_EMAIL_QUERY, String.class, MEMBER_ACCOUNT_ID)).isEqualTo(MEMBER_EMAIL);
+    }
+
+    private EntityExchangeResult<BaseResponse> updateEmail(String accountId, String email, String adminAccountId) {
+        AdminAccountEmailUpdateRequest request = emailRequest(email);
+        return restTestClient.put()
+                .uri(ACCOUNT_EMAIL_URL, accountId)
+                .headers(headers -> headers.addAll(buildAdminHeaders(adminAccountId)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+    }
+
+    private AdminAccountEmailUpdateRequest emailRequest(String email) {
+        AdminAccountEmailUpdateRequest request = new AdminAccountEmailUpdateRequest();
+        request.setEmail(email);
         return request;
     }
 }

@@ -6,7 +6,6 @@ import co.jinear.core.model.request.account.register.RegisterViaMailRequest;
 import co.jinear.core.model.request.auth.LoginWithPasswordRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.auth.AuthResponse;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,6 +27,7 @@ class AccountRegisterControllerIT extends BaseIT {
     private static final String REGISTER_URL = "/v1/account/register/email";
     private static final String PASSWORD_LOGIN_URL = "/v1/auth/password/email";
     private static final String NEW_EMAIL = "newcomer@jinear.test";
+    private static final String NEW_EMAIL_WITH_CAPITAL_LETTERS = "NewComer@Jinear.TEST";
     private static final String NEW_PASSWORD = "newcomer-password";
     private static final String OWNER_EMAIL = "owner@jinear.test";
     private static final String OWNER_EMAIL_IN_CAPITALS = "OWNER@JINEAR.TEST";
@@ -173,7 +173,19 @@ class AccountRegisterControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-627")
+    void should_store_registered_email_in_lower_case_and_log_in_with_the_letters_as_typed() {
+        RegisterViaMailRequest request = buildRegisterViaMailRequest(NEW_EMAIL_WITH_CAPITAL_LETTERS);
+
+        EntityExchangeResult<BaseResponse> registration = register(request);
+        EntityExchangeResult<BaseResponse> login = loginWithPassword(NEW_EMAIL_WITH_CAPITAL_LETTERS, NEW_PASSWORD);
+
+        assertThat(registration.getStatus()).isEqualTo(HttpStatus.CREATED);
+        String storedEmail = jdbcTemplate.queryForObject("SELECT email FROM account WHERE LOWER(email) = ?", String.class, NEW_EMAIL);
+        assertThat(storedEmail).isEqualTo(NEW_EMAIL);
+        assertThat(login.getStatus()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
     void should_refuse_registration_when_email_differs_only_in_letter_case() {
         RegisterViaMailRequest request = buildRegisterViaMailRequest(OWNER_EMAIL_IN_CAPITALS);
 

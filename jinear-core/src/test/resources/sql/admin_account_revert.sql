@@ -1,3 +1,4 @@
+DELETE FROM token WHERE token_id IN ('it-token-admin-email-confirm', 'it-token-admin-email-reset');
 DELETE FROM team_member WHERE account_id = 'it-account-admin';
 DELETE FROM username WHERE username_id = 'it-username-admin';
 DELETE FROM account_role WHERE account_role_id = 9300;

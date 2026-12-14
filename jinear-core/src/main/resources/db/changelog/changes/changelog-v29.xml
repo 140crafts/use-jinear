@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="cagdas.tunca" id="jin-627-normalize-emails">
+        <!-- @formatter:off -->
+        <sql><![CDATA[
+            update account as duplicate_account
+            set email = lower(trim(duplicate_account.email)) || '+dup' || cast((
+                    select count(*)
+                    from account as same_or_older_account
+                    where same_or_older_account.ghost = false
+                      and same_or_older_account.passive_id is null
+                      and lower(trim(same_or_older_account.email)) = lower(trim(duplicate_account.email))
+                      and (same_or_older_account.idate < duplicate_account.idate
+                          or (same_or_older_account.idate = duplicate_account.idate
+                              and same_or_older_account.account_id <= duplicate_account.account_id))
+                ) as varchar)
+            where duplicate_account.ghost = false
+              and duplicate_account.passive_id is null
+              and trim(duplicate_account.email) <> ''
+              and exists (
+                    select 1
+                    from account as other_account
+                    where other_account.ghost = false
+                      and other_account.passive_id is null
+                      and other_account.account_id <> duplicate_account.account_id
+                      and lower(trim(other_account.email)) = lower(trim(duplicate_account.email))
+                );
+
+            update account
+            set email = lower(trim(email))
+            where ghost = false
+              and passive_id is null
+              and email <> lower(trim(email));
+
+            update workspace_invitation
+            set email = lower(trim(email))
+            where email <> lower(trim(email));
+        ]]></sql>
+        <!-- @formatter:on-->
+        <rollback/>
+    </changeSet>
+
+</databaseChangeLog>

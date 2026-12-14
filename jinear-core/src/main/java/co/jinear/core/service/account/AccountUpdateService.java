@@ -37,6 +37,12 @@ public class AccountUpdateService {
     }
 
     @Transactional
+    public void updateEmailAndEmailConfirmed(String accountId, String email, boolean emailConfirmed) {
+        log.info("Update email and email confirmed has started. accountId: {}, emailConfirmed: {}", accountId, emailConfirmed);
+        accountRepository.updateEmailAndEmailConfirmed(accountId, email, emailConfirmed);
+    }
+
+    @Transactional
     public void updateAccountLocale(String accountId, LocaleType localeType) {
         log.info("Update account locale has started. accountId: {}, localeType: {}", accountId, localeType);
         accountRepository.updateLocaleType(accountId, localeType);

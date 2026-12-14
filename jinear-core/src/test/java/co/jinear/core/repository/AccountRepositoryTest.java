@@ -91,6 +91,19 @@ class AccountRepositoryTest extends BaseJpaTest {
     }
 
     @Test
+    void should_update_email_and_email_confirmed_only_for_active_account() {
+        accountRepository.updateEmailConfirmed(OLD_ACCOUNT_ID, true);
+        accountRepository.updateEmailAndEmailConfirmed(OLD_ACCOUNT_ID, "renewed@jinear.test", false);
+        accountRepository.updateEmailAndEmailConfirmed(PASSIVE_ACCOUNT_ID, "renewed-passive@jinear.test", false);
+
+        Account updatedAccount = testEntityManager.find(Account.class, OLD_ACCOUNT_ID);
+        Account passiveAccount = testEntityManager.find(Account.class, PASSIVE_ACCOUNT_ID);
+        assertThat(updatedAccount.getEmail()).isEqualTo("renewed@jinear.test");
+        assertThat(updatedAccount.getEmailConfirmed()).isFalse();
+        assertThat(passiveAccount.getEmail()).isEqualTo("passive@jinear.test");
+    }
+
+    @Test
     void should_update_locale_type_only_for_active_account() {
         accountRepository.updateLocaleType(OLD_ACCOUNT_ID, LocaleType.TR);
         accountRepository.updateLocaleType(PASSIVE_ACCOUNT_ID, LocaleType.TR);

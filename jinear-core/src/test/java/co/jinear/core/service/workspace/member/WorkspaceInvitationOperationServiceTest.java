@@ -156,6 +156,22 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
     }
 
     @Test
+    void should_save_and_send_invitation_with_normalized_email_when_email_has_capital_letters_and_spaces() {
+        WorkspaceInvitationInitializeVo workspaceInvitationInitializeVo = buildInitializeVo();
+        workspaceInvitationInitializeVo.setEmail(" Guest@Jinear.TEST ");
+        WorkspaceInvitation workspaceInvitation = buildInvitation(null);
+        when(workspaceInvitationInitializeVoToEntityConverter.convert(workspaceInvitationInitializeVo)).thenReturn(workspaceInvitation);
+        when(accountRetrieveService.retrieveByEmailOptional(EMAIL)).thenReturn(Optional.empty());
+        when(workspaceInvitationRepository.save(workspaceInvitation)).thenReturn(workspaceInvitation);
+
+        workspaceInvitationOperationService.initializeInvitation(workspaceInvitationInitializeVo);
+
+        assertThat(workspaceInvitationInitializeVo.getEmail()).isEqualTo(EMAIL);
+        verify(workspaceInvitationInitializeVoToEntityConverter).convert(workspaceInvitationInitializeVo);
+        verify(accountRetrieveService).retrieveByEmailOptional(EMAIL);
+    }
+
+    @Test
     void should_keep_invitation_when_mail_send_fails() throws Exception {
         WorkspaceInvitationInitializeVo workspaceInvitationInitializeVo = buildInitializeVo();
         WorkspaceInvitation workspaceInvitation = buildInvitation(null);
@@ -319,6 +335,19 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
     @Test
     void should_accept_when_responding_email_differs_only_in_case() {
         WorkspaceInvitation workspaceInvitation = buildInvitation(ACCOUNT_ID);
+        WorkspaceInvitationRespondVo workspaceInvitationRespondVo = buildRespondVo(Boolean.TRUE, "GUEST@jinear.test");
+        when(tokenService.retrieveValidToken(TOKEN, TokenType.WORKSPACE_INVITATION)).thenReturn(buildToken());
+        when(workspaceInvitationRetrieveService.retrieveEntity(INVITATION_ID)).thenReturn(workspaceInvitation);
+
+        workspaceInvitationOperationService.decideAndFinalizeInvitation(workspaceInvitationRespondVo);
+
+        assertThat(workspaceInvitation.getStatus()).isEqualTo(WorkspaceInvitationStatusType.ACCEPTED);
+    }
+
+    @Test
+    void should_accept_when_responding_email_differs_only_in_case_and_spaces() {
+        WorkspaceInvitation workspaceInvitation = buildInvitation(ACCOUNT_ID);
+        workspaceInvitation.setEmail(" Guest@jinear.test ");
         WorkspaceInvitationRespondVo workspaceInvitationRespondVo = buildRespondVo(Boolean.TRUE, "GUEST@jinear.test");
         when(tokenService.retrieveValidToken(TOKEN, TokenType.WORKSPACE_INVITATION)).thenReturn(buildToken());
         when(workspaceInvitationRetrieveService.retrieveEntity(INVITATION_ID)).thenReturn(workspaceInvitation);

@@ -71,6 +71,16 @@ class WorkspaceInvitationListingServiceTest extends BaseTest {
     }
 
     @Test
+    void should_look_for_active_invitation_with_normalized_email_when_email_has_capital_letters_and_spaces() {
+        WorkspaceInvitation workspaceInvitation = new WorkspaceInvitation();
+        when(workspaceInvitationRepository.findFirstByWorkspaceIdAndStatusAndEmailAndPassiveIdIsNull(WORKSPACE_ID, WorkspaceInvitationStatusType.WAITING_FOR_ANSWER, EMAIL)).thenReturn(Optional.of(workspaceInvitation));
+
+        boolean exists = workspaceInvitationListingService.checkActiveInviteExists(WORKSPACE_ID, " Guest@Jinear.TEST ");
+
+        assertThat(exists).isTrue();
+    }
+
+    @Test
     void should_report_no_active_invitation_when_none_waits_for_email() {
         when(workspaceInvitationRepository.findFirstByWorkspaceIdAndStatusAndEmailAndPassiveIdIsNull(WORKSPACE_ID, WorkspaceInvitationStatusType.WAITING_FOR_ANSWER, EMAIL)).thenReturn(Optional.empty());
 

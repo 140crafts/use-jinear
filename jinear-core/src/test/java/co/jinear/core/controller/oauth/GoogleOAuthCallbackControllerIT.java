@@ -63,8 +63,10 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     private static final int GRANTED_SCOPE_COUNT = 3;
     private static final String UNCONFIRMED_ACCOUNT_ID = "it-account-unconfirmed";
     private static final String OWNER_EMAIL = "owner@jinear.test";
+    private static final String OWNER_EMAIL_WITH_CAPITAL_LETTER = "Owner@jinear.test";
     private static final String UNCONFIRMED_EMAIL = "unconfirmed@jinear.test";
     private static final String NEW_EMAIL = "newcomer@jinear.test";
+    private static final String NEW_EMAIL_WITH_CAPITAL_LETTERS = "NewComer@Jinear.test";
     private static final String PASSWORD = "it-password";
 
     @Autowired
@@ -126,6 +128,18 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
     }
 
     @Test
+    void should_log_in_to_password_account_when_google_email_differs_only_in_letter_case() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL_WITH_CAPITAL_LETTER, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> googleLogin = loginWithGoogle();
+
+        assertThat(googleLogin.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
+        assertThat(countGoogleSessions(OWNER_ACCOUNT_ID)).isEqualTo(1);
+        assertThat(countAccountsWithEmailInAnyLetterCase(OWNER_EMAIL)).isEqualTo(1);
+    }
+
+    @Test
     void should_refuse_google_login_when_token_belongs_to_another_client() {
         TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(OWNER_EMAIL, EMAIL_VERIFIED, OTHER_GOOGLE_CLIENT_ID);
         fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
@@ -173,6 +187,20 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
         assertThat(countAccounts(NEW_EMAIL)).isEqualTo(1);
         Boolean emailConfirmed = jdbcTemplate.queryForObject("SELECT email_confirmed FROM account WHERE email = ?", Boolean.class, NEW_EMAIL);
         assertThat(emailConfirmed).isTrue();
+    }
+
+    @Test
+    void should_create_one_account_with_lower_case_email_when_new_google_email_has_capital_letters() {
+        TokenInfoResponse tokenInfoResponse = buildTokenInfoResponse(NEW_EMAIL_WITH_CAPITAL_LETTERS, EMAIL_VERIFIED, GOOGLE_CLIENT_ID);
+        fakeGoogleAuthClient.returnTokenInfo(tokenInfoResponse);
+
+        EntityExchangeResult<String> firstLogin = loginWithGoogle();
+        EntityExchangeResult<String> secondLogin = loginWithGoogle();
+
+        assertThat(firstLogin.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
+        assertThat(secondLogin.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE)).isNotNull();
+        assertThat(countAccounts(NEW_EMAIL)).isEqualTo(1);
+        assertThat(countAccountsWithEmailInAnyLetterCase(NEW_EMAIL)).isEqualTo(1);
     }
 
     @Test
@@ -549,6 +577,10 @@ class GoogleOAuthCallbackControllerIT extends BaseIT {
                 .exchange()
                 .expectBody(String.class)
                 .returnResult();
+    }
+
+    private Integer countAccountsWithEmailInAnyLetterCase(String email) {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM account WHERE LOWER(email) = LOWER(?)", Integer.class, email);
     }
 
     private Integer countGoogleUserInfo(String email) {

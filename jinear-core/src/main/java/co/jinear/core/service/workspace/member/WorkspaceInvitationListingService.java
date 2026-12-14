@@ -4,6 +4,7 @@ import co.jinear.core.converter.workspace.WorkspaceInvitationDtoConverter;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationDto;
 import co.jinear.core.model.enumtype.workspace.WorkspaceInvitationStatusType;
 import co.jinear.core.repository.WorkspaceInvitationRepository;
+import co.jinear.core.system.NormalizeHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,7 +33,8 @@ public class WorkspaceInvitationListingService {
     }
 
     public boolean checkActiveInviteExists(String workspaceId, String email) {
-        return workspaceInvitationRepository.findFirstByWorkspaceIdAndStatusAndEmailAndPassiveIdIsNull(workspaceId, WorkspaceInvitationStatusType.WAITING_FOR_ANSWER, email)
+        String normalizedEmail = NormalizeHelper.normalizeEmail(email);
+        return workspaceInvitationRepository.findFirstByWorkspaceIdAndStatusAndEmailAndPassiveIdIsNull(workspaceId, WorkspaceInvitationStatusType.WAITING_FOR_ANSWER, normalizedEmail)
                 .isPresent();
     }
 }

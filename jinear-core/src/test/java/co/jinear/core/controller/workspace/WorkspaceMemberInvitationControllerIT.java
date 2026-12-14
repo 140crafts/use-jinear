@@ -307,6 +307,40 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
     }
 
     @Test
+    void should_refuse_invite_when_active_invitation_exists_for_email_in_other_letter_case_with_spaces() {
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, " GUEST@Jinear.test ", WorkspaceAccountRoleType.MEMBER);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(INVITATION_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(ACTIVE_INVITATION_EXISTS_ERROR_CODE);
+        Integer invitationCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM workspace_invitation WHERE workspace_id = ? AND LOWER(TRIM(email)) = ?", Integer.class, WORKSPACE_ID, GUEST_EMAIL);
+        assertThat(invitationCount).isEqualTo(1);
+    }
+
+    @Test
+    void should_store_invited_email_in_lower_case_without_spaces() {
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "  New@Jinear.TEST ", WorkspaceAccountRoleType.MEMBER);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(INVITATION_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(countInvitations(WORKSPACE_ID, "new@jinear.test")).isEqualTo(1);
+    }
+
+    @Test
     void should_refuse_invite_when_account_is_already_workspace_member() {
         WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "member@jinear.test", WorkspaceAccountRoleType.MEMBER);
 

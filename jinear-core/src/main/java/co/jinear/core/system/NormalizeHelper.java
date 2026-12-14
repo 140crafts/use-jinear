@@ -5,6 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.Optional;
 
 @UtilityClass
 public class NormalizeHelper {
@@ -58,6 +59,13 @@ public class NormalizeHelper {
         return normalizeUsername(replacedWithHyphen);
     }
 
+    public static String normalizeEmail(String email) {
+        return Optional.ofNullable(email)
+                .map(String::trim)
+                .map(NormalizeHelper::toLowerCaseWithoutLanguageRules)
+                .orElse(null);
+    }
+
     public static String maskString(String str) {
         return maskBetweenChars(str, 0, str.length());
     }
@@ -72,5 +80,9 @@ public class NormalizeHelper {
 
     public static String listToString(Iterable<String> list) {
         return StringUtils.join(list, COMMA_SEPARATOR);
+    }
+
+    private static String toLowerCaseWithoutLanguageRules(String text) {
+        return text.toLowerCase(Locale.ROOT);
     }
 }

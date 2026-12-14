@@ -7,6 +7,7 @@ import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.request.management.AdminAccountCreateRequest;
+import co.jinear.core.model.request.management.AdminAccountEmailUpdateRequest;
 import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
@@ -16,6 +17,7 @@ import co.jinear.core.model.response.workspace.AccountWorkspacesResponse;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
 import co.jinear.core.model.vo.account.password.AccountPasswordVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.account.AccountEmailUpdateService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.account.AccountRetrieveService;
@@ -53,6 +55,8 @@ class AdminAccountManagerTest extends BaseTest {
     @Mock
     private AccountPasswordService accountPasswordService;
     @Mock
+    private AccountEmailUpdateService accountEmailUpdateService;
+    @Mock
     private WorkspaceMemberListingService workspaceMemberListingService;
     @Mock
     private TeamMemberRetrieveService teamMemberRetrieveService;
@@ -66,6 +70,7 @@ class AdminAccountManagerTest extends BaseTest {
                 accountRetrieveService,
                 accountInitializeService,
                 accountPasswordService,
+                accountEmailUpdateService,
                 workspaceMemberListingService,
                 teamMemberRetrieveService
         );
@@ -171,6 +176,18 @@ class AdminAccountManagerTest extends BaseTest {
                 .isInstanceOf(NotFoundException.class);
 
         verifyNoInteractions(workspaceMemberListingService);
+    }
+
+    @Test
+    void should_update_email_of_target_account_on_behalf_of_admin() {
+        AdminAccountEmailUpdateRequest request = new AdminAccountEmailUpdateRequest();
+        request.setEmail("new@jinear.test");
+        when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
+
+        BaseResponse response = adminAccountManager.updateEmail(TARGET_ACCOUNT_ID, request);
+
+        assertThat(response).isNotNull();
+        verify(accountEmailUpdateService).updateEmail(TARGET_ACCOUNT_ID, "new@jinear.test", ADMIN_ACCOUNT_ID);
     }
 
     @Test

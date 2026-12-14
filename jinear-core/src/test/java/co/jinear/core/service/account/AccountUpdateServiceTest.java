@@ -76,6 +76,14 @@ class AccountUpdateServiceTest extends BaseTest {
     }
 
     @Test
+    void should_update_email_and_email_confirmed() {
+        accountUpdateService.updateEmailAndEmailConfirmed(ACCOUNT_ID, "new@jinear.test", false);
+
+        verify(accountRepository).updateEmailAndEmailConfirmed(ACCOUNT_ID, "new@jinear.test", false);
+        verifyNoMoreInteractions(accountRepository);
+    }
+
+    @Test
     void should_update_locale() {
         accountUpdateService.updateAccountLocale(ACCOUNT_ID, LocaleType.TR);
 

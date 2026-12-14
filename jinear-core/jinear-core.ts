@@ -1614,6 +1614,10 @@ export interface AdminAccountCreateRequest extends BaseRequest {
     password: string;
 }
 
+export interface AdminAccountEmailUpdateRequest extends BaseRequest {
+    email: string;
+}
+
 export interface AdminAccountPasswordUpdateRequest extends BaseRequest {
     newPassword: string;
 }

@@ -116,6 +116,39 @@ class ManagementAccountOperationServiceTest extends BaseTest {
     }
 
     @Test
+    void should_keep_admin_account_when_configured_admin_email_has_capital_letters_and_spaces() {
+        AccountRole configuredAdminRole = buildAdminRole(ADMIN_ACCOUNT_ID, " Admin@jinear.test");
+        enableManagement();
+        genericJinearProperties.setAdminEmail("  ADMIN@Jinear.test ");
+        when(accountRoleService.retrieveAllWithRole(RoleType.ADMIN)).thenReturn(List.of(configuredAdminRole));
+
+        managementAccountOperationService.syncAdminAccount();
+
+        verify(accountRoleService, never()).retainRole(configuredAdminRole);
+        verify(accountRoleService, never()).assignRoleToAccount(anyString(), any(RoleType.class));
+        verifyNoInteractions(accountRetrieveService, accountInitializeService);
+        verifyAdminPasswordUpdatedAndEmailConfirmed(ADMIN_ACCOUNT_ID);
+    }
+
+    @Test
+    void should_look_up_and_create_admin_account_with_normalized_configured_admin_email() {
+        AccountDto accountDto = new AccountDto();
+        accountDto.setAccountId(ADMIN_ACCOUNT_ID);
+        enableManagement();
+        genericJinearProperties.setAdminEmail("  ADMIN@Jinear.test ");
+        when(accountRoleService.retrieveAllWithRole(RoleType.ADMIN)).thenReturn(List.of());
+        when(accountRetrieveService.retrieveByEmailOptional(ADMIN_EMAIL)).thenReturn(Optional.empty());
+        when(accountInitializeService.initializeAccount(any(AccountInitializeVo.class))).thenReturn(accountDto);
+
+        managementAccountOperationService.syncAdminAccount();
+
+        ArgumentCaptor<AccountInitializeVo> initializeCaptor = ArgumentCaptor.forClass(AccountInitializeVo.class);
+        verify(accountRetrieveService).retrieveByEmailOptional(ADMIN_EMAIL);
+        verify(accountInitializeService).initializeAccount(initializeCaptor.capture());
+        assertThat(initializeCaptor.getValue().getEmail()).isEqualTo(ADMIN_EMAIL);
+    }
+
+    @Test
     void should_promote_existing_account_when_no_account_has_admin_role() {
         AccountDto accountDto = new AccountDto();
         accountDto.setAccountId(ADMIN_ACCOUNT_ID);

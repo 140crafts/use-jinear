@@ -40,6 +40,7 @@ class AuthControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String UNCONFIRMED_ACCOUNT_ID = "it-account-unconfirmed";
     private static final String OWNER_EMAIL = "owner@jinear.test";
+    private static final String OWNER_EMAIL_IN_CAPITALS = "OWNER@JINEAR.TEST";
     private static final String MEMBER_EMAIL = "member@jinear.test";
     private static final String UNCONFIRMED_EMAIL = "unconfirmed@jinear.test";
     private static final String NEW_EMAIL = "newcomer@jinear.test";
@@ -84,6 +85,14 @@ class AuthControllerIT extends BaseIT {
         assertThat(jwtCookie.getMaxAge()).isEqualTo(Duration.ofDays(JwtHelper.JWT_TOKEN_VALIDITY));
         String provider = jdbcTemplate.queryForObject("SELECT provider FROM session_info WHERE account_id = ?", String.class, OWNER_ACCOUNT_ID);
         assertThat(provider).isEqualTo(ProviderType.PASSWORD_MAIL.name());
+    }
+
+    @Test
+    void should_login_with_password_when_email_differs_only_in_letter_case() {
+        EntityExchangeResult<BaseResponse> result = loginWithPassword(OWNER_EMAIL_IN_CAPITALS, PASSWORD);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(countSessions(OWNER_ACCOUNT_ID)).isEqualTo(1);
     }
 
     @Test

@@ -4,11 +4,38 @@ import co.jinear.core.configuration.BaseTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class NormalizeHelperTest extends BaseTest {
+
+    @Test
+    void should_write_email_in_lower_case() {
+        assertThat(NormalizeHelper.normalizeEmail("NewComer+Jinear@Jinear.TEST")).isEqualTo("newcomer+jinear@jinear.test");
+    }
+
+    @Test
+    void should_write_email_in_lower_case_without_turkish_letter_rules_when_default_locale_is_turkish() {
+        Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+        try {
+            assertThat(NormalizeHelper.normalizeEmail("INFO@JINEAR.TEST")).isEqualTo("info@jinear.test");
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
+    }
+
+    @Test
+    void should_remove_spaces_around_email() {
+        assertThat(NormalizeHelper.normalizeEmail("  NewComer@Jinear.TEST \t")).isEqualTo("newcomer@jinear.test");
+    }
+
+    @Test
+    void should_keep_missing_email_missing() {
+        assertThat(NormalizeHelper.normalizeEmail(null)).isNull();
+    }
 
     @Test
     void should_remove_accents_and_lowercase() {
