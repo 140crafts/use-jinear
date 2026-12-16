@@ -2,6 +2,7 @@ import type {
     AccountRetrieveResponse,
     AccountWorkspacesResponse,
     AdminAccountCreateRequest,
+    AdminAccountEmailUpdateRequest,
     AdminAccountListingResponse,
     AdminAccountPasswordUpdateRequest,
     BaseResponse,
@@ -41,6 +42,18 @@ export const adminAccountApi = api.injectEndpoints({
             }),
         }),
         //
+        adminUpdateAccountEmail: build.mutation<BaseResponse, {
+            accountId: string;
+            body: AdminAccountEmailUpdateRequest
+        }>({
+            query: ({accountId, body}) => ({
+                url: `v1/admin/account/${accountId}/email`,
+                method: "PUT",
+                body
+            }),
+            invalidatesTags: ["v1/admin/account/list"]
+        }),
+        //
         adminRetrieveAccountWorkspaces: build.query<AccountWorkspacesResponse, { accountId: string }>({
             query: ({accountId}) => `v1/admin/account/${accountId}/workspaces`,
             providesTags: (_result, _err, {accountId}) => [
@@ -68,6 +81,7 @@ export const {
     useAdminRetrieveAccountsQuery,
     useAdminCreateAccountMutation,
     useAdminUpdateAccountPasswordMutation,
+    useAdminUpdateAccountEmailMutation,
     useAdminRetrieveAccountWorkspacesQuery,
     useAdminRetrieveAccountTeamsQuery
 } = adminAccountApi;
@@ -77,6 +91,7 @@ export const {
         adminRetrieveAccounts,
         adminCreateAccount,
         adminUpdateAccountPassword,
+        adminUpdateAccountEmail,
         adminRetrieveAccountWorkspaces,
         adminRetrieveAccountTeams
     },
