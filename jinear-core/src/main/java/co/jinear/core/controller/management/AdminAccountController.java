@@ -2,6 +2,7 @@ package co.jinear.core.controller.management;
 
 import co.jinear.core.manager.management.AdminAccountManager;
 import co.jinear.core.model.request.management.AdminAccountCreateRequest;
+import co.jinear.core.model.request.management.AdminAccountEmailUpdateRequest;
 import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
@@ -37,6 +38,13 @@ public class AdminAccountController {
     public BaseResponse updatePassword(@PathVariable String accountId,
                                        @Valid @RequestBody AdminAccountPasswordUpdateRequest adminAccountPasswordUpdateRequest) {
         return adminAccountManager.updatePassword(accountId, adminAccountPasswordUpdateRequest);
+    }
+
+    @PutMapping("/{accountId}/email")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse updateEmail(@PathVariable String accountId,
+                                    @Valid @RequestBody AdminAccountEmailUpdateRequest adminAccountEmailUpdateRequest) {
+        return adminAccountManager.updateEmail(accountId, adminAccountEmailUpdateRequest);
     }
 
     @GetMapping("/{accountId}/workspaces")

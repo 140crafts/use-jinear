@@ -9,6 +9,7 @@ import co.jinear.core.model.enumtype.telemetry.SizeBucket;
 import co.jinear.core.repository.AccountRepository;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
+import co.jinear.core.system.NormalizeHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -51,20 +52,18 @@ public class AccountRetrieveService {
     }
 
     public Optional<AccountDto> retrieveByEmailOptional(String email) {
-        log.info("Retrieving account with email: {}", email);
-        return Optional.ofNullable(email)
-                .map(accountRepository::findByEmailAndPassiveIdIsNull)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+        String normalizedEmail = NormalizeHelper.normalizeEmail(email);
+        log.info("Retrieving account with email: {}", normalizedEmail);
+        return Optional.ofNullable(normalizedEmail)
+                .flatMap(accountRepository::findByEmailAndPassiveIdIsNull)
                 .map(accountDtoConverter::map);
     }
 
     public AccountDto retrieveByEmail(String email) {
-        log.info("Retrieving account with email: {}", email);
-        return Optional.ofNullable(email)
-                .map(accountRepository::findByEmailAndPassiveIdIsNull)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+        String normalizedEmail = NormalizeHelper.normalizeEmail(email);
+        log.info("Retrieving account with email: {}", normalizedEmail);
+        return Optional.ofNullable(normalizedEmail)
+                .flatMap(accountRepository::findByEmailAndPassiveIdIsNull)
                 .map(accountDtoConverter::map)
                 .orElseThrow(NotFoundException::new);
     }

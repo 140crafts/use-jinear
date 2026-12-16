@@ -56,6 +56,7 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
     const boardColor = chosenColor ?? taskBoard.color;
     const dueDate = taskBoard.dueDate ? new Date(taskBoard.dueDate) : null;
     const isTeamAdmin = useCurrentAccountsTeamRoleIsAdmin({workspaceId: workspace.workspaceId, teamId: team.teamId});
+    const canChangeColor = boardIsOpen && isTeamAdmin;
 
     const [initializeTaskBoardEntry, {isLoading: isInitializeLoading}] = useInitializeTaskBoardEntryMutation();
     const [updateState, {isLoading: isUpdateStateLoading}] = useUpdateStateMutation();
@@ -173,13 +174,13 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
                             className={styles.colorInput}
                             value={boardColor ? `#${boardColor}` : getCssVariable("--c-primary-shade-1").trim()}
                             onChange={onColorInputChange}
-                            disabled={!boardIsOpen}
+                            disabled={!canChangeColor}
                             tabIndex={-1}
                             aria-hidden={true}
                         />
                         <Button
                             className={styles.colorButton}
-                            disabled={!boardIsOpen}
+                            disabled={!canChangeColor}
                             onClick={openColorPicker}
                             data-tooltip={t("taskBoardPickColorButtonTooltip")}
                             aria-label={t("taskBoardPickColorButtonTooltip")}

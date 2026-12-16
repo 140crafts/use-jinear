@@ -10,5 +10,6 @@ public enum TokenType {
     RESET_PASSWORD,
     WORKSPACE_INVITATION,
     ACCOUNT_DELETION,
+    // Keep: rows in the token table can hold this value after its login flow is removed.
     SINGLE_USE_LOGIN_TOKEN;
 }

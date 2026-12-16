@@ -1532,7 +1532,6 @@ export interface RegisterViaMailRequest extends BaseRequest {
 
 export interface AuthCompleteRequest extends BaseRequest {
     email: string;
-    provider: ProviderType;
     csrf: string;
     code: string;
     timeZone: string;
@@ -1613,6 +1612,10 @@ export interface CalendarEventTitleDescriptionUpdateRequest {
 export interface AdminAccountCreateRequest extends BaseRequest {
     email: string;
     password: string;
+}
+
+export interface AdminAccountEmailUpdateRequest extends BaseRequest {
+    email: string;
 }
 
 export interface AdminAccountPasswordUpdateRequest extends BaseRequest {

@@ -55,7 +55,7 @@ public class CalendarMemberManager {
 
     public BaseResponse addCalendarMember(String calendarId, String accountId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        calendarAccessValidator.validateHasAdminAccess(currentAccountId, calendarId);
+        calendarAccessValidator.validateIsCalendarOwner(currentAccountId, calendarId);
         log.info("Add calendar member has started. currentAccountId: {}, calendarId: {}, accountId: {}", currentAccountId, calendarId, accountId);
         CalendarDto calendarDto = calendarRetrieveService.retrieveCalendar(calendarId);
         AddCalendarMemberVo addCalendarMemberVo = addCalendarMemberVoConverter.map(calendarDto, accountId);
@@ -65,7 +65,7 @@ public class CalendarMemberManager {
 
     public BaseResponse kickCalendarMember(String calendarId, String accountId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        calendarAccessValidator.validateHasAdminAccess(currentAccountId, calendarId);
+        calendarAccessValidator.validateIsCalendarOwner(currentAccountId, calendarId);
         validateKickYourself(accountId, currentAccountId);
         log.info("Kick calendar member has started. currentAccountId: {}, calendarId: {}, accountId: {}", currentAccountId, calendarId, accountId);
         String passiveId = passiveService.createUserActionPassive();

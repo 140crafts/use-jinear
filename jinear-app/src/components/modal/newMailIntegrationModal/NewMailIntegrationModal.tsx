@@ -7,7 +7,8 @@ import { useAppDispatch, useTypedSelector } from "@/store";
 
 import Button, { ButtonVariants } from "@/components/button";
 import useWindowSize from "@/hooks/useWindowSize";
-import { useRetrieveAttachMailRedirectInfoQuery } from "@/store/api/googleOAuthApi";
+import { useLazyRetrieveAttachMailRedirectInfoQuery } from "@/store/api/googleOAuthApi";
+import { useGoogleOAuthRedirect } from "@/hooks/useGoogleOAuthRedirect";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { IoLogoGoogle } from "react-icons/io5";
@@ -22,9 +23,9 @@ const NewMailIntegrationModal: React.FC<NewMailIntegrationModalProps> = ({}) => 
   const visible = useTypedSelector(selectNewMailIntegrationModalVisible);
   const workspaceId = useTypedSelector(selectNewMailIntegrationModalWorkspaceId);
   const { isMobile } = useWindowSize();
-  const { data: retrieveAttachMailRedirectInfoResponse, isLoading } = useRetrieveAttachMailRedirectInfoQuery(
-    { workspaceId: workspaceId || "" },
-    { skip: !workspaceId }
+  const [retrieveAttachMailRedirectInfo] = useLazyRetrieveAttachMailRedirectInfoQuery();
+  const { redirectToGoogle, isRedirecting } = useGoogleOAuthRedirect(
+    () => retrieveAttachMailRedirectInfo({ workspaceId: workspaceId || "" }).unwrap()
   );
   const close = () => {
     dispatch(closeNewMailIntegrationModal());
@@ -43,11 +44,11 @@ const NewMailIntegrationModal: React.FC<NewMailIntegrationModalProps> = ({}) => 
       <span className={styles.subInfoText}>{t("newMailIntegrationModalLabelSubtext")}</span>
       <div className="spacer-h-4" />
       <Button
-        loading={isLoading}
-        disabled={isLoading}
+        loading={isRedirecting}
+        disabled={isRedirecting}
         className={styles.addButton}
         variant={ButtonVariants.contrast}
-        href={retrieveAttachMailRedirectInfoResponse?.redirectUrl}
+        onClick={redirectToGoogle}
       >
         <IoLogoGoogle />
         {t("newMailIntegrationModalAddGmailLabel")}

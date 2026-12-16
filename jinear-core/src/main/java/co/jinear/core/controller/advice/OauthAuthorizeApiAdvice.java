@@ -5,6 +5,8 @@ import co.jinear.core.controller.oauth.provider.OauthAuthorizeRedirectController
 import co.jinear.core.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * {@code oauth.error.*} keys the exception carries, so it is translated like everything else.
  */
 @Slf4j
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = OauthAuthorizeRedirectController.class)
 @RequiredArgsConstructor
 public class OauthAuthorizeApiAdvice {

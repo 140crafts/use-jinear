@@ -75,23 +75,6 @@ public class TokenService {
         }
     }
 
-    public void shortenTokenLifespan(TokenDto tokenDto) {
-        log.info("Shortening token lifespan tokenId: {}", tokenDto.getTokenId());
-        shortenTokenLifespan(tokenDto, ATTEMPT_PENALTY_MILLIS);
-    }
-
-    public void shortenTokenLifespan(TokenDto tokenDto, Long subtractMillis) {
-        Long expiresAt = tokenDto.getExpiresAt();
-        updateExpiresAt(tokenDto.getTokenId(), Long.sum(expiresAt, -subtractMillis));
-    }
-
-    private void updateExpiresAt(String tokenId, Long newExpiresAt) {
-        Token token = tokenRepository.findById(tokenId).orElseThrow(NotFoundException::new);
-        token.setExpiresAt(newExpiresAt);
-        tokenRepository.save(token);
-        log.info("Token expires at updated tokenId: {}, new expiresAt: {}", token.getTokenId(), newExpiresAt);
-    }
-
     private void generateAndSetPassiveId(Token token, PassiveReason passiveReason, String accountId) {
         String passiveId = passiveService.createPassive(
                 CreatePassiveVo

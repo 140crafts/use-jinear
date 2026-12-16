@@ -17,6 +17,7 @@ import co.jinear.core.repository.AccountRepository;
 import co.jinear.core.service.slack.SlackService;
 import co.jinear.core.service.username.UsernameService;
 import co.jinear.core.service.workspace.WorkspaceInitializeService;
+import co.jinear.core.system.NormalizeHelper;
 import co.jinear.core.system.RandomHelper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,7 @@ public class AccountInitializeService {
     @Transactional
     public AccountDto initializeAccount(AccountInitializeVo accountInitializeVo) {
         log.info("Account initialize has started. accountInitializeVo: {}", accountInitializeVo);
+        replaceEmailWithNormalizedEmail(accountInitializeVo);
         validateEmail(accountInitializeVo);
         Account account = createAccount(accountInitializeVo);
         assignUserRole(account);
@@ -71,6 +73,11 @@ public class AccountInitializeService {
         Account saved = accountRepository.save(account);
         log.info("Account create has finished. accountId: {}", saved.getAccountId());
         return saved;
+    }
+
+    private void replaceEmailWithNormalizedEmail(AccountInitializeVo accountInitializeVo) {
+        String normalizedEmail = NormalizeHelper.normalizeEmail(accountInitializeVo.getEmail());
+        accountInitializeVo.setEmail(normalizedEmail);
     }
 
     private void validateEmail(AccountInitializeVo accountInitializeVo) {

@@ -1,0 +1,2 @@
+INSERT INTO subscription (subscription_id, payments_service_subscription_id, status, workspace_id, account_id, idate) VALUES ('jpa-subscription-active', 'jpa-paddle-active', 1, 'jpa-workspace', 'jpa-account', TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO subscription (subscription_id, payments_service_subscription_id, status, workspace_id, account_id, passive_id, idate) VALUES ('jpa-subscription-deleted', 'jpa-paddle-deleted', 5, 'jpa-workspace-2', 'jpa-account', 'jpa-passive', TIMESTAMP '2026-01-01 10:00:00');

@@ -103,8 +103,9 @@ public class TaskSubscriptionMailSendConverter {
         TaskDto taskDto = notifyTaskSubscribersVo.getTaskDto();
         String taskTitle = taskDto.getTitle();
 
-        StringSubstitutor sub = new StringSubstitutor(Map.of("taskTag", taskTag, "taskTitle", taskTitle));
-        return sub.replace(MAIL_BODY_TEXT);
+        StringSubstitutor textSubstitutorThatLeavesUserTextAsItIs = new StringSubstitutor(Map.of("taskTag", taskTag, "taskTitle", taskTitle));
+        textSubstitutorThatLeavesUserTextAsItIs.setDisableSubstitutionInValues(true);
+        return textSubstitutorThatLeavesUserTextAsItIs.replace(MAIL_BODY_TEXT);
     }
 
     private String retrieveSubtext(TaskSubscriptionWithCommunicationPreferencesDto subscription) {

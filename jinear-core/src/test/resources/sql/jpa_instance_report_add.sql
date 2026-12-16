@@ -1,0 +1,2 @@
+INSERT INTO instance_report (instance_report_id, instance_id, version, last_report_date, usage_shared, idate) VALUES ('jpa-report-active', 'jpa-instance-1', 'v0.1.1', TIMESTAMP '2026-01-01 10:00:00', TRUE, TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO instance_report (instance_report_id, instance_id, version, last_report_date, usage_shared, passive_id, idate) VALUES ('jpa-report-deleted', 'jpa-instance-2', 'v0.1.1', TIMESTAMP '2026-01-01 10:00:00', FALSE, 'jpa-passive', TIMESTAMP '2026-01-01 10:00:00');

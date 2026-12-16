@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class GoogleScopeConverter {
@@ -21,6 +22,7 @@ public class GoogleScopeConverter {
     public List<GoogleScopeType> convert(String scopes) {
         return Arrays.stream(scopes.split(NormalizeHelper.SPACE_STRING))
                 .map(GoogleScopeType::fromString)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

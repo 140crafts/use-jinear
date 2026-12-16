@@ -33,6 +33,7 @@ public class UpdateTaskBoardTool implements McpTool {
                 .title("Update a board")
                 .description("Changes a board's title, due date, state or color, or removes its due date with clearDueDate. "
                              + "Set state to CLOSED when the work on the board is done. "
+                             + "Changing the state or the color needs a team admin, a workspace admin or the workspace owner. "
                              + "Supply only the fields to change.")
                 .input(McpSchemaGenerator.forInput(McpUpdateTaskBoardInput.class))
                 .output(McpSchemaGenerator.acknowledgement("taskBoardId", "The board that was updated."))

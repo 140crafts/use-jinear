@@ -25,6 +25,7 @@ import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.team.member.TeamMemberService;
 import co.jinear.core.service.token.TokenService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
+import co.jinear.core.system.NormalizeHelper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +63,7 @@ public class WorkspaceInvitationOperationService {
     @Transactional
     public WorkspaceInvitationDto initializeInvitation(WorkspaceInvitationInitializeVo vo) {
         log.info("Initialize invitation has started. vo: {}", vo);
+        replaceEmailWithNormalizedEmail(vo);
         WorkspaceInvitation workspaceInvitation = workspaceInvitationInitializeVoToEntityConverter.convert(vo);
         setAccountIdIfExistingAccountPresent(vo, workspaceInvitation);
         WorkspaceInvitation saved = saveInvitation(workspaceInvitation);
@@ -138,6 +140,11 @@ public class WorkspaceInvitationOperationService {
         }
     }
 
+    private void replaceEmailWithNormalizedEmail(WorkspaceInvitationInitializeVo vo) {
+        String normalizedEmail = NormalizeHelper.normalizeEmail(vo.getEmail());
+        vo.setEmail(normalizedEmail);
+    }
+
     private void setAccountIdIfExistingAccountPresent(WorkspaceInvitationInitializeVo vo, WorkspaceInvitation workspaceInvitation) {
         Optional<AccountDto> existingAccount = accountRetrieveService.retrieveByEmailOptional(vo.getEmail());
         existingAccount.map(AccountDto::getAccountId).ifPresent(workspaceInvitation::setAccountId);
@@ -174,9 +181,9 @@ public class WorkspaceInvitationOperationService {
     }
 
     private void validateRespondingEmailIsSameWithInvitedEmail(WorkspaceInvitationRespondVo workspaceInvitationRespondVo, WorkspaceInvitation invitation) {
-        final String currentAccountEmail = workspaceInvitationRespondVo.getCurrentAccountEmail();
-        final String invitedEmail = invitation.getEmail();
-        if (Objects.nonNull(currentAccountEmail) && Boolean.FALSE.equals(currentAccountEmail.equalsIgnoreCase(invitedEmail))) {
+        String normalizedCurrentAccountEmail = NormalizeHelper.normalizeEmail(workspaceInvitationRespondVo.getCurrentAccountEmail());
+        String normalizedInvitedEmail = NormalizeHelper.normalizeEmail(invitation.getEmail());
+        if (Objects.nonNull(normalizedCurrentAccountEmail) && !normalizedCurrentAccountEmail.equals(normalizedInvitedEmail)) {
             throw new NoAccessException();
         }
     }

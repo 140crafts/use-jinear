@@ -1,0 +1,9 @@
+UPDATE workspace SET tier = 1 WHERE workspace_id = 'it-workspace-outsider';
+
+INSERT INTO team (team_id, workspace_id, name, tag, username, initialized_by, task_visibility, team_state, join_method, visibility, idate) VALUES ('it-team-private', 'it-workspace', 'Private IT', 'pit', 'pit', 'it-account-owner', 0, 0, 'FROM_TEAM_ADMIN', 'VISIBLE', TIMESTAMP '2099-01-01 10:00:00');
+INSERT INTO team (team_id, workspace_id, name, tag, username, initialized_by, task_visibility, team_state, join_method, visibility, idate) VALUES ('it-team-open', 'it-workspace', 'Open IT', 'oit', 'oit', 'it-account-owner', 0, 0, 'ON_DEMAND', 'VISIBLE', TIMESTAMP '2099-01-02 10:00:00');
+INSERT INTO team (team_id, workspace_id, name, tag, username, initialized_by, task_visibility, team_state, join_method, visibility, idate) VALUES ('it-team-archived', 'it-workspace', 'Archived IT', 'ait', 'ait', 'it-account-owner', 0, -1, 'FROM_TEAM_ADMIN', 'VISIBLE', TIMESTAMP '2099-01-03 10:00:00');
+
+INSERT INTO team_member (team_member_id, account_id, team_id, workspace_id, role, idate) VALUES ('it-team-member-owner-in-private', 'it-account-owner', 'it-team-private', 'it-workspace', 0, CURRENT_TIMESTAMP);
+INSERT INTO team_member (team_member_id, account_id, team_id, workspace_id, role, idate) VALUES ('it-team-member-owner-in-open', 'it-account-owner', 'it-team-open', 'it-workspace', 0, CURRENT_TIMESTAMP);
+INSERT INTO team_member (team_member_id, account_id, team_id, workspace_id, role, idate) VALUES ('it-team-member-owner-in-archived', 'it-account-owner', 'it-team-archived', 'it-workspace', 0, CURRENT_TIMESTAMP);

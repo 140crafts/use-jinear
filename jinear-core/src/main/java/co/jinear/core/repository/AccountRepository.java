@@ -40,6 +40,17 @@ public interface AccountRepository extends JpaRepository<Account, String> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update Account account
+                set account.email = :email,
+                    account.emailConfirmed = :emailConfirmed
+                    where
+                        account.accountId = :accountId and
+                        account.passiveId is null
+                """)
+    void updateEmailAndEmailConfirmed(@Param("accountId") String accountId, @Param("email") String email, @Param("emailConfirmed") boolean emailConfirmed);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update Account account
                 set account.localeType=:localeType
                     where
                         account.accountId = :accountId and

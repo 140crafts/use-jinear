@@ -82,7 +82,7 @@ public class GoogleCalendarInMemoryCacheService {
     public ExternalCalendarSourceDto getCachedCalendarSource(String externalCalendarSourceId) {
         log.info("Get cached calendar source has started.");
         String key = generateCalendarSourceKey(externalCalendarSourceId);
-        return cast(inMemoryCacheService.get(key));
+        return (ExternalCalendarSourceDto) inMemoryCacheService.get(key);
     }
 
 

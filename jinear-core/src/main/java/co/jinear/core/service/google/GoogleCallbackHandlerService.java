@@ -3,6 +3,7 @@ package co.jinear.core.service.google;
 import co.jinear.core.converter.google.AuthTokenResponseToGoogleAuthTokenVoConverter;
 import co.jinear.core.converter.google.GoogleScopeConverter;
 import co.jinear.core.converter.google.TokenInfoResponseToInitializeOrUpdateTokenInfoVoConverter;
+import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.google.GoogleHandleTokenDto;
 import co.jinear.core.model.dto.google.GoogleTokenDto;
 import co.jinear.core.model.dto.google.GoogleUserInfoDto;
@@ -41,6 +42,7 @@ public class GoogleCallbackHandlerService {
         GetAuthTokenVo getAuthTokenVo = mapGetAuthTokenVo(code, userConsentPurposeType);
         AuthTokenResponse authTokenResponse = googleOAuthApiCallerService.getToken(getAuthTokenVo);
         TokenInfoResponse tokenInfoResponse = googleOAuthApiCallerService.tokenInfo(authTokenResponse.getIdToken());
+        validateEmailIsVerifiedForLogin(tokenInfoResponse, userConsentPurposeType);
 
         InitializeOrUpdateTokenInfoVo initializeOrUpdateTokenInfoVo = tokenInfoResponseToInitializeOrUpdateTokenInfoVoConverter.convert(tokenInfoResponse);
         GoogleUserInfoDto googleUserInfoDto = googleUserInfoOperationService.initializeOrUpdateGoogleUserInfo(initializeOrUpdateTokenInfoVo);
@@ -52,6 +54,15 @@ public class GoogleCallbackHandlerService {
         List<InitializeGoogleTokenScopeVo> initializeGoogleTokenScopeVos = googleScopeConverter.convertToInitializeGoogleTokenScopeVo(googleTokenDto.getGoogleTokenId(), scopes);
         googleTokenScopeOperationService.initializeAll(initializeGoogleTokenScopeVos);
         return new GoogleHandleTokenDto(googleUserInfoDto, passiveIdForScopeDeletion);
+    }
+
+    private void validateEmailIsVerifiedForLogin(TokenInfoResponse tokenInfoResponse, UserConsentPurposeType userConsentPurposeType) {
+        boolean isLogin = UserConsentPurposeType.LOGIN.equals(userConsentPurposeType);
+        boolean isEmailVerified = Boolean.parseBoolean(tokenInfoResponse.getEmailVerified());
+        if (isLogin && !isEmailVerified) {
+            log.info("Google login is refused because the google email is not verified.");
+            throw new NoAccessException();
+        }
     }
 
     private String checkAnDeleteExistingScopes(GoogleTokenDto googleTokenDto) {

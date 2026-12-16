@@ -1,0 +1,118 @@
+package co.jinear.core.service.topic;
+
+import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.topic.TopicDtoConverter;
+import co.jinear.core.exception.BusinessException;
+import co.jinear.core.exception.NotFoundException;
+import co.jinear.core.model.dto.topic.TopicDto;
+import co.jinear.core.model.entity.topic.Topic;
+import co.jinear.core.repository.TopicRepository;
+import co.jinear.core.repository.TopicSearchRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
+
+class TopicRetrieveServiceTest extends BaseTest {
+
+    private static final String TOPIC_ID = "topic-1";
+    private static final String TEAM_ID = "team-1";
+    private static final String WORKSPACE_ID = "workspace-1";
+
+    @Mock
+    private TopicRepository topicRepository;
+    @Mock
+    private TopicDtoConverter topicDtoConverter;
+    @Mock
+    private TopicSearchRepository topicSearchRepository;
+
+    private TopicRetrieveService topicRetrieveService;
+
+    @BeforeEach
+    void setUp() {
+        topicRetrieveService = new TopicRetrieveService(
+                topicRepository,
+                topicDtoConverter,
+                topicSearchRepository
+        );
+    }
+
+    @Test
+    void should_retrieve_topic_when_it_is_not_deleted() {
+        Topic topic = new Topic();
+        TopicDto topicDto = new TopicDto();
+        when(topicRepository.findByTopicIdAndPassiveIdIsNull(TOPIC_ID)).thenReturn(Optional.of(topic));
+        when(topicDtoConverter.map(topic)).thenReturn(topicDto);
+
+        TopicDto retrieved = topicRetrieveService.retrieve(TOPIC_ID);
+
+        assertThat(retrieved).isSameAs(topicDto);
+    }
+
+    @Test
+    void should_throw_not_found_when_topic_does_not_exist() {
+        when(topicRepository.findByTopicIdAndPassiveIdIsNull(TOPIC_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> topicRetrieveService.retrieve(TOPIC_ID))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void should_return_empty_optional_when_topic_does_not_exist() {
+        when(topicRepository.findByTopicIdAndPassiveIdIsNull(TOPIC_ID)).thenReturn(Optional.empty());
+
+        Optional<TopicDto> retrieved = topicRetrieveService.retrieveOptional(TOPIC_ID);
+
+        assertThat(retrieved).isEmpty();
+    }
+
+    @Test
+    void should_retrieve_topic_by_tag_within_team_and_workspace() {
+        Topic topic = new Topic();
+        TopicDto topicDto = new TopicDto();
+        when(topicRepository.findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(TEAM_ID, WORKSPACE_ID, "be")).thenReturn(Optional.of(topic));
+        when(topicDtoConverter.map(topic)).thenReturn(topicDto);
+
+        TopicDto retrieved = topicRetrieveService.retrieveByTag(TEAM_ID, WORKSPACE_ID, "be");
+
+        assertThat(retrieved).isSameAs(topicDto);
+    }
+
+    @Test
+    void should_retrieve_team_topic_page_with_page_size_of_two_hundred_fifty() {
+        Topic topic = new Topic();
+        TopicDto topicDto = new TopicDto();
+        Page<Topic> topicPage = new PageImpl<>(List.of(topic));
+        when(topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(TEAM_ID, PageRequest.of(2, 250))).thenReturn(topicPage);
+        when(topicDtoConverter.map(topic)).thenReturn(topicDto);
+
+        Page<TopicDto> retrieved = topicRetrieveService.retrieveTeamTopics(TEAM_ID, 2);
+
+        assertThat(retrieved.getContent()).containsExactly(topicDto);
+    }
+
+    @Test
+    void should_throw_exception_when_tag_exists_in_workspace() {
+        when(topicRepository.countAllByWorkspaceIdAndTagIgnoreCaseAndPassiveIdIsNull(WORKSPACE_ID, "be")).thenReturn(1L);
+
+        assertThatThrownBy(() -> topicRetrieveService.validateTagNotExists(WORKSPACE_ID, "be"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("topic.init.tag-exists");
+    }
+
+    @Test
+    void should_accept_tag_when_it_does_not_exist_in_workspace() {
+        when(topicRepository.countAllByWorkspaceIdAndTagIgnoreCaseAndPassiveIdIsNull(WORKSPACE_ID, "be")).thenReturn(0L);
+
+        topicRetrieveService.validateTagNotExists(WORKSPACE_ID, "be");
+    }
+}

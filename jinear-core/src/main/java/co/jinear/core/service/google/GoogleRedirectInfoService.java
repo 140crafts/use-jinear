@@ -17,18 +17,9 @@ public class GoogleRedirectInfoService {
     private final GenerateUserConsentUrlVoToUrlConverter generateUserConsentUrlVoToUrlConverter;
     private final Gson gson;
 
-    public String retrieveLoginUrl() {
-        GenerateUserConsentUrlVo generateUserConsentUrlVo = new GenerateUserConsentUrlVo();
-        generateUserConsentUrlVo.setUserConsentPurposeType(UserConsentPurposeType.LOGIN);
-        generateUserConsentUrlVo.setIncludeEmailScopes(Boolean.FALSE);
-        generateUserConsentUrlVo.setIncludeCalendarScopes(Boolean.FALSE);
-        return generateUserConsentUrlVoToUrlConverter.convert(generateUserConsentUrlVo);
-    }
-
-    public String retrieveMobileLoginUrl(String csrf) {
+    public String retrieveLoginUrl(String stateToken) {
         AttachAccountStateParameters attachAccountStateParameters = new AttachAccountStateParameters();
-        attachAccountStateParameters.setAppLogin(Boolean.TRUE);
-        attachAccountStateParameters.setCsrf(csrf);
+        attachAccountStateParameters.setStateToken(stateToken);
 
         GenerateUserConsentUrlVo generateUserConsentUrlVo = new GenerateUserConsentUrlVo();
         generateUserConsentUrlVo.setUserConsentPurposeType(UserConsentPurposeType.LOGIN);
@@ -38,9 +29,10 @@ public class GoogleRedirectInfoService {
         return generateUserConsentUrlVoToUrlConverter.convert(generateUserConsentUrlVo);
     }
 
-    public String retrieveAttachMailUrl(String workspaceId) {
+    public String retrieveAttachMailUrl(String workspaceId, String stateToken) {
         AttachAccountStateParameters attachAccountStateParameters = new AttachAccountStateParameters();
         attachAccountStateParameters.setWorkspaceId(workspaceId);
+        attachAccountStateParameters.setStateToken(stateToken);
 
         GenerateUserConsentUrlVo generateUserConsentUrlVo = new GenerateUserConsentUrlVo();
         generateUserConsentUrlVo.setUserConsentPurposeType(UserConsentPurposeType.ATTACH_MAIL);
@@ -50,9 +42,10 @@ public class GoogleRedirectInfoService {
         return generateUserConsentUrlVoToUrlConverter.convert(generateUserConsentUrlVo);
     }
 
-    public String retrieveAttachCalendarUrl(String workspaceId) {
+    public String retrieveAttachCalendarUrl(String workspaceId, String stateToken) {
         AttachAccountStateParameters attachAccountStateParameters = new AttachAccountStateParameters();
         attachAccountStateParameters.setWorkspaceId(workspaceId);
+        attachAccountStateParameters.setStateToken(stateToken);
 
         GenerateUserConsentUrlVo generateUserConsentUrlVo = new GenerateUserConsentUrlVo();
         generateUserConsentUrlVo.setUserConsentPurposeType(UserConsentPurposeType.ATTACH_CALENDAR);

@@ -1,0 +1,199 @@
+package co.jinear.core.converter.mcp;
+
+import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.dto.account.AccountContextDto;
+import co.jinear.core.model.dto.account.AccountContextTeamDto;
+import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
+import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
+import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
+import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.topic.TopicDto;
+import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
+import co.jinear.core.model.dto.workspace.WorkspaceDto;
+import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
+import co.jinear.core.model.enumtype.localestring.LocaleType;
+import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
+import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
+import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
+import co.jinear.core.model.mcp.view.McpContextCustomFieldView;
+import co.jinear.core.model.mcp.view.McpContextTeamView;
+import co.jinear.core.model.mcp.view.McpContextView;
+import co.jinear.core.model.mcp.view.McpContextWorkspaceView;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+class McpContextViewConverterTest extends BaseTest {
+
+    private McpContextViewConverter mcpContextViewConverter;
+
+    @BeforeEach
+    void setUp() {
+        mcpContextViewConverter = new McpContextViewConverter();
+    }
+
+    @Test
+    void should_convert_the_account_defaults_and_sorted_scopes() {
+        AccountContextDto dto = accountContext(List.of());
+        Set<String> scopes = Set.of("workspace:read", "notes:read", "tasks:read");
+
+        McpContextView view = mcpContextViewConverter.context(dto, scopes);
+
+        assertThat(view.getAccount().getAccountId()).isEqualTo("account-1");
+        assertThat(view.getAccount().getUsername()).isEqualTo("ali");
+        assertThat(view.getAccount().getLocale()).isEqualTo("TR");
+        assertThat(view.getAccount().getTimeZone()).isEqualTo("Europe/Istanbul");
+        assertThat(view.getAccount().getNow()).isEqualTo("2026-12-08T10:15:30+03:00");
+        assertThat(view.getDefaults().getWorkspaceId()).isEqualTo("workspace-1");
+        assertThat(view.getDefaults().getTeamId()).isEqualTo("team-1");
+        assertThat(view.getGrantedScopes()).containsExactly("notes:read", "tasks:read", "workspace:read");
+        assertThat(view.getWorkspaces()).isEmpty();
+    }
+
+    @Test
+    void should_return_no_scopes_and_no_now_when_they_are_missing() {
+        AccountContextDto dto = accountContext(List.of());
+        dto.setNow(null);
+
+        McpContextView view = mcpContextViewConverter.context(dto, null);
+
+        assertThat(view.getGrantedScopes()).isEmpty();
+        assertThat(view.getAccount().getNow()).isNull();
+    }
+
+    @Test
+    void should_convert_each_workspace_with_its_members_and_teams() {
+        AccountContextWorkspaceDto workspace = workspace(List.of(member("account-1", "ali"), member("account-2", null)));
+        AccountContextDto dto = accountContext(List.of(workspace));
+
+        McpContextView view = mcpContextViewConverter.context(dto, Set.of());
+
+        McpContextWorkspaceView workspaceView = view.getWorkspaces().getFirst();
+        assertThat(workspaceView.getWorkspaceId()).isEqualTo("workspace-1");
+        assertThat(workspaceView.getUsername()).isEqualTo("acme");
+        assertThat(workspaceView.getTitle()).isEqualTo("Acme");
+        assertThat(workspaceView.getRole()).isEqualTo("OWNER");
+        assertThat(workspaceView.getTier()).isEqualTo("PRO");
+        assertThat(workspaceView.getMemberCount()).isEqualTo(2L);
+        assertThat(workspaceView.getMembers()).extracting("accountId", "username")
+                .containsExactly(tuple("account-1", "ali"), tuple("account-2", null));
+        McpContextTeamView teamView = workspaceView.getTeams().getFirst();
+        assertThat(teamView.getTeamId()).isEqualTo("team-1");
+        assertThat(teamView.getName()).isEqualTo("Engineering");
+        assertThat(teamView.getTag()).isEqualTo("ENG");
+        assertThat(teamView.getRole()).isEqualTo("ADMIN");
+        assertThat(teamView.getStatuses()).extracting("workflowStatusId", "name", "stateGroup")
+                .containsExactly(tuple("status-1", "Backlog", "BACKLOG"));
+        assertThat(teamView.getTopics()).extracting("topicId", "name").containsExactly(tuple("topic-1", "Bug"));
+        McpContextCustomFieldView field = teamView.getCustomFields().getFirst();
+        assertThat(field.getFieldId()).isEqualTo("field-1");
+        assertThat(field.getType()).isEqualTo("NUMBER");
+        assertThat(field.getRequired()).isTrue();
+        assertThat(field.getAllowMultipleValues()).isFalse();
+        assertThat(field.getMaxDecimalPlaces()).isEqualTo(2);
+        assertThat(field.getWorkspaceField()).isFalse();
+        assertThat(field.getActiveOptions()).extracting("optionId", "label").containsExactly(tuple("option-1", "One"));
+    }
+
+    @Test
+    void should_leave_the_members_out_when_they_were_not_asked_for() {
+        AccountContextWorkspaceDto workspace = workspace(null);
+        workspace.getTeams().getFirst().setWorkspaceAndTeamCustomFieldsCombined(null);
+        AccountContextDto dto = accountContext(List.of(workspace));
+
+        McpContextView view = mcpContextViewConverter.context(dto, Set.of());
+
+        McpContextWorkspaceView workspaceView = view.getWorkspaces().getFirst();
+        assertThat(workspaceView.getMembers()).isNull();
+        assertThat(workspaceView.getTeams().getFirst().getCustomFields()).isEmpty();
+    }
+
+    private AccountContextDto accountContext(List<AccountContextWorkspaceDto> workspaces) {
+        AccountContextDto dto = new AccountContextDto();
+        dto.setAccountId("account-1");
+        dto.setUsername("ali");
+        dto.setLocaleType(LocaleType.TR);
+        dto.setTimeZone("Europe/Istanbul");
+        dto.setNow(ZonedDateTime.parse("2026-12-08T10:15:30.123+03:00[Europe/Istanbul]"));
+        dto.setPreferredWorkspaceId("workspace-1");
+        dto.setPreferredTeamId("team-1");
+        dto.setWorkspaces(workspaces);
+        return dto;
+    }
+
+    private AccountContextWorkspaceDto workspace(List<WorkspaceMemberDto> members) {
+        WorkspaceDto workspace = new WorkspaceDto();
+        workspace.setWorkspaceId("workspace-1");
+        workspace.setUsername("acme");
+        workspace.setTitle("Acme");
+        workspace.setTier(WorkspaceTier.PRO);
+        DetailedWorkspaceMemberDto membership = new DetailedWorkspaceMemberDto();
+        membership.setWorkspaceId("workspace-1");
+        membership.setRole(WorkspaceAccountRoleType.OWNER);
+        membership.setWorkspace(workspace);
+        AccountContextWorkspaceDto dto = new AccountContextWorkspaceDto();
+        dto.setMembership(membership);
+        dto.setMemberCount(2L);
+        dto.setMembers(members);
+        dto.setTeams(List.of(team()));
+        return dto;
+    }
+
+    private AccountContextTeamDto team() {
+        TeamDto team = new TeamDto();
+        team.setTeamId("team-1");
+        team.setName("Engineering");
+        team.setTag("ENG");
+        TeamMemberDto membership = new TeamMemberDto();
+        membership.setRole(TeamMemberRoleType.ADMIN);
+        membership.setTeam(team);
+        TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
+        status.setTeamWorkflowStatusId("status-1");
+        status.setName("Backlog");
+        status.setWorkflowStateGroup(TeamWorkflowStateGroup.BACKLOG);
+        TopicDto topic = new TopicDto();
+        topic.setTopicId("topic-1");
+        topic.setName("Bug");
+        TaskCustomFieldOptionDto option = new TaskCustomFieldOptionDto();
+        option.setTaskCustomFieldOptionId("option-1");
+        option.setLabel("One");
+        TaskCustomFieldDto field = new TaskCustomFieldDto();
+        field.setTaskCustomFieldId("field-1");
+        field.setTeamId("team-1");
+        field.setName("Points");
+        field.setFieldType(TaskCustomFieldType.NUMBER);
+        field.setRequired(Boolean.TRUE);
+        field.setAllowMultipleValues(Boolean.FALSE);
+        field.setMaxDecimalPlaces(2);
+        field.setActiveOptions(List.of(option));
+        AccountContextTeamDto dto = new AccountContextTeamDto();
+        dto.setMembership(membership);
+        dto.setWorkflowStatuses(List.of(status));
+        dto.setTopics(List.of(topic));
+        dto.setWorkspaceAndTeamCustomFieldsCombined(List.of(field));
+        return dto;
+    }
+
+    private WorkspaceMemberDto member(String accountId, String username) {
+        WorkspaceMemberDto member = new WorkspaceMemberDto();
+        member.setAccountId(accountId);
+        if (Objects.nonNull(username)) {
+            AccountDto account = new AccountDto();
+            account.setUsername(username);
+            member.setAccount(account);
+        }
+        return member;
+    }
+}

@@ -1,0 +1,15 @@
+INSERT INTO task (task_id, workspace_id, team_id, owner_id, workflow_status_id, team_tag_no, title, idate) VALUES ('it-board-task-docs', 'it-workspace', 'it-team', 'it-account-owner', 'it-status-not-started', 1, 'Write board docs', TIMESTAMP '2026-01-01 09:00:00');
+INSERT INTO task (task_id, workspace_id, team_id, owner_id, workflow_status_id, team_tag_no, title, idate) VALUES ('it-board-task-api', 'it-workspace', 'it-team', 'it-account-member', 'it-status-started', 2, 'Build board api', TIMESTAMP '2026-01-01 09:01:00');
+INSERT INTO task (task_id, workspace_id, team_id, owner_id, workflow_status_id, team_tag_no, title, idate) VALUES ('it-board-task-release', 'it-workspace', 'it-team', 'it-account-owner', 'it-status-completed', 3, 'Release board', TIMESTAMP '2026-01-01 09:02:00');
+INSERT INTO task (task_id, workspace_id, team_id, owner_id, workflow_status_id, team_tag_no, title, idate) VALUES ('it-board-task-free', 'it-workspace', 'it-team', 'it-account-owner', 'it-status-backlog', 4, 'Task on no board', TIMESTAMP '2026-01-01 09:03:00');
+
+INSERT INTO task_board (task_board_id, workspace_id, team_id, owner_id, title, state, color, idate) VALUES ('it-board-sprint', 'it-workspace', 'it-team', 'it-account-owner', 'Sprint One', 0, '1C7ED6', TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO task_board (task_board_id, workspace_id, team_id, owner_id, title, state, idate) VALUES ('it-board-roadmap', 'it-workspace', 'it-team', 'it-account-owner', 'Roadmap', 0, TIMESTAMP '2026-01-02 10:00:00');
+INSERT INTO task_board (task_board_id, workspace_id, team_id, owner_id, title, state, idate) VALUES ('it-board-closed', 'it-workspace', 'it-team', 'it-account-owner', 'Closed Sprint', 1, TIMESTAMP '2026-01-03 10:00:00');
+INSERT INTO task_board (task_board_id, workspace_id, team_id, owner_id, title, state, idate, passive_id) VALUES ('it-board-deleted', 'it-workspace', 'it-team', 'it-account-owner', 'Deleted Sprint', 0, TIMESTAMP '2026-01-04 10:00:00', 'it-board-passive');
+INSERT INTO task_board (task_board_id, workspace_id, team_id, owner_id, title, state, idate) VALUES ('it-board-outsider', 'it-workspace-outsider', 'it-team-outsider', 'it-account-outsider', 'Outsider Sprint', 0, TIMESTAMP '2026-01-05 10:00:00');
+
+INSERT INTO task_board_entry (task_board_entry_id, task_board_id, task_id, "order", idate) VALUES ('it-board-entry-docs', 'it-board-sprint', 'it-board-task-docs', 0, TIMESTAMP '2026-01-06 10:00:00');
+INSERT INTO task_board_entry (task_board_entry_id, task_board_id, task_id, "order", idate) VALUES ('it-board-entry-api', 'it-board-sprint', 'it-board-task-api', 1, TIMESTAMP '2026-01-06 10:01:00');
+INSERT INTO task_board_entry (task_board_entry_id, task_board_id, task_id, "order", idate) VALUES ('it-board-entry-release', 'it-board-sprint', 'it-board-task-release', 2, TIMESTAMP '2026-01-06 10:02:00');
+INSERT INTO task_board_entry (task_board_entry_id, task_board_id, task_id, "order", idate) VALUES ('it-board-entry-closed', 'it-board-closed', 'it-board-task-docs', 0, TIMESTAMP '2026-01-06 10:03:00');

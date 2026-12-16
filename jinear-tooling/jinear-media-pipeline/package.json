@@ -11,6 +11,14 @@
     "tutorials": "tsx src/tutorials/runTutorials.ts",
     "mcp-call": "tsx src/mcp/runMcpCall.ts",
     "mcp-capture": "tsx src/mcp/runMcpCapture.ts",
+    "ph-capture": "tsx src/productHunt/runProductHuntCapture.ts",
+    "ph-recordings": "tsx src/productHunt/runProductHuntRecordings.ts",
+    "ph-gallery": "tsx src/productHunt/runProductHuntGallery.ts",
+    "ph-gallery-motion": "tsx src/productHunt/runProductHuntGalleryMotion.ts",
+    "ph-thumbnails": "tsx src/productHunt/runProductHuntThumbnails.ts",
+    "ph-films": "tsx src/productHunt/runProductHuntFilms.ts",
+    "ph-video-thumbnails": "tsx src/productHunt/runProductHuntVideoThumbnails.ts",
+    "ph-index": "tsx src/productHunt/runProductHuntIndex.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

@@ -1,0 +1,1 @@
+DELETE FROM token WHERE token_id IN ('jpa-auth-token-old', 'jpa-auth-token-new', 'jpa-auth-token-expired', 'jpa-auth-token-passive', 'jpa-auth-token-other-type', 'jpa-auth-token-other-object', 'jpa-auth-token-almost');

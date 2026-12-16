@@ -1,10 +1,14 @@
 package co.jinear.core.controller.advice;
 
+import co.jinear.core.controller.oauth.provider.OauthDiscoveryController;
+import co.jinear.core.controller.oauth.provider.OauthTokenController;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.response.oauth.OauthErrorResponse;
 import co.jinear.core.service.oauth.provider.OauthErrorMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,11 +17,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * Renders OAuth endpoint failures as the RFC 6749 error body, rather than the Jinear
- * {@code BaseResponse} envelope {@code GeneralApiAdvice} produces. Scoped to the OAuth
- * provider controllers so no other endpoint changes shape.
+ * {@code BaseResponse} envelope {@code GeneralApiAdvice} produces. Scoped to the endpoints
+ * OAuth clients call: the consent, connection and admin endpoints serve jinear-app and keep
+ * the {@code BaseResponse} envelope.
  */
 @Slf4j
-@RestControllerAdvice(basePackages = "co.jinear.core.controller.oauth.provider")
+@Order(Ordered.HIGHEST_PRECEDENCE)
+@RestControllerAdvice(assignableTypes = {OauthTokenController.class, OauthDiscoveryController.class})
 @RequiredArgsConstructor
 public class OauthApiAdvice {
 

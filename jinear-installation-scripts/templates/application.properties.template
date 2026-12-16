@@ -147,7 +147,6 @@ fe.workspace-invitation-url=${FE_PATH}/engage/workspace-invitation?token={token}
 fe.home-url=${FE_PATH}/home
 fe.workspace-calendar-url=${FE_PATH}/{workspaceUsername}/calendar
 fe.account-delete-url=${FE_PATH}/engage/delete-account-complete?token={token}
-fe.mobile-login-redirect=${FE_PATH}/mobile-redirect
 fe.oauth-consent-url=${OAUTH_CONSENT_URL:not-configured}
 
 # ===============================

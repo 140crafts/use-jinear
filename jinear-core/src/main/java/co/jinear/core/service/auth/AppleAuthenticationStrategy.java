@@ -1,5 +1,6 @@
 package co.jinear.core.service.auth;
 
+import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
@@ -13,6 +14,7 @@ import co.jinear.core.service.account.AccountRoleService;
 import co.jinear.core.service.auth.apple.AppleUserOperationService;
 import co.jinear.core.service.client.apple.SignInWithAppleCallerService;
 import co.jinear.core.service.client.apple.model.IdTokenPayload;
+import co.jinear.core.validator.account.AccountRegistrationValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -34,10 +36,12 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     private final AccountInitializeService accountInitializeService;
     private final AccountEmailOwnershipService accountEmailOwnershipService;
     private final AccountRoleService accountRoleService;
+    private final AccountRegistrationValidator accountRegistrationValidator;
 
     @Override
     public AuthResponseVo auth(AuthVo authVo) {
         IdTokenPayload idTokenPayload = signInWithAppleCallerService.appleAuth(authVo.getCode(), authVo.getWebClient());
+        validateEmailIsVerified(idTokenPayload);
         AccountDto accountDto = retrieveAccount(idTokenPayload, authVo.getLocale());
         Collection<GrantedAuthority> grantedAuthorities = retrieveAuthorities(accountDto.getAccountId());
         return new AuthResponseVo(accountDto.getAccountId(), authVo.getLocale(), grantedAuthorities);
@@ -46,6 +50,14 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     @Override
     public ProviderType getType() {
         return ProviderType.SIGN_IN_WITH_APPLE;
+    }
+
+    private void validateEmailIsVerified(IdTokenPayload idTokenPayload) {
+        boolean isEmailVerified = Boolean.TRUE.equals(idTokenPayload.getEmailVerified());
+        if (!isEmailVerified) {
+            log.info("Apple login is refused because the apple email is not verified.");
+            throw new NoAccessException();
+        }
     }
 
     private Collection<GrantedAuthority> retrieveAuthorities(String accountId) {
@@ -71,6 +83,7 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     }
 
     private AccountDto registerAccount(IdTokenPayload idTokenPayload, LocaleType locale) {
+        accountRegistrationValidator.validateRegistrationIsOpen();
         AccountInitializeVo accountInitializeVo = mapAccountInitializeVo(idTokenPayload, locale);
         AccountDto accountDto = accountInitializeService.initializeAccount(accountInitializeVo);
         appleUserOperationService.initialize(idTokenPayload, accountDto.getAccountId());

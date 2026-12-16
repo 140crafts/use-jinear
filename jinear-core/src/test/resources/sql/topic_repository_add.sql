@@ -1,0 +1,4 @@
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, idate) VALUES ('jpa-topic-backend', 'jpa-workspace', 'jpa-team', 'jpa-account', 'Backend', 'be', TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, idate) VALUES ('jpa-topic-frontend', 'jpa-workspace', 'jpa-team', 'jpa-account', 'Frontend', 'fe', TIMESTAMP '2026-01-02 10:00:00');
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, passive_id, idate) VALUES ('jpa-topic-deleted', 'jpa-workspace', 'jpa-team', 'jpa-account', 'Deleted', 'del', 'jpa-passive', TIMESTAMP '2026-01-03 10:00:00');
+INSERT INTO topic (topic_id, workspace_id, team_id, owner_id, name, tag, idate) VALUES ('jpa-topic-other-team', 'jpa-workspace', 'jpa-other-team', 'jpa-account', 'Design', 'ds', TIMESTAMP '2026-01-04 10:00:00');

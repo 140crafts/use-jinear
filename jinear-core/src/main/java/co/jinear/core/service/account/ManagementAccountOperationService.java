@@ -7,6 +7,7 @@ import co.jinear.core.model.entity.account.AccountRole;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
 import co.jinear.core.model.vo.account.password.AccountPasswordVo;
+import co.jinear.core.system.NormalizeHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,7 @@ public class ManagementAccountOperationService {
                 return;
             }
 
-            String adminEmail = genericJinearProperties.getAdminEmail();
+            String adminEmail = NormalizeHelper.normalizeEmail(genericJinearProperties.getAdminEmail());
             String adminPassword = genericJinearProperties.getAdminPassword();
 
             if (!StringUtils.hasText(adminEmail) || !StringUtils.hasText(adminPassword)) {
@@ -63,7 +64,7 @@ public class ManagementAccountOperationService {
 
     private void revokeAdminRoleFromOtherAccounts(List<AccountRole> currentAdminRoles, String adminEmail) {
         currentAdminRoles.stream()
-                .filter(accountRole -> !adminEmail.equalsIgnoreCase(accountRole.getAccount().getEmail()))
+                .filter(accountRole -> !hasAdminEmail(accountRole.getAccount(), adminEmail))
                 .forEach(accountRole -> {
                     log.info("Revoking admin role, email does not match configured admin. accountId: {}",
                             accountRole.getAccount().getAccountId());
@@ -80,9 +81,14 @@ public class ManagementAccountOperationService {
     private Optional<String> findCurrentAdminAccountId(List<AccountRole> currentAdminRoles, String adminEmail) {
         return currentAdminRoles.stream()
                 .map(AccountRole::getAccount)
-                .filter(account -> adminEmail.equalsIgnoreCase(account.getEmail()))
+                .filter(account -> hasAdminEmail(account, adminEmail))
                 .map(Account::getAccountId)
                 .findFirst();
+    }
+
+    private boolean hasAdminEmail(Account account, String normalizedAdminEmail) {
+        String normalizedAccountEmail = NormalizeHelper.normalizeEmail(account.getEmail());
+        return normalizedAdminEmail.equals(normalizedAccountEmail);
     }
 
     private Optional<String> promoteExistingAccount(String adminEmail) {

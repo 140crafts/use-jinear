@@ -157,6 +157,36 @@ conversation between Claude and the demo workspace. To make a new one:
    `mcp-note-phone` for phones. The phone screenshot is 390 x 705 at a device scale factor of 2,
    with the note text under the editor toolbar, and it has only 480 and 780 pixel wide files.
 
+## Product Hunt media
+
+These commands make the launch media for Product Hunt in `out/product-hunt/`. Open
+`out/product-hunt/index.html` to see all of it, and read `out/product-hunt/GROUPINGS.md` for the
+suggested sets. Give the profile name first, for example `yarn ph-capture dev --only search`.
+
+| Command                  | What it does                                                                 | Output                               |
+|--------------------------|------------------------------------------------------------------------------|--------------------------------------|
+| `yarn ph-capture`        | Takes the light and dark screenshots, the theme stills and the phone shots.  | `out/product-hunt/public/`           |
+| `yarn ph-recordings`     | Records the product clips and the theme clip in light and dark, with the pointer path for the camera. | `out/product-hunt/public/recordings/` |
+| `yarn ph-gallery`        | Renders the 1270 x 760 gallery images in five looks: paper, studio, cream, ember and night. | `out/product-hunt/gallery/`          |
+| `yarn ph-gallery-motion` | Renders moving gallery images as GIF and MP4.                                | `out/product-hunt/gallery-motion/`   |
+| `yarn ph-thumbnails`     | Renders the 240 x 240 thumbnails, as PNG and as GIF.                         | `out/product-hunt/thumbnails/`       |
+| `yarn ph-films`          | Renders the launch films at 1920 x 1080. `--only` selects films, `--preview 3,12` renders stills at these seconds, `--scale 2` renders 4K. | `out/product-hunt/videos/`           |
+| `yarn ph-video-thumbnails` | Renders the 1280 x 720 YouTube thumbnails for the launch film, with a 168 px preview of each. | `out/product-hunt/videos/youtube-thumbnails/` |
+| `yarn ph-index`          | Writes `index.html` and `GROUPINGS.md`.                                      | `out/product-hunt/`                  |
+
+`ph-gallery` and `ph-gallery-motion` accept `--look` and `--slide`, and `ph-thumbnails` accepts
+`--only`. `ph-capture` and `ph-recordings` accept `--appearance light,dark` and `--only`. The
+studio look (Apple-like) is in `src/productHunt/video/StudioGallerySlide.tsx` and
+`StudioStage.tsx`. The gallery slides are in
+`src/productHunt/video/slides.ts`, the films in `src/productHunt/video/filmStoryboards.ts` and the
+suggested sets in `src/productHunt/productHuntBundles.ts`.
+
+A full run:
+
+```bash
+yarn ph-capture dev && yarn ph-recordings dev && yarn ph-gallery && yarn ph-gallery-motion && yarn ph-thumbnails && yarn ph-films && yarn ph-video-thumbnails && yarn ph-index
+```
+
 ## Upload
 
 The site reads the files from

@@ -6675,6 +6675,10 @@ const translations = {
         en: "Update Password",
         tr: "Şifreyi Güncelle"
     },
+    adminAccountRowChangeEmail: {
+        en: "Change Email",
+        tr: "Emaili Değiştir"
+    },
     adminAccountRowWorkspaces: {
         en: "Workspaces",
         tr: "Çalışma Alanları"
@@ -6694,6 +6698,18 @@ const translations = {
     adminAccountPasswordUpdatedToast: {
         en: "Password updated.",
         tr: "Şifre güncellendi."
+    },
+    adminAccountEmailModalTitle: {
+        en: "Change Email",
+        tr: "Emaili Değiştir"
+    },
+    adminAccountEmailModalInfoText: {
+        en: "Enter a new email for this account. If mail is set up on this instance, the account must confirm the new email at the next sign in. If another account uses this email, change the email of that account first.",
+        tr: "Bu hesap için yeni bir email girin. Bu instance üzerinde mail ayarlıysa, hesap bir sonraki girişte yeni emaili doğrulamalı. Bu emaili başka bir hesap kullanıyorsa, önce o hesabın emailini değiştirin."
+    },
+    adminAccountEmailUpdatedToast: {
+        en: "Email updated.",
+        tr: "Email güncellendi."
     },
     adminAccountWorkspacesModalTitle: {
         en: "Workspace Memberships",

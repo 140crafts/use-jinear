@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import type {AccountDto} from "@/model/be/jinear-core";
-import {useAdminUpdateAccountPasswordMutation} from "@/store/api/adminAccountApi";
+import {useAdminUpdateAccountEmailMutation, useAdminUpdateAccountPasswordMutation} from "@/store/api/adminAccountApi";
 import {
     changeLoadingModalVisibility,
     closeBasicTextInputModal,
@@ -22,17 +22,52 @@ interface AdminAccountRowProps {
 const AdminAccountRow: React.FC<AdminAccountRowProps> = ({account}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
-    const [adminUpdateAccountPassword, {isLoading, isSuccess}] = useAdminUpdateAccountPasswordMutation();
+    const [adminUpdateAccountPassword, {
+        isLoading: isPasswordUpdateLoading,
+        isSuccess: isPasswordUpdateSuccess
+    }] = useAdminUpdateAccountPasswordMutation();
+    const [adminUpdateAccountEmail, {
+        isLoading: isEmailUpdateLoading,
+        isSuccess: isEmailUpdateSuccess
+    }] = useAdminUpdateAccountEmailMutation();
 
     useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isLoading}));
-    }, [isLoading]);
+        dispatch(changeLoadingModalVisibility({visible: isPasswordUpdateLoading}));
+    }, [isPasswordUpdateLoading]);
 
     useEffect(() => {
-        if (isSuccess) {
+        if (isPasswordUpdateSuccess) {
             toast(t("adminAccountPasswordUpdatedToast"));
         }
-    }, [isSuccess]);
+    }, [isPasswordUpdateSuccess]);
+
+    useEffect(() => {
+        dispatch(changeLoadingModalVisibility({visible: isEmailUpdateLoading}));
+    }, [isEmailUpdateLoading]);
+
+    useEffect(() => {
+        if (isEmailUpdateSuccess) {
+            toast(t("adminAccountEmailUpdatedToast"));
+        }
+    }, [isEmailUpdateSuccess]);
+
+    const onEmailSubmit = (email: string) => {
+        dispatch(closeBasicTextInputModal());
+        adminUpdateAccountEmail({accountId: account.accountId, body: {email: email.trim()}});
+    };
+
+    const popEmailModal = () => {
+        dispatch(
+            popBasicTextInputModal({
+                visible: true,
+                title: t("adminAccountEmailModalTitle"),
+                infoText: t("adminAccountEmailModalInfoText"),
+                inputType: "email",
+                initialText: account.email,
+                onSubmit: onEmailSubmit
+            })
+        );
+    };
 
     const onPasswordSubmit = (newPassword: string) => {
         dispatch(closeBasicTextInputModal());
@@ -65,6 +100,10 @@ const AdminAccountRow: React.FC<AdminAccountRowProps> = ({account}) => {
             <td className={styles.dateCell}>{format(new Date(account.createdDate), t("dateTimeFormat"))}</td>
             <td className={styles.actionsCell}>
                 <div className={styles.actionsContainer}>
+                    <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled}
+                            onClick={popEmailModal}>
+                        {t("adminAccountRowChangeEmail")}
+                    </Button>
                     <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled}
                             onClick={popPasswordModal}>
                         {t("adminAccountRowUpdatePassword")}
