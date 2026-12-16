@@ -16,6 +16,191 @@ turning a new feature on, not for keeping the server running.
 
 ---
 
+## v0.1.1691
+
+Most instances have nothing to do. This release writes every account email in lower case,
+and for most instances that is the whole change. More happens only when two accounts have
+the same email in a different letter case, for example `Ada@example.com` and
+`ada@example.com`.
+
+If your instance has a few accounts and you know that no two of them share an email, make
+a backup and pull as usual:
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+If your instance has many accounts, or if you are not sure, follow the steps below. They
+make sure that the upgrade is safe for your accounts. The check in step 2 only reads the
+database, and if it finds no shared email, the rest is the same as above.
+
+### Before you pull: check for shared emails
+
+You cannot roll back this release without a database backup. Make the backup in step 1,
+and keep it until the new version works.
+
+From this release, an email belongs to one account, in any letter case. On the first
+start, Liquibase writes each account email and each workspace invitation email in lower
+case, with no spaces at the ends. The old letter case is not kept.
+
+When two accounts have emails that differ only in letter case, no account keeps the
+email. Each account with that email gets a new email that ends with `+dup1`, `+dup2` and so on, the oldest
+account first. Each account keeps its password, its workspaces and its data.
+
+#### 1. Make a backup
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+ls .backups
+```
+
+The newest folder in `.backups` holds this backup. Write down its name. A rollback needs
+it.
+
+#### 2. Find the accounts that share an email
+
+```bash
+docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+WITH active_account AS (
+    SELECT account_id, email, email_confirmed, idate,
+           lower(trim(email)) AS normalized_email
+    FROM account
+    WHERE ghost = false AND passive_id IS NULL AND trim(email) <> ''
+),
+shared_email AS (
+    SELECT normalized_email
+    FROM active_account
+    GROUP BY normalized_email
+    HAVING count(*) > 1
+)
+SELECT a.account_id,
+       a.email AS email_now,
+       a.normalized_email || '+dup' || row_number() OVER (
+           PARTITION BY a.normalized_email ORDER BY a.idate, a.account_id) AS email_after_upgrade,
+       a.idate::date AS created,
+       a.email_confirmed,
+       (SELECT count(*) FROM workspace_member wm
+         WHERE wm.account_id = a.account_id AND wm.passive_id IS NULL) AS workspaces,
+       (SELECT max(s.idate)::date FROM session_info s
+         WHERE s.account_id = a.account_id) AS last_login,
+       EXISTS (SELECT 1 FROM account_role r
+         WHERE r.account_id = a.account_id AND r.role = 'ADMIN'
+           AND r.passive_id IS NULL) AS instance_admin
+FROM active_account a
+JOIN shared_email USING (normalized_email)
+ORDER BY a.normalized_email, a.idate, a.account_id;
+SQL
+```
+
+If the result has no rows, go to step 3.
+
+Each row is an account that gets the new email in `email_after_upgrade`. Use `created`,
+`email_confirmed`, `workspaces` and `last_login` to choose the account that keeps the
+email.
+
+A row with `instance_admin` = `t` is the instance admin. Fix its email before you pull. If
+you do not, the server makes a new, empty admin account for `MANAGEMENT_ADMIN_EMAIL` when it
+starts, and your admin account loses the admin role. Give each other account with that
+email an address that no account has:
+
+```bash
+docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+UPDATE account SET email = 'ada+old@example.com' WHERE account_id = 'ACCOUNT_ID';
+SQL
+```
+
+Each command must answer `UPDATE 1`. Then run the check again: the admin email must not be
+in the result. You can fix the other emails the same way now, or in the app after the pull
+(step 4).
+
+#### 3. Pull
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+#### 4. Give each email back to one account
+
+Only if step 2 found rows. Sign in as the instance admin and open **Instance Settings >
+Accounts**. For each email that ends with `+dup`, click **Change Email** on the account
+that keeps it, and type the email without `+dup`. Give the other accounts their own
+addresses, or let them keep the `+dup` email.
+
+Do this soon after the upgrade. Until then, the people of these accounts sign in with the
+`+dup` email and their password. A sign-in with Google, Apple or a login code with the old
+email can make a new, empty account, and that account then has the email.
+
+If the instance sends mail, the new email is not confirmed. At the next password login, the
+member types a code from a mail to that address. Without mail, the email counts as
+confirmed.
+
+Change Email does not change the email of the instance admin account.
+`MANAGEMENT_ADMIN_EMAIL` sets it.
+
+#### If the admin email got `+dup`
+
+Sign in with `MANAGEMENT_ADMIN_EMAIL` and `MANAGEMENT_ADMIN_PASSWORD`. That is a new, empty
+account with the admin role. Your earlier admin account has a `+dup` email, and it keeps
+its password and its workspaces. To make it the admin again, set `MANAGEMENT_ADMIN_EMAIL` in
+`.env` to its `+dup` email, then run `docker compose up -d`. Its password then becomes
+`MANAGEMENT_ADMIN_PASSWORD`.
+
+### A setting you can delete (optional)
+
+`fe.mobile-login-redirect` in `.config/application.properties` is no longer read. The
+server starts with or without the line.
+
+### API
+
+If you have your own scripts that call the API, check them for these changes:
+
+- `POST /v1/auth/mobile-login` and `POST /v1/auth/single-use-token` are removed.
+- Account emails are stored in lower case. An email in any letter case finds the same
+  account.
+- `PUT /v1/admin/account/{accountId}/email` with the body `{email}` is new, for the
+  instance admin. It fails with `16007` when another account has the email, and with
+  `16008` for the account of `MANAGEMENT_ADMIN_EMAIL`.
+- The status of a task must be a status of the team of the task. Another status fails with
+  `18501`.
+- To change the state or the color of a task board, an account must be a team admin, a
+  workspace admin or the workspace owner.
+- Only the owner of a calendar adds or removes its members:
+  `POST` and `DELETE /v1/calendar/member/{calendarId}/manage/{accountId}`.
+
+### Rolling back
+
+A rollback restores the backup that you made before the pull, so the changes made after
+the backup are lost. Do not start the previous version on the upgraded database: it
+compares emails with their letter case, and a sign-in can make a second account.
+
+Pin the previous images of `jinear-core` and `jinear-app`:
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-core:v0.1.1690
+```
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-app:v0.1.1690
+```
+
+Then restore the backup. `FOLDER` is the folder of that backup in `.backups` (the folder
+names start with the date and time), and `DATABASE` is the value of `POSTGRES_DB` in
+`.env`. Make sure that the first command shows the file before you run the others.
+
+```bash
+cd ~/jinear
+ls -l .backups/FOLDER/DATABASE.sql.gz
+docker compose stop jinear-core
+docker exec jinear-db sh -c 'dropdb -U "$POSTGRES_USER" --force "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+gunzip -c .backups/FOLDER/DATABASE.sql.gz | docker exec -i jinear-db sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /dev/null
+docker compose up -d
+```
+
+---
+
 ## v0.1.1690
 
 Nothing has to change before you pull.
