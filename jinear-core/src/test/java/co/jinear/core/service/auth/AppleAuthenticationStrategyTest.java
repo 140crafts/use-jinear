@@ -18,7 +18,6 @@ import co.jinear.core.service.client.apple.SignInWithAppleCallerService;
 import co.jinear.core.service.client.apple.model.IdTokenPayload;
 import co.jinear.core.validator.account.AccountRegistrationValidator;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
@@ -172,7 +171,6 @@ class AppleAuthenticationStrategyTest extends BaseTest {
     }
 
     @Test
-    @Disabled("JIN-628")
     void should_not_log_in_to_existing_account_when_apple_email_is_not_verified() {
         IdTokenPayload idTokenPayload = buildIdTokenPayload();
         idTokenPayload.setEmailVerified(Boolean.FALSE);
@@ -187,10 +185,24 @@ class AppleAuthenticationStrategyTest extends BaseTest {
         verifyNoInteractions(accountEmailOwnershipService, accountRoleService, accountInitializeService, appleUserOperationService);
     }
 
+    @Test
+    void should_not_log_in_or_register_when_apple_token_has_no_email_verified_claim() {
+        IdTokenPayload idTokenPayload = buildIdTokenPayload();
+        idTokenPayload.setEmailVerified(null);
+        AuthVo authVo = buildAuthVo(Boolean.FALSE);
+        when(signInWithAppleCallerService.appleAuth(AUTHORIZATION_CODE, false)).thenReturn(idTokenPayload);
+
+        assertThatThrownBy(() -> appleAuthenticationStrategy.auth(authVo))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(accountRetrieveService, accountEmailOwnershipService, accountRoleService, accountInitializeService, appleUserOperationService);
+    }
+
     private IdTokenPayload buildIdTokenPayload() {
         IdTokenPayload idTokenPayload = new IdTokenPayload();
         idTokenPayload.setEmail(APPLE_EMAIL);
         idTokenPayload.setSub(APPLE_SUB);
+        idTokenPayload.setEmailVerified(Boolean.TRUE);
         return idTokenPayload;
     }
 

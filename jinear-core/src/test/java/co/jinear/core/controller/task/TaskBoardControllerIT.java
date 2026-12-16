@@ -264,6 +264,45 @@ class TaskBoardControllerIT extends BaseIT {
     }
 
     @Test
+    void should_refuse_task_board_state_update_when_account_is_only_team_member() {
+        TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setState(TaskBoardStateType.CLOSED);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/state")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getState()).isEqualTo(TaskBoardStateType.OPEN);
+    }
+
+    @Test
+    void should_refuse_task_board_color_update_when_account_is_only_team_member() {
+        String colorBeforeUpdate = retrieveTaskBoard(SPRINT_BOARD_ID).getColor();
+        TaskBoardUpdateColorRequest request = new TaskBoardUpdateColorRequest();
+        request.setTaskBoardId(SPRINT_BOARD_ID);
+        request.setColor("37B24D");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TASK_BOARD_BASE_URL + "/update/color")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
+        assertThat(persistedTaskBoardDto.getColor()).isEqualTo(colorBeforeUpdate);
+    }
+
+    @Test
     void should_update_task_board_color() {
         TaskBoardUpdateColorRequest request = new TaskBoardUpdateColorRequest();
         request.setTaskBoardId(SPRINT_BOARD_ID);

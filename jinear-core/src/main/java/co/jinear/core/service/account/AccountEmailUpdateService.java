@@ -1,5 +1,6 @@
 package co.jinear.core.service.account;
 
+import co.jinear.core.config.properties.GenericJinearProperties;
 import co.jinear.core.config.properties.MailProperties;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
@@ -13,6 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,12 +31,15 @@ public class AccountEmailUpdateService {
     private final AccountUpdateService accountUpdateService;
     private final TokenService tokenService;
     private final MailProperties mailProperties;
+    private final GenericJinearProperties genericJinearProperties;
 
     @Transactional
     public void updateEmail(String accountId, String email, String updatedByAccountId) {
         log.info("Update email has started. accountId: {}, updatedByAccountId: {}", accountId, updatedByAccountId);
         String normalizedEmail = NormalizeHelper.normalizeEmail(email);
-        validateAccountIsNotDeleted(accountId);
+        AccountDto accountDto = accountRetrieveService.retrieve(accountId);
+        validateAccountIsNotDeleted(accountDto);
+        validateAccountIsNotConfiguredAdminAccount(accountDto);
         validateEmailIsNotUsedByAnotherAccount(accountId, normalizedEmail);
         boolean emailConfirmed = !mailProperties.isMailConfigured();
         accountUpdateService.updateEmailAndEmailConfirmed(accountId, normalizedEmail, emailConfirmed);
@@ -42,11 +47,24 @@ public class AccountEmailUpdateService {
         log.info("Update email has finished. accountId: {}, emailConfirmed: {}", accountId, emailConfirmed);
     }
 
-    private void validateAccountIsNotDeleted(String accountId) {
-        AccountDto accountDto = accountRetrieveService.retrieve(accountId);
+    private void validateAccountIsNotDeleted(AccountDto accountDto) {
         if (Boolean.TRUE.equals(accountDto.getGhost())) {
             throw new NotFoundException();
         }
+    }
+
+    private void validateAccountIsNotConfiguredAdminAccount(AccountDto accountDto) {
+        if (isConfiguredAdminAccount(accountDto)) {
+            log.info("Update email is refused because the account is the configured admin account. accountId: {}", accountDto.getAccountId());
+            throw new BusinessException("account.configured-admin-email-change-not-allowed");
+        }
+    }
+
+    private boolean isConfiguredAdminAccount(AccountDto accountDto) {
+        boolean managementEnabled = Boolean.TRUE.equals(genericJinearProperties.getManagementEnabled());
+        String normalizedAdminEmail = NormalizeHelper.normalizeEmail(genericJinearProperties.getAdminEmail());
+        String normalizedAccountEmail = NormalizeHelper.normalizeEmail(accountDto.getEmail());
+        return managementEnabled && StringUtils.hasText(normalizedAdminEmail) && normalizedAdminEmail.equals(normalizedAccountEmail);
     }
 
     private void validateEmailIsNotUsedByAnotherAccount(String accountId, String normalizedEmail) {

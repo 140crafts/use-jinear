@@ -1,5 +1,6 @@
 package co.jinear.core.service.account;
 
+import co.jinear.core.config.properties.GenericJinearProperties;
 import co.jinear.core.config.properties.MailProperties;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
@@ -30,6 +31,9 @@ class AccountEmailUpdateServiceTest extends BaseTest {
     private static final String ADMIN_ACCOUNT_ID = "admin-account-1";
     private static final String EMAIL_WITH_CAPITAL_LETTERS_AND_SPACES = " New@Jinear.TEST ";
     private static final String NORMALIZED_EMAIL = "new@jinear.test";
+    private static final String CURRENT_EMAIL = "current@jinear.test";
+    private static final String CONFIGURED_ADMIN_EMAIL = "admin@jinear.test";
+    private static final String CONFIGURED_ADMIN_EMAIL_WITH_CAPITAL_LETTERS_AND_SPACES = " Admin@Jinear.TEST ";
     private static final String CONFIRM_EMAIL_TOKEN_ID = "confirm-email-token-1";
     private static final String RESET_PASSWORD_TOKEN_ID = "reset-password-token-1";
 
@@ -41,17 +45,22 @@ class AccountEmailUpdateServiceTest extends BaseTest {
     private TokenService tokenService;
 
     private MailProperties mailProperties;
+    private GenericJinearProperties genericJinearProperties;
     private AccountEmailUpdateService accountEmailUpdateService;
 
     @BeforeEach
     void setUp() {
         mailProperties = new MailProperties();
         mailProperties.setMailHost("smtp.real-host.com");
+        genericJinearProperties = new GenericJinearProperties();
+        genericJinearProperties.setManagementEnabled(Boolean.TRUE);
+        genericJinearProperties.setAdminEmail(CONFIGURED_ADMIN_EMAIL_WITH_CAPITAL_LETTERS_AND_SPACES);
         accountEmailUpdateService = new AccountEmailUpdateService(
                 accountRetrieveService,
                 accountUpdateService,
                 tokenService,
-                mailProperties
+                mailProperties,
+                genericJinearProperties
         );
     }
 
@@ -129,6 +138,36 @@ class AccountEmailUpdateServiceTest extends BaseTest {
         verifyNoInteractions(accountUpdateService, tokenService);
     }
 
+    @Test
+    void should_refuse_email_change_of_configured_admin_account() {
+        givenAccountWithEmail(ACCOUNT_ID, CONFIGURED_ADMIN_EMAIL);
+
+        assertThatThrownBy(() -> accountEmailUpdateService.updateEmail(ACCOUNT_ID, NORMALIZED_EMAIL, ADMIN_ACCOUNT_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.configured-admin-email-change-not-allowed");
+
+        verify(accountRetrieveService, never()).retrieveByEmailOptional(anyString());
+        verifyNoInteractions(accountUpdateService, tokenService);
+    }
+
+    @Test
+    void should_store_email_of_account_with_configured_admin_email_when_management_is_disabled() {
+        genericJinearProperties.setManagementEnabled(Boolean.FALSE);
+        givenAccountWithEmail(ACCOUNT_ID, CONFIGURED_ADMIN_EMAIL);
+        when(accountRetrieveService.retrieveByEmailOptional(NORMALIZED_EMAIL)).thenReturn(Optional.empty());
+        when(tokenService.retrieveValidTokenWithRelatedObject(anyString(), any(TokenType.class))).thenReturn(Optional.empty());
+
+        accountEmailUpdateService.updateEmail(ACCOUNT_ID, NORMALIZED_EMAIL, ADMIN_ACCOUNT_ID);
+
+        verify(accountUpdateService).updateEmailAndEmailConfirmed(ACCOUNT_ID, NORMALIZED_EMAIL, false);
+    }
+
+    private void givenAccountWithEmail(String accountId, String email) {
+        AccountDto accountDto = buildAccount(accountId, Boolean.FALSE);
+        accountDto.setEmail(email);
+        when(accountRetrieveService.retrieve(accountId)).thenReturn(accountDto);
+    }
+
     private void givenAccount(String accountId, Boolean ghost) {
         AccountDto accountDto = buildAccount(accountId, ghost);
         when(accountRetrieveService.retrieve(accountId)).thenReturn(accountDto);
@@ -143,6 +182,7 @@ class AccountEmailUpdateServiceTest extends BaseTest {
     private AccountDto buildAccount(String accountId, Boolean ghost) {
         AccountDto accountDto = new AccountDto();
         accountDto.setAccountId(accountId);
+        accountDto.setEmail(CURRENT_EMAIL);
         accountDto.setGhost(ghost);
         return accountDto;
     }

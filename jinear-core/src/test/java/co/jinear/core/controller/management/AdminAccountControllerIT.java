@@ -37,6 +37,8 @@ class AdminAccountControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String EMAIL_IN_USE_ERROR_CODE = "16001";
     private static final String EMAIL_IN_USE_BY_ANOTHER_ACCOUNT_ERROR_CODE = "16007";
+    private static final String CONFIGURED_ADMIN_EMAIL_CHANGE_NOT_ALLOWED_ERROR_CODE = "16008";
+    private static final String CONFIGURED_ADMIN_EMAIL = "admin@jinear.test";
     private static final String MEMBER_EMAIL = "member@jinear.test";
     private static final String OWNER_EMAIL = "owner@jinear.test";
     private static final String ACCOUNT_EMAIL_QUERY = "SELECT email FROM account WHERE account_id = ?";
@@ -490,6 +492,15 @@ class AdminAccountControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer activeTokenCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM token WHERE token_id IN ('it-token-admin-email-confirm', 'it-token-admin-email-reset') AND passive_id IS NULL", Integer.class);
         assertThat(activeTokenCount).isZero();
+    }
+
+    @Test
+    void should_refuse_email_change_of_configured_admin_account() {
+        EntityExchangeResult<BaseResponse> result = updateEmail(ADMIN_ACCOUNT_ID, "renamed.admin@jinear.test", ADMIN_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(CONFIGURED_ADMIN_EMAIL_CHANGE_NOT_ALLOWED_ERROR_CODE);
+        assertThat(jdbcTemplate.queryForObject(ACCOUNT_EMAIL_QUERY, String.class, ADMIN_ACCOUNT_ID)).isEqualTo(CONFIGURED_ADMIN_EMAIL);
     }
 
     @Test

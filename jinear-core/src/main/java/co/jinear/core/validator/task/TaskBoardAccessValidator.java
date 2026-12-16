@@ -26,7 +26,7 @@ public class TaskBoardAccessValidator {
 
     public void validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(String taskBoardId, String currentAccountId) {
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
-        validateHasTaskBoardAccess(taskBoardDto, currentAccountId);
+        validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, currentAccountId);
     }
 
     public void validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TaskBoardDto taskBoardDto, String currentAccountId) {

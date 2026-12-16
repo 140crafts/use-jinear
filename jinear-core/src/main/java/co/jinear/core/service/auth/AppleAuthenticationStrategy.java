@@ -1,5 +1,6 @@
 package co.jinear.core.service.auth;
 
+import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
@@ -40,6 +41,7 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     @Override
     public AuthResponseVo auth(AuthVo authVo) {
         IdTokenPayload idTokenPayload = signInWithAppleCallerService.appleAuth(authVo.getCode(), authVo.getWebClient());
+        validateEmailIsVerified(idTokenPayload);
         AccountDto accountDto = retrieveAccount(idTokenPayload, authVo.getLocale());
         Collection<GrantedAuthority> grantedAuthorities = retrieveAuthorities(accountDto.getAccountId());
         return new AuthResponseVo(accountDto.getAccountId(), authVo.getLocale(), grantedAuthorities);
@@ -48,6 +50,14 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
     @Override
     public ProviderType getType() {
         return ProviderType.SIGN_IN_WITH_APPLE;
+    }
+
+    private void validateEmailIsVerified(IdTokenPayload idTokenPayload) {
+        boolean isEmailVerified = Boolean.TRUE.equals(idTokenPayload.getEmailVerified());
+        if (!isEmailVerified) {
+            log.info("Apple login is refused because the apple email is not verified.");
+            throw new NoAccessException();
+        }
     }
 
     private Collection<GrantedAuthority> retrieveAuthorities(String accountId) {

@@ -7,7 +7,6 @@ import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -98,7 +97,6 @@ class TaskBoardAccessValidatorTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
     }
 
-    @Disabled("JIN-636")
     @Test
     void should_validate_admin_access_when_board_id_is_given_for_admin_check() {
         TaskBoardDto taskBoardDto = board();
