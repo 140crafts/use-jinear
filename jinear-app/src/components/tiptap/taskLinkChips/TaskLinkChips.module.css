@@ -9,21 +9,22 @@
     transition: background-color var(--fade) linear;
     font-size: .875em;
     font-weight: 500;
-    white-space: nowrap;
+    /* Overrides the break-all of the global a rule, so that names break at spaces. */
+    word-break: normal;
+    overflow-wrap: anywhere;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 }
 
 .taskLinkChip::before {
-    content: "";
-    display: inline-block;
-    width: 1em;
-    height: 1em;
+    /* U+2060 keeps the icon on the line of the first word; an inline-block icon can stay alone at a line end. */
+    content: "\2060";
+    padding-left: 1em;
     margin-right: .25em;
-    vertical-align: -.125em;
-    background-color: currentColor;
-    -webkit-mask: var(--task-chip-icon) center / contain no-repeat;
-    mask: var(--task-chip-icon) center / contain no-repeat;
+    /* A 1em gradient, not background-color: WebKit paints an inline background outside the mask. */
+    background: linear-gradient(currentColor, currentColor) left center / 1em 1em no-repeat;
+    -webkit-mask: var(--task-chip-icon) left center / 1em 1em no-repeat;
+    mask: var(--task-chip-icon) left center / 1em 1em no-repeat;
 }
 
 .taskLinkChip:hover {
