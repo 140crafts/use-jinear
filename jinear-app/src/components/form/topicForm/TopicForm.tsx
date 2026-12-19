@@ -15,6 +15,7 @@ import ColorInput from "./colorInput/ColorInput";
 import NameInput from "./nameInput/NameInput";
 import TagInput from "./tagInput/TagInput";
 import {useNavigate} from "react-router-dom";
+import cn from "classnames";
 
 export interface ITopicForm {
     workspaceId?: string;
@@ -33,11 +34,21 @@ interface TopicFormProps {
     taskName?: string;
     taskTag?: string;
     onSuccess?: () => void;
+    placement?: "modal" | "page";
 }
 
 const logger = Logger("TopicForm");
 
-const TopicForm: React.FC<TopicFormProps> = ({workspace, team, topicId, color, taskName, taskTag, onSuccess}) => {
+const TopicForm: React.FC<TopicFormProps> = ({
+                                                 workspace,
+                                                 team,
+                                                 topicId,
+                                                 color,
+                                                 taskName,
+                                                 taskTag,
+                                                 onSuccess,
+                                                 placement = "modal"
+                                             }) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
@@ -82,7 +93,7 @@ const TopicForm: React.FC<TopicFormProps> = ({workspace, team, topicId, color, t
 
     useEffect(() => {
         if (isInitializeTopicSuccess || isUpdateTopicSuccess || isDeleteSuccess) {
-            onSuccess ? onSuccess() : routeToList();
+            onSuccess ? onSuccess() : routeToTeamSettingsTopicsTab();
         }
     }, [isInitializeTopicSuccess, isUpdateTopicSuccess, isDeleteSuccess]);
 
@@ -115,12 +126,13 @@ const TopicForm: React.FC<TopicFormProps> = ({workspace, team, topicId, color, t
         );
     };
 
-    const routeToList = () => {
-        navigate(`/${workspace.username}/tasks/${team.username}/topic/list`, {replace: true});
+    const routeToTeamSettingsTopicsTab = () => {
+        navigate(`/${workspace.username}/tasks/${encodeURIComponent(team.username)}/settings?tab=topics`, {replace: true});
     };
 
     return (
-        <form autoComplete="off" id={"topic-form"} className={styles.form} onSubmit={handleSubmit(submit)} action="#">
+        <form autoComplete="off" id={"topic-form"} className={cn(styles.form, placement == "page" && styles.formOnPage)}
+              onSubmit={handleSubmit(submit)} action="#">
             <div className={styles.formContent}>
                 <input type="hidden" value={workspace.workspaceId} {...register("workspaceId")} />
                 <input type="hidden" value={team.teamId} {...register("teamId")} />

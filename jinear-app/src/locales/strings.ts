@@ -626,22 +626,6 @@ const translations = {
         en: "Workflows define the type and order of statuses that tasks go through from start to completion Here you can customize and re-order the workflow statuses.",
         tr: "İş akışları görevlerin başlangıçtan bitişe dek geçeceği durumları belirtir. Buradan iş akış durumlarını kişiselleştirebilirsiniz."
     },
-    teamSettingsScreenTopicSectionTitle: {
-        en: "Team Topics",
-        tr: "Takım Konuları"
-    },
-    teamSettingsScreenTopicSectionDescription: {
-        en: "Topics are labels that group this team's tasks. Create a new topic or review the existing ones.",
-        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir. Yeni bir konu oluşturabilir veya mevcut konuları inceleyebilirsiniz."
-    },
-    teamSettingsScreenTopicSectionNewTopicButton: {
-        en: "Create New Topic",
-        tr: "Yeni Konu Oluştur"
-    },
-    teamSettingsScreenTopicSectionListTopicsButton: {
-        en: "List Topics",
-        tr: "Konuları Listele"
-    },
     workflowGroupTitle_BACKLOG: {
         en: "Backlog",
         tr: "Bekleyen"
@@ -782,22 +766,6 @@ const translations = {
         en: "Are you sure you want to delete this topic?",
         tr: "Bu konuyu silmek istediğinizden emin misiniz?"
     },
-    topicListScreenTitle: {
-        en: "Topics",
-        tr: "Konular"
-    },
-    topicListScreenDescription: {
-        en: "Topics are labels that group this team's tasks. Select a topic to edit it.",
-        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir. Düzenlemek için bir konu seçin."
-    },
-    topicListScreenNoContentLabel: {
-        en: "No topic found. Create a topic and label your tasks.",
-        tr: "Hiçbir konu bulunamadı. Bir konu oluştur ve görevleri konular ile etiketle."
-    },
-    topicListScreenNoContentNewTopicLabel: {
-        en: "Create New Topic",
-        tr: "Yeni Konu Oluştur"
-    },
     sideMenuTeamThreads: {
         en: "Threads",
         tr: "Tartışmalar"
@@ -805,10 +773,6 @@ const translations = {
     sideMenuTeamTaskBoards: {
         en: "Boards",
         tr: "Panolar"
-    },
-    topicCardEditTooltip: {
-        en: "Edit Topic",
-        tr: "Konuyu Düzenle"
     },
     topicEditScreenTitle: {
         en: "Edit Topic",
@@ -7624,6 +7588,34 @@ const translations = {
     teamSettingsPageCustomFieldsTab: {
         en: "Custom fields",
         tr: "Özel alanlar"
+    },
+    teamSettingsPageTopicsTab: {
+        en: "Topics",
+        tr: "Konular"
+    },
+    teamTopicSettingsDescription: {
+        en: "Topics are labels that group the tasks of this team.",
+        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir."
+    },
+    teamTopicSettingsEmpty: {
+        en: "This team has no topics yet.",
+        tr: "Bu takımın henüz konusu yok."
+    },
+    teamTopicSettingsNewTopicButton: {
+        en: "New topic",
+        tr: "Yeni konu"
+    },
+    teamTopicRowShowTasksTooltip: {
+        en: "Show tasks",
+        tr: "Görevleri göster"
+    },
+    teamTopicRowEditTooltip: {
+        en: "Edit topic",
+        tr: "Konuyu düzenle"
+    },
+    topicScreenBackToTopicsButton: {
+        en: "Topics",
+        tr: "Konular"
     },
     teamCustomFieldSettingsDescription: {
         en: "Extra fields for the tasks of this team. Tasks show the workspace fields first.",
