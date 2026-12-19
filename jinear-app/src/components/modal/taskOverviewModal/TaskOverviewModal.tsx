@@ -34,12 +34,14 @@ const TaskOverviewModal: React.FC<TaskOverviewModalProps> = ({}) => {
     const {
         currentData: taskResponse,
         isFetching: isTaskResponseFetching,
+        fulfilledTimeStamp: taskFetchedAt,
     } = useRetrieveWithWorkspaceNameAndTeamTagNoQuery(
         {workspaceName: workspaceName || "", taskTag: taskTag || ""},
         {skip: workspaceName == null || taskTag == null}
     );
 
     const taskToView = taskResponse?.data ? taskResponse?.data : task;
+    const taskToViewFetchedAt = taskResponse?.data ? taskFetchedAt : undefined;
 
     const close = () => {
         dispatch(closeTaskOverviewModal());
@@ -64,7 +66,7 @@ const TaskOverviewModal: React.FC<TaskOverviewModalProps> = ({}) => {
             {taskToView && (
                 <div className={styles.taskContentWrapper}>
                     {/* <TaskDetailHeader task={taskResponse.data} /> */}
-                    <TaskDetail task={taskToView} withGoToTaskButton={true} onGoToTaskButtonClick={close}/>
+                    <TaskDetail task={taskToView} taskFetchedAt={taskToViewFetchedAt} withGoToTaskButton={true} onGoToTaskButtonClick={close}/>
                 </div>
             )}
         </Modal>
