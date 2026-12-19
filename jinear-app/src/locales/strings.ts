@@ -3583,9 +3583,21 @@ const translations = {
         en: "Select",
         tr: "Seç"
     },
-    calendarDayViewEmptyDayLabel: {
-        en: "There isn't any task on this day.",
-        tr: "Bugün için herhangi bir görev bulunamadı."
+    calendarDayViewNothingPlannedLabel: {
+        en: "Nothing planned for ${weekday}",
+        tr: "${weekday} için planlanmış bir şey yok"
+    },
+    calendarDayViewEventCountLabel: {
+        en: "${count} events",
+        tr: "${count} etkinlik"
+    },
+    calendarDayViewSingleEventCountLabel: {
+        en: "1 event",
+        tr: "1 etkinlik"
+    },
+    calendarDayViewScheduledSectionLabel: {
+        en: "Scheduled",
+        tr: "Saatli"
     },
     calendarDayViewNewTaskButton: {
         en: "New Task",

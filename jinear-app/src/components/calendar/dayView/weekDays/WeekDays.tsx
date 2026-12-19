@@ -12,10 +12,12 @@ import styles from "./WeekDays.module.css";
 
 interface WeekDaysProps {
   days: Date[];
-  eventCounts?: Record<number, number>;
+  eventCountsByDayTime?: Record<number, number>;
 }
 
-const WeekDays: React.FC<WeekDaysProps> = ({ days, eventCounts }) => {
+const MAX_EVENT_DOTS = 4;
+
+const WeekDays: React.FC<WeekDaysProps> = ({ days, eventCountsByDayTime }) => {
   const setQueryState = useSetQueryState();
   const defaultDate = useMemo(() => startOfDay(new Date()), []);
   const viewingDate = useQueryState<Date>("viewingDate", queryStateShortDateParser) || defaultDate;
@@ -38,10 +40,10 @@ const WeekDays: React.FC<WeekDaysProps> = ({ days, eventCounts }) => {
           >
             <div className={styles.dayOfWeek}>{format(day, "E", { weekStartsOn: 1 })}</div>
             <div className={styles.dayNumber}>{format(day, "dd", { weekStartsOn: 1 })}</div>
-            {eventCounts && (
-              <div className={styles.dotRow}>
-                {[...new Array(Math.min(eventCounts[day.getTime()] ?? 0, 4))].map((_, i) => (
-                  <span key={`dot-${i}`} className={styles.dot} />
+            {eventCountsByDayTime && (
+              <div className={styles.eventDotRow}>
+                {[...new Array(Math.min(eventCountsByDayTime[day.getTime()] ?? 0, MAX_EVENT_DOTS))].map((_, dotIndex) => (
+                  <span key={`event-dot-${dotIndex}`} className={styles.eventDot} />
                 ))}
               </div>
             )}

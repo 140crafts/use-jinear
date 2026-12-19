@@ -46,7 +46,7 @@
   background-color: var(--c-secondary-shade-1) !important;
 }
 
-.dotRow {
+.eventDotRow {
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -55,7 +55,7 @@
   margin-top: 2px;
 }
 
-.dot {
+.eventDot {
   width: 5px;
   height: 5px;
   border-radius: 50%;

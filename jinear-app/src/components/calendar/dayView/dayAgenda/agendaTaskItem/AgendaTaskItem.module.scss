@@ -1,0 +1,59 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  color: var(--c-text-color);
+  word-break: normal;
+}
+
+.container:hover {
+  background-color: var(--c-primary-shade-0);
+}
+
+.archived {
+  opacity: 0.5;
+}
+
+.archived .title {
+  text-decoration: line-through;
+}
+
+.titleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.infoRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.teamTag {
+  color: var(--c-secondary-shade-0);
+  white-space: nowrap;
+}
+
+.topic {
+  padding: 0.05rem 0.5rem;
+  min-width: 0;
+}
+
+.flexSpacer {
+  flex: 1;
+}

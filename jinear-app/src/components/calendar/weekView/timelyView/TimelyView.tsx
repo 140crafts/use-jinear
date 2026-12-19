@@ -13,21 +13,20 @@ import HourTile from "./dayTimelyView/hourTile/HourTile";
 interface TimelyViewProps {
   days: Date[];
   events: CalendarEventDto[];
-  detailed?: boolean;
 }
 
 const MINUTES_IN_A_DAY = 24 * 60;
 
 const logger = Logger("TimelyView");
 
-const TimelyView: React.FC<TimelyViewProps> = ({ days, events, detailed }) => {
+const TimelyView: React.FC<TimelyViewProps> = ({ days, events }) => {
   const { t } = useTranslation();
   const calendarWeekViewDayMinutePixelRatio = tryCatch(() =>
     parseInt(getCssVariable("--calendar-week-view-day-minute-pixel-ratio"))
   )?.result;
 
   return (
-    <div data-hour-grid className={styles.container} style={{ minHeight: MINUTES_IN_A_DAY * calendarWeekViewDayMinutePixelRatio }}>
+    <div className={styles.container} style={{ minHeight: MINUTES_IN_A_DAY * calendarWeekViewDayMinutePixelRatio }}>
       <div className={styles.hourLabelContainer}>
         {[...new Array(24)].map((_, i) => (
           <HourTile
@@ -44,7 +43,6 @@ const TimelyView: React.FC<TimelyViewProps> = ({ days, events, detailed }) => {
           day={day}
           events={events}
           minuteInPx={calendarWeekViewDayMinutePixelRatio}
-          detailed={detailed}
         />
       ))}
       <CurrentTimeLine calendarWeekViewDayMinutePixelRatio={calendarWeekViewDayMinutePixelRatio} />

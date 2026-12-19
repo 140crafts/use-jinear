@@ -6,7 +6,6 @@ interface DayTimelyViewProps {
     day: Date;
     events: CalendarEventDto[];
     minuteInPx: number;
-    detailed?: boolean;
 }
 
 import {
@@ -41,7 +40,7 @@ const logger = Logger("DayTimelyView");
 
 const MINUTES_IN_A_DAY = 24 * 60;
 
-const DayTimelyView: React.FC<DayTimelyViewProps> = ({day, events, minuteInPx, detailed}) => {
+const DayTimelyView: React.FC<DayTimelyViewProps> = ({day, events, minuteInPx}) => {
     const dispatch = useAppDispatch();
     const containerRef = useRef<HTMLDivElement>(null);
     const workspace = useCalendarWorkspace();
@@ -63,8 +62,8 @@ const DayTimelyView: React.FC<DayTimelyViewProps> = ({day, events, minuteInPx, d
     const dayTime = day.getTime();
 
     const dayPositionCells = useMemo(
-        () => calculateTaskDayPositions({events: filterTasksByDay(events, day), day, minuteInPx, layout: detailed ? "columns" : "stacked"}),
-        [JSON.stringify(day), JSON.stringify(events), minuteInPx, detailed]
+        () => calculateTaskDayPositions({events: filterTasksByDay(events, day), day, minuteInPx}),
+        [JSON.stringify(day), JSON.stringify(events), minuteInPx]
     );
 
     const ghostCell = useMemo(() => {
@@ -202,12 +201,12 @@ const DayTimelyView: React.FC<DayTimelyViewProps> = ({day, events, minuteInPx, d
             onDrop={_onDrop}
         >
             {dayPositionCells.map((cell) => (
-                <TaskPositionBasedCell key={`week-view-cell-${cell?.event?.calendarEventId}`} cell={cell} detailed={detailed}/>
+                <TaskPositionBasedCell key={`week-view-cell-${cell?.event?.calendarEventId}`} cell={cell}/>
             ))}
 
             {ghostCell &&
                 <TaskPositionBasedCell key={`week-view-cell-${ghostCell?.event?.calendarEventId}`} cell={ghostCell}
-                                       isGhost detailed={detailed}/>}
+                                       isGhost/>}
 
             {_isToday &&
                 <CurrentTimeLine variant="solid" withLabel={false} calendarWeekViewDayMinutePixelRatio={minuteInPx}/>}
