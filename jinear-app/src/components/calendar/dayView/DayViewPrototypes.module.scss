@@ -1,0 +1,232 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  --calendar-weekdays-header-height: 56px;
+}
+
+.dayTitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.5rem 0;
+}
+
+.dayTitle {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.dayTitleWeekday {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dayTitleDate {
+  opacity: 0.6;
+}
+
+.dayTitleCount {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-0);
+}
+
+.emptyOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 30rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.emptyCard {
+  position: sticky;
+  top: 40vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 2rem;
+  max-width: 20rem;
+  text-align: center;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary);
+  border: 1px solid var(--c-primary-shade-1);
+  box-shadow: var(--box-shadow-soft);
+  pointer-events: auto;
+}
+
+.emptyTitle {
+  font-weight: 700;
+}
+
+.emptyText {
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.split {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.splitStacked {
+  flex-direction: column;
+}
+
+.splitGrid {
+  flex: 1;
+  min-width: 0;
+}
+
+.splitAgenda {
+  width: 26rem;
+  position: sticky;
+  top: calc(var(--workspace-header-height) + var(--calendar-weekdays-header-height) + 0.5rem);
+  max-height: calc(100vh - var(--workspace-header-height) - var(--calendar-weekdays-header-height) - 1rem);
+  overflow-y: auto;
+  border-left: 1px solid var(--c-primary-shade-0);
+  padding-left: 1rem;
+}
+
+.splitStacked .splitAgenda {
+  width: 100%;
+  position: static;
+  max-height: none;
+  border-left: none;
+  padding-left: 0;
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.agendaSectionTitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.5;
+  padding: 0.75rem 0 0.25rem 0;
+}
+
+.agendaItem {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.5rem;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-0-op05, var(--c-primary));
+  border: 1px solid var(--c-primary-shade-0);
+}
+
+.agendaTime {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 4.5rem;
+  padding-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-right: 1px solid var(--c-primary-shade-0);
+}
+
+.agendaTimeEnd {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.agendaRow {
+  flex: 1;
+  min-width: 0;
+}
+
+.agendaEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.agendaTask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  color: var(--c-text-color);
+  text-decoration: none;
+  word-break: normal;
+}
+
+.agendaTask:hover {
+  background-color: var(--c-primary-shade-0);
+}
+
+.agendaTaskArchived {
+  opacity: 0.5;
+}
+
+.agendaTaskArchived .agendaTaskTitle {
+  text-decoration: line-through;
+}
+
+.agendaTaskTitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.agendaTaskTitle {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.agendaTaskMeta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.agendaTaskTag {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+.agendaTaskTopic {
+  padding: 0.05rem 0.5rem;
+  min-width: 0;
+}
+
+.agendaFlexSpacer {
+  flex: 1;
+}
+
+.newTaskButton {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

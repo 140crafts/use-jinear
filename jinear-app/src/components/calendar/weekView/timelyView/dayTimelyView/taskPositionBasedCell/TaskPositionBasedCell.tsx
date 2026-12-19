@@ -11,7 +11,10 @@ import {useDebouncedEffect} from "@/hooks/useDebouncedEffect";
 import useWindowSize from "@/hooks/useWindowSize";
 import {popCalendarExternalEventViewModal, popTaskOverviewModal} from "@/store/slice/modalSlice";
 import cn from "classnames";
-import {differenceInMinutes} from "date-fns";
+import {differenceInMinutes, format} from "date-fns";
+import WorkflowStatus from "@/components/taskRow/workflowStatus/WorkflowStatus";
+import TopicInfo from "@/components/taskRow/topicInfo/TopicInfo";
+import AssigneeCell from "@/components/assigneeCell/AssigneeCell";
 import React, {useEffect, useState} from "react";
 import styles from "./TaskPositionBasedCell.module.css";
 import useTranslation from "@/locals/useTranslation";
@@ -22,9 +25,10 @@ import {useTaskContextMenu} from "@/components/taskContextMenu/useTaskContextMen
 interface TaskPositionBasedCellProps {
     cell: ICalendarDayRowCell;
     isGhost?: boolean;
+    detailed?: boolean;
 }
 
-const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGhost}) => {
+const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGhost, detailed}) => {
     const {t} = useTranslation();
     const calendarEvent = cell.event;
     const dispatch = useAppDispatch();
@@ -55,6 +59,9 @@ const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGh
         calendarEvent?.relatedTask?.workflowStatus.workflowStateGroup &&
         (calendarEvent?.relatedTask?.workflowStatus.workflowStateGroup == "COMPLETED" ||
             calendarEvent?.relatedTask?.workflowStatus.workflowStateGroup == "CANCELLED");
+
+    const task = calendarEvent?.relatedTask;
+    const timeRange = `${format(cell.startTime, t("timeFormat"))} – ${format(cell.endTime, t("timeFormat"))}`;
 
     const cellStyle = {
         top: cell.top,
@@ -163,6 +170,7 @@ const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGh
                 highlighted && styles.highlight,
                 isCompleted && styles["completed-fill"],
                 isGhost && styles.ghost,
+                detailed && styles.detailed,
                 !isGhost && isDraggingEvent && dimDragSource && styles.dragging
             )}
             // @ts-ignore
@@ -182,13 +190,38 @@ const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGh
                 )}
             </div>
 
-            <div
-                className={cn(styles.title, isCompleted && styles["title-line-through"])}
-                onMouseEnter={_hoverStart}
-                onMouseOut={_hoverEnd}
-            >
-                {calendarEvent && (calendarEvent.title ? calendarEvent.title : t("calendarTitleNotProvided"))}
-            </div>
+            {detailed ? (
+                <div className={cn(styles.detailContainer, diffInMinutes < 45 && styles.detailContainerSingleLine)}>
+                    <div className={styles.detailMain}>
+                        {task && <WorkflowStatus task={task} readOnly/>}
+                        <div className={cn(styles.detailTitle, isCompleted && styles["title-line-through"])}>
+                            {calendarEvent && (calendarEvent.title ? calendarEvent.title : t("calendarTitleNotProvided"))}
+                        </div>
+                        {diffInMinutes < 45 && <div className={styles.detailTime}>{timeRange}</div>}
+                        <div className={styles.detailFlexSpacer}/>
+                        {diffInMinutes < 45 && task?.topic && <TopicInfo topic={task.topic} className={styles.detailTopic}/>}
+                        {task && <div className={styles.detailAssignee}><AssigneeCell task={task} readOnly/></div>}
+                    </div>
+                    {diffInMinutes >= 45 && (
+                        <div className={styles.detailMeta}>
+                            <span className={styles.detailTime}>{timeRange}</span>
+                            {task && <span className={styles.detailTag}>{task.team?.tag}-{task.teamTagNo}</span>}
+                            {!task && calendarEvent?.externalCalendarSourceDto?.summary && (
+                                <span className={styles.detailTag}>{calendarEvent.externalCalendarSourceDto.summary}</span>
+                            )}
+                            {task?.topic && <TopicInfo topic={task.topic} className={styles.detailTopic}/>}
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <div
+                    className={cn(styles.title, isCompleted && styles["title-line-through"])}
+                    onMouseEnter={_hoverStart}
+                    onMouseOut={_hoverEnd}
+                >
+                    {calendarEvent && (calendarEvent.title ? calendarEvent.title : t("calendarTitleNotProvided"))}
+                </div>
+            )}
         </Link>
     );
 };

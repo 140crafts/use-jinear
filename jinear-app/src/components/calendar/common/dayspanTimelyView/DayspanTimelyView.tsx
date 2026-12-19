@@ -5,7 +5,8 @@ import {getOffset, getSize} from "@/util/htmlUtils";
 import Logger from "@/util/logger";
 import cn from "classnames";
 import React, {useEffect, useMemo, useRef} from "react";
-import {type ICalendarWeekRowCell, calculateHitMissTable, isDateBetween} from "../../calendarUtils";
+import {type ICalendarWeekRowCell, calculateHitMissTable, isDateBetween, isTaskDatesIntersect} from "../../calendarUtils";
+import {endOfDay, startOfDay} from "date-fns";
 import AllDayTasks from "../../weekView/allDayTasks/AllDayTasks";
 import TimelyView from "../../weekView/timelyView/TimelyView";
 import WeekDays from "../../weekView/weekDays/WeekDays";
@@ -19,6 +20,9 @@ interface DayspanTimelyViewProps {
     periodEnd: Date;
     days: Date[];
     ghostEvent?: CalendarEventDto;
+    detailed?: boolean;
+    header?: React.ReactNode;
+    overlay?: (eventCount: number | undefined) => React.ReactNode;
 }
 
 const logger = Logger("DayspanTimelyView");
@@ -31,7 +35,10 @@ const DayspanTimelyView: React.FC<DayspanTimelyViewProps> = ({
                                                                  viewingDate,
                                                                  periodStart,
                                                                  periodEnd,
-                                                                 days
+                                                                 days,
+                                                                 detailed,
+                                                                 header,
+                                                                 overlay
                                                              }) => {
     const weekViewContainerRef = useRef<HTMLDivElement>(null);
     const hiddenCalendars = useQueryState<string[]>("hiddenCalendars", queryStateArrayParser) || EMPTY_ARRAY;
@@ -109,9 +116,12 @@ const DayspanTimelyView: React.FC<DayspanTimelyViewProps> = ({
     return (
         <div ref={weekViewContainerRef} className={styles.weekViewContainer}>
             <div className={cn(styles.weekViewContentContainer)}>
-                <WeekDays days={days}/>
+                {header ?? <WeekDays days={days}/>}
                 <AllDayTasks days={days} weekTable={weekTableWithoutPreciseDates}/>
-                <TimelyView days={days} events={weekTasksWithPreciseDates}/>
+                <div className={styles.timelyContainer}>
+                    <TimelyView days={days} events={weekTasksWithPreciseDates} detailed={detailed}/>
+                    {overlay?.(filterResponse?.data?.filter((event) => isTaskDatesIntersect(event, [startOfDay(viewingDate), endOfDay(viewingDate)])).length)}
+                </div>
                 <OverlayLoading isFetching={isFetching}/>
             </div>
         </div>

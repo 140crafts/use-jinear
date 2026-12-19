@@ -7,6 +7,8 @@
   z-index: 5;
   background-color: var(--c-primary);
   border-bottom: 1px var(--c-primary-shade-0) solid;
+  min-height: var(--calendar-weekdays-header-height);
+  box-sizing: border-box;
 }
 
 .weekdayHeader {
@@ -42,4 +44,21 @@
 .viewingDate:hover {
   color: var(--c-primary-shade-1) !important;
   background-color: var(--c-secondary-shade-1) !important;
+}
+
+.dotRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 2px;
+  height: 5px;
+  margin-top: 2px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.5;
 }

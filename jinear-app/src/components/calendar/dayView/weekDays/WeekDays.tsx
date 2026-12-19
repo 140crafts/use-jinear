@@ -12,9 +12,10 @@ import styles from "./WeekDays.module.css";
 
 interface WeekDaysProps {
   days: Date[];
+  eventCounts?: Record<number, number>;
 }
 
-const WeekDays: React.FC<WeekDaysProps> = ({ days }) => {
+const WeekDays: React.FC<WeekDaysProps> = ({ days, eventCounts }) => {
   const setQueryState = useSetQueryState();
   const defaultDate = useMemo(() => startOfDay(new Date()), []);
   const viewingDate = useQueryState<Date>("viewingDate", queryStateShortDateParser) || defaultDate;
@@ -37,6 +38,13 @@ const WeekDays: React.FC<WeekDaysProps> = ({ days }) => {
           >
             <div className={styles.dayOfWeek}>{format(day, "E", { weekStartsOn: 1 })}</div>
             <div className={styles.dayNumber}>{format(day, "dd", { weekStartsOn: 1 })}</div>
+            {eventCounts && (
+              <div className={styles.dotRow}>
+                {[...new Array(Math.min(eventCounts[day.getTime()] ?? 0, 4))].map((_, i) => (
+                  <span key={`dot-${i}`} className={styles.dot} />
+                ))}
+              </div>
+            )}
           </Button>
         );
       })}

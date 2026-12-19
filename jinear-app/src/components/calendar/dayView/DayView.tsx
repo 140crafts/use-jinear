@@ -13,6 +13,7 @@ import {computeWeekViewPeriod, isTaskDatesIntersect} from "../calendarUtils";
 import styles from "./DayView.module.css";
 import TaskList from "./taskList/TaskList";
 import WeekDays from "./weekDays/WeekDays";
+import DayViewPrototypes from "./DayViewPrototypes";
 
 interface DayViewProps {
     workspace: WorkspaceDto;
@@ -70,6 +71,11 @@ const DayView: React.FC<DayViewProps> = ({workspace}) => {
             initialAssignedDate: viewingDate
         }));
     };
+
+    const dayDesign = useQueryState<string>("dayDesign");
+    if (dayDesign) {
+        return <DayViewPrototypes workspace={workspace} viewingDate={viewingDate} design={dayDesign}/>;
+    }
 
     return (
         <div className={styles.container}>

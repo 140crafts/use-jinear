@@ -449,10 +449,10 @@ export interface ICalculateDailyHitMissTable {
     dayResolutionInMinutes?: number;
 }
 
-export const calculateTaskDayPositions = ({events, day, minuteInPx = 2.5}: ICalculateTaskDayPositions) => {
+export const calculateTaskDayPositions = ({events, day, minuteInPx = 2.5, layout = "stacked"}: ICalculateTaskDayPositions) => {
     //ICalculatePositionBasedDailyHitMissTable
     const dayCells = events.map((event) => convertTaskToCell(event, day, minuteInPx));
-    const modified = calculateIntersectionsAndModifyLeft(dayCells);
+    const modified = layout == "columns" ? layoutDayCellsInColumns(dayCells) : calculateIntersectionsAndModifyLeft(dayCells);
     logger.log({dayCells, modified});
     return modified;
 };
@@ -520,6 +520,36 @@ export const calculateIntersectionsAndModifyLeft = (dayCells: ICalendarDayRowCel
     return dayCells;
 };
 
+export const layoutDayCellsInColumns = (dayCells: ICalendarDayRowCell[]) => {
+    const sorted = [...dayCells].sort((a, b) => a.top - b.top || b.height - a.height);
+    const visibleBottom = (cell: ICalendarDayRowCell) => cell.top + Math.max(cell.height, 24);
+    const result: ICalendarDayRowCell[] = [];
+    let cluster: ICalendarDayRowCell[][] = [];
+    let clusterBottom = -1;
+    const flush = () => {
+        const columnCount = cluster.length;
+        cluster.forEach((column, columnIndex) => column.forEach((cell) => {
+            result.push({...cell, width: 100 / columnCount, left: (100 / columnCount) * columnIndex});
+        }));
+        cluster = [];
+        clusterBottom = -1;
+    };
+    sorted.forEach((cell) => {
+        if (cell.top >= clusterBottom) {
+            flush();
+        }
+        const freeColumn = cluster.find((column) => visibleBottom(column[column.length - 1]) <= cell.top);
+        if (freeColumn) {
+            freeColumn.push(cell);
+        } else {
+            cluster.push([cell]);
+        }
+        clusterBottom = Math.max(clusterBottom, visibleBottom(cell));
+    });
+    flush();
+    return result;
+};
+
 export const doesCellsIntersect = (dayCell_A: ICalendarDayRowCell, dayCell_B: ICalendarDayRowCell) => {
     const Ax0 = dayCell_A.left;
     const Ax1 = dayCell_A.left + dayCell_A.width;
@@ -566,6 +596,7 @@ export interface ICalculateTaskDayPositions {
     events: CalendarEventDto[];
     day: Date;
     minuteInPx?: number;
+    layout?: "stacked" | "columns";
 }
 
 export type CalendarViewType = "m" | "w" | "d" | "2d";

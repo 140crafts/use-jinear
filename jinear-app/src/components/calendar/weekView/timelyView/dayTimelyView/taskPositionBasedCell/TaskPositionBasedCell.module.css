@@ -89,3 +89,102 @@
 .dragging {
     opacity: 0.4;
 }
+
+.detailed {
+    container-type: inline-size;
+    font-weight: 400;
+}
+
+.detailed.highlight {
+    font-weight: 400;
+}
+
+.detailContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 0.2rem;
+    padding: 0.2rem 0.35rem 0.2rem 0.1rem;
+    pointer-events: none;
+}
+
+.detailContainerSingleLine {
+    justify-content: center;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.detailMain {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.detailTitle {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 2rem;
+    flex-shrink: 1;
+}
+
+.detailTime {
+    font-size: 0.75rem;
+    opacity: 0.6;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.detailMeta {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding-left: 0.25rem;
+}
+
+.detailTag {
+    font-size: 0.75rem;
+    opacity: 0.6;
+    white-space: nowrap;
+}
+
+.detailTopic {
+    padding: 0.05rem 0.5rem;
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.detailAssignee {
+    flex-shrink: 0;
+}
+
+.detailFlexSpacer {
+    flex: 1;
+}
+
+@container (max-width: 360px) {
+    .detailMain .detailTopic,
+    .detailTag {
+        display: none;
+    }
+}
+
+@container (max-width: 220px) {
+    .detailMain .detailTime,
+    .detailAssignee,
+    .detailMain > :first-child:not(.detailTitle) {
+        display: none;
+    }
+}
+
+@container (max-width: 240px) {
+    .detailMeta .detailTopic {
+        display: none;
+    }
+}
