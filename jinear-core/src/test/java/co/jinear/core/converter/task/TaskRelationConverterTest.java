@@ -1,11 +1,15 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
 import co.jinear.core.converter.team.TeamDtoConverter;
+import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.entity.account.Account;
+import co.jinear.core.model.entity.account.AccountProfileMedia;
+import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskRelation;
 import co.jinear.core.model.entity.team.Team;
@@ -26,12 +30,14 @@ class TaskRelationConverterTest extends BaseTest {
 
     @Mock
     private TeamDtoConverter teamDtoConverter;
+    @Mock
+    private AccessibleMediaDtoConverter accessibleMediaDtoConverter;
 
     private TaskRelationConverter taskRelationConverter;
 
     @BeforeEach
     void setUp() {
-        taskRelationConverter = new TaskRelationConverterImpl(teamDtoConverter);
+        taskRelationConverter = new TaskRelationConverterImpl(teamDtoConverter, accessibleMediaDtoConverter);
     }
 
     @Test
@@ -87,6 +93,46 @@ class TaskRelationConverterTest extends BaseTest {
         assertThat(relatedTaskOfRelation.getTaskId()).isEqualTo("task-2");
         assertThat(relatedTaskOfRelation.getTitle()).isEqualTo("Parent task");
         assertThat(relatedTaskOfRelation.getTeam()).isNull();
+    }
+
+    @Test
+    void should_map_profile_pictures_of_owners_and_assignees_of_both_tasks() {
+        Media taskAssigneeMedia = new Media();
+        Media relatedTaskOwnerMedia = new Media();
+        Task task = buildTask("task-1", "Subtask", null);
+        task.setAssignedToAccount(buildAccount("account-member", "member", taskAssigneeMedia));
+        Task relatedTask = buildTask("task-2", "Parent task", null);
+        relatedTask.setOwner(buildAccount("account-parent-owner", "parent-owner", relatedTaskOwnerMedia));
+        TaskRelation taskRelation = new TaskRelation();
+        taskRelation.setTask(task);
+        taskRelation.setRelatedTask(relatedTask);
+        AccessibleMediaDto taskAssigneePicture = new AccessibleMediaDto();
+        AccessibleMediaDto relatedTaskOwnerPicture = new AccessibleMediaDto();
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(taskAssigneeMedia)).thenReturn(taskAssigneePicture);
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(relatedTaskOwnerMedia)).thenReturn(relatedTaskOwnerPicture);
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(null)).thenReturn(null);
+
+        TaskRelationDto taskRelationDto = taskRelationConverter.map(taskRelation);
+
+        assertThat(taskRelationDto.getTask().getAssignedToAccount().getUsername()).isEqualTo("member");
+        assertThat(taskRelationDto.getTask().getAssignedToAccount().getProfilePicture()).isSameAs(taskAssigneePicture);
+        assertThat(taskRelationDto.getTask().getOwner().getUsername()).isEqualTo("owner");
+        assertThat(taskRelationDto.getTask().getOwner().getProfilePicture()).isNull();
+        assertThat(taskRelationDto.getRelatedTask().getOwner().getUsername()).isEqualTo("parent-owner");
+        assertThat(taskRelationDto.getRelatedTask().getOwner().getProfilePicture()).isSameAs(relatedTaskOwnerPicture);
+        assertThat(taskRelationDto.getRelatedTask().getAssignedToAccount()).isNull();
+    }
+
+    private Account buildAccount(String accountId, String username, Media profilePictureMedia) {
+        Username accountUsername = new Username();
+        accountUsername.setUsername(username);
+        AccountProfileMedia accountProfileMedia = new AccountProfileMedia();
+        accountProfileMedia.setMedia(profilePictureMedia);
+        Account account = new Account();
+        account.setAccountId(accountId);
+        account.setUsername(accountUsername);
+        account.setAccountProfileMedia(accountProfileMedia);
+        return account;
     }
 
     private Task buildTask(String taskId, String title, Team team) {
