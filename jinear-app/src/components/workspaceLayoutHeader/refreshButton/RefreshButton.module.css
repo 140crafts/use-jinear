@@ -1,0 +1,13 @@
+.button {
+    min-height: 29px !important;
+}
+
+.spinningIcon {
+    animation: refreshSpin 0.7s linear infinite;
+}
+
+@keyframes refreshSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
