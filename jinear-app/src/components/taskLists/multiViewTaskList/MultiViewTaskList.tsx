@@ -133,7 +133,6 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
                     id={`filtered-tasks-wfs-column-view-${workspace?.workspaceId}-${team?.teamId}`}
                     teamId={team.teamId}
                     taskList={filterResponse?.data?.content || []}
-                    isTaskListingLoading={isFetching}
                     workflowStatusBoardClassName={workflowStatusBoardClassName}
                     isFetching={isFetching}
                     isLoading={isLoading}
