@@ -12,17 +12,15 @@ const slice = createSlice({
   name: "taskAdditionalData",
   initialState,
   reducers: {
-    markHasUnreadNotification: (state, action: PayloadAction<{ taskId: string }>) => {
-      const taskId = action.payload.taskId;
-      const taskData = state.taskDataMap[taskId] || {};
-      taskData.hasUpdates = true;
-      state.taskDataMap[taskId] = taskData;
+    markHasUnreadNotification: {
+      reducer: (state, action: PayloadAction<{ taskId: string; receivedAt: number }>) => {
+        const {taskId, receivedAt} = action.payload;
+        state.taskDataMap[taskId] = {lastNotificationAt: receivedAt};
+      },
+      prepare: (payload: { taskId: string }) => ({payload: {...payload, receivedAt: Date.now()}}),
     },
     clearHasUnreadNotification: (state, action: PayloadAction<{ taskId: string }>) => {
-      const taskId = action.payload.taskId;
-      const taskData = state.taskDataMap[taskId] || {};
-      taskData.hasUpdates = false;
-      state.taskDataMap[taskId] = taskData;
+      delete state.taskDataMap[action.payload.taskId];
     },
     clearHasUnreadNotificationOnAllTasks: (state, action: PayloadAction<void>) => {
       state.taskDataMap = initialState.taskDataMap;

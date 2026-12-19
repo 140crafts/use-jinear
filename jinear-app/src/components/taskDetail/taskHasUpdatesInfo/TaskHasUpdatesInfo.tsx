@@ -4,7 +4,7 @@ import {useAppDispatch, useTypedSelector} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {IoWarning} from "react-icons/io5";
-import {useTask} from "../context/TaskDetailContext";
+import {useTask, useTaskFetchedAt} from "../context/TaskDetailContext";
 import styles from "./TaskHasUpdatesInfo.module.css";
 import {api} from "@/api/api";
 
@@ -16,7 +16,10 @@ const TaskHasUpdatesInfo: React.FC<TaskHasUpdatesInfoProps> = ({}) => {
     const dispatch = useAppDispatch();
 
     const task = useTask();
+    const taskFetchedAt = useTaskFetchedAt();
     const additionalData = useTypedSelector(selectTaskAdditionalData(task.taskId));
+    const lastNotificationAt = additionalData?.lastNotificationAt;
+    const hasUpdates = lastNotificationAt != null && (taskFetchedAt == null || taskFetchedAt < lastNotificationAt);
 
     const refreshPage = () => {
         dispatch(api.util.invalidateTags(["v1/task/from-workspace/{workspaceName}/{taskTag}"]));
@@ -27,7 +30,7 @@ const TaskHasUpdatesInfo: React.FC<TaskHasUpdatesInfoProps> = ({}) => {
         dispatch(clearHasUnreadNotification({taskId: task.taskId}));
     };
 
-    return additionalData?.hasUpdates ? (
+    return hasUpdates ? (
         <div className={styles.container}>
             <div className={styles.infoContainer}>
                 <IoWarning size={18}/>
