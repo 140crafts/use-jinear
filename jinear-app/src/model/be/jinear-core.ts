@@ -1312,6 +1312,8 @@ export interface TeamWorkflowStatusDto {
     workflowStateGroup: TeamWorkflowStateGroup;
     name: string;
     order: number;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
     editable: boolean;
     removable: boolean;
 }
@@ -2267,6 +2269,11 @@ export interface TeamInitializeRequest extends BaseRequest {
     visibility: TeamVisibilityType;
     joinMethod: TeamJoinMethodType;
     taskVisibility: TeamTaskVisibilityType;
+}
+
+export interface TeamWorkflowStatusIconAndIconColorChangeRequest extends BaseRequest {
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
 }
 
 export interface TeamWorkflowStatusNameChangeRequest extends BaseRequest {

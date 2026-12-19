@@ -61,4 +61,11 @@
         <rollback/>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-671-add-icon-and-icon_color-to-team_workflow_status">
+        <addColumn tableName="team_workflow_status">
+            <column name="icon" type="int"/>
+            <column name="icon_color" type="char(6)"/>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>
