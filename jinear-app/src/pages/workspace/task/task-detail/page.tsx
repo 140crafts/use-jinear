@@ -18,6 +18,7 @@ const TaskDetailPage: React.FC<TaskDetailPageProps> = ({}) => {
     const {
         currentData: taskResponse,
         isFetching: isTaskRetrieveFetching,
+        fulfilledTimeStamp: taskFetchedAt,
     } = useRetrieveWithWorkspaceNameAndTeamTagNoQuery(
         {workspaceName: workspaceName ?? '', taskTag: taskTag ?? ''},
         {skip: workspaceName == null || taskTag == null}
@@ -35,7 +36,7 @@ const TaskDetailPage: React.FC<TaskDetailPageProps> = ({}) => {
                     <TaskPageHeader taskTag={taskTag} title={taskResponse.data.title}/>
                     <div className={styles.contentContainer}>
                         {/* <TaskDetailHeader task={taskResponse.data} backButtonVisible={true} /> */}
-                        <TaskDetail task={taskResponse.data}/>
+                        <TaskDetail task={taskResponse.data} taskFetchedAt={taskFetchedAt}/>
                     </div>
                 </>
             )}

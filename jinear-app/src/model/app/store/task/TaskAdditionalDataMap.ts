@@ -3,5 +3,5 @@ export interface TaskAdditionalDataMap {
 }
 
 export interface TaskAdditionalData {
-  hasUpdates: boolean;
+  lastNotificationAt?: number;
 }

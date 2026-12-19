@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 
 interface ITaskDetailContext {
   task: TaskDto;
+  taskFetchedAt?: number;
   showSubTaskListEvenIfNoSubtasks: boolean;
   toggleShowSubTaskListEvenIfNoSubtasks: () => void;
 }
@@ -15,6 +16,11 @@ export default TaskDetailContext;
 export function useTask() {
   const ctx = useContext(TaskDetailContext);
   return ctx.task;
+}
+
+export function useTaskFetchedAt() {
+  const ctx = useContext(TaskDetailContext);
+  return ctx.taskFetchedAt;
 }
 
 export function useShowSubTaskListEvenIfNoSubtasks() {

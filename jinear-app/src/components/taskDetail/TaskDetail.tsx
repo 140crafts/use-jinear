@@ -24,12 +24,14 @@ import TaskBreadcrumb from "@/components/taskDetail/taskBreadcrumb/TaskBreadcrum
 
 interface TaskDetailProps {
     task: TaskDto;
+    taskFetchedAt?: number;
     withGoToTaskButton?: boolean,
     onGoToTaskButtonClick?: () => void
 }
 
 const TaskDetail: React.FC<TaskDetailProps> = ({
                                                    task,
+                                                   taskFetchedAt,
                                                    withGoToTaskButton,
                                                    onGoToTaskButtonClick
                                                }) => {
@@ -38,9 +40,10 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
     const [showSubTaskListEvenIfNoSubtasks, toggleShowSubTaskListEvenIfNoSubtasks] = useToggle(false);
     const context = useMemo(() => ({
         task,
+        taskFetchedAt,
         showSubTaskListEvenIfNoSubtasks,
         toggleShowSubTaskListEvenIfNoSubtasks
-    }), [task, showSubTaskListEvenIfNoSubtasks, toggleShowSubTaskListEvenIfNoSubtasks]);
+    }), [task, taskFetchedAt, showSubTaskListEvenIfNoSubtasks, toggleShowSubTaskListEvenIfNoSubtasks]);
     const [retrieveTaskMediaUploadUrl, {isLoading: isRetrieveTaskMediaUploadUrlLoading}] = useRetrieveTaskMediaUploadUrlMutation();
     const [notifyUploadCompleted, {isLoading: isNotifyUploadCompletedLoading}] = useNotifyUploadCompletedMutation();
 

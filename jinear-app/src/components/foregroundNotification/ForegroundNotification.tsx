@@ -5,6 +5,7 @@ import Button, {ButtonHeight, ButtonVariants} from "../button";
 import styles from "./ForegroundNotification.module.css";
 import {IoArrowForward, IoClose} from "react-icons/io5";
 import {useNavigate} from "react-router-dom";
+import {toAppPath} from "@/util/urlUtils";
 
 interface ForegroundNotificationProps {
     title: string;
@@ -30,7 +31,7 @@ const ForegroundNotification: React.FC<ForegroundNotificationProps> = ({
 
     const _onClick = () => {
         if (launchUrl) {
-            navigate(launchUrl);
+            navigate(toAppPath(launchUrl));
         }
         onClick?.();
     };

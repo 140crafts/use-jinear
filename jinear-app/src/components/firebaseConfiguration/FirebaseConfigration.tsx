@@ -20,6 +20,7 @@ import {
 import {getFirebaseNotificationToken} from "@/util/attachNotificationTarget";
 import {firebaseConfig} from "@/util/firebaseConfig";
 import {useNavigate} from "react-router-dom";
+import {toAppPath} from "@/util/urlUtils";
 
 interface FirebaseConfigrationProps {
 }
@@ -196,7 +197,7 @@ const FirebaseConfigration: React.FC<FirebaseConfigrationProps> = ({}) => {
                 });
                 if (launchUrl) {
                     notification.addEventListener("click", () => {
-                        navigate(launchUrl);
+                        navigate(toAppPath(launchUrl));
                     });
                 }
             }
