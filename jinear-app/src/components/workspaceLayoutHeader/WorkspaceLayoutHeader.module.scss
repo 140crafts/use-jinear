@@ -26,12 +26,23 @@
   display: flex;
   flex-direction: row;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .headerRightContent {
   display: flex;
   flex-direction: row;
   gap: 0.5rem;
+}
+
+.headerLeftContent > *,
+.headerRightContent > * {
+  flex-shrink: 0;
+}
+
+.workspaceChangeButton {
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .upgradeButton {

@@ -14,6 +14,7 @@ import Button from "@/components/button";
 import {LuRss} from "react-icons/lu";
 import InboxButton from "@/components/workspaceLayoutHeader/inboxButton/InboxButton.tsx";
 import WhatsNewButton from "@/components/whatsNewButton/WhatsNewButton";
+import RefreshButton from "@/components/workspaceLayoutHeader/refreshButton/RefreshButton.tsx";
 
 interface WorkspaceLayoutHeaderProps {
 }
@@ -36,7 +37,7 @@ const WorkspaceLayoutHeader: React.FC<WorkspaceLayoutHeaderProps> = ({}) => {
             <div className={styles.headerLeftContent}>
                 {workspace && (
                     <>
-                        <WorkspaceChangeButton currentWorkspace={workspace}/>
+                        <WorkspaceChangeButton currentWorkspace={workspace} className={styles.workspaceChangeButton}/>
                         <WorkspaceMoreActionsButton/>
                         <InboxButton isActive={inboxPath == pathname} workspace={workspace}/>
                         <WorkspaceUpgradeButton workspace={workspace} variant={upgradeButtonVariant}
@@ -46,6 +47,7 @@ const WorkspaceLayoutHeader: React.FC<WorkspaceLayoutHeaderProps> = ({}) => {
             </div>
             <div className={styles.headerRightContent}>
                 {!isMobile && <WhatsNewButton/>}
+                {_isPwa && <RefreshButton/>}
                 {!_isPwa &&
                     <InstallPwaAppButton
                         className={styles.pwiButton}
