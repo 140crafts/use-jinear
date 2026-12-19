@@ -165,3 +165,5 @@ export const ICON_MAP: Record<AppIconEnumType, IconType> = {
     BOOK: LuBook,
     GRADUATION_CAP: LuGraduationCap,
 };
+
+export const ICONS_IN_ICON_MAP_ORDER = Object.keys(ICON_MAP) as AppIconEnumType[];

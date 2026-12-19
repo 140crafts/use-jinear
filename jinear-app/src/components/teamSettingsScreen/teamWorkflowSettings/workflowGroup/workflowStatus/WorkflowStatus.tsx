@@ -1,11 +1,13 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
+import CustomIcon from "@/components/customIcon/CustomIcon";
+import type {PickedIconAndColor} from "@/model/app/store/modal/modalState";
 import type {TeamWorkflowStatusDto} from "@/model/be/jinear-core";
 import {useAppDispatch} from "@/store";
 import {
     useChangeTeamWorkflowStatusNameMutation,
     useRemoveTeamWorkflowStatusMutation,
 } from "@/store/api/teamWorkflowStatusApi";
-import {closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
+import {closeDialogModal, popDialogModal, popIconAndColorPickerModal} from "@/store/slice/modalSlice";
 import {retrieveTaskStatusIcon} from "@/util/taskIconFactory";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
@@ -55,7 +57,16 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
         useChangeTeamWorkflowStatusNameMutation();
     const [removeTeamWorkflowStatus, {isLoading: isRemoveLoading}] = useRemoveTeamWorkflowStatusMutation();
 
-    const StatusIcon = retrieveTaskStatusIcon(workflowDto.workflowStateGroup);
+    const stateGroupIcon = retrieveTaskStatusIcon(workflowDto.workflowStateGroup);
+    const [iconAndColorPickedButNotSaved, setIconAndColorPickedButNotSaved] = useState<PickedIconAndColor | null>(null);
+    const statusIcon = (
+        <CustomIcon
+            icon={iconAndColorPickedButNotSaved?.icon}
+            hexColorWithoutHash={iconAndColorPickedButNotSaved?.hexColorWithoutHash}
+            fallbackIcon={stateGroupIcon}
+            size={20}
+        />
+    );
 
     useEffect(() => {
         if (isEditing) {
@@ -122,6 +133,18 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
         );
     };
 
+    const popIconAndColorPicker = () => {
+        dispatch(
+            popIconAndColorPickerModal({
+                visible: true,
+                initiallyPickedIcon: iconAndColorPickedButNotSaved?.icon,
+                initiallyPickedHexColorWithoutHash: iconAndColorPickedButNotSaved?.hexColorWithoutHash,
+                iconShownWhenNoIconIsPicked: stateGroupIcon,
+                onSubmitPickedIconAndColor: setIconAndColorPickedButNotSaved,
+            })
+        );
+    };
+
     const draggable = orderChangable && !isEditing;
 
     return (
@@ -136,7 +159,17 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
                     <IoReorderThreeOutline size={18}/>
                 </div>
             )}
-            <div className={styles.icon}><StatusIcon size={20}/></div>
+            {!editable && <div className={styles.icon}>{statusIcon}</div>}
+            {editable && (
+                <Button
+                    className={styles.iconButton}
+                    data-tooltip={t("workflowStatusChangeIconAndColorTooltip")}
+                    aria-label={t("workflowStatusChangeIconAndColorTooltip")}
+                    onClick={popIconAndColorPicker}
+                >
+                    {statusIcon}
+                </Button>
+            )}
 
             {!isEditing && <div className={cn(styles.name, "single-line")}>{workflowDto.name}</div>}
             {isEditing && editable && (

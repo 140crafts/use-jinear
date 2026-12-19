@@ -7749,6 +7749,42 @@ const translations = {
         en: "You're offline. The data on this page may be out of date.",
         tr: "Çevrimdışısınız. Bu sayfadaki veriler güncel olmayabilir."
     },
+    iconAndColorPickerModalTitle: {
+        en: "Icon and color",
+        tr: "İkon ve renk"
+    },
+    iconAndColorPickerSearchPlaceholder: {
+        en: "Search icons",
+        tr: "İkon ara"
+    },
+    iconAndColorPickerDefaultIconTooltip: {
+        en: "Default icon",
+        tr: "Varsayılan ikon"
+    },
+    iconAndColorPickerNoIconMatches: {
+        en: "No icon matches your search.",
+        tr: "Aramana uyan ikon yok."
+    },
+    iconAndColorPickerDefaultColorTooltip: {
+        en: "Default color",
+        tr: "Varsayılan renk"
+    },
+    iconAndColorPickerCustomColorTooltip: {
+        en: "Custom color",
+        tr: "Özel renk"
+    },
+    iconAndColorPickerCancelButton: {
+        en: "Cancel",
+        tr: "Vazgeç"
+    },
+    iconAndColorPickerDoneButton: {
+        en: "Done",
+        tr: "Tamam"
+    },
+    workflowStatusChangeIconAndColorTooltip: {
+        en: "Change icon and color",
+        tr: "İkonu ve rengi değiştir"
+    },
 
 };
 

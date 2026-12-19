@@ -41,6 +41,7 @@ import type {
     NoteHistoryModalState,
     TaskCustomFieldEditorModalState,
     TaskCustomFieldOptionPickerModalState,
+    IconAndColorPickerModalState,
     NotFoundModalState,
     NotificationPermissionModalState,
     PasswordChangeModalState,
@@ -282,6 +283,9 @@ const initialState = {
     taskCustomFieldOptionPickerModal: {
         visible: false
     },
+    iconAndColorPickerModal: {
+        visible: false
+    },
     uploadStatusModal: {
         visible: false
     },
@@ -388,6 +392,7 @@ const initialState = {
     noteHistoryModal: null | NoteHistoryModalState,
     taskCustomFieldEditorModal: null | TaskCustomFieldEditorModalState,
     taskCustomFieldOptionPickerModal: null | TaskCustomFieldOptionPickerModalState,
+    iconAndColorPickerModal: null | IconAndColorPickerModalState,
     uploadStatusModal: null | UploadStatusModalState;
     materialAccessModal: null | MaterialAccessModalState;
     adminAccountPickerModal: null | AdminAccountPickerModalState;
@@ -870,6 +875,12 @@ const slice = createSlice({
         closeTaskCustomFieldOptionPickerModal: (state, action: PayloadAction<void>) => {
             state.taskCustomFieldOptionPickerModal = initialState.taskCustomFieldOptionPickerModal;
         },
+        popIconAndColorPickerModal: (state, action: PayloadAction<IconAndColorPickerModalState>) => {
+            state.iconAndColorPickerModal = {...action.payload, visible: true};
+        },
+        closeIconAndColorPickerModal: (state, action: PayloadAction<void>) => {
+            state.iconAndColorPickerModal = initialState.iconAndColorPickerModal;
+        },
 
         pushDataToUploadStatusModalQueue: (state, action: PayloadAction<IPresignedUploadData[]>) => {
             const queuedItems = action.payload.map(toQueuedUploadItem);
@@ -1141,6 +1152,8 @@ export const {
     closeTaskCustomFieldEditorModal,
     popTaskCustomFieldOptionPickerModal,
     closeTaskCustomFieldOptionPickerModal,
+    popIconAndColorPickerModal,
+    closeIconAndColorPickerModal,
     closeUploadStatusModal,
     pushDataToUploadStatusModalQueue,
     setUploadStatusModalItemStatus,
@@ -1520,6 +1533,12 @@ export const selectTaskCustomFieldOptionPickerModalTeamIdOfTask = (state: RootSt
 export const selectTaskCustomFieldOptionPickerModalTaskCustomFieldId = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.taskCustomFieldId;
 export const selectTaskCustomFieldOptionPickerModalInitiallyPickedOptionIds = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.initiallyPickedOptionIds;
 export const selectTaskCustomFieldOptionPickerModalOnSubmitPickedOptions = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.onSubmitPickedOptions;
+
+export const selectIconAndColorPickerModalVisible = (state: RootState) => state.modal.iconAndColorPickerModal?.visible;
+export const selectIconAndColorPickerModalInitiallyPickedIcon = (state: RootState) => state.modal.iconAndColorPickerModal?.initiallyPickedIcon;
+export const selectIconAndColorPickerModalInitiallyPickedHexColorWithoutHash = (state: RootState) => state.modal.iconAndColorPickerModal?.initiallyPickedHexColorWithoutHash;
+export const selectIconAndColorPickerModalIconShownWhenNoIconIsPicked = (state: RootState) => state.modal.iconAndColorPickerModal?.iconShownWhenNoIconIsPicked;
+export const selectIconAndColorPickerModalOnSubmitPickedIconAndColor = (state: RootState) => state.modal.iconAndColorPickerModal?.onSubmitPickedIconAndColor;
 
 export const selectUploadStatusModalVisible = (state: RootState) => state.modal.uploadStatusModal?.visible;
 export const selectUploadStatusModalPresignedUploadData = (state: RootState) => state.modal.uploadStatusModal?.presignedUploadData;
