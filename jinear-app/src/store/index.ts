@@ -18,6 +18,7 @@ import {rtkQueryErrorLogger} from "@/api/errorMiddleware.ts";
 import {isLogoutPending, markLogoutPending} from "@/api/pendingLogout.ts";
 import {deleteAllLocalDocs} from "@/components/tiptap/crdt/deleteAllLocalDocs.ts";
 import Logger from "@/util/logger";
+import {onWindowReactivatedAfterBeingAway} from "@/util/windowReactivation.ts";
 
 const logger = Logger("Store");
 
@@ -116,7 +117,21 @@ export const createStore = (options?: ConfigureStoreOptions["preloadedState"] | 
 
 export const store = createStore();
 export const persistor = persistStore(store)
-setupListeners(store.dispatch)
+setupListeners(store.dispatch, (dispatch, {onFocus, onOnline, onOffline}) => {
+    if (globalThis.window === undefined) {
+        return () => {};
+    }
+    const dispatchOnline = () => dispatch(onOnline());
+    const dispatchOffline = () => dispatch(onOffline());
+    window.addEventListener("online", dispatchOnline);
+    window.addEventListener("offline", dispatchOffline);
+    const stopRefetchingOnReactivation = onWindowReactivatedAfterBeingAway(() => dispatch(onFocus()));
+    return () => {
+        window.removeEventListener("online", dispatchOnline);
+        window.removeEventListener("offline", dispatchOffline);
+        stopRefetchingOnReactivation();
+    };
+})
 
 // Throttled writes can lag behind by up to 2s; drain them when the tab is
 // backgrounded or closed (pagehide also covers mobile/PWA bfcache cases).

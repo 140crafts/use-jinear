@@ -159,5 +159,6 @@ export const api = createApi({
     },
     keepUnusedDataFor: 60 * 60 * 24,
     refetchOnReconnect: true,
+    refetchOnFocus: true,
     refetchOnMountOrArgChange: 180
 });

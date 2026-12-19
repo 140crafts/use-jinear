@@ -13,6 +13,7 @@ import {
     type PrefetchSubscription
 } from "./offlinePrefetchDescriptors";
 import {workspacePrefetchApi} from "@/store/api/workspacePrefetchApi";
+import {onWindowReactivatedAfterBeingAway} from "@/util/windowReactivation";
 
 const logger = Logger("OfflinePrefetchManager");
 
@@ -49,7 +50,7 @@ const OfflinePrefetchManager: React.FC = () => {
             return;
         }
         let cancelled = false;
-        const subscriptions: PrefetchSubscription[] = [];
+        let subscriptions: PrefetchSubscription[] = [];
         let cancelIdle: (() => void) | undefined;
 
         const seedCache = async () => {
@@ -61,7 +62,9 @@ const OfflinePrefetchManager: React.FC = () => {
                 return;
             }
             const seeds = buildPrefetchSeeds({request, prefetch: response.data, accountId});
-            subscriptions.push(...seedPrefetchCache(dispatch, seeds));
+            const previousSubscriptions = subscriptions;
+            subscriptions = seedPrefetchCache(dispatch, seeds);
+            previousSubscriptions.forEach((subscription) => subscription.unsubscribe());
         };
 
         const start = () => {
@@ -80,10 +83,16 @@ const OfflinePrefetchManager: React.FC = () => {
         };
 
         const startTimeoutId = setTimeout(start, START_DELAY_MS[tier]);
+        const stopReseedingOnReactivation = onWindowReactivatedAfterBeingAway(() => {
+            clearTimeout(startTimeoutId);
+            cancelIdle?.();
+            start();
+        });
 
         return () => {
             cancelled = true;
             clearTimeout(startTimeoutId);
+            stopReseedingOnReactivation();
             cancelIdle?.();
             subscriptions.forEach((subscription) => subscription.unsubscribe());
         };
