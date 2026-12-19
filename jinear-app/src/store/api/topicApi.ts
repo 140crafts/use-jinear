@@ -67,7 +67,6 @@ export const topicApi = api.injectEndpoints({
       }),
       invalidatesTags: [
         "v1/topic/list/{teamId}",
-        "v1/topic/{topicId}",
         "v1/topic/list/{teamId}/search",
         "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
         "v1/workspace/activity/filter",

@@ -47,14 +47,15 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({}) => {
                 <TabbedPanel>
                     <TabView name="general" label={t("teamSettingsPageGeneralTab")} containerClassName={styles.tabContent}>
                         <TeamTaskVisibilityTypeSettings team={team} workspace={workspace} accountHasEditRole={accountHasEditRole}/>
-                        <Line/>
-                        <TeamTopicSettings workspace={workspace} team={team}/>
                         {teamRole == "ADMIN" && (
                             <>
                                 <Line/>
                                 <TeamStateSettings team={team}/>
                             </>
                         )}
+                    </TabView>
+                    <TabView name="topics" label={t("teamSettingsPageTopicsTab")} containerClassName={styles.tabContent}>
+                        <TeamTopicSettings workspace={workspace} team={team}/>
                     </TabView>
                     <TabView name="workflow" label={t("teamSettingsPageWorkflowTab")} containerClassName={styles.tabContent}>
                         <TeamWorkflowSettings teamId={team.teamId} teamRole={teamRole}/>
