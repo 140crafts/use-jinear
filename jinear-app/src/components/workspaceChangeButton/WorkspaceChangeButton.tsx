@@ -9,9 +9,10 @@ import styles from "./WorkspaceChangeButton.module.scss";
 
 interface WorkspaceChangeButtonProps {
     currentWorkspace: WorkspaceDto;
+    className?: string;
 }
 
-const WorkspaceChangeButton: React.FC<WorkspaceChangeButtonProps> = ({currentWorkspace}) => {
+const WorkspaceChangeButton: React.FC<WorkspaceChangeButtonProps> = ({currentWorkspace, className}) => {
     const dispatch = useAppDispatch();
 
     const popWorkspacePicker = () => {
@@ -19,7 +20,7 @@ const WorkspaceChangeButton: React.FC<WorkspaceChangeButtonProps> = ({currentWor
     };
     return (
         <Button
-            className={styles.button}
+            className={cn(styles.button, className)}
             variant={ButtonVariants.outline}
             heightVariant={ButtonHeight.short}
             onClick={popWorkspacePicker}

@@ -7745,6 +7745,14 @@ const translations = {
         en: "Done",
         tr: "Tamam"
     },
+    refreshButtonLabel: {
+        en: "Refresh",
+        tr: "Yenile"
+    },
+    refreshButtonOfflineMessage: {
+        en: "You're offline. The data on this page may be out of date.",
+        tr: "Çevrimdışısınız. Bu sayfadaki veriler güncel olmayabilir."
+    },
 
 };
 
