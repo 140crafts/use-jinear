@@ -1,4 +1,4 @@
-import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom'
+import {BrowserRouter, Navigate, Outlet, Route, Routes} from 'react-router-dom'
 import LoginPage from '@/pages/login/LoginPage.tsx'
 import AppPage from '@/pages/app/AppPage.tsx'
 import ModalProvider from "@/components/modal-provider/ModalProvider.tsx";
@@ -8,6 +8,7 @@ import AuthCheck from "@/components/authCheck/AuthCheck.tsx";
 import ForcePasswordChangeChecker from "@/components/forcePasswordChangeChecker/ForcePasswordChangeChecker.tsx";
 import WorkspaceAndTeamChangeListener
     from "@/components/workspaceAndTeamChangeListener/WorkspaceAndTeamChangeListener.tsx";
+import LastSelectedTeamRecorder from "@/components/lastSelectedTeamRecorder/LastSelectedTeamRecorder.tsx";
 import OnboardListener from "@/components/onboardListener/OnboardListener.tsx";
 import WebViewEventListener from "@/components/webViewEventListener/WebViewEventListener.tsx";
 import ToasterProvider from "@/components/toasterProvider/ToasterProvider.tsx";
@@ -131,7 +132,7 @@ export default function App() {
                         <Route path="assigned-to-me" element={<AssignedToMePage/>}/>
                         <Route path="last-activities" element={<LastActivitiesScreen/>}/>
                         <Route path="teams" element={<TeamsPage/>}/>
-                        <Route path=":teamUsername">
+                        <Route path=":teamUsername" element={<><LastSelectedTeamRecorder/><Outlet/></>}>
                             <Route index element={<TeamPage/>}/>
                             <Route path="files" element={<FilesScreen/>}/>
                             <Route path="members" element={<TeamMembersScreen/>}/>

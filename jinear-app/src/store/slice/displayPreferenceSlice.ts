@@ -9,10 +9,12 @@ const initialState = {
     appMenu: {
         secondLevelMenuVisible: false
     },
-    noteTextWidth: "page"
+    noteTextWidth: "page",
+    lastSelectedTeamIdByWorkspaceId: {}
 } as {
     appMenu: AppMenu;
     noteTextWidth?: NoteTextWidth;
+    lastSelectedTeamIdByWorkspaceId?: Record<string, string>;
 };
 
 const logger = Logger("displayPreferenceSlice");
@@ -33,6 +35,11 @@ const slice = createSlice({
         toggleNoteTextWidth: (state, action: PayloadAction<void>) => {
             state.noteTextWidth = state.noteTextWidth === "full" ? "page" : "full";
         },
+        rememberLastSelectedTeam: (state, action: PayloadAction<{ workspaceId: string; teamId: string }>) => {
+            // ??= guards state persisted before this field existed (redux-persist merges per-slice).
+            state.lastSelectedTeamIdByWorkspaceId ??= {};
+            state.lastSelectedTeamIdByWorkspaceId[action.payload.workspaceId] = action.payload.teamId;
+        },
         resetDisplayPreferences: () => initialState
     }
 });
@@ -42,6 +49,7 @@ export const {
     closeSecondLevelMenu,
     closeAllMenus,
     toggleNoteTextWidth,
+    rememberLastSelectedTeam,
     resetDisplayPreferences
 } = slice.actions;
 export default slice.reducer;
@@ -54,3 +62,6 @@ export const selectSecondLevelMenuVisible = (state: RootState) =>
 
 export const selectNoteTextWidth = (state: RootState): NoteTextWidth =>
     state.displayPreference.noteTextWidth ?? "page";
+
+export const selectLastSelectedTeamIdOfWorkspace = (workspaceId?: string) => (state: RootState) =>
+    workspaceId ? state.displayPreference.lastSelectedTeamIdByWorkspaceId?.[workspaceId] : undefined;

@@ -6,7 +6,7 @@ import useTranslation from "@/locals/useTranslation";
 import {popNewTaskModal} from "@/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import type {WorkspaceDto} from "@/be/jinear-core";
-import {useWorkspaceFirstTeam} from "@/hooks/useWorkspaceFirstTeam";
+import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastSelectedTeamOrFirstTeam";
 import MenuGroupTitle from "@/components/sideMenu/menuGroupTitle/MenuGroupTitle";
 import Logger from "@/util/logger";
 import {useLocation} from "react-router-dom";
@@ -19,7 +19,7 @@ const logger = Logger("WorkspaceActionButtons");
 const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspace}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
-    const team = useWorkspaceFirstTeam(workspace.workspaceId);
+    const team = useWorkspaceLastSelectedTeamOrFirstTeam(workspace.workspaceId);
     const {pathname} = useLocation();
     const assignedToMePath = `/${workspace?.username}/tasks/assigned-to-me`;
     const lastActivitiesPath = `/${workspace?.username}/tasks/last-activities`;

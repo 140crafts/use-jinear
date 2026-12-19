@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import {queryStateArrayParser, queryStateShortDateParser, useQueryState} from "@/hooks/useQueryState";
-import {useWorkspaceFirstTeam} from "@/hooks/useWorkspaceFirstTeam";
+import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastSelectedTeamOrFirstTeam";
 import type {WorkspaceDto} from "@/model/be/jinear-core";
 import {useFilterCalendarEventsQuery} from "@/store/api/calendarEventApi";
 import {popNewTaskModal} from "@/store/slice/modalSlice";
@@ -34,7 +34,7 @@ const DayView: React.FC<DayViewProps> = ({workspace}) => {
 
     const {periodStart, periodEnd, days} = useMemo(() => computeWeekViewPeriod(viewingDate), [viewingDate]);
 
-    const workspacesFirstTeam = useWorkspaceFirstTeam(workspace?.workspaceId || "");
+    const lastSelectedTeamOrFirstTeam = useWorkspaceLastSelectedTeamOrFirstTeam(workspace?.workspaceId);
 
     const {currentData: filterResponse, isFetching} = useFilterCalendarEventsQuery(
         {
@@ -66,7 +66,7 @@ const DayView: React.FC<DayViewProps> = ({workspace}) => {
         dispatch(popNewTaskModal({
             visible: true,
             workspace,
-            team: workspacesFirstTeam,
+            team: lastSelectedTeamOrFirstTeam,
             initialAssignedDate: viewingDate
         }));
     };

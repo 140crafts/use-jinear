@@ -4,7 +4,7 @@ import {
     useQueryState,
     useSetQueryStateMultiple
 } from "@/hooks/useQueryState";
-import {useWorkspaceFirstTeam} from "@/hooks/useWorkspaceFirstTeam";
+import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastSelectedTeamOrFirstTeam";
 import type {CalendarEventDto, WorkspaceDto} from "@/model/be/jinear-core";
 import Logger from "@/util/logger";
 import cn from "classnames";
@@ -48,7 +48,7 @@ const Calendar: React.FC<CalendarProps> = ({workspace, className}) => {
     const [draggingOnHourTile, setDraggingOnHourTile] = useState<Date>();
     const [dayTimelyViewDragGrabOffsetMinutes, setDayTimelyViewDragGrabOffsetMinutes] = useState<number>();
 
-    const workspacesFirstTeam = useWorkspaceFirstTeam(workspace.workspaceId);
+    const lastSelectedTeamOrFirstTeam = useWorkspaceLastSelectedTeamOrFirstTeam(workspace.workspaceId);
 
     useEffect(() => {
         const nextQueryState = new Map<string, string>([]);
@@ -71,7 +71,7 @@ const Calendar: React.FC<CalendarProps> = ({workspace, className}) => {
             squeezedView,
             setSqueezedView,
             workspace,
-            newTasksFromTeam: workspacesFirstTeam,
+            newTasksFromTeam: lastSelectedTeamOrFirstTeam,
             draggingEvent,
             setDraggingEvent,
             ghostEvent,
@@ -89,7 +89,7 @@ const Calendar: React.FC<CalendarProps> = ({workspace, className}) => {
             highlightedEventId,
             squeezedView,
             workspace,
-            workspacesFirstTeam,
+            lastSelectedTeamOrFirstTeam,
             draggingEvent,
             ghostEvent,
             calenderLoading,
