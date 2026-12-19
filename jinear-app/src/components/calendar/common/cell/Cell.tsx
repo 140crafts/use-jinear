@@ -3,7 +3,7 @@ import type {CalendarEventDto} from "@/model/be/jinear-core";
 import {popCalendarExternalEventViewModal, popTaskOverviewModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import Logger from "@/util/logger";
-import {retrieveTaskStatusIcon} from "@/util/taskIconFactory";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import cn from "classnames";
 import React from "react";
 import {IoCalendarOutline} from "react-icons/io5";
@@ -68,11 +68,7 @@ const Cell: React.FC<CellProps> = ({id, weight, calendarEvent, weekStart, weekEn
     const isEndDateNotInViewingPeriodAndTodayIsLastDayOfViewingPeriod =
         _dueDate && !isDueDateWithinPeriod && isDateLastDayOfViewingPeriod;
 
-    const Icon =
-        calendarEvent?.calendarEventSourceType == "TASK"
-            ? retrieveTaskStatusIcon(calendarEvent?.relatedTask?.workflowStatus.workflowStateGroup)
-            : IoCalendarOutline;
-    const iconSize = calendarEvent?.calendarEventSourceType == "TASK" ? 17 : 14;
+    const calendarEventIsTask = calendarEvent?.calendarEventSourceType == "TASK";
 
     const isCompleted =
         calendarEvent &&
@@ -187,7 +183,11 @@ const Cell: React.FC<CellProps> = ({id, weight, calendarEvent, weekStart, weekEn
             </div>
 
             {calendarEvent &&
-                <div className={styles.iconContainer}>{<Icon className={styles.icon} size={iconSize}/>}</div>}
+                <div className={styles.iconContainer}>
+                    {calendarEventIsTask
+                        ? <WorkflowStatusIcon workflowStatus={calendarEvent.relatedTask?.workflowStatus} className={styles.icon} size={17}/>
+                        : <IoCalendarOutline className={styles.icon} size={14}/>}
+                </div>}
 
             <div
                 className={cn(styles.title, "line-clamp", isCompleted && styles["title-line-through"])}

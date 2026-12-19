@@ -1,5 +1,5 @@
 import type { TeamWorkflowStateGroup } from "@/model/be/jinear-core";
-import { retrieveTaskStatusIcon } from "@/util/taskIconFactory";
+import { retrieveWorkflowStateGroupIcon } from "@/util/workflowStateGroupIcon";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import styles from "./WorkflowStateGroupStats.module.scss";
@@ -41,7 +41,7 @@ const WorkflowStateGroupStats: React.FC<WorkflowStateGroupStatsProps> = ({
       <div className={styles.graphContainer}>
         {STATE_GROUPS.map((stateGroup) => {
           const number = statusCounts[stateGroup] || 0;
-          const Icon = retrieveTaskStatusIcon(stateGroup);
+          const Icon = retrieveWorkflowStateGroupIcon(stateGroup);
           return (
             <Link
               key={stateGroup}

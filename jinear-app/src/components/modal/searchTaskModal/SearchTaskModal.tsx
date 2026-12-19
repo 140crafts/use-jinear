@@ -12,8 +12,8 @@ import {
 import {useAppDispatch, useTypedSelector} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
-import {IoCheckmarkCircle, IoCloseCircle, IoContrast, IoEllipseOutline, IoPauseCircleOutline} from "react-icons/io5";
 import Modal from "../modal/Modal";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import styles from "./SearchTaskModal.module.css";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
 
@@ -21,13 +21,6 @@ interface SearchTaskModalProps {
 }
 
 const ICON_SIZE = 15;
-const groupIconMap = {
-    BACKLOG: <IoPauseCircleOutline size={ICON_SIZE}/>,
-    NOT_STARTED: <IoEllipseOutline size={ICON_SIZE}/>,
-    STARTED: <IoContrast size={ICON_SIZE}/>,
-    COMPLETED: <IoCheckmarkCircle size={ICON_SIZE}/>,
-    CANCELLED: <IoCloseCircle size={ICON_SIZE}/>
-};
 
 const SearchTaskModal: React.FC<SearchTaskModalProps> = ({}) => {
     const {t} = useTranslation();
@@ -105,8 +98,9 @@ const SearchTaskModal: React.FC<SearchTaskModalProps> = ({}) => {
                             onSelect?.(taskDto);
                         }}
                     >
-                        <div
-                            className={styles.iconContainer}>{groupIconMap?.[taskDto.workflowStatus?.workflowStateGroup]}</div>
+                        <div className={styles.iconContainer}>
+                            <WorkflowStatusIcon workflowStatus={taskDto.workflowStatus} size={ICON_SIZE}/>
+                        </div>
                         <div className={styles.titleContainer}>
                             {taskDto.team?.tag ? taskDto.team?.tag + "-" + taskDto.teamTagNo + " " : ""}
                             {taskDto.title}
