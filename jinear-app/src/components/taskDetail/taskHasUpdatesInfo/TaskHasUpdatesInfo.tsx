@@ -11,6 +11,19 @@ import {api} from "@/api/api";
 interface TaskHasUpdatesInfoProps {
 }
 
+const tagsOfEveryTaskDetailSection = (taskId: string) => [
+    "v1/task/from-workspace/{workspaceName}/{taskTag}" as const,
+    "v1/task/comment/from-task/{taskId}" as const,
+    "v1/task/checklist" as const,
+    "v1/workspace/activity/filter" as const,
+    "v1/task-board/list/related-with-task/{taskId}" as const,
+    {type: "v1/task/media/{taskId}" as const, id: taskId},
+    {type: "v1/task/feed-item/from-task/req.taskId" as const, id: taskId},
+    {type: "v1/task/{taskId}/subscription" as const, id: taskId},
+    {type: "v1/task/{taskId}/subscription/list" as const, id: taskId},
+    {type: "v1/note/linking-task/{taskId}" as const, id: taskId},
+];
+
 const TaskHasUpdatesInfo: React.FC<TaskHasUpdatesInfoProps> = ({}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
@@ -22,7 +35,7 @@ const TaskHasUpdatesInfo: React.FC<TaskHasUpdatesInfoProps> = ({}) => {
     const hasUpdates = lastNotificationAt != null && (taskFetchedAt == null || taskFetchedAt < lastNotificationAt);
 
     const refreshPage = () => {
-        dispatch(api.util.invalidateTags(["v1/task/from-workspace/{workspaceName}/{taskTag}"]));
+        dispatch(api.util.invalidateTags(tagsOfEveryTaskDetailSection(task.taskId)));
         dispatch(clearHasUnreadNotification({taskId: task.taskId}));
     };
 
