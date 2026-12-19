@@ -2,7 +2,7 @@ import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
 import cn from "classnames";
 import {LuX} from "react-icons/lu";
 import Modal from "../modal/Modal";
-import Button, {ButtonVariants} from "@/components/button";
+import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
 import {useDebouncedEffect} from "@/hooks/useDebouncedEffect";
 import useWindowSize from "@/hooks/useWindowSize";
@@ -87,8 +87,9 @@ const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({}) => {
         return (
             <Button
                 key={searchTab}
-                className={cn(styles.tab, tab == searchTab && styles.activeTab)}
-                variant={tab == searchTab ? ButtonVariants.contrast : ButtonVariants.hoverFilled2}
+                className={styles.tab}
+                heightVariant={ButtonHeight.short}
+                variant={tab == searchTab ? ButtonVariants.contrast : ButtonVariants.filled}
                 onClick={() => setTab(searchTab)}
             >
                 {t(TAB_LABELS[searchTab])}

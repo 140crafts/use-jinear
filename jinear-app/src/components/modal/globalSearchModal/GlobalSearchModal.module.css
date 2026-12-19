@@ -72,13 +72,8 @@
 }
 
 .tab {
-    gap: 0.35rem !important;
-    min-height: unset !important;
-    padding: 0.25rem 0.6rem !important;
-}
-
-.activeTab {
-    font-weight: 600;
+    flex-shrink: 0;
+    gap: 0.35rem;
 }
 
 .tabCount {
@@ -152,17 +147,6 @@
     overflow-x: auto;
     padding-top: 0;
     border-bottom: 1px solid var(--c-primary-shade-0);
-}
-
-.mobile .tab {
-    flex-shrink: 0;
-    border: 1px solid var(--c-primary-shade-1) !important;
-    border-radius: 999px !important;
-    padding: 0.3rem 0.8rem !important;
-}
-
-.mobile .activeTab {
-    border-color: var(--c-secondary) !important;
 }
 
 .mobile .list {
