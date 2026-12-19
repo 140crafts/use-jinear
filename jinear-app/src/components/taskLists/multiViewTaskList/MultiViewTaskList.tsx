@@ -26,7 +26,6 @@ import {selectWorkspaceFromWorkspaceUsername} from "@/slice/accountSlice.ts";
 interface MultiViewTaskListProps {
     workspace: WorkspaceDto;
     team: TeamDto;
-    activeDisplayFormat: TaskDisplayFormat;
     workflowStatusBoardClassName?: string;
 }
 
@@ -35,7 +34,7 @@ export interface ExtendedTaskFilterRequest extends TaskFilterRequest {
     hasPreciseToDate?: boolean | null;
 }
 
-export const getTeamDefaultDisplayFormat = (teamUsername: string): TaskDisplayFormat => {
+const getTeamDefaultDisplayFormat = (teamUsername: string): TaskDisplayFormat => {
     const defaultViewFormat = "WFS_COLUMN";
     if (typeof window === "object") {
         const viewFormat = localStorage.getItem(`df-${teamUsername}`) || defaultViewFormat;
@@ -49,7 +48,6 @@ const logger = Logger("MultiViewTaskList");
 const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
                                                                  workspace,
                                                                  team,
-                                                                 activeDisplayFormat = "WFS_COLUMN",
                                                                  workflowStatusBoardClassName
                                                              }) => {
     const setQueryState = useSetQueryState();
@@ -67,7 +65,8 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
     const timespanEnd = useQueryState<Date>("timespanEnd", queryStateIsoDateParser);
     const hasPreciseFromDate = useQueryState<boolean>("hasPreciseFromDate", queryStateBooleanParser);
     const hasPreciseToDate = useQueryState<boolean>("hasPreciseToDate", queryStateBooleanParser);
-    const displayFormat = useQueryState<TaskDisplayFormat>("displayFormat") || "LIST";
+    const displayFormatInUrl = useQueryState<TaskDisplayFormat>("displayFormat");
+    const displayFormat = displayFormatInUrl || getTeamDefaultDisplayFormat(team.username);
 
     const filter = {
         page,
@@ -90,12 +89,11 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
             setQueryStateMultiple(
                 new Map([
                     ["workspaceId", queryStateAnyToStringConverter(workspace.workspaceId)],
-                    ["teamIdList", queryStateAnyToStringConverter([team.teamId])],
-                    ["displayFormat", activeDisplayFormat]
+                    ["teamIdList", queryStateAnyToStringConverter([team.teamId])]
                 ])
             );
         }
-    }, [team, workspace, activeDisplayFormat]);
+    }, [team, workspace]);
 
     const setPage = (nextPage?: number) => {
         setQueryState("page", queryStateAnyToStringConverter(nextPage));
@@ -114,7 +112,7 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
 
     return (
         <div className={styles.container}>
-            <TaskListFilterBar workspace={workspace} team={team}/>
+            <TaskListFilterBar workspace={workspace} team={team} displayFormat={displayFormat}/>
             <Line/>
             {displayFormat == "LIST" && (
                 <BaseTaskList
