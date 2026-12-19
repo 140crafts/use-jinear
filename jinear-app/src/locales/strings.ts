@@ -1722,6 +1722,10 @@ const translations = {
         en: "Change Password",
         tr: "Şifreni Değiştir"
     },
+    sideMenuFooterSetPassword: {
+        en: "Set Password",
+        tr: "Şifreni Belirle"
+    },
     workspaceMemberInviteModalTitle: {
         en: "Invite Someone to Workspace",
         tr: "Çalışma Alanına Birini Davet Et"
@@ -5407,7 +5411,7 @@ const translations = {
         en: "Change Password",
         tr: "Şifreni Değiştir"
     },
-    passwordChangeModalTitleForced: {
+    passwordChangeModalTitleSetPassword: {
         en: "Set Password",
         tr: "Şifreni Belirle"
     },

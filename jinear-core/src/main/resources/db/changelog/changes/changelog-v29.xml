@@ -45,4 +45,20 @@
         <rollback/>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-667-add-change_required-to-account_password">
+        <addColumn tableName="account_password">
+            <column name="change_required" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-667-require-change-of-auto_generated-passwords">
+        <update tableName="account_password">
+            <column name="change_required" valueBoolean="true"/>
+            <where>auto_generated = true</where>
+        </update>
+        <rollback/>
+    </changeSet>
+
 </databaseChangeLog>
