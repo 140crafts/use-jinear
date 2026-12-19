@@ -122,7 +122,7 @@ class AppleAuthenticationStrategyTest extends BaseTest {
     }
 
     @Test
-    void should_register_confirmed_account_and_link_apple_user_when_nothing_matches() {
+    void should_register_confirmed_account_without_password_and_link_apple_user_when_nothing_matches() {
         IdTokenPayload idTokenPayload = buildIdTokenPayload();
         AccountDto newAccount = buildAccountDto(NEW_ACCOUNT_ID);
         when(signInWithAppleCallerService.appleAuth(AUTHORIZATION_CODE, false)).thenReturn(idTokenPayload);
@@ -140,7 +140,8 @@ class AppleAuthenticationStrategyTest extends BaseTest {
         AccountInitializeVo accountInitializeVo = initializeCaptor.getValue();
         assertThat(accountInitializeVo.getEmail()).isEqualTo(APPLE_EMAIL);
         assertThat(accountInitializeVo.getEmailConfirmed()).isTrue();
-        assertThat(accountInitializeVo.getPassword()).isNotBlank();
+        assertThat(accountInitializeVo.getPassword()).isNull();
+        assertThat(accountInitializeVo.getPasswordChangeRequired()).isFalse();
         assertThat(accountInitializeVo.getLocale()).isEqualTo(LocaleType.TR);
     }
 

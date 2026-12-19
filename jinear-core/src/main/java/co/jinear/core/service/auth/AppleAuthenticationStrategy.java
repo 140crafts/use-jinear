@@ -22,7 +22,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -94,7 +93,6 @@ public class AppleAuthenticationStrategy implements AuthenticationStrategy {
         AccountInitializeVo accountInitializeVo = new AccountInitializeVo();
         accountInitializeVo.setEmail(idTokenPayload.getEmail());
         accountInitializeVo.setEmailConfirmed(Boolean.TRUE);
-        accountInitializeVo.setPassword(UUID.randomUUID().toString());
         accountInitializeVo.setLocale(locale);
         return accountInitializeVo;
     }

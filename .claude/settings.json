@@ -1,5 +1,6 @@
 {
   "worktree": {
     "bgIsolation": "none"
-  }
+  },
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false }
 }
