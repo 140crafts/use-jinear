@@ -16,7 +16,7 @@
 .formContainer {
   display: flex;
   flex-direction: column;
-  width: var(--content);
+  width: 100%;
   contain: inline-size;
 }
 
