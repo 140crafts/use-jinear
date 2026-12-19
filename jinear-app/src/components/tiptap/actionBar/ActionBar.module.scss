@@ -1,3 +1,5 @@
+@use "../../../styles/breakpoints.scss" as *;
+
 .container {
   display: flex;
   flex-direction: row;
@@ -9,6 +11,19 @@
   border-radius: var(--border-radius);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+}
+
+@media (max-width: $tablet) {
+  .container {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    contain: inline-size;
+  }
+
+  .container > * {
+    flex-shrink: 0;
+  }
 }
 
 .photoInput {

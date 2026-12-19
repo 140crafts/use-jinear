@@ -24,7 +24,7 @@ import {
 } from "react-icons/lu";
 import { MdHorizontalRule, MdLayersClear } from "react-icons/md";
 import { PiListNumbers } from "react-icons/pi";
-import styles from "./ActionBar.module.css";
+import styles from "./ActionBar.module.scss";
 import TableControls from "./tableControls/TableControls";
 import { useUploadRichTextImageMutation } from "@/api/richTextImageApi";
 import { useAppDispatch } from "@/store";
@@ -76,6 +76,10 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
     }
   }, [dispatch, isLoading]);
 
+  const keepEditorFocus = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.preventDefault();
+  };
+
   const pickPhoto = () => {
     if (!editor) {
       return;
@@ -100,7 +104,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
   };
 
   return (editor && mode != "none") ? (
-    <div className={cn(styles.container, className)}>
+    <div className={cn(styles.container, className)} onMouseDown={keepEditorFocus}>
       <Button
         onClick={() => editor.chain().focus().toggleBold().run()}
         disabled={!editor.can().chain().focus().toggleBold().run()}
