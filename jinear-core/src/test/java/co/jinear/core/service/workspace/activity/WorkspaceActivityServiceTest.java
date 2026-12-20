@@ -32,8 +32,12 @@ class WorkspaceActivityServiceTest extends BaseTest {
                 .teamId("team-1")
                 .taskId("task-1")
                 .boardId("board-1")
+                .notebookId("notebook-1")
+                .noteId("note-1")
+                .materialId("material-1")
                 .type(WorkspaceActivityType.TASK_UPDATE_TOPIC)
                 .performedBy("account-1")
+                .performedBySessionId("session-1")
                 .relatedObjectId("related-1")
                 .oldState("topic-old")
                 .newState("topic-new")
@@ -48,8 +52,12 @@ class WorkspaceActivityServiceTest extends BaseTest {
         assertThat(workspaceActivity.getTeamId()).isEqualTo("team-1");
         assertThat(workspaceActivity.getTaskId()).isEqualTo("task-1");
         assertThat(workspaceActivity.getBoardId()).isEqualTo("board-1");
+        assertThat(workspaceActivity.getNotebookId()).isEqualTo("notebook-1");
+        assertThat(workspaceActivity.getNoteId()).isEqualTo("note-1");
+        assertThat(workspaceActivity.getMaterialId()).isEqualTo("material-1");
         assertThat(workspaceActivity.getType()).isEqualTo(WorkspaceActivityType.TASK_UPDATE_TOPIC);
         assertThat(workspaceActivity.getPerformedBy()).isEqualTo("account-1");
+        assertThat(workspaceActivity.getPerformedBySessionId()).isEqualTo("session-1");
         assertThat(workspaceActivity.getRelatedObjectId()).isEqualTo("related-1");
         assertThat(workspaceActivity.getOldState()).isEqualTo("topic-old");
         assertThat(workspaceActivity.getNewState()).isEqualTo("topic-new");

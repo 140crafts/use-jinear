@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 class NotebookOperationManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String NOTEBOOK_ID = "notebook-1";
     private static final String PASSIVE_ID = "passive-1";
@@ -75,7 +76,8 @@ class NotebookOperationManagerTest extends BaseTest {
         NotebookInitializeRequest request = new NotebookInitializeRequest();
         NotebookInitializeVo notebookInitializeVo = new NotebookInitializeVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(notebookInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID)).thenReturn(notebookInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(notebookInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(notebookInitializeVo);
         when(notebookOperationService.initialize(notebookInitializeVo)).thenReturn(NOTEBOOK_ID);
 
         NotebookInitializeResponse response = notebookOperationManager.initialize(request, WORKSPACE_ID);
@@ -83,8 +85,9 @@ class NotebookOperationManagerTest extends BaseTest {
         assertThat(response.getNotebookId()).isEqualTo(NOTEBOOK_ID);
         InOrder inOrder = Mockito.inOrder(sessionInfoService, workspaceValidator, notebookInitializeRequestToVoConverter, notebookOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(notebookInitializeRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID);
+        inOrder.verify(notebookInitializeRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(notebookOperationService).initialize(notebookInitializeVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -93,6 +96,7 @@ class NotebookOperationManagerTest extends BaseTest {
     void should_throw_exception_when_account_has_no_workspace_access_on_initialize() {
         NotebookInitializeRequest request = new NotebookInitializeRequest();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
         assertThatThrownBy(() -> notebookOperationManager.initialize(request, WORKSPACE_ID))
@@ -108,18 +112,20 @@ class NotebookOperationManagerTest extends BaseTest {
         NotebookDto notebookDto = buildNotebook();
         NotebookUpdateVo notebookUpdateVo = new NotebookUpdateVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-        when(notebookUpdateRequestToVoConverter.convert(request)).thenReturn(notebookUpdateVo);
+        when(notebookUpdateRequestToVoConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(notebookUpdateVo);
 
         BaseResponse response = notebookOperationManager.update(request);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, notebookUpdateRequestToVoConverter, notebookOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
-        inOrder.verify(notebookUpdateRequestToVoConverter).convert(request);
+        inOrder.verify(notebookUpdateRequestToVoConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(notebookOperationService).update(notebookUpdateVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -130,6 +136,7 @@ class NotebookOperationManagerTest extends BaseTest {
         request.setNotebookId(NOTEBOOK_ID);
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
 
@@ -145,6 +152,7 @@ class NotebookOperationManagerTest extends BaseTest {
         request.setNotebookId(NOTEBOOK_ID);
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
@@ -158,18 +166,20 @@ class NotebookOperationManagerTest extends BaseTest {
     void should_delete_notebook_and_assign_the_passive_to_the_caller() {
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-        when(notebookOperationService.delete(NOTEBOOK_ID)).thenReturn(PASSIVE_ID);
+        when(notebookOperationService.delete(NOTEBOOK_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(PASSIVE_ID);
 
         BaseResponse response = notebookOperationManager.delete(NOTEBOOK_ID);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, notebookOperationService, passiveService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
-        inOrder.verify(notebookOperationService).delete(NOTEBOOK_ID);
+        inOrder.verify(notebookOperationService).delete(NOTEBOOK_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(passiveService).assignOwnership(PASSIVE_ID, ACCOUNT_ID);
         inOrder.verifyNoMoreInteractions();
     }
@@ -178,6 +188,7 @@ class NotebookOperationManagerTest extends BaseTest {
     void should_throw_exception_when_account_can_not_manage_notebook_on_delete() {
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
 

@@ -1,11 +1,15 @@
 package co.jinear.core.service.task;
 
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.reminder.ReminderDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.TaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskCollaboratorDto;
 import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.dto.task.TaskReminderDto;
+import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
@@ -31,7 +35,7 @@ public class TaskActivityService {
 
     public void initializeNewTaskActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_INITIALIZED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, taskDto);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto);
         vo.setNewState(taskDto.getTitle());
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -40,7 +44,7 @@ public class TaskActivityService {
 
     public void initializeEditTitleActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.EDIT_TASK_TITLE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         vo.setOldState(before.getTitle());
         vo.setNewState(after.getTitle());
         vo.setType(type);
@@ -50,7 +54,7 @@ public class TaskActivityService {
 
     public void initializeEditDescriptionActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.EDIT_TASK_DESC;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getDescription).map(RichTextDto::getRichTextId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getDescription).map(RichTextDto::getRichTextId).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -60,7 +64,7 @@ public class TaskActivityService {
 
     public void initializeStatusUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getWorkflowStatusId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getWorkflowStatusId).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -70,7 +74,7 @@ public class TaskActivityService {
 
     public void initializeTopicUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_TOPIC;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getTopicId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getTopicId).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -85,7 +89,7 @@ public class TaskActivityService {
 
     public void initializeAssigneeUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_ASSIGNEE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getAssignedTo).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getAssignedTo).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -95,7 +99,7 @@ public class TaskActivityService {
 
     public void initializeCollaboratorUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_COLLABORATOR_LIST;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         List<String> taskCollaboratorsBefore = Optional.of(before)
                 .map(TaskDto::getTaskCollaborators)
                 .orElseGet(Collections::emptySet)
@@ -120,7 +124,7 @@ public class TaskActivityService {
 
     public void initializeChecklistCreateActivity(String performedBy, String performingAccountSessionId, TaskDto after, ChecklistDto checklistDto) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_INITIALIZED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, checklistDto.getChecklistId());
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, checklistDto.getChecklistId());
         vo.setNewState(checklistDto.getChecklistId());
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -129,7 +133,7 @@ public class TaskActivityService {
 
     public void initializeChecklistRemovedActivity(String performedBy, String performingAccountSessionId, TaskDto after, ChecklistDto checklistDto) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_REMOVED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, checklistDto.getChecklistId());
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, checklistDto.getChecklistId());
         vo.setOldState(checklistDto.getChecklistId());
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -138,7 +142,7 @@ public class TaskActivityService {
 
     public void initializeChecklistTitleChangedActivity(String performedBy, String performingAccountSessionId, TaskDto after, ChecklistDto oldChecklist, ChecklistDto newChecklist) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_TITLE_CHANGED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, newChecklist.getChecklistId());
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, newChecklist.getChecklistId());
         vo.setOldState(oldChecklist.getTitle());
         vo.setNewState(newChecklist.getTitle());
         vo.setType(type);
@@ -148,7 +152,7 @@ public class TaskActivityService {
 
     public void initializeChecklistItemCheckedStatusChangedActivity(String performedBy, String performingAccountSessionId, TaskDto after, String checklistItemId, Boolean oldCheckedStatus, Boolean newCheckedStatus) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_ITEM_CHECKED_STATUS_CHANGED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, checklistItemId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, checklistItemId);
         Optional.ofNullable(oldCheckedStatus).map(String::valueOf).ifPresent(vo::setOldState);
         Optional.ofNullable(newCheckedStatus).map(String::valueOf).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -158,7 +162,7 @@ public class TaskActivityService {
 
     public void initializeChecklistItemLabelChangedActivity(String performedBy, String performingAccountSessionId, TaskDto after, String checklistItemId, String oldLabel, String newLabel) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_ITEM_LABEL_CHANGED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, checklistItemId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, checklistItemId);
         Optional.ofNullable(oldLabel).ifPresent(vo::setOldState);
         Optional.ofNullable(newLabel).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -168,7 +172,7 @@ public class TaskActivityService {
 
     public void initializeChecklistItemRemovedActivity(String performedBy, String performingAccountSessionId, TaskDto after, String checklistItemId) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_ITEM_REMOVED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, checklistItemId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, checklistItemId);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
         notifyTaskSubscribers(after, type, performingAccountSessionId);
@@ -176,7 +180,7 @@ public class TaskActivityService {
 
     public void initializeChecklistItemInitializedActivity(String performedBy, String performingAccountSessionId, TaskDto after, String checklistItemId) {
         WorkspaceActivityType type = WorkspaceActivityType.CHECKLIST_ITEM_INITIALIZED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, checklistItemId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, checklistItemId);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
         notifyTaskSubscribers(after, type, performingAccountSessionId);
@@ -184,7 +188,7 @@ public class TaskActivityService {
 
     public void initializeTaskAddedToTaskBoardActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, String taskBoardId) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_BOARD_ENTRY_INIT;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, taskDto, taskBoardId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, taskBoardId);
         vo.setType(type);
         vo.setBoardId(taskBoardId);
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -193,7 +197,7 @@ public class TaskActivityService {
 
     public void initializeTaskRemovedFromTaskBoardActivity(String performedBy, String performingAccountSessionId, TaskBoardEntryDto boardEntryDto) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_BOARD_ENTRY_REMOVED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, boardEntryDto.getTask(), boardEntryDto.getTaskBoardId());
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, boardEntryDto.getTask(), boardEntryDto.getTaskBoardId());
         vo.setType(type);
         vo.setBoardId(boardEntryDto.getTaskBoardId());
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -202,7 +206,7 @@ public class TaskActivityService {
 
     public void initializeTaskOrderChangedOnTaskBoardActivity(String performedBy, String performingAccountSessionId, TaskBoardEntryDto boardEntryDto) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, boardEntryDto.getTask(), boardEntryDto.getTaskBoardId());
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, boardEntryDto.getTask(), boardEntryDto.getTaskBoardId());
         vo.setType(type);
         vo.setBoardId(boardEntryDto.getTaskBoardId());
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -211,7 +215,7 @@ public class TaskActivityService {
 
     public void initializeTaskAttachmentAddedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, String mediaId) {
         WorkspaceActivityType type = WorkspaceActivityType.ATTACHMENT_ADDED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, taskDto, mediaId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, mediaId);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
         notifyTaskSubscribers(taskDto, type, performingAccountSessionId);
@@ -219,7 +223,7 @@ public class TaskActivityService {
 
     public void initializeTaskAttachmentDeletedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, AccessibleMediaDto accessibleMediaDto) {
         WorkspaceActivityType type = WorkspaceActivityType.ATTACHMENT_DELETED;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, taskDto, accessibleMediaDto.getMediaId());
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, accessibleMediaDto.getMediaId());
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
         notifyTaskSubscribers(taskDto, type, performingAccountSessionId);
@@ -227,7 +231,7 @@ public class TaskActivityService {
 
     public void initializeNewCommentActivity(String performedBy, String performingAccountSessionId, String commentId, TaskDto before) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_NEW_COMMENT;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, before);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, before);
         vo.setNewState(commentId);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -236,7 +240,7 @@ public class TaskActivityService {
 
     public void initializeTaskProjectAssignmentUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getProjectId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getProjectId).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -246,7 +250,7 @@ public class TaskActivityService {
 
     public void initializeTaskMilestoneAssignmentUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getMilestoneId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getMilestoneId).ifPresent(vo::setNewState);
         vo.setType(type);
@@ -257,7 +261,7 @@ public class TaskActivityService {
     public void initializeCustomFieldUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto after, String taskCustomFieldId,
                                                     String customFieldName, String oldState, String newState) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after, taskCustomFieldId);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after, taskCustomFieldId);
         vo.setOldState(oldState);
         vo.setNewState(newState);
         vo.setType(type);
@@ -265,9 +269,43 @@ public class TaskActivityService {
         notifyTaskSubscribersOfCustomFieldChange(after, customFieldName, performingAccountSessionId);
     }
 
+    public void initializeTaskCommentDeletedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, String commentId) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto);
+        vo.setOldState(commentId);
+        vo.setType(WorkspaceActivityType.TASK_COMMENT_DELETED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
+    public void initializeTaskAttachmentVisibilityChangedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, MediaDto mediaDtoBeforeChange, MediaVisibilityType newMediaVisibilityType) {
+        if (Objects.equals(mediaDtoBeforeChange.getVisibility(), newMediaVisibilityType)) {
+            return;
+        }
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, mediaDtoBeforeChange.getMediaId());
+        Optional.of(mediaDtoBeforeChange).map(MediaDto::getVisibility).map(MediaVisibilityType::name).ifPresent(vo::setOldState);
+        Optional.ofNullable(newMediaVisibilityType).map(MediaVisibilityType::name).ifPresent(vo::setNewState);
+        vo.setType(WorkspaceActivityType.ATTACHMENT_VISIBILITY_CHANGED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
+    public void initializeTaskRemindersInitializedActivities(String performedBy, String performingAccountSessionId, TaskDto taskDto, List<ReminderDto> reminderDtos) {
+        reminderDtos.forEach(reminderDto -> initializeTaskReminderInitializedActivity(performedBy, performingAccountSessionId, taskDto, reminderDto));
+    }
+
+    public void initializeTaskReminderRemovedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, TaskReminderDto taskReminderDto) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, taskReminderDto.getReminderId());
+        vo.setType(WorkspaceActivityType.TASK_REMINDER_REMOVED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
+    private void initializeTaskReminderInitializedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, ReminderDto reminderDto) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, reminderDto.getReminderId());
+        vo.setType(WorkspaceActivityType.TASK_REMINDER_INITIALIZED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
     private void initializeAssignedDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before)
                 .map(TaskDto::getAssignedDate)
                 .map(assignedDate -> Boolean.TRUE.equals(before.getHasPreciseAssignedDate()) ? ZonedDateHelper.formatWithDateTimeFormat5(assignedDate) : ZonedDateHelper.formatWithDateTimeFormat4(assignedDate))
@@ -285,7 +323,7 @@ public class TaskActivityService {
 
     private void initializeDueDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_DUE_DATE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, after);
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before)
                 .map(TaskDto::getDueDate)
                 .map(dueDate -> Boolean.TRUE.equals(before.getHasPreciseDueDate()) ? ZonedDateHelper.formatWithDateTimeFormat5(dueDate) : ZonedDateHelper.formatWithDateTimeFormat4(dueDate))
@@ -301,24 +339,26 @@ public class TaskActivityService {
         }
     }
 
-    private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, TaskDto taskDto) {
+    private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, String performingAccountSessionId, TaskDto taskDto) {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskDto.getWorkspaceId())
                 .teamId(taskDto.getTeamId())
                 .taskId(taskDto.getTaskId())
                 .performedBy(performedBy)
+                .performedBySessionId(performingAccountSessionId)
                 .relatedObjectId(taskDto.getTaskId())
                 .build();
     }
 
-    private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, TaskDto taskDto, String relatedObjectId) {
+    private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, String performingAccountSessionId, TaskDto taskDto, String relatedObjectId) {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskDto.getWorkspaceId())
                 .teamId(taskDto.getTeamId())
                 .taskId(taskDto.getTaskId())
                 .performedBy(performedBy)
+                .performedBySessionId(performingAccountSessionId)
                 .relatedObjectId(relatedObjectId)
                 .build();
     }

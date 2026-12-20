@@ -15,6 +15,7 @@ public class NotebookMemberOperationService {
 
     private final NotebookMemberRepository notebookMemberRepository;
     private final NotebookMemberRetrieveService notebookMemberRetrieveService;
+    private final NotebookActivityService notebookActivityService;
 
     public void addNotebookMember(AddNotebookMemberVo addNotebookMemberVo) {
         log.info("Add notebook member has started. addNotebookMemberVo: {}", addNotebookMemberVo);
@@ -24,14 +25,16 @@ public class NotebookMemberOperationService {
         }
         NotebookMember notebookMember = mapToEntity(addNotebookMemberVo);
         notebookMemberRepository.save(notebookMember);
+        notebookActivityService.initializeNotebookMemberAddedActivity(addNotebookMemberVo.getPerformedBy(), addNotebookMemberVo.getPerformedBySessionId(), addNotebookMemberVo.getWorkspaceId(), addNotebookMemberVo.getNotebookId(), addNotebookMemberVo.getAccountId());
         log.info("Add notebook member has completed.");
     }
 
-    public void removeNotebookMember(String notebookId, String accountId, String passiveId) {
+    public void removeNotebookMember(String notebookId, String accountId, String passiveId, String performedBy, String performedBySessionId) {
         log.info("Remove notebook member has started. notebookId: {}, accountId: {}, passiveId: {}", notebookId, accountId, passiveId);
         NotebookMember notebookMember = notebookMemberRetrieveService.retrieveEntity(accountId, notebookId);
         notebookMember.setPassiveId(passiveId);
         notebookMemberRepository.save(notebookMember);
+        notebookActivityService.initializeNotebookMemberRemovedActivity(performedBy, performedBySessionId, notebookMember.getWorkspaceId(), notebookId, accountId);
         log.info("Notebook member removed with passiveId: {}", passiveId);
     }
 

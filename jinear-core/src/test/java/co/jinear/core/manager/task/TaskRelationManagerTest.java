@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 class TaskRelationManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String TEAM_ID = "team-1";
     private static final String TASK_ID = "task-1";
@@ -79,9 +80,10 @@ class TaskRelationManagerTest extends BaseTest {
         TaskRelationInitializeVo taskRelationInitializeVo = new TaskRelationInitializeVo();
         TaskRelationDto taskRelationDto = new TaskRelationDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(taskRetrieveService.retrievePlain(RELATED_TASK_ID)).thenReturn(relatedTaskDto);
-        when(taskRelationInitializeVoConverter.map(request, ACCOUNT_ID, taskDto)).thenReturn(taskRelationInitializeVo);
+        when(taskRelationInitializeVoConverter.map(request, ACCOUNT_ID, SESSION_ID, taskDto)).thenReturn(taskRelationInitializeVo);
         when(taskRelationInitializeService.initializeTaskRelation(taskRelationInitializeVo)).thenReturn(taskRelationDto);
 
         TaskRelationResponse response = taskRelationManager.initializeTaskRelation(request);
@@ -89,11 +91,12 @@ class TaskRelationManagerTest extends BaseTest {
         assertThat(response.getTaskRelationDto()).isSameAs(taskRelationDto);
         InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, taskRelationInitializeVoConverter, taskRelationInitializeService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
         inOrder.verify(taskRetrieveService).retrievePlain(RELATED_TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, relatedTaskDto);
-        inOrder.verify(taskRelationInitializeVoConverter).map(request, ACCOUNT_ID, taskDto);
+        inOrder.verify(taskRelationInitializeVoConverter).map(request, ACCOUNT_ID, SESSION_ID, taskDto);
         inOrder.verify(taskRelationInitializeService).initializeTaskRelation(taskRelationInitializeVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -179,15 +182,17 @@ class TaskRelationManagerTest extends BaseTest {
         taskRelationDto.setTaskRelationId(RELATION_ID);
         taskRelationDto.setTaskId(TASK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskRelationRetrieveService.retrieveTaskRelation(RELATION_ID)).thenReturn(taskRelationDto);
 
         taskRelationManager.deleteTaskRelation(RELATION_ID);
 
         InOrder inOrder = inOrder(sessionInfoService, taskRelationRetrieveService, taskAccessValidator, taskRelationRemovalService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRelationRetrieveService).retrieveTaskRelation(RELATION_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, TASK_ID);
-        inOrder.verify(taskRelationRemovalService).removeTaskRelation(RELATION_ID, ACCOUNT_ID);
+        inOrder.verify(taskRelationRemovalService).removeTaskRelation(RELATION_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 

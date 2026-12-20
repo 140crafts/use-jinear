@@ -15,7 +15,11 @@ public class WorkspaceActivityCreateVo {
     private String teamId;
     private String taskId;
     private String boardId;
+    private String notebookId;
+    private String noteId;
+    private String materialId;
     private String performedBy;
+    private String performedBySessionId;
     private String relatedObjectId;
     private WorkspaceActivityType type;
     private String oldState;

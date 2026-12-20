@@ -19,11 +19,14 @@ import co.jinear.core.model.response.task.customfield.TaskCustomFieldListingResp
 import co.jinear.core.model.response.task.customfield.TaskCustomFieldOptionResponse;
 import co.jinear.core.model.response.task.customfield.TaskCustomFieldResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -56,6 +59,11 @@ class TaskCustomFieldControllerIT extends BaseIT {
     private static final String SETTING_NOT_FOR_TYPE_ERROR_CODE = "21004";
     private static final String OPTION_LABEL_TAKEN_ERROR_CODE = "21102";
     private static final String OPTION_REORDER_LIST_MISMATCH_ERROR_CODE = "21103";
+    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_list_workspace_fields_first_then_team_own_fields_in_order() {
@@ -139,6 +147,15 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(workspaceFields)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId)
                 .containsExactly(WORKSPACE_TEXT_FIELD_ID, WORKSPACE_NUMBER_FIELD_ID, WORKSPACE_DATE_FIELD_ID, createdField.getTaskCustomFieldId());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, createdField.getTaskCustomFieldId(), "TASK_CUSTOM_FIELD_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("task_id", null)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "Contract id");
     }
 
     @Test
@@ -177,6 +194,15 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(fields)
                 .extracting(TaskCustomFieldDto::getName)
                 .endsWith("Tags", "Stage");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, createdField.getTaskCustomFieldId(), "TASK_CUSTOM_FIELD_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("new_state", "Stage");
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isEqualTo(1);
     }
 
     @Test
@@ -377,6 +403,28 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(updatedField.getRequired()).isTrue();
         assertThat(updatedField.getShowOnCard()).isFalse();
         assertThat(updatedField.getFieldType()).isEqualTo(TaskCustomFieldType.TEXT);
+        Map<String, Object> nameActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, WORKSPACE_TEXT_FIELD_ID, "TASK_CUSTOM_FIELD_NAME_CHANGED");
+        assertThat(nameActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("old_state", "Customer")
+                .containsEntry("new_state", "Client");
+        Map<String, Object> descriptionActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, WORKSPACE_TEXT_FIELD_ID, "TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED");
+        assertThat(descriptionActivity)
+                .containsEntry("old_state", "Name of the customer")
+                .containsEntry("new_state", "Paying client");
+        Map<String, Object> requiredActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, WORKSPACE_TEXT_FIELD_ID, "TASK_CUSTOM_FIELD_REQUIRED_CHANGED");
+        assertThat(requiredActivity)
+                .containsEntry("old_state", "false")
+                .containsEntry("new_state", "true");
+        Map<String, Object> showOnCardActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, WORKSPACE_TEXT_FIELD_ID, "TASK_CUSTOM_FIELD_SHOW_ON_CARD_CHANGED");
+        assertThat(showOnCardActivity)
+                .containsEntry("old_state", "true")
+                .containsEntry("new_state", "false");
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isEqualTo(4);
     }
 
     @Test
@@ -511,6 +559,8 @@ class TaskCustomFieldControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NAME_TAKEN_ERROR_CODE);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
     }
 
     @Test
@@ -566,6 +616,12 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(workspaceFields)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId, TaskCustomFieldDto::getOrder)
                 .containsExactly(tuple(WORKSPACE_DATE_FIELD_ID, 0), tuple(WORKSPACE_TEXT_FIELD_ID, 1), tuple(WORKSPACE_NUMBER_FIELD_ID, 2));
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, WORKSPACE_ID, "TASK_CUSTOM_FIELD_ORDER_CHANGED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", null);
     }
 
     @Test
@@ -623,6 +679,12 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId)
                 .containsExactly(WORKSPACE_TEXT_FIELD_ID, WORKSPACE_NUMBER_FIELD_ID, WORKSPACE_DATE_FIELD_ID,
                         TEAM_TAGS_FIELD_ID, TEAM_SELECT_FIELD_ID, TEAM_MEMBER_FIELD_ID, TEAM_CHECKBOX_FIELD_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, TEAM_ID, "TASK_CUSTOM_FIELD_ORDER_CHANGED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID);
     }
 
     @Test
@@ -662,6 +724,16 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .extracting(TaskCustomFieldWithValuesDto::getTaskCustomField)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId)
                 .containsExactly(WORKSPACE_DATE_FIELD_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, TEAM_SELECT_FIELD_ID, "TASK_CUSTOM_FIELD_REMOVED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("old_state", "Priority")
+                .containsEntry("new_state", null);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isEqualTo(1);
     }
 
     @Test
@@ -700,6 +772,14 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getColor)
                 .containsExactly(tuple("High", "E03131"), tuple("Low", null), tuple("Medium", "F59F00"));
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, createdOption.getTaskCustomFieldOptionId(), "TASK_CUSTOM_FIELD_OPTION_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "Medium");
     }
 
     @Test
@@ -736,6 +816,12 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getLabel)
                 .containsExactly("Backend", "Frontend");
+        String createdOptionId = result.getResponseBody().getTaskCustomFieldOptionDto().getTaskCustomFieldOptionId();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, createdOptionId, "TASK_CUSTOM_FIELD_OPTION_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("new_state", "Frontend");
     }
 
     @Test
@@ -825,6 +911,18 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getTaskCustomFieldOptionId, TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getColor)
                 .containsExactly(tuple(HIGH_OPTION_ID, "Urgent", null), tuple(LOW_OPTION_ID, "Low", null));
+        Map<String, Object> labelActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, HIGH_OPTION_ID, "TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED");
+        assertThat(labelActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("old_state", "High")
+                .containsEntry("new_state", "Urgent");
+        Map<String, Object> colorActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, HIGH_OPTION_ID, "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED");
+        assertThat(colorActivity)
+                .containsEntry("old_state", "E03131")
+                .containsEntry("new_state", null);
     }
 
     @Test
@@ -874,6 +972,16 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(selectValues)
                 .extracting(TaskCustomFieldValueDto::getOptionId)
                 .containsExactly(LOW_OPTION_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, HIGH_OPTION_ID, "TASK_CUSTOM_FIELD_OPTION_REMOVED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("old_state", "High")
+                .containsEntry("new_state", null);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isEqualTo(2);
     }
 
     @Test
@@ -921,6 +1029,12 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getTaskCustomFieldOptionId, TaskCustomFieldOptionDto::getOrder)
                 .containsExactly(tuple(LOW_OPTION_ID, 0), tuple(HIGH_OPTION_ID, 1));
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, TEAM_SELECT_FIELD_ID, "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("team_id", TEAM_ID);
     }
 
     @Test

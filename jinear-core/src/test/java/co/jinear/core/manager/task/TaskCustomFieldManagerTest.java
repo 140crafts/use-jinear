@@ -20,6 +20,7 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldOptionVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldUpdateVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldActivityService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
@@ -46,6 +47,7 @@ import static org.mockito.Mockito.when;
 class TaskCustomFieldManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String TEAM_ID = "team-1";
     private static final String FIELD_ID = "field-1";
@@ -73,6 +75,8 @@ class TaskCustomFieldManagerTest extends BaseTest {
     private TaskCustomFieldOptionService taskCustomFieldOptionService;
     @Mock
     private TaskCustomFieldVoConverter taskCustomFieldVoConverter;
+    @Mock
+    private TaskCustomFieldActivityService taskCustomFieldActivityService;
 
     private TaskCustomFieldManager manager;
 
@@ -89,7 +93,8 @@ class TaskCustomFieldManagerTest extends BaseTest {
                 taskCustomFieldService,
                 taskCustomFieldOptionRetrieveService,
                 taskCustomFieldOptionService,
-                taskCustomFieldVoConverter
+                taskCustomFieldVoConverter,
+                taskCustomFieldActivityService
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
@@ -146,21 +151,23 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_initialize_workspace_field_after_definition_access_and_settings_are_validated() {
+    void should_initialize_workspace_field_after_definition_access_and_settings_are_validated_and_initialize_activity() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
         TaskCustomFieldInitializeVo vo = new TaskCustomFieldInitializeVo();
         TaskCustomFieldDto fieldDto = field();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskCustomFieldVoConverter.map(request, WORKSPACE_ID, null)).thenReturn(vo);
         when(taskCustomFieldService.initializeFieldWithOptions(vo)).thenReturn(fieldDto);
 
         TaskCustomFieldResponse response = manager.initializeWorkspaceField(WORKSPACE_ID, request);
 
         assertThat(response.getTaskCustomFieldDto()).isSameAs(fieldDto);
-        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldVoConverter, taskCustomFieldDefinitionValidator, taskCustomFieldService);
+        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldVoConverter, taskCustomFieldDefinitionValidator, taskCustomFieldService, taskCustomFieldActivityService);
         inOrder.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, null);
         inOrder.verify(taskCustomFieldVoConverter).map(request, WORKSPACE_ID, null);
         inOrder.verify(taskCustomFieldDefinitionValidator).validateSettingsAndOptionsOfNewField(vo);
         inOrder.verify(taskCustomFieldService).initializeFieldWithOptions(vo);
+        inOrder.verify(taskCustomFieldActivityService).initializeTaskCustomFieldInitializedActivity(ACCOUNT_ID, SESSION_ID, fieldDto);
     }
 
     @Test
@@ -171,7 +178,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThatThrownBy(() -> manager.initializeWorkspaceField(WORKSPACE_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskCustomFieldService, taskCustomFieldVoConverter);
+        verifyNoInteractions(taskCustomFieldService, taskCustomFieldVoConverter, taskCustomFieldActivityService);
     }
 
     @Test
@@ -184,14 +191,15 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThatThrownBy(() -> manager.initializeWorkspaceField(WORKSPACE_ID, request))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(taskCustomFieldService);
+        verifyNoInteractions(taskCustomFieldService, taskCustomFieldActivityService);
     }
 
     @Test
-    void should_initialize_team_own_field_in_workspace_of_team() {
+    void should_initialize_team_own_field_in_workspace_of_team_and_initialize_activity() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
         TaskCustomFieldInitializeVo vo = new TaskCustomFieldInitializeVo();
         TaskCustomFieldDto fieldDto = field();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team());
         when(taskCustomFieldVoConverter.map(request, WORKSPACE_ID, TEAM_ID)).thenReturn(vo);
         when(taskCustomFieldService.initializeFieldWithOptions(vo)).thenReturn(fieldDto);
@@ -201,6 +209,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThat(response.getTaskCustomFieldDto()).isSameAs(fieldDto);
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
         Mockito.verify(taskCustomFieldDefinitionValidator).validateSettingsAndOptionsOfNewField(vo);
+        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldInitializedActivity(ACCOUNT_ID, SESSION_ID, fieldDto);
     }
 
     @Test
@@ -216,22 +225,24 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_field_name_and_settings() {
+    void should_update_field_name_and_settings_and_initialize_activities() {
         TaskCustomFieldDto existing = field();
         TaskCustomFieldDto updated = field();
         TaskCustomFieldUpdateRequest request = new TaskCustomFieldUpdateRequest();
         TaskCustomFieldUpdateVo vo = new TaskCustomFieldUpdateVo();
         when(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(FIELD_ID)).thenReturn(existing);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskCustomFieldVoConverter.map(request, FIELD_ID)).thenReturn(vo);
         when(taskCustomFieldService.updateNameAndSettings(vo)).thenReturn(updated);
 
         TaskCustomFieldResponse response = manager.updateFieldNameAndSettings(FIELD_ID, request);
 
         assertThat(response.getTaskCustomFieldDto()).isSameAs(updated);
-        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldDefinitionValidator, taskCustomFieldService);
+        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldDefinitionValidator, taskCustomFieldService, taskCustomFieldActivityService);
         inOrder.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, existing);
         inOrder.verify(taskCustomFieldDefinitionValidator).validateSettingsOfFieldUpdate(existing, vo);
         inOrder.verify(taskCustomFieldService).updateNameAndSettings(vo);
+        inOrder.verify(taskCustomFieldActivityService).initializeTaskCustomFieldNameAndSettingsChangedActivities(ACCOUNT_ID, SESSION_ID, existing, updated);
     }
 
     @Test
@@ -247,16 +258,18 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_remove_field_and_its_values_with_performing_account() {
+    void should_remove_field_and_its_values_with_performing_account_and_initialize_activity() {
         TaskCustomFieldDto existing = field();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(FIELD_ID)).thenReturn(existing);
 
         BaseResponse response = manager.removeFieldAndItsValues(FIELD_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldService);
+        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldService, taskCustomFieldActivityService);
         inOrder.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, existing);
         inOrder.verify(taskCustomFieldService).removeFieldAndItsValues(FIELD_ID, ACCOUNT_ID);
+        inOrder.verify(taskCustomFieldActivityService).initializeTaskCustomFieldRemovedActivity(ACCOUNT_ID, SESSION_ID, existing);
     }
 
     @Test
@@ -268,20 +281,22 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThatThrownBy(() -> manager.removeFieldAndItsValues(FIELD_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskCustomFieldService);
+        verifyNoInteractions(taskCustomFieldService, taskCustomFieldActivityService);
     }
 
     @Test
-    void should_reorder_workspace_fields() {
+    void should_reorder_workspace_fields_and_initialize_activity() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
         request.setOrderedTaskCustomFieldIds(List.of("b", "a"));
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
 
         BaseResponse response = manager.reorderWorkspaceFields(WORKSPACE_ID, request);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldService);
+        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldService, taskCustomFieldActivityService);
         inOrder.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, null);
         inOrder.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, null, List.of("b", "a"));
+        inOrder.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOrderChangedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, null);
     }
 
     @Test
@@ -296,9 +311,10 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_reorder_team_own_fields() {
+    void should_reorder_team_own_fields_and_initialize_activity() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
         request.setOrderedTaskCustomFieldIds(List.of("b", "a"));
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team());
 
         BaseResponse response = manager.reorderTeamOwnFields(TEAM_ID, request);
@@ -306,6 +322,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
         Mockito.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, TEAM_ID, List.of("b", "a"));
+        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOrderChangedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, TEAM_ID);
     }
 
     @Test
@@ -321,8 +338,9 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_initialize_option_after_add_access_type_and_color_are_validated() {
+    void should_initialize_option_after_add_access_type_and_color_are_validated_and_initialize_activity() {
         TaskCustomFieldDto existing = field();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         TaskCustomFieldOptionRequest request = new TaskCustomFieldOptionRequest();
         TaskCustomFieldOptionVo vo = new TaskCustomFieldOptionVo();
         TaskCustomFieldOptionDto optionDto = option(FIELD_ID);
@@ -333,11 +351,12 @@ class TaskCustomFieldManagerTest extends BaseTest {
         TaskCustomFieldOptionResponse response = manager.initializeOption(FIELD_ID, request);
 
         assertThat(response.getTaskCustomFieldOptionDto()).isSameAs(optionDto);
-        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldDefinitionValidator, taskCustomFieldOptionService);
+        InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldDefinitionValidator, taskCustomFieldOptionService, taskCustomFieldActivityService);
         inOrder.verify(taskCustomFieldAccessValidator).validateCanAddOption(ACCOUNT_ID, existing);
         inOrder.verify(taskCustomFieldDefinitionValidator).validateFieldTypeAcceptsOptions(existing);
         inOrder.verify(taskCustomFieldDefinitionValidator).validateOptionColor(vo);
         inOrder.verify(taskCustomFieldOptionService).initializeOption(FIELD_ID, vo);
+        inOrder.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOptionInitializedActivity(ACCOUNT_ID, SESSION_ID, existing, optionDto);
     }
 
     @Test
@@ -365,21 +384,24 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_option_label_and_color_when_option_is_in_field() {
+    void should_update_option_label_and_color_when_option_is_in_field_and_initialize_activities() {
         TaskCustomFieldDto existing = field();
         TaskCustomFieldOptionRequest request = new TaskCustomFieldOptionRequest();
         TaskCustomFieldOptionVo vo = new TaskCustomFieldOptionVo();
         TaskCustomFieldOptionDto optionDto = option(FIELD_ID);
+        TaskCustomFieldOptionDto updatedOptionDto = option(FIELD_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(FIELD_ID)).thenReturn(existing);
         when(taskCustomFieldOptionRetrieveService.retrieveActiveOption(OPTION_ID)).thenReturn(optionDto);
         when(taskCustomFieldVoConverter.map(request)).thenReturn(vo);
-        when(taskCustomFieldOptionService.updateLabelAndColor(OPTION_ID, vo)).thenReturn(optionDto);
+        when(taskCustomFieldOptionService.updateLabelAndColor(OPTION_ID, vo)).thenReturn(updatedOptionDto);
 
         TaskCustomFieldOptionResponse response = manager.updateOptionLabelAndColor(FIELD_ID, OPTION_ID, request);
 
-        assertThat(response.getTaskCustomFieldOptionDto()).isSameAs(optionDto);
+        assertThat(response.getTaskCustomFieldOptionDto()).isSameAs(updatedOptionDto);
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, existing);
         Mockito.verify(taskCustomFieldDefinitionValidator).validateOptionColor(vo);
+        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOptionLabelAndColorChangedActivities(ACCOUNT_ID, SESSION_ID, existing, optionDto, updatedOptionDto);
     }
 
     @Test
@@ -391,7 +413,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThatThrownBy(() -> manager.updateOptionLabelAndColor(FIELD_ID, OPTION_ID, new TaskCustomFieldOptionRequest()))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskCustomFieldOptionService);
+        verifyNoInteractions(taskCustomFieldOptionService, taskCustomFieldActivityService);
     }
 
     @Test
@@ -407,16 +429,19 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_remove_option_keeping_task_values_when_option_is_in_field() {
+    void should_remove_option_keeping_task_values_when_option_is_in_field_and_initialize_activity() {
         TaskCustomFieldDto existing = field();
+        TaskCustomFieldOptionDto optionDto = option(FIELD_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(FIELD_ID)).thenReturn(existing);
-        when(taskCustomFieldOptionRetrieveService.retrieveActiveOption(OPTION_ID)).thenReturn(option(FIELD_ID));
+        when(taskCustomFieldOptionRetrieveService.retrieveActiveOption(OPTION_ID)).thenReturn(optionDto);
 
         BaseResponse response = manager.removeOptionKeepingTaskValues(FIELD_ID, OPTION_ID);
 
         assertThat(response).isNotNull();
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, existing);
         Mockito.verify(taskCustomFieldOptionService).removeOptionKeepingTaskValues(OPTION_ID, ACCOUNT_ID);
+        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOptionRemovedActivity(ACCOUNT_ID, SESSION_ID, existing, optionDto);
     }
 
     @Test
@@ -428,14 +453,15 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThatThrownBy(() -> manager.removeOptionKeepingTaskValues(FIELD_ID, OPTION_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskCustomFieldOptionService);
+        verifyNoInteractions(taskCustomFieldOptionService, taskCustomFieldActivityService);
     }
 
     @Test
-    void should_reorder_options_of_field() {
+    void should_reorder_options_of_field_and_initialize_activity() {
         TaskCustomFieldDto existing = field();
         TaskCustomFieldOptionReorderRequest request = new TaskCustomFieldOptionReorderRequest();
         request.setOrderedTaskCustomFieldOptionIds(List.of("o2", "o1"));
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(FIELD_ID)).thenReturn(existing);
 
         BaseResponse response = manager.reorderOptionsOfField(FIELD_ID, request);
@@ -443,6 +469,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, existing);
         Mockito.verify(taskCustomFieldOptionService).reorderOptionsOfField(FIELD_ID, List.of("o2", "o1"));
+        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOptionOrderChangedActivity(ACCOUNT_ID, SESSION_ID, existing);
     }
 
     @Test

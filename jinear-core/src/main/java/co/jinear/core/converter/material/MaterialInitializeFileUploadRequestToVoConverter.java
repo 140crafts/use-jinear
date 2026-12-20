@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface MaterialInitializeFileUploadRequestToVoConverter {
 
-    MaterialFileInitializeVo convert(MaterialInitializeFileUploadRequest materialInitializeFileUploadRequest, String workspaceId, String ownerId);
+    MaterialFileInitializeVo convert(MaterialInitializeFileUploadRequest materialInitializeFileUploadRequest, String workspaceId, String ownerId, String ownerSessionId);
 }

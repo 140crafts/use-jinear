@@ -13,11 +13,11 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface TaskBoardUpdateRequestConverter {
 
-    UpdateTaskBoardDueDateVo convert(TaskBoardUpdateDueDateRequest taskListUpdateDueDateRequest);
+    UpdateTaskBoardDueDateVo convert(TaskBoardUpdateDueDateRequest taskListUpdateDueDateRequest, String performedBy, String performedBySessionId);
 
-    UpdateTaskBoardTitleVo convert(TaskBoardUpdateTitleRequest taskListUpdateTitleRequest);
+    UpdateTaskBoardTitleVo convert(TaskBoardUpdateTitleRequest taskListUpdateTitleRequest, String performedBy, String performedBySessionId);
 
-    UpdateTaskBoardStateVo convert(TaskBoardUpdateStateRequest taskListUpdateStateRequest);
+    UpdateTaskBoardStateVo convert(TaskBoardUpdateStateRequest taskListUpdateStateRequest, String performedBy, String performedBySessionId);
 
-    UpdateTaskBoardColorVo convert(TaskBoardUpdateColorRequest taskBoardUpdateColorRequest);
+    UpdateTaskBoardColorVo convert(TaskBoardUpdateColorRequest taskBoardUpdateColorRequest, String performedBy, String performedBySessionId);
 }

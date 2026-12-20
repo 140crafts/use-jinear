@@ -226,24 +226,30 @@ class TeamWorkflowStatusServiceTest extends BaseTest {
     }
 
     @Test
-    void should_save_new_status_name() {
+    void should_save_new_status_name_and_return_changed_status() {
         TeamWorkflowStatus teamWorkflowStatus = buildStatus(STATUS_ID, 0);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
         when(teamWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(teamWorkflowStatus);
+        when(teamWorkflowStatusConverter.map(teamWorkflowStatus)).thenReturn(teamWorkflowStatusDto);
 
-        teamWorkflowStatusService.changeTeamWorkflowStatusName(STATUS_ID, "In Review");
+        TeamWorkflowStatusDto result = teamWorkflowStatusService.changeTeamWorkflowStatusName(STATUS_ID, "In Review");
 
+        assertThat(result).isSameAs(teamWorkflowStatusDto);
         assertThat(teamWorkflowStatus.getName()).isEqualTo("In Review");
         verify(teamWorkflowStatusRepository).save(teamWorkflowStatus);
         verify(teamWorkflowStatusRepository, never()).saveAndFlush(any(TeamWorkflowStatus.class));
     }
 
     @Test
-    void should_save_new_icon_and_icon_color() {
+    void should_save_new_icon_and_icon_color_and_return_changed_status() {
         TeamWorkflowStatus teamWorkflowStatus = buildStatus(STATUS_ID, 0);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
         when(teamWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(teamWorkflowStatus);
+        when(teamWorkflowStatusConverter.map(teamWorkflowStatus)).thenReturn(teamWorkflowStatusDto);
 
-        teamWorkflowStatusService.changeTeamWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, ICON_COLOR);
+        TeamWorkflowStatusDto result = teamWorkflowStatusService.changeTeamWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, ICON_COLOR);
 
+        assertThat(result).isSameAs(teamWorkflowStatusDto);
         assertThat(teamWorkflowStatus.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
         assertThat(teamWorkflowStatus.getIconColor()).isEqualTo(ICON_COLOR);
         verify(teamWorkflowStatusRepository).save(teamWorkflowStatus);

@@ -7,6 +7,7 @@ import co.jinear.core.model.request.team.TeamInitializeRequest;
 import co.jinear.core.model.response.team.TeamResponse;
 import co.jinear.core.model.vo.team.TeamInitializeVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.team.TeamActivityService;
 import co.jinear.core.service.team.TeamInitializeService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -26,15 +27,18 @@ public class TeamInitializeManager {
     private final WorkspaceTierValidator workspaceTierValidator;
     private final TeamInitializeService teamInitializeService;
     private final TeamInitializeVoConverter teamInitializeVoConverter;
+    private final TeamActivityService teamActivityService;
 
     public TeamResponse initializeTeam(TeamInitializeRequest teamInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         String workspaceId = teamInitializeRequest.getWorkspaceId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         validateTeamVisibilityTypeAccess(teamInitializeRequest, workspaceId);
         log.info("Initialize team has started. currentAccountId: {}", currentAccountId);
         TeamInitializeVo teamInitializeVo = teamInitializeVoConverter.map(teamInitializeRequest, currentAccountId);
         TeamDto teamDto = teamInitializeService.initializeTeam(teamInitializeVo);
+        teamActivityService.initializeTeamInitializedActivity(currentAccountId, currentAccountSessionId, teamDto);
         log.info("Initialize team has finished.");
         return mapResponse(teamDto);
     }

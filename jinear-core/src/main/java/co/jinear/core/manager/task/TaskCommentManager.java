@@ -56,10 +56,14 @@ public class TaskCommentManager {
 
     public BaseResponse deleteComment(String commentId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateCommentOwnership(commentId, currentAccountId);
         log.info("Delete comment has started. currentAccountId: {}", currentAccountId);
+        CommentDto commentDto = commentRetrieveService.retrieveComment(commentId);
+        TaskDto taskDto = taskRetrieveService.retrievePlain(commentDto.getTaskId());
         String passiveId = commentOperationService.deleteComment(commentId);
         passiveService.assignOwnership(passiveId, currentAccountId);
+        taskActivityService.initializeTaskCommentDeletedActivity(currentAccountId, currentAccountSessionId, taskDto, commentId);
         return new BaseResponse();
     }
 

@@ -12,4 +12,6 @@ public class NoteTagUpdateVo {
     private String noteTagId;
     private String name;
     private String color;
+    private String performedBy;
+    private String performedBySessionId;
 }

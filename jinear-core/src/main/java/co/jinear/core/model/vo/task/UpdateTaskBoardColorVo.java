@@ -11,4 +11,6 @@ public class UpdateTaskBoardColorVo {
 
     private String taskBoardId;
     private String color;
+    private String performedBy;
+    private String performedBySessionId;
 }

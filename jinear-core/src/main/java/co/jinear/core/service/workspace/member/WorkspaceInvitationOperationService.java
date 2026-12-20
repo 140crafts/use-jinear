@@ -3,6 +3,7 @@ package co.jinear.core.service.workspace.member;
 import co.jinear.core.converter.workspace.*;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.token.TokenDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationInfoDto;
@@ -22,6 +23,7 @@ import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mail.MailService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.team.member.TeamMemberActivityService;
 import co.jinear.core.service.team.member.TeamMemberService;
 import co.jinear.core.service.token.TokenService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
@@ -59,6 +61,8 @@ public class WorkspaceInvitationOperationService {
     private final WorkspaceInvitationInfoDtoConverter workspaceInvitationInfoDtoConverter;
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
     private final PassiveService passiveService;
+    private final WorkspaceMemberActivityService workspaceMemberActivityService;
+    private final TeamMemberActivityService teamMemberActivityService;
 
     @Transactional
     public WorkspaceInvitationDto initializeInvitation(WorkspaceInvitationInitializeVo vo) {
@@ -107,11 +111,13 @@ public class WorkspaceInvitationOperationService {
         updateWorkspaceInvitationStatus(invitation, ACCEPTED);
         String accountId = retrieveUpToDateAccountId(invitation, workspaceInvitationRespondVo.getPreferredLocale());
         accountEmailOwnershipService.confirmEmailOwnership(accountId);
+        String sessionId = workspaceInvitationRespondVo.getCurrentAccountSessionId();
         InitializeWorkspaceMemberVo initializeWorkspaceMemberVo = initializeWorkspaceMemberVoConverter.convert(invitation, accountId);
         workspaceMemberService.initializeWorkspaceMember(initializeWorkspaceMemberVo);
-        assignTeam(invitation, accountId);
+        workspaceMemberActivityService.initializeWorkspaceMemberJoinedActivity(accountId, sessionId, invitation.getWorkspaceId(), accountId, invitation.getForRole());
+        TeamMemberDto teamMemberDto = assignTeam(invitation, accountId);
+        teamMemberActivityService.initializeTeamMemberJoinedActivity(accountId, sessionId, teamMemberDto);
         setPreferredTeam(invitation, accountId);
-        //todo add workspace activity
     }
 
     private void declineInvitation(WorkspaceInvitation invitation) {
@@ -188,12 +194,12 @@ public class WorkspaceInvitationOperationService {
         }
     }
 
-    private void assignTeam(WorkspaceInvitation invitation, String accountId) {
+    private TeamMemberDto assignTeam(WorkspaceInvitation invitation, String accountId) {
         TeamMemberAddVo teamMemberAddVo = new TeamMemberAddVo();
         teamMemberAddVo.setAccountId(accountId);
         teamMemberAddVo.setTeamId(invitation.getInitialTeamId());
         teamMemberAddVo.setRole(TeamMemberRoleType.MEMBER);
-        teamMemberService.addTeamMember(teamMemberAddVo);
+        return teamMemberService.addTeamMember(teamMemberAddVo);
     }
 
     private void setPreferredTeam(WorkspaceInvitation invitation, String accountId) {

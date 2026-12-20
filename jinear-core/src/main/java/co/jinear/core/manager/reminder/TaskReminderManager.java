@@ -3,6 +3,7 @@ package co.jinear.core.manager.reminder;
 import co.jinear.core.converter.reminder.ReminderConverter;
 import co.jinear.core.model.dto.reminder.ReminderDto;
 import co.jinear.core.model.dto.reminder.ReminderJobDto;
+import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskReminderDto;
 import co.jinear.core.model.dto.task.TaskReminderScheduleDto;
 import co.jinear.core.model.enumtype.reminder.ReminderJobStatus;
@@ -13,6 +14,8 @@ import co.jinear.core.model.response.reminder.ReminderResponse;
 import co.jinear.core.model.vo.task.InitializeTaskRemindersVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.reminder.job.ReminderJobRetrieveService;
+import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.task.reminder.TaskReminderRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -35,23 +38,31 @@ public class TaskReminderManager {
     private final TaskReminderOperationService taskReminderOperationService;
     private final TaskReminderRetrieveService taskReminderRetrieveService;
     private final ReminderJobRetrieveService reminderJobRetrieveService;
+    private final TaskRetrieveService taskRetrieveService;
+    private final TaskActivityService taskActivityService;
 
     public ReminderResponse initializeTaskReminder(TaskReminderInitializeRequest reminderInitializeRequest) {
         final String taskId = reminderInitializeRequest.getTaskId();
         String currentAccountId = sessionInfoService.currentAccountId();
-        taskAccessValidator.validateTaskAccess(currentAccountId, taskId);
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        TaskDto taskDto = taskRetrieveService.retrievePlain(taskId);
+        taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         log.info("Initialize task reminder has started. currentAccountId: {}, taskId: {}", currentAccountId, taskId);
         InitializeTaskRemindersVo initializeTaskRemindersVo = reminderConverter.map(reminderInitializeRequest, taskId, currentAccountId);
         List<ReminderDto> reminders = taskReminderOperationService.initializeTaskReminders(initializeTaskRemindersVo);
+        taskActivityService.initializeTaskRemindersInitializedActivities(currentAccountId, currentAccountSessionId, taskDto, reminders);
         return mapResponse(reminders);
     }
 
     public BaseResponse passivizeTaskReminder(String taskReminderId) {
         final String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskReminderDto taskReminderDto = taskReminderRetrieveService.retrieve(taskReminderId);
-        taskAccessValidator.validateTaskAccess(currentAccountId, taskReminderDto.getTaskId());
+        TaskDto taskDto = taskRetrieveService.retrievePlain(taskReminderDto.getTaskId());
+        taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         log.info("Passivize task reminder has started. currentAccountId: {}", currentAccountId);
         taskReminderOperationService.passivizeTaskReminder(taskReminderId);
+        taskActivityService.initializeTaskReminderRemovedActivity(currentAccountId, currentAccountSessionId, taskDto, taskReminderDto);
         return new BaseResponse();
     }
 

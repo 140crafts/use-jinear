@@ -315,15 +315,21 @@ class TaskMediaManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_visibility_when_media_is_related_with_task() {
+    void should_update_visibility_and_initialize_activity_when_media_is_related_with_task() {
         TaskDto taskDto = taskWithWorkspace();
+        MediaDto mediaDtoBeforeChange = new MediaDto();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(true);
+        when(mediaRetrieveService.retrieveMediaWithMediaIdAndRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(mediaDtoBeforeChange);
 
         BaseResponse response = taskMediaManager.updateTaskMediaVisibility(TASK_ID, MEDIA_ID, MediaVisibilityType.PUBLIC);
 
         assertThat(response).isNotNull();
-        Mockito.verify(taskMediaOperationService).updateMediaVisibility(MEDIA_ID, MediaVisibilityType.PUBLIC);
+        InOrder inOrder = Mockito.inOrder(mediaRetrieveService, taskMediaOperationService, taskActivityService);
+        inOrder.verify(mediaRetrieveService).retrieveMediaWithMediaIdAndRelatedObjectId(MEDIA_ID, TASK_ID);
+        inOrder.verify(taskMediaOperationService).updateMediaVisibility(MEDIA_ID, MediaVisibilityType.PUBLIC);
+        inOrder.verify(taskActivityService).initializeTaskAttachmentVisibilityChangedActivity(VIEWER, SESSION_ID, taskDto, mediaDtoBeforeChange, MediaVisibilityType.PUBLIC);
     }
 
     @Test
@@ -335,7 +341,7 @@ class TaskMediaManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskMediaManager.updateTaskMediaVisibility(TASK_ID, MEDIA_ID, MediaVisibilityType.PUBLIC))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskMediaOperationService);
+        verifyNoInteractions(taskMediaOperationService, taskActivityService);
     }
 
     @Test

@@ -42,7 +42,7 @@ export interface PrefetchSeed {
 
 interface SeedableEndpoint<TArg, TResult> {
     name: string;
-    initiate: (arg: TArg) => any;
+    initiate: (arg: TArg, options?: { subscriptionOptions?: { refetchOnFocus?: boolean } }) => any;
     Types: { QueryArg: TArg; ResultType: TResult };
 }
 
@@ -54,7 +54,7 @@ const seed = <TArg, TResult>(
     data
         ? [{
             entry: {endpointName: endpoint.name, arg, value: data},
-            subscribe: (dispatch) => dispatch(endpoint.initiate(arg))
+            subscribe: (dispatch) => dispatch(endpoint.initiate(arg, {subscriptionOptions: {refetchOnFocus: false}}))
         }]
         : [];
 

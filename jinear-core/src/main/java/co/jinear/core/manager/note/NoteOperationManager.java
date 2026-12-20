@@ -46,48 +46,53 @@ public class NoteOperationManager {
 
     public NoteInitializeResponse initialize(String workspaceId, NoteInitializeRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         validateNotebookAccess(currentAccountId, request.getNotebookId());
         log.info("Initialize note has started. currentAccountId: {}", currentAccountId);
-        NoteInitializeVo noteInitializeVo = noteInitializeRequestToVoConverter.convert(request, workspaceId, currentAccountId);
+        NoteInitializeVo noteInitializeVo = noteInitializeRequestToVoConverter.convert(request, workspaceId, currentAccountId, currentAccountSessionId);
         NoteDto note = idempotentNoteCreateService.initialize(noteInitializeVo);
         return mapResponse(note);
     }
 
     public BaseResponse changeNotebook(String workspaceId, String noteId, String notebookId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NoteDto note = noteRetrieveService.retrieve(noteId);
         noteAccessValidator.validateCanEdit(currentAccountId, workspaceId, note);
         NotebookDto targetNotebook = validateNotebookAccess(currentAccountId, notebookId);
         validateNotebookIsWithinWorkspace(targetNotebook, note.getWorkspaceId());
         log.info("Change note notebook has started. currentAccountId: {}", currentAccountId);
-        noteOperationService.changeNotebook(noteId, notebookId);
+        noteOperationService.changeNotebook(noteId, notebookId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public BaseResponse update(String workspaceId, NoteUpdateRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateCanEdit(currentAccountId, workspaceId, request.getNoteId());
         log.info("Update note has started. currentAccountId: {}", currentAccountId);
-        NoteUpdateVo noteUpdateVo = noteUpdateRequestToVoConverter.convert(request);
+        NoteUpdateVo noteUpdateVo = noteUpdateRequestToVoConverter.convert(request, currentAccountId, currentAccountSessionId);
         noteOperationService.update(noteUpdateVo);
         return new BaseResponse();
     }
 
     public BaseResponse move(String workspaceId, NoteMoveRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateCanEdit(currentAccountId, workspaceId, request.getNoteId());
         log.info("Move note has started. currentAccountId: {}", currentAccountId);
-        noteOperationService.moveTo(request.getNoteId(), request.getParentNoteId());
+        noteOperationService.moveTo(request.getNoteId(), request.getParentNoteId(), currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public BaseResponse delete(String workspaceId, String noteId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateCanEdit(currentAccountId, workspaceId, noteId);
         log.info("Delete note has started. currentAccountId: {}", currentAccountId);
         String passiveId = passiveService.createUserActionPassive(currentAccountId);
-        noteOperationService.delete(noteId, passiveId);
+        noteOperationService.delete(noteId, passiveId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 

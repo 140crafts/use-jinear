@@ -48,6 +48,7 @@ public class NotebookMemberManager {
 
     public BaseResponse addMember(String notebookId, String accountId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NotebookDto notebookDto = notebookRetrieveService.retrieve(notebookId);
         workspaceValidator.validateHasAccess(currentAccountId, notebookDto.getWorkspaceId());
         notebookAccessValidator.validateHasManageAccess(currentAccountId, notebookDto);
@@ -58,18 +59,21 @@ public class NotebookMemberManager {
         addNotebookMemberVo.setNotebookId(notebookId);
         addNotebookMemberVo.setAccountId(accountId);
         addNotebookMemberVo.setWorkspaceId(notebookDto.getWorkspaceId());
+        addNotebookMemberVo.setPerformedBy(currentAccountId);
+        addNotebookMemberVo.setPerformedBySessionId(currentAccountSessionId);
         notebookMemberOperationService.addNotebookMember(addNotebookMemberVo);
         return new BaseResponse();
     }
 
     public BaseResponse removeMember(String notebookId, String accountId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NotebookDto notebookDto = notebookRetrieveService.retrieve(notebookId);
         workspaceValidator.validateHasAccess(currentAccountId, notebookDto.getWorkspaceId());
         notebookAccessValidator.validateHasManageAccess(currentAccountId, notebookDto);
         log.info("Remove notebook member has started. currentAccountId: {}, notebookId: {}, accountId: {}", currentAccountId, notebookId, accountId);
         String passiveId = passiveService.createUserActionPassive(currentAccountId);
-        notebookMemberOperationService.removeNotebookMember(notebookId, accountId, passiveId);
+        notebookMemberOperationService.removeNotebookMember(notebookId, accountId, passiveId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 

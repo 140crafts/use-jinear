@@ -20,6 +20,9 @@ export const rtkQueryErrorLogger: Middleware = (api: MiddlewareAPI) => (next) =>
         if (endpointName == "retrieveInstanceFlags") {
             return next(action);
         }
+        if (endpointName == "retrieveWorkspaceActivityChangedDomains") {
+            return next(action);
+        }
         //@ts-expect-error ignore
         if (action?.payload?.data?.errorCode == EMAIL_NOT_CONFIRMED_ERROR_CODE) {
             return next(action);

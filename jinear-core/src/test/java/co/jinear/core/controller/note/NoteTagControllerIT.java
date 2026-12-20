@@ -17,6 +17,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,6 +42,8 @@ class NoteTagControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String ACTIVE_TAG_IDS_OF_NOTE_SQL = "SELECT note_tag_id FROM note_tag_assignment WHERE note_id = ? AND passive_id IS NULL ORDER BY note_tag_id";
+    private static final String NOTE_TAG_ACTIVITY_SQL = "SELECT workspace_id, team_id, notebook_id, note_id, performed_by, performed_by_session_id, old_state, new_state FROM workspace_activity WHERE related_object_id = ? AND activity_type = ?";
+    private static final String NOTE_TAG_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE related_object_id = ?";
     private static final String COUNT_ASSIGNMENTS_WITH_PASSIVE_ID_SQL = "SELECT COUNT(*) FROM note_tag_assignment WHERE passive_id IS NOT NULL AND note_tag_id = ?";
 
     @Autowired
@@ -116,6 +119,15 @@ class NoteTagControllerIT extends BaseIT {
         assertThat(created.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(created.getName()).isEqualTo("blocked");
         assertThat(created.getColor()).isEqualTo("E03131");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_TAG_ACTIVITY_SQL, noteTagId, "NOTE_TAG_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("note_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("new_state", "blocked");
     }
 
     @Test
@@ -191,6 +203,14 @@ class NoteTagControllerIT extends BaseIT {
         assertThat(updated.getNoteTagId()).isEqualTo(URGENT_TAG_ID);
         assertThat(updated.getName()).isEqualTo("critical");
         assertThat(updated.getColor()).isEqualTo("C92A2A");
+        List<String> activityTypes = jdbcTemplate.queryForList(NOTE_TAG_ACTIVITY_TYPES_SQL, String.class, URGENT_TAG_ID);
+        assertThat(activityTypes).containsExactlyInAnyOrder("NOTE_TAG_NAME_CHANGED", "NOTE_TAG_COLOR_CHANGED");
+        Map<String, Object> nameActivity = jdbcTemplate.queryForMap(NOTE_TAG_ACTIVITY_SQL, URGENT_TAG_ID, "NOTE_TAG_NAME_CHANGED");
+        assertThat(nameActivity)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", "urgent")
+                .containsEntry("new_state", "critical");
     }
 
     @Test
@@ -227,6 +247,8 @@ class NoteTagControllerIT extends BaseIT {
                 .containsExactly(LATER_TAG_ID);
         assertThat(activeTagIdsOf(ROOT_NOTE_ID)).isEmpty();
         assertThat(jdbcTemplate.queryForObject(COUNT_ASSIGNMENTS_WITH_PASSIVE_ID_SQL, Long.class, URGENT_TAG_ID)).isEqualTo(1L);
+        List<String> activityTypes = jdbcTemplate.queryForList(NOTE_TAG_ACTIVITY_TYPES_SQL, String.class, URGENT_TAG_ID);
+        assertThat(activityTypes).containsExactly("NOTE_TAG_DELETED");
     }
 
     @Test
@@ -258,6 +280,13 @@ class NoteTagControllerIT extends BaseIT {
 
         assertThat(assignResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(activeTagIdsOf(ROOT_NOTE_ID)).containsExactly(LATER_TAG_ID, URGENT_TAG_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_TAG_ACTIVITY_SQL, LATER_TAG_ID, "NOTE_TAG_ASSIGNED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("note_id", ROOT_NOTE_ID)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID);
     }
 
     @Test
@@ -276,6 +305,7 @@ class NoteTagControllerIT extends BaseIT {
 
         assertThat(assignResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(activeTagIdsOf(ROOT_NOTE_ID)).containsExactly(URGENT_TAG_ID);
+        assertThat(jdbcTemplate.queryForList(NOTE_TAG_ACTIVITY_TYPES_SQL, String.class, URGENT_TAG_ID)).isEmpty();
     }
 
     @Test
@@ -332,6 +362,11 @@ class NoteTagControllerIT extends BaseIT {
         assertThat(unassignResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(activeTagIdsOf(ROOT_NOTE_ID)).isEmpty();
         assertThat(jdbcTemplate.queryForObject(COUNT_ASSIGNMENTS_WITH_PASSIVE_ID_SQL, Long.class, URGENT_TAG_ID)).isEqualTo(1L);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_TAG_ACTIVITY_SQL, URGENT_TAG_ID, "NOTE_TAG_UNASSIGNED");
+        assertThat(activity)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("note_id", ROOT_NOTE_ID)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID);
     }
 
     @Test
@@ -367,6 +402,8 @@ class NoteTagControllerIT extends BaseIT {
         assertThat(updateResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(activeTagIdsOf(ROOT_NOTE_ID)).containsExactly(LATER_TAG_ID);
         assertThat(jdbcTemplate.queryForObject(COUNT_ASSIGNMENTS_WITH_PASSIVE_ID_SQL, Long.class, URGENT_TAG_ID)).isEqualTo(1L);
+        assertThat(jdbcTemplate.queryForList(NOTE_TAG_ACTIVITY_TYPES_SQL, String.class, URGENT_TAG_ID)).containsExactly("NOTE_TAG_UNASSIGNED");
+        assertThat(jdbcTemplate.queryForList(NOTE_TAG_ACTIVITY_TYPES_SQL, String.class, LATER_TAG_ID)).containsExactly("NOTE_TAG_ASSIGNED");
     }
 
     @Test
@@ -386,6 +423,7 @@ class NoteTagControllerIT extends BaseIT {
         assertThat(updateResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(activeTagIdsOf(ROOT_NOTE_ID)).containsExactly(URGENT_TAG_ID);
         assertThat(jdbcTemplate.queryForObject(COUNT_ASSIGNMENTS_WITH_PASSIVE_ID_SQL, Long.class, URGENT_TAG_ID)).isZero();
+        assertThat(jdbcTemplate.queryForList(NOTE_TAG_ACTIVITY_TYPES_SQL, String.class, URGENT_TAG_ID)).isEmpty();
     }
 
     @Test
