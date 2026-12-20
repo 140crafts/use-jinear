@@ -1,6 +1,7 @@
 import AccountDeleteButton from "@/components/profile-screen/accountDeleteButton/AccountDeleteButton";
 import AppearanceSettingsButton from "@/components/profile-screen/appearanceSettingsButton/AppearanceSettingsButton";
 import CommunicationPreferences from "@/components/profile-screen/communicationPreferences/CommunicationPreferences";
+import MainMenuOrderSettings from "@/components/profile-screen/mainMenuOrderSettings/MainMenuOrderSettings";
 import McpSettingsButton from "@/components/profile-screen/mcpSettingsButton/McpSettingsButton";
 import PersonalInfoTab from "@/components/profile-screen/personalInfoTab/PersonalInfoTab";
 import useWindowSize from "@/hooks/useWindowSize";
@@ -35,6 +36,7 @@ const AccountProfileModal: React.FC<AccountProfileModalProps> = ({}) => {
         <PersonalInfoTab />
         <CommunicationPreferences title={t("communicationPrefrencesTitle")} />
         <AppearanceSettingsButton />
+        <MainMenuOrderSettings />
         <McpSettingsButton />
         <AccountDeleteButton />
       </div>

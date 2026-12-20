@@ -7196,6 +7196,42 @@ const translations = {
         en: "Change theme",
         tr: "Temayı değiştir"
     },
+    mainMenuOrderSettingsTitle: {
+        en: "Main menu",
+        tr: "Ana menü"
+    },
+    mainMenuOrderSettingsText: {
+        en: "Drag the items of the main menu to change their order. On a touch screen, touch and hold an item, then drag it. With the keyboard, focus an item, press Space, move it with the arrow keys and press Space again. The order applies to this device until you log out.",
+        tr: "Sıralarını değiştirmek için ana menüdeki öğeleri sürükleyin. Dokunmatik ekranda bir öğeye basılı tutun, sonra sürükleyin. Klavyeyle bir öğeye odaklanın, Boşluk tuşuna basın, öğeyi ok tuşlarıyla taşıyın ve Boşluk tuşuna yeniden basın. Sıralama, oturumu kapatana kadar bu cihazda geçerli olur."
+    },
+    mainMenuOrderResetButtonLabel: {
+        en: "Reset to default order",
+        tr: "Varsayılan sıraya dön"
+    },
+    mainMenuOrderDragHandleUsageInstructions: {
+        en: "To change the order of the menu, press Space, move the item with the arrow keys, then press Space to drop it or Escape to cancel.",
+        tr: "Menünün sırasını değiştirmek için Boşluk tuşuna basın, öğeyi ok tuşlarıyla taşıyın, sonra bırakmak için Boşluk, iptal etmek için Escape tuşuna basın."
+    },
+    mainMenuOrderAnnounceLifted: {
+        en: "Lifted",
+        tr: "Kaldırıldı"
+    },
+    mainMenuOrderAnnounceMoved: {
+        en: "Moved",
+        tr: "Taşındı"
+    },
+    mainMenuOrderAnnounceDropped: {
+        en: "Dropped",
+        tr: "Bırakıldı"
+    },
+    mainMenuOrderAnnounceCancelled: {
+        en: "Cancelled",
+        tr: "İptal edildi"
+    },
+    mainMenuOrderAnnouncePosition: {
+        en: "Position",
+        tr: "Sıra"
+    },
     appearanceSettingsTitle: {
         en: "Appearance",
         tr: "Görünüm"

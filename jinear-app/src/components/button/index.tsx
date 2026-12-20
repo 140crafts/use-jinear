@@ -68,6 +68,7 @@ const BaseButton: FC<BaseButtonProps> = ({children, ...props}) => {
 };
 
 interface ButtonProps {
+    ref?: React.Ref<HTMLElement>;
     id?: string;
     title?: string;
     children?: React.ReactNode;

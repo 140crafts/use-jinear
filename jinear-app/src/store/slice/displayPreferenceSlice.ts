@@ -2,6 +2,7 @@ import type {AppMenu} from "@/model/app/store/displayPreference/appMenu";
 import Logger from "@/util/logger";
 import {createSlice, type  PayloadAction} from "@reduxjs/toolkit";
 import type {RootState} from "@/store";
+import type {MainMenuItemKey} from "@/components/mainFeaturesSideMenu/mainMenuItemOrder";
 
 export type NoteTextWidth = "page" | "full";
 
@@ -15,6 +16,7 @@ const initialState = {
     appMenu: AppMenu;
     noteTextWidth?: NoteTextWidth;
     lastSelectedTeamIdByWorkspaceId?: Record<string, string>;
+    mainMenuItemOrder?: MainMenuItemKey[];
 };
 
 const logger = Logger("displayPreferenceSlice");
@@ -40,6 +42,12 @@ const slice = createSlice({
             state.lastSelectedTeamIdByWorkspaceId ??= {};
             state.lastSelectedTeamIdByWorkspaceId[action.payload.workspaceId] = action.payload.teamId;
         },
+        saveMainMenuItemOrder: (state, action: PayloadAction<MainMenuItemKey[]>) => {
+            state.mainMenuItemOrder = action.payload;
+        },
+        resetMainMenuItemOrder: (state, action: PayloadAction<void>) => {
+            state.mainMenuItemOrder = undefined;
+        },
         resetDisplayPreferences: () => initialState
     }
 });
@@ -50,6 +58,8 @@ export const {
     closeAllMenus,
     toggleNoteTextWidth,
     rememberLastSelectedTeam,
+    saveMainMenuItemOrder,
+    resetMainMenuItemOrder,
     resetDisplayPreferences
 } = slice.actions;
 export default slice.reducer;
@@ -65,3 +75,6 @@ export const selectNoteTextWidth = (state: RootState): NoteTextWidth =>
 
 export const selectLastSelectedTeamIdOfWorkspace = (workspaceId?: string) => (state: RootState) =>
     workspaceId ? state.displayPreference.lastSelectedTeamIdByWorkspaceId?.[workspaceId] : undefined;
+
+export const selectSavedMainMenuItemOrder = (state: RootState) =>
+    state.displayPreference.mainMenuItemOrder;
