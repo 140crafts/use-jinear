@@ -30,7 +30,7 @@ class TaskBoardInitializeRequestConverterTest extends BaseTest {
         request.setDueDate(dueDate);
         request.setColor("1C7ED6");
 
-        InitializeTaskBoardVo result = converter.convert(request, "owner-1");
+        InitializeTaskBoardVo result = converter.convert(request, "owner-1", "session-1");
 
         assertThat(result.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(result.getTeamId()).isEqualTo("team-1");
@@ -38,6 +38,7 @@ class TaskBoardInitializeRequestConverterTest extends BaseTest {
         assertThat(result.getDueDate()).isEqualTo(dueDate);
         assertThat(result.getColor()).isEqualTo("1C7ED6");
         assertThat(result.getOwnerId()).isEqualTo("owner-1");
+        assertThat(result.getOwnerSessionId()).isEqualTo("session-1");
     }
 
     @Test
@@ -45,7 +46,7 @@ class TaskBoardInitializeRequestConverterTest extends BaseTest {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setTitle("Sprint");
 
-        InitializeTaskBoardVo result = converter.convert(request, "owner-1");
+        InitializeTaskBoardVo result = converter.convert(request, "owner-1", "session-1");
 
         assertThat(result.getDueDate()).isNull();
         assertThat(result.getColor()).isNull();

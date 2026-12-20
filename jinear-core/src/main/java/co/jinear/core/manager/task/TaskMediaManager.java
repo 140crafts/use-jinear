@@ -131,11 +131,14 @@ public class TaskMediaManager {
 
     public BaseResponse updateTaskMediaVisibility(String taskId, String mediaId, MediaVisibilityType mediaVisibilityType) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskId);
         taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         validateMediaRelatedWithTask(taskId, mediaId);
         log.info("Update task media visibility has started. currentAccountId: {}", currentAccountId);
+        MediaDto mediaDtoBeforeChange = mediaRetrieveService.retrieveMediaWithMediaIdAndRelatedObjectId(mediaId, taskId);
         taskMediaOperationService.updateMediaVisibility(mediaId, mediaVisibilityType);
+        taskActivityService.initializeTaskAttachmentVisibilityChangedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaDtoBeforeChange, mediaVisibilityType);
         return new BaseResponse();
     }
 

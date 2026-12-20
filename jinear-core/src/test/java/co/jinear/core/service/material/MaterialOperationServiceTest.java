@@ -1,6 +1,7 @@
 package co.jinear.core.service.material;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.material.MaterialDtoConverter;
 import co.jinear.core.converter.material.MaterialEntityConverter;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.exception.NotValidException;
@@ -8,9 +9,11 @@ import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
 import co.jinear.core.model.dto.media.WaitingMediaResultDto;
 import co.jinear.core.model.entity.material.Material;
+import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.material.MaterialType;
 import co.jinear.core.model.enumtype.media.FileType;
+import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaOwnerType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.vo.material.MaterialFileInitializeVo;
@@ -38,6 +41,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class MaterialOperationServiceTest extends BaseTest {
@@ -48,6 +52,7 @@ class MaterialOperationServiceTest extends BaseTest {
     private static final String PARENT_MATERIAL_ID = "parent-1";
     private static final String MEDIA_ID = "media-1";
     private static final String PASSIVE_ID = "passive-1";
+    private static final String SESSION_ID = "session-1";
 
     @Mock
     private MediaOperationService mediaOperationService;
@@ -65,6 +70,10 @@ class MaterialOperationServiceTest extends BaseTest {
     private PassiveService passiveService;
     @Mock
     private MaterialFtsRefreshService materialFtsRefreshService;
+    @Mock
+    private MaterialDtoConverter materialDtoConverter;
+    @Mock
+    private MaterialActivityService materialActivityService;
 
     private MaterialOperationService materialOperationService;
 
@@ -78,22 +87,27 @@ class MaterialOperationServiceTest extends BaseTest {
                 materialSearchService,
                 materialAccessService,
                 passiveService,
-                materialFtsRefreshService
+                materialFtsRefreshService,
+                materialDtoConverter,
+                materialActivityService
         );
     }
 
     @Test
-    void should_save_folder_at_root_give_owner_access_and_mark_fts_dirty() {
+    void should_save_folder_at_root_give_owner_access_mark_fts_dirty_and_initialize_its_activity() {
         MaterialFolderInitializeVo folderVo = buildFolderVo(null);
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FOLDER, MaterialAccessType.GRAINED);
+        MaterialDto materialDto = buildMaterialDto(MATERIAL_ID);
         when(materialEntityConverter.convert(folderVo)).thenReturn(material);
         when(materialRepository.save(material)).thenReturn(material);
+        when(materialDtoConverter.convert(material)).thenReturn(materialDto);
 
         materialOperationService.initialize(folderVo);
 
         verify(materialRepository, never()).existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(any(), any(), any());
         verify(materialAccessService).giveOwnerAccessIfGrained(MATERIAL_ID, OWNER_ACCOUNT_ID, MaterialAccessType.GRAINED);
         verify(materialFtsRefreshService).markDirty();
+        verify(materialActivityService).initializeMaterialFolderInitializedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDto);
     }
 
     @Test
@@ -118,7 +132,7 @@ class MaterialOperationServiceTest extends BaseTest {
                 .isInstanceOf(NotValidException.class);
 
         verify(materialRepository, never()).save(any(Material.class));
-        verifyNoInteractions(materialFtsRefreshService, materialAccessService);
+        verifyNoInteractions(materialFtsRefreshService, materialAccessService, materialActivityService);
     }
 
     @Test
@@ -149,6 +163,7 @@ class MaterialOperationServiceTest extends BaseTest {
         assertThat(result.getPresignedUrl()).isEqualTo("https://upload.example/file");
         verify(materialRepository, times(2)).save(material);
         verify(materialFtsRefreshService).markDirty();
+        verifyNoInteractions(materialActivityService);
     }
 
     @Test
@@ -163,26 +178,50 @@ class MaterialOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_mark_media_as_upload_completed() {
+    void should_mark_media_as_upload_completed_and_initialize_file_upload_completed_activity() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         material.setMediaId(MEDIA_ID);
+        Media media = new Media();
+        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
+        material.setMedia(media);
+        MaterialDto materialDto = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(materialDtoConverter.convert(material)).thenReturn(materialDto);
 
-        materialOperationService.notifyUploadComplete(MATERIAL_ID);
+        materialOperationService.notifyUploadComplete(MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(mediaOperationService).updateAsUploadCompleted(MEDIA_ID);
+        verify(materialActivityService).initializeMaterialFileUploadCompletedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDto);
+    }
+
+    @Test
+    void should_not_initialize_file_upload_completed_activity_when_upload_is_already_completed() {
+        Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
+        material.setMediaId(MEDIA_ID);
+        Media media = new Media();
+        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
+        material.setMedia(media);
+        when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+
+        materialOperationService.notifyUploadComplete(MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
+
+        verify(mediaOperationService).updateAsUploadCompleted(MEDIA_ID);
+        verifyNoInteractions(materialActivityService);
     }
 
     @Test
     void should_move_material_into_a_folder_after_type_validation() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
+        MaterialDto materialDtoBeforeMove = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(materialDtoConverter.convert(material)).thenReturn(materialDtoBeforeMove);
 
-        materialOperationService.moveTo(MATERIAL_ID, PARENT_MATERIAL_ID);
+        materialOperationService.moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(materialRetrieveService).validateMaterialType(PARENT_MATERIAL_ID, MaterialType.FOLDER);
         assertThat(material.getParentMaterialId()).isEqualTo(PARENT_MATERIAL_ID);
         verify(materialRepository).save(material);
+        verify(materialActivityService).initializeMaterialParentMaterialChangedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDtoBeforeMove, PARENT_MATERIAL_ID);
     }
 
     @Test
@@ -191,7 +230,7 @@ class MaterialOperationServiceTest extends BaseTest {
         material.setParentMaterialId(PARENT_MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
 
-        materialOperationService.moveTo(MATERIAL_ID, null);
+        materialOperationService.moveTo(MATERIAL_ID, null, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(materialRetrieveService, never()).validateMaterialType(any(), any());
         assertThat(material.getParentMaterialId()).isNull();
@@ -202,35 +241,42 @@ class MaterialOperationServiceTest extends BaseTest {
     void should_not_move_material_when_target_is_not_a_folder() {
         doThrow(new NotFoundException()).when(materialRetrieveService).validateMaterialType(PARENT_MATERIAL_ID, MaterialType.FOLDER);
 
-        assertThatThrownBy(() -> materialOperationService.moveTo(MATERIAL_ID, PARENT_MATERIAL_ID))
+        assertThatThrownBy(() -> materialOperationService.moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID))
                 .isInstanceOf(NotFoundException.class);
 
         verify(materialRepository, never()).save(any(Material.class));
+        verifyNoInteractions(materialActivityService);
     }
 
     @Test
     void should_rename_material_and_mark_fts_dirty() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
+        MaterialDto materialDtoBeforeRename = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(materialDtoConverter.convert(material)).thenReturn(materialDtoBeforeRename);
 
-        materialOperationService.rename(MATERIAL_ID, "renamed.pdf");
+        materialOperationService.rename(MATERIAL_ID, "renamed.pdf", OWNER_ACCOUNT_ID, SESSION_ID);
 
         assertThat(material.getName()).isEqualTo("renamed.pdf");
         verify(materialRepository).save(material);
         verify(materialFtsRefreshService).markDirty();
+        verify(materialActivityService).initializeMaterialNameChangedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDtoBeforeRename, "renamed.pdf");
     }
 
     @Test
     void should_soft_delete_a_file_with_the_passive_id() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
+        MaterialDto materialDtoBeforeDelete = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntityOptional(MATERIAL_ID)).thenReturn(Optional.of(material));
+        when(materialDtoConverter.convert(material)).thenReturn(materialDtoBeforeDelete);
 
-        materialOperationService.delete(MATERIAL_ID, PASSIVE_ID);
+        materialOperationService.delete(MATERIAL_ID, PASSIVE_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
         assertThat(material.getPassiveId()).isEqualTo(PASSIVE_ID);
         verify(materialRepository).save(material);
         verifyNoInteractions(materialSearchService);
         verify(materialFtsRefreshService).markDirty();
+        verify(materialActivityService).initializeMaterialDeletedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDtoBeforeDelete);
     }
 
     @Test
@@ -246,38 +292,46 @@ class MaterialOperationServiceTest extends BaseTest {
         PageImpl<MaterialDto> firstPage = new PageImpl<>(List.of(buildMaterialDto("child-folder")), PageRequest.of(0, 1), 2);
         PageImpl<MaterialDto> secondPage = new PageImpl<>(List.of(buildMaterialDto("child-file")), PageRequest.of(1, 1), 2);
         PageImpl<MaterialDto> grandChildPage = new PageImpl<>(List.of(buildMaterialDto("grand-child-file")));
+        MaterialDto folderDtoBeforeDelete = buildMaterialDto(MATERIAL_ID);
+        when(materialDtoConverter.convert(folder)).thenReturn(folderDtoBeforeDelete);
         when(materialSearchService.search(any(MaterialSearchVo.class))).thenReturn(firstPage, secondPage, grandChildPage);
 
-        materialOperationService.delete(MATERIAL_ID, PASSIVE_ID);
+        materialOperationService.delete(MATERIAL_ID, PASSIVE_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
         assertThat(folder.getPassiveId()).isEqualTo(PASSIVE_ID);
         assertThat(childFolder.getPassiveId()).isEqualTo(PASSIVE_ID);
         assertThat(childFile.getPassiveId()).isEqualTo(PASSIVE_ID);
         assertThat(grandChildFile.getPassiveId()).isEqualTo(PASSIVE_ID);
         verify(materialFtsRefreshService).markDirty();
+        verify(materialActivityService).initializeMaterialDeletedActivity(OWNER_ACCOUNT_ID, SESSION_ID, folderDtoBeforeDelete);
+        verifyNoMoreInteractions(materialActivityService);
     }
 
     @Test
     void should_skip_a_material_that_is_already_deleted() {
         when(materialRetrieveService.retrieveEntityOptional(MATERIAL_ID)).thenReturn(Optional.empty());
 
-        materialOperationService.delete(MATERIAL_ID, PASSIVE_ID);
+        materialOperationService.delete(MATERIAL_ID, PASSIVE_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(materialRepository, never()).save(any(Material.class));
         verify(materialFtsRefreshService).markDirty();
+        verifyNoInteractions(materialActivityService);
     }
 
     @Test
-    void should_revoke_every_access_when_access_type_changes_from_grained() {
+    void should_revoke_every_access_and_initialize_access_type_changed_activity_when_access_type_changes_from_grained() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.GRAINED);
+        MaterialDto materialDtoBeforeUpdate = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(materialDtoConverter.convert(material)).thenReturn(materialDtoBeforeUpdate);
         when(passiveService.createUserActionPassive(OWNER_ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
-        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID);
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(materialAccessService).revokeEveryAccess(MATERIAL_ID, PASSIVE_ID);
         assertThat(material.getMaterialAccessType()).isEqualTo(MaterialAccessType.WORKSPACE_MEMBERS);
         verify(materialRepository).save(material);
+        verify(materialActivityService).initializeMaterialAccessTypeChangedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDtoBeforeUpdate, MaterialAccessType.WORKSPACE_MEMBERS);
     }
 
     @Test
@@ -286,7 +340,7 @@ class MaterialOperationServiceTest extends BaseTest {
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
         when(passiveService.createUserActionPassive(OWNER_ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
-        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.GRAINED, OWNER_ACCOUNT_ID);
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.GRAINED, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(materialAccessService).revokeEveryAccess(MATERIAL_ID, PASSIVE_ID);
         assertThat(material.getMaterialAccessType()).isEqualTo(MaterialAccessType.GRAINED);
@@ -297,7 +351,7 @@ class MaterialOperationServiceTest extends BaseTest {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.GRAINED);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
 
-        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.GRAINED, OWNER_ACCOUNT_ID);
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.GRAINED, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verifyNoInteractions(materialAccessService, passiveService);
     }
@@ -307,7 +361,7 @@ class MaterialOperationServiceTest extends BaseTest {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
 
-        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID);
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verifyNoInteractions(materialAccessService, passiveService, mediaOperationService);
     }
@@ -318,7 +372,7 @@ class MaterialOperationServiceTest extends BaseTest {
         material.setMediaId(MEDIA_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
 
-        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.ANYONE_WITH_LINK, OWNER_ACCOUNT_ID);
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.ANYONE_WITH_LINK, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(mediaOperationService).updateMediaVisibility(MEDIA_ID, MediaVisibilityType.PUBLIC);
     }
@@ -329,7 +383,7 @@ class MaterialOperationServiceTest extends BaseTest {
         material.setMediaId(MEDIA_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
 
-        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID);
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(mediaOperationService).updateMediaVisibility(MEDIA_ID, MediaVisibilityType.PRIVATE);
     }
@@ -338,6 +392,7 @@ class MaterialOperationServiceTest extends BaseTest {
         MaterialFolderInitializeVo folderVo = new MaterialFolderInitializeVo();
         folderVo.setWorkspaceId(WORKSPACE_ID);
         folderVo.setOwnerId(OWNER_ACCOUNT_ID);
+        folderVo.setOwnerSessionId(SESSION_ID);
         folderVo.setParentMaterialId(parentMaterialId);
         folderVo.setName("Designs");
         folderVo.setMaterialAccessType(MaterialAccessType.GRAINED);
@@ -348,6 +403,7 @@ class MaterialOperationServiceTest extends BaseTest {
         MaterialFileInitializeVo fileVo = new MaterialFileInitializeVo();
         fileVo.setWorkspaceId(WORKSPACE_ID);
         fileVo.setOwnerId(OWNER_ACCOUNT_ID);
+        fileVo.setOwnerSessionId(SESSION_ID);
         fileVo.setParentMaterialId(parentMaterialId);
         fileVo.setName("report.pdf");
         fileVo.setContentType("application/pdf");

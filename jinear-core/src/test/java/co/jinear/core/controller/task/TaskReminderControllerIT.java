@@ -59,6 +59,9 @@ class TaskReminderControllerIT extends BaseIT {
         assertThat(persistedTypes).containsExactly(0, 1);
         Integer pendingJobCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM reminder_job j JOIN task_reminder t ON t.reminder_id = j.reminder_id WHERE t.task_id = ? AND j.status = 0", Integer.class, TASK_ID);
         assertThat(pendingJobCount).isEqualTo(2);
+        List<String> reminderIds = reminders.stream().map(ReminderDto::getReminderId).toList();
+        List<String> reminderIdsOfActivities = jdbcTemplate.queryForList("SELECT related_object_id FROM workspace_activity WHERE task_id = ? AND activity_type = 'TASK_REMINDER_INITIALIZED' AND performed_by = ? AND performed_by_session_id = ?", String.class, TASK_ID, OWNER_ACCOUNT_ID, "session-of-" + OWNER_ACCOUNT_ID);
+        assertThat(reminderIdsOfActivities).containsExactlyInAnyOrderElementsOf(reminderIds);
     }
 
     @Test
@@ -182,6 +185,8 @@ class TaskReminderControllerIT extends BaseIT {
         assertThat(reminderPassiveId).isEqualTo(taskReminderPassiveId);
         Integer pendingJobCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM reminder_job WHERE reminder_id = 'it-reminder-existing' AND status = 0", Integer.class);
         assertThat(pendingJobCount).isZero();
+        List<String> reminderIdsOfActivities = jdbcTemplate.queryForList("SELECT related_object_id FROM workspace_activity WHERE task_id = ? AND activity_type = 'TASK_REMINDER_REMOVED' AND performed_by = ?", String.class, TASK_WITH_REMINDER_ID, MEMBER_ACCOUNT_ID);
+        assertThat(reminderIdsOfActivities).containsExactly("it-reminder-existing");
     }
 
     @Test

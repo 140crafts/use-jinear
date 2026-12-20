@@ -7,9 +7,13 @@ import co.jinear.core.model.request.topic.TopicUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.topic.TopicResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,6 +30,11 @@ class TopicControllerIT extends BaseIT {
     private static final String TOPIC_ID = "it-topic";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String INVALID_TOPIC_TAG_ERROR_CODE = "17002";
+    private static final String TOPIC_ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String TOPIC_ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity where related_object_id = ?";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_initialize_topic_when_account_is_team_member() {
@@ -51,6 +60,15 @@ class TopicControllerIT extends BaseIT {
         assertThat(topicDto.getTag()).isEqualTo("fe");
         assertThat(topicDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(topicDto.getTeamId()).isEqualTo(TEAM_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, topicDto.getTopicId(), "TOPIC_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("task_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "Frontend");
     }
 
     @Test
@@ -174,6 +192,20 @@ class TopicControllerIT extends BaseIT {
         assertThat(topicDto.getName()).isEqualTo("Platform");
         assertThat(topicDto.getColor()).isEqualTo("37B24D");
         assertThat(topicDto.getTag()).isEqualTo("be");
+        Map<String, Object> nameActivity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, TOPIC_ID, "TOPIC_NAME_CHANGED");
+        assertThat(nameActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "Backend")
+                .containsEntry("new_state", "Platform");
+        Map<String, Object> colorActivity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, TOPIC_ID, "TOPIC_COLOR_CHANGED");
+        assertThat(colorActivity)
+                .containsEntry("old_state", "1C7ED6")
+                .containsEntry("new_state", "37B24D");
+        Integer activityCount = jdbcTemplate.queryForObject(TOPIC_ACTIVITY_COUNT_SQL, Integer.class, TOPIC_ID);
+        assertThat(activityCount).isEqualTo(2);
     }
 
     @Test
@@ -193,5 +225,13 @@ class TopicControllerIT extends BaseIT {
 
         assertThat(deleteResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(retrieveResult.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, TOPIC_ID, "TOPIC_DELETED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "Backend")
+                .containsEntry("new_state", null);
     }
 }

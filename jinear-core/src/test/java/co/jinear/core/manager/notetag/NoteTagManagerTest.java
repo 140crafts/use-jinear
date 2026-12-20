@@ -37,9 +37,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -47,6 +45,7 @@ import static org.mockito.Mockito.when;
 class NoteTagManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String NOTEBOOK_ID = "notebook-1";
     private static final String NOTE_ID = "note-1";
@@ -103,8 +102,9 @@ class NoteTagManagerTest extends BaseTest {
         NotebookDto notebookDto = buildNotebook();
         NoteTagInitializeVo noteTagInitializeVo = new NoteTagInitializeVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-        when(noteTagInitializeRequestToVoConverter.convert(request, WORKSPACE_ID)).thenReturn(noteTagInitializeVo);
+        when(noteTagInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(noteTagInitializeVo);
         when(noteTagOperationService.initialize(noteTagInitializeVo)).thenReturn(NOTE_TAG_ID);
 
         NoteTagInitializeResponse response = noteTagManager.create(request);
@@ -112,10 +112,11 @@ class NoteTagManagerTest extends BaseTest {
         assertThat(response.getNoteTagId()).isEqualTo(NOTE_TAG_ID);
         InOrder inOrder = Mockito.inOrder(sessionInfoService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, noteTagInitializeRequestToVoConverter, noteTagOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
-        inOrder.verify(noteTagInitializeRequestToVoConverter).convert(request, WORKSPACE_ID);
+        inOrder.verify(noteTagInitializeRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(noteTagOperationService).initialize(noteTagInitializeVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -126,6 +127,7 @@ class NoteTagManagerTest extends BaseTest {
         request.setNotebookId(NOTEBOOK_ID);
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
@@ -141,6 +143,7 @@ class NoteTagManagerTest extends BaseTest {
         request.setNotebookId(NOTEBOOK_ID);
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
 
@@ -158,20 +161,22 @@ class NoteTagManagerTest extends BaseTest {
         NotebookDto notebookDto = buildNotebook();
         NoteTagUpdateVo noteTagUpdateVo = new NoteTagUpdateVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteTagRetrieveService.retrieve(NOTE_TAG_ID)).thenReturn(noteTagDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-        when(noteTagUpdateRequestToVoConverter.convert(request)).thenReturn(noteTagUpdateVo);
+        when(noteTagUpdateRequestToVoConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(noteTagUpdateVo);
 
         BaseResponse response = noteTagManager.update(request);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteTagRetrieveService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, noteTagUpdateRequestToVoConverter, noteTagOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteTagRetrieveService).retrieve(NOTE_TAG_ID);
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
-        inOrder.verify(noteTagUpdateRequestToVoConverter).convert(request);
+        inOrder.verify(noteTagUpdateRequestToVoConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(noteTagOperationService).update(noteTagUpdateVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -183,6 +188,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteTagDto noteTagDto = buildNoteTag();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteTagRetrieveService.retrieve(NOTE_TAG_ID)).thenReturn(noteTagDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
@@ -198,6 +204,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteTagDto noteTagDto = buildNoteTag();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteTagRetrieveService.retrieve(NOTE_TAG_ID)).thenReturn(noteTagDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
@@ -207,12 +214,13 @@ class NoteTagManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteTagRetrieveService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, passiveService, noteTagOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteTagRetrieveService).retrieve(NOTE_TAG_ID);
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
         inOrder.verify(passiveService).createUserActionPassive(ACCOUNT_ID);
-        inOrder.verify(noteTagOperationService).delete(NOTE_TAG_ID, PASSIVE_ID);
+        inOrder.verify(noteTagOperationService).delete(NOTE_TAG_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -221,6 +229,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteTagDto noteTagDto = buildNoteTag();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteTagRetrieveService.retrieve(NOTE_TAG_ID)).thenReturn(noteTagDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
@@ -270,6 +279,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(true);
@@ -279,12 +289,13 @@ class NoteTagManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, noteTagRetrieveService, noteTagAssignmentOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
         inOrder.verify(noteTagRetrieveService).existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID);
-        inOrder.verify(noteTagAssignmentOperationService).assign(NOTE_ID, NOTE_TAG_ID);
+        inOrder.verify(noteTagAssignmentOperationService).assign(noteDto, NOTE_TAG_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -294,6 +305,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(false);
@@ -310,6 +322,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
@@ -326,24 +339,26 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(true);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(OTHER_NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(true);
-        when(noteTagAssignmentOperationService.updateAs(NOTE_ID, List.of(NOTE_TAG_ID, OTHER_NOTE_TAG_ID))).thenReturn(PASSIVE_ID);
+        when(noteTagAssignmentOperationService.updateAs(noteDto, List.of(NOTE_TAG_ID, OTHER_NOTE_TAG_ID), ACCOUNT_ID, SESSION_ID)).thenReturn(PASSIVE_ID);
 
         BaseResponse response = noteTagManager.updateAssignments(request);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, noteTagRetrieveService, noteTagAssignmentOperationService, passiveService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
         inOrder.verify(noteTagRetrieveService).existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID);
         inOrder.verify(noteTagRetrieveService).existsByNoteTagIdAndNotebookId(OTHER_NOTE_TAG_ID, NOTEBOOK_ID);
-        inOrder.verify(noteTagAssignmentOperationService).updateAs(NOTE_ID, List.of(NOTE_TAG_ID, OTHER_NOTE_TAG_ID));
+        inOrder.verify(noteTagAssignmentOperationService).updateAs(noteDto, List.of(NOTE_TAG_ID, OTHER_NOTE_TAG_ID), ACCOUNT_ID, SESSION_ID);
         inOrder.verify(passiveService).assignOwnership(PASSIVE_ID, ACCOUNT_ID);
         inOrder.verifyNoMoreInteractions();
     }
@@ -354,11 +369,12 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(true);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(OTHER_NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(true);
-        when(noteTagAssignmentOperationService.updateAs(NOTE_ID, List.of(NOTE_TAG_ID, OTHER_NOTE_TAG_ID))).thenReturn(null);
+        when(noteTagAssignmentOperationService.updateAs(noteDto, List.of(NOTE_TAG_ID, OTHER_NOTE_TAG_ID), ACCOUNT_ID, SESSION_ID)).thenReturn(null);
 
         noteTagManager.updateAssignments(request);
 
@@ -371,6 +387,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(noteTagRetrieveService.existsByNoteTagIdAndNotebookId(NOTE_TAG_ID, NOTEBOOK_ID)).thenReturn(true);
@@ -388,6 +405,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
@@ -397,12 +415,13 @@ class NoteTagManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, passiveService, noteTagAssignmentOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
         inOrder.verify(passiveService).createUserActionPassive(ACCOUNT_ID);
-        inOrder.verify(noteTagAssignmentOperationService).unassign(NOTE_ID, NOTE_TAG_ID, PASSIVE_ID);
+        inOrder.verify(noteTagAssignmentOperationService).unassign(noteDto, NOTE_TAG_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -412,6 +431,7 @@ class NoteTagManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         NotebookDto notebookDto = buildNotebook();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
@@ -420,7 +440,7 @@ class NoteTagManagerTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(passiveService);
-        verify(noteTagAssignmentOperationService, never()).unassign(anyString(), anyString(), anyString());
+        verifyNoInteractions(noteTagAssignmentOperationService);
     }
 
     private AssignNoteTagRequest buildAssignRequest() {

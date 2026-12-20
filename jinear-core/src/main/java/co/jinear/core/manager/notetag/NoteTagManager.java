@@ -50,9 +50,10 @@ public class NoteTagManager {
 
     public NoteTagInitializeResponse create(NoteTagInitializeRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NotebookDto notebookDto = validateNotebookAccessById(currentAccountId, request.getNotebookId());
         log.info("Create note tag has started. currentAccountId: {}", currentAccountId);
-        NoteTagInitializeVo noteTagInitializeVo = noteTagInitializeRequestToVoConverter.convert(request, notebookDto.getWorkspaceId());
+        NoteTagInitializeVo noteTagInitializeVo = noteTagInitializeRequestToVoConverter.convert(request, notebookDto.getWorkspaceId(), currentAccountId, currentAccountSessionId);
         String noteTagId = noteTagOperationService.initialize(noteTagInitializeVo);
         NoteTagInitializeResponse response = new NoteTagInitializeResponse();
         response.setNoteTagId(noteTagId);
@@ -61,21 +62,23 @@ public class NoteTagManager {
 
     public BaseResponse update(NoteTagUpdateRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NoteTagDto noteTagDto = noteTagRetrieveService.retrieve(request.getNoteTagId());
         validateNotebookAccessById(currentAccountId, noteTagDto.getNotebookId());
         log.info("Update note tag has started. currentAccountId: {}", currentAccountId);
-        NoteTagUpdateVo noteTagUpdateVo = noteTagUpdateRequestToVoConverter.convert(request);
+        NoteTagUpdateVo noteTagUpdateVo = noteTagUpdateRequestToVoConverter.convert(request, currentAccountId, currentAccountSessionId);
         noteTagOperationService.update(noteTagUpdateVo);
         return new BaseResponse();
     }
 
     public BaseResponse delete(String noteTagId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NoteTagDto noteTagDto = noteTagRetrieveService.retrieve(noteTagId);
         validateNotebookAccessById(currentAccountId, noteTagDto.getNotebookId());
         log.info("Delete note tag has started. currentAccountId: {}", currentAccountId);
         String passiveId = passiveService.createUserActionPassive(currentAccountId);
-        noteTagOperationService.delete(noteTagId, passiveId);
+        noteTagOperationService.delete(noteTagId, passiveId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
@@ -90,32 +93,35 @@ public class NoteTagManager {
 
     public BaseResponse assign(AssignNoteTagRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NoteDto noteDto = noteRetrieveService.retrieve(request.getNoteId());
         validateNotebookAccessById(currentAccountId, noteDto.getNotebookId());
         validateTagIsWithinNotebook(request.getNoteTagId(), noteDto.getNotebookId());
         log.info("Assign note tag has started. currentAccountId: {}", currentAccountId);
-        noteTagAssignmentOperationService.assign(request.getNoteId(), request.getNoteTagId());
+        noteTagAssignmentOperationService.assign(noteDto, request.getNoteTagId(), currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public BaseResponse updateAssignments(UpdateNoteTagAssignmentsRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NoteDto noteDto = noteRetrieveService.retrieve(request.getNoteId());
         validateNotebookAccessById(currentAccountId, noteDto.getNotebookId());
         request.getNoteTagIds().forEach(noteTagId -> validateTagIsWithinNotebook(noteTagId, noteDto.getNotebookId()));
         log.info("Update note tag assignments has started. currentAccountId: {}", currentAccountId);
-        String passiveId = noteTagAssignmentOperationService.updateAs(request.getNoteId(), request.getNoteTagIds());
+        String passiveId = noteTagAssignmentOperationService.updateAs(noteDto, request.getNoteTagIds(), currentAccountId, currentAccountSessionId);
         assignPassiveIdOwnershipIfExists(currentAccountId, passiveId);
         return new BaseResponse();
     }
 
     public BaseResponse unassign(AssignNoteTagRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NoteDto noteDto = noteRetrieveService.retrieve(request.getNoteId());
         validateNotebookAccessById(currentAccountId, noteDto.getNotebookId());
         log.info("Unassign note tag has started. currentAccountId: {}", currentAccountId);
         String passiveId = passiveService.createUserActionPassive(currentAccountId);
-        noteTagAssignmentOperationService.unassign(request.getNoteId(), request.getNoteTagId(), passiveId);
+        noteTagAssignmentOperationService.unassign(noteDto, request.getNoteTagId(), passiveId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 

@@ -15,4 +15,5 @@ public class TaskRelationInitializeVo {
     private String workspaceId;
     private String teamId;
     private String performedBy;
+    private String performedBySessionId;
 }

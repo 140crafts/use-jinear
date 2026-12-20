@@ -35,6 +35,7 @@ public class TaskRelationManager {
 
     public TaskRelationResponse initializeTaskRelation(TaskRelationInitializeRequest taskRelationInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateRequest(taskRelationInitializeRequest);
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskRelationInitializeRequest.getTaskId());
         validateTaskAccess.validateTaskAccess(currentAccountId, taskDto);
@@ -42,17 +43,18 @@ public class TaskRelationManager {
         validateTaskAccess.validateTaskAccess(currentAccountId, relatedTaskDto);
         validateTasksSameTeamAndWorkspace(relatedTaskDto, taskDto);
 
-        TaskRelationInitializeVo taskRelationInitializeVo = taskRelationInitializeVoConverter.map(taskRelationInitializeRequest, currentAccountId, taskDto);
+        TaskRelationInitializeVo taskRelationInitializeVo = taskRelationInitializeVoConverter.map(taskRelationInitializeRequest, currentAccountId, currentAccountSessionId, taskDto);
         TaskRelationDto taskRelationDto = taskRelationInitializeService.initializeTaskRelation(taskRelationInitializeVo);
         return mapResponse(taskRelationDto);
     }
 
     public BaseResponse deleteTaskRelation(String relationId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         log.info("Relation removal requested. accountId: {}, relationId: {}", currentAccountId, relationId);
         TaskRelationDto taskRelationDto = taskRelationRetrieveService.retrieveTaskRelation(relationId);
         validateTaskAccess.validateTaskAccess(currentAccountId, taskRelationDto.getTaskId());
-        taskRelationRemovalService.removeTaskRelation(relationId, currentAccountId);
+        taskRelationRemovalService.removeTaskRelation(relationId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 

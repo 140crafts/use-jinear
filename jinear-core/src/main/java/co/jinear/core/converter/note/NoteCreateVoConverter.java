@@ -9,5 +9,5 @@ import org.mapstruct.Mapping;
 public interface NoteCreateVoConverter {
 
     @Mapping(target = "conversationId", ignore = true)
-    NoteInitializeVo convert(NoteCreateVo vo, String ownerId, String bodyState);
+    NoteInitializeVo convert(NoteCreateVo vo, String ownerId, String ownerSessionId, String bodyState);
 }

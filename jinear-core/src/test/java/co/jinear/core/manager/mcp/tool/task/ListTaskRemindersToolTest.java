@@ -21,6 +21,8 @@ import co.jinear.core.model.mcp.view.McpListView;
 import co.jinear.core.model.mcp.view.McpTaskReminderView;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.reminder.job.ReminderJobRetrieveService;
+import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.task.reminder.TaskReminderRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -65,6 +67,12 @@ class ListTaskRemindersToolTest extends BaseTest {
     @Mock
     private ReminderJobRetrieveService reminderJobRetrieveService;
 
+    @Mock
+    private TaskRetrieveService taskRetrieveService;
+
+    @Mock
+    private TaskActivityService taskActivityService;
+
     private ListTaskRemindersTool listTaskRemindersTool;
 
     private ListTaskRemindersTool listTaskRemindersToolOverRealManager;
@@ -74,7 +82,8 @@ class ListTaskRemindersToolTest extends BaseTest {
         McpViewConverter mcpViewConverter = new McpViewConverter();
         listTaskRemindersTool = new ListTaskRemindersTool(taskReminderManager, mcpViewConverter);
         TaskReminderManager realTaskReminderManager = new TaskReminderManager(reminderConverter, sessionInfoService,
-                taskAccessValidator, taskReminderOperationService, taskReminderRetrieveService, reminderJobRetrieveService);
+                taskAccessValidator, taskReminderOperationService, taskReminderRetrieveService, reminderJobRetrieveService,
+                taskRetrieveService, taskActivityService);
         listTaskRemindersToolOverRealManager = new ListTaskRemindersTool(realTaskReminderManager, mcpViewConverter);
     }
 

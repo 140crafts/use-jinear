@@ -156,6 +156,7 @@ public class TaskInitializeService {
             taskRelationInitializeVo.setWorkspaceId(saved.getWorkspaceId());
             taskRelationInitializeVo.setTeamId(saved.getTeamId());
             taskRelationInitializeVo.setPerformedBy(taskInitializeVo.getOwnerId());
+            taskRelationInitializeVo.setPerformedBySessionId(taskInitializeVo.getOwnerSessionId());
             taskRelationInitializeService.initializeTaskRelation(taskRelationInitializeVo);
         }
     }

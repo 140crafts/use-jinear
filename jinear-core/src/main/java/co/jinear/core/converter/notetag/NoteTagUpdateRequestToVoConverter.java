@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface NoteTagUpdateRequestToVoConverter {
 
-    NoteTagUpdateVo convert(NoteTagUpdateRequest request);
+    NoteTagUpdateVo convert(NoteTagUpdateRequest request, String performedBy, String performedBySessionId);
 }

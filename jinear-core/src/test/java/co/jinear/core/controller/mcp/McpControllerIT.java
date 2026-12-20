@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
@@ -24,6 +25,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -41,6 +43,8 @@ class McpControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String OWNER_CONNECTION_ID = "it-oauth-connection-owner";
     private static final String OUTSIDER_CONNECTION_ID = "it-oauth-connection-outsider";
+    private static final String OWNER_CONNECTION_SESSION_INFO_ID = "it-oauth-session-owner";
+    private static final String TOPIC_ACTIVITY_SQL = "select performed_by, performed_by_session_id, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String REVOKED_CONNECTION_ID = "it-oauth-connection-revoked";
     private static final String CLIENT_ID = "https://assistant.jinear.test/client.json";
     private static final String WORKSPACE_ID = "it-workspace";
@@ -74,6 +78,9 @@ class McpControllerIT extends BaseIT {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @AfterEach
     void restoreMcpSwitch() {
@@ -161,6 +168,11 @@ class McpControllerIT extends BaseIT {
         JsonNode listedTopics = listed.getResponseBody().at("/result/structuredContent/items");
         assertThat(listedTopics.valueStream().map(item -> item.path("topicId").asString()).toList())
                 .containsExactly(topic.path("topicId").asString());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, topic.path("topicId").asString(), "TOPIC_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", OWNER_CONNECTION_SESSION_INFO_ID)
+                .containsEntry("new_state", "Frontend");
         awaitCallLog("create_topic", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
         awaitCallLog("list_topics", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
     }

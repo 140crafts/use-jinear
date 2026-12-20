@@ -13,4 +13,6 @@ public class NoteTagInitializeVo {
     private String workspaceId;
     private String name;
     private String color;
+    private String performedBy;
+    private String performedBySessionId;
 }

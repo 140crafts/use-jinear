@@ -1,7 +1,7 @@
 import type {BaseResponse, WorkspaceDisplayPreferenceResponse} from "@/model/be/jinear-core";
 import {useUpdatePreferredWorkspaceWithUsernameMutation} from "@/store/api/workspaceDisplayPreferenceApi";
 import {useTypedSelector} from "@/store";
-import {ROUTE_IF_LOGGED_IN} from "@/util/constants";
+import {NOT_A_WORKSPACE_MEMBER_ERROR_CODE, ROUTE_IF_LOGGED_IN} from "@/util/constants";
 import Logger from "@/util/logger";
 import {getTranslatedMessage} from "@/locales/useTranslation";
 import React, {useEffect} from "react";
@@ -47,7 +47,7 @@ const WorkspaceAndTeamChangeListener: React.FC<WorkspaceAndTeamChangeListenerPro
         const data = error && "data" in error ? error.data as BaseResponse : undefined;
         logger.log({data});
         const errorCode = data?.errorCode;
-        if (errorCode && ["14001", "001"].includes(errorCode)) {
+        if (errorCode && [NOT_A_WORKSPACE_MEMBER_ERROR_CODE, "001"].includes(errorCode)) {
             navigate(ROUTE_IF_LOGGED_IN);
         }
     }, [error, navigate]);

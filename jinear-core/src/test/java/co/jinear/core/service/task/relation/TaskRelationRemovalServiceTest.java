@@ -33,6 +33,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
     private static final String RELATED_TASK_ID = "task-2";
     private static final String RELATION_ID = "relation-1";
     private static final String PASSIVE_ID = "passive-1";
+    private static final String SESSION_ID = "session-1";
 
     @Mock
     private TaskRelationRepository taskRelationRepository;
@@ -72,7 +73,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
         when(taskRelationRepository.save(taskRelation)).thenReturn(taskRelation);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
 
-        taskRelationRemovalService.removeTaskRelation(RELATION_ID, ACCOUNT_ID);
+        taskRelationRemovalService.removeTaskRelation(RELATION_ID, ACCOUNT_ID, SESSION_ID);
 
         assertThat(taskRelation.getPassiveId()).isEqualTo(PASSIVE_ID);
         ArgumentCaptor<WorkspaceActivityCreateVo> activityCaptor = ArgumentCaptor.forClass(WorkspaceActivityCreateVo.class);
@@ -86,6 +87,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
             assertThat(activity.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
             assertThat(activity.getTeamId()).isEqualTo(TEAM_ID);
             assertThat(activity.getPerformedBy()).isEqualTo(ACCOUNT_ID);
+            assertThat(activity.getPerformedBySessionId()).isEqualTo(SESSION_ID);
             assertThat(activity.getRelatedObjectId()).isEqualTo(RELATION_ID);
         });
     }
@@ -95,7 +97,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
         when(taskRelationRetrieveService.retrieveTaskRelationEntity(RELATION_ID)).thenThrow(new NotFoundException());
 
-        assertThatThrownBy(() -> taskRelationRemovalService.removeTaskRelation(RELATION_ID, ACCOUNT_ID))
+        assertThatThrownBy(() -> taskRelationRemovalService.removeTaskRelation(RELATION_ID, ACCOUNT_ID, SESSION_ID))
                 .isInstanceOf(NotFoundException.class);
 
         verifyNoInteractions(taskRelationRepository, workspaceActivityService);

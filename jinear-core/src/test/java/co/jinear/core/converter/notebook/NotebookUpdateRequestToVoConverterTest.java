@@ -27,11 +27,13 @@ class NotebookUpdateRequestToVoConverterTest extends BaseTest {
         notebookUpdateRequest.setDescription("Product notes");
         notebookUpdateRequest.setVisibility(NotebookVisibilityType.PRIVATE);
 
-        NotebookUpdateVo notebookUpdateVo = notebookUpdateRequestToVoConverter.convert(notebookUpdateRequest);
+        NotebookUpdateVo notebookUpdateVo = notebookUpdateRequestToVoConverter.convert(notebookUpdateRequest, "account-1", "session-1");
 
         assertThat(notebookUpdateVo.getNotebookId()).isEqualTo("notebook-1");
         assertThat(notebookUpdateVo.getTitle()).isEqualTo("Product");
         assertThat(notebookUpdateVo.getDescription()).isEqualTo("Product notes");
         assertThat(notebookUpdateVo.getVisibility()).isEqualTo(NotebookVisibilityType.PRIVATE);
+        assertThat(notebookUpdateVo.getPerformedBy()).isEqualTo("account-1");
+        assertThat(notebookUpdateVo.getPerformedBySessionId()).isEqualTo("session-1");
     }
 }

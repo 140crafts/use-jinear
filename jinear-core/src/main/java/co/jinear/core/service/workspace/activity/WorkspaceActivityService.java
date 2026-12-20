@@ -21,8 +21,12 @@ public class WorkspaceActivityService {
         workspaceActivity.setTeamId(workspaceActivityCreateVo.getTeamId());
         workspaceActivity.setTaskId(workspaceActivityCreateVo.getTaskId());
         workspaceActivity.setBoardId(workspaceActivityCreateVo.getBoardId());
+        workspaceActivity.setNotebookId(workspaceActivityCreateVo.getNotebookId());
+        workspaceActivity.setNoteId(workspaceActivityCreateVo.getNoteId());
+        workspaceActivity.setMaterialId(workspaceActivityCreateVo.getMaterialId());
         workspaceActivity.setType(workspaceActivityCreateVo.getType());
         workspaceActivity.setPerformedBy(workspaceActivityCreateVo.getPerformedBy());
+        workspaceActivity.setPerformedBySessionId(workspaceActivityCreateVo.getPerformedBySessionId());
         workspaceActivity.setRelatedObjectId(workspaceActivityCreateVo.getRelatedObjectId());
         workspaceActivity.setOldState(workspaceActivityCreateVo.getOldState());
         workspaceActivity.setNewState(workspaceActivityCreateVo.getNewState());

@@ -19,6 +19,7 @@ import co.jinear.core.model.vo.team.member.TeamMemberAddVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.team.member.TeamMemberActivityService;
 import co.jinear.core.service.team.member.TeamMemberListingService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberService;
@@ -50,6 +51,7 @@ import static org.mockito.Mockito.when;
 class TeamMemberManagerTest extends BaseTest {
 
     private static final String CALLER = "caller";
+    private static final String SESSION_ID = "session-1";
     private static final String NEW_MEMBER_ACCOUNT_ID = "account-2";
     private static final String WORKSPACE_ID = "ws-1";
     private static final String TEAM_ID = "team-1";
@@ -76,6 +78,8 @@ class TeamMemberManagerTest extends BaseTest {
     private WorkspaceValidator workspaceValidator;
     @Mock
     private PassiveService passiveService;
+    @Mock
+    private TeamMemberActivityService teamMemberActivityService;
 
     private TeamMemberManager teamMemberManager;
 
@@ -90,27 +94,32 @@ class TeamMemberManagerTest extends BaseTest {
                 teamMemberRetrieveService,
                 teamMemberConverter,
                 workspaceValidator,
-                passiveService
+                passiveService,
+                teamMemberActivityService
         );
         when(sessionInfoService.currentAccountId()).thenReturn(CALLER);
     }
 
     @Test
-    void should_add_team_member_to_active_team_after_admin_check() {
+    void should_add_team_member_to_active_team_after_admin_check_and_initialize_activity() {
         AddTeamMemberRequest request = buildAddRequest();
         TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_TEAM_ADMIN);
         TeamMemberAddVo teamMemberAddVo = new TeamMemberAddVo();
+        TeamMemberDto teamMemberDto = buildMembership(TEAM_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
         when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(true);
         when(teamMemberConverter.map(request)).thenReturn(teamMemberAddVo);
+        when(teamMemberService.addTeamMember(teamMemberAddVo)).thenReturn(teamMemberDto);
 
         BaseResponse response = teamMemberManager.addTeamMember(request);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(teamAccessValidator, teamRetrieveService, teamMemberService);
+        InOrder inOrder = Mockito.inOrder(teamAccessValidator, teamRetrieveService, teamMemberService, teamMemberActivityService);
         inOrder.verify(teamAccessValidator).validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, TEAM_ID);
         inOrder.verify(teamRetrieveService).checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE);
         inOrder.verify(teamMemberService).addTeamMember(teamMemberAddVo);
+        inOrder.verify(teamMemberActivityService).initializeTeamMemberAddedActivity(CALLER, SESSION_ID, teamMemberDto);
     }
 
     @Test
@@ -141,18 +150,20 @@ class TeamMemberManagerTest extends BaseTest {
     }
 
     @Test
-    void should_kick_team_member_and_assign_passive_ownership() {
+    void should_kick_team_member_assign_passive_ownership_and_initialize_activity() {
         TeamMemberDto teamMemberDto = buildMembership(TEAM_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamMemberRetrieveService.retrieve(TEAM_MEMBER_ID)).thenReturn(teamMemberDto);
         when(teamMemberService.removeTeamMember(TEAM_MEMBER_ID)).thenReturn(PASSIVE_ID);
 
         BaseResponse response = teamMemberManager.kickTeamMember(TEAM_MEMBER_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(teamAccessValidator, teamMemberService, passiveService);
+        InOrder inOrder = Mockito.inOrder(teamAccessValidator, teamMemberService, passiveService, teamMemberActivityService);
         inOrder.verify(teamAccessValidator).validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, TEAM_ID);
         inOrder.verify(teamMemberService).removeTeamMember(TEAM_MEMBER_ID);
         inOrder.verify(passiveService).assignOwnership(PASSIVE_ID, CALLER);
+        inOrder.verify(teamMemberActivityService).initializeTeamMemberRemovedActivity(CALLER, SESSION_ID, teamMemberDto);
     }
 
     @Test
@@ -169,9 +180,12 @@ class TeamMemberManagerTest extends BaseTest {
 
     @ParameterizedTest
     @EnumSource(value = TeamJoinMethodType.class, names = "FROM_TEAM_ADMIN", mode = EnumSource.Mode.EXCLUDE)
-    void should_join_team_as_member_when_join_method_does_not_need_team_admin(TeamJoinMethodType joinMethod) {
+    void should_join_team_as_member_and_initialize_activity_when_join_method_does_not_need_team_admin(TeamJoinMethodType joinMethod) {
         TeamDto teamDto = buildTeam(joinMethod);
+        TeamMemberDto teamMemberDto = buildMembership(TEAM_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
+        when(teamMemberService.addTeamMember(any(TeamMemberAddVo.class))).thenReturn(teamMemberDto);
 
         BaseResponse response = teamMemberManager.joinTeam(TEAM_ID);
 
@@ -184,6 +198,7 @@ class TeamMemberManagerTest extends BaseTest {
         assertThat(teamMemberAddVo.getTeamId()).isEqualTo(TEAM_ID);
         assertThat(teamMemberAddVo.getAccountId()).isEqualTo(CALLER);
         assertThat(teamMemberAddVo.getRole()).isEqualTo(TeamMemberRoleType.MEMBER);
+        verify(teamMemberActivityService).initializeTeamMemberJoinedActivity(CALLER, SESSION_ID, teamMemberDto);
     }
 
     @Test
@@ -224,15 +239,19 @@ class TeamMemberManagerTest extends BaseTest {
     }
 
     @Test
-    void should_leave_team_and_assign_passive_ownership() {
+    void should_leave_team_assign_passive_ownership_and_initialize_activity() {
         TeamMemberDto teamMemberDto = buildMembership(TEAM_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamMemberRetrieveService.retrieve(CALLER, TEAM_ID)).thenReturn(teamMemberDto);
         when(teamMemberService.removeTeamMember(TEAM_MEMBER_ID)).thenReturn(PASSIVE_ID);
 
         BaseResponse response = teamMemberManager.leaveTeam(TEAM_ID);
 
         assertThat(response).isNotNull();
-        verify(passiveService).assignOwnership(PASSIVE_ID, CALLER);
+        InOrder inOrder = Mockito.inOrder(teamMemberService, passiveService, teamMemberActivityService);
+        inOrder.verify(teamMemberService).removeTeamMember(TEAM_MEMBER_ID);
+        inOrder.verify(passiveService).assignOwnership(PASSIVE_ID, CALLER);
+        inOrder.verify(teamMemberActivityService).initializeTeamMemberLeftActivity(CALLER, SESSION_ID, teamMemberDto);
     }
 
     @Test

@@ -44,7 +44,7 @@ public class NoteContentManager {
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         noteAccessValidator.validateCanCreate(currentAccountId, vo.getWorkspaceId(), vo.getNotebookId());
         log.info("Create note content has started. currentAccountId: {}", currentAccountId);
-        NoteInitializeVo initializeVo = noteCreateVoConverter.convert(vo, currentAccountId, EMPTY_DOC_STATE);
+        NoteInitializeVo initializeVo = noteCreateVoConverter.convert(vo, currentAccountId, currentAccountSessionId, EMPTY_DOC_STATE);
         NoteDto note = noteOperationService.initialize(initializeVo);
         NoteEditVo editVo = mapInitialContent(vo, note);
         return noteContentEditService.edit(currentAccountId, currentAccountSessionId, note, editVo);

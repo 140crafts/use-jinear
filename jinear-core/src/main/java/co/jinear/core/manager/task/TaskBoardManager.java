@@ -32,47 +32,52 @@ public class TaskBoardManager {
 
     public TaskBoardResponse initializeTaskBoard(TaskBoardInitializeRequest taskBoardInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         teamAccessValidator.validateTeamAccess(currentAccountId, taskBoardInitializeRequest.getTeamId());
         colorValidator.validateHexColorIfPresent(taskBoardInitializeRequest.getColor());
         log.info("Initialize task board has started. currentAccountId: {}", currentAccountId);
-        InitializeTaskBoardVo initializeTaskBoardVo = taskBoardInitializeRequestConverter.convert(taskBoardInitializeRequest, currentAccountId);
+        InitializeTaskBoardVo initializeTaskBoardVo = taskBoardInitializeRequestConverter.convert(taskBoardInitializeRequest, currentAccountId, currentAccountSessionId);
         TaskBoardDto taskBoardDto = taskBoardOperationService.initializeTaskBoard(initializeTaskBoardVo);
         return mapResponse(taskBoardDto);
     }
 
     public BaseResponse updateDueDate(TaskBoardUpdateDueDateRequest taskBoardInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateHasTaskBoardAccess(taskBoardInitializeRequest, currentAccountId);
         log.info("Update task board date has started. currentAccountId: {}", currentAccountId);
-        UpdateTaskBoardDueDateVo updateTaskBoardDueDateVo = taskBoardUpdateRequestConverter.convert(taskBoardInitializeRequest);
+        UpdateTaskBoardDueDateVo updateTaskBoardDueDateVo = taskBoardUpdateRequestConverter.convert(taskBoardInitializeRequest, currentAccountId, currentAccountSessionId);
         taskBoardOperationService.updateDueDate(updateTaskBoardDueDateVo);
         return new BaseResponse();
     }
 
     public BaseResponse updateTitle(TaskBoardUpdateTitleRequest taskBoardUpdateTitleRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateHasTaskBoardAccess(taskBoardUpdateTitleRequest, currentAccountId);
         log.info("Update task board title has started. currentAccountId: {}", currentAccountId);
-        UpdateTaskBoardTitleVo updateTaskBoardTitleVo = taskBoardUpdateRequestConverter.convert(taskBoardUpdateTitleRequest);
+        UpdateTaskBoardTitleVo updateTaskBoardTitleVo = taskBoardUpdateRequestConverter.convert(taskBoardUpdateTitleRequest, currentAccountId, currentAccountSessionId);
         taskBoardOperationService.updateTitle(updateTaskBoardTitleVo);
         return new BaseResponse();
     }
 
     public BaseResponse updateState(TaskBoardUpdateStateRequest taskBoardUpdateStateRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateHasTaskBoardStateChangeAccess(taskBoardUpdateStateRequest, currentAccountId);
         log.info("Update task board state has started. currentAccountId: {}", currentAccountId);
-        UpdateTaskBoardStateVo updateTaskBoardStateVo = taskBoardUpdateRequestConverter.convert(taskBoardUpdateStateRequest);
+        UpdateTaskBoardStateVo updateTaskBoardStateVo = taskBoardUpdateRequestConverter.convert(taskBoardUpdateStateRequest, currentAccountId, currentAccountSessionId);
         taskBoardOperationService.updateState(updateTaskBoardStateVo);
         return new BaseResponse();
     }
 
     public BaseResponse updateColor(TaskBoardUpdateColorRequest taskBoardUpdateColorRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateHasTaskBoardStateChangeAccess(taskBoardUpdateColorRequest, currentAccountId);
         colorValidator.validateHexColorIfPresent(taskBoardUpdateColorRequest.getColor());
         log.info("Update task board color has started. currentAccountId: {}", currentAccountId);
-        UpdateTaskBoardColorVo updateTaskBoardColorVo = taskBoardUpdateRequestConverter.convert(taskBoardUpdateColorRequest);
+        UpdateTaskBoardColorVo updateTaskBoardColorVo = taskBoardUpdateRequestConverter.convert(taskBoardUpdateColorRequest, currentAccountId, currentAccountSessionId);
         taskBoardOperationService.updateColor(updateTaskBoardColorVo);
         return new BaseResponse();
     }

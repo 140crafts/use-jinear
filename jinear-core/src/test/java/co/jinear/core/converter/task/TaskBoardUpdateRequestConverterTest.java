@@ -34,10 +34,12 @@ class TaskBoardUpdateRequestConverterTest extends BaseTest {
         request.setTaskBoardId("board-1");
         request.setDueDate(dueDate);
 
-        UpdateTaskBoardDueDateVo result = converter.convert(request);
+        UpdateTaskBoardDueDateVo result = converter.convert(request, "account-1", "session-1");
 
         assertThat(result.getTaskBoardId()).isEqualTo("board-1");
         assertThat(result.getDueDate()).isEqualTo(dueDate);
+        assertThat(result.getPerformedBy()).isEqualTo("account-1");
+        assertThat(result.getPerformedBySessionId()).isEqualTo("session-1");
     }
 
     @Test
@@ -46,10 +48,12 @@ class TaskBoardUpdateRequestConverterTest extends BaseTest {
         request.setTaskBoardId("board-1");
         request.setTitle("Renamed");
 
-        UpdateTaskBoardTitleVo result = converter.convert(request);
+        UpdateTaskBoardTitleVo result = converter.convert(request, "account-1", "session-1");
 
         assertThat(result.getTaskBoardId()).isEqualTo("board-1");
         assertThat(result.getTitle()).isEqualTo("Renamed");
+        assertThat(result.getPerformedBy()).isEqualTo("account-1");
+        assertThat(result.getPerformedBySessionId()).isEqualTo("session-1");
     }
 
     @Test
@@ -58,10 +62,12 @@ class TaskBoardUpdateRequestConverterTest extends BaseTest {
         request.setTaskBoardId("board-1");
         request.setState(TaskBoardStateType.CLOSED);
 
-        UpdateTaskBoardStateVo result = converter.convert(request);
+        UpdateTaskBoardStateVo result = converter.convert(request, "account-1", "session-1");
 
         assertThat(result.getTaskBoardId()).isEqualTo("board-1");
         assertThat(result.getState()).isEqualTo(TaskBoardStateType.CLOSED);
+        assertThat(result.getPerformedBy()).isEqualTo("account-1");
+        assertThat(result.getPerformedBySessionId()).isEqualTo("session-1");
     }
 
     @Test
@@ -70,9 +76,11 @@ class TaskBoardUpdateRequestConverterTest extends BaseTest {
         request.setTaskBoardId("board-1");
         request.setColor("1C7ED6");
 
-        UpdateTaskBoardColorVo result = converter.convert(request);
+        UpdateTaskBoardColorVo result = converter.convert(request, "account-1", "session-1");
 
         assertThat(result.getTaskBoardId()).isEqualTo("board-1");
         assertThat(result.getColor()).isEqualTo("1C7ED6");
+        assertThat(result.getPerformedBy()).isEqualTo("account-1");
+        assertThat(result.getPerformedBySessionId()).isEqualTo("session-1");
     }
 }

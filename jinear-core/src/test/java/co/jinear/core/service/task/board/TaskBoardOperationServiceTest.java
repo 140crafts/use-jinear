@@ -28,6 +28,8 @@ import static org.mockito.Mockito.when;
 class TaskBoardOperationServiceTest extends BaseTest {
 
     private static final String BOARD_ID = "board-1";
+    private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
 
     @Mock
     private TaskBoardRepository taskBoardRepository;
@@ -37,6 +39,11 @@ class TaskBoardOperationServiceTest extends BaseTest {
     private TaskBoardDtoConverter taskBoardDtoConverter;
     @Mock
     private TaskBoardRetrieveService taskBoardRetrieveService;
+    @Mock
+    private TaskBoardActivityService taskBoardActivityService;
+
+    private final TaskBoardDto taskBoardDtoBeforeUpdate = new TaskBoardDto();
+    private final TaskBoardDto taskBoardDtoAfterUpdate = new TaskBoardDto();
 
     private TaskBoardOperationService taskBoardOperationService;
 
@@ -46,13 +53,16 @@ class TaskBoardOperationServiceTest extends BaseTest {
                 taskBoardRepository,
                 initializeTaskListVoToEntityConverter,
                 taskBoardDtoConverter,
-                taskBoardRetrieveService
+                taskBoardRetrieveService,
+                taskBoardActivityService
         );
     }
 
     @Test
-    void should_save_mapped_board_and_return_dto_when_initializing() {
+    void should_save_mapped_board_initialize_activity_and_return_dto_when_initializing() {
         InitializeTaskBoardVo initializeTaskBoardVo = new InitializeTaskBoardVo();
+        initializeTaskBoardVo.setOwnerId(ACCOUNT_ID);
+        initializeTaskBoardVo.setOwnerSessionId(SESSION_ID);
         TaskBoard mapped = new TaskBoard();
         TaskBoard saved = new TaskBoard();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
@@ -63,19 +73,23 @@ class TaskBoardOperationServiceTest extends BaseTest {
         TaskBoardDto result = taskBoardOperationService.initializeTaskBoard(initializeTaskBoardVo);
 
         assertThat(result).isSameAs(taskBoardDto);
+        Mockito.verify(taskBoardActivityService).initializeTaskBoardInitializedActivity(ACCOUNT_ID, SESSION_ID, taskBoardDto);
     }
 
     @Test
-    void should_update_due_date_of_board() {
+    void should_update_due_date_of_board_and_initialize_activity() {
         ZonedDateTime dueDate = ZonedDateTime.parse("2026-05-01T10:00:00Z");
         UpdateTaskBoardDueDateVo vo = new UpdateTaskBoardDueDateVo();
         vo.setTaskBoardId(BOARD_ID);
         vo.setDueDate(dueDate);
+        vo.setPerformedBy(ACCOUNT_ID);
+        vo.setPerformedBySessionId(SESSION_ID);
         TaskBoard taskBoard = stubBoard();
 
         taskBoardOperationService.updateDueDate(vo);
 
         assertThat(savedBoard(taskBoard).getDueDate()).isEqualTo(dueDate);
+        Mockito.verify(taskBoardActivityService).initializeTaskBoardDueDateChangedActivity(ACCOUNT_ID, SESSION_ID, taskBoardDtoBeforeUpdate, taskBoardDtoAfterUpdate);
     }
 
     @Test
@@ -91,39 +105,48 @@ class TaskBoardOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_update_title_of_board() {
+    void should_update_title_of_board_and_initialize_activity() {
         UpdateTaskBoardTitleVo vo = new UpdateTaskBoardTitleVo();
         vo.setTaskBoardId(BOARD_ID);
         vo.setTitle("Renamed");
+        vo.setPerformedBy(ACCOUNT_ID);
+        vo.setPerformedBySessionId(SESSION_ID);
         TaskBoard taskBoard = stubBoard();
 
         taskBoardOperationService.updateTitle(vo);
 
         assertThat(savedBoard(taskBoard).getTitle()).isEqualTo("Renamed");
+        Mockito.verify(taskBoardActivityService).initializeTaskBoardTitleChangedActivity(ACCOUNT_ID, SESSION_ID, taskBoardDtoBeforeUpdate, taskBoardDtoAfterUpdate);
     }
 
     @Test
-    void should_update_state_of_board() {
+    void should_update_state_of_board_and_initialize_activity() {
         UpdateTaskBoardStateVo vo = new UpdateTaskBoardStateVo();
         vo.setTaskBoardId(BOARD_ID);
         vo.setState(TaskBoardStateType.CLOSED);
+        vo.setPerformedBy(ACCOUNT_ID);
+        vo.setPerformedBySessionId(SESSION_ID);
         TaskBoard taskBoard = stubBoard();
 
         taskBoardOperationService.updateState(vo);
 
         assertThat(savedBoard(taskBoard).getState()).isEqualTo(TaskBoardStateType.CLOSED);
+        Mockito.verify(taskBoardActivityService).initializeTaskBoardStateChangedActivity(ACCOUNT_ID, SESSION_ID, taskBoardDtoBeforeUpdate, taskBoardDtoAfterUpdate);
     }
 
     @Test
-    void should_update_color_of_board() {
+    void should_update_color_of_board_and_initialize_activity() {
         UpdateTaskBoardColorVo vo = new UpdateTaskBoardColorVo();
         vo.setTaskBoardId(BOARD_ID);
         vo.setColor("1C7ED6");
+        vo.setPerformedBy(ACCOUNT_ID);
+        vo.setPerformedBySessionId(SESSION_ID);
         TaskBoard taskBoard = stubBoard();
 
         taskBoardOperationService.updateColor(vo);
 
         assertThat(savedBoard(taskBoard).getColor()).isEqualTo("1C7ED6");
+        Mockito.verify(taskBoardActivityService).initializeTaskBoardColorChangedActivity(ACCOUNT_ID, SESSION_ID, taskBoardDtoBeforeUpdate, taskBoardDtoAfterUpdate);
     }
 
     @Test
@@ -135,7 +158,7 @@ class TaskBoardOperationServiceTest extends BaseTest {
         assertThatThrownBy(() -> taskBoardOperationService.updateTitle(vo))
                 .isInstanceOf(NotFoundException.class);
 
-        Mockito.verifyNoInteractions(taskBoardRepository);
+        Mockito.verifyNoInteractions(taskBoardRepository, taskBoardActivityService);
     }
 
     private TaskBoard stubBoard() {
@@ -143,7 +166,7 @@ class TaskBoardOperationServiceTest extends BaseTest {
         taskBoard.setTaskBoardId(BOARD_ID);
         when(taskBoardRetrieveService.retrieveEntity(BOARD_ID)).thenReturn(taskBoard);
         when(taskBoardRepository.save(taskBoard)).thenReturn(taskBoard);
-        when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(new TaskBoardDto());
+        when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(taskBoardDtoBeforeUpdate, taskBoardDtoAfterUpdate);
         return taskBoard;
     }
 

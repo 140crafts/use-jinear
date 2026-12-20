@@ -14,6 +14,7 @@ public class InitializeTaskBoardVo {
     private String workspaceId;
     private String teamId;
     private String ownerId;
+    private String ownerSessionId;
     private String title;
     private ZonedDateTime dueDate;
     private String color;
