@@ -19,7 +19,12 @@ class WorkspaceActivityTypeTest extends BaseTest {
     private static final List<WorkspaceActivityType> TASK_BOARD_TYPES = List.of(
             WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,
             WorkspaceActivityType.TASK_BOARD_ENTRY_REMOVED,
-            WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE
+            WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE,
+            WorkspaceActivityType.TASK_BOARD_INITIALIZED,
+            WorkspaceActivityType.TASK_BOARD_TITLE_CHANGED,
+            WorkspaceActivityType.TASK_BOARD_DUE_DATE_CHANGED,
+            WorkspaceActivityType.TASK_BOARD_STATE_CHANGED,
+            WorkspaceActivityType.TASK_BOARD_COLOR_CHANGED
     );
     private static final List<WorkspaceActivityType> NOTE_TYPES = List.of(
             WorkspaceActivityType.NOTE_INITIALIZED,

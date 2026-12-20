@@ -1,6 +1,7 @@
 SET REFERENTIAL_INTEGRITY FALSE;
 
 INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-waf-known', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', TIMESTAMP '2026-01-01 10:00:00');
+INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, board_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-waf-not-shown', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-board', 'TASK_BOARD_TITLE_CHANGED', 'jpa-waf-account', 'jpa-waf-board', TIMESTAMP '2026-01-01 10:30:00');
 INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, passive_id, idate) VALUES ('jpa-waf-rolled-back', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', 'v0.1.1689-rollback', TIMESTAMP '2026-01-01 12:00:00');
 INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-waf-other-workspace', 'jpa-waf-workspace-2', 'jpa-waf-team-1', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', TIMESTAMP '2026-01-01 13:00:00');
 INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) VALUES ('jpa-waf-team-2', 'jpa-waf-workspace-1', 'jpa-waf-team-2', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', TIMESTAMP '2026-01-01 14:00:00');

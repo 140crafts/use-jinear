@@ -1,11 +1,15 @@
 package co.jinear.core.service.task;
 
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.reminder.ReminderDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.TaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskCollaboratorDto;
 import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.dto.task.TaskReminderDto;
+import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
@@ -263,6 +267,40 @@ public class TaskActivityService {
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
         notifyTaskSubscribersOfCustomFieldChange(after, customFieldName, performingAccountSessionId);
+    }
+
+    public void initializeTaskCommentDeletedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, String commentId) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto);
+        vo.setOldState(commentId);
+        vo.setType(WorkspaceActivityType.TASK_COMMENT_DELETED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
+    public void initializeTaskAttachmentVisibilityChangedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, MediaDto mediaDtoBeforeChange, MediaVisibilityType newMediaVisibilityType) {
+        if (Objects.equals(mediaDtoBeforeChange.getVisibility(), newMediaVisibilityType)) {
+            return;
+        }
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, mediaDtoBeforeChange.getMediaId());
+        Optional.of(mediaDtoBeforeChange).map(MediaDto::getVisibility).map(MediaVisibilityType::name).ifPresent(vo::setOldState);
+        Optional.ofNullable(newMediaVisibilityType).map(MediaVisibilityType::name).ifPresent(vo::setNewState);
+        vo.setType(WorkspaceActivityType.ATTACHMENT_VISIBILITY_CHANGED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
+    public void initializeTaskRemindersInitializedActivities(String performedBy, String performingAccountSessionId, TaskDto taskDto, List<ReminderDto> reminderDtos) {
+        reminderDtos.forEach(reminderDto -> initializeTaskReminderInitializedActivity(performedBy, performingAccountSessionId, taskDto, reminderDto));
+    }
+
+    public void initializeTaskReminderRemovedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, TaskReminderDto taskReminderDto) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, taskReminderDto.getReminderId());
+        vo.setType(WorkspaceActivityType.TASK_REMINDER_REMOVED);
+        workspaceActivityService.createWorkspaceActivity(vo);
+    }
+
+    private void initializeTaskReminderInitializedActivity(String performedBy, String performingAccountSessionId, TaskDto taskDto, ReminderDto reminderDto) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, taskDto, reminderDto.getReminderId());
+        vo.setType(WorkspaceActivityType.TASK_REMINDER_INITIALIZED);
+        workspaceActivityService.createWorkspaceActivity(vo);
     }
 
     private void initializeAssignedDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {

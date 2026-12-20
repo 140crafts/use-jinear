@@ -56,6 +56,15 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
     }
 
     @Test
+    void should_leave_out_row_with_type_that_is_not_shown_in_activity_lists() {
+        WorkspaceActivityFilterVo filterVo = buildFilter(visibleTeamMap(TEAM_ONE_ID));
+
+        Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterVo);
+
+        assertThat(activityIds(page)).doesNotContain("jpa-waf-not-shown");
+    }
+
+    @Test
     void should_leave_out_row_made_passive_for_a_rollback() {
         WorkspaceActivityFilterVo filterVo = buildFilter(visibleTeamMap(TEAM_ONE_ID));
 

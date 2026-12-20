@@ -41,6 +41,7 @@ import static org.mockito.Mockito.when;
 class TaskBoardManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String TEAM_ID = "team-1";
     private static final String TASK_BOARD_ID = "board-1";
     private static final String INVALID_COLOR_MESSAGE = "common.error.invalid-color";
@@ -74,6 +75,7 @@ class TaskBoardManagerTest extends BaseTest {
                 taskBoardUpdateRequestConverter
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
     }
 
     @Test
@@ -82,7 +84,7 @@ class TaskBoardManagerTest extends BaseTest {
         InitializeTaskBoardVo initializeTaskBoardVo = new InitializeTaskBoardVo();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         taskBoardDto.setTaskBoardId(TASK_BOARD_ID);
-        when(taskBoardInitializeRequestConverter.convert(request, ACCOUNT_ID)).thenReturn(initializeTaskBoardVo);
+        when(taskBoardInitializeRequestConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(initializeTaskBoardVo);
         when(taskBoardOperationService.initializeTaskBoard(initializeTaskBoardVo)).thenReturn(taskBoardDto);
 
         TaskBoardResponse response = taskBoardManager.initializeTaskBoard(request);
@@ -90,9 +92,10 @@ class TaskBoardManagerTest extends BaseTest {
         assertThat(response.getTaskBoardDto()).isSameAs(taskBoardDto);
         InOrder inOrder = Mockito.inOrder(sessionInfoService, teamAccessValidator, colorValidator, taskBoardInitializeRequestConverter, taskBoardOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
-        inOrder.verify(taskBoardInitializeRequestConverter).convert(request, ACCOUNT_ID);
+        inOrder.verify(taskBoardInitializeRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).initializeTaskBoard(initializeTaskBoardVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -126,14 +129,14 @@ class TaskBoardManagerTest extends BaseTest {
         request.setTaskBoardId(TASK_BOARD_ID);
         request.setDueDate(ZonedDateTime.parse("2026-03-01T10:00:00Z"));
         UpdateTaskBoardDueDateVo updateTaskBoardDueDateVo = new UpdateTaskBoardDueDateVo();
-        when(taskBoardUpdateRequestConverter.convert(request)).thenReturn(updateTaskBoardDueDateVo);
+        when(taskBoardUpdateRequestConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(updateTaskBoardDueDateVo);
 
         BaseResponse response = taskBoardManager.updateDueDate(request);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(taskBoardAccessValidator, taskBoardUpdateRequestConverter, taskBoardOperationService);
         inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardAccess(TASK_BOARD_ID, ACCOUNT_ID);
-        inOrder.verify(taskBoardUpdateRequestConverter).convert(request);
+        inOrder.verify(taskBoardUpdateRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).updateDueDate(updateTaskBoardDueDateVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -156,13 +159,13 @@ class TaskBoardManagerTest extends BaseTest {
         request.setTaskBoardId(TASK_BOARD_ID);
         request.setTitle("Renamed");
         UpdateTaskBoardTitleVo updateTaskBoardTitleVo = new UpdateTaskBoardTitleVo();
-        when(taskBoardUpdateRequestConverter.convert(request)).thenReturn(updateTaskBoardTitleVo);
+        when(taskBoardUpdateRequestConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(updateTaskBoardTitleVo);
 
         taskBoardManager.updateTitle(request);
 
         InOrder inOrder = Mockito.inOrder(taskBoardAccessValidator, taskBoardUpdateRequestConverter, taskBoardOperationService);
         inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardAccess(TASK_BOARD_ID, ACCOUNT_ID);
-        inOrder.verify(taskBoardUpdateRequestConverter).convert(request);
+        inOrder.verify(taskBoardUpdateRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).updateTitle(updateTaskBoardTitleVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -185,13 +188,13 @@ class TaskBoardManagerTest extends BaseTest {
         request.setTaskBoardId(TASK_BOARD_ID);
         request.setState(TaskBoardStateType.CLOSED);
         UpdateTaskBoardStateVo updateTaskBoardStateVo = new UpdateTaskBoardStateVo();
-        when(taskBoardUpdateRequestConverter.convert(request)).thenReturn(updateTaskBoardStateVo);
+        when(taskBoardUpdateRequestConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(updateTaskBoardStateVo);
 
         taskBoardManager.updateState(request);
 
         InOrder inOrder = Mockito.inOrder(taskBoardAccessValidator, taskBoardUpdateRequestConverter, taskBoardOperationService);
         inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
-        inOrder.verify(taskBoardUpdateRequestConverter).convert(request);
+        inOrder.verify(taskBoardUpdateRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).updateState(updateTaskBoardStateVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -212,14 +215,14 @@ class TaskBoardManagerTest extends BaseTest {
     void should_update_color_when_color_is_six_hex_digits() {
         TaskBoardUpdateColorRequest request = colorRequest("FF6600");
         UpdateTaskBoardColorVo updateTaskBoardColorVo = new UpdateTaskBoardColorVo();
-        when(taskBoardUpdateRequestConverter.convert(request)).thenReturn(updateTaskBoardColorVo);
+        when(taskBoardUpdateRequestConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(updateTaskBoardColorVo);
 
         taskBoardManager.updateColor(request);
 
         InOrder inOrder = Mockito.inOrder(taskBoardAccessValidator, colorValidator, taskBoardUpdateRequestConverter, taskBoardOperationService);
         inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
-        inOrder.verify(taskBoardUpdateRequestConverter).convert(request);
+        inOrder.verify(taskBoardUpdateRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).updateColor(updateTaskBoardColorVo);
         inOrder.verifyNoMoreInteractions();
     }

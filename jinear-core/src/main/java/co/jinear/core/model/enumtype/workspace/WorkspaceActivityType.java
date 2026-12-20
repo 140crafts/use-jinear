@@ -63,7 +63,16 @@ public enum WorkspaceActivityType {
     MATERIAL_ACCESS_TYPE_CHANGED(WorkspaceActivityDomain.MATERIAL),
     MATERIAL_DELETED(WorkspaceActivityDomain.MATERIAL),
     MATERIAL_ACCESS_GIVEN(WorkspaceActivityDomain.MATERIAL),
-    MATERIAL_ACCESS_REVOKED(WorkspaceActivityDomain.MATERIAL);
+    MATERIAL_ACCESS_REVOKED(WorkspaceActivityDomain.MATERIAL),
+    TASK_COMMENT_DELETED(WorkspaceActivityDomain.TASK),
+    ATTACHMENT_VISIBILITY_CHANGED(WorkspaceActivityDomain.TASK),
+    TASK_REMINDER_INITIALIZED(WorkspaceActivityDomain.TASK),
+    TASK_REMINDER_REMOVED(WorkspaceActivityDomain.TASK),
+    TASK_BOARD_INITIALIZED(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_BOARD_TITLE_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_BOARD_DUE_DATE_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_BOARD_STATE_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_BOARD_COLOR_CHANGED(WorkspaceActivityDomain.TASK_BOARD);
 
     private final WorkspaceActivityDomain domain;
 }

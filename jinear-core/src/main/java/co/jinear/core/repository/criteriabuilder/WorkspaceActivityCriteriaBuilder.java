@@ -15,15 +15,48 @@ import java.util.Objects;
 @Component
 public class WorkspaceActivityCriteriaBuilder {
 
-    private static final List<WorkspaceActivityType> KNOWN_TYPES = List.of(WorkspaceActivityType.values());
+    private static final List<WorkspaceActivityType> SHOWN_TYPES = List.of(
+            WorkspaceActivityType.MEMBER_JOIN,
+            WorkspaceActivityType.MEMBER_LEFT,
+            WorkspaceActivityType.MEMBER_REMOVED,
+            WorkspaceActivityType.MEMBER_REQUESTED_ACCESS,
+            WorkspaceActivityType.TASK_INITIALIZED,
+            WorkspaceActivityType.TASK_CLOSED,
+            WorkspaceActivityType.EDIT_TASK_TITLE,
+            WorkspaceActivityType.EDIT_TASK_DESC,
+            WorkspaceActivityType.TASK_UPDATE_TOPIC,
+            WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS,
+            WorkspaceActivityType.TASK_CHANGE_ASSIGNEE,
+            WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE,
+            WorkspaceActivityType.TASK_CHANGE_DUE_DATE,
+            WorkspaceActivityType.TASK_CHANGE_COLLABORATOR_LIST,
+            WorkspaceActivityType.TASK_NEW_COMMENT,
+            WorkspaceActivityType.RELATION_INITIALIZED,
+            WorkspaceActivityType.RELATION_REMOVED,
+            WorkspaceActivityType.CHECKLIST_INITIALIZED,
+            WorkspaceActivityType.CHECKLIST_REMOVED,
+            WorkspaceActivityType.CHECKLIST_TITLE_CHANGED,
+            WorkspaceActivityType.CHECKLIST_ITEM_CHECKED_STATUS_CHANGED,
+            WorkspaceActivityType.CHECKLIST_ITEM_LABEL_CHANGED,
+            WorkspaceActivityType.CHECKLIST_ITEM_REMOVED,
+            WorkspaceActivityType.CHECKLIST_ITEM_INITIALIZED,
+            WorkspaceActivityType.ATTACHMENT_ADDED,
+            WorkspaceActivityType.ATTACHMENT_DELETED,
+            WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE,
+            WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE,
+            WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,
+            WorkspaceActivityType.TASK_BOARD_ENTRY_REMOVED,
+            WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE,
+            WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD
+    );
 
     public void addPassiveIdIsNull(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
         Predicate predicate = criteriaBuilder.isNull(root.<String>get("passiveId"));
         predicateList.add(predicate);
     }
 
-    public void addKnownTypes(Root<WorkspaceActivity> root, List<Predicate> predicateList) {
-        Predicate predicate = root.<WorkspaceActivityType>get("type").in(KNOWN_TYPES);
+    public void addShownTypes(Root<WorkspaceActivity> root, List<Predicate> predicateList) {
+        Predicate predicate = root.<WorkspaceActivityType>get("type").in(SHOWN_TYPES);
         predicateList.add(predicate);
     }
 
