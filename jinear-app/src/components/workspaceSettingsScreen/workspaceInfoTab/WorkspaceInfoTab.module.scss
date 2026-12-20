@@ -1,43 +1,23 @@
-@use "../../../styles/breakpoints.scss" as *;
-
 .container {
   display: flex;
   flex-direction: column;
-}
-
-.profileContainer {
-  display: flex;
-  flex-direction: row;
   gap: 2rem;
 }
 
-.infoContainer {
-  flex: 1;
-  width: 0;
+.section {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  position: relative;
+  gap: 1rem;
 }
 
-.editWorkspaceNameButton {
-  position: absolute !important;
-  top: 0;
-  right: 0;
-  display: none;
-}
-
-.infoContainer:hover .editWorkspaceNameButton {
+.content {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-@media (max-width: $tablet) {
-  .profileContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .infoContainer {
-    width: unset;
-  }
+.value {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

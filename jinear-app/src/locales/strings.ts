@@ -3407,6 +3407,46 @@ const translations = {
         en: "Sign in with Apple",
         tr: "Apple ile Giriş Yap"
     },
+    workspaceSettingsScreenWorkspaceNameSectionTitle: {
+        en: "Workspace Name",
+        tr: "Çalışma Alanı Adı"
+    },
+    workspaceSettingsScreenWorkspaceNameSectionDescription: {
+        en: "The name shown for this workspace in menus and lists. Changing it does not change the workspace address or links.",
+        tr: "Bu çalışma alanının menülerde ve listelerde görünen adı. Değiştirmek çalışma alanı adresini ve bağlantıları değiştirmez."
+    },
+    workspaceSettingsScreenWorkspaceNameModalTitle: {
+        en: "Rename Workspace",
+        tr: "Çalışma Alanını Yeniden Adlandır"
+    },
+    workspaceSettingsScreenWorkspaceNameModalInfoText: {
+        en: "Enter a new name for this workspace.",
+        tr: "Bu çalışma alanı için yeni bir isim girin."
+    },
+    workspaceSettingsScreenWorkspaceNameSectionActionButton: {
+        en: "Rename",
+        tr: "Yeniden Adlandır"
+    },
+    workspaceSettingsScreenWorkspaceAddressSectionTitle: {
+        en: "Workspace Address",
+        tr: "Çalışma Alanı Adresi"
+    },
+    workspaceSettingsScreenWorkspaceAddressSectionDescription: {
+        en: "The address of this workspace. Links to its pages and tasks start with it.",
+        tr: "Bu çalışma alanının adresi. Sayfalarının ve görevlerinin bağlantıları bununla başlar."
+    },
+    workspaceSettingsScreenWorkspaceLogoSectionTitle: {
+        en: "Workspace Logo",
+        tr: "Çalışma Alanı Logosu"
+    },
+    workspaceSettingsScreenWorkspaceLogoSectionDescription: {
+        en: "Shown in workspace lists and invitations. Click the image to upload a new one.",
+        tr: "Çalışma alanı listelerinde ve davetlerde görünür. Yenisini yüklemek için resme tıklayın."
+    },
+    workspaceSettingsScreenWorkspaceLogoSectionDescriptionReadOnly: {
+        en: "Shown in workspace lists and invitations.",
+        tr: "Çalışma alanı listelerinde ve davetlerde görünür."
+    },
     teamSettingsScreenTeamNameSectionTitle: {
         en: "Team Name",
         tr: "Takım Adı"
@@ -4891,10 +4931,6 @@ const translations = {
         en: "No info provided.",
         tr: "Açıklama girilmedi."
     },
-    projectFeedInfoEdit: {
-        en: "Edit",
-        tr: "Düzenle"
-    },
     projectFeedInfoSave: {
         en: "Save",
         tr: "Kaydet"
@@ -5046,14 +5082,6 @@ const translations = {
     projectFeedPostsTitle: {
         en: "Posts",
         tr: "Gönderiler"
-    },
-    updateWorkspaceTitleModalTitle: {
-        en: "Update Workspace Title",
-        tr: "Çalışma Alanı Adını Güncelle"
-    },
-    updateWorkspaceTextModalText: {
-        en: "Please provide an another title for workspace.",
-        tr: "Çalışma alanı için yeni bir başlık girin."
     },
     projectPostCommentCountLabel: {
         en: "${number} Comments",
