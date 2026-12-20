@@ -63,6 +63,24 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ORDER_CHANGED,
             WorkspaceActivityType.TEAM_WORKFLOW_STATUS_REMOVED
     );
+    private static final List<WorkspaceActivityType> TASK_CUSTOM_FIELD_TYPES = List.of(
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_NAME_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_MEMBERS_CAN_ADD_OPTIONS_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_MAX_DECIMAL_PLACES_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_REQUIRED_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_SHOW_ON_CARD_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_ICON_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_ORDER_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_REMOVED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_INITIALIZED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED,
+            WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_REMOVED
+    );
     private static final List<WorkspaceActivityType> MATERIAL_TYPES = List.of(
             WorkspaceActivityType.MATERIAL_FOLDER_INITIALIZED,
             WorkspaceActivityType.MATERIAL_FILE_UPLOAD_COMPLETED,
@@ -117,6 +135,13 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
+    void should_put_task_custom_field_types_in_task_custom_field_domain() {
+        assertThat(TASK_CUSTOM_FIELD_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.TASK_CUSTOM_FIELD);
+    }
+
+    @Test
     void should_put_material_types_in_material_domain() {
         assertThat(MATERIAL_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
@@ -133,6 +158,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
                 .filter(type -> !MATERIAL_TYPES.contains(type))
                 .filter(type -> !TOPIC_TYPES.contains(type))
                 .filter(type -> !TEAM_WORKFLOW_STATUS_TYPES.contains(type))
+                .filter(type -> !TASK_CUSTOM_FIELD_TYPES.contains(type))
                 .toList();
 
         assertThat(typesOutsideOtherDomains)
