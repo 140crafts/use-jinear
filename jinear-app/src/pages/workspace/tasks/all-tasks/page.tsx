@@ -1,6 +1,6 @@
+import AllTasksScreenHeader from "@/components/allTasksScreen/allTasksScreenHeader/AllTasksScreenHeader";
 import MultiViewTaskList from "@/components/taskLists/multiViewTaskList/MultiViewTaskList";
 import {useActiveTeamsOfAccountInWorkspace} from "@/hooks/useActiveTeamsOfAccountInWorkspace";
-import useTranslation from "@/locales/useTranslation";
 import {selectCurrentAccountId, selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
 import {allTasksPathWithUndoneFilter, isOnlyAssigneeTheAccount} from "@/util/allTasksHelper";
@@ -13,7 +13,6 @@ interface AllTasksPageProps {
 }
 
 const AllTasksPage: React.FC<AllTasksPageProps> = ({}) => {
-    const {t} = useTranslation();
     const navigate = useNavigate();
     const {search} = useLocation();
     const params = useParams();
@@ -23,6 +22,8 @@ const AllTasksPage: React.FC<AllTasksPageProps> = ({}) => {
     const currentAccountId = useTypedSelector(selectCurrentAccountId);
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
     const isAssignmentsView = isOnlyAssigneeTheAccount(assigneeIds, currentAccountId);
+    const selectedTeamIds = useQueryState<string[]>("teamIdList", queryStateArrayParser);
+    const selectedTeams = activeTeamsOfAccount?.filter((team) => selectedTeamIds && selectedTeamIds.indexOf(team.teamId) != -1);
 
     useEffect(() => {
         if (search == "") {
@@ -32,7 +33,7 @@ const AllTasksPage: React.FC<AllTasksPageProps> = ({}) => {
 
     return (
         <div className={styles.container}>
-            <h2>{t(isAssignmentsView ? "assignmentsScreenTitle" : "allTasksScreenTitle")}</h2>
+            <AllTasksScreenHeader isAssignmentsView={isAssignmentsView} selectedTeams={selectedTeams}/>
             {workspace && (
                 <MultiViewTaskList workspace={workspace} activeTeamsOfAccount={activeTeamsOfAccount}/>
             )}

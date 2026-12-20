@@ -3323,6 +3323,26 @@ const translations = {
         en: "Assignments",
         tr: "Bana Atananlar"
     },
+    allTasksScreenSubtitle: {
+        en: "Listing tasks from ${teamScope}",
+        tr: "${teamScope} görevler listeleniyor"
+    },
+    assignmentsScreenSubtitle: {
+        en: "Listing tasks assigned to you from ${teamScope}",
+        tr: "${teamScope} sana atanan görevler listeleniyor"
+    },
+    allTasksScreenSubtitleScopeAllTeams: {
+        en: "all your teams",
+        tr: "Tüm ekiplerindeki"
+    },
+    allTasksScreenSubtitleScopeSingleTeam: {
+        en: "${teamName}",
+        tr: "${teamName} ekibindeki"
+    },
+    allTasksScreenSubtitleScopeMultipleTeams: {
+        en: "${count} teams",
+        tr: "${count} ekipteki"
+    },
     mainFeaturesMenuLabelConversations: {
         en: "Messages",
         tr: "Sohbetler"

@@ -1,6 +1,7 @@
 import type {TaskFilterRequest, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
 
 import Logger from "@/util/logger";
+import cn from "classnames";
 import React from "react";
 import styles from "./TaskListFilterBar.module.scss";
 import AssigneeFilterButton from "./assigneeFilterButton/AssigneeFilterButton";
@@ -47,7 +48,7 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
     };
     return (
         <TaskListFilterBarContext.Provider value={{team, workspace, listsTasksOfMultipleTeams}}>
-            <div className={styles.container}>
+            <div className={cn(styles.container, listsTasksOfMultipleTeams && styles.leftAlignedOnMobile)}>
                 <div className={styles.containerRow}>
                     <div className={styles.filterContainer}>
                         {listsTasksOfMultipleTeams && activeTeamsOfAccount.length > 1 && (
