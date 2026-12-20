@@ -1,11 +1,10 @@
 import {useOnlineStatus} from "@/hooks/useOnlineStatus";
-import {useAccountsPreferredWorkspaceIfLoggedIn} from "@/hooks/useAccountsPreferredWorkspaceIfLoggedIn";
-import {selectCurrentAccountId, selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
+import {useWorkspaceIdOfUrlOrOfPreferredWorkspace} from "@/hooks/useWorkspaceIdOfUrlOrOfPreferredWorkspace";
+import {selectCurrentAccountId} from "@/store/slice/accountSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import {getDeviceProfile, type DeviceTier} from "@/util/deviceProfile";
 import Logger from "@/util/logger";
 import React, {useEffect} from "react";
-import {useLocation} from "react-router-dom";
 import {
     buildPrefetchRequest,
     buildPrefetchSeeds,
@@ -32,13 +31,9 @@ const scheduleIdle = (fn: () => void): (() => void) => {
 
 const OfflinePrefetchManager: React.FC = () => {
     const dispatch = useAppDispatch();
-    const {pathname} = useLocation();
     const online = useOnlineStatus();
     const accountId = useTypedSelector(selectCurrentAccountId);
-    const workspaceNameFromUrl = pathname.split("/")?.[1];
-    const workspaceFromUrl = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceNameFromUrl));
-    const preferredWorkspace = useAccountsPreferredWorkspaceIfLoggedIn();
-    const workspaceId = (workspaceFromUrl ?? preferredWorkspace)?.workspaceId;
+    const workspaceId = useWorkspaceIdOfUrlOrOfPreferredWorkspace();
 
     useEffect(() => {
         if (!accountId || !workspaceId || !online) {

@@ -5,6 +5,8 @@ import type {
 } from "@/model/be/jinear-core";
 import { api } from "./api";
 
+const CHANGED_DOMAINS_REQUEST_TIMEOUT_MS = 15_000;
+
 export const workspaceActivityApi = api.injectEndpoints({
   endpoints: (build) => ({
     filterWorkspaceActivities: build.query<WorkspaceActivityListResponse, WorkspaceActivityFilterRequest>({
@@ -25,6 +27,7 @@ export const workspaceActivityApi = api.injectEndpoints({
         url: `v1/workspace/activity/changed-domains/${workspaceId}`,
         method: "GET",
         params: cursor ? { cursor } : undefined,
+        timeout: CHANGED_DOMAINS_REQUEST_TIMEOUT_MS,
       }),
     }),
     //
