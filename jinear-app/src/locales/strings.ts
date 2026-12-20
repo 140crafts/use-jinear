@@ -3583,9 +3583,33 @@ const translations = {
         en: "Select",
         tr: "Seç"
     },
-    calendarDayViewEmptyDayLabel: {
-        en: "There isn't any task on this day.",
-        tr: "Bugün için herhangi bir görev bulunamadı."
+    calendarDayViewNothingPlannedLabel: {
+        en: "Nothing planned for ${weekday}",
+        tr: "${weekday} için planlanmış bir şey yok"
+    },
+    calendarWeekAgendaNothingPlannedLabel: {
+        en: "Nothing planned",
+        tr: "Planlanmış bir şey yok"
+    },
+    calendarWeekAgendaPreviousWeekButton: {
+        en: "Previous Week",
+        tr: "Önceki Hafta"
+    },
+    calendarWeekAgendaNextWeekButton: {
+        en: "Next Week",
+        tr: "Sonraki Hafta"
+    },
+    calendarDayViewEventCountLabel: {
+        en: "${count} events",
+        tr: "${count} etkinlik"
+    },
+    calendarDayViewSingleEventCountLabel: {
+        en: "1 event",
+        tr: "1 etkinlik"
+    },
+    calendarDayViewScheduledSectionLabel: {
+        en: "Scheduled",
+        tr: "Saatli"
     },
     calendarDayViewNewTaskButton: {
         en: "New Task",
@@ -7413,6 +7437,10 @@ const translations = {
         en: "Name",
         tr: "Ad"
     },
+    taskCustomFieldEditorChangeIconAndColorTooltip: {
+        en: "Change icon and color",
+        tr: "İkonu ve rengi değiştir"
+    },
     taskCustomFieldEditorDescriptionLabel: {
         en: "Description",
         tr: "Açıklama"
@@ -7748,6 +7776,42 @@ const translations = {
     refreshButtonOfflineMessage: {
         en: "You're offline. The data on this page may be out of date.",
         tr: "Çevrimdışısınız. Bu sayfadaki veriler güncel olmayabilir."
+    },
+    iconAndColorPickerModalTitle: {
+        en: "Icon and color",
+        tr: "İkon ve renk"
+    },
+    iconAndColorPickerSearchPlaceholder: {
+        en: "Search icons",
+        tr: "İkon ara"
+    },
+    iconAndColorPickerDefaultIconTooltip: {
+        en: "Default icon",
+        tr: "Varsayılan ikon"
+    },
+    iconAndColorPickerNoIconMatches: {
+        en: "No icon matches your search.",
+        tr: "Aramana uyan ikon yok."
+    },
+    iconAndColorPickerDefaultColorTooltip: {
+        en: "Default color",
+        tr: "Varsayılan renk"
+    },
+    iconAndColorPickerCustomColorTooltip: {
+        en: "Custom color",
+        tr: "Özel renk"
+    },
+    iconAndColorPickerCancelButton: {
+        en: "Cancel",
+        tr: "Vazgeç"
+    },
+    iconAndColorPickerDoneButton: {
+        en: "Done",
+        tr: "Tamam"
+    },
+    workflowStatusChangeIconAndColorTooltip: {
+        en: "Change icon and color",
+        tr: "İkonu ve rengi değiştir"
     },
 
 };

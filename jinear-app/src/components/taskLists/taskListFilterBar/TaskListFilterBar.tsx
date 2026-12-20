@@ -16,27 +16,23 @@ import TaskListTitleAndViewType, {
     type TaskDisplayFormat
 } from "@/components/taskLists/taskListTitleAndViewType/TaskListTitleAndViewType.tsx";
 import {useFilterTasksQuery} from "@/api/taskListingApi.ts";
-import {queryStateAnyToStringConverter, useQueryState, useSetQueryState} from "@/hooks/useQueryState.ts";
+import {queryStateAnyToStringConverter, useSetQueryState} from "@/hooks/useQueryState.ts";
 
 interface TaskListFilterBarProps {
     workspace: WorkspaceDto;
     team: TeamDto;
+    displayFormat: TaskDisplayFormat;
     onFilterChange?: (filter: TaskFilterRequest) => void;
 }
 
 const logger = Logger("TaskListFilterBar");
 
-const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({workspace, team}) => {
+const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({workspace, team, displayFormat}) => {
     const setQueryState = useSetQueryState();
-    const displayFormat = useQueryState<TaskDisplayFormat>("displayFormat") || "LIST";
-
-    const setDisplayFormat = (displayFormat: TaskDisplayFormat) => {
-        setQueryState("displayFormat", queryStateAnyToStringConverter(displayFormat));
-    };
 
     const onTaskDisplayFormatChange = (format: TaskDisplayFormat) => {
         if (format != displayFormat) {
-            setDisplayFormat(format);
+            setQueryState("displayFormat", queryStateAnyToStringConverter(format));
         }
     };
     return (

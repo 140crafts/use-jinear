@@ -4,12 +4,14 @@ import co.jinear.core.converter.team.TeamWorkflowStatusConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.team.TeamWorkflowStatus;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.team.workflow.InitializeTeamWorkflowStatusVo;
 import co.jinear.core.repository.TeamWorkflowStatusRepository;
 import co.jinear.core.service.passive.PassiveService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -114,6 +116,16 @@ public class TeamWorkflowStatusService {
         teamWorkflowStatus.setName(newName);
         teamWorkflowStatusRepository.save(teamWorkflowStatus);
         log.info("Change team workflow status name has ended");
+    }
+
+    public void changeTeamWorkflowStatusIconAndIconColor(String teamWorkflowStatusId, AppIconEnumType icon, String iconColor) {
+        log.info("Change team workflow status icon and icon color has started. teamWorkflowStatusId: {}, icon: {}, iconColor: {}", teamWorkflowStatusId, icon, iconColor);
+        TeamWorkflowStatus teamWorkflowStatus = teamWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
+        String iconColorOrNullWhenEmpty = StringUtils.defaultIfEmpty(iconColor, null);
+        teamWorkflowStatus.setIcon(icon);
+        teamWorkflowStatus.setIconColor(iconColorOrNullWhenEmpty);
+        teamWorkflowStatusRepository.save(teamWorkflowStatus);
+        log.info("Change team workflow status icon and icon color has ended");
     }
 
     private int getNextAvailableOrderNo(InitializeTeamWorkflowStatusVo initializeTeamWorkflowStatusVo) {

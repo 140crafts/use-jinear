@@ -1,7 +1,5 @@
 import CircularLoading from "@/components/circularLoading/CircularLoading";
-import MultiViewTaskList, {
-    getTeamDefaultDisplayFormat
-} from "@/components/taskLists/multiViewTaskList/MultiViewTaskList";
+import MultiViewTaskList from "@/components/taskLists/multiViewTaskList/MultiViewTaskList";
 import {useRetrieveWorkspaceTeamsQuery} from "@/store/api/teamApi";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
@@ -28,7 +26,6 @@ const TasksScreen: React.FC<TasksScreenProps> = ({}) => {
         skip: workspace == null
     });
     const team = teamsResponse?.data.find((teamDto) => teamDto.username == teamUsername);
-    const displayFormat = getTeamDefaultDisplayFormat(teamUsername);
 
     return (
         <div className={styles.container}>
@@ -38,7 +35,6 @@ const TasksScreen: React.FC<TasksScreenProps> = ({}) => {
                     key={team.teamId}
                     workspace={workspace}
                     team={team}
-                    activeDisplayFormat={displayFormat}
                     workflowStatusBoardClassName={styles.workflowStatusBoard}
                 />
             )}

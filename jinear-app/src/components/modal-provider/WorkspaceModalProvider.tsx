@@ -53,6 +53,7 @@ import NoteTagPickerModal from "@/components/modal/noteTagPickerModal/NoteTagPic
 import NoteHistoryModal from "@/components/modal/noteHistoryModal/NoteHistoryModal.tsx";
 import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditorModal/TaskCustomFieldEditorModal";
 import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
+import IconAndColorPickerModal from "@/components/modal/iconAndColorPickerModal/IconAndColorPickerModal";
 import TaskContextMenu from "@/components/taskContextMenu/TaskContextMenu.tsx";
 
 interface WorkspaceModalProviderProps {
@@ -106,6 +107,7 @@ const workspaceModals: any = (
         <NoteHistoryModal/>
         <TaskCustomFieldEditorModal/>
         <TaskCustomFieldOptionPickerModal/>
+        <IconAndColorPickerModal/>
 
         <PasswordChangeModal/>
         <UploadStatusModal/>

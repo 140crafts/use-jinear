@@ -2,8 +2,10 @@ package co.jinear.core.controller.team;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
+import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -35,6 +37,11 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
     private static final String OUTSIDER_STARTED_STATUS_ID = "it-outsider-status-started";
     private static final String CANNOT_REMOVE_LAST_ERROR_CODE = "14020";
     private static final String REORDER_LIST_MISMATCH_ERROR_CODE = "14022";
+    private static final String INVALID_COLOR_ERROR_CODE = "006";
+    private static final String ICON_COLOR = "2863d9";
+    private static final String ICON_AND_ICON_COLOR_UPDATE = "UPDATE team_workflow_status SET icon = ?, icon_color = ? WHERE team_workflow_status_id = ?";
+    private static final String STATUS_ICON_QUERY = "SELECT icon FROM team_workflow_status WHERE team_workflow_status_id = ?";
+    private static final String STATUS_ICON_COLOR_QUERY = "SELECT icon_color FROM team_workflow_status WHERE team_workflow_status_id = ?";
     private static final String STATUS_ORDER_QUERY = "SELECT \"order\" FROM team_workflow_status WHERE team_workflow_status_id = ?";
     private static final String STATUS_NAME_QUERY = "SELECT name FROM team_workflow_status WHERE team_workflow_status_id = ?";
     private static final String STATUS_PASSIVE_ID_QUERY = "SELECT passive_id FROM team_workflow_status WHERE team_workflow_status_id = ?";
@@ -172,6 +179,111 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
     }
 
     @Test
+    void should_change_icon_and_icon_color_of_workflow_status() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, ICON_COLOR);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/{teamWorkflowStatusId}/icon", TEAM_ID, IN_REVIEW_STATUS_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(readIconDatabaseValue(IN_REVIEW_STATUS_ID)).isEqualTo(AppIconEnumType.ROCKET.getValue());
+        assertThat(readIconColor(IN_REVIEW_STATUS_ID)).isEqualTo(ICON_COLOR);
+    }
+
+    @Test
+    void should_clear_icon_and_icon_color_of_workflow_status_when_both_are_null() {
+        jdbcTemplate.update(ICON_AND_ICON_COLOR_UPDATE, AppIconEnumType.ROCKET.getValue(), ICON_COLOR, IN_REVIEW_STATUS_ID);
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(null, null);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/{teamWorkflowStatusId}/icon", TEAM_ID, IN_REVIEW_STATUS_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(readIconDatabaseValue(IN_REVIEW_STATUS_ID)).isNull();
+        assertThat(readIconColor(IN_REVIEW_STATUS_ID)).isNull();
+    }
+
+    @Test
+    void should_list_icon_and_icon_color_of_workflow_status() {
+        jdbcTemplate.update(ICON_AND_ICON_COLOR_UPDATE, AppIconEnumType.ROCKET.getValue(), ICON_COLOR, IN_REVIEW_STATUS_ID);
+
+        EntityExchangeResult<TeamWorkflowStatusListingResponse> result = restTestClient.get()
+                .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/list", TEAM_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TeamWorkflowStatusListingResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<TeamWorkflowStatusDto> startedStatuses = result.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses().get(TeamWorkflowStateGroup.STARTED);
+        TeamWorkflowStatusDto statusWithoutIcon = startedStatuses.get(0);
+        TeamWorkflowStatusDto statusWithIcon = startedStatuses.get(1);
+        assertThat(statusWithoutIcon.getIcon()).isNull();
+        assertThat(statusWithoutIcon.getIconColor()).isNull();
+        assertThat(statusWithIcon.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
+        assertThat(statusWithIcon.getIconColor()).isEqualTo(ICON_COLOR);
+    }
+
+    @Test
+    void should_refuse_changing_icon_color_to_an_invalid_color() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, "blue");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/{teamWorkflowStatusId}/icon", TEAM_ID, IN_REVIEW_STATUS_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(INVALID_COLOR_ERROR_CODE);
+        assertThat(readIconDatabaseValue(IN_REVIEW_STATUS_ID)).isNull();
+    }
+
+    @Test
+    void should_refuse_changing_icon_and_icon_color_when_account_is_not_team_admin() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, ICON_COLOR);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/{teamWorkflowStatusId}/icon", TEAM_ID, IN_REVIEW_STATUS_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(readIconDatabaseValue(IN_REVIEW_STATUS_ID)).isNull();
+    }
+
+    @Test
+    void should_refuse_changing_icon_and_icon_color_of_workflow_status_of_another_team() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, ICON_COLOR);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/{teamWorkflowStatusId}/icon", TEAM_ID, OUTSIDER_STARTED_STATUS_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(readIconDatabaseValue(OUTSIDER_STARTED_STATUS_ID)).isNull();
+    }
+
+    @Test
     void should_swap_order_of_two_workflow_statuses() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
                 .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}/change-order/{teamWorkflowStatusId}/with/{replaceWithTeamWorkflowStatusId}", TEAM_ID, STARTED_STATUS_ID, IN_REVIEW_STATUS_ID)
@@ -303,6 +415,21 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         request.setWorkflowStateGroup(TeamWorkflowStateGroup.STARTED);
         request.setOrderedTeamWorkflowStatusIds(orderedTeamWorkflowStatusIds);
         return request;
+    }
+
+    private TeamWorkflowStatusIconAndIconColorChangeRequest buildIconAndIconColorChangeRequest(AppIconEnumType icon, String iconColor) {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = new TeamWorkflowStatusIconAndIconColorChangeRequest();
+        request.setIcon(icon);
+        request.setIconColor(iconColor);
+        return request;
+    }
+
+    private Integer readIconDatabaseValue(String teamWorkflowStatusId) {
+        return jdbcTemplate.queryForObject(STATUS_ICON_QUERY, Integer.class, teamWorkflowStatusId);
+    }
+
+    private String readIconColor(String teamWorkflowStatusId) {
+        return jdbcTemplate.queryForObject(STATUS_ICON_COLOR_QUERY, String.class, teamWorkflowStatusId);
     }
 
     private Integer readOrder(String teamWorkflowStatusId) {

@@ -1,12 +1,16 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
+import type {PickedIconAndColor} from "@/model/app/store/modal/modalState";
 import type {TeamWorkflowStatusDto} from "@/model/be/jinear-core";
 import {useAppDispatch} from "@/store";
 import {
+    useChangeTeamWorkflowStatusIconAndIconColorMutation,
     useChangeTeamWorkflowStatusNameMutation,
     useRemoveTeamWorkflowStatusMutation,
 } from "@/store/api/teamWorkflowStatusApi";
-import {closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
-import {retrieveTaskStatusIcon} from "@/util/taskIconFactory";
+import {closeDialogModal, popDialogModal, popIconAndColorPickerModal} from "@/store/slice/modalSlice";
+import {SCALE_THAT_MAKES_LUCIDE_GLYPH_AS_LARGE_AS_IONICONS_CIRCLE_GLYPH} from "@/util/customIconScale";
+import {retrieveWorkflowStateGroupIcon} from "@/util/workflowStateGroupIcon";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, type KeyboardEvent, useEffect, useRef, useState} from "react";
@@ -55,7 +59,11 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
         useChangeTeamWorkflowStatusNameMutation();
     const [removeTeamWorkflowStatus, {isLoading: isRemoveLoading}] = useRemoveTeamWorkflowStatusMutation();
 
-    const StatusIcon = retrieveTaskStatusIcon(workflowDto.workflowStateGroup);
+    const [changeTeamWorkflowStatusIconAndIconColor, {isLoading: isIconAndIconColorChangeLoading}] =
+        useChangeTeamWorkflowStatusIconAndIconColorMutation();
+
+    const stateGroupIcon = retrieveWorkflowStateGroupIcon(workflowDto.workflowStateGroup);
+    const statusIcon = <WorkflowStatusIcon workflowStatus={workflowDto} size={20}/>;
 
     useEffect(() => {
         if (isEditing) {
@@ -122,6 +130,30 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
         );
     };
 
+    const savePickedIconAndColor = (pickedIconAndColor: PickedIconAndColor) => {
+        changeTeamWorkflowStatusIconAndIconColor({
+            teamId: workflowDto.teamId,
+            teamWorkflowStatusId: workflowDto.teamWorkflowStatusId,
+            teamWorkflowStatusIconAndIconColorChangeRequest: {
+                icon: pickedIconAndColor.icon,
+                iconColor: pickedIconAndColor.hexColorWithoutHash,
+            },
+        });
+    };
+
+    const popIconAndColorPicker = () => {
+        dispatch(
+            popIconAndColorPickerModal({
+                visible: true,
+                initiallyPickedIcon: workflowDto.icon,
+                initiallyPickedHexColorWithoutHash: workflowDto.iconColor,
+                iconShownWhenNoIconIsPicked: stateGroupIcon,
+                scaleOfIconsFromIconMap: SCALE_THAT_MAKES_LUCIDE_GLYPH_AS_LARGE_AS_IONICONS_CIRCLE_GLYPH,
+                onSubmitPickedIconAndColor: savePickedIconAndColor,
+            })
+        );
+    };
+
     const draggable = orderChangable && !isEditing;
 
     return (
@@ -136,7 +168,19 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
                     <IoReorderThreeOutline size={18}/>
                 </div>
             )}
-            <div className={styles.icon}><StatusIcon size={20}/></div>
+            {!editable && <div className={styles.icon}>{statusIcon}</div>}
+            {editable && (
+                <Button
+                    className={styles.iconButton}
+                    data-tooltip={t("workflowStatusChangeIconAndColorTooltip")}
+                    aria-label={t("workflowStatusChangeIconAndColorTooltip")}
+                    disabled={isIconAndIconColorChangeLoading}
+                    loading={isIconAndIconColorChangeLoading}
+                    onClick={popIconAndColorPicker}
+                >
+                    {statusIcon}
+                </Button>
+            )}
 
             {!isEditing && <div className={cn(styles.name, "single-line")}>{workflowDto.name}</div>}
             {isEditing && editable && (

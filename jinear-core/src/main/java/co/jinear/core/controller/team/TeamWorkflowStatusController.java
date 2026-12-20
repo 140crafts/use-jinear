@@ -2,6 +2,7 @@ package co.jinear.core.controller.team;
 
 import co.jinear.core.manager.team.TeamWorkflowStatusManager;
 import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
+import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -44,6 +45,14 @@ public class TeamWorkflowStatusController {
                                                      @PathVariable String teamWorkflowStatusId,
                                                      @RequestBody TeamWorkflowStatusNameChangeRequest teamWorkflowStatusNameChangeRequest) {
         return teamWorkflowStatusManager.changeTeamWorkflowStatusName(teamId, teamWorkflowStatusId, teamWorkflowStatusNameChangeRequest);
+    }
+
+    @PutMapping("/{teamId}/{teamWorkflowStatusId}/icon")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse changeTeamWorkflowStatusIconAndIconColor(@PathVariable String teamId,
+                                                                 @PathVariable String teamWorkflowStatusId,
+                                                                 @Valid @RequestBody TeamWorkflowStatusIconAndIconColorChangeRequest teamWorkflowStatusIconAndIconColorChangeRequest) {
+        return teamWorkflowStatusManager.changeTeamWorkflowStatusIconAndIconColor(teamId, teamWorkflowStatusId, teamWorkflowStatusIconAndIconColorChangeRequest);
     }
 
     @PutMapping("/{teamId}/change-order/{teamWorkflowStatusId}/with/{replaceWithTeamWorkflowStatusId}")

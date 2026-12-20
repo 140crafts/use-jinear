@@ -1,12 +1,15 @@
 package co.jinear.core.manager.team;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.workflow.GroupedTeamWorkflowStatusListDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
+import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -16,6 +19,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.team.workflow.TeamWorkflowStatusService;
+import co.jinear.core.validator.common.ColorValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +45,9 @@ class TeamWorkflowStatusManagerTest extends BaseTest {
     private static final String OTHER_TEAM_ID = "team-2";
     private static final String STATUS_ID = "status-1";
     private static final String REPLACE_WITH_STATUS_ID = "status-2";
+    private static final String ICON_COLOR = "2863d9";
+    private static final String INVALID_ICON_COLOR = "blue";
+    private static final String INVALID_COLOR_MESSAGE_KEY = "common.error.invalid-color";
 
     @Mock
     private TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
@@ -52,6 +59,8 @@ class TeamWorkflowStatusManagerTest extends BaseTest {
     private SessionInfoService sessionInfoService;
     @Mock
     private TeamAccessValidator teamAccessValidator;
+    @Mock
+    private ColorValidator colorValidator;
 
     private TeamWorkflowStatusManager teamWorkflowStatusManager;
 
@@ -62,7 +71,8 @@ class TeamWorkflowStatusManagerTest extends BaseTest {
                 teamWorkflowStatusService,
                 teamRetrieveService,
                 sessionInfoService,
-                teamAccessValidator
+                teamAccessValidator,
+                colorValidator
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
@@ -192,6 +202,56 @@ class TeamWorkflowStatusManagerTest extends BaseTest {
     }
 
     @Test
+    void should_change_icon_and_icon_color_of_status_of_given_team() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, ICON_COLOR);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = buildStatus(TEAM_ID);
+        when(teamWorkflowStatusRetrieveService.retrieve(STATUS_ID)).thenReturn(teamWorkflowStatusDto);
+
+        BaseResponse response = teamWorkflowStatusManager.changeTeamWorkflowStatusIconAndIconColor(TEAM_ID, STATUS_ID, request);
+
+        assertThat(response).isNotNull();
+        verify(teamAccessValidator).validateTeamAdminAccess(ACCOUNT_ID, TEAM_ID);
+        verify(colorValidator).validateHexColorIfPresent(ICON_COLOR);
+        verify(teamWorkflowStatusService).changeTeamWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, ICON_COLOR);
+    }
+
+    @Test
+    void should_throw_exception_when_changing_icon_and_icon_color_of_status_of_another_team() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, ICON_COLOR);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = buildStatus(OTHER_TEAM_ID);
+        when(teamWorkflowStatusRetrieveService.retrieve(STATUS_ID)).thenReturn(teamWorkflowStatusDto);
+
+        assertThatThrownBy(() -> teamWorkflowStatusManager.changeTeamWorkflowStatusIconAndIconColor(TEAM_ID, STATUS_ID, request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(teamWorkflowStatusService);
+    }
+
+    @Test
+    void should_throw_exception_when_changing_icon_and_icon_color_without_team_admin_access() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, ICON_COLOR);
+        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAdminAccess(ACCOUNT_ID, TEAM_ID);
+
+        assertThatThrownBy(() -> teamWorkflowStatusManager.changeTeamWorkflowStatusIconAndIconColor(TEAM_ID, STATUS_ID, request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(teamWorkflowStatusRetrieveService, teamWorkflowStatusService);
+    }
+
+    @Test
+    void should_throw_exception_when_changing_icon_color_to_an_invalid_color() {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = buildIconAndIconColorChangeRequest(AppIconEnumType.ROCKET, INVALID_ICON_COLOR);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = buildStatus(TEAM_ID);
+        when(teamWorkflowStatusRetrieveService.retrieve(STATUS_ID)).thenReturn(teamWorkflowStatusDto);
+        doThrow(new BusinessException(INVALID_COLOR_MESSAGE_KEY)).when(colorValidator).validateHexColorIfPresent(INVALID_ICON_COLOR);
+
+        assertThatThrownBy(() -> teamWorkflowStatusManager.changeTeamWorkflowStatusIconAndIconColor(TEAM_ID, STATUS_ID, request))
+                .isInstanceOf(BusinessException.class);
+
+        verifyNoInteractions(teamWorkflowStatusService);
+    }
+
+    @Test
     void should_change_order_of_two_statuses_of_given_team() {
         TeamWorkflowStatusDto teamWorkflowStatusDto = buildStatus(TEAM_ID);
         TeamWorkflowStatusDto replaceWithTeamWorkflowStatusDto = buildStatus(TEAM_ID);
@@ -263,6 +323,13 @@ class TeamWorkflowStatusManagerTest extends BaseTest {
         teamDto.setTeamId(TEAM_ID);
         teamDto.setWorkspaceId(WORKSPACE_ID);
         return teamDto;
+    }
+
+    private TeamWorkflowStatusIconAndIconColorChangeRequest buildIconAndIconColorChangeRequest(AppIconEnumType icon, String iconColor) {
+        TeamWorkflowStatusIconAndIconColorChangeRequest request = new TeamWorkflowStatusIconAndIconColorChangeRequest();
+        request.setIcon(icon);
+        request.setIconColor(iconColor);
+        return request;
     }
 
     private TeamWorkflowStatusDto buildStatus(String teamId) {

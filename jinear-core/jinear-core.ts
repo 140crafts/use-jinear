@@ -1246,6 +1246,8 @@ export interface TaskCustomFieldDto extends BaseDto {
     maxDecimalPlaces?: number | null;
     required: boolean;
     showOnCard: boolean;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
     activeOptions?: TaskCustomFieldOptionDto[] | null;
 }
 
@@ -1311,6 +1313,8 @@ export interface TeamWorkflowStatusDto {
     workflowStateGroup: TeamWorkflowStateGroup;
     name: string;
     order: number;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
     editable: boolean;
     removable: boolean;
 }
@@ -2209,6 +2213,8 @@ export interface TaskCustomFieldInitializeRequest extends BaseRequest {
     maxDecimalPlaces?: number | null;
     required?: boolean | null;
     showOnCard?: boolean | null;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
     initialOptions?: TaskCustomFieldOptionRequest[] | null;
 }
 
@@ -2232,6 +2238,8 @@ export interface TaskCustomFieldUpdateRequest extends BaseRequest {
     maxDecimalPlaces?: number | null;
     required?: boolean | null;
     showOnCard?: boolean | null;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
 }
 
 export interface TaskCustomFieldValueRequest extends BaseRequest {
@@ -2266,6 +2274,11 @@ export interface TeamInitializeRequest extends BaseRequest {
     visibility: TeamVisibilityType;
     joinMethod: TeamJoinMethodType;
     taskVisibility: TeamTaskVisibilityType;
+}
+
+export interface TeamWorkflowStatusIconAndIconColorChangeRequest extends BaseRequest {
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
 }
 
 export interface TeamWorkflowStatusNameChangeRequest extends BaseRequest {
@@ -3438,6 +3451,8 @@ export type CalendarEventSourceType = "TASK" | "GOOGLE_CALENDAR";
 export type GoogleScopeType = "OPEN_ID" | "USERINFO_PROFILE" | "USERINFO_EMAIL" | "CALENDAR" | "CALENDAR_EVENTS" | "CALENDAR_SETTINGS_READONLY";
 
 export type UserConsentPurposeType = "LOGIN" | "ATTACH_MAIL" | "ATTACH_CALENDAR";
+
+export type AppIconEnumType = "CIRCLE" | "CIRCLE_DASHED" | "CIRCLE_DOT" | "CIRCLE_CHECK" | "CIRCLE_X" | "CIRCLE_PAUSE" | "CIRCLE_PLAY" | "CIRCLE_ALERT" | "CIRCLE_HELP" | "CIRCLE_SLASH" | "CIRCLE_ELLIPSIS" | "CIRCLE_ARROW_RIGHT" | "SQUARE" | "TRIANGLE" | "TRIANGLE_ALERT" | "DIAMOND" | "HEXAGON" | "STAR" | "HEART" | "CHECK" | "X" | "PAUSE" | "PLAY" | "BAN" | "LOADER" | "REFRESH" | "HOURGLASS" | "CLOCK" | "CALENDAR" | "EYE" | "SEARCH" | "LOCK" | "SHIELD_CHECK" | "FLAG" | "BOOKMARK" | "TAG" | "PIN" | "ZAP" | "FLAME" | "TARGET" | "TROPHY" | "LIGHTBULB" | "SPARKLES" | "ROCKET" | "BUG" | "WRENCH" | "HAMMER" | "CODE" | "TERMINAL" | "GIT_BRANCH" | "GIT_PULL_REQUEST" | "FLASK" | "PACKAGE" | "ARCHIVE" | "INBOX" | "SEND" | "TRASH" | "PENCIL" | "PALETTE" | "CLIPBOARD_LIST" | "LIST_CHECKS" | "MILESTONE" | "USERS" | "USER" | "BRIEFCASE" | "BUILDING" | "HOUSE" | "GLOBE" | "MEGAPHONE" | "MESSAGE_CIRCLE" | "MAIL" | "LIFE_BUOY" | "THUMBS_UP" | "HANDSHAKE" | "SHOPPING_CART" | "CHART_COLUMN" | "TRENDING_UP" | "TRUCK" | "BOOK" | "GRADUATION_CAP" | "DOLLAR_SIGN" | "COINS" | "CREDIT_CARD" | "RECEIPT" | "PERCENT" | "HASH" | "CALCULATOR" | "GAUGE" | "PHONE" | "AT_SIGN" | "LINK" | "MAP_PIN" | "NAVIGATION" | "FILE" | "FOLDER" | "IMAGE" | "PAPERCLIP" | "TEXT" | "TIMER" | "CALENDAR_CLOCK" | "REPEAT" | "SIGNAL" | "ARROW_UP" | "ARROW_DOWN" | "LAYERS" | "RULER" | "WEIGHT" | "BARCODE" | "QR_CODE" | "TICKET" | "KEY" | "SMARTPHONE" | "MONITOR" | "SERVER" | "DATABASE" | "CLOUD" | "USER_CHECK" | "SMILE" | "MESSAGE_SQUARE_TEXT" | "BELL";
 
 export type IntegrationProvider = "GOOGLE";
 

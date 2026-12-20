@@ -1,22 +1,14 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import { popChangeTaskWorkflowStatusModal } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
-import { IoCheckmarkCircle, IoCloseCircle, IoContrast, IoEllipseOutline, IoPauseCircleOutline } from "react-icons/io5";
 import { useTask } from "../../context/TaskDetailContext";
 
 interface ChangeWorkflowStatusButtonProps {
   className: string;
 }
-
-const groupIconMap = {
-  BACKLOG: <IoPauseCircleOutline size={20} />,
-  NOT_STARTED: <IoEllipseOutline size={20} />,
-  STARTED: <IoContrast size={20} />,
-  COMPLETED: <IoCheckmarkCircle size={20} />,
-  CANCELLED: <IoCloseCircle size={20} />,
-};
 
 const ChangeWorkflowStatusButton: React.FC<ChangeWorkflowStatusButtonProps> = ({ className }) => {
   const task = useTask();
@@ -35,7 +27,7 @@ const ChangeWorkflowStatusButton: React.FC<ChangeWorkflowStatusButtonProps> = ({
       className={className}
       data-tooltip-right={t("taskDetailChangeWorkflowStatusTooltip")}
     >
-      {groupIconMap?.[task.workflowStatus.workflowStateGroup]}
+      <WorkflowStatusIcon workflowStatus={task.workflowStatus} size={20} />
       {task.workflowStatus.name}
     </Button>
   );

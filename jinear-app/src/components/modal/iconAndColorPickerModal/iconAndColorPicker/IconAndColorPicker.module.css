@@ -1,0 +1,107 @@
+.searchBar {
+  display: flex;
+  flex-direction: row;
+  padding: 0.5rem 0.5rem 0 0.5rem;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.line {
+  padding: 0.5rem 0.5rem 0 0.5rem;
+}
+
+.iconGrid {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: min(100%, 16rem);
+  min-height: 6rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  gap: 0.25rem;
+}
+
+.iconCell {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 !important;
+}
+
+.pickedIconCell {
+  background-color: var(--c-primary-shade-1);
+}
+
+.messageContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  color: var(--c-secondary-shade-0-op05);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.5rem;
+}
+
+.colorRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+}
+
+.colorCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 !important;
+  border-radius: var(--border-radius);
+}
+
+.pickedColorCell {
+  background-color: var(--c-primary-shade-1);
+}
+
+.colorDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.defaultColorDot {
+  background-color: var(--c-text-color);
+}
+
+.customColorInput {
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: var(--cursor-pointer);
+}
+
+.actionBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.75rem 0;
+}
+
+.doneButton {
+  width: 6rem;
+}

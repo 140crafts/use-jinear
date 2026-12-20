@@ -2,6 +2,7 @@ import type {
   BaseResponse,
   InitializeTeamWorkflowStatusRequest,
   TeamWorkflowStatusDto,
+  TeamWorkflowStatusIconAndIconColorChangeRequest,
   TeamWorkflowStatusListingResponse,
   TeamWorkflowStatusReorderRequest,
 } from "@/model/be/jinear-core";
@@ -67,6 +68,34 @@ export const teamWorkflowStatusApi = api.injectEndpoints({
         body: request,
       }),
       invalidatesTags: (_result, _err, req) => [{ type: "v1/team/workflow-status/{teamId}/list", id: req.teamId }],
+    }),
+
+    changeTeamWorkflowStatusIconAndIconColor: build.mutation<
+      BaseResponse,
+      {
+        teamId: string;
+        teamWorkflowStatusId: string;
+        teamWorkflowStatusIconAndIconColorChangeRequest: TeamWorkflowStatusIconAndIconColorChangeRequest;
+      }
+    >({
+      query: (request: {
+        teamId: string;
+        teamWorkflowStatusId: string;
+        teamWorkflowStatusIconAndIconColorChangeRequest: TeamWorkflowStatusIconAndIconColorChangeRequest;
+      }) => ({
+        url: `v1/team/workflow-status/${request.teamId}/${request.teamWorkflowStatusId}/icon`,
+        method: "PUT",
+        body: request.teamWorkflowStatusIconAndIconColorChangeRequest,
+      }),
+      invalidatesTags: (_result, _err, req) => [
+        { type: "v1/team/workflow-status/{teamId}/list", id: req.teamId },
+        "v1/task/from-workspace/{workspaceName}/{taskTag}",
+        "v1/task/list/filter",
+        "v1/task/search/${workspaceId}",
+        "v1/workspace/search",
+        "v1/calendar/event/filter",
+        "v1/task-board/entry/from-task-board/{taskBoardId}/filter",
+      ],
     }),
 
     changeOrder: build.mutation<
@@ -135,6 +164,7 @@ export const {
   useInitializeTeamWorkflowStatusMutation,
   useRemoveTeamWorkflowStatusMutation,
   useChangeTeamWorkflowStatusNameMutation,
+  useChangeTeamWorkflowStatusIconAndIconColorMutation,
   useChangeOrderMutation,
   useReorderTeamWorkflowStatusesMutation,
 } = teamWorkflowStatusApi;
@@ -145,6 +175,7 @@ export const {
     initializeTeamWorkflowStatus,
     removeTeamWorkflowStatus,
     changeTeamWorkflowStatusName,
+    changeTeamWorkflowStatusIconAndIconColor,
     changeOrder,
     reorderTeamWorkflowStatuses,
   },
