@@ -34,7 +34,6 @@ import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -354,7 +353,6 @@ class TaskMediaManagerTest extends BaseTest {
         Mockito.verify(workspaceMediaLimitQueryService).validateWorkspaceStorageLimitNotExceeded(WORKSPACE_ID, 1024L, WorkspaceTier.PRO);
     }
 
-    @Disabled("JIN-637")
     @Test
     void should_retrieve_upload_url_with_current_account_as_owner_of_media() {
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);

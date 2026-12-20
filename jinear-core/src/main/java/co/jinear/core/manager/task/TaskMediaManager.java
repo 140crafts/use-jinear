@@ -148,7 +148,7 @@ public class TaskMediaManager {
         workspaceTierValidator.validateWorkspaceTier(taskDto.getWorkspaceId(), WorkspaceTier.PRO);
         workspaceMediaLimitQueryService.validateWorkspaceStorageLimitNotExceeded(taskDto.getWorkspaceId(), mediaUploadUrlRequest.getFileSize(), WorkspaceTier.PRO);
         log.info("Retrieve task media upload url has started. currentAccountId: {}", currentAccountId);
-        WaitingMediaResultDto waitingMediaResultDto = taskMediaOperationService.retrieveUploadUrl(taskId, taskDto, mediaUploadUrlRequest.getOriginalName(), mediaUploadUrlRequest.getContentType(), mediaUploadUrlRequest.getFileSize());
+        WaitingMediaResultDto waitingMediaResultDto = taskMediaOperationService.retrieveUploadUrl(currentAccountId, taskDto, mediaUploadUrlRequest.getOriginalName(), mediaUploadUrlRequest.getContentType(), mediaUploadUrlRequest.getFileSize());
         return mapResponse(waitingMediaResultDto);
     }
 
