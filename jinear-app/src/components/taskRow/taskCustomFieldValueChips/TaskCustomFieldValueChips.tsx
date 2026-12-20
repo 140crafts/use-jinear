@@ -1,6 +1,6 @@
 import TaskCustomFieldOptionLabelsWithColorDots
     from "@/components/taskCustomFieldOptionLabelsWithColorDots/TaskCustomFieldOptionLabelsWithColorDots";
-import TaskCustomFieldTypeIcon from "@/components/taskCustomFieldTypeIcon/TaskCustomFieldTypeIcon";
+import TaskCustomFieldIcon from "@/components/taskCustomFieldIcon/TaskCustomFieldIcon";
 import type {TaskCustomFieldOptionDto, TaskCustomFieldWithValuesDto, TaskDto} from "@/model/be/jinear-core";
 import cn from "classnames";
 import React from "react";
@@ -68,7 +68,7 @@ const TaskCustomFieldValueChips: React.FC<TaskCustomFieldValueChipsProps> = ({ta
                     className={cn(styles.chip, CHIP_CLASS_AT_POSITION[position])}
                     data-tooltip-right={describeNameAndValue(fieldWithValues)}
                 >
-                    <TaskCustomFieldTypeIcon fieldType={fieldWithValues.taskCustomField.fieldType} size={12}/>
+                    <TaskCustomFieldIcon taskCustomField={fieldWithValues.taskCustomField} size={12}/>
                     <span className={styles.chipText}>{renderChipText(fieldWithValues)}</span>
                 </span>
             ))}

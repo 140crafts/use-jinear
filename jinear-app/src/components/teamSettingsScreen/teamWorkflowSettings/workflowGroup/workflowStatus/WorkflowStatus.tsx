@@ -9,6 +9,7 @@ import {
     useRemoveTeamWorkflowStatusMutation,
 } from "@/store/api/teamWorkflowStatusApi";
 import {closeDialogModal, popDialogModal, popIconAndColorPickerModal} from "@/store/slice/modalSlice";
+import {SCALE_THAT_MAKES_LUCIDE_GLYPH_AS_LARGE_AS_IONICONS_CIRCLE_GLYPH} from "@/util/customIconScale";
 import {retrieveWorkflowStateGroupIcon} from "@/util/workflowStateGroupIcon";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
@@ -147,6 +148,7 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({
                 initiallyPickedIcon: workflowDto.icon,
                 initiallyPickedHexColorWithoutHash: workflowDto.iconColor,
                 iconShownWhenNoIconIsPicked: stateGroupIcon,
+                scaleOfIconsFromIconMap: SCALE_THAT_MAKES_LUCIDE_GLYPH_AS_LARGE_AS_IONICONS_CIRCLE_GLYPH,
                 onSubmitPickedIconAndColor: savePickedIconAndColor,
             })
         );

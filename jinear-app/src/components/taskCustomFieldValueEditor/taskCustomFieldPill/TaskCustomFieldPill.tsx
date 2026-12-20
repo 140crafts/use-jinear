@@ -1,5 +1,5 @@
 import SelectDeselectButton from "@/components/selectDeselectButton/SelectDeselectButton";
-import TaskCustomFieldTypeIcon from "@/components/taskCustomFieldTypeIcon/TaskCustomFieldTypeIcon";
+import TaskCustomFieldIcon from "@/components/taskCustomFieldIcon/TaskCustomFieldIcon";
 import type {TaskCustomFieldDto} from "@/model/be/jinear-core";
 import React from "react";
 import styles from "./TaskCustomFieldPill.module.css";
@@ -28,14 +28,14 @@ const TaskCustomFieldPill: React.FC<TaskCustomFieldPillProps> = ({
             disabled={disabled}
             emptySelectionComponent={
                 <span className={styles.pillContent}>
-                    <TaskCustomFieldTypeIcon fieldType={taskCustomField.fieldType} size={12}/>
+                    <TaskCustomFieldIcon taskCustomField={taskCustomField} size={12}/>
                     <span className={styles.singleLineText}>{taskCustomField.name}</span>
                     {taskCustomField.required && <span className={styles.requiredMarker}>*</span>}
                 </span>
             }
             selectedComponent={
                 <span className={styles.pillContent}>
-                    <TaskCustomFieldTypeIcon fieldType={taskCustomField.fieldType} size={12}/>
+                    <TaskCustomFieldIcon taskCustomField={taskCustomField} size={12}/>
                     <span className={styles.fieldNameBeforeValue}>{taskCustomField.name}:</span>
                     <span className={styles.singleLineText}>{shownValueOrNullWhenEmpty}</span>
                 </span>

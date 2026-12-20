@@ -1,5 +1,6 @@
 import CustomIcon from "@/components/customIcon/CustomIcon";
 import type {TeamWorkflowStatusDto} from "@/model/be/jinear-core";
+import {SCALE_THAT_MAKES_LUCIDE_GLYPH_AS_LARGE_AS_IONICONS_CIRCLE_GLYPH} from "@/util/customIconScale";
 import {retrieveWorkflowStateGroupIcon} from "@/util/workflowStateGroupIcon";
 import React from "react";
 
@@ -17,6 +18,7 @@ const WorkflowStatusIcon: React.FC<WorkflowStatusIconProps> = ({workflowStatus, 
             icon={workflowStatus?.icon}
             hexColorWithoutHash={workflowStatus?.iconColor}
             fallbackIcon={workflowStateGroupIcon}
+            scaleOfIconFromIconMap={SCALE_THAT_MAKES_LUCIDE_GLYPH_AS_LARGE_AS_IONICONS_CIRCLE_GLYPH}
             size={size}
             className={className}
         />

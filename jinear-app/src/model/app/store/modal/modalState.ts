@@ -383,6 +383,7 @@ export interface IconAndColorPickerModalState extends ModalState {
     initiallyPickedIcon?: AppIconEnumType | null,
     initiallyPickedHexColorWithoutHash?: string | null,
     iconShownWhenNoIconIsPicked?: IconType,
+    scaleOfIconsFromIconMap?: number,
     onSubmitPickedIconAndColor?: (pickedIconAndColor: PickedIconAndColor) => void
 }
 

@@ -1,7 +1,10 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import CheckboxOptionRow from "@/components/checkboxOptionRow/CheckboxOptionRow";
 import SegmentedControl from "@/components/segmentedControl/SegmentedControl";
+import TaskCustomFieldIcon from "@/components/taskCustomFieldIcon/TaskCustomFieldIcon";
+import type {PickedIconAndColor} from "@/model/app/store/modal/modalState";
 import type {
+    AppIconEnumType,
     TaskCustomFieldDto,
     TaskCustomFieldInitializeRequest,
     TaskCustomFieldType,
@@ -10,6 +13,8 @@ import type {
     WorkspaceDto
 } from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
+import {useAppDispatch} from "@/store";
+import {popIconAndColorPickerModal} from "@/store/slice/modalSlice";
 import {
     scopeOfTaskCustomField,
     useInitializeTeamOwnCustomFieldMutation,
@@ -23,6 +28,7 @@ import {
     fieldTypeHasOptions,
     MAX_DECIMAL_PLACES_OF_NUMBER_FIELD
 } from "@/util/taskCustomFieldTypeRules";
+import {retrieveTaskCustomFieldTypeIcon} from "@/util/taskCustomFieldTypeIcon";
 import React, {type FormEvent, useState} from "react";
 import SavedOptionsOfExistingFieldEditor from "../savedOptionsOfExistingFieldEditor/SavedOptionsOfExistingFieldEditor";
 import TaskCustomFieldOptionListEditor from "../taskCustomFieldOptionListEditor/TaskCustomFieldOptionListEditor";
@@ -46,6 +52,8 @@ interface TaskCustomFieldEditorFormValues {
     maxDecimalPlaces: number;
     required: boolean;
     showOnCard: boolean;
+    icon: AppIconEnumType | null;
+    iconColor: string | null;
 }
 
 const DECIMAL_PLACE_SEGMENTS = Array.from({length: MAX_DECIMAL_PLACES_OF_NUMBER_FIELD + 1}, (_, decimalPlaces) => ({
@@ -61,7 +69,9 @@ const mapFieldToFormValues = (taskCustomField?: TaskCustomFieldDto): TaskCustomF
     membersCanAddOptions: taskCustomField?.membersCanAddOptions ?? false,
     maxDecimalPlaces: taskCustomField?.maxDecimalPlaces ?? 0,
     required: taskCustomField?.required ?? false,
-    showOnCard: taskCustomField?.showOnCard ?? false
+    showOnCard: taskCustomField?.showOnCard ?? false,
+    icon: taskCustomField?.icon ?? null,
+    iconColor: taskCustomField?.iconColor ?? null
 });
 
 const mapFormValuesToUpdateRequest = (formValues: TaskCustomFieldEditorFormValues): TaskCustomFieldUpdateRequest => {
@@ -72,7 +82,9 @@ const mapFormValuesToUpdateRequest = (formValues: TaskCustomFieldEditorFormValue
         membersCanAddOptions: fieldTypeHasOptions(fieldType) ? formValues.membersCanAddOptions : null,
         maxDecimalPlaces: fieldTypeHasDecimalPlaces(fieldType) ? formValues.maxDecimalPlaces : null,
         required: fieldTypeCanBeRequired(fieldType) ? formValues.required : null,
-        showOnCard: formValues.showOnCard
+        showOnCard: formValues.showOnCard,
+        icon: formValues.icon,
+        iconColor: formValues.iconColor
     };
 };
 
@@ -83,6 +95,7 @@ const TaskCustomFieldEditorForm: React.FC<TaskCustomFieldEditorFormProps> = ({
                                                                                  close
                                                                              }) => {
     const {t} = useTranslation();
+    const dispatch = useAppDispatch();
     const isEditOfExistingField = taskCustomFieldToEdit != null;
     const [formValues, setFormValues] = useState<TaskCustomFieldEditorFormValues>(() => mapFieldToFormValues(taskCustomFieldToEdit));
     const {
@@ -104,6 +117,22 @@ const TaskCustomFieldEditorForm: React.FC<TaskCustomFieldEditorFormProps> = ({
 
     const update = (changedValues: Partial<TaskCustomFieldEditorFormValues>) => {
         setFormValues((currentFormValues) => ({...currentFormValues, ...changedValues}));
+    };
+
+    const putPickedIconAndColorInForm = (pickedIconAndColor: PickedIconAndColor) => {
+        update({icon: pickedIconAndColor.icon, iconColor: pickedIconAndColor.hexColorWithoutHash});
+    };
+
+    const popIconAndColorPicker = () => {
+        dispatch(
+            popIconAndColorPickerModal({
+                visible: true,
+                initiallyPickedIcon: formValues.icon,
+                initiallyPickedHexColorWithoutHash: formValues.iconColor,
+                iconShownWhenNoIconIsPicked: retrieveTaskCustomFieldTypeIcon(fieldType),
+                onSubmitPickedIconAndColor: putPickedIconAndColorInForm
+            })
+        );
     };
 
     const mapFormValuesToInitializeRequest = (): TaskCustomFieldInitializeRequest => ({
@@ -149,16 +178,33 @@ const TaskCustomFieldEditorForm: React.FC<TaskCustomFieldEditorFormProps> = ({
     return (
         <form autoComplete="off" className={styles.form} onSubmit={submit}>
             <div className={styles.formContent}>
-                <label className={styles.label} htmlFor="task-custom-field-name">
-                    <b>{t("taskCustomFieldEditorNameLabel")}</b>
-                    <input
-                        id="task-custom-field-name"
-                        type="text"
-                        maxLength={255}
-                        value={formValues.name}
-                        onChange={(e) => update({name: e.target.value})}
-                    />
-                </label>
+                <div className={styles.label}>
+                    <label htmlFor="task-custom-field-name">
+                        <b>{t("taskCustomFieldEditorNameLabel")}</b>
+                    </label>
+                    <div className={styles.iconButtonAndNameInput}>
+                        <Button
+                            className={styles.iconButton}
+                            variant={ButtonVariants.filled}
+                            data-tooltip-right={t("taskCustomFieldEditorChangeIconAndColorTooltip")}
+                            aria-label={t("taskCustomFieldEditorChangeIconAndColorTooltip")}
+                            onClick={popIconAndColorPicker}
+                        >
+                            <TaskCustomFieldIcon
+                                taskCustomField={{fieldType, icon: formValues.icon, iconColor: formValues.iconColor}}
+                                size={16}
+                            />
+                        </Button>
+                        <input
+                            id="task-custom-field-name"
+                            type="text"
+                            className={styles.nameInput}
+                            maxLength={255}
+                            value={formValues.name}
+                            onChange={(e) => update({name: e.target.value})}
+                        />
+                    </div>
+                </div>
                 <label className={styles.label} htmlFor="task-custom-field-description">
                     <span className={styles.labelWithHint}>
                         <b>{t("taskCustomFieldEditorDescriptionLabel")}</b>

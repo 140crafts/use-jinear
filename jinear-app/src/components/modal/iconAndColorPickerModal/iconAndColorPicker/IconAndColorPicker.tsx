@@ -18,6 +18,7 @@ interface IconAndColorPickerProps {
     initiallyPickedIcon: AppIconEnumType | null;
     initiallyPickedHexColorWithoutHash: string | null;
     iconShownWhenNoIconIsPicked: IconType;
+    scaleOfIconsFromIconMap?: number;
     submitPickedIconAndColorAndClose: (pickedIconAndColor: PickedIconAndColor) => void;
     close: () => void;
 }
@@ -32,6 +33,7 @@ const IconAndColorPicker: React.FC<IconAndColorPickerProps> = ({
                                                                    initiallyPickedIcon,
                                                                    initiallyPickedHexColorWithoutHash,
                                                                    iconShownWhenNoIconIsPicked,
+                                                                   scaleOfIconsFromIconMap,
                                                                    submitPickedIconAndColorAndClose,
                                                                    close
                                                                }) => {
@@ -119,6 +121,7 @@ const IconAndColorPicker: React.FC<IconAndColorPickerProps> = ({
                             icon={icon}
                             hexColorWithoutHash={pickedHexColorWithoutHash}
                             fallbackIcon={iconShownWhenNoIconIsPicked}
+                            scaleOfIconFromIconMap={scaleOfIconsFromIconMap}
                             size={ICON_SIZE}
                         />
                     </Button>

@@ -1,5 +1,6 @@
 package co.jinear.core.model.vo.task.customfield;
 
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,5 +23,7 @@ public class TaskCustomFieldInitializeVo {
     private Integer maxDecimalPlaces;
     private Boolean required;
     private Boolean showOnCard;
+    private AppIconEnumType icon;
+    private String iconColor;
     private List<TaskCustomFieldOptionVo> initialOptions;
 }

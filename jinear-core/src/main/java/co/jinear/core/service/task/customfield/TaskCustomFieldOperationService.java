@@ -70,6 +70,8 @@ public class TaskCustomFieldOperationService {
         taskCustomField.setMaxDecimalPlaces(maxDecimalPlacesForTypeOrNull(taskCustomField.getFieldType(), taskCustomFieldUpdateVo.getMaxDecimalPlaces()));
         taskCustomField.setRequired(Boolean.TRUE.equals(taskCustomFieldUpdateVo.getRequired()));
         taskCustomField.setShowOnCard(Boolean.TRUE.equals(taskCustomFieldUpdateVo.getShowOnCard()));
+        taskCustomField.setIcon(taskCustomFieldUpdateVo.getIcon());
+        taskCustomField.setIconColor(StringUtils.defaultIfEmpty(taskCustomFieldUpdateVo.getIconColor(), null));
         taskCustomFieldRepository.saveAndFlush(taskCustomField);
         return taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomField.getTaskCustomFieldId());
     }
@@ -128,6 +130,8 @@ public class TaskCustomFieldOperationService {
         taskCustomField.setMaxDecimalPlaces(maxDecimalPlacesForTypeOrNull(fieldType, taskCustomFieldInitializeVo.getMaxDecimalPlaces()));
         taskCustomField.setRequired(Boolean.TRUE.equals(taskCustomFieldInitializeVo.getRequired()));
         taskCustomField.setShowOnCard(Boolean.TRUE.equals(taskCustomFieldInitializeVo.getShowOnCard()));
+        taskCustomField.setIcon(taskCustomFieldInitializeVo.getIcon());
+        taskCustomField.setIconColor(StringUtils.defaultIfEmpty(taskCustomFieldInitializeVo.getIconColor(), null));
         return taskCustomField;
     }
 

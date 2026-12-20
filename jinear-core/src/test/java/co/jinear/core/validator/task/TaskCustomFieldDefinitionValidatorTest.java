@@ -136,6 +136,47 @@ class TaskCustomFieldDefinitionValidatorTest extends BaseTest {
     }
 
     @Test
+    void should_accept_hex_icon_color_and_empty_icon_color_on_creation() {
+        TaskCustomFieldInitializeVo withHexIconColor = field(TaskCustomFieldType.TEXT);
+        withHexIconColor.setIconColor("2863d9");
+        TaskCustomFieldInitializeVo withEmptyIconColor = field(TaskCustomFieldType.TEXT);
+        withEmptyIconColor.setIconColor("");
+
+        assertThatCode(() -> validator.validateSettingsAndOptionsOfNewField(withHexIconColor)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateSettingsAndOptionsOfNewField(withEmptyIconColor)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void should_throw_exception_when_icon_color_is_not_hex_on_creation() {
+        TaskCustomFieldInitializeVo text = field(TaskCustomFieldType.TEXT);
+        text.setIconColor("orange");
+
+        assertThatThrownBy(() -> validator.validateSettingsAndOptionsOfNewField(text)).isInstanceOf(BusinessException.class).hasMessage("common.error.invalid-color");
+    }
+
+    @Test
+    void should_throw_exception_when_icon_color_is_not_hex_on_update() {
+        TaskCustomFieldDto text = new TaskCustomFieldDto();
+        text.setFieldType(TaskCustomFieldType.TEXT);
+        TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
+        update.setName("Note");
+        update.setIconColor("#2863d");
+
+        assertThatThrownBy(() -> validator.validateSettingsOfFieldUpdate(text, update)).isInstanceOf(BusinessException.class).hasMessage("common.error.invalid-color");
+    }
+
+    @Test
+    void should_accept_hex_icon_color_on_update() {
+        TaskCustomFieldDto text = new TaskCustomFieldDto();
+        text.setFieldType(TaskCustomFieldType.TEXT);
+        TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
+        update.setName("Note");
+        update.setIconColor("2863d9");
+
+        assertThatCode(() -> validator.validateSettingsOfFieldUpdate(text, update)).doesNotThrowAnyException();
+    }
+
+    @Test
     void should_accept_field_type_select_for_options() {
         TaskCustomFieldDto select = new TaskCustomFieldDto();
         select.setFieldType(TaskCustomFieldType.SELECT);

@@ -1246,6 +1246,8 @@ export interface TaskCustomFieldDto extends BaseDto {
     maxDecimalPlaces?: number | null;
     required: boolean;
     showOnCard: boolean;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
     activeOptions?: TaskCustomFieldOptionDto[] | null;
 }
 
@@ -2211,6 +2213,8 @@ export interface TaskCustomFieldInitializeRequest extends BaseRequest {
     maxDecimalPlaces?: number | null;
     required?: boolean | null;
     showOnCard?: boolean | null;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
     initialOptions?: TaskCustomFieldOptionRequest[] | null;
 }
 
@@ -2234,6 +2238,8 @@ export interface TaskCustomFieldUpdateRequest extends BaseRequest {
     maxDecimalPlaces?: number | null;
     required?: boolean | null;
     showOnCard?: boolean | null;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
 }
 
 export interface TaskCustomFieldValueRequest extends BaseRequest {

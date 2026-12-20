@@ -7413,6 +7413,10 @@ const translations = {
         en: "Name",
         tr: "Ad"
     },
+    taskCustomFieldEditorChangeIconAndColorTooltip: {
+        en: "Change icon and color",
+        tr: "İkonu ve rengi değiştir"
+    },
     taskCustomFieldEditorDescriptionLabel: {
         en: "Description",
         tr: "Açıklama"

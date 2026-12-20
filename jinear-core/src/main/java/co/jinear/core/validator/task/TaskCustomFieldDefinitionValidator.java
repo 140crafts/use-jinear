@@ -43,10 +43,12 @@ public class TaskCustomFieldDefinitionValidator {
         validateSettingIsForType(!initialOptions.isEmpty(), SELECT.equals(fieldType), "initialOptions");
         initialOptions.forEach(this::validateOptionColor);
         validateInitialOptionLabelsAreUniqueIgnoringCase(initialOptions);
+        colorValidator.validateHexColorIfPresent(taskCustomFieldInitializeVo.getIconColor());
     }
 
     public void validateSettingsOfFieldUpdate(TaskCustomFieldDto taskCustomFieldDto, TaskCustomFieldUpdateVo taskCustomFieldUpdateVo) {
         validateSettingsAreAllowedForType(taskCustomFieldDto.getFieldType(), taskCustomFieldUpdateVo.getMembersCanAddOptions(), taskCustomFieldUpdateVo.getMaxDecimalPlaces(), taskCustomFieldUpdateVo.getRequired());
+        colorValidator.validateHexColorIfPresent(taskCustomFieldUpdateVo.getIconColor());
     }
 
     public void validateFieldTypeAcceptsOptions(TaskCustomFieldDto taskCustomFieldDto) {
