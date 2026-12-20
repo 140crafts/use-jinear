@@ -157,6 +157,7 @@ class TaskInitializeManagerTest extends BaseTest {
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
         assertThat(taskInitializeVo.getOwnerId()).isEqualTo(ACCOUNT_ID);
+        assertThat(taskInitializeVo.getOwnerSessionId()).isEqualTo(SESSION_ID);
         InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, teamRetrieveService, teamAccessValidator, taskCustomFieldVoConverter,
                 taskCustomFieldRetrieveService, taskCustomFieldValueValidator, taskInitializeVoConverter, taskInitializeService, taskRetrieveService,
                 taskActivityService, taskTeamVisibilityMaskService);

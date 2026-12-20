@@ -75,4 +75,21 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-589-add-session-notebook-note-and-material-columns-to-workspace_activity">
+        <addColumn tableName="workspace_activity">
+            <column name="performed_by_session_id" type="char(26)"/>
+            <column name="notebook_id" type="char(26)"/>
+            <column name="note_id" type="char(26)"/>
+            <column name="material_id" type="char(26)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-removes-not-null-team_id-from-workspace_activity">
+        <dropNotNullConstraint
+                tableName="workspace_activity"
+                columnName="team_id"
+                columnDataType="char(26)"
+        />
+    </changeSet>
+
 </databaseChangeLog>

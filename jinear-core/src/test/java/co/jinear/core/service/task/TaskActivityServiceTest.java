@@ -454,6 +454,7 @@ class TaskActivityServiceTest extends BaseTest {
         assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
         assertThat(workspaceActivityCreateVo.getTaskId()).isEqualTo(TASK_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
+        assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(relatedObjectId);
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(workspaceActivityType);
         assertThat(workspaceActivityCreateVo.getOldState()).isEqualTo(oldState);

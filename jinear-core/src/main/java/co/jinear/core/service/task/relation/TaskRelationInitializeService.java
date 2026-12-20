@@ -43,6 +43,7 @@ public class TaskRelationInitializeService {
                 .teamId(taskRelationInitializeVo.getTeamId())
                 .taskId(taskRelationInitializeVo.getTaskId())
                 .performedBy(taskRelationInitializeVo.getPerformedBy())
+                .performedBySessionId(taskRelationInitializeVo.getPerformedBySessionId())
                 .relatedObjectId(relation.getTaskRelationId())
                 .type(RELATION_INITIALIZED)
                 .build();
@@ -52,6 +53,7 @@ public class TaskRelationInitializeService {
                 .teamId(taskRelationInitializeVo.getTeamId())
                 .taskId(taskRelationInitializeVo.getRelatedTaskId())
                 .performedBy(taskRelationInitializeVo.getPerformedBy())
+                .performedBySessionId(taskRelationInitializeVo.getPerformedBySessionId())
                 .relatedObjectId(relation.getTaskRelationId())
                 .type(RELATION_INITIALIZED)
                 .build();

@@ -1,41 +1,45 @@
 package co.jinear.core.model.enumtype.workspace;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public enum WorkspaceActivityType {
-    MEMBER_JOIN,
-    MEMBER_LEFT,
-    MEMBER_REMOVED,
-    MEMBER_REQUESTED_ACCESS,
+    MEMBER_JOIN(WorkspaceActivityDomain.MEMBER),
+    MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),
+    MEMBER_REMOVED(WorkspaceActivityDomain.MEMBER),
+    MEMBER_REQUESTED_ACCESS(WorkspaceActivityDomain.MEMBER),
     //task stuff
-    TASK_INITIALIZED,
-    TASK_CLOSED,
-    EDIT_TASK_TITLE,
-    EDIT_TASK_DESC,
-    TASK_UPDATE_TOPIC,
-    TASK_UPDATE_WORKFLOW_STATUS,
-    TASK_CHANGE_ASSIGNEE,
-    TASK_CHANGE_ASSIGNED_DATE,
-    TASK_CHANGE_DUE_DATE,
-    TASK_CHANGE_COLLABORATOR_LIST,
-    TASK_NEW_COMMENT,
-    RELATION_INITIALIZED,
-    RELATION_REMOVED,
-    CHECKLIST_INITIALIZED,
-    CHECKLIST_REMOVED,
-    CHECKLIST_TITLE_CHANGED,
-    CHECKLIST_ITEM_CHECKED_STATUS_CHANGED,
-    CHECKLIST_ITEM_LABEL_CHANGED,
-    CHECKLIST_ITEM_REMOVED,
-    CHECKLIST_ITEM_INITIALIZED,
-    ATTACHMENT_ADDED,
-    ATTACHMENT_DELETED,
-    TASK_PROJECT_ASSIGNMENT_UPDATE,
-    TASK_MILESTONE_ASSIGNMENT_UPDATE,
+    TASK_INITIALIZED(WorkspaceActivityDomain.TASK),
+    TASK_CLOSED(WorkspaceActivityDomain.TASK),
+    EDIT_TASK_TITLE(WorkspaceActivityDomain.TASK),
+    EDIT_TASK_DESC(WorkspaceActivityDomain.TASK),
+    TASK_UPDATE_TOPIC(WorkspaceActivityDomain.TASK),
+    TASK_UPDATE_WORKFLOW_STATUS(WorkspaceActivityDomain.TASK),
+    TASK_CHANGE_ASSIGNEE(WorkspaceActivityDomain.TASK),
+    TASK_CHANGE_ASSIGNED_DATE(WorkspaceActivityDomain.TASK),
+    TASK_CHANGE_DUE_DATE(WorkspaceActivityDomain.TASK),
+    TASK_CHANGE_COLLABORATOR_LIST(WorkspaceActivityDomain.TASK),
+    TASK_NEW_COMMENT(WorkspaceActivityDomain.TASK),
+    RELATION_INITIALIZED(WorkspaceActivityDomain.TASK),
+    RELATION_REMOVED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_INITIALIZED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_REMOVED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_TITLE_CHANGED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_ITEM_CHECKED_STATUS_CHANGED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_ITEM_LABEL_CHANGED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_ITEM_REMOVED(WorkspaceActivityDomain.TASK),
+    CHECKLIST_ITEM_INITIALIZED(WorkspaceActivityDomain.TASK),
+    ATTACHMENT_ADDED(WorkspaceActivityDomain.TASK),
+    ATTACHMENT_DELETED(WorkspaceActivityDomain.TASK),
+    TASK_PROJECT_ASSIGNMENT_UPDATE(WorkspaceActivityDomain.TASK),
+    TASK_MILESTONE_ASSIGNMENT_UPDATE(WorkspaceActivityDomain.TASK),
     //task-board-entry
-    TASK_BOARD_ENTRY_INIT,
-    TASK_BOARD_ENTRY_REMOVED,
-    TASK_BOARD_ENTRY_ORDER_CHANGE,
-    TASK_UPDATE_CUSTOM_FIELD,
+    TASK_BOARD_ENTRY_INIT(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_BOARD_ENTRY_REMOVED(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_BOARD_ENTRY_ORDER_CHANGE(WorkspaceActivityDomain.TASK_BOARD),
+    TASK_UPDATE_CUSTOM_FIELD(WorkspaceActivityDomain.TASK);
+
+    private final WorkspaceActivityDomain domain;
 }
