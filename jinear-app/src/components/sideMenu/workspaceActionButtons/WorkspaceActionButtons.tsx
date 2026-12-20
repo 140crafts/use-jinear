@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./WorkspaceActionButtons.module.css";
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import {LuClipboardPen, LuSparkles, LuSquarePen} from "react-icons/lu";
+import {LuClipboardPen, LuListChecks, LuSparkles, LuSquarePen} from "react-icons/lu";
 import useTranslation from "@/locals/useTranslation";
 import {popNewTaskModal} from "@/slice/modalSlice";
 import {useAppDispatch} from "@/store";
@@ -10,6 +10,8 @@ import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastS
 import MenuGroupTitle from "@/components/sideMenu/menuGroupTitle/MenuGroupTitle";
 import Logger from "@/util/logger";
 import {useLocation} from "react-router-dom";
+import {useActiveTeamsOfAccountInWorkspace} from "@/hooks/useActiveTeamsOfAccountInWorkspace";
+import {allTasksPath, allTasksPathWithUndoneFilter} from "@/util/allTasksHelper";
 
 interface WorkspaceActionButtonsProps {
     workspace: WorkspaceDto;
@@ -23,6 +25,9 @@ const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspac
     const {pathname} = useLocation();
     const assignedToMePath = `/${workspace?.username}/tasks/assigned-to-me`;
     const lastActivitiesPath = `/${workspace?.username}/tasks/last-activities`;
+    const allTasksPathOfWorkspace = allTasksPath(workspace.username);
+    const activeTeamsOfAccount = useActiveTeamsOfAccountInWorkspace(workspace.workspaceId);
+    const accountHasMoreThanOneTeam = activeTeamsOfAccount != null && activeTeamsOfAccount.length > 1;
 
     const _popNewTaskModal = () => {
         if (workspace && team) {
@@ -66,6 +71,17 @@ const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspac
                     <LuClipboardPen className={styles.icon}/>
                     {t("mainFeaturesMenuLabelAssignedToMe")}
                 </Button>
+
+                {accountHasMoreThanOneTeam && (
+                    <Button
+                        className={styles.button}
+                        href={allTasksPathWithUndoneFilter(workspace.username)}
+                        variant={pathname?.indexOf(allTasksPathOfWorkspace) != -1 ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
+                    >
+                        <LuListChecks className={styles.icon}/>
+                        {t("mainFeaturesMenuLabelAllTasks")}
+                    </Button>
+                )}
 
             </div>
         </div>

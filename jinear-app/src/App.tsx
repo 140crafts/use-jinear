@@ -44,6 +44,7 @@ import EditTopicScreen from "@/pages/workspace/tasks/team-username/topic/edit/to
 import TeamTopicListScreen from "@/pages/workspace/tasks/team-username/topic/list/page.tsx";
 import NewTopicPage from "@/pages/workspace/tasks/team-username/topic/new/page.tsx";
 import AssignedToMePage from "@/pages/workspace/tasks/assigned-to-me/page.tsx";
+import AllTasksPage from "@/pages/workspace/tasks/all-tasks/page.tsx";
 import LastActivitiesScreen from "@/pages/workspace/tasks/last-activities/page.tsx";
 import TeamsPage from "@/pages/workspace/tasks/teams/page.tsx";
 import ReloadQueryRefetchHandler from "@/components/reloadQueryRefetchHandler/ReloadQueryRefetchHandler.tsx";
@@ -129,6 +130,7 @@ export default function App() {
 
                     <Route path="tasks" element={<TasksLayout/>}>
                         <Route index element={<WorkspaceTasksPage/>}/>
+                        <Route path="all-tasks" element={<AllTasksPage/>}/>
                         <Route path="assigned-to-me" element={<AssignedToMePage/>}/>
                         <Route path="last-activities" element={<LastActivitiesScreen/>}/>
                         <Route path="teams" element={<TeamsPage/>}/>

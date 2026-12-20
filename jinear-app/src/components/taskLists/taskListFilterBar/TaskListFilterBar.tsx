@@ -10,6 +10,7 @@ import FromDatePickerButton from "./fromDatePickerButton/FromDatePickerButton";
 import OwnerFilterButton from "./ownerFilterButton/OwnerFilterButton";
 import QuickFilterBar from "./quickFilterBar/QuickFilterBar";
 import ToDatePickerButton from "./toDatePickerButton/ToDatePickerButton";
+import TeamFilterButton from "./teamFilterButton/TeamFilterButton";
 import TopicFilterButton from "./topicFilterButton/TopicFilterButton";
 import WorkflowStatusFilterButton from "./workflowStatusFilterButton/WorkflowStatusFilterButton";
 import TaskListTitleAndViewType, {
@@ -20,14 +21,22 @@ import {queryStateAnyToStringConverter, useSetQueryState} from "@/hooks/useQuery
 
 interface TaskListFilterBarProps {
     workspace: WorkspaceDto;
-    team: TeamDto;
+    team?: TeamDto;
     displayFormat: TaskDisplayFormat;
+    listsTasksOfMultipleTeams?: boolean;
+    activeTeamsOfAccount?: TeamDto[];
     onFilterChange?: (filter: TaskFilterRequest) => void;
 }
 
 const logger = Logger("TaskListFilterBar");
 
-const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({workspace, team, displayFormat}) => {
+const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
+                                                                 workspace,
+                                                                 team,
+                                                                 displayFormat,
+                                                                 listsTasksOfMultipleTeams = false,
+                                                                 activeTeamsOfAccount = []
+                                                             }) => {
     const setQueryState = useSetQueryState();
 
     const onTaskDisplayFormatChange = (format: TaskDisplayFormat) => {
@@ -36,23 +45,32 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({workspace, team, d
         }
     };
     return (
-        <TaskListFilterBarContext.Provider value={{team, workspace}}>
+        <TaskListFilterBarContext.Provider value={{team, workspace, listsTasksOfMultipleTeams}}>
             <div className={styles.container}>
                 <div className={styles.containerRow}>
                     <div className={styles.filterContainer}>
+                        {listsTasksOfMultipleTeams && activeTeamsOfAccount.length > 1 && (
+                            <TeamFilterButton workspaceId={workspace.workspaceId} activeTeamsOfAccount={activeTeamsOfAccount}/>
+                        )}
                         <FromDatePickerButton/>
                         <ToDatePickerButton/>
-                        <WorkflowStatusFilterButton/>
-                        <AssigneeFilterButton/>
-                        <CollaboratorFilterButton/>
-                        <OwnerFilterButton/>
-                        <TopicFilterButton/>
+                        {!listsTasksOfMultipleTeams && <WorkflowStatusFilterButton/>}
+                        {team && (
+                            <>
+                                <AssigneeFilterButton/>
+                                <CollaboratorFilterButton/>
+                                <OwnerFilterButton/>
+                                <TopicFilterButton/>
+                            </>
+                        )}
                     </div>
-                    <TaskListTitleAndViewType
-                        teamUsername={team.username}
-                        taskDisplayFormat={displayFormat}
-                        onTaskDisplayFormatChange={onTaskDisplayFormatChange}
-                    />
+                    {!listsTasksOfMultipleTeams && team && (
+                        <TaskListTitleAndViewType
+                            teamUsername={team.username}
+                            taskDisplayFormat={displayFormat}
+                            onTaskDisplayFormatChange={onTaskDisplayFormatChange}
+                        />
+                    )}
                 </div>
 
                 <QuickFilterBar className={styles.quickFilters}/>

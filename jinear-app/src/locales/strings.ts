@@ -2559,6 +2559,14 @@ const translations = {
         en: "${count} statuses",
         tr: "${count} durum"
     },
+    taskFilterTeamFilterButtonEmpty: {
+        en: "Team",
+        tr: "Takım"
+    },
+    taskFilterTeamFilterButtonSelected: {
+        en: "${count} teams",
+        tr: "${count} takım"
+    },
     taskFilterFromDateFilterButtonEmpty: {
         en: "After",
         tr: "Sonra"
@@ -3298,6 +3306,14 @@ const translations = {
     mainFeaturesMenuLabelAssignedToMe: {
         en: "Assignments",
         tr: "Bana Atananlar"
+    },
+    mainFeaturesMenuLabelAllTasks: {
+        en: "All Tasks",
+        tr: "Tüm Görevler"
+    },
+    allTasksScreenTitle: {
+        en: "All Tasks",
+        tr: "Tüm Görevler"
     },
     mainFeaturesMenuLabelConversations: {
         en: "Messages",
