@@ -12,15 +12,20 @@ export function useQueryState<T>(key: string, parser?: (value?: string) => T | u
   }, [_val, parser]);
 }
 
+interface SetQueryStateNavigationOptions {
+  replace?: boolean;
+  state?: unknown;
+}
+
 export const useSetQueryState = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
-  return (key: string, val?: string) => {
+  return (key: string, val?: string, navigationOptions?: SetQueryStateNavigationOptions) => {
     const urlSearchParams = new URLSearchParams(searchParams);
     val ? urlSearchParams.set(key, val) : urlSearchParams.delete(key);
     if (urlSearchParams.toString() === searchParams.toString()) return;
-    navigate(createUrl(pathname, urlSearchParams), { preventScrollReset: true });
+    navigate(createUrl(pathname, urlSearchParams), { preventScrollReset: true, ...navigationOptions });
   };
 };
 

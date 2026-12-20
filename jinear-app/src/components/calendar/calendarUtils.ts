@@ -359,6 +359,9 @@ export const calculateDailyHitMissTable = ({events, day, dayResolutionInMinutes 
     return flatColumns;
 };
 
+export const filterEventsThatIntersectDay = (events: CalendarEventDto[] | undefined, day: Date) =>
+    events?.filter((event) => isTaskDatesIntersect(event, [startOfDay(day), endOfDay(day)]));
+
 export const splitDayDateToResolution = (day: Date, dayResolutionInMinutes: number) => {
     const start = startOfDay(day);
     const times = [start];

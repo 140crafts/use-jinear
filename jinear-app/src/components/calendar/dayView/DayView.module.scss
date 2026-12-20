@@ -1,5 +1,3 @@
-@use "../../../styles/breakpoints.scss" as *;
-
 .container {
   --calendar-weekdays-header-height: 3.75rem;
   display: flex;
@@ -64,13 +62,4 @@
   overflow-y: auto;
   border-left: 1px solid var(--c-primary-shade-0);
   padding-left: 1rem;
-
-  @media screen and (max-width: $tablet) {
-    width: 100%;
-    position: static;
-    max-height: none;
-    overflow-y: visible;
-    border-left: none;
-    padding-left: 0;
-  }
 }

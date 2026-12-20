@@ -3587,6 +3587,18 @@ const translations = {
         en: "Nothing planned for ${weekday}",
         tr: "${weekday} için planlanmış bir şey yok"
     },
+    calendarWeekAgendaNothingPlannedLabel: {
+        en: "Nothing planned",
+        tr: "Planlanmış bir şey yok"
+    },
+    calendarWeekAgendaPreviousWeekButton: {
+        en: "Previous Week",
+        tr: "Önceki Hafta"
+    },
+    calendarWeekAgendaNextWeekButton: {
+        en: "Next Week",
+        tr: "Sonraki Hafta"
+    },
     calendarDayViewEventCountLabel: {
         en: "${count} events",
         tr: "${count} etkinlik"
