@@ -1,4 +1,5 @@
 import {queryStateShortDateParser, useQueryState} from "@/hooks/useQueryState";
+import {TABLET_MAX_WINDOW_WIDTH_IN_PIXELS} from "@/hooks/useWindowSize";
 import type {CalendarEventDto} from "@/model/be/jinear-core";
 import Logger from "@/util/logger";
 import {tryCatch} from "@/util/tryCatch";
@@ -573,9 +574,10 @@ export interface ICalculateTaskDayPositions {
 
 export type CalendarViewType = "m" | "w" | "d" | "2d";
 
-export const useStoredCalendarViewType = (): CalendarViewType => {
+export const useStoredCalendarViewTypeOrDefaultOfWindowWidth = (): CalendarViewType => {
     if (typeof window === "object") {
-        const type = localStorage.getItem("calendarViewType") ?? "m";
+        const defaultCalendarViewTypeOfWindowWidth = window.innerWidth <= TABLET_MAX_WINDOW_WIDTH_IN_PIXELS ? "d" : "m";
+        const type = localStorage.getItem("calendarViewType") ?? defaultCalendarViewTypeOfWindowWidth;
         return type as CalendarViewType;
     }
     return "m";

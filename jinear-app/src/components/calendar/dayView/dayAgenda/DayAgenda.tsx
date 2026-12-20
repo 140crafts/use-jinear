@@ -1,10 +1,10 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
+import TaskRow from "@/components/taskRow/TaskRow";
 import type {CalendarEventDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
 import {format, isSameDay} from "date-fns";
 import React, {useMemo} from "react";
 import {IoAdd, IoCalendarClearOutline} from "react-icons/io5";
-import AgendaTaskItem from "./agendaTaskItem/AgendaTaskItem";
 import NonTaskCalendarEventItem from "./nonTaskCalendarEventItem/NonTaskCalendarEventItem";
 import styles from "./DayAgenda.module.scss";
 
@@ -33,10 +33,27 @@ const DayAgenda: React.FC<DayAgendaProps> = ({viewingDate, viewingDayEvents, isF
 
     const renderEvent = (event: CalendarEventDto) =>
         event.calendarEventSourceType == "TASK" && event.relatedTask ? (
-            <AgendaTaskItem task={event.relatedTask}/>
+            <TaskRow task={event.relatedTask} withBottomBorderLine={false} customFieldValuesAreShown/>
         ) : (
             <NonTaskCalendarEventItem calendarEvent={event} withBottomBorderLine={false}/>
         );
+
+    const renderItemWithTimeRangeOnTop = (event: CalendarEventDto) => {
+        const startTime = formatTimeIfOnViewingDate(event.assignedDate, event.hasPreciseAssignedDate);
+        const endTime = formatTimeIfOnViewingDate(event.dueDate, event.hasPreciseDueDate);
+        return (
+            <div key={event.calendarEventId} className={styles.item}>
+                {(startTime || endTime) && (
+                    <div className={styles.timeRange}>
+                        {startTime && <span className={styles.startTime}>{startTime}</span>}
+                        {startTime && endTime && <span className={styles.endTime}>-</span>}
+                        {endTime && <span className={styles.endTime}>{endTime}</span>}
+                    </div>
+                )}
+                {renderEvent(event)}
+            </div>
+        );
+    };
 
     return (
         <div className={styles.container}>
@@ -54,23 +71,11 @@ const DayAgenda: React.FC<DayAgendaProps> = ({viewingDate, viewingDayEvents, isF
             )}
 
             {allDayEvents.length > 0 && <h4 className={styles.sectionTitle}>{t("calendarWeekViewAllDayLabel")}</h4>}
-            {allDayEvents.map((event) => (
-                <div key={event.calendarEventId} className={styles.item}>
-                    <div className={styles.itemContent}>{renderEvent(event)}</div>
-                </div>
-            ))}
+            {allDayEvents.map(renderItemWithTimeRangeOnTop)}
 
             {scheduledEventsSortedByStart.length > 0 &&
                 <h4 className={styles.sectionTitle}>{t("calendarDayViewScheduledSectionLabel")}</h4>}
-            {scheduledEventsSortedByStart.map((event) => (
-                <div key={event.calendarEventId} className={styles.item}>
-                    <div className={styles.timeRange}>
-                        <div className={styles.startTime}>{formatTimeIfOnViewingDate(event.assignedDate, event.hasPreciseAssignedDate)}</div>
-                        <div className={styles.endTime}>{formatTimeIfOnViewingDate(event.dueDate, event.hasPreciseDueDate)}</div>
-                    </div>
-                    <div className={styles.itemContent}>{renderEvent(event)}</div>
-                </div>
-            ))}
+            {scheduledEventsSortedByStart.map(renderItemWithTimeRangeOnTop)}
         </div>
     );
 };

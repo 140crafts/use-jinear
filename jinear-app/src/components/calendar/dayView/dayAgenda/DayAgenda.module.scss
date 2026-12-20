@@ -12,23 +12,22 @@
 
 .item {
   display: flex;
-  flex-direction: row;
-  align-items: stretch;
+  flex-direction: column;
   border-radius: var(--border-radius);
   background-color: var(--c-primary-shade-0-op05);
   border: 1px solid var(--c-primary-shade-0);
-  overflow: hidden;
+}
+
+.item:hover {
+  background-color: var(--c-primary-shade-0);
 }
 
 .timeRange {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: 4.5rem;
-  padding: 0 0.5rem;
-  border-right: 1px solid var(--c-primary-shade-0);
-  white-space: nowrap;
+  flex-direction: row;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem 0 0.5rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .startTime {
@@ -37,14 +36,6 @@
 
 .endTime {
   color: var(--c-secondary-shade-1);
-}
-
-.itemContent {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1;
-  min-width: 0;
 }
 
 .emptyDay {
