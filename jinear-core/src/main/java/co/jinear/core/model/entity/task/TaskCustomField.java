@@ -1,7 +1,9 @@
 package co.jinear.core.model.entity.task;
 
+import co.jinear.core.converter.icon.AppIconEnumTypeConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -53,4 +55,11 @@ public class TaskCustomField extends BaseEntity {
 
     @Column(name = "show_on_card")
     private Boolean showOnCard;
+
+    @Convert(converter = AppIconEnumTypeConverter.class)
+    @Column(name = "icon")
+    private AppIconEnumType icon;
+
+    @Column(name = "icon_color")
+    private String iconColor;
 }

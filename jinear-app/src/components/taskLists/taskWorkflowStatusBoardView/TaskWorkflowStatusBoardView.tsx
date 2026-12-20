@@ -8,7 +8,6 @@ import type { PaginationPosition } from "@/components/taskLists/baseTaskList/Bas
 interface TaskWorkflowStatusBoardViewProps {
   teamId: string;
   taskList: TaskDto[];
-  isTaskListingLoading: boolean;
   workflowStatusBoardClassName?: string;
   isFetching: boolean;
   isLoading: boolean;
@@ -24,7 +23,6 @@ const TaskWorkflowStatusBoardView: React.FC<TaskWorkflowStatusBoardViewProps> = 
                                                                                    id,
                                                                                    teamId,
                                                                                    taskList,
-                                                                                   isTaskListingLoading,
                                                                                    workflowStatusBoardClassName,
                                                                                    isFetching,
                                                                                    isLoading,
@@ -60,7 +58,6 @@ const TaskWorkflowStatusBoardView: React.FC<TaskWorkflowStatusBoardViewProps> = 
           <TeamWorkflowStatusBoard
             teamId={teamId}
             taskList={taskList}
-            isTaskListingLoading={isTaskListingLoading}
             className={workflowStatusBoardClassName}
           />
         )}

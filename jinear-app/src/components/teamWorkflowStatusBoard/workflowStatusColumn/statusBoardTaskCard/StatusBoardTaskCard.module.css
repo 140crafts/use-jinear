@@ -90,3 +90,7 @@
 .dragging {
   opacity: 0.5;
 }
+
+.workflowStatusUpdatePending {
+  opacity: 0.6;
+}

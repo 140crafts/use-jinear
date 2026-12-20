@@ -3,6 +3,7 @@ package co.jinear.core.converter.team;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.team.TeamWorkflowStatus;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.team.workflow.InitializeTeamWorkflowStatusVo;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ class TeamWorkflowStatusConverterTest extends BaseTest {
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String NAME = "In review";
     private static final int ORDER = 4;
+    private static final String ICON_COLOR = "2863d9";
 
     private final TeamWorkflowStatusConverter converter = Mappers.getMapper(TeamWorkflowStatusConverter.class);
 
@@ -29,6 +31,8 @@ class TeamWorkflowStatusConverterTest extends BaseTest {
         teamWorkflowStatus.setWorkflowStateGroup(TeamWorkflowStateGroup.STARTED);
         teamWorkflowStatus.setName(NAME);
         teamWorkflowStatus.setOrder(ORDER);
+        teamWorkflowStatus.setIcon(AppIconEnumType.ROCKET);
+        teamWorkflowStatus.setIconColor(ICON_COLOR);
 
         TeamWorkflowStatusDto result = converter.map(teamWorkflowStatus);
 
@@ -38,6 +42,8 @@ class TeamWorkflowStatusConverterTest extends BaseTest {
         assertThat(result.getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.STARTED);
         assertThat(result.getName()).isEqualTo(NAME);
         assertThat(result.getOrder()).isEqualTo(ORDER);
+        assertThat(result.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
+        assertThat(result.getIconColor()).isEqualTo(ICON_COLOR);
     }
 
     @Test
@@ -61,6 +67,8 @@ class TeamWorkflowStatusConverterTest extends BaseTest {
         assertThat(result.getName()).isEqualTo(NAME);
         assertThat(result.getTeamWorkflowStatusId()).isNull();
         assertThat(result.getOrder()).isNull();
+        assertThat(result.getIcon()).isNull();
+        assertThat(result.getIconColor()).isNull();
     }
 
     @Test

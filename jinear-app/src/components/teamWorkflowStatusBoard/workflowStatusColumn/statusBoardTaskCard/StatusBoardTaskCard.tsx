@@ -19,6 +19,7 @@ interface StatusBoardTaskCardProps {
     onDragStart?: (e: React.DragEvent<HTMLDivElement>, taskId: string) => void;
     onDragEnd?: () => void;
     isDragging?: boolean;
+    isWorkflowStatusUpdatePending?: boolean;
 }
 
 const StatusBoardTaskCard: React.FC<StatusBoardTaskCardProps> = ({
@@ -26,7 +27,8 @@ const StatusBoardTaskCard: React.FC<StatusBoardTaskCardProps> = ({
                                                                      index = 0,
                                                                      onDragStart,
                                                                      onDragEnd,
-                                                                     isDragging = false
+                                                                     isDragging = false,
+                                                                     isWorkflowStatusUpdatePending = false
                                                                  }) => {
     const {t} = useTranslation();
     const {taskPath, openTaskPageOnMobileOrOverviewModal, openOverviewModalOnPlainDesktopClick} = useOpenTaskFromList(task);
@@ -41,9 +43,12 @@ const StatusBoardTaskCard: React.FC<StatusBoardTaskCardProps> = ({
 
     return (
         <div
-            className={cn(styles.container, {[styles.dragging]: isDragging})}
+            className={cn(styles.container, {
+                [styles.dragging]: isDragging,
+                [styles.workflowStatusUpdatePending]: isWorkflowStatusUpdatePending
+            })}
             onContextMenu={openContextMenuAtCursor}
-            draggable
+            draggable={!isWorkflowStatusUpdatePending}
             onDragStart={handleDragStart}
             onDragEnd={onDragEnd}
             onDragLeave={onDragEnd}

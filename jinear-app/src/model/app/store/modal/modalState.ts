@@ -1,5 +1,6 @@
 import type {
     AccountDto,
+    AppIconEnumType,
     CalendarEventDto,
     IntegrationProvider,
     MilestoneDto,
@@ -20,6 +21,7 @@ import type {
     WorkspaceDto,
     WorkspaceMemberDto
 } from "@/model/be/jinear-core";
+import type {IconType} from "react-icons/lib";
 
 export interface IRelatedFeedItemData {
     feedId: string;
@@ -370,6 +372,19 @@ export interface TaskCustomFieldOptionPickerModalState extends ModalState {
     taskCustomFieldId?: string,
     initiallyPickedOptionIds?: string[],
     onSubmitPickedOptions?: (pickedOptionsInFieldOrder: TaskCustomFieldOptionDto[]) => void
+}
+
+export interface PickedIconAndColor {
+    icon: AppIconEnumType | null,
+    hexColorWithoutHash: string | null
+}
+
+export interface IconAndColorPickerModalState extends ModalState {
+    initiallyPickedIcon?: AppIconEnumType | null,
+    initiallyPickedHexColorWithoutHash?: string | null,
+    iconShownWhenNoIconIsPicked?: IconType,
+    scaleOfIconsFromIconMap?: number,
+    onSubmitPickedIconAndColor?: (pickedIconAndColor: PickedIconAndColor) => void
 }
 
 export interface MaterialFolderPickerModalState extends ModalState {

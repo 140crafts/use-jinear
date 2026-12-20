@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.workflow.GroupedTeamWorkflowStatusListDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
+import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -14,6 +15,7 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.team.workflow.TeamWorkflowStatusService;
+import co.jinear.core.validator.common.ColorValidator;
 import co.jinear.core.validator.team.TeamAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +31,7 @@ public class TeamWorkflowStatusManager {
     private final TeamRetrieveService teamRetrieveService;
     private final SessionInfoService sessionInfoService;
     private final TeamAccessValidator teamAccessValidator;
+    private final ColorValidator colorValidator;
 
     public TeamWorkflowStatusListingResponse retrieveAllFromTeam(String teamId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -63,6 +66,18 @@ public class TeamWorkflowStatusManager {
         validateTeamIdAndTeamWorkflowStatusTeamIdMatch(teamId, teamWorkflowStatusId);
         log.info("Change team workflow status name has started. currentAccountId: {}", currentAccountId);
         teamWorkflowStatusService.changeTeamWorkflowStatusName(teamWorkflowStatusId, teamWorkflowStatusNameChangeRequest.getName());
+        return new BaseResponse();
+    }
+
+    public BaseResponse changeTeamWorkflowStatusIconAndIconColor(String teamId, String teamWorkflowStatusId, TeamWorkflowStatusIconAndIconColorChangeRequest teamWorkflowStatusIconAndIconColorChangeRequest) {
+        String currentAccountId = sessionInfoService.currentAccountId();
+        teamAccessValidator.validateTeamAdminAccess(currentAccountId, teamId);
+        validateTeamIdAndTeamWorkflowStatusTeamIdMatch(teamId, teamWorkflowStatusId);
+        colorValidator.validateHexColorIfPresent(teamWorkflowStatusIconAndIconColorChangeRequest.getIconColor());
+        log.info("Change team workflow status icon and icon color has started. currentAccountId: {}", currentAccountId);
+        teamWorkflowStatusService.changeTeamWorkflowStatusIconAndIconColor(teamWorkflowStatusId,
+                teamWorkflowStatusIconAndIconColorChangeRequest.getIcon(),
+                teamWorkflowStatusIconAndIconColorChangeRequest.getIconColor());
         return new BaseResponse();
     }
 

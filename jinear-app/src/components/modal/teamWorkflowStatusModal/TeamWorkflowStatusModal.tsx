@@ -12,8 +12,8 @@ import {
 import {useAppDispatch, useTypedSelector} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
-import {IoCheckmarkCircle, IoCloseCircle, IoContrast, IoEllipseOutline, IoPauseCircleOutline} from "react-icons/io5";
 import Modal from "../modal/Modal";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import styles from "./TeamWorkflowStatusModal.module.css";
 
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
@@ -25,13 +25,6 @@ interface TeamWorkflowStatusModalProps {
 }
 
 const ICON_SIZE = 15;
-const groupIconMap = {
-    BACKLOG: <IoPauseCircleOutline size={ICON_SIZE}/>,
-    NOT_STARTED: <IoEllipseOutline size={ICON_SIZE}/>,
-    STARTED: <IoContrast size={ICON_SIZE}/>,
-    COMPLETED: <IoCheckmarkCircle size={ICON_SIZE}/>,
-    CANCELLED: <IoCloseCircle size={ICON_SIZE}/>,
-};
 
 const TeamWorkflowStatusModal: React.FC<TeamWorkflowStatusModalProps> = ({}) => {
     const {t} = useTranslation();
@@ -165,7 +158,7 @@ const TeamWorkflowStatusModal: React.FC<TeamWorkflowStatusModalProps> = ({}) => 
                             multiple ? addToSelected(teamWorkflowStatusDto) : pickAndClose(teamWorkflowStatusDto);
                         }}
                     >
-                        {groupIconMap?.[teamWorkflowStatusDto.workflowStateGroup]}
+                        <WorkflowStatusIcon workflowStatus={teamWorkflowStatusDto} size={ICON_SIZE}/>
                         {teamWorkflowStatusDto.name}
                     </Button>
                 ))}
@@ -185,7 +178,7 @@ const TeamWorkflowStatusModal: React.FC<TeamWorkflowStatusModalProps> = ({}) => 
                             className={styles.selectedItemContainer}
                         >
                             <div className={styles.selectedItemName}>
-                                {groupIconMap?.[teamWorkflowStatusDto.workflowStateGroup]}
+                                <WorkflowStatusIcon workflowStatus={teamWorkflowStatusDto} size={ICON_SIZE}/>
                                 {teamWorkflowStatusDto.name}
                             </div>
                             <Button

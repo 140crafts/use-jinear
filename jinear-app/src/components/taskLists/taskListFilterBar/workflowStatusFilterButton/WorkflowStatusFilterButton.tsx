@@ -9,7 +9,7 @@ import type {TeamWorkflowStatusDto} from "@/model/be/jinear-core";
 import {useRetrieveAllFromTeamQuery} from "@/store/api/teamWorkflowStatusApi";
 import {popTeamWorkflowStatusPickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
-import {retrieveTaskStatusIcon} from "@/util/taskIconFactory";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {useTeam} from "../context/TaskListFilterBarContext";
@@ -62,7 +62,6 @@ const WorkflowStatusFilterButton: React.FC<WorkflowStatusFilterButtonProps> = ({
             })
         );
     };
-    const Icon = retrieveTaskStatusIcon(selectedWorkflowStatuses[0]?.workflowStateGroup);
     return (
         <Button
             heightVariant={ButtonHeight.short}
@@ -78,7 +77,7 @@ const WorkflowStatusFilterButton: React.FC<WorkflowStatusFilterButtonProps> = ({
                 <b>
                     {selectedWorkflowStatuses?.length == 1 ? (
                         <div className={styles.singleItem}>
-                            <Icon/>
+                            <WorkflowStatusIcon workflowStatus={selectedWorkflowStatuses[0]}/>
                             {selectedWorkflowStatuses[0]?.name}
                         </div>
                     ) : (

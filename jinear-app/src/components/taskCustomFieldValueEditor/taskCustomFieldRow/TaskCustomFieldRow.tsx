@@ -1,4 +1,4 @@
-import TaskCustomFieldTypeIcon from "@/components/taskCustomFieldTypeIcon/TaskCustomFieldTypeIcon";
+import TaskCustomFieldIcon from "@/components/taskCustomFieldIcon/TaskCustomFieldIcon";
 import type {TaskCustomFieldDto} from "@/model/be/jinear-core";
 import React from "react";
 import styles from "./TaskCustomFieldRow.module.css";
@@ -17,7 +17,7 @@ const TaskCustomFieldRow: React.FC<TaskCustomFieldRowProps> = ({taskCustomField,
         <div className={styles.row}>
             <dt className={styles.fieldName}>
                 <span className={styles.typeIcon}>
-                    <TaskCustomFieldTypeIcon fieldType={taskCustomField.fieldType} size={12}/>
+                    <TaskCustomFieldIcon taskCustomField={taskCustomField} size={12}/>
                 </span>
                 <span className={styles.name} data-tooltip-multiline={nameMayBeClamped ? taskCustomField.name : undefined}>
                     <span className={styles.nameClampedToTwoLines}>{taskCustomField.name}</span>

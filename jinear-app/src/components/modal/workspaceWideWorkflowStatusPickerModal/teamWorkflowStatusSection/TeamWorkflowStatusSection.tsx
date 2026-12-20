@@ -6,7 +6,7 @@ import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {useEffect, useMemo} from "react";
 import {IoCheckmark} from "react-icons/io5";
-import {retrieveTaskStatusIcon} from "@/util/taskIconFactory";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import styles from "./TeamWorkflowStatusSection.module.css";
 
 interface TeamWorkflowStatusSectionProps {
@@ -47,7 +47,6 @@ const TeamWorkflowStatusSection: React.FC<TeamWorkflowStatusSectionProps> = ({te
 
             {statuses.map((teamWorkflowStatusDto) => {
                 const isSelected = selectedIds.indexOf(teamWorkflowStatusDto.teamWorkflowStatusId) != -1;
-                const StatusIcon = retrieveTaskStatusIcon(teamWorkflowStatusDto.workflowStateGroup);
                 return (
                     <Button
                         key={`workspace-wide-workflow-status-${teamWorkflowStatusDto.teamWorkflowStatusId}`}
@@ -56,7 +55,7 @@ const TeamWorkflowStatusSection: React.FC<TeamWorkflowStatusSectionProps> = ({te
                         onClick={() => onToggle(teamWorkflowStatusDto)}
                     >
                         <div className={styles.checkContainer}>{isSelected && <IoCheckmark/>}</div>
-                        <StatusIcon size={STATUS_ICON_SIZE}/>
+                        <WorkflowStatusIcon workflowStatus={teamWorkflowStatusDto} size={STATUS_ICON_SIZE}/>
                         {teamWorkflowStatusDto.name}
                     </Button>
                 );

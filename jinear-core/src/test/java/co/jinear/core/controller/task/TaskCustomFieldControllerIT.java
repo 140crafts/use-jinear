@@ -6,6 +6,7 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldOptionReorderRequest;
@@ -376,6 +377,105 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(updatedField.getRequired()).isTrue();
         assertThat(updatedField.getShowOnCard()).isFalse();
         assertThat(updatedField.getFieldType()).isEqualTo(TaskCustomFieldType.TEXT);
+    }
+
+    @Test
+    void should_define_field_with_icon_and_icon_color() {
+        TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
+        request.setName("Launch");
+        request.setFieldType(TaskCustomFieldType.DATE);
+        request.setIcon(AppIconEnumType.ROCKET);
+        request.setIconColor("2863d9");
+
+        EntityExchangeResult<TaskCustomFieldResponse> result = restTestClient.post()
+                .uri(CUSTOM_FIELD_BASE_URL + "/workspace/{workspaceId}", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TaskCustomFieldResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        TaskCustomFieldDto createdField = result.getResponseBody().getTaskCustomFieldDto();
+        assertThat(createdField.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
+        assertThat(createdField.getIconColor()).isEqualTo("2863d9");
+        List<TaskCustomFieldDto> workspaceFields = retrieveWorkspaceFieldsOnly();
+        TaskCustomFieldDto listedField = workspaceFields.getLast();
+        assertThat(listedField.getTaskCustomFieldId()).isEqualTo(createdField.getTaskCustomFieldId());
+        assertThat(listedField.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
+        assertThat(listedField.getIconColor()).isEqualTo("2863d9");
+    }
+
+    @Test
+    void should_refuse_field_definition_with_invalid_icon_color() {
+        TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
+        request.setName("Launch");
+        request.setFieldType(TaskCustomFieldType.DATE);
+        request.setIconColor("orange");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(CUSTOM_FIELD_BASE_URL + "/workspace/{workspaceId}", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(INVALID_COLOR_ERROR_CODE);
+    }
+
+    @Test
+    void should_set_icon_and_icon_color_with_field_update_and_clear_them_when_next_update_has_none() {
+        TaskCustomFieldUpdateRequest requestWithIconAndIconColor = new TaskCustomFieldUpdateRequest();
+        requestWithIconAndIconColor.setName("Client");
+        requestWithIconAndIconColor.setIcon(AppIconEnumType.BRIEFCASE);
+        requestWithIconAndIconColor.setIconColor("3a9a4f");
+        TaskCustomFieldUpdateRequest requestWithoutIconAndIconColor = new TaskCustomFieldUpdateRequest();
+        requestWithoutIconAndIconColor.setName("Client");
+
+        EntityExchangeResult<TaskCustomFieldResponse> resultWithIconAndIconColor = restTestClient.put()
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", WORKSPACE_TEXT_FIELD_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(requestWithIconAndIconColor)
+                .exchange()
+                .expectBody(TaskCustomFieldResponse.class)
+                .returnResult();
+        TaskCustomFieldDto fieldWithIconAndIconColor = retrieveWorkspaceFieldsOnly().getFirst();
+        EntityExchangeResult<TaskCustomFieldResponse> resultWithoutIconAndIconColor = restTestClient.put()
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", WORKSPACE_TEXT_FIELD_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(requestWithoutIconAndIconColor)
+                .exchange()
+                .expectBody(TaskCustomFieldResponse.class)
+                .returnResult();
+        TaskCustomFieldDto fieldWithoutIconAndIconColor = retrieveWorkspaceFieldsOnly().getFirst();
+
+        assertThat(resultWithIconAndIconColor.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(fieldWithIconAndIconColor.getTaskCustomFieldId()).isEqualTo(WORKSPACE_TEXT_FIELD_ID);
+        assertThat(fieldWithIconAndIconColor.getIcon()).isEqualTo(AppIconEnumType.BRIEFCASE);
+        assertThat(fieldWithIconAndIconColor.getIconColor()).isEqualTo("3a9a4f");
+        assertThat(resultWithoutIconAndIconColor.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(fieldWithoutIconAndIconColor.getIcon()).isNull();
+        assertThat(fieldWithoutIconAndIconColor.getIconColor()).isNull();
+    }
+
+    @Test
+    void should_refuse_field_update_with_invalid_icon_color() {
+        TaskCustomFieldUpdateRequest request = new TaskCustomFieldUpdateRequest();
+        request.setName("Client");
+        request.setIconColor("orange");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", WORKSPACE_TEXT_FIELD_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(INVALID_COLOR_ERROR_CODE);
     }
 
     @Test

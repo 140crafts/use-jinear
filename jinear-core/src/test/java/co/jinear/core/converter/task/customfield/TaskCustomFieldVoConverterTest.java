@@ -1,6 +1,7 @@
 package co.jinear.core.converter.task.customfield;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldOptionRequest;
@@ -45,6 +46,8 @@ class TaskCustomFieldVoConverterTest extends BaseTest {
         request.setMaxDecimalPlaces(2);
         request.setRequired(true);
         request.setShowOnCard(true);
+        request.setIcon(AppIconEnumType.TAG);
+        request.setIconColor("2863d9");
         request.setInitialOptions(List.of(optionRequest));
 
         TaskCustomFieldInitializeVo vo = converter.map(request, "workspace-1", "team-1");
@@ -59,6 +62,8 @@ class TaskCustomFieldVoConverterTest extends BaseTest {
         assertThat(vo.getMaxDecimalPlaces()).isEqualTo(2);
         assertThat(vo.getRequired()).isTrue();
         assertThat(vo.getShowOnCard()).isTrue();
+        assertThat(vo.getIcon()).isEqualTo(AppIconEnumType.TAG);
+        assertThat(vo.getIconColor()).isEqualTo("2863d9");
         assertThat(vo.getInitialOptions()).extracting(TaskCustomFieldOptionVo::getLabel, TaskCustomFieldOptionVo::getColor).containsExactly(tuple("S", "FFAA00"));
     }
 
@@ -83,6 +88,8 @@ class TaskCustomFieldVoConverterTest extends BaseTest {
         request.setMaxDecimalPlaces(1);
         request.setRequired(true);
         request.setShowOnCard(false);
+        request.setIcon(AppIconEnumType.FLAG);
+        request.setIconColor("d9453b");
 
         TaskCustomFieldUpdateVo vo = converter.map(request, "field-1");
 
@@ -93,6 +100,8 @@ class TaskCustomFieldVoConverterTest extends BaseTest {
         assertThat(vo.getMaxDecimalPlaces()).isEqualTo(1);
         assertThat(vo.getRequired()).isTrue();
         assertThat(vo.getShowOnCard()).isFalse();
+        assertThat(vo.getIcon()).isEqualTo(AppIconEnumType.FLAG);
+        assertThat(vo.getIconColor()).isEqualTo("d9453b");
     }
 
     @Test

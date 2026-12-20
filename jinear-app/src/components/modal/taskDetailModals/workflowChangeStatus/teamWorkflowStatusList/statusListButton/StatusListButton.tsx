@@ -1,4 +1,5 @@
 import Button, { ButtonVariants } from "@/components/button";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import type { TeamWorkflowStatusDto } from "@/model/be/jinear-core";
 import { useUpdateTaskWorkflowStatusMutation } from "@/store/api/taskWorkflowStatusApi";
 
@@ -11,20 +12,11 @@ import { useAppDispatch, useTypedSelector } from "@/store";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, { useEffect } from "react";
-import { IoCheckmarkCircle, IoCloseCircle, IoContrast, IoEllipseOutline, IoPauseCircleOutline } from "react-icons/io5";
 import styles from "./StatusListButton.module.css";
 
 interface StatusListButtonProps {
   wfs: TeamWorkflowStatusDto;
 }
-
-const groupIconMap = {
-  BACKLOG: <IoPauseCircleOutline size={20} />,
-  NOT_STARTED: <IoEllipseOutline size={20} />,
-  STARTED: <IoContrast size={20} />,
-  COMPLETED: <IoCheckmarkCircle size={20} />,
-  CANCELLED: <IoCloseCircle size={20} />,
-};
 
 const StatusListButton: React.FC<StatusListButtonProps> = ({ wfs }) => {
   const { t } = useTranslation();
@@ -68,7 +60,7 @@ const StatusListButton: React.FC<StatusListButtonProps> = ({ wfs }) => {
           : null
       }
     >
-      <div className={styles.iconContainer}>{groupIconMap?.[wfs.workflowStateGroup]}</div>
+      <div className={styles.iconContainer}><WorkflowStatusIcon workflowStatus={wfs} size={20} /></div>
       <div className={cn("line-clamp-2", styles.label)}>{wfs.name}</div>
     </Button>
   );
