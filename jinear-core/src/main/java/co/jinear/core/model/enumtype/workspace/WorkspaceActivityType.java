@@ -55,7 +55,15 @@ public enum WorkspaceActivityType {
     NOTEBOOK_VISIBILITY_CHANGED(WorkspaceActivityDomain.NOTEBOOK),
     NOTEBOOK_DELETED(WorkspaceActivityDomain.NOTEBOOK),
     NOTEBOOK_MEMBER_ADDED(WorkspaceActivityDomain.NOTEBOOK),
-    NOTEBOOK_MEMBER_REMOVED(WorkspaceActivityDomain.NOTEBOOK);
+    NOTEBOOK_MEMBER_REMOVED(WorkspaceActivityDomain.NOTEBOOK),
+    MATERIAL_FOLDER_INITIALIZED(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_FILE_UPLOAD_COMPLETED(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_NAME_CHANGED(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_PARENT_MATERIAL_CHANGED(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_ACCESS_TYPE_CHANGED(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_DELETED(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_ACCESS_GIVEN(WorkspaceActivityDomain.MATERIAL),
+    MATERIAL_ACCESS_REVOKED(WorkspaceActivityDomain.MATERIAL);
 
     private final WorkspaceActivityDomain domain;
 }

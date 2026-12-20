@@ -5,5 +5,6 @@ public enum WorkspaceActivityDomain {
     TASK,
     TASK_BOARD,
     NOTE,
-    NOTEBOOK
+    NOTEBOOK,
+    MATERIAL
 }

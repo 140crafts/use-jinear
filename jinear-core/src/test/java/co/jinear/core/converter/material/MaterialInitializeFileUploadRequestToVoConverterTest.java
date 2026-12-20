@@ -22,7 +22,7 @@ class MaterialInitializeFileUploadRequestToVoConverterTest extends BaseTest {
         request.setFileSize(2048L);
         request.setMaterialAccessType(MaterialAccessType.GRAINED);
 
-        MaterialFileInitializeVo result = converter.convert(request, "workspace-1", "owner-1");
+        MaterialFileInitializeVo result = converter.convert(request, "workspace-1", "owner-1", "session-1");
 
         assertThat(result.getName()).isEqualTo("report.pdf");
         assertThat(result.getParentMaterialId()).isEqualTo("folder-1");
@@ -31,6 +31,7 @@ class MaterialInitializeFileUploadRequestToVoConverterTest extends BaseTest {
         assertThat(result.getMaterialAccessType()).isEqualTo(MaterialAccessType.GRAINED);
         assertThat(result.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(result.getOwnerId()).isEqualTo("owner-1");
+        assertThat(result.getOwnerSessionId()).isEqualTo("session-1");
     }
 
     @Test
@@ -39,7 +40,7 @@ class MaterialInitializeFileUploadRequestToVoConverterTest extends BaseTest {
         request.setName("notes.txt");
         request.setFileSize(10L);
 
-        MaterialFileInitializeVo result = converter.convert(request, "workspace-1", "owner-1");
+        MaterialFileInitializeVo result = converter.convert(request, "workspace-1", "owner-1", "session-1");
 
         assertThat(result.getMaterialAccessType()).isEqualTo(MaterialAccessType.OWNER_ONLY);
         assertThat(result.getContentType()).isEqualTo(request.getContentType());

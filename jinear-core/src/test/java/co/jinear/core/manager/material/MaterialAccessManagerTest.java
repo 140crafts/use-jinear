@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 class MaterialAccessManagerTest extends BaseTest {
 
     private static final String CURRENT_ACCOUNT_ID = "account-current";
+    private static final String SESSION_ID = "session-current";
     private static final String TARGET_ACCOUNT_ID = "account-target";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String MATERIAL_ID = "material-1";
@@ -104,6 +105,7 @@ class MaterialAccessManagerTest extends BaseTest {
     void should_give_access_after_change_access_check() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
 
         BaseResponse response = materialAccessManager.giveAccess(MATERIAL_ID, TARGET_ACCOUNT_ID);
@@ -111,10 +113,11 @@ class MaterialAccessManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, materialRetrieveService, workspaceValidator, materialAccessValidationService, materialAccessService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(CURRENT_ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(CURRENT_ACCOUNT_ID, materialDto);
-        inOrder.verify(materialAccessService).giveAccess(MATERIAL_ID, TARGET_ACCOUNT_ID);
+        inOrder.verify(materialAccessService).giveAccess(materialDto, TARGET_ACCOUNT_ID, CURRENT_ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -122,6 +125,7 @@ class MaterialAccessManagerTest extends BaseTest {
     void should_not_give_access_when_account_is_not_in_workspace() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(CURRENT_ACCOUNT_ID, WORKSPACE_ID);
 
@@ -135,6 +139,7 @@ class MaterialAccessManagerTest extends BaseTest {
     void should_not_give_access_when_account_cannot_change_material() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialChangeAccess(CURRENT_ACCOUNT_ID, materialDto);
 
@@ -148,6 +153,7 @@ class MaterialAccessManagerTest extends BaseTest {
     void should_revoke_access_with_a_passive_of_current_account() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         when(passiveService.createUserActionPassive(CURRENT_ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
@@ -156,12 +162,13 @@ class MaterialAccessManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, materialRetrieveService, workspaceValidator, materialAccessValidationService, passiveService, materialAccessService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(CURRENT_ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(CURRENT_ACCOUNT_ID, materialDto);
         inOrder.verify(materialAccessValidationService).validateAccountIsNotMaterialOwner(TARGET_ACCOUNT_ID, materialDto);
         inOrder.verify(passiveService).createUserActionPassive(CURRENT_ACCOUNT_ID);
-        inOrder.verify(materialAccessService).revokeAccess(MATERIAL_ID, TARGET_ACCOUNT_ID, PASSIVE_ID);
+        inOrder.verify(materialAccessService).revokeAccess(materialDto, TARGET_ACCOUNT_ID, PASSIVE_ID, CURRENT_ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -169,6 +176,7 @@ class MaterialAccessManagerTest extends BaseTest {
     void should_not_revoke_access_of_material_owner() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new NotValidException()).when(materialAccessValidationService).validateAccountIsNotMaterialOwner(TARGET_ACCOUNT_ID, materialDto);
 
@@ -182,6 +190,7 @@ class MaterialAccessManagerTest extends BaseTest {
     void should_not_revoke_access_when_account_cannot_change_material() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialChangeAccess(CURRENT_ACCOUNT_ID, materialDto);
 

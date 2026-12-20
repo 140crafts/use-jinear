@@ -16,6 +16,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -48,6 +49,8 @@ class MaterialOperationControllerIT extends BaseIT {
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_VALID_ERROR_CODE = "003";
+    private static final String MATERIAL_ACTIVITY_SQL = "select workspace_id, team_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where material_id = ? and activity_type = ?";
+    private static final String MATERIAL_ACTIVITY_TYPES_SQL = "select activity_type from workspace_activity where material_id = ?";
     private static final long FILE_SIZE_OVER_BASIC_STORAGE_LIMIT = 2L * 1024 * 1024 * 1024;
 
     @Autowired
@@ -65,6 +68,15 @@ class MaterialOperationControllerIT extends BaseIT {
         List<String> parentMaterialIds = jdbcTemplate.queryForList("select parent_material_id from material where name = 'Invoices' and workspace_id = ? and owner_id = ? and material_type = 1 and material_access_type = 0", String.class, WORKSPACE_ID, MEMBER_ACCOUNT_ID);
         assertThat(parentMaterialIds).hasSize(1);
         assertThat(parentMaterialIds.getFirst()).isNull();
+        String materialId = jdbcTemplate.queryForObject("select material_id from material where name = 'Invoices' and workspace_id = ?", String.class, WORKSPACE_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, materialId, "MATERIAL_FOLDER_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("related_object_id", materialId)
+                .containsEntry("new_state", "Invoices");
     }
 
     @Test
@@ -178,6 +190,11 @@ class MaterialOperationControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(retrieveResult.getResponseBody().getMaterialDto().getParentMaterialId()).isEqualTo(DESIGNS_FOLDER_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, REPORT_FILE_ID, "MATERIAL_PARENT_MATERIAL_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", PROJECTS_FOLDER_ID)
+                .containsEntry("new_state", DESIGNS_FOLDER_ID);
     }
 
     @Test
@@ -238,6 +255,11 @@ class MaterialOperationControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(retrieveResult.getResponseBody().getMaterialDto().getName()).isEqualTo("Renamed folder");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, MEMBER_FOLDER_ID, "MATERIAL_NAME_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", "Member folder")
+                .containsEntry("new_state", "Renamed folder");
     }
 
     @Test
@@ -304,6 +326,11 @@ class MaterialOperationControllerIT extends BaseIT {
                 .expectBody(BaseResponse.class)
                 .returnResult();
         assertThat(retrieveResult.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, PROJECTS_FOLDER_ID, "MATERIAL_DELETED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "Projects");
+        assertThat(jdbcTemplate.queryForList(MATERIAL_ACTIVITY_TYPES_SQL, String.class, REPORT_FILE_ID)).isEmpty();
     }
 
     @Test
@@ -334,6 +361,12 @@ class MaterialOperationControllerIT extends BaseIT {
         assertThat(retrieveResult.getResponseBody().getMaterialDto().getMaterialAccessType()).isEqualTo(MaterialAccessType.GRAINED);
         List<String> accountIdsWithAccess = jdbcTemplate.queryForList("select account_id from material_access where material_id = 'it-material-projects' and passive_id is null", String.class);
         assertThat(accountIdsWithAccess).containsExactly(OWNER_ACCOUNT_ID);
+        assertThat(jdbcTemplate.queryForList(MATERIAL_ACTIVITY_TYPES_SQL, String.class, PROJECTS_FOLDER_ID)).containsExactly("MATERIAL_ACCESS_TYPE_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, PROJECTS_FOLDER_ID, "MATERIAL_ACCESS_TYPE_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "WORKSPACE_MEMBERS")
+                .containsEntry("new_state", "GRAINED");
     }
 
     @Test
@@ -431,6 +464,20 @@ class MaterialOperationControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer uploadStatus = jdbcTemplate.queryForObject("select upload_status from media where media_id = 'it-media-draft'", Integer.class);
         assertThat(uploadStatus).isEqualTo(1);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, DRAFT_FILE_ID, "MATERIAL_FILE_UPLOAD_COMPLETED");
+        assertThat(activity)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("new_state", "draft.txt");
+    }
+
+    @Test
+    void should_write_one_upload_completed_activity_when_upload_notification_is_sent_twice() {
+        EntityExchangeResult<BaseResponse> firstResult = notifyUploaded(MEMBER_ACCOUNT_ID, DRAFT_FILE_ID);
+        EntityExchangeResult<BaseResponse> secondResult = notifyUploaded(MEMBER_ACCOUNT_ID, DRAFT_FILE_ID);
+
+        assertThat(firstResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(secondResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(jdbcTemplate.queryForList(MATERIAL_ACTIVITY_TYPES_SQL, String.class, DRAFT_FILE_ID)).containsExactly("MATERIAL_FILE_UPLOAD_COMPLETED");
     }
 
     @Test

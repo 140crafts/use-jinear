@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface MaterialInitializeFolderRequestToVoConverter {
 
-    MaterialFolderInitializeVo convert(MaterialInitializeFolderRequest materialInitializeFolderRequest, String workspaceId, String ownerId);
+    MaterialFolderInitializeVo convert(MaterialInitializeFolderRequest materialInitializeFolderRequest, String workspaceId, String ownerId, String ownerSessionId);
 }

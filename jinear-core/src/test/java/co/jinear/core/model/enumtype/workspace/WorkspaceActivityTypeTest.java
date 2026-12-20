@@ -43,6 +43,16 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.NOTEBOOK_MEMBER_ADDED,
             WorkspaceActivityType.NOTEBOOK_MEMBER_REMOVED
     );
+    private static final List<WorkspaceActivityType> MATERIAL_TYPES = List.of(
+            WorkspaceActivityType.MATERIAL_FOLDER_INITIALIZED,
+            WorkspaceActivityType.MATERIAL_FILE_UPLOAD_COMPLETED,
+            WorkspaceActivityType.MATERIAL_NAME_CHANGED,
+            WorkspaceActivityType.MATERIAL_PARENT_MATERIAL_CHANGED,
+            WorkspaceActivityType.MATERIAL_ACCESS_TYPE_CHANGED,
+            WorkspaceActivityType.MATERIAL_DELETED,
+            WorkspaceActivityType.MATERIAL_ACCESS_GIVEN,
+            WorkspaceActivityType.MATERIAL_ACCESS_REVOKED
+    );
 
     @Test
     void should_put_member_types_in_member_domain() {
@@ -73,12 +83,20 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
+    void should_put_material_types_in_material_domain() {
+        assertThat(MATERIAL_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.MATERIAL);
+    }
+
+    @Test
     void should_put_every_other_type_in_task_domain() {
         List<WorkspaceActivityType> typesOutsideOtherDomains = Arrays.stream(WorkspaceActivityType.values())
                 .filter(type -> !MEMBER_TYPES.contains(type))
                 .filter(type -> !TASK_BOARD_TYPES.contains(type))
                 .filter(type -> !NOTE_TYPES.contains(type))
                 .filter(type -> !NOTEBOOK_TYPES.contains(type))
+                .filter(type -> !MATERIAL_TYPES.contains(type))
                 .toList();
 
         assertThat(typesOutsideOtherDomains)
