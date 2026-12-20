@@ -1,6 +1,7 @@
 package co.jinear.core.controller.workspace;
 
 import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.request.topic.TopicInitializeRequest;
 import co.jinear.core.model.request.workspace.WorkspaceActivityFilterRequest;
 import co.jinear.core.model.response.BaseResponse;
 import com.jayway.jsonpath.DocumentContext;
@@ -20,6 +21,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WorkspaceActivityControllerIT extends BaseIT {
 
     private static final String ACTIVITY_FILTER_URL = "/v1/workspace/activity/filter";
+    private static final String CHANGED_DOMAINS_URL = "/v1/workspace/activity/changed-domains/{workspaceId}";
+    private static final String CHANGED_DOMAINS_WITH_CURSOR_URL = "/v1/workspace/activity/changed-domains/{workspaceId}?cursor={cursor}";
+    private static final String CURSOR_BEFORE_EVERY_ACTIVITY = "0";
+    private static final String TOPIC_URL = "/v1/topic";
+    private static final String TEAM_ID = "it-team";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
@@ -218,6 +224,117 @@ class WorkspaceActivityControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_return_cursor_and_no_changed_domain_when_cursor_is_not_given() {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(CHANGED_DOMAINS_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        DocumentContext body = readJson(result);
+        String cursor = body.read("$.data.cursor");
+        List<String> changedDomains = body.read("$.data.changedDomains");
+        assertThat(cursor).containsOnlyDigits();
+        assertThat(changedDomains).isEmpty();
+    }
+
+    @Test
+    void should_return_domains_of_activities_the_member_can_see_after_cursor() {
+        List<String> changedDomains = retrieveChangedDomains(MEMBER_ACCOUNT_ID, CURSOR_BEFORE_EVERY_ACTIVITY);
+
+        assertThat(changedDomains).containsExactly("MEMBER", "TASK", "TASK_BOARD");
+    }
+
+    @Test
+    void should_return_domains_of_teams_without_membership_and_of_every_notebook_to_workspace_owner() {
+        List<String> changedDomains = retrieveChangedDomains(OWNER_ACCOUNT_ID, CURSOR_BEFORE_EVERY_ACTIVITY);
+
+        assertThat(changedDomains).containsExactly("MEMBER", "TASK", "TASK_BOARD", "NOTE");
+    }
+
+    @Test
+    void should_return_no_changed_domain_when_cursor_of_an_earlier_response_is_after_every_activity() {
+        EntityExchangeResult<JsonNode> firstResult = restTestClient.get()
+                .uri(CHANGED_DOMAINS_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+        String cursorOfFirstResponse = readJson(firstResult).read("$.data.cursor");
+
+        List<String> changedDomains = retrieveChangedDomains(MEMBER_ACCOUNT_ID, cursorOfFirstResponse);
+
+        assertThat(changedDomains).isEmpty();
+    }
+
+    @Test
+    void should_return_domain_of_a_change_to_other_accounts_and_leave_it_out_for_the_session_that_made_it() {
+        EntityExchangeResult<JsonNode> firstResult = restTestClient.get()
+                .uri(CHANGED_DOMAINS_URL, WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+        String cursorBeforeChange = readJson(firstResult).read("$.data.cursor");
+        TopicInitializeRequest topicInitializeRequest = new TopicInitializeRequest();
+        topicInitializeRequest.setWorkspaceId(WORKSPACE_ID);
+        topicInitializeRequest.setTeamId(TEAM_ID);
+        topicInitializeRequest.setName("Frontend");
+        topicInitializeRequest.setTag("FE");
+        restTestClient.post()
+                .uri(TOPIC_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(topicInitializeRequest)
+                .exchange()
+                .expectStatus()
+                .isCreated();
+
+        List<String> changedDomainsOfOwner = retrieveChangedDomains(OWNER_ACCOUNT_ID, cursorBeforeChange);
+        List<String> changedDomainsOfMemberSessionThatMadeTheChange = retrieveChangedDomains(MEMBER_ACCOUNT_ID, cursorBeforeChange);
+
+        assertThat(changedDomainsOfOwner).containsExactly("TOPIC");
+        assertThat(changedDomainsOfMemberSessionThatMadeTheChange).isEmpty();
+    }
+
+    @Test
+    void should_refuse_changed_domains_when_account_is_not_in_workspace() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(CHANGED_DOMAINS_WITH_CURSOR_URL, WORKSPACE_ID, CURSOR_BEFORE_EVERY_ACTIVITY)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_changed_domains_without_session() {
+        EntityExchangeResult<Void> result = restTestClient.get()
+                .uri(CHANGED_DOMAINS_WITH_CURSOR_URL, WORKSPACE_ID, CURSOR_BEFORE_EVERY_ACTIVITY)
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .exchange()
+                .expectBody(Void.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private List<String> retrieveChangedDomains(String accountId, String cursor) {
+        EntityExchangeResult<JsonNode> result = restTestClient.get()
+                .uri(CHANGED_DOMAINS_WITH_CURSOR_URL, WORKSPACE_ID, cursor)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        return readJson(result).read("$.data.changedDomains");
     }
 
     private WorkspaceActivityFilterRequest buildFilterRequest(List<String> teamIdList, List<String> taskIds) {

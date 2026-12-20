@@ -92,4 +92,11 @@
         />
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-589-add-workspace_id-idate-index-to-workspace_activity">
+        <createIndex indexName="workspace_activity_ix_workspace_id_idate" tableName="workspace_activity">
+            <column name="workspace_id"/>
+            <column name="idate"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

@@ -3,6 +3,7 @@ package co.jinear.core.repository;
 import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.entity.workspace.WorkspaceActivity;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
@@ -174,6 +175,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
         assertThat(types).containsExactlyInAnyOrder(
                 WorkspaceActivityType.NOTE_INITIALIZED,
+                WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED,
                 WorkspaceActivityType.TEAM_MEMBER_REMOVED,
                 WorkspaceActivityType.MATERIAL_FOLDER_INITIALIZED,
                 WorkspaceActivityType.MATERIAL_ACCESS_TYPE_CHANGED,
@@ -241,6 +243,39 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
                 .contains(WorkspaceActivityType.TOPIC_INITIALIZED)
                 .doesNotContainNull()
                 .doesNotHaveDuplicates();
+    }
+
+    @Test
+    void should_return_only_types_of_activities_created_after_given_date() {
+        WorkspaceActivity workspaceMemberJoinedActivity = testEntityManager.find(WorkspaceActivity.class, "jpa-was-workspace-member-joined");
+        WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of());
+        searchVo.setCreatedDateAfter(workspaceMemberJoinedActivity.getCreatedDate());
+
+        List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
+
+        assertThat(types).containsExactlyInAnyOrder(WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED, WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED);
+    }
+
+    @Test
+    void should_leave_out_activities_of_given_session_and_keep_activities_without_session() {
+        WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of());
+        searchVo.setPerformedBySessionIdToLeaveOut("jpa-was-session-1");
+
+        List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
+
+        assertThat(types)
+                .contains(WorkspaceActivityType.NOTE_INITIALIZED)
+                .doesNotContain(WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED);
+    }
+
+    @Test
+    void should_keep_activities_of_other_sessions_when_a_session_is_left_out() {
+        WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of());
+        searchVo.setPerformedBySessionIdToLeaveOut("jpa-was-session-2");
+
+        List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
+
+        assertThat(types).contains(WorkspaceActivityType.NOTE_INITIALIZED, WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED);
     }
 
     private void insertActivityWithTypeFromALaterReleasePerformedByViewer() {

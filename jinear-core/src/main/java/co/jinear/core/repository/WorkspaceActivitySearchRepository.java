@@ -47,6 +47,8 @@ public class WorkspaceActivitySearchRepository {
         List<Predicate> predicateList = new ArrayList<>();
         workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, predicateList);
         workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivitySearchVo.getWorkspaceId(), criteriaBuilder, root, predicateList);
+        workspaceActivityCriteriaBuilder.addCreatedDateAfter(workspaceActivitySearchVo.getCreatedDateAfter(), criteriaBuilder, root, predicateList);
+        workspaceActivityCriteriaBuilder.addPerformedBySessionIdIsNot(workspaceActivitySearchVo.getPerformedBySessionIdToLeaveOut(), criteriaBuilder, root, predicateList);
         Predicate visibleToAccountPredicate = retrieveVisibleToAccountPredicate(workspaceActivitySearchVo, criteriaBuilder, criteriaQuery, root);
         predicateList.add(visibleToAccountPredicate);
         return criteriaBuilder.and(predicateList.toArray(Predicate[]::new));

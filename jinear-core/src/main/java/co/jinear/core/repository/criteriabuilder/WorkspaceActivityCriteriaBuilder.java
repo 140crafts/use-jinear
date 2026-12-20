@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -83,6 +84,22 @@ public class WorkspaceActivityCriteriaBuilder {
     public void addWorkspaceId(String workspaceId, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
         if (Objects.nonNull(workspaceId)) {
             Predicate predicate = criteriaBuilder.equal(root.<String>get("workspaceId"), workspaceId);
+            predicateList.add(predicate);
+        }
+    }
+
+    public void addCreatedDateAfter(Date createdDateAfter, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(createdDateAfter)) {
+            Predicate predicate = criteriaBuilder.greaterThan(root.<Date>get(BaseEntity.Fields.createdDate), createdDateAfter);
+            predicateList.add(predicate);
+        }
+    }
+
+    public void addPerformedBySessionIdIsNot(String performedBySessionId, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(performedBySessionId)) {
+            Predicate withoutSession = criteriaBuilder.isNull(root.<String>get("performedBySessionId"));
+            Predicate ofAnotherSession = criteriaBuilder.notEqual(root.<String>get("performedBySessionId"), performedBySessionId);
+            Predicate predicate = criteriaBuilder.or(withoutSession, ofAnotherSession);
             predicateList.add(predicate);
         }
     }

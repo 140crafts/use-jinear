@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -16,4 +17,6 @@ public class WorkspaceActivitySearchVo {
     private String accountIdPerspective;
     private boolean accountWorkspaceAdminOrOwner;
     private List<TeamMemberDto> teamMembershipsOfAccount;
+    private Date createdDateAfter;
+    private String performedBySessionIdToLeaveOut;
 }
