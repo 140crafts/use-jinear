@@ -1,4 +1,8 @@
-import type { WorkspaceActivityFilterRequest, WorkspaceActivityListResponse } from "@/model/be/jinear-core";
+import type {
+  WorkspaceActivityChangedDomainsResponse,
+  WorkspaceActivityFilterRequest,
+  WorkspaceActivityListResponse,
+} from "@/model/be/jinear-core";
 import { api } from "./api";
 
 export const workspaceActivityApi = api.injectEndpoints({
@@ -13,11 +17,22 @@ export const workspaceActivityApi = api.injectEndpoints({
       ],
     }),
     //
+    retrieveWorkspaceActivityChangedDomains: build.mutation<
+      WorkspaceActivityChangedDomainsResponse,
+      { workspaceId: string; cursor?: string }
+    >({
+      query: ({ workspaceId, cursor }) => ({
+        url: `v1/workspace/activity/changed-domains/${workspaceId}`,
+        method: "GET",
+        params: cursor ? { cursor } : undefined,
+      }),
+    }),
+    //
   }),
 });
 
-export const { useFilterWorkspaceActivitiesQuery } = workspaceActivityApi;
+export const { useFilterWorkspaceActivitiesQuery, useRetrieveWorkspaceActivityChangedDomainsMutation } = workspaceActivityApi;
 
 export const {
-  endpoints: { filterWorkspaceActivities },
+  endpoints: { filterWorkspaceActivities, retrieveWorkspaceActivityChangedDomains },
 } = workspaceActivityApi;
