@@ -1,5 +1,6 @@
 package co.jinear.core.service.note.notetag;
 
+import co.jinear.core.model.dto.note.NoteDto;
 import co.jinear.core.model.entity.note.NoteTagAssignment;
 import co.jinear.core.repository.notetag.NoteTagAssignmentRepository;
 import co.jinear.core.service.passive.PassiveService;
@@ -10,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -18,8 +20,10 @@ public class NoteTagAssignmentOperationService {
 
     private final NoteTagAssignmentRepository noteTagAssignmentRepository;
     private final PassiveService passiveService;
+    private final NoteTagActivityService noteTagActivityService;
 
-    public void assign(String noteId, String noteTagId) {
+    public void assign(NoteDto noteDto, String noteTagId, String performedBy, String performedBySessionId) {
+        String noteId = noteDto.getNoteId();
         log.info("Assign note tag has started. noteId: {}, noteTagId: {}", noteId, noteTagId);
         if (noteTagAssignmentRepository.existsByNoteIdAndNoteTagIdAndPassiveIdIsNull(noteId, noteTagId)) {
             log.info("Note tag is already assigned. Skipping. noteId: {}, noteTagId: {}", noteId, noteTagId);
@@ -29,43 +33,46 @@ public class NoteTagAssignmentOperationService {
         assignment.setNoteId(noteId);
         assignment.setNoteTagId(noteTagId);
         noteTagAssignmentRepository.save(assignment);
+        noteTagActivityService.initializeNoteTagAssignedActivity(performedBy, performedBySessionId, noteDto, noteTagId);
     }
 
-    public void unassign(String noteId, String noteTagId, String passiveId) {
+    public void unassign(NoteDto noteDto, String noteTagId, String passiveId, String performedBy, String performedBySessionId) {
+        String noteId = noteDto.getNoteId();
         log.info("Unassign note tag has started. noteId: {}, noteTagId: {}, passiveId: {}", noteId, noteTagId, passiveId);
-        noteTagAssignmentRepository.findFirstByNoteIdAndNoteTagIdAndPassiveIdIsNull(noteId, noteTagId)
-                .ifPresent(assignment -> {
-                    assignment.setPassiveId(passiveId);
-                    noteTagAssignmentRepository.save(assignment);
-                });
+        Optional<NoteTagAssignment> activeAssignment = noteTagAssignmentRepository.findFirstByNoteIdAndNoteTagIdAndPassiveIdIsNull(noteId, noteTagId);
+        activeAssignment.ifPresent(assignment -> remove(assignment, passiveId, noteDto, performedBy, performedBySessionId));
     }
 
     @Transactional
-    public String updateAs(String noteId, List<String> noteTagIds) {
+    public String updateAs(NoteDto noteDto, List<String> noteTagIds, String performedBy, String performedBySessionId) {
+        String noteId = noteDto.getNoteId();
         log.info("Update note tag assignments as has started. noteId: {}, noteTagIds: {}", noteId, NormalizeHelper.listToString(noteTagIds));
         List<NoteTagAssignment> currentAssignments = noteTagAssignmentRepository.findAllByNoteIdAndPassiveIdIsNull(noteId);
-        String passiveId = removeMissing(currentAssignments, noteTagIds);
-        assignNew(noteId, currentAssignments, noteTagIds);
+        String passiveId = removeMissing(currentAssignments, noteTagIds, noteDto, performedBy, performedBySessionId);
+        assignNew(noteDto, currentAssignments, noteTagIds, performedBy, performedBySessionId);
         return passiveId;
     }
 
-    private String removeMissing(List<NoteTagAssignment> currentAssignments, List<String> noteTagIds) {
+    private String removeMissing(List<NoteTagAssignment> currentAssignments, List<String> noteTagIds, NoteDto noteDto, String performedBy, String performedBySessionId) {
         List<NoteTagAssignment> assignmentsToBeRemoved = currentAssignments.stream()
                 .filter(assignment -> !noteTagIds.contains(assignment.getNoteTagId()))
                 .toList();
         String passiveId = assignmentsToBeRemoved.isEmpty() ? null : passiveService.createUserActionPassive();
-        assignmentsToBeRemoved.forEach(assignment -> {
-            assignment.setPassiveId(passiveId);
-            noteTagAssignmentRepository.save(assignment);
-        });
+        assignmentsToBeRemoved.forEach(assignment -> remove(assignment, passiveId, noteDto, performedBy, performedBySessionId));
         return passiveId;
     }
 
-    private void assignNew(String noteId, List<NoteTagAssignment> currentAssignments, List<String> noteTagIds) {
+    private void remove(NoteTagAssignment assignment, String passiveId, NoteDto noteDto, String performedBy, String performedBySessionId) {
+        assignment.setPassiveId(passiveId);
+        noteTagAssignmentRepository.save(assignment);
+        noteTagActivityService.initializeNoteTagUnassignedActivity(performedBy, performedBySessionId, noteDto, assignment.getNoteTagId());
+    }
+
+    private void assignNew(NoteDto noteDto, List<NoteTagAssignment> currentAssignments, List<String> noteTagIds, String performedBy, String performedBySessionId) {
         List<String> alreadyAssignedTagIds = currentAssignments.stream().map(NoteTagAssignment::getNoteTagId).toList();
         noteTagIds.stream()
                 .filter(noteTagId -> !alreadyAssignedTagIds.contains(noteTagId))
-                .forEach(noteTagId -> assign(noteId, noteTagId));
+                .forEach(noteTagId -> assign(noteDto, noteTagId, performedBy, performedBySessionId));
     }
 
     @Transactional

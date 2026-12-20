@@ -26,7 +26,13 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.NOTE_TITLE_CHANGED,
             WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED,
             WorkspaceActivityType.NOTE_PARENT_NOTE_CHANGED,
-            WorkspaceActivityType.NOTE_DELETED
+            WorkspaceActivityType.NOTE_DELETED,
+            WorkspaceActivityType.NOTE_TAG_INITIALIZED,
+            WorkspaceActivityType.NOTE_TAG_NAME_CHANGED,
+            WorkspaceActivityType.NOTE_TAG_COLOR_CHANGED,
+            WorkspaceActivityType.NOTE_TAG_DELETED,
+            WorkspaceActivityType.NOTE_TAG_ASSIGNED,
+            WorkspaceActivityType.NOTE_TAG_UNASSIGNED
     );
     private static final List<WorkspaceActivityType> NOTEBOOK_TYPES = List.of(
             WorkspaceActivityType.NOTEBOOK_INITIALIZED,
@@ -53,7 +59,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
-    void should_put_note_types_in_note_domain() {
+    void should_put_note_and_note_tag_types_in_note_domain() {
         assertThat(NOTE_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.NOTE);
