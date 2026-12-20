@@ -2106,10 +2106,6 @@ const translations = {
         en: "Listing tasks assigned to '${assigneeName}'",
         tr: "Şu kişiye atanan görevler listeleniyor. '${assigneeName}'"
     },
-    assignedToMeTaskListName: {
-        en: "Listing tasks assigned to you",
-        tr: "Sana atanan görevler listeleniyor"
-    },
     taskHasNewUpdates: {
         en: "There has been updates on this task.",
         tr: "Bu görev üzerinde güncellemeler bulunuyor."
@@ -2214,14 +2210,6 @@ const translations = {
     assignedToMeScreenBreadcrumbLabel: {
         en: "Assigned to me",
         tr: "Bana Atananlar"
-    },
-    assignedToMeScreenSubtitleAllTeams: {
-        en: "Listing tasks assigned to you from&nbsp;<b>all teams</b>",
-        tr: "<b>Tüm ekiplerdeki</b>&nbsp;sana atanan görevler listeleniyor"
-    },
-    assignedToMeScreenSubtitleTeamFiltered: {
-        en: "Listing tasks assigned to you from&nbsp;<b>${teamName}</b>",
-        tr: "<b>${teamName}</b>&nbsp;ekibindeki sana atanan görevler listeleniyor"
     },
     lastActivitiesScreenBreadcrumbLabel: {
         en: "Last Activities",
@@ -3331,6 +3319,10 @@ const translations = {
         en: "All Tasks",
         tr: "Tüm Görevler"
     },
+    assignmentsScreenTitle: {
+        en: "Assignments",
+        tr: "Bana Atananlar"
+    },
     mainFeaturesMenuLabelConversations: {
         en: "Messages",
         tr: "Sohbetler"
@@ -3830,14 +3822,6 @@ const translations = {
     calendarDatesSaving: {
         en: "Saving",
         tr: "Kayıt ediliyor"
-    },
-    assignedToMeClearFilterButton: {
-        en: "Clear Filter",
-        tr: "Filtreyi Kaldır"
-    },
-    assignedToMeFilterButton: {
-        en: "Filter",
-        tr: "Filtrele"
     },
     calendarSourceButtonHide: {
         en: "Hide",

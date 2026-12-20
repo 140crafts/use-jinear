@@ -9,3 +9,6 @@ export const allTasksPathWithUndoneFilter = (workspaceUsername: string) =>
 
 export const isOnlyAssigneeTheAccount = (assigneeIds?: string[] | null, accountId?: string | null) =>
     accountId != null && assigneeIds?.length == 1 && assigneeIds[0] == accountId;
+
+export const assignmentsPath = (workspaceUsername: string, accountId: string) =>
+    `${allTasksPath(workspaceUsername)}?assigneeIds=${accountId}`;
