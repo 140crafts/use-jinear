@@ -83,22 +83,6 @@ class AddTaskAttachmentToolTest extends BaseTest {
     }
 
     @Test
-    void should_decode_base64_even_when_it_is_wrapped() throws IOException {
-        uploadSucceeds();
-        McpToolContext context = McpToolFixtures.context();
-        McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"taskId":"task-1","fileName":"chart.png","contentBase64":"iVBO\\nRw=="}
-                """);
-
-        McpToolResult result = addTaskAttachmentTool.call(context, arguments);
-
-        MultipartFile file = uploaded();
-        assertThat(result.isError()).isFalse();
-        assertThat(file.getBytes()).isEqualTo(new byte[]{(byte) 0x89, 'P', 'N', 'G'});
-        assertThat(file.getContentType()).isEqualTo("image/png");
-    }
-
-    @Test
     void should_use_the_explicit_content_type_when_given() {
         uploadSucceeds();
         McpToolContext context = McpToolFixtures.context();
@@ -109,19 +93,6 @@ class AddTaskAttachmentToolTest extends BaseTest {
         addTaskAttachmentTool.call(context, arguments);
 
         assertThat(uploaded().getContentType()).isEqualTo("text/markdown");
-    }
-
-    @Test
-    void should_fall_back_to_a_generic_binary_type_for_an_unknown_extension() {
-        uploadSucceeds();
-        McpToolContext context = McpToolFixtures.context();
-        McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"taskId":"task-1","fileName":"blob.jinearunknown","contentBase64":"AAEC"}
-                """);
-
-        addTaskAttachmentTool.call(context, arguments);
-
-        assertThat(uploaded().getContentType()).isEqualTo("application/octet-stream");
     }
 
     @Test
@@ -138,45 +109,28 @@ class AddTaskAttachmentToolTest extends BaseTest {
     }
 
     @Test
-    void should_return_error_when_both_content_fields_are_given() {
+    void should_throw_mcp_tool_exception_that_points_to_the_presigned_upload_when_text_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"taskId":"task-1","fileName":"a.txt","text":"a","contentBase64":"YQ=="}
+                {"taskId":"task-1","fileName":"chart.png","contentBase64":"iVBORw=="}
                 """);
 
-        McpToolResult result = addTaskAttachmentTool.call(context, arguments);
+        assertThatThrownBy(() -> addTaskAttachmentTool.call(context, arguments))
+                .isInstanceOfSatisfying(McpToolException.class, exception -> {
+                    assertThat(exception.getMessage()).isEqualTo("mcp.error.argument.constraint");
+                    assertThat(exception.getArguments()[0]).isEqualTo("text");
+                    assertThat((String) exception.getArguments()[2]).contains("start_task_attachment_upload");
+                });
 
-        assertThat(result.isError()).isTrue();
-        assertThat(result.getText()).isEqualTo("mcp.error.attachment.one-content");
         verifyNoInteractions(taskMediaManager);
     }
 
     @Test
-    void should_return_error_when_no_content_is_given() {
-        McpToolContext context = McpToolFixtures.context();
-        McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"taskId":"task-1","fileName":"a.txt"}
-                """);
+    void should_declare_text_as_the_only_content_field() {
+        McpToolDefinition definition = addTaskAttachmentTool.definition();
 
-        McpToolResult result = addTaskAttachmentTool.call(context, arguments);
-
-        assertThat(result.isError()).isTrue();
-        assertThat(result.getText()).isEqualTo("mcp.error.attachment.one-content");
-        verifyNoInteractions(taskMediaManager);
-    }
-
-    @Test
-    void should_return_error_when_base64_is_invalid() {
-        McpToolContext context = McpToolFixtures.context();
-        McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"taskId":"task-1","fileName":"a.png","contentBase64":"not base64!"}
-                """);
-
-        McpToolResult result = addTaskAttachmentTool.call(context, arguments);
-
-        assertThat(result.isError()).isTrue();
-        assertThat(result.getText()).isEqualTo("mcp.error.attachment.invalid-base64");
-        verifyNoInteractions(taskMediaManager);
+        assertThat(definition.getInputSchema().getProperties()).containsOnlyKeys("taskId", "fileName", "contentType", "text");
+        assertThat(definition.getInputSchema().getRequired()).containsExactlyInAnyOrder("taskId", "fileName", "text");
     }
 
     @Test
