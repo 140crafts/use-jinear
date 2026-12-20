@@ -8,16 +8,19 @@ import co.jinear.core.model.request.material.MaterialMoveRequest;
 import co.jinear.core.model.request.material.MaterialRenameRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.material.MaterialRetrieveResponse;
+import co.jinear.core.service.media.MediaRetrieveService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 
 @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/material_add.sql"})
 @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/material_revert.sql", "classpath:sql/base_workspace_revert.sql"})
@@ -48,10 +51,15 @@ class MaterialOperationControllerIT extends BaseIT {
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_VALID_ERROR_CODE = "003";
+    private static final String FILE_NOT_IN_STORAGE_ERROR_CODE = "11006";
+    private static final String DRAFT_MEDIA_ID = "it-media-draft";
     private static final long FILE_SIZE_OVER_BASIC_STORAGE_LIMIT = 2L * 1024 * 1024 * 1024;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @MockitoSpyBean
+    private MediaRetrieveService mediaRetrieveService;
 
     @Test
     void should_initialize_folder_in_workspace_root() {
@@ -426,11 +434,25 @@ class MaterialOperationControllerIT extends BaseIT {
 
     @Test
     void should_mark_media_of_uploaded_file_as_completed() {
+        doReturn(true).when(mediaRetrieveService).checkMediaFileExistsInStorage(DRAFT_MEDIA_ID);
+
         EntityExchangeResult<BaseResponse> result = notifyUploaded(MEMBER_ACCOUNT_ID, DRAFT_FILE_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer uploadStatus = jdbcTemplate.queryForObject("select upload_status from media where media_id = 'it-media-draft'", Integer.class);
         assertThat(uploadStatus).isEqualTo(1);
+    }
+
+    @Test
+    void should_refuse_upload_notification_when_file_is_not_in_storage() {
+        doReturn(false).when(mediaRetrieveService).checkMediaFileExistsInStorage(DRAFT_MEDIA_ID);
+
+        EntityExchangeResult<BaseResponse> result = notifyUploaded(MEMBER_ACCOUNT_ID, DRAFT_FILE_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(FILE_NOT_IN_STORAGE_ERROR_CODE);
+        Integer uploadStatus = jdbcTemplate.queryForObject("select upload_status from media where media_id = 'it-media-draft'", Integer.class);
+        assertThat(uploadStatus).isZero();
     }
 
     @Test

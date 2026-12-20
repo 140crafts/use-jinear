@@ -7,12 +7,14 @@ import co.jinear.core.converter.mcp.McpContextViewConverter;
 import co.jinear.core.converter.mcp.McpFileContentTypeConverter;
 import co.jinear.core.converter.mcp.McpLinkConverter;
 import co.jinear.core.converter.mcp.McpNoteEditConverter;
+import co.jinear.core.converter.mcp.McpPresignedUploadConverter;
 import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.converter.richtext.RichTextPlainTextConverter;
 import co.jinear.core.manager.account.AccountContextManager;
 import co.jinear.core.manager.calendar.CalendarEventManager;
 import co.jinear.core.manager.material.MaterialListingManager;
 import co.jinear.core.manager.material.MaterialManager;
+import co.jinear.core.manager.material.MaterialOperationManager;
 import co.jinear.core.manager.mcp.tool.board.AddTaskToBoardTool;
 import co.jinear.core.manager.mcp.tool.board.CreateTaskBoardTool;
 import co.jinear.core.manager.mcp.tool.board.ListTaskBoardsTool;
@@ -20,9 +22,11 @@ import co.jinear.core.manager.mcp.tool.board.ListTopicsTool;
 import co.jinear.core.manager.mcp.tool.calendar.ListCalendarEventsTool;
 import co.jinear.core.manager.mcp.tool.compatibility.FetchTool;
 import co.jinear.core.manager.mcp.tool.compatibility.SearchTool;
+import co.jinear.core.manager.mcp.tool.file.CompleteFileUploadTool;
 import co.jinear.core.manager.mcp.tool.file.GetFileLinkTool;
 import co.jinear.core.manager.mcp.tool.file.ListFilesTool;
 import co.jinear.core.manager.mcp.tool.file.SearchFilesTool;
+import co.jinear.core.manager.mcp.tool.file.StartFileUploadTool;
 import co.jinear.core.manager.mcp.tool.note.AppendToNoteTool;
 import co.jinear.core.manager.mcp.tool.note.CreateNoteTool;
 import co.jinear.core.manager.mcp.tool.note.DeleteNoteTool;
@@ -154,7 +158,7 @@ public final class McpRealCatalog {
                 new AddTaskCommentTool(mock(TaskCommentManager.class)),
                 new ListTaskAttachmentsTool(mock(TaskMediaManager.class), viewConverter, linkConverter),
                 new AddTaskAttachmentTool(mock(TaskMediaManager.class), linkConverter, new McpFileContentTypeConverter()),
-                new StartTaskAttachmentUploadTool(mock(TaskMediaManager.class), new McpFileContentTypeConverter()),
+                new StartTaskAttachmentUploadTool(mock(TaskMediaManager.class), new McpFileContentTypeConverter(), new McpPresignedUploadConverter()),
                 new CompleteTaskAttachmentUploadTool(mock(TaskMediaManager.class), linkConverter),
                 new ListTaskRemindersTool(mock(TaskReminderManager.class), viewConverter),
                 new AddTaskReminderTool(mock(TaskReminderManager.class), viewConverter),
@@ -198,6 +202,8 @@ public final class McpRealCatalog {
                 new ListFilesTool(mock(MaterialListingManager.class), viewConverter),
                 new SearchFilesTool(mock(MaterialListingManager.class), viewConverter),
                 new GetFileLinkTool(mock(MaterialManager.class), linkConverter),
+                new StartFileUploadTool(mock(MaterialOperationManager.class), new McpFileContentTypeConverter(), new McpPresignedUploadConverter()),
+                new CompleteFileUploadTool(mock(MaterialOperationManager.class), viewConverter, linkConverter),
 
                 new ListNotificationsTool(mock(NotificationEventListingManager.class), viewConverter),
                 new GetUnreadNotificationCountTool(mock(NotificationEventListingManager.class)),

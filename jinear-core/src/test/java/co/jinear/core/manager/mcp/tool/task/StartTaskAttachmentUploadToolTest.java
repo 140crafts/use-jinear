@@ -2,6 +2,7 @@ package co.jinear.core.manager.mcp.tool.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.mcp.McpFileContentTypeConverter;
+import co.jinear.core.converter.mcp.McpPresignedUploadConverter;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolFixtures;
 import co.jinear.core.manager.task.TaskMediaManager;
@@ -46,7 +47,7 @@ class StartTaskAttachmentUploadToolTest extends BaseTest {
 
     @BeforeEach
     void setUp() {
-        startTaskAttachmentUploadTool = new StartTaskAttachmentUploadTool(taskMediaManager, new McpFileContentTypeConverter());
+        startTaskAttachmentUploadTool = new StartTaskAttachmentUploadTool(taskMediaManager, new McpFileContentTypeConverter(), new McpPresignedUploadConverter());
     }
 
     @Test

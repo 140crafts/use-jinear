@@ -40,6 +40,7 @@ import co.jinear.core.model.mcp.view.McpCalendarEventView;
 import co.jinear.core.model.mcp.view.McpChecklistItemView;
 import co.jinear.core.model.mcp.view.McpChecklistView;
 import co.jinear.core.model.mcp.view.McpCommentView;
+import co.jinear.core.model.mcp.view.McpFileAcknowledgementView;
 import co.jinear.core.model.mcp.view.McpFileView;
 import co.jinear.core.model.mcp.view.McpMemberView;
 import co.jinear.core.model.mcp.view.McpNoteDetailView;
@@ -306,6 +307,20 @@ public class McpViewConverter {
         view.setContentType(Optional.ofNullable(dto.getMedia()).map(MediaDto::getContentType).orElse(null));
         view.setSize(Optional.ofNullable(dto.getMedia()).map(MediaDto::getSize).orElse(null));
         view.setCreatedAt(instant(dto.getCreatedDate()));
+        return view;
+    }
+
+    public McpFileAcknowledgementView fileAcknowledgement(MaterialDto dto, String url) {
+        McpFileAcknowledgementView view = new McpFileAcknowledgementView();
+        view.setMaterialId(dto.getMaterialId());
+        view.setWorkspaceId(dto.getWorkspaceId());
+        view.setName(dto.getName());
+        view.setParentMaterialId(dto.getParentMaterialId());
+        view.setAccessType(name(dto.getMaterialAccessType()));
+        view.setContentType(Optional.ofNullable(dto.getMedia()).map(MediaDto::getContentType).orElse(null));
+        view.setSize(Optional.ofNullable(dto.getMedia()).map(MediaDto::getSize).orElse(null));
+        view.setUrl(url);
+        view.setOk(Boolean.TRUE);
         return view;
     }
 

@@ -1,6 +1,7 @@
 package co.jinear.core.manager.mcp.tool.task;
 
 import co.jinear.core.converter.mcp.McpFileContentTypeConverter;
+import co.jinear.core.converter.mcp.McpPresignedUploadConverter;
 import co.jinear.core.manager.mcp.tool.McpTool;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolDefinitionBuilder;
@@ -16,11 +17,9 @@ import co.jinear.core.model.mcp.view.McpHttpHeaderView;
 import co.jinear.core.model.mcp.view.McpTaskAttachmentUploadView;
 import co.jinear.core.model.request.media.MediaUploadUrlRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -31,6 +30,7 @@ public class StartTaskAttachmentUploadTool implements McpTool {
 
     private final TaskMediaManager taskMediaManager;
     private final McpFileContentTypeConverter mcpFileContentTypeConverter;
+    private final McpPresignedUploadConverter mcpPresignedUploadConverter;
 
     @Override
     public McpToolDefinition definition() {
@@ -58,10 +58,8 @@ public class StartTaskAttachmentUploadTool implements McpTool {
         request.setContentType(contentType);
         request.setFileSize(input.getSize());
         WaitingMediaResultDto waitingMedia = taskMediaManager.retrieveTaskMediaUploadUrl(input.getTaskId(), request).getWaitingMediaResultDto();
-        List<McpHttpHeaderView> uploadHeaders = List.of(
-                McpHttpHeaderView.of(HttpHeaders.CONTENT_TYPE, contentType),
-                McpHttpHeaderView.of(HttpHeaders.CONTENT_LENGTH, String.valueOf(input.getSize())));
-        String expiresAt = DateTimeFormatter.ISO_INSTANT.format(waitingMedia.getUploadWindowExpiresAt().toInstant());
+        List<McpHttpHeaderView> uploadHeaders = mcpPresignedUploadConverter.signedUploadHeaders(contentType, input.getSize());
+        String expiresAt = mcpPresignedUploadConverter.uploadWindowExpiresAtInUtc(waitingMedia.getUploadWindowExpiresAt());
         return McpToolResult.of(McpTaskAttachmentUploadView.of(input.getTaskId(), waitingMedia.getMediaId(),
                 waitingMedia.getPresignedUrl(), HttpMethod.PUT.name(), uploadHeaders, expiresAt));
     }

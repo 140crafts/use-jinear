@@ -48,7 +48,7 @@ class OauthScopeServiceTest extends BaseTest {
     void should_default_to_every_scope() {
         Set<String> scopes = oauthScopeService.defaultScopes();
 
-        assertThat(scopes).containsExactly("workspace:read", "tasks:read", "tasks:write", "calendar:read", "notes:read", "notes:write", "files:read", "offline_access");
+        assertThat(scopes).containsExactly("workspace:read", "tasks:read", "tasks:write", "calendar:read", "notes:read", "notes:write", "files:read", "files:write", "offline_access");
     }
 
     @Test
