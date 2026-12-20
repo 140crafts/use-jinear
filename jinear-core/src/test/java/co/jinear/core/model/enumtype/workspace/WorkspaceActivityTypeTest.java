@@ -48,6 +48,21 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.NOTEBOOK_MEMBER_ADDED,
             WorkspaceActivityType.NOTEBOOK_MEMBER_REMOVED
     );
+    private static final List<WorkspaceActivityType> TOPIC_TYPES = List.of(
+            WorkspaceActivityType.TOPIC_INITIALIZED,
+            WorkspaceActivityType.TOPIC_NAME_CHANGED,
+            WorkspaceActivityType.TOPIC_TAG_CHANGED,
+            WorkspaceActivityType.TOPIC_COLOR_CHANGED,
+            WorkspaceActivityType.TOPIC_DELETED
+    );
+    private static final List<WorkspaceActivityType> TEAM_WORKFLOW_STATUS_TYPES = List.of(
+            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_INITIALIZED,
+            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_NAME_CHANGED,
+            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_CHANGED,
+            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED,
+            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ORDER_CHANGED,
+            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_REMOVED
+    );
     private static final List<WorkspaceActivityType> MATERIAL_TYPES = List.of(
             WorkspaceActivityType.MATERIAL_FOLDER_INITIALIZED,
             WorkspaceActivityType.MATERIAL_FILE_UPLOAD_COMPLETED,
@@ -88,6 +103,20 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
+    void should_put_topic_types_in_topic_domain() {
+        assertThat(TOPIC_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.TOPIC);
+    }
+
+    @Test
+    void should_put_team_workflow_status_types_in_team_workflow_status_domain() {
+        assertThat(TEAM_WORKFLOW_STATUS_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS);
+    }
+
+    @Test
     void should_put_material_types_in_material_domain() {
         assertThat(MATERIAL_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
@@ -102,6 +131,8 @@ class WorkspaceActivityTypeTest extends BaseTest {
                 .filter(type -> !NOTE_TYPES.contains(type))
                 .filter(type -> !NOTEBOOK_TYPES.contains(type))
                 .filter(type -> !MATERIAL_TYPES.contains(type))
+                .filter(type -> !TOPIC_TYPES.contains(type))
+                .filter(type -> !TEAM_WORKFLOW_STATUS_TYPES.contains(type))
                 .toList();
 
         assertThat(typesOutsideOtherDomains)

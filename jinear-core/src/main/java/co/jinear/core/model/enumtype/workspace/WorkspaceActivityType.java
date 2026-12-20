@@ -72,7 +72,18 @@ public enum WorkspaceActivityType {
     TASK_BOARD_TITLE_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
     TASK_BOARD_DUE_DATE_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
     TASK_BOARD_STATE_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
-    TASK_BOARD_COLOR_CHANGED(WorkspaceActivityDomain.TASK_BOARD);
+    TASK_BOARD_COLOR_CHANGED(WorkspaceActivityDomain.TASK_BOARD),
+    TOPIC_INITIALIZED(WorkspaceActivityDomain.TOPIC),
+    TOPIC_NAME_CHANGED(WorkspaceActivityDomain.TOPIC),
+    TOPIC_TAG_CHANGED(WorkspaceActivityDomain.TOPIC),
+    TOPIC_COLOR_CHANGED(WorkspaceActivityDomain.TOPIC),
+    TOPIC_DELETED(WorkspaceActivityDomain.TOPIC),
+    TEAM_WORKFLOW_STATUS_INITIALIZED(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS),
+    TEAM_WORKFLOW_STATUS_NAME_CHANGED(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS),
+    TEAM_WORKFLOW_STATUS_ICON_CHANGED(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS),
+    TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS),
+    TEAM_WORKFLOW_STATUS_ORDER_CHANGED(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS),
+    TEAM_WORKFLOW_STATUS_REMOVED(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS);
 
     private final WorkspaceActivityDomain domain;
 }
