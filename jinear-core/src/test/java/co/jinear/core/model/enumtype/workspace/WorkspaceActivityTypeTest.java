@@ -14,7 +14,20 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.MEMBER_JOIN,
             WorkspaceActivityType.MEMBER_LEFT,
             WorkspaceActivityType.MEMBER_REMOVED,
-            WorkspaceActivityType.MEMBER_REQUESTED_ACCESS
+            WorkspaceActivityType.MEMBER_REQUESTED_ACCESS,
+            WorkspaceActivityType.TEAM_MEMBER_ADDED,
+            WorkspaceActivityType.TEAM_MEMBER_JOINED,
+            WorkspaceActivityType.TEAM_MEMBER_LEFT,
+            WorkspaceActivityType.TEAM_MEMBER_REMOVED,
+            WorkspaceActivityType.WORKSPACE_MEMBER_JOINED,
+            WorkspaceActivityType.WORKSPACE_MEMBER_LEFT,
+            WorkspaceActivityType.WORKSPACE_MEMBER_REMOVED,
+            WorkspaceActivityType.WORKSPACE_OWNERSHIP_TRANSFERRED
+    );
+    private static final List<WorkspaceActivityType> TEAM_TYPES = List.of(
+            WorkspaceActivityType.TEAM_INITIALIZED,
+            WorkspaceActivityType.TEAM_TASK_VISIBILITY_TYPE_CHANGED,
+            WorkspaceActivityType.TEAM_STATE_CHANGED
     );
     private static final List<WorkspaceActivityType> TASK_BOARD_TYPES = List.of(
             WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,
@@ -93,10 +106,17 @@ class WorkspaceActivityTypeTest extends BaseTest {
     );
 
     @Test
-    void should_put_member_types_in_member_domain() {
+    void should_put_member_team_member_and_workspace_member_types_in_member_domain() {
         assertThat(MEMBER_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.MEMBER);
+    }
+
+    @Test
+    void should_put_team_types_in_team_domain() {
+        assertThat(TEAM_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.TEAM);
     }
 
     @Test
@@ -152,6 +172,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
     void should_put_every_other_type_in_task_domain() {
         List<WorkspaceActivityType> typesOutsideOtherDomains = Arrays.stream(WorkspaceActivityType.values())
                 .filter(type -> !MEMBER_TYPES.contains(type))
+                .filter(type -> !TEAM_TYPES.contains(type))
                 .filter(type -> !TASK_BOARD_TYPES.contains(type))
                 .filter(type -> !NOTE_TYPES.contains(type))
                 .filter(type -> !NOTEBOOK_TYPES.contains(type))

@@ -99,7 +99,18 @@ public enum WorkspaceActivityType {
     TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
     TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
     TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
-    TASK_CUSTOM_FIELD_OPTION_REMOVED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD);
+    TASK_CUSTOM_FIELD_OPTION_REMOVED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
+    TEAM_INITIALIZED(WorkspaceActivityDomain.TEAM),
+    TEAM_TASK_VISIBILITY_TYPE_CHANGED(WorkspaceActivityDomain.TEAM),
+    TEAM_STATE_CHANGED(WorkspaceActivityDomain.TEAM),
+    TEAM_MEMBER_ADDED(WorkspaceActivityDomain.MEMBER),
+    TEAM_MEMBER_JOINED(WorkspaceActivityDomain.MEMBER),
+    TEAM_MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),
+    TEAM_MEMBER_REMOVED(WorkspaceActivityDomain.MEMBER),
+    WORKSPACE_MEMBER_JOINED(WorkspaceActivityDomain.MEMBER),
+    WORKSPACE_MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),
+    WORKSPACE_MEMBER_REMOVED(WorkspaceActivityDomain.MEMBER),
+    WORKSPACE_OWNERSHIP_TRANSFERRED(WorkspaceActivityDomain.MEMBER);
 
     private final WorkspaceActivityDomain domain;
 }

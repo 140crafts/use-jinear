@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface WorkspaceInvitationRespondVoConverter {
 
     @Mapping(source = "request.locale", target = "preferredLocale")
-    WorkspaceInvitationRespondVo convert(WorkspaceMemberInvitationRespondRequest request, Optional<String> optionalCurrentAccountId, @Context AccountRetrieveService accountRetrieveService);
+    WorkspaceInvitationRespondVo convert(WorkspaceMemberInvitationRespondRequest request, Optional<String> optionalCurrentAccountId, String currentAccountSessionId, @Context AccountRetrieveService accountRetrieveService);
 
     @AfterMapping
     default void afterMap(@MappingTarget WorkspaceInvitationRespondVo vo, Optional<String> optionalCurrentAccountId, @Context AccountRetrieveService accountRetrieveService) {
