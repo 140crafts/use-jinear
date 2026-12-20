@@ -1,0 +1,52 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  padding: 0.75rem 0 0.25rem 0;
+  color: var(--c-secondary-shade-1);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-0-op05);
+  border: 1px solid var(--c-primary-shade-0);
+}
+
+.item:hover {
+  background-color: var(--c-primary-shade-0);
+}
+
+.timeRange {
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.startTime {
+  font-weight: 600;
+}
+
+.endTime {
+  color: var(--c-secondary-shade-1);
+}
+
+.emptyDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.emptyDay h3 {
+  margin: 0;
+}

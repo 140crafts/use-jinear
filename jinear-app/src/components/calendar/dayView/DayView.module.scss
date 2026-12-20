@@ -1,0 +1,65 @@
+.container {
+  --calendar-weekdays-header-height: 3.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.dayTitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.5rem 0;
+}
+
+.dayTitle {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.weekday {
+  margin: 0;
+}
+
+.date {
+  color: var(--c-secondary-shade-1);
+}
+
+.eventCount {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-0);
+}
+
+.newTaskButton {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gridAndAgenda {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.grid {
+  --calendar-today-highlight-background: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.agenda {
+  width: 26rem;
+  position: sticky;
+  top: calc(var(--workspace-header-height) + var(--calendar-weekdays-header-height) + 0.5rem);
+  max-height: calc(100vh - var(--workspace-header-height) - var(--calendar-weekdays-header-height) - 1rem);
+  overflow-y: auto;
+  border-left: 1px solid var(--c-primary-shade-0);
+  padding-left: 1rem;
+}
