@@ -13,6 +13,7 @@ import ToDatePickerButton from "./toDatePickerButton/ToDatePickerButton";
 import TeamFilterButton from "./teamFilterButton/TeamFilterButton";
 import TopicFilterButton from "./topicFilterButton/TopicFilterButton";
 import WorkflowStatusFilterButton from "./workflowStatusFilterButton/WorkflowStatusFilterButton";
+import WorkflowStateGroupFilterButton from "./workflowStateGroupFilterButton/WorkflowStateGroupFilterButton";
 import TaskListTitleAndViewType, {
     type TaskDisplayFormat
 } from "@/components/taskLists/taskListTitleAndViewType/TaskListTitleAndViewType.tsx";
@@ -54,15 +55,11 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
                         )}
                         <FromDatePickerButton/>
                         <ToDatePickerButton/>
-                        {!listsTasksOfMultipleTeams && <WorkflowStatusFilterButton/>}
-                        {team && (
-                            <>
-                                <AssigneeFilterButton/>
-                                <CollaboratorFilterButton/>
-                                <OwnerFilterButton/>
-                                <TopicFilterButton/>
-                            </>
-                        )}
+                        {listsTasksOfMultipleTeams ? <WorkflowStateGroupFilterButton/> : <WorkflowStatusFilterButton/>}
+                        <AssigneeFilterButton/>
+                        <CollaboratorFilterButton/>
+                        <OwnerFilterButton/>
+                        {team && <TopicFilterButton/>}
                     </div>
                     {!listsTasksOfMultipleTeams && team && (
                         <TaskListTitleAndViewType

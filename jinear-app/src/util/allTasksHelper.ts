@@ -6,3 +6,6 @@ export const allTasksPath = (workspaceUsername: string) => `/${workspaceUsername
 
 export const allTasksPathWithUndoneFilter = (workspaceUsername: string) =>
     `${allTasksPath(workspaceUsername)}?workflowStateGroups=${UNDONE_WORKFLOW_STATE_GROUPS.join(",")}`;
+
+export const isOnlyAssigneeTheAccount = (assigneeIds?: string[] | null, accountId?: string | null) =>
+    accountId != null && assigneeIds?.length == 1 && assigneeIds[0] == accountId;

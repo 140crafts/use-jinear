@@ -60,9 +60,10 @@ const GenericSelectModal: React.FC<GenericSelectModalProps> = ({
 
   useDebouncedEffect(() => setSearchValue(input), [input], 750);
 
+  const initialSelectionIdsJoined = initialSelectionOnMultiple?.map((element) => element.id).join(",");
   useEffect(() => {
     setSelectedItems(initialSelectionOnMultiple || []);
-  }, [JSON.stringify(initialSelectionOnMultiple)]);
+  }, [initialSelectionIdsJoined]);
 
   useEffect(() => {
     setTimeout(() => {

@@ -14,6 +14,9 @@ import {useListsTasksOfMultipleTeams, useTeam} from "../context/TaskListFilterBa
 import styles from "./QuickFilterBar.module.css";
 import Logger from "@/util/logger";
 import cn from "classnames";
+import {useTypedSelector} from "@/store";
+import {selectCurrentAccountId} from "@/store/slice/accountSlice";
+import {isOnlyAssigneeTheAccount} from "@/util/allTasksHelper";
 
 interface QuickFilterBarProps {
     className?: string
@@ -45,6 +48,8 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
     const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser);
     const workflowStateGroups = useQueryState<TeamWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
     const selectedStatusIdsOrGroups = listsTasksOfMultipleTeams ? workflowStateGroups : workflowStatusIdList;
+    const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
+    const currentAccountId = useTypedSelector(selectCurrentAccountId);
     const timespanStart = useQueryState<Date>("timespanStart", queryStateIsoDateParser);
     const timespanEnd = useQueryState<Date>("timespanEnd", queryStateIsoDateParser);
 
@@ -54,6 +59,7 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
     const isActiveSelected = activeStatusIdsOrGroups && selectedStatusIdsOrGroups && JSON.stringify(activeStatusIdsOrGroups.sort()) == JSON.stringify([...selectedStatusIdsOrGroups].sort());
     const isUndoneSelected = undoneStatusIdsOrGroups && selectedStatusIdsOrGroups && JSON.stringify(undoneStatusIdsOrGroups.sort()) == JSON.stringify([...selectedStatusIdsOrGroups].sort());
     const isBacklogSelected = backlogStatusIdsOrGroups && selectedStatusIdsOrGroups && JSON.stringify(backlogStatusIdsOrGroups.sort()) == JSON.stringify([...selectedStatusIdsOrGroups].sort());
+    const isAssignedToMeSelected = isOnlyAssigneeTheAccount(assigneeIds, currentAccountId);
     const isArchivedSelected = archivedStatusIdsOrGroups && selectedStatusIdsOrGroups && JSON.stringify(archivedStatusIdsOrGroups.sort()) == JSON.stringify([...selectedStatusIdsOrGroups].sort());
 
     logger.log({
@@ -152,6 +158,10 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
         isArchivedSelected ? resetStatusFilter() : setStatusFilter?.(archivedStatusIdsOrGroups);
     };
 
+    const setAssignedToMeAsFiltered = () => {
+        setQueryState("assigneeIds", isAssignedToMeSelected ? undefined : queryStateAnyToStringConverter([currentAccountId]));
+    };
+
     return (
         <div className={cn(styles.container, className)}>
             <Button
@@ -202,6 +212,16 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
             >
                 {t("quickFilterBarArchived")}
             </Button>
+            {listsTasksOfMultipleTeams && currentAccountId && (
+                <Button
+                    className={cn(styles.button, isAssignedToMeSelected && styles.selected)}
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.default}
+                    onClick={setAssignedToMeAsFiltered}
+                >
+                    {t("quickFilterBarAssignedToMe")}
+                </Button>
+            )}
             <Button className={styles.button} heightVariant={ButtonHeight.short} variant={ButtonVariants.default}
                     onClick={resetState}>
                 {t("quickFilterBarClearAll")}

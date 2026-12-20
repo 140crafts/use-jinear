@@ -2559,6 +2559,18 @@ const translations = {
         en: "${count} statuses",
         tr: "${count} durum"
     },
+    taskFilterWorkflowStateGroupFilterButtonEmpty: {
+        en: "Status group",
+        tr: "Durum grubu"
+    },
+    taskFilterWorkflowStateGroupFilterButtonSelected: {
+        en: "${count} status groups",
+        tr: "${count} durum grubu"
+    },
+    taskFilterWorkflowStateGroupPickerTitle: {
+        en: "Status groups",
+        tr: "Durum grupları"
+    },
     taskFilterTeamFilterButtonEmpty: {
         en: "Team",
         tr: "Takım"
@@ -2646,6 +2658,10 @@ const translations = {
     quickFilterBarBacklog: {
         en: "Backlog",
         tr: "Geri Plan"
+    },
+    quickFilterBarAssignedToMe: {
+        en: "Assigned to me",
+        tr: "Bana atanan"
     },
     quickFilterBarClearAll: {
         en: "Clear",
