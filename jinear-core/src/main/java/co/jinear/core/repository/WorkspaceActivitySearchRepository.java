@@ -1,9 +1,140 @@
 package co.jinear.core.repository;
 
+import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
+import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
+import co.jinear.core.model.vo.workspace.WorkspaceActivitySearchVo;
+import co.jinear.core.repository.criteriabuilder.WorkspaceActivityCriteriaBuilder;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
-public interface WorkspaceActivitySearchRepository extends JpaRepository<WorkspaceActivity, String> {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
+@Repository
+@RequiredArgsConstructor
+public class WorkspaceActivitySearchRepository {
+
+    private final EntityManager entityManager;
+    private final WorkspaceActivityCriteriaBuilder workspaceActivityCriteriaBuilder;
+
+    public List<WorkspaceActivityType> searchDistinctTypes(WorkspaceActivitySearchVo workspaceActivitySearchVo) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<WorkspaceActivityType> criteriaQuery = criteriaBuilder.createQuery(WorkspaceActivityType.class);
+        Root<WorkspaceActivity> root = criteriaQuery.from(WorkspaceActivity.class);
+        Predicate searchPredicate = retrieveSearchPredicate(workspaceActivitySearchVo, criteriaBuilder, criteriaQuery, root);
+
+        criteriaQuery.select(root.<WorkspaceActivityType>get("type"));
+        criteriaQuery.distinct(true);
+        criteriaQuery.where(searchPredicate);
+
+        List<WorkspaceActivityType> typesWithNullForTypeFromALaterRelease = entityManager.createQuery(criteriaQuery).getResultList();
+        return typesWithNullForTypeFromALaterRelease.stream()
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private Predicate retrieveSearchPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, CriteriaQuery<?> criteriaQuery, Root<WorkspaceActivity> root) {
+        List<Predicate> predicateList = new ArrayList<>();
+        workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, predicateList);
+        workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivitySearchVo.getWorkspaceId(), criteriaBuilder, root, predicateList);
+        Predicate visibleToAccountPredicate = retrieveVisibleToAccountPredicate(workspaceActivitySearchVo, criteriaBuilder, criteriaQuery, root);
+        predicateList.add(visibleToAccountPredicate);
+        return criteriaBuilder.and(predicateList.toArray(Predicate[]::new));
+    }
+
+    private Predicate retrieveVisibleToAccountPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, CriteriaQuery<?> criteriaQuery, Root<WorkspaceActivity> root) {
+        String accountId = workspaceActivitySearchVo.getAccountIdPerspective();
+        Predicate performedByAccount = workspaceActivityCriteriaBuilder.getPerformedByPredicate(accountId, criteriaBuilder, root);
+        Predicate aboutAccount = workspaceActivityCriteriaBuilder.getRelatedObjectIdPredicate(accountId, criteriaBuilder, root);
+        Predicate ofMaterialReadableByAccount = retrieveActivityOfMaterialReadableByAccountPredicate(workspaceActivitySearchVo, criteriaBuilder, criteriaQuery, root);
+        Predicate ofNotebookReadableByAccount = retrieveActivityOfNotebookReadableByAccountPredicate(workspaceActivitySearchVo, criteriaBuilder, criteriaQuery, root);
+        Predicate ofTeamAccessibleByAccountWithoutTask = retrieveActivityOfTeamAccessibleByAccountWithoutTaskPredicate(workspaceActivitySearchVo, criteriaBuilder, root);
+        Predicate ofTaskVisibleToAccount = retrieveActivityOfTaskVisibleToAccountPredicate(workspaceActivitySearchVo, criteriaBuilder, criteriaQuery, root);
+        Predicate ofWholeWorkspace = retrieveActivityOfWholeWorkspacePredicate(criteriaBuilder, root);
+        return criteriaBuilder.or(
+                performedByAccount,
+                aboutAccount,
+                ofMaterialReadableByAccount,
+                ofNotebookReadableByAccount,
+                ofTeamAccessibleByAccountWithoutTask,
+                ofTaskVisibleToAccount,
+                ofWholeWorkspace);
+    }
+
+    private Predicate retrieveActivityOfMaterialReadableByAccountPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, CriteriaQuery<?> criteriaQuery, Root<WorkspaceActivity> root) {
+        if (workspaceActivitySearchVo.isAccountWorkspaceAdminOrOwner()) {
+            return workspaceActivityCriteriaBuilder.getMaterialIdIsNotNullPredicate(criteriaBuilder, root);
+        }
+        return workspaceActivityCriteriaBuilder.getMaterialReadableByAccountPredicate(workspaceActivitySearchVo.getAccountIdPerspective(), criteriaBuilder, criteriaQuery, root);
+    }
+
+    private Predicate retrieveActivityOfNotebookReadableByAccountPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, CriteriaQuery<?> criteriaQuery, Root<WorkspaceActivity> root) {
+        if (workspaceActivitySearchVo.isAccountWorkspaceAdminOrOwner()) {
+            return workspaceActivityCriteriaBuilder.getNotebookIdIsNotNullPredicate(criteriaBuilder, root);
+        }
+        return workspaceActivityCriteriaBuilder.getNotebookReadableByAccountPredicate(workspaceActivitySearchVo.getAccountIdPerspective(), criteriaBuilder, criteriaQuery, root);
+    }
+
+    private Predicate retrieveActivityOfTeamAccessibleByAccountWithoutTaskPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        Predicate withoutTask = workspaceActivityCriteriaBuilder.getTaskIdIsNullPredicate(criteriaBuilder, root);
+        Predicate ofTeamAccessibleByAccount = retrieveActivityOfTeamAccessibleByAccountPredicate(workspaceActivitySearchVo, criteriaBuilder, root);
+        return criteriaBuilder.and(withoutTask, ofTeamAccessibleByAccount);
+    }
+
+    private Predicate retrieveActivityOfTeamAccessibleByAccountPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        if (workspaceActivitySearchVo.isAccountWorkspaceAdminOrOwner()) {
+            return workspaceActivityCriteriaBuilder.getTeamIdIsNotNullPredicate(criteriaBuilder, root);
+        }
+        List<String> teamIdsOfAccount = workspaceActivitySearchVo.getTeamMembershipsOfAccount().stream()
+                .map(TeamMemberDto::getTeamId)
+                .toList();
+        return workspaceActivityCriteriaBuilder.getTeamIdInListPredicate(teamIdsOfAccount, criteriaBuilder, root);
+    }
+
+    private Predicate retrieveActivityOfTaskVisibleToAccountPredicate(WorkspaceActivitySearchVo workspaceActivitySearchVo, CriteriaBuilder criteriaBuilder, CriteriaQuery<?> criteriaQuery, Root<WorkspaceActivity> root) {
+        List<TeamMemberDto> teamMembershipsOfAccount = workspaceActivitySearchVo.getTeamMembershipsOfAccount();
+        List<String> teamIdsWhereAccountSeesEveryTask = teamMembershipsOfAccount.stream()
+                .filter(this::seesEveryTaskOfTeam)
+                .map(TeamMemberDto::getTeamId)
+                .toList();
+        List<String> teamIdsWhereAccountSeesOnlyOwnedOrAssignedTasks = teamMembershipsOfAccount.stream()
+                .filter(this::seesOnlyOwnedOrAssignedTasksOfTeam)
+                .map(TeamMemberDto::getTeamId)
+                .toList();
+
+        Predicate withTask = workspaceActivityCriteriaBuilder.getTaskIdIsNotNullPredicate(criteriaBuilder, root);
+        Predicate ofTeamWhereAccountSeesEveryTask = workspaceActivityCriteriaBuilder.getTeamIdInListPredicate(teamIdsWhereAccountSeesEveryTask, criteriaBuilder, root);
+        Predicate ofTeamWhereAccountSeesOnlyOwnedOrAssignedTasks = workspaceActivityCriteriaBuilder.getTeamIdInListPredicate(teamIdsWhereAccountSeesOnlyOwnedOrAssignedTasks, criteriaBuilder, root);
+        Predicate ofTaskOwnedByOrAssignedToAccount = workspaceActivityCriteriaBuilder.getTaskOwnedByOrAssignedToAccountPredicate(workspaceActivitySearchVo.getAccountIdPerspective(), criteriaBuilder, criteriaQuery, root);
+        Predicate ofOwnedOrAssignedTaskOfRestrictedTeam = criteriaBuilder.and(ofTeamWhereAccountSeesOnlyOwnedOrAssignedTasks, ofTaskOwnedByOrAssignedToAccount);
+        Predicate ofTaskVisibleByTeamRule = criteriaBuilder.or(ofTeamWhereAccountSeesEveryTask, ofOwnedOrAssignedTaskOfRestrictedTeam);
+        return criteriaBuilder.and(withTask, ofTaskVisibleByTeamRule);
+    }
+
+    private Predicate retrieveActivityOfWholeWorkspacePredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        Predicate withoutTeam = workspaceActivityCriteriaBuilder.getTeamIdIsNullPredicate(criteriaBuilder, root);
+        Predicate typeInDomainsWithActivitiesOfWholeWorkspace = workspaceActivityCriteriaBuilder.getTypeInDomainsWithActivitiesOfWholeWorkspacePredicate(root);
+        return criteriaBuilder.and(withoutTeam, typeInDomainsWithActivitiesOfWholeWorkspace);
+    }
+
+    private boolean seesEveryTaskOfTeam(TeamMemberDto teamMemberDto) {
+        TeamDto teamDto = teamMemberDto.getTeam();
+        boolean taskVisibilityRestricted = TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS.equals(teamDto.getTaskVisibility());
+        boolean teamAdmin = TeamMemberRoleType.ADMIN.equals(teamMemberDto.getRole());
+        return !taskVisibilityRestricted || teamAdmin;
+    }
+
+    private boolean seesOnlyOwnedOrAssignedTasksOfTeam(TeamMemberDto teamMemberDto) {
+        return !seesEveryTaskOfTeam(teamMemberDto);
+    }
 }

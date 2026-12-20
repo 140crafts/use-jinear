@@ -1,13 +1,25 @@
 package co.jinear.core.repository.criteriabuilder;
 
+import co.jinear.core.model.entity.BaseEntity;
+import co.jinear.core.model.entity.material.Material;
+import co.jinear.core.model.entity.material.MaterialAccess;
+import co.jinear.core.model.entity.note.Notebook;
+import co.jinear.core.model.entity.note.NotebookMember;
+import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
+import co.jinear.core.model.enumtype.material.MaterialAccessType;
+import co.jinear.core.model.enumtype.notebook.NotebookVisibilityType;
+import co.jinear.core.model.enumtype.workspace.WorkspaceActivityDomain;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
+import jakarta.persistence.criteria.AbstractQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -48,6 +60,14 @@ public class WorkspaceActivityCriteriaBuilder {
             WorkspaceActivityType.TASK_BOARD_ENTRY_REMOVED,
             WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE,
             WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD
+    );
+    private static final List<WorkspaceActivityDomain> DOMAINS_WITH_ACTIVITIES_OF_WHOLE_WORKSPACE = List.of(
+            WorkspaceActivityDomain.MEMBER,
+            WorkspaceActivityDomain.TASK_CUSTOM_FIELD
+    );
+    private static final List<MaterialAccessType> MATERIAL_ACCESS_TYPES_READABLE_BY_EVERY_WORKSPACE_MEMBER = List.of(
+            MaterialAccessType.WORKSPACE_MEMBERS,
+            MaterialAccessType.ANYONE_WITH_LINK
     );
 
     public void addPassiveIdIsNull(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
@@ -122,5 +142,119 @@ public class WorkspaceActivityCriteriaBuilder {
             return in;
         }
         return null;
+    }
+
+    public Predicate getPerformedByPredicate(String performedBy, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.equal(root.<String>get("performedBy"), performedBy);
+    }
+
+    public Predicate getRelatedObjectIdPredicate(String relatedObjectId, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.equal(root.<String>get("relatedObjectId"), relatedObjectId);
+    }
+
+    public Predicate getMaterialIdIsNotNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.isNotNull(root.<String>get("materialId"));
+    }
+
+    public Predicate getNotebookIdIsNotNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.isNotNull(root.<String>get("notebookId"));
+    }
+
+    public Predicate getTeamIdIsNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.isNull(root.<String>get("teamId"));
+    }
+
+    public Predicate getTeamIdIsNotNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.isNotNull(root.<String>get("teamId"));
+    }
+
+    public Predicate getTaskIdIsNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.isNull(root.<String>get("taskId"));
+    }
+
+    public Predicate getTaskIdIsNotNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        return criteriaBuilder.isNotNull(root.<String>get("taskId"));
+    }
+
+    public Predicate getTeamIdInListPredicate(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        if (teamIdList.isEmpty()) {
+            return criteriaBuilder.disjunction();
+        }
+        return root.<String>get("teamId").in(teamIdList);
+    }
+
+    public Predicate getTypeInDomainsWithActivitiesOfWholeWorkspacePredicate(Root<WorkspaceActivity> root) {
+        List<WorkspaceActivityType> typesOfWholeWorkspace = Arrays.stream(WorkspaceActivityType.values())
+                .filter(this::isInDomainWithActivitiesOfWholeWorkspace)
+                .toList();
+        return root.<WorkspaceActivityType>get("type").in(typesOfWholeWorkspace);
+    }
+
+    public Predicate getMaterialReadableByAccountPredicate(String accountId, CriteriaBuilder criteriaBuilder, AbstractQuery<?> query, Root<WorkspaceActivity> root) {
+        Subquery<String> materialSubquery = query.subquery(String.class);
+        Root<Material> materialRoot = materialSubquery.from(Material.class);
+        Predicate materialOfActivity = criteriaBuilder.equal(materialRoot.<String>get(Material.Fields.materialId), root.<String>get("materialId"));
+        Predicate accountIsOwner = criteriaBuilder.equal(materialRoot.<String>get(Material.Fields.ownerId), accountId);
+        Predicate readableByEveryWorkspaceMember = materialRoot.<MaterialAccessType>get(Material.Fields.materialAccessType).in(MATERIAL_ACCESS_TYPES_READABLE_BY_EVERY_WORKSPACE_MEMBER);
+        Predicate accessTypeIsGrained = criteriaBuilder.equal(materialRoot.<MaterialAccessType>get(Material.Fields.materialAccessType), MaterialAccessType.GRAINED);
+        Predicate accountHasMaterialAccess = getActiveMaterialAccessExistsPredicate(accountId, criteriaBuilder, materialSubquery, materialRoot);
+        Predicate grainedAccessGivenToAccount = criteriaBuilder.and(accessTypeIsGrained, accountHasMaterialAccess);
+        Predicate readableByAccount = criteriaBuilder.or(accountIsOwner, readableByEveryWorkspaceMember, grainedAccessGivenToAccount);
+        materialSubquery.select(materialRoot.<String>get(Material.Fields.materialId));
+        materialSubquery.where(materialOfActivity, readableByAccount);
+        return criteriaBuilder.exists(materialSubquery);
+    }
+
+    public Predicate getNotebookReadableByAccountPredicate(String accountId, CriteriaBuilder criteriaBuilder, AbstractQuery<?> query, Root<WorkspaceActivity> root) {
+        Subquery<String> notebookSubquery = query.subquery(String.class);
+        Root<Notebook> notebookRoot = notebookSubquery.from(Notebook.class);
+        Predicate notebookOfActivity = criteriaBuilder.equal(notebookRoot.<String>get(Notebook.Fields.notebookId), root.<String>get("notebookId"));
+        Predicate accountIsOwner = criteriaBuilder.equal(notebookRoot.<String>get(Notebook.Fields.ownerId), accountId);
+        Predicate publicWithinWorkspace = criteriaBuilder.equal(notebookRoot.<NotebookVisibilityType>get(Notebook.Fields.visibility), NotebookVisibilityType.PUBLIC_WITHIN_WORKSPACE);
+        Predicate visibilityIsShared = criteriaBuilder.equal(notebookRoot.<NotebookVisibilityType>get(Notebook.Fields.visibility), NotebookVisibilityType.SHARED);
+        Predicate accountIsNotebookMember = getActiveNotebookMemberExistsPredicate(accountId, criteriaBuilder, notebookSubquery, notebookRoot);
+        Predicate sharedWithAccount = criteriaBuilder.and(visibilityIsShared, accountIsNotebookMember);
+        Predicate readableByAccount = criteriaBuilder.or(accountIsOwner, publicWithinWorkspace, sharedWithAccount);
+        notebookSubquery.select(notebookRoot.<String>get(Notebook.Fields.notebookId));
+        notebookSubquery.where(notebookOfActivity, readableByAccount);
+        return criteriaBuilder.exists(notebookSubquery);
+    }
+
+    public Predicate getTaskOwnedByOrAssignedToAccountPredicate(String accountId, CriteriaBuilder criteriaBuilder, AbstractQuery<?> query, Root<WorkspaceActivity> root) {
+        Subquery<String> taskSubquery = query.subquery(String.class);
+        Root<Task> taskRoot = taskSubquery.from(Task.class);
+        Predicate taskOfActivity = criteriaBuilder.equal(taskRoot.<String>get("taskId"), root.<String>get("taskId"));
+        Predicate accountIsOwner = criteriaBuilder.equal(taskRoot.<String>get("ownerId"), accountId);
+        Predicate accountIsAssignee = criteriaBuilder.equal(taskRoot.<String>get("assignedTo"), accountId);
+        Predicate ownedByOrAssignedToAccount = criteriaBuilder.or(accountIsOwner, accountIsAssignee);
+        taskSubquery.select(taskRoot.<String>get("taskId"));
+        taskSubquery.where(taskOfActivity, ownedByOrAssignedToAccount);
+        return criteriaBuilder.exists(taskSubquery);
+    }
+
+    private Predicate getActiveMaterialAccessExistsPredicate(String accountId, CriteriaBuilder criteriaBuilder, Subquery<String> materialSubquery, Root<Material> materialRoot) {
+        Subquery<String> materialAccessSubquery = materialSubquery.subquery(String.class);
+        Root<MaterialAccess> materialAccessRoot = materialAccessSubquery.from(MaterialAccess.class);
+        Predicate accessOfMaterial = criteriaBuilder.equal(materialAccessRoot.<String>get(MaterialAccess.Fields.materialId), materialRoot.<String>get(Material.Fields.materialId));
+        Predicate accessOfAccount = criteriaBuilder.equal(materialAccessRoot.<String>get(MaterialAccess.Fields.accountId), accountId);
+        Predicate accessIsActive = criteriaBuilder.isNull(materialAccessRoot.<String>get(BaseEntity.Fields.passiveId));
+        materialAccessSubquery.select(materialAccessRoot.<String>get(MaterialAccess.Fields.materialAccessId));
+        materialAccessSubquery.where(accessOfMaterial, accessOfAccount, accessIsActive);
+        return criteriaBuilder.exists(materialAccessSubquery);
+    }
+
+    private Predicate getActiveNotebookMemberExistsPredicate(String accountId, CriteriaBuilder criteriaBuilder, Subquery<String> notebookSubquery, Root<Notebook> notebookRoot) {
+        Subquery<String> notebookMemberSubquery = notebookSubquery.subquery(String.class);
+        Root<NotebookMember> notebookMemberRoot = notebookMemberSubquery.from(NotebookMember.class);
+        Predicate memberOfNotebook = criteriaBuilder.equal(notebookMemberRoot.<String>get("notebookId"), notebookRoot.<String>get(Notebook.Fields.notebookId));
+        Predicate memberIsAccount = criteriaBuilder.equal(notebookMemberRoot.<String>get("accountId"), accountId);
+        Predicate memberIsActive = criteriaBuilder.isNull(notebookMemberRoot.<String>get(BaseEntity.Fields.passiveId));
+        notebookMemberSubquery.select(notebookMemberRoot.<String>get("notebookMemberId"));
+        notebookMemberSubquery.where(memberOfNotebook, memberIsAccount, memberIsActive);
+        return criteriaBuilder.exists(notebookMemberSubquery);
+    }
+
+    private boolean isInDomainWithActivitiesOfWholeWorkspace(WorkspaceActivityType type) {
+        return DOMAINS_WITH_ACTIVITIES_OF_WHOLE_WORKSPACE.contains(type.getDomain());
     }
 }
