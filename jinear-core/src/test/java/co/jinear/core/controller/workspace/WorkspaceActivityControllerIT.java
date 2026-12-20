@@ -29,6 +29,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
     private static final String MEMBER_JOIN_ACTIVITY_ID = "it-activity-member-join";
     private static final String TASK_TITLE_ACTIVITY_ID = "it-activity-task-title";
     private static final String PRIVATE_TEAM_ACTIVITY_ID = "it-activity-private-team";
+    private static final String NOTE_TITLE_ACTIVITY_ID = "it-activity-note-title";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
     @Test
@@ -68,6 +69,23 @@ class WorkspaceActivityControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         List<String> activityIds = readJson(result).read("$.data.content[*].workspaceActivityId");
         assertThat(activityIds).containsExactlyInAnyOrder(MEMBER_JOIN_ACTIVITY_ID, TASK_TITLE_ACTIVITY_ID, PRIVATE_TEAM_ACTIVITY_ID);
+    }
+
+    @Test
+    void should_not_list_activity_that_has_no_team() {
+        WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
+
+        EntityExchangeResult<JsonNode> result = restTestClient.post()
+                .uri(ACTIVITY_FILTER_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<String> activityIds = readJson(result).read("$.data.content[*].workspaceActivityId");
+        assertThat(activityIds).doesNotContain(NOTE_TITLE_ACTIVITY_ID);
     }
 
     @Test

@@ -10,7 +10,6 @@ public enum WorkspaceActivityType {
     MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),
     MEMBER_REMOVED(WorkspaceActivityDomain.MEMBER),
     MEMBER_REQUESTED_ACCESS(WorkspaceActivityDomain.MEMBER),
-    //task stuff
     TASK_INITIALIZED(WorkspaceActivityDomain.TASK),
     TASK_CLOSED(WorkspaceActivityDomain.TASK),
     EDIT_TASK_TITLE(WorkspaceActivityDomain.TASK),
@@ -35,11 +34,22 @@ public enum WorkspaceActivityType {
     ATTACHMENT_DELETED(WorkspaceActivityDomain.TASK),
     TASK_PROJECT_ASSIGNMENT_UPDATE(WorkspaceActivityDomain.TASK),
     TASK_MILESTONE_ASSIGNMENT_UPDATE(WorkspaceActivityDomain.TASK),
-    //task-board-entry
     TASK_BOARD_ENTRY_INIT(WorkspaceActivityDomain.TASK_BOARD),
     TASK_BOARD_ENTRY_REMOVED(WorkspaceActivityDomain.TASK_BOARD),
     TASK_BOARD_ENTRY_ORDER_CHANGE(WorkspaceActivityDomain.TASK_BOARD),
-    TASK_UPDATE_CUSTOM_FIELD(WorkspaceActivityDomain.TASK);
+    TASK_UPDATE_CUSTOM_FIELD(WorkspaceActivityDomain.TASK),
+    NOTE_INITIALIZED(WorkspaceActivityDomain.NOTE),
+    NOTE_TITLE_CHANGED(WorkspaceActivityDomain.NOTE),
+    NOTE_NOTEBOOK_CHANGED(WorkspaceActivityDomain.NOTE),
+    NOTE_PARENT_NOTE_CHANGED(WorkspaceActivityDomain.NOTE),
+    NOTE_DELETED(WorkspaceActivityDomain.NOTE),
+    NOTEBOOK_INITIALIZED(WorkspaceActivityDomain.NOTEBOOK),
+    NOTEBOOK_TITLE_CHANGED(WorkspaceActivityDomain.NOTEBOOK),
+    NOTEBOOK_DESCRIPTION_CHANGED(WorkspaceActivityDomain.NOTEBOOK),
+    NOTEBOOK_VISIBILITY_CHANGED(WorkspaceActivityDomain.NOTEBOOK),
+    NOTEBOOK_DELETED(WorkspaceActivityDomain.NOTEBOOK),
+    NOTEBOOK_MEMBER_ADDED(WorkspaceActivityDomain.NOTEBOOK),
+    NOTEBOOK_MEMBER_REMOVED(WorkspaceActivityDomain.NOTEBOOK);
 
     private final WorkspaceActivityDomain domain;
 }

@@ -21,6 +21,22 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.TASK_BOARD_ENTRY_REMOVED,
             WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE
     );
+    private static final List<WorkspaceActivityType> NOTE_TYPES = List.of(
+            WorkspaceActivityType.NOTE_INITIALIZED,
+            WorkspaceActivityType.NOTE_TITLE_CHANGED,
+            WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED,
+            WorkspaceActivityType.NOTE_PARENT_NOTE_CHANGED,
+            WorkspaceActivityType.NOTE_DELETED
+    );
+    private static final List<WorkspaceActivityType> NOTEBOOK_TYPES = List.of(
+            WorkspaceActivityType.NOTEBOOK_INITIALIZED,
+            WorkspaceActivityType.NOTEBOOK_TITLE_CHANGED,
+            WorkspaceActivityType.NOTEBOOK_DESCRIPTION_CHANGED,
+            WorkspaceActivityType.NOTEBOOK_VISIBILITY_CHANGED,
+            WorkspaceActivityType.NOTEBOOK_DELETED,
+            WorkspaceActivityType.NOTEBOOK_MEMBER_ADDED,
+            WorkspaceActivityType.NOTEBOOK_MEMBER_REMOVED
+    );
 
     @Test
     void should_put_member_types_in_member_domain() {
@@ -37,13 +53,29 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
+    void should_put_note_types_in_note_domain() {
+        assertThat(NOTE_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.NOTE);
+    }
+
+    @Test
+    void should_put_notebook_types_in_notebook_domain() {
+        assertThat(NOTEBOOK_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.NOTEBOOK);
+    }
+
+    @Test
     void should_put_every_other_type_in_task_domain() {
-        List<WorkspaceActivityType> typesOutsideMemberAndTaskBoard = Arrays.stream(WorkspaceActivityType.values())
+        List<WorkspaceActivityType> typesOutsideOtherDomains = Arrays.stream(WorkspaceActivityType.values())
                 .filter(type -> !MEMBER_TYPES.contains(type))
                 .filter(type -> !TASK_BOARD_TYPES.contains(type))
+                .filter(type -> !NOTE_TYPES.contains(type))
+                .filter(type -> !NOTEBOOK_TYPES.contains(type))
                 .toList();
 
-        assertThat(typesOutsideMemberAndTaskBoard)
+        assertThat(typesOutsideOtherDomains)
                 .isNotEmpty()
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.TASK);

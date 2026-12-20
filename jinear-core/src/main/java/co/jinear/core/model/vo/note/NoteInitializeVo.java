@@ -13,6 +13,7 @@ public class NoteInitializeVo {
     private String notebookId;
     private String workspaceId;
     private String ownerId;
+    private String ownerSessionId;
     private String parentNoteId;
     private String title;
     @ToString.Exclude

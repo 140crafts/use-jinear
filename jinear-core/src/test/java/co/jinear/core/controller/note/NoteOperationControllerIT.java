@@ -16,6 +16,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,6 +46,8 @@ class NoteOperationControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NOTE_PASSIVE_ID_SQL = "SELECT passive_id FROM note WHERE note_id = ?";
+    private static final String NOTE_ACTIVITY_SQL = "SELECT workspace_id, team_id, notebook_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state FROM workspace_activity WHERE note_id = ? AND activity_type = ?";
+    private static final String NOTE_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE note_id = ?";
     private static final String COUNT_ACTIVE_TAG_ASSIGNMENTS_OF_NOTE_SQL = "SELECT COUNT(*) FROM note_tag_assignment WHERE note_id = ? AND passive_id IS NULL";
     private static final ParameterizedTypeReference<PageDtoResponse<NoteDto>> NOTE_PAGE = new ParameterizedTypeReference<>() {
     };
@@ -142,6 +145,16 @@ class NoteOperationControllerIT extends BaseIT {
         assertThat(updateResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(noteDto.getTitle()).isEqualTo("Roadmap 2027");
         assertThat(noteDto.getOwnerId()).isEqualTo(OWNER_ACCOUNT_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_ACTIVITY_SQL, ROOT_NOTE_ID, "NOTE_TITLE_CHANGED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("related_object_id", ROOT_NOTE_ID)
+                .containsEntry("old_state", "Roadmap")
+                .containsEntry("new_state", "Roadmap 2027");
     }
 
     @Test
@@ -268,6 +281,13 @@ class NoteOperationControllerIT extends BaseIT {
         assertThat(grandchildNoteDto.getNotebookId()).isEqualTo(PRIVATE_NOTEBOOK_ID);
         assertThat(grandchildNoteDto.getParentNoteId()).isEqualTo(CHILD_NOTE_ID);
         assertThat(childrenOfRootNote).isEmpty();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_ACTIVITY_SQL, CHILD_NOTE_ID, "NOTE_NOTEBOOK_CHANGED");
+        assertThat(activity)
+                .containsEntry("notebook_id", PRIVATE_NOTEBOOK_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("new_state", PRIVATE_NOTEBOOK_ID);
+        assertThat(jdbcTemplate.queryForList(NOTE_ACTIVITY_TYPES_SQL, String.class, GRANDCHILD_NOTE_ID)).isEmpty();
     }
 
     @Test
@@ -328,6 +348,12 @@ class NoteOperationControllerIT extends BaseIT {
 
         assertThat(moveResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(noteDto.getParentNoteId()).isNull();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_ACTIVITY_SQL, GRANDCHILD_NOTE_ID, "NOTE_PARENT_NOTE_CHANGED");
+        assertThat(activity)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", CHILD_NOTE_ID)
+                .containsEntry("new_state", null);
     }
 
     @Test
@@ -402,6 +428,12 @@ class NoteOperationControllerIT extends BaseIT {
         assertThat(jdbcTemplate.queryForObject(NOTE_PASSIVE_ID_SQL, String.class, GRANDCHILD_NOTE_ID)).isEqualTo(rootPassiveId);
         assertThat(jdbcTemplate.queryForObject(NOTE_PASSIVE_ID_SQL, String.class, SECOND_ROOT_NOTE_ID)).isNull();
         assertThat(jdbcTemplate.queryForObject(COUNT_ACTIVE_TAG_ASSIGNMENTS_OF_NOTE_SQL, Long.class, ROOT_NOTE_ID)).isZero();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_ACTIVITY_SQL, ROOT_NOTE_ID, "NOTE_DELETED");
+        assertThat(activity)
+                .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "Roadmap");
+        assertThat(jdbcTemplate.queryForList(NOTE_ACTIVITY_TYPES_SQL, String.class, CHILD_NOTE_ID)).isEmpty();
     }
 
     @Test

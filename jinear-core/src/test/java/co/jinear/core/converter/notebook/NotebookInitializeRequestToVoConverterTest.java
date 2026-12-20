@@ -26,13 +26,14 @@ class NotebookInitializeRequestToVoConverterTest extends BaseTest {
         notebookInitializeRequest.setDescription("Product notes");
         notebookInitializeRequest.setVisibility(NotebookVisibilityType.SHARED);
 
-        NotebookInitializeVo notebookInitializeVo = notebookInitializeRequestToVoConverter.convert(notebookInitializeRequest, "workspace-1", "account-1");
+        NotebookInitializeVo notebookInitializeVo = notebookInitializeRequestToVoConverter.convert(notebookInitializeRequest, "workspace-1", "account-1", "session-1");
 
         assertThat(notebookInitializeVo.getTitle()).isEqualTo("Product");
         assertThat(notebookInitializeVo.getDescription()).isEqualTo("Product notes");
         assertThat(notebookInitializeVo.getVisibility()).isEqualTo(NotebookVisibilityType.SHARED);
         assertThat(notebookInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(notebookInitializeVo.getOwnerId()).isEqualTo("account-1");
+        assertThat(notebookInitializeVo.getOwnerSessionId()).isEqualTo("session-1");
     }
 
     @Test
@@ -40,7 +41,7 @@ class NotebookInitializeRequestToVoConverterTest extends BaseTest {
         NotebookInitializeRequest notebookInitializeRequest = new NotebookInitializeRequest();
         notebookInitializeRequest.setTitle("Product");
 
-        NotebookInitializeVo notebookInitializeVo = notebookInitializeRequestToVoConverter.convert(notebookInitializeRequest, "workspace-1", "account-1");
+        NotebookInitializeVo notebookInitializeVo = notebookInitializeRequestToVoConverter.convert(notebookInitializeRequest, "workspace-1", "account-1", "session-1");
 
         assertThat(notebookInitializeVo.getVisibility()).isEqualTo(NotebookVisibilityType.PUBLIC_WITHIN_WORKSPACE);
     }

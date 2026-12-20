@@ -3,5 +3,7 @@ package co.jinear.core.model.enumtype.workspace;
 public enum WorkspaceActivityDomain {
     MEMBER,
     TASK,
-    TASK_BOARD
+    TASK_BOARD,
+    NOTE,
+    NOTEBOOK
 }
