@@ -3407,6 +3407,26 @@ const translations = {
         en: "Sign in with Apple",
         tr: "Apple ile Giriş Yap"
     },
+    teamSettingsScreenTeamNameSectionTitle: {
+        en: "Team Name",
+        tr: "Takım Adı"
+    },
+    teamSettingsScreenTeamNameSectionDescription: {
+        en: "The name shown for this team in menus and lists. Changing it does not change task numbers or links.",
+        tr: "Bu takımın menülerde ve listelerde görünen adı. Değiştirmek görev numaralarını ve bağlantıları değiştirmez."
+    },
+    teamSettingsScreenTeamNameModalTitle: {
+        en: "Rename Team",
+        tr: "Takımı Yeniden Adlandır"
+    },
+    teamSettingsScreenTeamNameModalInfoText: {
+        en: "Enter a new name for this team.",
+        tr: "Bu takım için yeni bir isim girin."
+    },
+    teamSettingsScreenTeamNameSectionActionButton: {
+        en: "Rename",
+        tr: "Yeniden Adlandır"
+    },
     teamSettingsScreenTeamStateSectionTitle_ARCHIVED: {
         en: "Unarchive Team",
         tr: "Takımı Tekrar Aktifleştir"

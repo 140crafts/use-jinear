@@ -6,6 +6,7 @@ import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
 import co.jinear.core.model.request.team.TeamInitializeRequest;
+import co.jinear.core.model.request.team.TeamNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.team.TeamListingResponse;
 import co.jinear.core.model.response.team.TeamResponse;
@@ -352,6 +353,62 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
         assertThat(teamState).isEqualTo(TeamStateType.ACTIVE.getValue());
+    }
+
+    @Test
+    void should_rename_team_when_account_is_workspace_owner() {
+        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo("Renamed IT");
+    }
+
+    @Test
+    void should_refuse_team_rename_when_name_is_taken() {
+        String nameOfAnotherTeam = retrieveTeamName(PRIVATE_TEAM_ID);
+        String currentName = retrieveTeamName(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, nameOfAnotherTeam);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(TEAM_NAME_TAKEN_ERROR_CODE);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
+    }
+
+    @Test
+    void should_refuse_team_rename_when_account_is_not_team_admin() {
+        String currentName = retrieveTeamName(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateTeamName(MEMBER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
+    }
+
+    @Test
+    void should_refuse_team_rename_when_name_is_blank() {
+        String currentName = retrieveTeamName(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, " ");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
+    }
+
+    private EntityExchangeResult<BaseResponse> updateTeamName(String accountId, String teamId, String name) {
+        TeamNameUpdateRequest request = new TeamNameUpdateRequest();
+        request.setName(name);
+        return restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/name", teamId)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+    }
+
+    private String retrieveTeamName(String teamId) {
+        return jdbcTemplate.queryForObject("SELECT name FROM team WHERE team_id = ?", String.class, teamId);
     }
 
     private TeamInitializeRequest buildInitializeRequest(String workspaceId, String name, String username, String tag) {

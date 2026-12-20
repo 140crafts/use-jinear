@@ -5,6 +5,7 @@ import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.workspace.WorkspaceExceedsTierLimitsException;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.request.team.TeamNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.team.TeamUpdateService;
@@ -91,6 +92,32 @@ class TeamUpdateManagerTest extends BaseTest {
         doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAdminAccess(ACCOUNT_ID, TEAM_ID);
 
         assertThatThrownBy(() -> teamUpdateManager.updateTeamState(TEAM_ID, TeamStateType.ACTIVE))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(teamUpdateService);
+    }
+
+    @Test
+    void should_update_team_name_after_admin_check() {
+        TeamNameUpdateRequest request = new TeamNameUpdateRequest();
+        request.setName("Renamed Team");
+
+        BaseResponse response = teamUpdateManager.updateTeamName(TEAM_ID, request);
+
+        assertThat(response).isNotNull();
+        InOrder inOrder = Mockito.inOrder(teamAccessValidator, teamUpdateService);
+        inOrder.verify(teamAccessValidator).validateTeamAdminAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(teamUpdateService).updateTeamName(TEAM_ID, "Renamed Team");
+        verifyNoInteractions(workspaceTierValidator);
+    }
+
+    @Test
+    void should_throw_exception_when_updating_team_name_without_team_admin_access() {
+        TeamNameUpdateRequest request = new TeamNameUpdateRequest();
+        request.setName("Renamed Team");
+        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAdminAccess(ACCOUNT_ID, TEAM_ID);
+
+        assertThatThrownBy(() -> teamUpdateManager.updateTeamName(TEAM_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(teamUpdateService);
