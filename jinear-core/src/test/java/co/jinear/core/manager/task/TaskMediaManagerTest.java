@@ -389,6 +389,7 @@ class TaskMediaManagerTest extends BaseTest {
         TaskDto taskDto = taskWithWorkspace();
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(true);
+        when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
 
         BaseResponse response = taskMediaManager.notifyUploadCompleted(TASK_ID, MEDIA_ID);
 
@@ -397,6 +398,40 @@ class TaskMediaManagerTest extends BaseTest {
         inOrder.verify(taskMediaOperationService).updateTaskMediaAsCompleted(MEDIA_ID);
         inOrder.verify(taskActivityService).initializeTaskAttachmentAddedActivity(VIEWER, SESSION_ID, taskDto, MEDIA_ID);
         inOrder.verify(taskFtsRefreshService).markDirty();
+    }
+
+    @Test
+    void should_return_the_completed_media_when_upload_is_completed() {
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        TaskDto taskDto = taskWithWorkspace();
+        MediaDto completedMedia = new MediaDto();
+        completedMedia.setMediaId(MEDIA_ID);
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
+        when(mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(true);
+        when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
+        when(taskMediaRetrieveService.retrieve(TASK_ID, MEDIA_ID)).thenReturn(completedMedia);
+
+        MediaDto result = taskMediaManager.completeTaskMediaUpload(TASK_ID, MEDIA_ID);
+
+        assertThat(result).isSameAs(completedMedia);
+        InOrder inOrder = Mockito.inOrder(taskMediaOperationService, taskMediaRetrieveService);
+        inOrder.verify(taskMediaOperationService).updateTaskMediaAsCompleted(MEDIA_ID);
+        inOrder.verify(taskMediaRetrieveService).retrieve(TASK_ID, MEDIA_ID);
+    }
+
+    @Test
+    void should_throw_exception_when_completing_upload_whose_file_is_not_in_storage() {
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        TaskDto taskDto = taskWithWorkspace();
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
+        when(mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(true);
+        when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> taskMediaManager.completeTaskMediaUpload(TASK_ID, MEDIA_ID))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        exception -> assertThat(exception.getMessage()).isEqualTo("media.upload.file-not-in-storage"));
+
+        verifyNoInteractions(taskMediaOperationService, taskActivityService, taskFtsRefreshService);
     }
 
     @Test

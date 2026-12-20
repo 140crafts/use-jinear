@@ -4,6 +4,7 @@ import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.config.properties.McpProperties;
 import co.jinear.core.config.properties.OauthProperties;
 import co.jinear.core.converter.mcp.McpContextViewConverter;
+import co.jinear.core.converter.mcp.McpFileContentTypeConverter;
 import co.jinear.core.converter.mcp.McpLinkConverter;
 import co.jinear.core.converter.mcp.McpNoteEditConverter;
 import co.jinear.core.converter.mcp.McpViewConverter;
@@ -37,6 +38,7 @@ import co.jinear.core.manager.mcp.tool.note.UpdateNoteTitleTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskAttachmentTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskCommentTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskReminderTool;
+import co.jinear.core.manager.mcp.tool.task.CompleteTaskAttachmentUploadTool;
 import co.jinear.core.manager.mcp.tool.task.CreateTaskTool;
 import co.jinear.core.manager.mcp.tool.task.GetTaskTool;
 import co.jinear.core.manager.mcp.tool.task.ListTaskAttachmentsTool;
@@ -46,6 +48,7 @@ import co.jinear.core.manager.mcp.tool.task.ListTasksTool;
 import co.jinear.core.manager.mcp.tool.task.RemoveTaskReminderTool;
 import co.jinear.core.manager.mcp.tool.task.SearchTasksTool;
 import co.jinear.core.manager.mcp.tool.task.SetTaskStatusTool;
+import co.jinear.core.manager.mcp.tool.task.StartTaskAttachmentUploadTool;
 import co.jinear.core.manager.mcp.tool.task.UpdateTaskTool;
 import co.jinear.core.manager.mcp.tool.workspace.GetContextTool;
 import co.jinear.core.manager.mcp.tool.workspace.GetWorkspaceTool;
@@ -150,7 +153,9 @@ public final class McpRealCatalog {
                 new ListTaskCommentsTool(mock(TaskCommentManager.class), viewConverter),
                 new AddTaskCommentTool(mock(TaskCommentManager.class)),
                 new ListTaskAttachmentsTool(mock(TaskMediaManager.class), viewConverter, linkConverter),
-                new AddTaskAttachmentTool(mock(TaskMediaManager.class), linkConverter),
+                new AddTaskAttachmentTool(mock(TaskMediaManager.class), linkConverter, new McpFileContentTypeConverter()),
+                new StartTaskAttachmentUploadTool(mock(TaskMediaManager.class), new McpFileContentTypeConverter()),
+                new CompleteTaskAttachmentUploadTool(mock(TaskMediaManager.class), linkConverter),
                 new ListTaskRemindersTool(mock(TaskReminderManager.class), viewConverter),
                 new AddTaskReminderTool(mock(TaskReminderManager.class), viewConverter),
                 new RemoveTaskReminderTool(mock(TaskReminderManager.class)),

@@ -1,6 +1,7 @@
 package co.jinear.core.manager.mcp.tool.task;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.mcp.McpFileContentTypeConverter;
 import co.jinear.core.converter.mcp.McpLinkConverter;
 import co.jinear.core.manager.mcp.tool.McpRealCatalog;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
@@ -44,7 +45,7 @@ class AddTaskAttachmentToolTest extends BaseTest {
     @BeforeEach
     void setUp() {
         McpLinkConverter mcpLinkConverter = new McpLinkConverter(McpRealCatalog.oauthProperties());
-        addTaskAttachmentTool = new AddTaskAttachmentTool(taskMediaManager, mcpLinkConverter);
+        addTaskAttachmentTool = new AddTaskAttachmentTool(taskMediaManager, mcpLinkConverter, new McpFileContentTypeConverter());
     }
 
     @Test

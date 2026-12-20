@@ -1,5 +1,6 @@
 package co.jinear.core.manager.mcp.tool.task;
 
+import co.jinear.core.converter.mcp.McpFileContentTypeConverter;
 import co.jinear.core.converter.mcp.McpLinkConverter;
 import co.jinear.core.manager.mcp.tool.McpTool;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
@@ -17,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Objects;
@@ -32,6 +32,7 @@ public class AddTaskAttachmentTool implements McpTool {
 
     private final TaskMediaManager taskMediaManager;
     private final McpLinkConverter mcpLinkConverter;
+    private final McpFileContentTypeConverter mcpFileContentTypeConverter;
 
     @Override
     public McpToolDefinition definition() {
@@ -40,8 +41,9 @@ public class AddTaskAttachmentTool implements McpTool {
                 .title("Attach a file to a task")
                 .description("Attaches a new file to a task, attributed to the signed in account. Pass the content as text "
                              + "for text files such as Markdown, CSV or JSON, or as contentBase64 for binary files such as "
-                             + "images or PDFs. Needs a PRO workspace with free storage. Returns the new attachment's id "
-                             + "and a downloadUrl for the person.")
+                             + "images or PDFs. start_task_attachment_upload uploads a binary file straight to storage "
+                             + "instead, so its content does not travel in the call. Needs a PRO workspace with free "
+                             + "storage. Returns the new attachment's id and a downloadUrl for the person.")
                 .input(McpSchemaGenerator.forInput(McpAddTaskAttachmentInput.class))
                 .output(McpSchemaGenerator.forType(McpTaskAttachmentAcknowledgementView.class))
                 .write()
@@ -65,7 +67,9 @@ public class AddTaskAttachmentTool implements McpTool {
         if (content.length == 0) {
             return McpToolResult.error("mcp.error.attachment.empty");
         }
-        MultipartFile file = new ByteArrayMultipartFile(MULTIPART_FIELD, input.getFileName(), contentType(input, isText), content);
+        String fallbackContentType = isText ? TEXT_CONTENT_TYPE : BINARY_CONTENT_TYPE;
+        String contentType = mcpFileContentTypeConverter.declaredOrGuessedContentType(input.getContentType(), input.getFileName(), fallbackContentType);
+        MultipartFile file = new ByteArrayMultipartFile(MULTIPART_FIELD, input.getFileName(), contentType, content);
         String mediaId = taskMediaManager.uploadTaskMedia(input.getTaskId(), file).getMediaId();
         String downloadUrl = mcpLinkConverter.taskAttachmentDownloadUrl(input.getTaskId(), mediaId);
         return McpToolResult.of(McpTaskAttachmentAcknowledgementView.of(input.getTaskId(), mediaId, input.getFileName(), (long) content.length, downloadUrl));
@@ -73,16 +77,5 @@ public class AddTaskAttachmentTool implements McpTool {
 
     private byte[] decode(String base64) {
         return Base64.getDecoder().decode(base64.replaceAll("\\s", ""));
-    }
-
-    private String contentType(McpAddTaskAttachmentInput input, boolean isText) {
-        if (Objects.nonNull(input.getContentType()) && !input.getContentType().isBlank()) {
-            return input.getContentType();
-        }
-        String guessed = URLConnection.guessContentTypeFromName(input.getFileName());
-        if (Objects.nonNull(guessed)) {
-            return guessed;
-        }
-        return isText ? TEXT_CONTENT_TYPE : BINARY_CONTENT_TYPE;
     }
 }
