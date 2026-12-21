@@ -1,16 +1,20 @@
 package co.jinear.core.manager.topic;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.request.topic.RetrieveTopicListRequest;
 import co.jinear.core.model.response.topic.TopicListingResponse;
 import co.jinear.core.model.response.topic.TopicSearchResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -20,6 +24,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,6 +37,7 @@ class TopicListingManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String TEAM_ID = "team-1";
+    private static final String OTHER_TEAM_ID = "team-2";
 
     @Mock
     private TopicRetrieveService topicRetrieveService;
@@ -41,6 +47,10 @@ class TopicListingManagerTest extends BaseTest {
     private TeamAccessValidator teamAccessValidator;
     @Mock
     private TeamRetrieveService teamRetrieveService;
+    @Mock
+    private WorkspaceValidator workspaceValidator;
+    @Mock
+    private TeamMemberRetrieveService teamMemberRetrieveService;
 
     private TopicListingManager topicListingManager;
 
@@ -50,7 +60,9 @@ class TopicListingManagerTest extends BaseTest {
                 topicRetrieveService,
                 sessionInfoService,
                 teamAccessValidator,
-                teamRetrieveService
+                teamRetrieveService,
+                workspaceValidator,
+                teamMemberRetrieveService
         );
     }
 
@@ -121,5 +133,40 @@ class TopicListingManagerTest extends BaseTest {
         inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, teamDto);
         inOrder.verify(topicRetrieveService).searchTeamTopics(WORKSPACE_ID, TEAM_ID, "back");
         inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_retrieve_topics_of_account_active_teams_grouped_by_team_id_after_workspace_access_is_validated() {
+        List<String> activeTeamIdsOfAccount = List.of(TEAM_ID, OTHER_TEAM_ID);
+        TopicDto topicDtoOfTeam = new TopicDto();
+        TopicDto topicDtoOfOtherTeam = new TopicDto();
+        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = Map.of(
+                TEAM_ID, List.of(topicDtoOfTeam),
+                OTHER_TEAM_ID, List.of(topicDtoOfOtherTeam)
+        );
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(teamMemberRetrieveService.retrieveAllTeamIdsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(activeTeamIdsOfAccount);
+        when(topicRetrieveService.retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, activeTeamIdsOfAccount)).thenReturn(topicDtoListGroupedByTeamId);
+
+        TopicsGroupedByTeamIdResponse response = topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID);
+
+        assertThat(response.getTopicDtoListGroupedByTeamId()).isSameAs(topicDtoListGroupedByTeamId);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, workspaceValidator, teamMemberRetrieveService, topicRetrieveService);
+        inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamIdsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID);
+        inOrder.verify(topicRetrieveService).retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, activeTeamIdsOfAccount);
+        inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_throw_exception_when_account_is_not_a_workspace_member_while_retrieving_topics_of_account_active_teams() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        doThrow(new BusinessException("workspace.not-a-member")).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThatThrownBy(() -> topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID))
+                .isInstanceOf(BusinessException.class);
+
+        verifyNoInteractions(teamMemberRetrieveService, topicRetrieveService);
     }
 }

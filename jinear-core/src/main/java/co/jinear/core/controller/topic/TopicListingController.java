@@ -4,6 +4,7 @@ import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.model.request.topic.RetrieveTopicListRequest;
 import co.jinear.core.model.response.topic.TopicListingResponse;
 import co.jinear.core.model.response.topic.TopicSearchResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -31,5 +32,11 @@ public class TopicListingController {
     @ResponseStatus(HttpStatus.OK)
     public TopicSearchResponse searchTeamTopics(@PathVariable String teamId, @RequestParam(required = false, defaultValue = "") String nameOrTag) {
         return topicListingManager.searchTeamTopics(teamId, nameOrTag);
+    }
+
+    @GetMapping("/team-memberships/{workspaceId}")
+    @ResponseStatus(HttpStatus.OK)
+    public TopicsGroupedByTeamIdResponse retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(@PathVariable String workspaceId) {
+        return topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(workspaceId);
     }
 }

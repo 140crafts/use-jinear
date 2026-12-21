@@ -1,4 +1,9 @@
-import type { RetrieveTopicListRequest, TopicListingResponse, TopicSearchResponse } from "@/model/be/jinear-core";
+import type {
+  RetrieveTopicListRequest,
+  TopicDto,
+  TopicListingResponse,
+  TopicSearchResponse,
+} from "@/model/be/jinear-core";
 import { api } from "./api";
 
 interface ISearchTeamTopics {
@@ -42,11 +47,34 @@ export const topicListingApi = api.injectEndpoints({
         },
       ],
     }),
+    //
+    retrieveTopicsOfTeams: build.query<TopicDto[], string[]>({
+      queryFn: async (teamIds, _api, _extraOptions, baseQuery) => {
+        const searchResults = await Promise.all(
+          teamIds.map((teamId) => baseQuery(`v1/topic/list/${teamId}/search?nameOrTag=`))
+        );
+        const failedSearchResult = searchResults.find((searchResult) => searchResult.error != null);
+        if (failedSearchResult?.error) {
+          return { error: failedSearchResult.error };
+        }
+        return { data: searchResults.flatMap((searchResult) => (searchResult.data as TopicSearchResponse).data) };
+      },
+      providesTags: (_result, _err, teamIds) =>
+        teamIds.map((teamId) => ({
+          type: "v1/topic/list/{teamId}/search",
+          id: teamId,
+        })),
+    }),
   }),
 });
 
-export const { useRetrieveTeamTopicsQuery, useRetrieveExactTeamTopicsQuery, useSearchTeamTopicsQuery } = topicListingApi;
+export const {
+  useRetrieveTeamTopicsQuery,
+  useRetrieveExactTeamTopicsQuery,
+  useSearchTeamTopicsQuery,
+  useRetrieveTopicsOfTeamsQuery,
+} = topicListingApi;
 
 export const {
-  endpoints: { retrieveTeamTopics, retrieveExactTeamTopics, searchTeamTopics },
+  endpoints: { retrieveTeamTopics, retrieveExactTeamTopics, searchTeamTopics, retrieveTopicsOfTeams },
 } = topicListingApi;

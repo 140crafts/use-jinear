@@ -16,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -74,6 +75,33 @@ class TopicInitializeServiceTest extends BaseTest {
         ArgumentCaptor<Topic> topicCaptor = ArgumentCaptor.forClass(Topic.class);
         verify(topicRepository).save(topicCaptor.capture());
         assertThat(topicCaptor.getValue().getTag()).isEqualTo("cay");
+    }
+
+    @Test
+    void should_save_topic_when_team_has_one_topic_fewer_than_max() {
+        TopicInitializeVo topicInitializeVo = buildInitializeVo("qa1");
+        Topic savedTopic = new Topic();
+        TopicDto topicDto = new TopicDto();
+        when(topicRetrieveService.countActiveTopicsOfTeam(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM - 1);
+        when(topicRepository.save(any(Topic.class))).thenReturn(savedTopic);
+        when(topicDtoConverter.map(savedTopic)).thenReturn(topicDto);
+
+        TopicDto result = topicInitializeService.initializeTopic(topicInitializeVo);
+
+        assertThat(result).isSameAs(topicDto);
+    }
+
+    @Test
+    void should_not_save_when_team_has_max_topics() {
+        TopicInitializeVo topicInitializeVo = buildInitializeVo("qa1");
+        when(topicRetrieveService.countActiveTopicsOfTeam(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM);
+
+        assertThatThrownBy(() -> topicInitializeService.initializeTopic(topicInitializeVo))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("topic.init.max-count-exceeded");
+
+        verify(topicRetrieveService, never()).validateTagNotExists(WORKSPACE_ID, "QA1");
+        verifyNoInteractions(topicRepository, topicDtoConverter);
     }
 
     @Test

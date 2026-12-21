@@ -8,6 +8,7 @@ import AssigneeFilterButton from "./assigneeFilterButton/AssigneeFilterButton";
 import CollaboratorFilterButton from "./collaboratorFilterButton/CollaboratorFilterButton";
 import TaskListFilterBarContext from "./context/TaskListFilterBarContext";
 import FromDatePickerButton from "./fromDatePickerButton/FromDatePickerButton";
+import MultipleTeamsTopicFilterButton from "./multipleTeamsTopicFilterButton/MultipleTeamsTopicFilterButton";
 import OwnerFilterButton from "./ownerFilterButton/OwnerFilterButton";
 import QuickFilterBar from "./quickFilterBar/QuickFilterBar";
 import ToDatePickerButton from "./toDatePickerButton/ToDatePickerButton";
@@ -60,7 +61,9 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
                         <AssigneeFilterButton/>
                         <CollaboratorFilterButton/>
                         <OwnerFilterButton/>
-                        {team && <TopicFilterButton/>}
+                        {listsTasksOfMultipleTeams ?
+                            <MultipleTeamsTopicFilterButton activeTeamsOfAccount={activeTeamsOfAccount}/> :
+                            team && <TopicFilterButton/>}
                     </div>
                     {!listsTasksOfMultipleTeams && team && (
                         <TaskListTitleAndViewType

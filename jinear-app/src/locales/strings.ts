@@ -2567,6 +2567,10 @@ const translations = {
         en: "${count} teams",
         tr: "${count} takım"
     },
+    taskFilterMultipleTeamsTopicPickerSearchPlaceholder: {
+        en: "Filter by topic name",
+        tr: "Konu adına göre filtrele"
+    },
     taskFilterFromDateFilterButtonEmpty: {
         en: "After",
         tr: "Sonra"
