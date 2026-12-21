@@ -12,6 +12,7 @@ import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.converter.richtext.RichTextPlainTextConverter;
 import co.jinear.core.manager.account.AccountContextManager;
 import co.jinear.core.manager.calendar.CalendarEventManager;
+import co.jinear.core.manager.material.MaterialAccessManager;
 import co.jinear.core.manager.material.MaterialListingManager;
 import co.jinear.core.manager.material.MaterialManager;
 import co.jinear.core.manager.material.MaterialOperationManager;
@@ -22,10 +23,17 @@ import co.jinear.core.manager.mcp.tool.board.ListTopicsTool;
 import co.jinear.core.manager.mcp.tool.calendar.ListCalendarEventsTool;
 import co.jinear.core.manager.mcp.tool.compatibility.FetchTool;
 import co.jinear.core.manager.mcp.tool.compatibility.SearchTool;
+import co.jinear.core.manager.mcp.tool.file.AddFileAccessTool;
 import co.jinear.core.manager.mcp.tool.file.CompleteFileUploadTool;
+import co.jinear.core.manager.mcp.tool.file.DeleteFileTool;
 import co.jinear.core.manager.mcp.tool.file.GetFileLinkTool;
+import co.jinear.core.manager.mcp.tool.file.ListFileAccessTool;
 import co.jinear.core.manager.mcp.tool.file.ListFilesTool;
+import co.jinear.core.manager.mcp.tool.file.MoveFileTool;
+import co.jinear.core.manager.mcp.tool.file.RemoveFileAccessTool;
+import co.jinear.core.manager.mcp.tool.file.RenameFileTool;
 import co.jinear.core.manager.mcp.tool.file.SearchFilesTool;
+import co.jinear.core.manager.mcp.tool.file.SetFileAccessTypeTool;
 import co.jinear.core.manager.mcp.tool.file.StartFileUploadTool;
 import co.jinear.core.manager.mcp.tool.note.AppendToNoteTool;
 import co.jinear.core.manager.mcp.tool.note.CreateNoteTool;
@@ -204,6 +212,13 @@ public final class McpRealCatalog {
                 new GetFileLinkTool(mock(MaterialManager.class), linkConverter),
                 new StartFileUploadTool(mock(MaterialOperationManager.class), new McpFileContentTypeConverter(), new McpPresignedUploadConverter()),
                 new CompleteFileUploadTool(mock(MaterialOperationManager.class), viewConverter, linkConverter),
+                new RenameFileTool(mock(MaterialOperationManager.class), mock(MaterialManager.class), viewConverter),
+                new MoveFileTool(mock(MaterialOperationManager.class), mock(MaterialManager.class), viewConverter),
+                new DeleteFileTool(mock(MaterialOperationManager.class), mock(MaterialManager.class)),
+                new SetFileAccessTypeTool(mock(MaterialOperationManager.class), mock(MaterialManager.class), viewConverter),
+                new ListFileAccessTool(mock(MaterialManager.class), mock(MaterialAccessManager.class), viewConverter),
+                new AddFileAccessTool(mock(MaterialManager.class), mock(MaterialAccessManager.class)),
+                new RemoveFileAccessTool(mock(MaterialManager.class), mock(MaterialAccessManager.class)),
 
                 new ListNotificationsTool(mock(NotificationEventListingManager.class), viewConverter),
                 new GetUnreadNotificationCountTool(mock(NotificationEventListingManager.class)),
