@@ -48,9 +48,6 @@ const slice = createSlice({
         changeMainMenuOrder: (state, action: PayloadAction<MainMenuItem[]>) => {
             state.mainMenuOrder = action.payload;
         },
-        resetMainMenuOrder: (state, action: PayloadAction<void>) => {
-            state.mainMenuOrder = undefined;
-        },
         resetDisplayPreferences: () => initialState
     }
 });
@@ -62,7 +59,6 @@ export const {
     toggleNoteTextWidth,
     rememberLastSelectedTeam,
     changeMainMenuOrder,
-    resetMainMenuOrder,
     resetDisplayPreferences
 } = slice.actions;
 export default slice.reducer;

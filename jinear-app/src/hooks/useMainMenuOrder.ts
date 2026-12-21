@@ -1,10 +1,5 @@
 import {persistor, useAppDispatch, useTypedSelector} from "@/store";
-import {
-    changeMainMenuOrder,
-    DEFAULT_MAIN_MENU_ORDER,
-    resetMainMenuOrder,
-    selectSavedMainMenuOrder
-} from "@/slice/displayPreferenceSlice";
+import {changeMainMenuOrder, DEFAULT_MAIN_MENU_ORDER, selectSavedMainMenuOrder} from "@/slice/displayPreferenceSlice";
 import {useMemo} from "react";
 
 export const useMainMenuOrder = () => {
@@ -22,8 +17,6 @@ export const useMainMenuOrder = () => {
         return savedOrderWithMissingItemsInDefaultPlace;
     }, [savedMainMenuOrder]);
 
-    const isDefaultMainMenuOrder = mainMenuOrder.every((mainMenuItem, index) => mainMenuItem == DEFAULT_MAIN_MENU_ORDER[index]);
-
     const moveMainMenuItem = (fromIndex: number, toIndex: number) => {
         if (fromIndex == toIndex || toIndex < 0 || toIndex >= mainMenuOrder.length) {
             return;
@@ -35,10 +28,5 @@ export const useMainMenuOrder = () => {
         void persistor.flush();
     };
 
-    const resetToDefaultMainMenuOrder = () => {
-        dispatch(resetMainMenuOrder());
-        void persistor.flush();
-    };
-
-    return {mainMenuOrder, isDefaultMainMenuOrder, moveMainMenuItem, resetToDefaultMainMenuOrder};
+    return {mainMenuOrder, moveMainMenuItem};
 };

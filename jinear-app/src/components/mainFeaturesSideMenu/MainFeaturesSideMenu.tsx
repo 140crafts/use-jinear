@@ -13,7 +13,7 @@ import {popGlobalSearchModal} from "@/slice/modalSlice";
 import type {MainMenuItem} from "@/slice/displayPreferenceSlice";
 import type {ShortcutId} from "@/keyboard/keymap";
 import {useMainMenuOrder} from "@/hooks/useMainMenuOrder";
-import {useDragToReorder} from "@/hooks/useDragToReorder";
+import {usePointerDragToReorder} from "@/hooks/usePointerDragToReorder";
 import MainMenuItemContent from "./mainMenuItemContent/MainMenuItemContent";
 
 interface MainFeaturesSideMenuProps {
@@ -53,7 +53,7 @@ const MainFeaturesSideMenu: React.FC<MainFeaturesSideMenuProps> = ({workspace}) 
     };
 
     const {mainMenuOrder, moveMainMenuItem} = useMainMenuOrder();
-    const {draggedIndex, dragOverIndex, dragHandlersOfItemAt} = useDragToReorder(moveMainMenuItem);
+    const {liftedIndex, pointerDragPropsOfItemAt} = usePointerDragToReorder(moveMainMenuItem);
 
     return (
         <div className={styles.container}>
@@ -63,12 +63,11 @@ const MainFeaturesSideMenu: React.FC<MainFeaturesSideMenuProps> = ({workspace}) 
                 return (
                     <div
                         key={mainMenuItem}
-                        className={cn(styles.draggableItem, {
-                            [styles.dragging]: draggedIndex === index,
-                            [styles.dragOver]: dragOverIndex === index && draggedIndex !== index
+                        className={cn(styles.reorderableItem, {
+                            [styles.lifted]: liftedIndex === index,
+                            [styles.makingRoomForLiftedItem]: liftedIndex !== null && liftedIndex !== index
                         })}
-                        draggable={true}
-                        {...dragHandlersOfItemAt(index)}
+                        {...pointerDragPropsOfItemAt(index)}
                     >
                         <Button
                             className={styles.iconButton}

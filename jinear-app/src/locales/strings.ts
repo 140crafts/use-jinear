@@ -7196,26 +7196,6 @@ const translations = {
         en: "Change theme",
         tr: "Temayı değiştir"
     },
-    mainMenuOrderSettingsTitle: {
-        en: "Main menu",
-        tr: "Ana menü"
-    },
-    mainMenuOrderSettingsText: {
-        en: "Drag an item of the main menu to a new place, or move it with the arrows below. The order applies to this device until you log out.",
-        tr: "Ana menüdeki bir öğeyi yeni yerine sürükleyin ya da aşağıdaki oklarla taşıyın. Sıralama, oturumu kapatana kadar bu cihazda geçerli olur."
-    },
-    mainMenuOrderMoveUpTooltip: {
-        en: "Move up",
-        tr: "Yukarı taşı"
-    },
-    mainMenuOrderMoveDownTooltip: {
-        en: "Move down",
-        tr: "Aşağı taşı"
-    },
-    mainMenuOrderResetButtonLabel: {
-        en: "Reset to default order",
-        tr: "Varsayılan sıraya dön"
-    },
     appearanceSettingsTitle: {
         en: "Appearance",
         tr: "Görünüm"
