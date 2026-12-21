@@ -5,6 +5,10 @@ import type {RootState} from "@/store";
 
 export type NoteTextWidth = "page" | "full";
 
+export type MainMenuItem = "calendar" | "tasks" | "notes" | "files" | "search";
+
+export const DEFAULT_MAIN_MENU_ORDER: MainMenuItem[] = ["calendar", "tasks", "notes", "files", "search"];
+
 const initialState = {
     appMenu: {
         secondLevelMenuVisible: false
@@ -15,6 +19,7 @@ const initialState = {
     appMenu: AppMenu;
     noteTextWidth?: NoteTextWidth;
     lastSelectedTeamIdByWorkspaceId?: Record<string, string>;
+    mainMenuOrder?: MainMenuItem[];
 };
 
 const logger = Logger("displayPreferenceSlice");
@@ -40,6 +45,9 @@ const slice = createSlice({
             state.lastSelectedTeamIdByWorkspaceId ??= {};
             state.lastSelectedTeamIdByWorkspaceId[action.payload.workspaceId] = action.payload.teamId;
         },
+        changeMainMenuOrder: (state, action: PayloadAction<MainMenuItem[]>) => {
+            state.mainMenuOrder = action.payload;
+        },
         resetDisplayPreferences: () => initialState
     }
 });
@@ -50,6 +58,7 @@ export const {
     closeAllMenus,
     toggleNoteTextWidth,
     rememberLastSelectedTeam,
+    changeMainMenuOrder,
     resetDisplayPreferences
 } = slice.actions;
 export default slice.reducer;
@@ -65,3 +74,6 @@ export const selectNoteTextWidth = (state: RootState): NoteTextWidth =>
 
 export const selectLastSelectedTeamIdOfWorkspace = (workspaceId?: string) => (state: RootState) =>
     workspaceId ? state.displayPreference.lastSelectedTeamIdByWorkspaceId?.[workspaceId] : undefined;
+
+export const selectSavedMainMenuOrder = (state: RootState) =>
+    state.displayPreference.mainMenuOrder;
