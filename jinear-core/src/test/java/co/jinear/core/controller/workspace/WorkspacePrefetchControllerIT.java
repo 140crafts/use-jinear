@@ -54,6 +54,7 @@ class WorkspacePrefetchControllerIT extends BaseIT {
         List<String> notebookIds = body.read("$.data.notebooks.data.content[*].notebookId");
         Integer storageLimit = body.read("$.data.workspaceMediaLimits.data.storageLimit");
         List<Object> calendarEvents = body.read("$.data.calendarEvents");
+        Map<String, Object> topicsOfAccountActiveTeamsGroupedByTeamId = body.read("$.data.topicsOfAccountActiveTeamsGroupedByTeamId.data");
         assertThat(workspaceTeamIds).containsExactly(TEAM_ID);
         assertThat(membershipTeamIds).containsExactly(TEAM_ID);
         assertThat(prefetchedTeamIds).containsExactly(TEAM_ID);
@@ -62,6 +63,7 @@ class WorkspacePrefetchControllerIT extends BaseIT {
         assertThat(notebookIds).containsExactly(NOTEBOOK_ID);
         assertThat(storageLimit).isEqualTo(1024);
         assertThat(calendarEvents).hasSize(1);
+        assertThat(topicsOfAccountActiveTeamsGroupedByTeamId).containsOnlyKeys(TEAM_ID);
     }
 
     @Test

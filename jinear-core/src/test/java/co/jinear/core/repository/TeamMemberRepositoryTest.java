@@ -3,6 +3,7 @@ package co.jinear.core.repository;
 import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.model.entity.team.TeamMember;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.team.TeamStateType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -75,6 +76,22 @@ class TeamMemberRepositoryTest extends BaseJpaTest {
         List<TeamMember> memberships = teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(ZEYNEP, WORKSPACE_ID);
 
         assertThat(memberships).extracting(TeamMember::getTeamMemberId).containsExactly("jpa-tm-membership-1", "jpa-tm-membership-4");
+    }
+
+    @Test
+    void should_list_memberships_of_account_in_active_teams_of_workspace_without_archived_teams() {
+        List<TeamMember> membershipsInActiveTeams = teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(ALI, WORKSPACE_ID, TeamStateType.ACTIVE);
+        List<TeamMember> membershipsInAllTeams = teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(ALI, WORKSPACE_ID);
+
+        assertThat(membershipsInActiveTeams).extracting(TeamMember::getTeamMemberId).containsExactly("jpa-tm-membership-3", "jpa-tm-membership-6");
+        assertThat(membershipsInAllTeams).extracting(TeamMember::getTeamMemberId).containsExactly("jpa-tm-membership-3", "jpa-tm-membership-6", "jpa-tm-membership-in-archived-team");
+    }
+
+    @Test
+    void should_list_memberships_of_account_in_active_teams_of_workspace_without_removed_memberships_and_removed_teams() {
+        List<TeamMember> membershipsInActiveTeams = teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(ZEYNEP, WORKSPACE_ID, TeamStateType.ACTIVE);
+
+        assertThat(membershipsInActiveTeams).extracting(TeamMember::getTeamMemberId).containsExactly("jpa-tm-membership-1", "jpa-tm-membership-4");
     }
 
     @Test

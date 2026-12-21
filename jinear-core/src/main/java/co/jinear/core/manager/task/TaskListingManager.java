@@ -114,7 +114,7 @@ public class TaskListingManager {
                 .map(TaskFilterRequest::getTeamIdList)
                 .filter(teamIds -> !teamIds.isEmpty())
                 .map(teamIds -> teamMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, teamIds))
-                .orElseGet(() -> teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(currentAccount, workspaceId));
+                .orElseGet(() -> teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(currentAccount, workspaceId));
     }
 
     private void validateWorkspaceAccess(String accountId, String workspaceId) {

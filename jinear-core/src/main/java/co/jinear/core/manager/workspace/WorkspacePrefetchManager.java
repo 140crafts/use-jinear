@@ -43,6 +43,7 @@ import co.jinear.core.model.response.team.TeamMemberListingResponse;
 import co.jinear.core.model.response.team.TeamMembershipsResponse;
 import co.jinear.core.model.response.team.TeamWorkflowStatusListingResponse;
 import co.jinear.core.model.response.topic.TopicSearchResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.response.workspace.WorkspaceMediaLimitResponse;
 import co.jinear.core.model.response.workspace.WorkspacePrefetchResponse;
@@ -90,6 +91,7 @@ public class WorkspacePrefetchManager {
         populateWorkspaceTeams(workspacePrefetchDto, workspaceId);
         populateWorkspaceActivities(workspacePrefetchDto, workspaceId);
         populateAssignedTasks(workspacePrefetchDto, workspaceId, currentAccountId);
+        populateTopicsOfAccountActiveTeams(workspacePrefetchDto, workspaceId);
         populateNotifications(workspacePrefetchDto, workspaceId);
         populateCalendar(workspacePrefetchDto, request);
         populateWorkspaceMediaLimits(workspacePrefetchDto, workspaceId);
@@ -116,6 +118,11 @@ public class WorkspacePrefetchManager {
         TaskFilterRequest taskFilterRequest = workspacePrefetchRequestConverter.mapAssignedTaskFilter(workspaceId, currentAccountId);
         TaskListingPaginatedResponse assignedTasks = taskListingManager.filterTasks(taskFilterRequest);
         workspacePrefetchDto.setAssignedTasks(assignedTasks);
+    }
+
+    private void populateTopicsOfAccountActiveTeams(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
+        TopicsGroupedByTeamIdResponse topicsOfAccountActiveTeamsGroupedByTeamId = topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(workspaceId);
+        workspacePrefetchDto.setTopicsOfAccountActiveTeamsGroupedByTeamId(topicsOfAccountActiveTeamsGroupedByTeamId);
     }
 
     private void populateNotifications(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {

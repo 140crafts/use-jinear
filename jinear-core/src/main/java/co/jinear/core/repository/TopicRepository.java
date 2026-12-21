@@ -12,6 +12,8 @@ public interface TopicRepository extends JpaRepository<Topic, String> {
 
     Long countAllByWorkspaceIdAndTagIgnoreCaseAndPassiveIdIsNull(String workspaceId, String tag);
 
+    long countAllByTeamIdAndPassiveIdIsNull(String teamId);
+
     Optional<Topic> findByTopicIdAndPassiveIdIsNull(String topicId);
 
     Optional<Topic> findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(String teamId, String workspaceId, String tag);
@@ -25,4 +27,6 @@ public interface TopicRepository extends JpaRepository<Topic, String> {
     List<Topic> findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc(String teamId);
 
     List<Topic> findAllByTeamIdAndTopicIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(String teamId, List<String> topicId);
+
+    List<Topic> findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(String workspaceId, List<String> teamIds);
 }

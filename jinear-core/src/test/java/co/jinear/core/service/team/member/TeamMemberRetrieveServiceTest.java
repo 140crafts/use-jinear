@@ -6,6 +6,7 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.team.TeamMember;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.repository.TeamMemberRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -141,6 +142,32 @@ class TeamMemberRetrieveServiceTest extends BaseTest {
         when(teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(firstMembership, secondMembership));
 
         List<String> result = teamMemberRetrieveService.retrieveAllTeamIdsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThat(result).containsExactly("team-1", "team-2");
+        verifyNoInteractions(teamMemberConverter);
+    }
+
+    @Test
+    void should_list_memberships_of_account_in_active_teams_of_workspace() {
+        TeamMember teamMember = new TeamMember();
+        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        when(teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID, TeamStateType.ACTIVE)).thenReturn(List.of(teamMember));
+        when(teamMemberConverter.map(teamMember)).thenReturn(teamMemberDto);
+
+        List<TeamMemberDto> result = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThat(result).containsExactly(teamMemberDto);
+    }
+
+    @Test
+    void should_list_team_ids_of_account_in_active_teams_of_workspace_without_conversion() {
+        TeamMember firstMembership = new TeamMember();
+        firstMembership.setTeamId("team-1");
+        TeamMember secondMembership = new TeamMember();
+        secondMembership.setTeamId("team-2");
+        when(teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID, TeamStateType.ACTIVE)).thenReturn(List.of(firstMembership, secondMembership));
+
+        List<String> result = teamMemberRetrieveService.retrieveAllTeamIdsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID);
 
         assertThat(result).containsExactly("team-1", "team-2");
         verifyNoInteractions(teamMemberConverter);

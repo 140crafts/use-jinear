@@ -2,6 +2,7 @@ package co.jinear.core.repository;
 
 import co.jinear.core.model.entity.team.TeamMember;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.team.TeamStateType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,6 +23,8 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, String> 
     Page<TeamMember> findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc(String teamId, Pageable pageable);
 
     List<TeamMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(String accountId, String workspaceId);
+
+    List<TeamMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(String accountId, String workspaceId, TeamStateType teamState);
 
     Long countAllByAccountIdAndTeamIdAndPassiveIdIsNull(String accountId, String teamId);
 

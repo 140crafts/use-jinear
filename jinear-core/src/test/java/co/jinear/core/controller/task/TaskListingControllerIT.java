@@ -12,6 +12,7 @@ import lombok.Setter;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.time.ZonedDateTime;
@@ -30,6 +31,7 @@ class TaskListingControllerIT extends BaseIT {
     private static final String WORKSPACE_ID = "it-workspace";
     private static final String TEAM_ID = "it-team";
     private static final String PRIVATE_TEAM_ID = "it-task-team-private";
+    private static final String ARCHIVED_TEAM_ID = "it-task-team-archived";
     private static final String TOPIC_ID = "it-task-topic";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
@@ -47,6 +49,35 @@ class TaskListingControllerIT extends BaseIT {
                 .extracting(TaskDto::getTaskId)
                 .containsExactly("it-task-hidden-parent", "it-task-completed", "it-task-subtask", "it-task-second", "it-task-first");
         assertThat(taskPage.getTotalElements()).isEqualTo(5L);
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_listing_archived_team_add.sql")
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    void should_list_tasks_of_all_teams_of_member_without_tasks_of_archived_teams_when_no_team_is_requested() {
+        TaskFilterRequest request = buildRequest();
+
+        EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getTaskPage().getContent())
+                .extracting(TaskDto::getTaskId)
+                .containsExactly("it-task-hidden-parent", "it-task-completed", "it-task-subtask", "it-task-second", "it-task-first");
+    }
+
+    @Test
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_listing_archived_team_add.sql")
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    void should_list_tasks_of_archived_team_when_archived_team_is_requested() {
+        TaskFilterRequest request = buildRequest();
+        request.setTeamIdList(List.of(ARCHIVED_TEAM_ID));
+
+        EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getTaskPage().getContent())
+                .extracting(TaskDto::getTaskId)
+                .containsExactly("it-task-archived");
     }
 
     @Test

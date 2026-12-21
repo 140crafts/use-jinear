@@ -14,6 +14,7 @@ INSERT INTO team (team_id, workspace_id, name, tag, username, task_visibility, t
 INSERT INTO team (team_id, workspace_id, name, tag, username, task_visibility, team_state, idate) VALUES ('jpa-tm-team-c', 'jpa-tm-workspace-1', 'Team C', 'tc', 'jpa-tm-team-c-username', 0, 0, TIMESTAMP '2026-01-01 09:00:00');
 INSERT INTO team (team_id, workspace_id, name, tag, username, task_visibility, team_state, passive_id, idate) VALUES ('jpa-tm-team-removed', 'jpa-tm-workspace-1', 'Team Removed', 'tr', 'jpa-tm-team-removed-username', 0, 0, 'jpa-passive', TIMESTAMP '2026-01-01 09:00:00');
 INSERT INTO team (team_id, workspace_id, name, tag, username, task_visibility, team_state, idate) VALUES ('jpa-tm-team-other-workspace', 'jpa-tm-workspace-2', 'Team Other', 'to', 'jpa-tm-team-other-username', 0, 0, TIMESTAMP '2026-01-01 09:00:00');
+INSERT INTO team (team_id, workspace_id, name, tag, username, task_visibility, team_state, idate) VALUES ('jpa-tm-team-archived', 'jpa-tm-workspace-1', 'Team Archived', 'tar', 'jpa-tm-team-archived-username', 0, -1, TIMESTAMP '2026-01-01 09:00:00');
 
 INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role, idate) VALUES ('jpa-tm-membership-1', 'jpa-tm-account-zeynep', 'jpa-tm-workspace-1', 'jpa-tm-team-b', 1, TIMESTAMP '2026-01-02 10:00:00');
 INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role, idate) VALUES ('jpa-tm-membership-2', 'jpa-tm-account-mert', 'jpa-tm-workspace-1', 'jpa-tm-team-a', 1, TIMESTAMP '2026-01-02 10:01:00');
@@ -23,3 +24,4 @@ INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role
 INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role, idate) VALUES ('jpa-tm-membership-6', 'jpa-tm-account-ali', 'jpa-tm-workspace-1', 'jpa-tm-team-c', 2, TIMESTAMP '2026-01-02 10:05:00');
 INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role, idate) VALUES ('jpa-tm-membership-other-workspace', 'jpa-tm-account-mert', 'jpa-tm-workspace-2', 'jpa-tm-team-other-workspace', 1, TIMESTAMP '2026-01-02 10:06:00');
 INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role, idate) VALUES ('jpa-tm-membership-in-removed-team', 'jpa-tm-account-zeynep', 'jpa-tm-workspace-1', 'jpa-tm-team-removed', 1, TIMESTAMP '2026-01-02 10:07:00');
+INSERT INTO team_member (team_member_id, account_id, workspace_id, team_id, role, idate) VALUES ('jpa-tm-membership-in-archived-team', 'jpa-tm-account-ali', 'jpa-tm-workspace-1', 'jpa-tm-team-archived', 1, TIMESTAMP '2026-01-02 10:08:00');

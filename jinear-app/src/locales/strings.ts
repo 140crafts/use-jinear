@@ -2106,10 +2106,6 @@ const translations = {
         en: "Listing tasks assigned to '${assigneeName}'",
         tr: "Şu kişiye atanan görevler listeleniyor. '${assigneeName}'"
     },
-    assignedToMeTaskListName: {
-        en: "Listing tasks assigned to you",
-        tr: "Sana atanan görevler listeleniyor"
-    },
     taskHasNewUpdates: {
         en: "There has been updates on this task.",
         tr: "Bu görev üzerinde güncellemeler bulunuyor."
@@ -2214,14 +2210,6 @@ const translations = {
     assignedToMeScreenBreadcrumbLabel: {
         en: "Assigned to me",
         tr: "Bana Atananlar"
-    },
-    assignedToMeScreenSubtitleAllTeams: {
-        en: "Listing tasks assigned to you from&nbsp;<b>all teams</b>",
-        tr: "<b>Tüm ekiplerdeki</b>&nbsp;sana atanan görevler listeleniyor"
-    },
-    assignedToMeScreenSubtitleTeamFiltered: {
-        en: "Listing tasks assigned to you from&nbsp;<b>${teamName}</b>",
-        tr: "<b>${teamName}</b>&nbsp;ekibindeki sana atanan görevler listeleniyor"
     },
     lastActivitiesScreenBreadcrumbLabel: {
         en: "Last Activities",
@@ -2559,6 +2547,30 @@ const translations = {
         en: "${count} statuses",
         tr: "${count} durum"
     },
+    taskFilterWorkflowStateGroupFilterButtonEmpty: {
+        en: "Status group",
+        tr: "Durum grubu"
+    },
+    taskFilterWorkflowStateGroupFilterButtonSelected: {
+        en: "${count} status groups",
+        tr: "${count} durum grubu"
+    },
+    taskFilterWorkflowStateGroupPickerTitle: {
+        en: "Status groups",
+        tr: "Durum grupları"
+    },
+    taskFilterTeamFilterButtonEmpty: {
+        en: "Team",
+        tr: "Takım"
+    },
+    taskFilterTeamFilterButtonSelected: {
+        en: "${count} teams",
+        tr: "${count} takım"
+    },
+    taskFilterMultipleTeamsTopicPickerSearchPlaceholder: {
+        en: "Filter by topic name",
+        tr: "Konu adına göre filtrele"
+    },
     taskFilterFromDateFilterButtonEmpty: {
         en: "After",
         tr: "Sonra"
@@ -2638,6 +2650,10 @@ const translations = {
     quickFilterBarBacklog: {
         en: "Backlog",
         tr: "Geri Plan"
+    },
+    quickFilterBarAssignedToMe: {
+        en: "Assigned to me",
+        tr: "Bana atanan"
     },
     quickFilterBarClearAll: {
         en: "Clear",
@@ -3299,6 +3315,38 @@ const translations = {
         en: "Assignments",
         tr: "Bana Atananlar"
     },
+    mainFeaturesMenuLabelAllTasks: {
+        en: "All Tasks",
+        tr: "Tüm Görevler"
+    },
+    allTasksScreenTitle: {
+        en: "All Tasks",
+        tr: "Tüm Görevler"
+    },
+    assignmentsScreenTitle: {
+        en: "Assignments",
+        tr: "Bana Atananlar"
+    },
+    allTasksScreenSubtitle: {
+        en: "Listing tasks from ${teamScope}",
+        tr: "${teamScope} görevler listeleniyor"
+    },
+    assignmentsScreenSubtitle: {
+        en: "Listing tasks assigned to you from ${teamScope}",
+        tr: "${teamScope} sana atanan görevler listeleniyor"
+    },
+    allTasksScreenSubtitleScopeAllTeams: {
+        en: "all your teams",
+        tr: "Tüm ekiplerindeki"
+    },
+    allTasksScreenSubtitleScopeSingleTeam: {
+        en: "${teamName}",
+        tr: "${teamName} ekibindeki"
+    },
+    allTasksScreenSubtitleScopeMultipleTeams: {
+        en: "${count} teams",
+        tr: "${count} ekipteki"
+    },
     mainFeaturesMenuLabelConversations: {
         en: "Messages",
         tr: "Sohbetler"
@@ -3858,14 +3906,6 @@ const translations = {
     calendarDatesSaving: {
         en: "Saving",
         tr: "Kayıt ediliyor"
-    },
-    assignedToMeClearFilterButton: {
-        en: "Clear Filter",
-        tr: "Filtreyi Kaldır"
-    },
-    assignedToMeFilterButton: {
-        en: "Filter",
-        tr: "Filtrele"
     },
     calendarSourceButtonHide: {
         en: "Hide",

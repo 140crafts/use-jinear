@@ -1,6 +1,7 @@
 package co.jinear.core.service.topic;
 
 import co.jinear.core.converter.topic.TopicDtoConverter;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.entity.topic.Topic;
 import co.jinear.core.model.vo.topic.TopicInitializeVo;
@@ -17,17 +18,29 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class TopicInitializeService {
 
+    public static final int MAX_TOPIC_COUNT_OF_TEAM = 250;
+
+    private static final String MAX_TOPIC_COUNT_EXCEEDED_MESSAGE_KEY = "topic.init.max-count-exceeded";
+
     private final TopicRepository topicRepository;
     private final TopicRetrieveService topicRetrieveService;
     private final TopicDtoConverter topicDtoConverter;
 
     public TopicDto initializeTopic(TopicInitializeVo topicInitializeVo) {
         log.info("Initialize topic has started. topicInitializeVo: {}", topicInitializeVo);
+        validateTeamHasFewerThanMaxTopics(topicInitializeVo.getTeamId());
         topicRetrieveService.validateTagNotExists(topicInitializeVo.getWorkspaceId(), topicInitializeVo.getTag().toUpperCase(Locale.ROOT));
         Topic topic = mapInitializeVoToEntity(topicInitializeVo);
         Topic saved = topicRepository.save(topic);
         log.info("Initialize topic has ended. topicId: {}", saved.getTopicId());
         return topicDtoConverter.map(saved);
+    }
+
+    private void validateTeamHasFewerThanMaxTopics(String teamId) {
+        long activeTopicCount = topicRetrieveService.countActiveTopicsOfTeam(teamId);
+        if (activeTopicCount >= MAX_TOPIC_COUNT_OF_TEAM) {
+            throw new BusinessException(MAX_TOPIC_COUNT_EXCEEDED_MESSAGE_KEY, MAX_TOPIC_COUNT_OF_TEAM);
+        }
     }
 
     private Topic mapInitializeVoToEntity(TopicInitializeVo topicInitializeVo) {
