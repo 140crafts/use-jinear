@@ -1458,6 +1458,7 @@ export interface WorkspacePrefetchDto {
     teamMemberships: TeamMembershipsResponse;
     workspaceActivities: WorkspaceActivityListResponse;
     assignedTasks: TaskListingPaginatedResponse;
+    topicsOfAccountActiveTeamsGroupedByTeamId: TopicsGroupedByTeamIdResponse;
     notifications: NotificationEventListingResponse;
     unreadNotificationCount: RetrieveUnreadNotificationEventCountResponse;
     calendarMemberships: CalendarMemberListingResponse;
@@ -2896,6 +2897,10 @@ export interface TopicResponse extends BaseResponse {
 
 export interface TopicSearchResponse extends BaseResponse {
     data: TopicDto[];
+}
+
+export interface TopicsGroupedByTeamIdResponse extends BaseResponse {
+    data: { [index: string]: TopicDto[] };
 }
 
 export interface AccountWorkspacesResponse extends BaseResponse {

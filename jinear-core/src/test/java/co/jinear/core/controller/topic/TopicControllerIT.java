@@ -6,6 +6,7 @@ import co.jinear.core.model.request.topic.TopicInitializeRequest;
 import co.jinear.core.model.request.topic.TopicUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.topic.TopicResponse;
+import co.jinear.core.service.topic.TopicInitializeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,9 @@ class TopicControllerIT extends BaseIT {
     private static final String TOPIC_ID = "it-topic";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String INVALID_TOPIC_TAG_ERROR_CODE = "17002";
+    private static final String MAX_TOPIC_COUNT_EXCEEDED_ERROR_CODE = "17003";
+    private static final String FILL_TEAM_WITH_TOPICS_SQL = "insert into topic (topic_id, workspace_id, team_id, owner_id, name, tag, idate) select 'it-topic-fill-' || \"X\", ?, ?, ?, 'Fill ' || \"X\", 'fill' || \"X\", current_timestamp from system_range(1, ?)";
+    private static final String TOPIC_COUNT_OF_TEAM_SQL = "select count(*) from topic where team_id = ? and passive_id is null";
     private static final String TOPIC_ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String TOPIC_ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity where related_object_id = ?";
 
@@ -89,6 +93,30 @@ class TopicControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(INVALID_TOPIC_TAG_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_topic_initialization_when_team_has_max_topics() {
+        jdbcTemplate.update(FILL_TEAM_WITH_TOPICS_SQL, WORKSPACE_ID, TEAM_ID, OWNER_ACCOUNT_ID, TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM - 1);
+        TopicInitializeRequest request = new TopicInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setTeamId(TEAM_ID);
+        request.setName("Frontend");
+        request.setTag("FE");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(TOPIC_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(MAX_TOPIC_COUNT_EXCEEDED_ERROR_CODE);
+        assertThat(result.getResponseBody().getConsumerErrorMessage()).contains(String.valueOf(TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM));
+        Integer topicCountOfTeam = jdbcTemplate.queryForObject(TOPIC_COUNT_OF_TEAM_SQL, Integer.class, TEAM_ID);
+        assertThat(topicCountOfTeam).isEqualTo(TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM);
     }
 
     @Test

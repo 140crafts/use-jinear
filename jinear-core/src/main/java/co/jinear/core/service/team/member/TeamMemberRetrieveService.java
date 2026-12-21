@@ -5,6 +5,7 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.team.TeamMember;
 import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.repository.TeamMemberRepository;
 import co.jinear.core.system.NormalizeHelper;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +68,24 @@ public class TeamMemberRetrieveService {
         return teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(accountId, workspaceId).stream()
                 .map(TeamMember::getTeamId)
                 .toList();
+    }
+
+    public List<TeamMemberDto> retrieveAllTeamMembershipsOfAnAccountInActiveTeams(String accountId, String workspaceId) {
+        log.info("Retrieve all team memberships of an account in active teams has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
+        return retrieveAllTeamMembershipEntitiesOfAnAccountInActiveTeams(accountId, workspaceId).stream()
+                .map(teamMemberConverter::map)
+                .toList();
+    }
+
+    public List<String> retrieveAllTeamIdsOfAnAccountInActiveTeams(String accountId, String workspaceId) {
+        log.info("Retrieve all team ids of an account in active teams has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
+        return retrieveAllTeamMembershipEntitiesOfAnAccountInActiveTeams(accountId, workspaceId).stream()
+                .map(TeamMember::getTeamId)
+                .toList();
+    }
+
+    private List<TeamMember> retrieveAllTeamMembershipEntitiesOfAnAccountInActiveTeams(String accountId, String workspaceId) {
+        return teamMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(accountId, workspaceId, TeamStateType.ACTIVE);
     }
 
     public boolean isAccountTeamMember(String accountId, String teamId) {

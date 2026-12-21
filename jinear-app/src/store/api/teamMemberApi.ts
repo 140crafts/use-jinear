@@ -31,7 +31,7 @@ export const teamMemberApi = api.injectEndpoints({
                 url: `v1/team/member/join/${teamId}`,
                 method: "POST"
             }),
-            invalidatesTags: ["v1/team/member/list/{teamId}", "v1/workspace/activity/filter", "v1/team/member/memberships/{workspaceId}"]
+            invalidatesTags: ["v1/team/member/list/{teamId}", "v1/workspace/activity/filter", "v1/team/member/memberships/{workspaceId}", "v1/topic/list/team-memberships/{workspaceId}"]
         }),
         //
         leaveTeam: build.mutation<BaseResponse, { teamId: string }>({
@@ -39,7 +39,7 @@ export const teamMemberApi = api.injectEndpoints({
                 url: `v1/team/member/leave/${teamId}`,
                 method: "DELETE"
             }),
-            invalidatesTags: ["v1/team/member/list/{teamId}", "v1/workspace/activity/filter", "v1/team/member/memberships/{workspaceId}"]
+            invalidatesTags: ["v1/team/member/list/{teamId}", "v1/workspace/activity/filter", "v1/team/member/memberships/{workspaceId}", "v1/topic/list/team-memberships/{workspaceId}"]
         }),
         //
         addTeamMember: build.mutation<BaseResponse, AddTeamMemberRequest>({

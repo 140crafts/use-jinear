@@ -65,6 +65,7 @@ const TAG_TYPES_OF_TOPICS = [
     "v1/topic/list/{teamId}",
     "v1/topic/list/{teamId}/search",
     "v1/topic/list/{teamId}/retrieve-exact",
+    "v1/topic/list/team-memberships/{workspaceId}",
     "v1/topic/{topicId}",
     "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}"
 ];

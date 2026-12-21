@@ -1,0 +1,14 @@
+.singleItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.colorDot {
+  min-width: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}

@@ -6,7 +6,6 @@ import {
 } from "@/components/calendar/calendarUtils";
 import type {ExtendedTaskFilterRequest} from "@/components/taskLists/multiViewTaskList/MultiViewTaskList";
 import type {
-    TaskFilterRequest,
     WorkspacePrefetchDto,
     WorkspacePrefetchMaterialFilterRequest,
     WorkspacePrefetchRequest,
@@ -156,13 +155,23 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
         ...seed(teamMemberApi.endpoints.retrieveMemberships, {workspaceId}, prefetch.teamMemberships),
         // /tasks/last-activities (LastWorkspaceActivitiesList)
         ...seed(workspaceActivityApi.endpoints.filterWorkspaceActivities, {workspaceId, page: 0}, prefetch.workspaceActivities),
-        // /tasks/assigned-to-me (AssignedToMePage -> PrefilteredPaginatedTaskList)
-        ...seed<TaskFilterRequest, typeof prefetch.assignedTasks>(taskListingApi.endpoints.filterTasks, {
+        // /tasks/all-tasks?assigneeIds=<accountId> (Assignments -> MultiViewTaskList)
+        ...seed<ExtendedTaskFilterRequest, typeof prefetch.assignedTasks>(taskListingApi.endpoints.filterTasks, {
+            page: 0,
             workspaceId,
-            assigneeIds: [accountId],
             teamIdList: undefined,
-            page: 0
+            topicIds: null,
+            ownerIds: null,
+            assigneeIds: [accountId],
+            collaboratorIds: null,
+            workflowStatusIdList: null,
+            workflowStateGroups: null,
+            timespanStart: null,
+            timespanEnd: null,
+            hasPreciseFromDate: null,
+            hasPreciseToDate: null
         }, prefetch.assignedTasks),
+        ...seed(topicListingApi.endpoints.retrieveTopicsOfAccountActiveTeamsGroupedByTeamId, workspaceId, prefetch.topicsOfAccountActiveTeamsGroupedByTeamId),
         // /inbox + InboxButton badge
         ...seed(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
         ...seed(notificationEventApi.endpoints.retrieveUnreadNotificationCount, {workspaceId}, prefetch.unreadNotificationCount),

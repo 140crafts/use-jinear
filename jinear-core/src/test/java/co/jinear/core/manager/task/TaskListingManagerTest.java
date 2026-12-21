@@ -86,7 +86,7 @@ class TaskListingManagerTest extends BaseTest {
     }
 
     @Test
-    void should_filter_tasks_of_all_memberships_with_hidden_relations_masked_and_keep_page_info() {
+    void should_filter_tasks_of_memberships_in_active_teams_with_hidden_relations_masked_and_keep_page_info() {
         TaskFilterRequest request = buildRequest();
         List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, TeamMemberRoleType.MEMBER));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
@@ -94,7 +94,7 @@ class TaskListingManagerTest extends BaseTest {
         List<TaskDto> tasksWithHiddenRelationsMasked = List.of(new TaskDto());
         Page<TaskDto> taskDtoPage = new PageImpl<>(listedTasks, PageRequest.of(2, 1), 7);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(taskFilterRequestConverter.convert(request, memberships)).thenReturn(taskSearchFilterVo);
         when(taskListingService.filterTasks(taskSearchFilterVo)).thenReturn(taskDtoPage);
         when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, listedTasks)).thenReturn(tasksWithHiddenRelationsMasked);
@@ -108,7 +108,7 @@ class TaskListingManagerTest extends BaseTest {
                 taskTeamVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
+        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(taskFilterRequestConverter).convert(request, memberships);
         inOrder.verify(taskListingService).filterTasks(taskSearchFilterVo);
         inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, listedTasks);
@@ -132,13 +132,13 @@ class TaskListingManagerTest extends BaseTest {
     }
 
     @Test
-    void should_filter_tasks_with_all_memberships_when_team_list_is_empty() {
+    void should_filter_tasks_with_memberships_in_active_teams_when_team_list_is_empty() {
         TaskFilterRequest request = buildRequest();
         request.setTeamIdList(List.of());
         List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
 
         taskListingManager.filterTasks(request);
 
@@ -180,7 +180,7 @@ class TaskListingManagerTest extends BaseTest {
         List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
 
         taskListingManager.filterTasks(request);
 
@@ -245,7 +245,7 @@ class TaskListingManagerTest extends BaseTest {
         TaskFilterRequest request = buildRequest();
         List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, TeamMemberRoleType.GUEST));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
 
         assertThatThrownBy(() -> taskListingManager.filterTasks(request))
                 .isInstanceOf(NoAccessException.class);
@@ -259,7 +259,7 @@ class TaskListingManagerTest extends BaseTest {
         List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.GUEST));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
 
         taskListingManager.filterTasks(request);
 
@@ -272,7 +272,7 @@ class TaskListingManagerTest extends BaseTest {
         request.setProjectIds(List.of(PROJECT_ID));
         List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(projectTeamListingService.retrieveAllByTeamId(List.of(TEAM_ID))).thenReturn(List.of());
 
         assertThatThrownBy(() -> taskListingManager.filterTasks(request))
@@ -290,7 +290,7 @@ class TaskListingManagerTest extends BaseTest {
         MilestoneDto milestoneDto = buildMilestoneDto(MILESTONE_ID);
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(projectTeamListingService.retrieveAllByTeamId(List.of(TEAM_ID))).thenReturn(List.of(projectTeamDto));
         when(milestoneRetrieveService.retrieveAllByProjectIds(List.of(PROJECT_ID))).thenReturn(List.of(milestoneDto));
 
@@ -307,7 +307,7 @@ class TaskListingManagerTest extends BaseTest {
         ProjectTeamDto projectTeamDto = buildProjectTeamDto();
         MilestoneDto milestoneDto = buildMilestoneDto("milestone-2");
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(projectTeamListingService.retrieveAllByTeamId(List.of(TEAM_ID))).thenReturn(List.of(projectTeamDto));
         when(milestoneRetrieveService.retrieveAllByProjectIds(List.of(PROJECT_ID))).thenReturn(List.of(milestoneDto));
 
