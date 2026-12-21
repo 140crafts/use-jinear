@@ -2,6 +2,7 @@ import Line from "@/components/line/Line";
 import TabbedPanel from "@/components/tabbedPanel/TabbedPanel";
 import TabView from "@/components/tabbedPanel/tabView/TabView";
 import TeamCustomFieldSettings from "@/components/teamSettingsScreen/teamCustomFieldSettings/TeamCustomFieldSettings";
+import TeamNameSettings from "@/components/teamSettingsScreen/teamNameSettings/TeamNameSettings";
 import TeamStateSettings from "@/components/teamSettingsScreen/teamStateSettings/TeamStateSettings";
 import TeamTaskVisibilityTypeSettings
     from "@/components/teamSettingsScreen/teamTaskVisibilityTypeSettings/TeamTaskVisibilityTypeSettings";
@@ -46,6 +47,8 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({}) => {
             {team && workspace && (
                 <TabbedPanel>
                     <TabView name="general" label={t("teamSettingsPageGeneralTab")} containerClassName={styles.tabContent}>
+                        <TeamNameSettings team={team} accountHasEditRole={accountHasEditRole}/>
+                        <Line/>
                         <TeamTaskVisibilityTypeSettings team={team} workspace={workspace} accountHasEditRole={accountHasEditRole}/>
                         {teamRole == "ADMIN" && (
                             <>

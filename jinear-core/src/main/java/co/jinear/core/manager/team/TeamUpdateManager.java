@@ -3,6 +3,7 @@ package co.jinear.core.manager.team;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.request.team.TeamNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.team.TeamActivityService;
@@ -35,6 +36,14 @@ public class TeamUpdateManager {
         TeamDto teamDtoBeforeUpdate = teamRetrieveService.retrieveTeam(teamId);
         teamUpdateService.updateTeamTaskVisibilityType(teamId, taskVisibilityType);
         teamActivityService.initializeTeamTaskVisibilityTypeChangedActivity(currentAccountId, currentAccountSessionId, teamDtoBeforeUpdate, taskVisibilityType);
+        return new BaseResponse();
+    }
+
+    public BaseResponse updateTeamName(String teamId, TeamNameUpdateRequest teamNameUpdateRequest) {
+        String currentAccountId = sessionInfoService.currentAccountId();
+        teamAccessValidator.validateTeamAdminAccess(currentAccountId, teamId);
+        log.info("Update team name has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
+        teamUpdateService.updateTeamName(teamId, teamNameUpdateRequest.getName());
         return new BaseResponse();
     }
 

@@ -2282,6 +2282,10 @@ export interface TeamInitializeRequest extends BaseRequest {
     taskVisibility: TeamTaskVisibilityType;
 }
 
+export interface TeamNameUpdateRequest extends BaseRequest {
+    name: string;
+}
+
 export interface TeamWorkflowStatusIconAndIconColorChangeRequest extends BaseRequest {
     icon?: AppIconEnumType | null;
     iconColor?: string | null;

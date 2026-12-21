@@ -4,14 +4,14 @@ import {changeLoadingModalVisibility, closeBasicTextInputModal, popBasicTextInpu
 import {useAppDispatch} from "@/store";
 import {HOST} from "@/util/constants";
 import Logger from "@/util/logger";
-import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {useEffect, useState} from "react";
 import WorkspaceLogoPicker from "../workspaceLogoPicker/WorkspaceLogoPicker";
 import styles from "./WorkspaceInfoTab.module.scss";
 import {useWorkspaceRole} from "@/hooks/useWorkspaceRole";
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import {LuPencil} from "react-icons/lu";
+import Line from "@/components/line/Line";
+import SectionTitle from "@/components/sectionTitle/SectionTitle";
 import {useUpdateWorkspaceTitleMutation} from "@/api/workspaceApi";
 import {Link} from "react-router-dom";
 
@@ -34,10 +34,14 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
 
     const [updateWorkspaceTitle, {isLoading: isUpdateWorkspaceTitleLoading}] = useUpdateWorkspaceTitleMutation();
 
+    const hostWithoutTrailingSlash = HOST?.replace(/\/+$/, "");
+    const workspaceAddressUrl = `${hostWithoutTrailingSlash}/${workspace.username}`;
+    const workspaceAddressLabel = workspaceAddressUrl.replace(/^https?:\/\//, "");
+
     useEffect(() => {
         if (selectedFile && workspace) {
             logger.log({selectedFile});
-            let formData = new FormData();
+            const formData = new FormData();
             if (selectedFile) {
                 formData.append("file", selectedFile);
             }
@@ -53,25 +57,30 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
         }
     }, [dispatch, isUpdateWorkspaceProfilePictureLoading]);
 
-    const popNewWorkspaceNamePicker = () => {
-        dispatch(
-            popBasicTextInputModal({
-                visible: true,
-                title: t("updateWorkspaceTitleModalTitle"),
-                infoText: t("updateWorkspaceTextModalText"),
-                onSubmit: onUpdateTitle
-            })
-        );
-    };
-
-    const onUpdateTitle = (title: string) => {
+    const onRenameSubmit = (title: string) => {
         dispatch(closeBasicTextInputModal());
         updateWorkspaceTitle({workspaceId: workspace.workspaceId, body: {title}});
     };
 
+    const popRenameModal = () => {
+        dispatch(
+            popBasicTextInputModal({
+                visible: true,
+                title: t("workspaceSettingsScreenWorkspaceNameModalTitle"),
+                infoText: t("workspaceSettingsScreenWorkspaceNameModalInfoText"),
+                initialText: workspace.title,
+                onSubmit: onRenameSubmit
+            })
+        );
+    };
+
     return (
         <div className={styles.container}>
-            <div className={styles.profileContainer}>
+            <div className={styles.section}>
+                <SectionTitle
+                    title={t("workspaceSettingsScreenWorkspaceLogoSectionTitle")}
+                    description={t(hasEditAccess ? "workspaceSettingsScreenWorkspaceLogoSectionDescription" : "workspaceSettingsScreenWorkspaceLogoSectionDescriptionReadOnly")}
+                />
                 <WorkspaceLogoPicker
                     disabled={!hasEditAccess}
                     selectedFile={selectedFile}
@@ -80,30 +89,37 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
                     setSelectedFilePreview={setSelectedFilePreview}
                     currentPhotoPath={workspace?.profilePicture?.url ? workspace?.profilePicture?.url : undefined}
                 />
-
-                <div className={styles.infoContainer}>
-                    {hasEditAccess &&
+            </div>
+            <Line/>
+            <div className={styles.section}>
+                <SectionTitle
+                    title={t("workspaceSettingsScreenWorkspaceNameSectionTitle")}
+                    description={t("workspaceSettingsScreenWorkspaceNameSectionDescription")}
+                />
+                <div className={styles.content}>
+                    <b className={styles.value}>{workspace.title}</b>
+                    {hasEditAccess && (
                         <Button
-                            disabled={isUpdateWorkspaceTitleLoading}
-                            onClick={popNewWorkspaceNamePicker}
-                            className={styles.editWorkspaceNameButton}
-                            variant={ButtonVariants.contrast}
+                            variant={ButtonVariants.filled}
                             heightVariant={ButtonHeight.short}
-                            data-tooltip-right={t("projectFeedInfoEdit")}
+                            disabled={isUpdateWorkspaceTitleLoading}
+                            loading={isUpdateWorkspaceTitleLoading}
+                            onClick={popRenameModal}
                         >
-                            <LuPencil/>
+                            {t("workspaceSettingsScreenWorkspaceNameSectionActionButton")}
                         </Button>
-                    }
-
-                    <div>
-                        <h2 className={cn(styles.title, "line-clamp-2")}>{workspace?.title}</h2>
-                        <h3>
-                            <Link target="_blank" to={`${HOST}/${workspace?.username}`}>
-                                {`${HOST?.replace("https://", "")?.replace("http://", "")}/${workspace?.username}`}
-                            </Link>
-                        </h3>
-                    </div>
+                    )}
                 </div>
+            </div>
+            <Line/>
+            <div className={styles.section}>
+                <SectionTitle
+                    title={t("workspaceSettingsScreenWorkspaceAddressSectionTitle")}
+                    description={t("workspaceSettingsScreenWorkspaceAddressSectionDescription")}
+                />
+                <Link className={styles.value} target="_blank" to={workspaceAddressUrl}>
+                    {workspaceAddressLabel}
+                </Link>
             </div>
         </div>
     );
