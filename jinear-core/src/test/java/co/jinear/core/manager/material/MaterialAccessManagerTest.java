@@ -117,6 +117,7 @@ class MaterialAccessManagerTest extends BaseTest {
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(CURRENT_ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(CURRENT_ACCOUNT_ID, materialDto);
+        inOrder.verify(materialAccessValidationService).validateAccountIsMaterialWorkspaceMember(TARGET_ACCOUNT_ID, materialDto);
         inOrder.verify(materialAccessService).giveAccess(materialDto, TARGET_ACCOUNT_ID, CURRENT_ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
@@ -145,6 +146,21 @@ class MaterialAccessManagerTest extends BaseTest {
 
         assertThatThrownBy(() -> materialAccessManager.giveAccess(MATERIAL_ID, TARGET_ACCOUNT_ID))
                 .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(materialAccessService);
+    }
+
+    @Test
+    void should_not_give_access_to_an_account_outside_the_material_workspace() {
+        MaterialDto materialDto = buildMaterial();
+        when(sessionInfoService.currentAccountId()).thenReturn(CURRENT_ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
+        doThrow(new BusinessException("workspace.material.access-account-not-a-member")).when(materialAccessValidationService).validateAccountIsMaterialWorkspaceMember(TARGET_ACCOUNT_ID, materialDto);
+
+        assertThatThrownBy(() -> materialAccessManager.giveAccess(MATERIAL_ID, TARGET_ACCOUNT_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("workspace.material.access-account-not-a-member");
 
         verifyNoInteractions(materialAccessService);
     }

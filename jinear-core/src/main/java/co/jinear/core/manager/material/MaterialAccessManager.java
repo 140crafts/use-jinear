@@ -44,6 +44,7 @@ public class MaterialAccessManager {
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
+        materialAccessValidationService.validateAccountIsMaterialWorkspaceMember(accountId, materialDto);
         log.info("Give access has started. currentAccountId: {}", currentAccountId);
         materialAccessService.giveAccess(materialDto, accountId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();

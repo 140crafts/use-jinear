@@ -33,8 +33,10 @@ import org.mockito.Mock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -165,8 +167,41 @@ class MaterialOperationManagerTest extends BaseTest {
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
+        inOrder.verify(materialAccessValidationService).validateMaterialReadAccess(ACCOUNT_ID, PARENT_MATERIAL_ID);
         inOrder.verify(materialOperationService).moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_move_material_to_root_without_a_target_folder_read_check() {
+        MaterialDto materialDto = buildMaterial();
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(MATERIAL_ID);
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
+
+        materialOperationManager.moveTo(request);
+
+        verify(materialAccessValidationService, never()).validateMaterialReadAccess(any(String.class), any(String.class));
+        verify(materialOperationService).moveTo(MATERIAL_ID, null, ACCOUNT_ID, SESSION_ID);
+    }
+
+    @Test
+    void should_not_move_material_into_a_folder_the_account_cannot_see() {
+        MaterialDto materialDto = buildMaterial();
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(MATERIAL_ID);
+        request.setParentMaterialId(PARENT_MATERIAL_ID);
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
+        doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialReadAccess(ACCOUNT_ID, PARENT_MATERIAL_ID);
+
+        assertThatThrownBy(() -> materialOperationManager.moveTo(request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(materialOperationService);
     }
 
     @Test

@@ -53,6 +53,7 @@ class MaterialOperationControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_VALID_ERROR_CODE = "003";
     private static final String FILE_NOT_IN_STORAGE_ERROR_CODE = "11006";
+    private static final String CANNOT_MOVE_INTO_ITSELF_ERROR_CODE = "14011";
     private static final String DRAFT_MEDIA_ID = "it-media-draft";
     private static final String MATERIAL_ACTIVITY_SQL = "select workspace_id, team_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where material_id = ? and activity_type = ?";
     private static final String MATERIAL_ACTIVITY_TYPES_SQL = "select activity_type from workspace_activity where material_id = ?";
@@ -228,6 +229,49 @@ class MaterialOperationControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+        assertThat(retrieveResult.getResponseBody().getMaterialDto().getParentMaterialId()).isEqualTo(PROJECTS_FOLDER_ID);
+    }
+
+    @Test
+    void should_refuse_move_of_a_folder_into_itself() {
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(PROJECTS_FOLDER_ID);
+        request.setParentMaterialId(PROJECTS_FOLDER_ID);
+
+        EntityExchangeResult<BaseResponse> result = move(OWNER_ACCOUNT_ID, request);
+        EntityExchangeResult<MaterialRetrieveResponse> retrieveResult = retrieve(OWNER_ACCOUNT_ID, PROJECTS_FOLDER_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(CANNOT_MOVE_INTO_ITSELF_ERROR_CODE);
+        assertThat(retrieveResult.getResponseBody().getMaterialDto().getParentMaterialId()).isNull();
+    }
+
+    @Test
+    void should_refuse_move_of_a_folder_into_a_folder_inside_it() {
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(PROJECTS_FOLDER_ID);
+        request.setParentMaterialId(DESIGNS_FOLDER_ID);
+
+        EntityExchangeResult<BaseResponse> result = move(OWNER_ACCOUNT_ID, request);
+        EntityExchangeResult<MaterialRetrieveResponse> retrieveResult = retrieve(OWNER_ACCOUNT_ID, PROJECTS_FOLDER_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(CANNOT_MOVE_INTO_ITSELF_ERROR_CODE);
+        assertThat(retrieveResult.getResponseBody().getMaterialDto().getParentMaterialId()).isNull();
+        assertThat(jdbcTemplate.queryForList(MATERIAL_ACTIVITY_TYPES_SQL, String.class, PROJECTS_FOLDER_ID)).isEmpty();
+    }
+
+    @Test
+    void should_refuse_move_into_a_folder_of_another_workspace() {
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(REPORT_FILE_ID);
+        request.setParentMaterialId(OUTSIDER_FOLDER_ID);
+
+        EntityExchangeResult<BaseResponse> result = move(OWNER_ACCOUNT_ID, request);
+        EntityExchangeResult<MaterialRetrieveResponse> retrieveResult = retrieve(OWNER_ACCOUNT_ID, REPORT_FILE_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
         assertThat(retrieveResult.getResponseBody().getMaterialDto().getParentMaterialId()).isEqualTo(PROJECTS_FOLDER_ID);
     }
 
@@ -482,6 +526,8 @@ class MaterialOperationControllerIT extends BaseIT {
 
     @Test
     void should_write_one_upload_completed_activity_when_upload_notification_is_sent_twice() {
+        doReturn(true).when(mediaRetrieveService).checkMediaFileExistsInStorage(DRAFT_MEDIA_ID);
+
         EntityExchangeResult<BaseResponse> firstResult = notifyUploaded(MEMBER_ACCOUNT_ID, DRAFT_FILE_ID);
         EntityExchangeResult<BaseResponse> secondResult = notifyUploaded(MEMBER_ACCOUNT_ID, DRAFT_FILE_ID);
 

@@ -65,6 +65,9 @@ public class MaterialOperationManager {
         MaterialDto materialDto = materialRetrieveService.retrieve(materialMoveRequest.getMaterialId());
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
+        if (materialMoveRequest.getParentMaterialId() != null) {
+            materialAccessValidationService.validateMaterialReadAccess(currentAccountId, materialMoveRequest.getParentMaterialId());
+        }
         log.info("Move material has started. currentAccountId: {}", currentAccountId);
         materialOperationService.moveTo(materialMoveRequest.getMaterialId(), materialMoveRequest.getParentMaterialId(), currentAccountId, currentAccountSessionId);
         return new BaseResponse();

@@ -1,5 +1,6 @@
 package co.jinear.core.service.material;
 
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.material.MaterialDto;
@@ -53,6 +54,13 @@ public class MaterialAccessValidationService {
     public void validateAccountIsNotMaterialOwner(String accountId, MaterialDto materialDto) {
         if (materialDto.getOwnerId().equals(accountId)) {
             throw new NotValidException();
+        }
+    }
+
+    public void validateAccountIsMaterialWorkspaceMember(String accountId, MaterialDto materialDto) {
+        boolean isWorkspaceMember = workspaceValidator.isAccountWorkspaceMember(accountId, materialDto.getWorkspaceId());
+        if (!isWorkspaceMember) {
+            throw new BusinessException("workspace.material.access-account-not-a-member");
         }
     }
 

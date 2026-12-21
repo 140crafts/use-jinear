@@ -5,9 +5,11 @@ import co.jinear.core.model.enumtype.material.MaterialSearchContentFilterType;
 import co.jinear.core.model.enumtype.material.MaterialType;
 import co.jinear.core.model.request.material.MaterialSearchRequest;
 import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.service.media.MediaRetrieveService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
@@ -15,6 +17,7 @@ import tools.jackson.databind.JsonNode;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 
 @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/material_add.sql"})
 @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/material_revert.sql", "classpath:sql/base_workspace_revert.sql"})
@@ -27,10 +30,14 @@ class MaterialListingControllerIT extends BaseIT {
     private static final String WORKSPACE_ID = "it-workspace";
     private static final String NOTIFY_UPLOAD_URL = "/v1/material/operation/workspace/{workspaceId}/file/upload-url/notify/{materialId}";
     private static final String DRAFT_FILE_ID = "it-material-draft";
+    private static final String DRAFT_MEDIA_ID = "it-media-draft";
     private static final String OUTSIDER_FOLDER_ID = "it-material-outsider";
     private static final String CONTENT_MATERIAL_IDS_PATH = "$.data.content.content[*].materialId";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
+
+    @MockitoSpyBean
+    private MediaRetrieveService mediaRetrieveService;
 
     @Test
     void should_retrieve_root_materials_with_folders_first_and_newest_first_for_workspace_owner() {
@@ -62,6 +69,7 @@ class MaterialListingControllerIT extends BaseIT {
         MaterialSearchRequest request = new MaterialSearchRequest();
         request.setWorkspaceId(WORKSPACE_ID);
         request.setMaterialType(MaterialType.FILE);
+        doReturn(true).when(mediaRetrieveService).checkMediaFileExistsInStorage(DRAFT_MEDIA_ID);
 
         EntityExchangeResult<JsonNode> beforeResult = search(MEMBER_ACCOUNT_ID, request);
         EntityExchangeResult<BaseResponse> notifyResult = restTestClient.post()

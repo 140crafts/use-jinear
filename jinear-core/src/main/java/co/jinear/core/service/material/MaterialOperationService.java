@@ -2,6 +2,8 @@ package co.jinear.core.service.material;
 
 import co.jinear.core.converter.material.MaterialDtoConverter;
 import co.jinear.core.converter.material.MaterialEntityConverter;
+import co.jinear.core.exception.BusinessException;
+import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
@@ -89,10 +91,11 @@ public class MaterialOperationService {
 
     public void moveTo(String materialId, String parentMaterialId, String performedBy, String performedBySessionId) {
         log.info("Move material has started. materialId: {}, parentMaterialId: {}", materialId, parentMaterialId);
-        if (Objects.nonNull(parentMaterialId)) {
-            materialRetrieveService.validateMaterialType(parentMaterialId, MaterialType.FOLDER);
-        }
         Material material = materialRetrieveService.retrieveEntity(materialId);
+        if (Objects.nonNull(parentMaterialId)) {
+            validateParentMaterialIsFolderInWorkspace(parentMaterialId, material.getWorkspaceId());
+            validateParentMaterialIsNotTheMaterialOrInsideIt(materialId, parentMaterialId);
+        }
         MaterialDto materialDtoBeforeMove = materialDtoConverter.convert(material);
         material.setParentMaterialId(parentMaterialId);
         materialRepository.save(material);
@@ -137,7 +140,9 @@ public class MaterialOperationService {
         MaterialDto materialDtoBeforeUpdate = materialDtoConverter.convert(material);
         MaterialAccessType existingMaterialAccessType = material.getMaterialAccessType();
         compareCurrentAndNextAccessTypeAndRevokeAccess(materialId, nextMaterialAccessType, existingMaterialAccessType, currentAccountId);
-        compareCurrentAndNextAccessTypeAndRevokeMediaAccess(nextMaterialAccessType, existingMaterialAccessType, material);
+        if (Objects.nonNull(material.getMediaId())) {
+            compareCurrentAndNextAccessTypeAndRevokeMediaAccess(nextMaterialAccessType, existingMaterialAccessType, material);
+        }
         material.setMaterialAccessType(nextMaterialAccessType);
         materialRepository.save(material);
         materialActivityService.initializeMaterialAccessTypeChangedActivity(currentAccountId, currentAccountSessionId, materialDtoBeforeUpdate, nextMaterialAccessType);
@@ -187,6 +192,19 @@ public class MaterialOperationService {
     private void updateMediaId(Material saved, WaitingMediaResultDto waitingMediaResultDto, Material material) {
         saved.setMediaId(waitingMediaResultDto.getMediaId());
         materialRepository.save(material);
+    }
+
+    private void validateParentMaterialIsFolderInWorkspace(String parentMaterialId, String workspaceId) {
+        boolean isFolderInWorkspace = materialRepository.existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(parentMaterialId, MaterialType.FOLDER, workspaceId);
+        if (!isFolderInWorkspace) {
+            throw new NotFoundException();
+        }
+    }
+
+    private void validateParentMaterialIsNotTheMaterialOrInsideIt(String materialId, String parentMaterialId) {
+        if (materialRetrieveService.isMaterialOrInsideMaterial(parentMaterialId, materialId)) {
+            throw new BusinessException("workspace.material.cannot-move-into-itself");
+        }
     }
 
     private void validateParentMaterialIsFolderAndWithinSameWorkspace(MaterialInitializeVo materialInitializeVo) {
