@@ -78,6 +78,21 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
         <div className={styles.container}>
             <div className={styles.section}>
                 <SectionTitle
+                    title={t("workspaceSettingsScreenWorkspaceLogoSectionTitle")}
+                    description={t(hasEditAccess ? "workspaceSettingsScreenWorkspaceLogoSectionDescription" : "workspaceSettingsScreenWorkspaceLogoSectionDescriptionReadOnly")}
+                />
+                <WorkspaceLogoPicker
+                    disabled={!hasEditAccess}
+                    selectedFile={selectedFile}
+                    setSelectedFile={setSelectedFile}
+                    selectedFilePreview={selectedFilePreview}
+                    setSelectedFilePreview={setSelectedFilePreview}
+                    currentPhotoPath={workspace?.profilePicture?.url ? workspace?.profilePicture?.url : undefined}
+                />
+            </div>
+            <Line/>
+            <div className={styles.section}>
+                <SectionTitle
                     title={t("workspaceSettingsScreenWorkspaceNameSectionTitle")}
                     description={t("workspaceSettingsScreenWorkspaceNameSectionDescription")}
                 />
@@ -105,21 +120,6 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
                 <Link className={styles.value} target="_blank" to={workspaceAddressUrl}>
                     {workspaceAddressLabel}
                 </Link>
-            </div>
-            <Line/>
-            <div className={styles.section}>
-                <SectionTitle
-                    title={t("workspaceSettingsScreenWorkspaceLogoSectionTitle")}
-                    description={t(hasEditAccess ? "workspaceSettingsScreenWorkspaceLogoSectionDescription" : "workspaceSettingsScreenWorkspaceLogoSectionDescriptionReadOnly")}
-                />
-                <WorkspaceLogoPicker
-                    disabled={!hasEditAccess}
-                    selectedFile={selectedFile}
-                    setSelectedFile={setSelectedFile}
-                    selectedFilePreview={selectedFilePreview}
-                    setSelectedFilePreview={setSelectedFilePreview}
-                    currentPhotoPath={workspace?.profilePicture?.url ? workspace?.profilePicture?.url : undefined}
-                />
             </div>
         </div>
     );
