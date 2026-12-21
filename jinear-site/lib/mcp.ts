@@ -59,15 +59,19 @@ export const MCP_CLIENTS: McpClient[] = [
 export const MCP_NOTES: McpNote[] = [
   {
     lead: "Deleting is limited.",
-    rest: " An assistant can delete a note, a checklist, a checklist item or a reminder. It cannot delete a task, a board or a file.",
+    rest: " An assistant can delete a note, a checklist, a checklist item, a reminder, or a file or folder in your files. It cannot delete a task or a board.",
   },
   {
     lead: "Note edits merge.",
     rest: " An assistant edits a note the same way a second person would, so its changes and the changes of anyone who has the note open come together.",
   },
   {
-    lead: "The calendar and file storage are read only.",
-    rest: " A calendar write would mean writing to Google on your behalf. An assistant can attach a file to a task, but it cannot upload into your files or change them.",
+    lead: "The calendar is read only.",
+    rest: " A calendar write would mean writing to Google on your behalf.",
+  },
+  {
+    lead: "Uploads go straight to storage.",
+    rest: " To upload a file to your files or to a task, an assistant gets a one-time upload address and sends the file there. A large image, PDF or video does not pass through the conversation.",
   },
   {
     lead: "Every tool works inside one workspace",
@@ -86,7 +90,8 @@ export const MCP_SCOPES: McpScope[] = [
   { scope: "calendar:read", label: "Read calendar", text: "Calendar events, including any synced from Google Calendar." },
   { scope: "notes:read", label: "Read notes", text: "Notebooks and notes." },
   { scope: "notes:write", label: "Write notes", text: "Creating, editing, moving and deleting notes." },
-  { scope: "files:read", label: "Read files", text: "Files, folders and links to them." },
+  { scope: "files:read", label: "Read files", text: "Files, folders, links to them and who can reach them." },
+  { scope: "files:write", label: "Write files", text: "Uploading, renaming, moving and deleting files and folders, and changing who can reach them." },
   { scope: "offline_access", label: "Stay connected", text: "Keeps the connection alive until you disconnect it." },
 ];
 
