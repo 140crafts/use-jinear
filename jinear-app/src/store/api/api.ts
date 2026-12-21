@@ -64,6 +64,7 @@ export const tagTypes = [
     "v1/topic/list/{teamId}/search",
     "v1/task-board/list/${workspaceId}/team/${teamId}",
     "v1/topic/list/{teamId}/retrieve-exact",
+    "v1/topic/list/team-memberships/{workspaceId}",
     "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
     "v1/task-board/list/{workspaceId}/team/{teamId}",
     "v1/task-board/list/{workspaceId}/team/{teamId}/filter",

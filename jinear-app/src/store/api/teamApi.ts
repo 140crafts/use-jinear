@@ -20,6 +20,7 @@ export const teamApi = api.injectEndpoints({
                 "v1/workspace/activity/filter",
                 "v1/team/member/list/{teamId}",
                 "v1/team/member/memberships/{workspaceId}",
+                "v1/topic/list/team-memberships/{workspaceId}",
             ],
         }),
         //

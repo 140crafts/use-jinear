@@ -171,6 +171,7 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
             hasPreciseFromDate: null,
             hasPreciseToDate: null
         }, prefetch.assignedTasks),
+        ...seed(topicListingApi.endpoints.retrieveTopicsOfAccountActiveTeamsGroupedByTeamId, workspaceId, prefetch.topicsOfAccountActiveTeamsGroupedByTeamId),
         // /inbox + InboxButton badge
         ...seed(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
         ...seed(notificationEventApi.endpoints.retrieveUnreadNotificationCount, {workspaceId}, prefetch.unreadNotificationCount),

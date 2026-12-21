@@ -6,7 +6,7 @@ import {
     useSetQueryStateMultiple
 } from "@/hooks/useQueryState";
 import type {TeamDto} from "@/model/be/jinear-core";
-import {useRetrieveTopicsOfTeamsQuery} from "@/store/api/topicListingApi";
+import {useRetrieveTopicsOfAccountActiveTeamsGroupedByTeamIdQuery} from "@/store/api/topicListingApi";
 import {popTeamPickerModalV2} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import useTranslation from "@/locales/useTranslation";
@@ -27,14 +27,14 @@ const TeamFilterButton: React.FC<TeamFilterButtonProps> = ({workspaceId, activeT
     const selectedTeams = activeTeamsOfAccount.filter((team) => selectedTeamIds && selectedTeamIds.indexOf(team.teamId) != -1);
     const isEmpty = selectedTeams.length == 0;
     const selectedTopicIds = useQueryState<string[]>("topicIds", queryStateArrayParser);
-    const activeTeamIdsOfAccount = activeTeamsOfAccount.map((team) => team.teamId);
-    const {currentData: topicsOfActiveTeams} = useRetrieveTopicsOfTeamsQuery(
-        activeTeamIdsOfAccount,
+    const {currentData: topicsOfActiveTeamsResponse} = useRetrieveTopicsOfAccountActiveTeamsGroupedByTeamIdQuery(
+        workspaceId,
         {skip: selectedTopicIds == null || selectedTopicIds.length == 0}
     );
+    const topicsOfActiveTeamsGroupedByTeamId = topicsOfActiveTeamsResponse?.data;
 
     const isTopicOfTeams = (topicId: string, teamIds: string[]) =>
-        topicsOfActiveTeams?.some((topic) => topic.topicId == topicId && teamIds.indexOf(topic.teamId) != -1) == true;
+        teamIds.some((teamId) => topicsOfActiveTeamsGroupedByTeamId?.[teamId]?.some((topic) => topic.topicId == topicId) == true);
 
     const onPick = (pickedList: TeamDto[]) => {
         const pickedTeamIds = pickedList.map((team) => team.teamId);

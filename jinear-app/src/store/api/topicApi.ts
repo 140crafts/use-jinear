@@ -42,6 +42,7 @@ export const topicApi = api.injectEndpoints({
         "v1/topic/list/{teamId}/search",
         "v1/workspace/activity/filter",
         "v1/topic/list/{teamId}/retrieve-exact",
+        "v1/topic/list/team-memberships/{workspaceId}",
       ],
     }),
     //
@@ -57,6 +58,7 @@ export const topicApi = api.injectEndpoints({
         "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
         "v1/topic/list/{teamId}/search",
         "v1/topic/list/{teamId}/retrieve-exact",
+        "v1/topic/list/team-memberships/{workspaceId}",
       ],
     }),
     //
@@ -71,6 +73,7 @@ export const topicApi = api.injectEndpoints({
         "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
         "v1/workspace/activity/filter",
         "v1/topic/list/{teamId}/retrieve-exact",
+        "v1/topic/list/team-memberships/{workspaceId}",
       ],
     }),
     //

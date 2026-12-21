@@ -9,17 +9,18 @@ import {
     useSetQueryState
 } from "@/hooks/useQueryState";
 import type {TeamDto, TopicDto} from "@/model/be/jinear-core";
-import {useRetrieveTopicsOfTeamsQuery} from "@/store/api/topicListingApi";
+import {useRetrieveTopicsOfAccountActiveTeamsGroupedByTeamIdQuery} from "@/store/api/topicListingApi";
 import useTranslation from "@/locales/useTranslation";
 import React, {useState} from "react";
 import {LuTag} from "react-icons/lu";
 import styles from "./MultipleTeamsTopicFilterButton.module.css";
 
 interface MultipleTeamsTopicFilterButtonProps {
+    workspaceId: string;
     activeTeamsOfAccount: TeamDto[];
 }
 
-const MultipleTeamsTopicFilterButton: React.FC<MultipleTeamsTopicFilterButtonProps> = ({activeTeamsOfAccount}) => {
+const MultipleTeamsTopicFilterButton: React.FC<MultipleTeamsTopicFilterButtonProps> = ({workspaceId, activeTeamsOfAccount}) => {
     const {t} = useTranslation();
     const setQueryState = useSetQueryState();
     const [pickerVisible, setPickerVisible] = useState(false);
@@ -27,22 +28,19 @@ const MultipleTeamsTopicFilterButton: React.FC<MultipleTeamsTopicFilterButtonPro
     const selectedTopicIds = useQueryState<string[]>("topicIds", queryStateArrayParser);
     const isEmpty = selectedTopicIds == null || selectedTopicIds.length == 0;
 
-    const activeTeamIdsOfAccount = activeTeamsOfAccount.map((team) => team.teamId);
-    const {currentData: topicsOfActiveTeams} = useRetrieveTopicsOfTeamsQuery(
-        activeTeamIdsOfAccount,
-        {skip: activeTeamIdsOfAccount.length == 0}
-    );
+    const {currentData: topicsOfActiveTeamsResponse} = useRetrieveTopicsOfAccountActiveTeamsGroupedByTeamIdQuery(workspaceId);
+    const topicsOfActiveTeamsGroupedByTeamId = topicsOfActiveTeamsResponse?.data;
 
     const teamsWhoseTopicsArePickable = selectedTeamIds != null && selectedTeamIds.length != 0 ?
         activeTeamsOfAccount.filter((team) => selectedTeamIds.indexOf(team.teamId) != -1) :
         activeTeamsOfAccount;
     const showsTeamNameNextToTopicName = teamsWhoseTopicsArePickable.length > 1;
-    const pickableTopics = topicsOfActiveTeams?.filter(
-        (topic) => teamsWhoseTopicsArePickable.some((team) => team.teamId == topic.teamId)
-    ) ?? [];
-    const selectedTopics = topicsOfActiveTeams?.filter(
+    const pickableTopics = teamsWhoseTopicsArePickable.flatMap(
+        (team) => topicsOfActiveTeamsGroupedByTeamId?.[team.teamId] ?? []
+    );
+    const selectedTopics = Object.values(topicsOfActiveTeamsGroupedByTeamId ?? {}).flat().filter(
         (topic) => selectedTopicIds != null && selectedTopicIds.indexOf(topic.topicId) != -1
-    ) ?? [];
+    );
 
     const retrieveTeamNameOfTopic = (topic: TopicDto) =>
         activeTeamsOfAccount.find((team) => team.teamId == topic.teamId)?.name;
@@ -83,7 +81,7 @@ const MultipleTeamsTopicFilterButton: React.FC<MultipleTeamsTopicFilterButtonPro
                     </b>
                 )}
             </Button>
-            {pickerVisible && topicsOfActiveTeams && (
+            {pickerVisible && topicsOfActiveTeamsGroupedByTeamId && (
                 <GenericSelectModal
                     visible={true}
                     title={t("topicPickerModalTitle")}

@@ -62,7 +62,7 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
                         <CollaboratorFilterButton/>
                         <OwnerFilterButton/>
                         {listsTasksOfMultipleTeams ?
-                            <MultipleTeamsTopicFilterButton activeTeamsOfAccount={activeTeamsOfAccount}/> :
+                            <MultipleTeamsTopicFilterButton workspaceId={workspace.workspaceId} activeTeamsOfAccount={activeTeamsOfAccount}/> :
                             team && <TopicFilterButton/>}
                     </div>
                     {!listsTasksOfMultipleTeams && team && (
