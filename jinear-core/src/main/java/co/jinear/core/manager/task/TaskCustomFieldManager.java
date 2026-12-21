@@ -18,6 +18,7 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldOptionVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldUpdateVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.task.customfield.TaskCustomFieldActivityService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
@@ -49,6 +50,7 @@ public class TaskCustomFieldManager {
     private final TaskCustomFieldOptionRetrieveService taskCustomFieldOptionRetrieveService;
     private final TaskCustomFieldOptionService taskCustomFieldOptionService;
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
+    private final TaskCustomFieldActivityService taskCustomFieldActivityService;
 
     public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(String teamId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -69,60 +71,71 @@ public class TaskCustomFieldManager {
 
     public TaskCustomFieldResponse initializeWorkspaceField(String workspaceId, TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, workspaceId, null);
         log.info("Initialize workspace task custom field has started. currentAccountId: {}, workspaceId: {}", currentAccountId, workspaceId);
         TaskCustomFieldInitializeVo taskCustomFieldInitializeVo = taskCustomFieldVoConverter.map(taskCustomFieldInitializeRequest, workspaceId, null);
-        return validateAndInitializeFieldWithOptions(taskCustomFieldInitializeVo);
+        return validateAndInitializeFieldWithOptions(currentAccountId, currentAccountSessionId, taskCustomFieldInitializeVo);
     }
 
     public TaskCustomFieldResponse initializeTeamOwnField(String teamId, TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, teamDto.getWorkspaceId(), teamId);
         log.info("Initialize team own task custom field has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
         TaskCustomFieldInitializeVo taskCustomFieldInitializeVo = taskCustomFieldVoConverter.map(taskCustomFieldInitializeRequest, teamDto.getWorkspaceId(), teamId);
-        return validateAndInitializeFieldWithOptions(taskCustomFieldInitializeVo);
+        return validateAndInitializeFieldWithOptions(currentAccountId, currentAccountSessionId, taskCustomFieldInitializeVo);
     }
 
     public TaskCustomFieldResponse updateFieldNameAndSettings(String taskCustomFieldId, TaskCustomFieldUpdateRequest taskCustomFieldUpdateRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, taskCustomFieldDto);
         log.info("Update task custom field has started. currentAccountId: {}, taskCustomFieldId: {}", currentAccountId, taskCustomFieldId);
         TaskCustomFieldUpdateVo taskCustomFieldUpdateVo = taskCustomFieldVoConverter.map(taskCustomFieldUpdateRequest, taskCustomFieldId);
         taskCustomFieldDefinitionValidator.validateSettingsOfFieldUpdate(taskCustomFieldDto, taskCustomFieldUpdateVo);
         TaskCustomFieldDto updatedTaskCustomFieldDto = taskCustomFieldService.updateNameAndSettings(taskCustomFieldUpdateVo);
+        taskCustomFieldActivityService.initializeTaskCustomFieldNameAndSettingsChangedActivities(currentAccountId, currentAccountSessionId, taskCustomFieldDto, updatedTaskCustomFieldDto);
         return mapResponse(updatedTaskCustomFieldDto);
     }
 
     public BaseResponse removeFieldAndItsValues(String taskCustomFieldId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, taskCustomFieldDto);
         log.info("Remove task custom field has started. currentAccountId: {}, taskCustomFieldId: {}", currentAccountId, taskCustomFieldId);
         taskCustomFieldService.removeFieldAndItsValues(taskCustomFieldId, currentAccountId);
+        taskCustomFieldActivityService.initializeTaskCustomFieldRemovedActivity(currentAccountId, currentAccountSessionId, taskCustomFieldDto);
         return new BaseResponse();
     }
 
     public BaseResponse reorderWorkspaceFields(String workspaceId, TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, workspaceId, null);
         log.info("Reorder workspace task custom fields has started. currentAccountId: {}, workspaceId: {}", currentAccountId, workspaceId);
         taskCustomFieldService.reorderFieldsOfWorkspaceOrTeamScope(workspaceId, null, taskCustomFieldReorderRequest.getOrderedTaskCustomFieldIds());
+        taskCustomFieldActivityService.initializeTaskCustomFieldOrderChangedActivity(currentAccountId, currentAccountSessionId, workspaceId, null);
         return new BaseResponse();
     }
 
     public BaseResponse reorderTeamOwnFields(String teamId, TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, teamDto.getWorkspaceId(), teamId);
         log.info("Reorder team own task custom fields has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
         taskCustomFieldService.reorderFieldsOfWorkspaceOrTeamScope(teamDto.getWorkspaceId(), teamId, taskCustomFieldReorderRequest.getOrderedTaskCustomFieldIds());
+        taskCustomFieldActivityService.initializeTaskCustomFieldOrderChangedActivity(currentAccountId, currentAccountSessionId, teamDto.getWorkspaceId(), teamId);
         return new BaseResponse();
     }
 
     public TaskCustomFieldOptionResponse initializeOption(String taskCustomFieldId, TaskCustomFieldOptionRequest taskCustomFieldOptionRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
         taskCustomFieldAccessValidator.validateCanAddOption(currentAccountId, taskCustomFieldDto);
         taskCustomFieldDefinitionValidator.validateFieldTypeAcceptsOptions(taskCustomFieldDto);
@@ -130,51 +143,60 @@ public class TaskCustomFieldManager {
         TaskCustomFieldOptionVo taskCustomFieldOptionVo = taskCustomFieldVoConverter.map(taskCustomFieldOptionRequest);
         taskCustomFieldDefinitionValidator.validateOptionColor(taskCustomFieldOptionVo);
         TaskCustomFieldOptionDto taskCustomFieldOptionDto = taskCustomFieldOptionService.initializeOption(taskCustomFieldId, taskCustomFieldOptionVo);
+        taskCustomFieldActivityService.initializeTaskCustomFieldOptionInitializedActivity(currentAccountId, currentAccountSessionId, taskCustomFieldDto, taskCustomFieldOptionDto);
         return mapResponse(taskCustomFieldOptionDto);
     }
 
     public TaskCustomFieldOptionResponse updateOptionLabelAndColor(String taskCustomFieldId, String taskCustomFieldOptionId, TaskCustomFieldOptionRequest taskCustomFieldOptionRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, taskCustomFieldDto);
-        validateOptionIsInField(taskCustomFieldId, taskCustomFieldOptionId);
+        TaskCustomFieldOptionDto taskCustomFieldOptionDtoBeforeUpdate = retrieveOptionAndValidateItIsInField(taskCustomFieldId, taskCustomFieldOptionId);
         log.info("Update task custom field option has started. currentAccountId: {}, taskCustomFieldOptionId: {}", currentAccountId, taskCustomFieldOptionId);
         TaskCustomFieldOptionVo taskCustomFieldOptionVo = taskCustomFieldVoConverter.map(taskCustomFieldOptionRequest);
         taskCustomFieldDefinitionValidator.validateOptionColor(taskCustomFieldOptionVo);
         TaskCustomFieldOptionDto taskCustomFieldOptionDto = taskCustomFieldOptionService.updateLabelAndColor(taskCustomFieldOptionId, taskCustomFieldOptionVo);
+        taskCustomFieldActivityService.initializeTaskCustomFieldOptionLabelAndColorChangedActivities(currentAccountId, currentAccountSessionId, taskCustomFieldDto, taskCustomFieldOptionDtoBeforeUpdate, taskCustomFieldOptionDto);
         return mapResponse(taskCustomFieldOptionDto);
     }
 
     public BaseResponse removeOptionKeepingTaskValues(String taskCustomFieldId, String taskCustomFieldOptionId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, taskCustomFieldDto);
-        validateOptionIsInField(taskCustomFieldId, taskCustomFieldOptionId);
+        TaskCustomFieldOptionDto taskCustomFieldOptionDtoBeforeRemove = retrieveOptionAndValidateItIsInField(taskCustomFieldId, taskCustomFieldOptionId);
         log.info("Remove task custom field option has started. currentAccountId: {}, taskCustomFieldOptionId: {}", currentAccountId, taskCustomFieldOptionId);
         taskCustomFieldOptionService.removeOptionKeepingTaskValues(taskCustomFieldOptionId, currentAccountId);
+        taskCustomFieldActivityService.initializeTaskCustomFieldOptionRemovedActivity(currentAccountId, currentAccountSessionId, taskCustomFieldDto, taskCustomFieldOptionDtoBeforeRemove);
         return new BaseResponse();
     }
 
     public BaseResponse reorderOptionsOfField(String taskCustomFieldId, TaskCustomFieldOptionReorderRequest taskCustomFieldOptionReorderRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, taskCustomFieldDto);
         log.info("Reorder task custom field options has started. currentAccountId: {}, taskCustomFieldId: {}", currentAccountId, taskCustomFieldId);
         taskCustomFieldOptionService.reorderOptionsOfField(taskCustomFieldId, taskCustomFieldOptionReorderRequest.getOrderedTaskCustomFieldOptionIds());
+        taskCustomFieldActivityService.initializeTaskCustomFieldOptionOrderChangedActivity(currentAccountId, currentAccountSessionId, taskCustomFieldDto);
         return new BaseResponse();
     }
 
-    private TaskCustomFieldResponse validateAndInitializeFieldWithOptions(TaskCustomFieldInitializeVo taskCustomFieldInitializeVo) {
+    private TaskCustomFieldResponse validateAndInitializeFieldWithOptions(String currentAccountId, String currentAccountSessionId, TaskCustomFieldInitializeVo taskCustomFieldInitializeVo) {
         taskCustomFieldDefinitionValidator.validateSettingsAndOptionsOfNewField(taskCustomFieldInitializeVo);
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldService.initializeFieldWithOptions(taskCustomFieldInitializeVo);
+        taskCustomFieldActivityService.initializeTaskCustomFieldInitializedActivity(currentAccountId, currentAccountSessionId, taskCustomFieldDto);
         return mapResponse(taskCustomFieldDto);
     }
 
-    private void validateOptionIsInField(String taskCustomFieldId, String taskCustomFieldOptionId) {
+    private TaskCustomFieldOptionDto retrieveOptionAndValidateItIsInField(String taskCustomFieldId, String taskCustomFieldOptionId) {
         TaskCustomFieldOptionDto taskCustomFieldOptionDto = taskCustomFieldOptionRetrieveService.retrieveActiveOption(taskCustomFieldOptionId);
         if (!taskCustomFieldOptionDto.getTaskCustomFieldId().equals(taskCustomFieldId)) {
             throw new NoAccessException();
         }
+        return taskCustomFieldOptionDto;
     }
 
     private TaskCustomFieldListingResponse mapResponse(List<TaskCustomFieldDto> taskCustomFieldDtos) {

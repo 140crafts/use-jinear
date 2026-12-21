@@ -25,7 +25,7 @@ public interface MaterialAccessRepository extends JpaRepository<MaterialAccess, 
                         mc.materialId = :materialId and
                         mc.passiveId is null
             """)
-    void updateByAccountIdAndMaterialId(@Param("accountId") String accountId, @Param("materialId") String materialId, @Param("passiveId") String passiveId);
+    int updateByAccountIdAndMaterialId(@Param("accountId") String accountId, @Param("materialId") String materialId, @Param("passiveId") String passiveId);
 
     @Transactional
     @Modifying(flushAutomatically = true, clearAutomatically = true)

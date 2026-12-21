@@ -90,7 +90,7 @@ class NoteContentManagerTest extends BaseTest {
         NoteEditResultDto noteEditResultDto = new NoteEditResultDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(noteCreateVoConverter.convert(noteCreateVo, ACCOUNT_ID, EMPTY_DOC_STATE)).thenReturn(noteInitializeVo);
+        when(noteCreateVoConverter.convert(noteCreateVo, ACCOUNT_ID, SESSION_ID, EMPTY_DOC_STATE)).thenReturn(noteInitializeVo);
         when(noteOperationService.initialize(noteInitializeVo)).thenReturn(noteDto);
         when(noteContentEditService.edit(eq(ACCOUNT_ID), eq(SESSION_ID), eq(noteDto), any(NoteEditVo.class))).thenReturn(noteEditResultDto);
 
@@ -102,7 +102,7 @@ class NoteContentManagerTest extends BaseTest {
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteAccessValidator).validateCanCreate(ACCOUNT_ID, WORKSPACE_ID, NOTEBOOK_ID);
-        inOrder.verify(noteCreateVoConverter).convert(noteCreateVo, ACCOUNT_ID, EMPTY_DOC_STATE);
+        inOrder.verify(noteCreateVoConverter).convert(noteCreateVo, ACCOUNT_ID, SESSION_ID, EMPTY_DOC_STATE);
         inOrder.verify(noteOperationService).initialize(noteInitializeVo);
         inOrder.verify(noteContentEditService).edit(eq(ACCOUNT_ID), eq(SESSION_ID), eq(noteDto), noteEditVoCaptor.capture());
         inOrder.verifyNoMoreInteractions();
@@ -121,7 +121,7 @@ class NoteContentManagerTest extends BaseTest {
         NoteDto noteDto = buildNote();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(noteCreateVoConverter.convert(noteCreateVo, ACCOUNT_ID, EMPTY_DOC_STATE)).thenReturn(noteInitializeVo);
+        when(noteCreateVoConverter.convert(noteCreateVo, ACCOUNT_ID, SESSION_ID, EMPTY_DOC_STATE)).thenReturn(noteInitializeVo);
         when(noteOperationService.initialize(noteInitializeVo)).thenReturn(noteDto);
 
         noteContentManager.create(noteCreateVo);

@@ -110,15 +110,16 @@ public class TeamWorkflowStatusService {
         }
     }
 
-    public void changeTeamWorkflowStatusName(String teamWorkflowStatusId, String newName) {
+    public TeamWorkflowStatusDto changeTeamWorkflowStatusName(String teamWorkflowStatusId, String newName) {
         log.info("Change team workflow status name has started. teamWorkflowStatusId: {}, newName: {}", teamWorkflowStatusId, newName);
         TeamWorkflowStatus teamWorkflowStatus = teamWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
         teamWorkflowStatus.setName(newName);
         teamWorkflowStatusRepository.save(teamWorkflowStatus);
         log.info("Change team workflow status name has ended");
+        return teamWorkflowStatusConverter.map(teamWorkflowStatus);
     }
 
-    public void changeTeamWorkflowStatusIconAndIconColor(String teamWorkflowStatusId, AppIconEnumType icon, String iconColor) {
+    public TeamWorkflowStatusDto changeTeamWorkflowStatusIconAndIconColor(String teamWorkflowStatusId, AppIconEnumType icon, String iconColor) {
         log.info("Change team workflow status icon and icon color has started. teamWorkflowStatusId: {}, icon: {}, iconColor: {}", teamWorkflowStatusId, icon, iconColor);
         TeamWorkflowStatus teamWorkflowStatus = teamWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
         String iconColorOrNullWhenEmpty = StringUtils.defaultIfEmpty(iconColor, null);
@@ -126,6 +127,7 @@ public class TeamWorkflowStatusService {
         teamWorkflowStatus.setIconColor(iconColorOrNullWhenEmpty);
         teamWorkflowStatusRepository.save(teamWorkflowStatus);
         log.info("Change team workflow status icon and icon color has ended");
+        return teamWorkflowStatusConverter.map(teamWorkflowStatus);
     }
 
     private int getNextAvailableOrderNo(InitializeTeamWorkflowStatusVo initializeTeamWorkflowStatusVo) {

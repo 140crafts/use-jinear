@@ -49,6 +49,7 @@ import LastActivitiesScreen from "@/pages/workspace/tasks/last-activities/page.t
 import TeamsPage from "@/pages/workspace/tasks/teams/page.tsx";
 import ReloadQueryRefetchHandler from "@/components/reloadQueryRefetchHandler/ReloadQueryRefetchHandler.tsx";
 import OfflinePrefetchManager from "@/components/offlinePrefetchManager/OfflinePrefetchManager.tsx";
+import WorkspaceActivityChangedDomainsPoller from "@/components/workspaceActivityChangedDomainsPoller/WorkspaceActivityChangedDomainsPoller.tsx";
 import PendingDraftSubmitter from "@/components/pendingDraftSubmitter/PendingDraftSubmitter.tsx";
 import WorkspaceModalProvider from "@/components/modal-provider/WorkspaceModalProvider.tsx";
 import NotesLayout from "@/pages/workspace/notebook/notebook-layout/layout.tsx";
@@ -81,6 +82,7 @@ export default function App() {
 
             <ReloadQueryRefetchHandler/>
             <OfflinePrefetchManager/>
+            <WorkspaceActivityChangedDomainsPoller/>
             <PendingDraftSubmitter/>
             <OauthConsentReturnListener/>
             <Routes>

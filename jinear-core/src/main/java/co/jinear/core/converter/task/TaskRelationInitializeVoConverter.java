@@ -13,11 +13,12 @@ public interface TaskRelationInitializeVoConverter {
 
     @Mapping(source = "taskRelationInitializeRequest.taskId", target = "taskId")
     @Mapping(source = "taskRelationInitializeRequest.relatedTaskId", target = "relatedTaskId")
-    TaskRelationInitializeVo map(TaskRelationInitializeRequest taskRelationInitializeRequest, String currentAccountId, TaskDto taskDto);
+    TaskRelationInitializeVo map(TaskRelationInitializeRequest taskRelationInitializeRequest, String currentAccountId, String currentAccountSessionId, TaskDto taskDto);
 
     @AfterMapping
-    default void afterMap(@MappingTarget TaskRelationInitializeVo taskRelationInitializeVo, String currentAccountId, TaskDto taskDto) {
+    default void afterMap(@MappingTarget TaskRelationInitializeVo taskRelationInitializeVo, String currentAccountId, String currentAccountSessionId, TaskDto taskDto) {
         taskRelationInitializeVo.setPerformedBy(currentAccountId);
+        taskRelationInitializeVo.setPerformedBySessionId(currentAccountSessionId);
         taskRelationInitializeVo.setWorkspaceId(taskDto.getWorkspaceId());
         taskRelationInitializeVo.setTeamId(taskDto.getTeamId());
     }

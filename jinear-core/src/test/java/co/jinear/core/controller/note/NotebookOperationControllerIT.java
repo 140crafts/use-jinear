@@ -15,6 +15,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
+import java.util.List;
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = {"classpath:sql/base_workspace_add.sql", "classpath:sql/notebook_add.sql", "classpath:sql/note_add.sql"})
@@ -37,6 +40,8 @@ class NotebookOperationControllerIT extends BaseIT {
     private static final String COUNT_ACTIVE_MEMBERS_OF_NOTEBOOK_SQL = "SELECT COUNT(*) FROM notebook_member WHERE notebook_id = ? AND passive_id IS NULL";
     private static final String COUNT_ACTIVE_TAG_ASSIGNMENTS_SQL = "SELECT COUNT(*) FROM note_tag_assignment WHERE note_tag_assignment_id = ? AND passive_id IS NULL";
     private static final String NOTEBOOK_PASSIVE_ID_SQL = "SELECT passive_id FROM notebook WHERE notebook_id = ?";
+    private static final String NOTEBOOK_ACTIVITY_SQL = "SELECT workspace_id, team_id, note_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state FROM workspace_activity WHERE notebook_id = ? AND activity_type = ?";
+    private static final String NOTEBOOK_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE notebook_id = ?";
     private static final String COUNT_NOTES_WITH_PASSIVE_ID_SQL = "SELECT COUNT(*) FROM note WHERE passive_id = ?";
 
     @Autowired
@@ -72,6 +77,15 @@ class NotebookOperationControllerIT extends BaseIT {
         assertThat(notebookDto.getTitle()).isEqualTo("Design reviews");
         assertThat(notebookDto.getDescription()).isEqualTo("Weekly design review notes");
         assertThat(notebookDto.getVisibility()).isEqualTo(NotebookVisibilityType.SHARED);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTEBOOK_ACTIVITY_SQL, notebookId, "NOTEBOOK_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("note_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("related_object_id", notebookId)
+                .containsEntry("new_state", "Design reviews");
     }
 
     @Test
@@ -157,6 +171,13 @@ class NotebookOperationControllerIT extends BaseIT {
         assertThat(notebookDto.getDescription()).isEqualTo("Moved to private");
         assertThat(notebookDto.getVisibility()).isEqualTo(NotebookVisibilityType.PRIVATE);
         assertThat(memberRetrieveResult.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        List<String> activityTypes = jdbcTemplate.queryForList(NOTEBOOK_ACTIVITY_TYPES_SQL, String.class, PUBLIC_NOTEBOOK_ID);
+        assertThat(activityTypes).containsExactlyInAnyOrder("NOTEBOOK_TITLE_CHANGED", "NOTEBOOK_DESCRIPTION_CHANGED", "NOTEBOOK_VISIBILITY_CHANGED");
+        Map<String, Object> visibilityActivity = jdbcTemplate.queryForMap(NOTEBOOK_ACTIVITY_SQL, PUBLIC_NOTEBOOK_ID, "NOTEBOOK_VISIBILITY_CHANGED");
+        assertThat(visibilityActivity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "PUBLIC_WITHIN_WORKSPACE")
+                .containsEntry("new_state", "PRIVATE");
     }
 
     @Test
@@ -264,6 +285,8 @@ class NotebookOperationControllerIT extends BaseIT {
         assertThat(jdbcTemplate.queryForObject(COUNT_ACTIVE_TAGS_OF_NOTEBOOK_SQL, Long.class, PUBLIC_NOTEBOOK_ID)).isZero();
         assertThat(jdbcTemplate.queryForObject(COUNT_ACTIVE_TAG_ASSIGNMENTS_SQL, Long.class, "it-note-tag-assignment-root-urgent")).isZero();
         assertThat(jdbcTemplate.queryForObject(COUNT_ACTIVE_NOTES_OF_NOTEBOOK_SQL, Long.class, "it-notebook-private")).isEqualTo(1L);
+        List<String> activityTypes = jdbcTemplate.queryForList(NOTEBOOK_ACTIVITY_TYPES_SQL, String.class, PUBLIC_NOTEBOOK_ID);
+        assertThat(activityTypes).containsExactly("NOTEBOOK_DELETED");
     }
 
     @Test

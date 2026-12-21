@@ -25,10 +25,12 @@ class NoteTagUpdateRequestToVoConverterTest extends BaseTest {
         noteTagUpdateRequest.setName("critical");
         noteTagUpdateRequest.setColor("C92A2A");
 
-        NoteTagUpdateVo noteTagUpdateVo = noteTagUpdateRequestToVoConverter.convert(noteTagUpdateRequest);
+        NoteTagUpdateVo noteTagUpdateVo = noteTagUpdateRequestToVoConverter.convert(noteTagUpdateRequest, "account-1", "session-1");
 
         assertThat(noteTagUpdateVo.getNoteTagId()).isEqualTo("note-tag-1");
         assertThat(noteTagUpdateVo.getName()).isEqualTo("critical");
         assertThat(noteTagUpdateVo.getColor()).isEqualTo("C92A2A");
+        assertThat(noteTagUpdateVo.getPerformedBy()).isEqualTo("account-1");
+        assertThat(noteTagUpdateVo.getPerformedBySessionId()).isEqualTo("session-1");
     }
 }

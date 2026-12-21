@@ -38,6 +38,7 @@ public class NoteOperationService {
     private final NoteFtsRefreshService noteFtsRefreshService;
     private final WorkspaceRetrieveService workspaceRetrieveService;
     private final NoteUrlConverter noteUrlConverter;
+    private final NoteActivityService noteActivityService;
 
     @Transactional
     public NoteDto initialize(NoteInitializeVo noteInitializeVo) {
@@ -51,6 +52,7 @@ public class NoteOperationService {
         noteFtsRefreshService.markDirty();
         NoteDto noteDto = noteDtoConverter.convert(saved);
         fillCreatedNoteUrl(noteDto);
+        noteActivityService.initializeNoteInitializedActivity(noteInitializeVo.getOwnerId(), noteInitializeVo.getOwnerSessionId(), noteDto);
         return noteDto;
     }
 
@@ -59,21 +61,24 @@ public class NoteOperationService {
         noteLockService.lockForUpdate(noteUpdateVo.getNoteId());
         try {
             Note note = noteRetrieveService.retrieveEntity(noteUpdateVo.getNoteId());
+            NoteDto noteDtoBeforeUpdate = noteDtoConverter.convert(note);
             Optional.of(noteUpdateVo).map(NoteUpdateVo::getTitle).ifPresent(note::setTitle);
             noteRepository.save(note);
             noteFtsRefreshService.markDirty();
+            noteActivityService.initializeNoteTitleChangedActivity(noteUpdateVo.getPerformedBy(), noteUpdateVo.getPerformedBySessionId(), noteDtoBeforeUpdate, note.getTitle());
         } finally {
             noteLockService.unLockForUpdate(noteUpdateVo.getNoteId());
         }
     }
 
     @Transactional
-    public void changeNotebook(String noteId, String notebookId) {
+    public void changeNotebook(String noteId, String notebookId, String performedBy, String performedBySessionId) {
         log.info("Change note notebook has started. noteId: {}, notebookId: {}", noteId, notebookId);
         Note note = noteRetrieveService.retrieveEntity(noteId);
         if (notebookId.equals(note.getNotebookId())) {
             return;
         }
+        NoteDto noteDtoBeforeChange = noteDtoConverter.convert(note);
         note.setParentNoteId(null);
         Deque<String> queue = new ArrayDeque<>();
         queue.add(noteId);
@@ -87,9 +92,10 @@ public class NoteOperationService {
                                 .forEach(child -> queue.add(child.getNoteId()));
                     });
         }
+        noteActivityService.initializeNoteNotebookChangedActivity(performedBy, performedBySessionId, noteDtoBeforeChange, notebookId);
     }
 
-    public void moveTo(String noteId, String parentNoteId) {
+    public void moveTo(String noteId, String parentNoteId, String performedBy, String performedBySessionId) {
         log.info("Move note has started. noteId: {}, parentNoteId: {}", noteId, parentNoteId);
         noteLockService.lockForUpdate(noteId);
         try {
@@ -98,16 +104,19 @@ public class NoteOperationService {
                 validateParentNoteIsWithinSameNotebook(parentNoteId, note.getNotebookId());
                 validateNotCreatingCycle(noteId, parentNoteId);
             }
+            NoteDto noteDtoBeforeMove = noteDtoConverter.convert(note);
             note.setParentNoteId(parentNoteId);
             noteRepository.save(note);
+            noteActivityService.initializeNoteParentNoteChangedActivity(performedBy, performedBySessionId, noteDtoBeforeMove, parentNoteId);
         } finally {
             noteLockService.unLockForUpdate(noteId);
         }
     }
 
     @Transactional
-    public void delete(String noteId, String passiveId) {
+    public void delete(String noteId, String passiveId, String performedBy, String performedBySessionId) {
         log.info("Delete note has started. noteId: {}, passiveId: {}", noteId, passiveId);
+        Optional<NoteDto> noteDtoBeforeDelete = noteRepository.findByNoteIdAndPassiveIdIsNull(noteId).map(noteDtoConverter::convert);
         Deque<String> queue = new ArrayDeque<>();
         queue.add(noteId);
         while (!queue.isEmpty()) {
@@ -122,6 +131,7 @@ public class NoteOperationService {
                     });
         }
         noteFtsRefreshService.markDirty();
+        noteDtoBeforeDelete.ifPresent(noteDto -> noteActivityService.initializeNoteDeletedActivity(performedBy, performedBySessionId, noteDto));
     }
 
     @Transactional

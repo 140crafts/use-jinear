@@ -99,11 +99,19 @@ public class WorkspaceMemberInvitationManager {
     public BaseResponse respondInvitation(WorkspaceMemberInvitationRespondRequest workspaceMemberInvitationRespondRequest) {
         log.info("Respond workspace invitation has started");
         Optional<String> optionalCurrentAccountId = sessionInfoService.currentAccountIdOptional();
-        WorkspaceInvitationRespondVo workspaceInvitationRespondVo = workspaceInvitationRespondVoConverter.convert(workspaceMemberInvitationRespondRequest, optionalCurrentAccountId, accountRetrieveService);
+        String currentAccountSessionId = retrieveCurrentAccountSessionIdOrNullWhenThereIsNoAccount(optionalCurrentAccountId);
+        WorkspaceInvitationRespondVo workspaceInvitationRespondVo = workspaceInvitationRespondVoConverter.convert(workspaceMemberInvitationRespondRequest, optionalCurrentAccountId, currentAccountSessionId, accountRetrieveService);
         workspaceInvitationOperationService.decideAndFinalizeInvitation(workspaceInvitationRespondVo);
         return new BaseResponse();
     }
 
+
+    private String retrieveCurrentAccountSessionIdOrNullWhenThereIsNoAccount(Optional<String> optionalCurrentAccountId) {
+        if (optionalCurrentAccountId.isEmpty()) {
+            return null;
+        }
+        return sessionInfoService.currentAccountSessionId();
+    }
 
     private void validateInviteNotForOwnerRole(WorkspaceMemberInviteRequest workspaceMemberInviteRequest) {
         if (OWNER.equals(workspaceMemberInviteRequest.getForRole())) {

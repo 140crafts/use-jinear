@@ -14,4 +14,6 @@ public class NotebookUpdateVo {
     private String title;
     private String description;
     private NotebookVisibilityType visibility;
+    private String performedBy;
+    private String performedBySessionId;
 }

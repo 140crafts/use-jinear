@@ -27,7 +27,7 @@ class NoteInitializeRequestToVoConverterTest extends BaseTest {
         noteInitializeRequest.setTitle("Roadmap");
         noteInitializeRequest.setBodyState("AQID");
 
-        NoteInitializeVo noteInitializeVo = noteInitializeRequestToVoConverter.convert(noteInitializeRequest, "workspace-1", "account-1");
+        NoteInitializeVo noteInitializeVo = noteInitializeRequestToVoConverter.convert(noteInitializeRequest, "workspace-1", "account-1", "session-1");
 
         assertThat(noteInitializeVo.getConversationId()).isEqualTo("conversation-1");
         assertThat(noteInitializeVo.getNotebookId()).isEqualTo("notebook-1");
@@ -36,5 +36,6 @@ class NoteInitializeRequestToVoConverterTest extends BaseTest {
         assertThat(noteInitializeVo.getBodyState()).isEqualTo("AQID");
         assertThat(noteInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(noteInitializeVo.getOwnerId()).isEqualTo("account-1");
+        assertThat(noteInitializeVo.getOwnerSessionId()).isEqualTo("session-1");
     }
 }

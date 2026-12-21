@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface NoteInitializeRequestToVoConverter {
 
-    NoteInitializeVo convert(NoteInitializeRequest request, String workspaceId, String ownerId);
+    NoteInitializeVo convert(NoteInitializeRequest request, String workspaceId, String ownerId, String ownerSessionId);
 }
