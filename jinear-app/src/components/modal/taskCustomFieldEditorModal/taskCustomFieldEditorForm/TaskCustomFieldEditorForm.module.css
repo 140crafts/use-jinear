@@ -17,6 +17,24 @@
   gap: 0.5rem;
 }
 
+.iconButtonAndNameInput {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.iconButton {
+  flex-shrink: 0;
+  width: 2.25rem;
+  padding: 0 !important;
+}
+
+.nameInput {
+  flex: 1;
+  min-width: 0;
+}
+
 .labelWithHint {
   display: flex;
   flex-direction: row;

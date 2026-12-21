@@ -11,4 +11,6 @@ public class UpdateTaskBoardTitleVo {
 
     private String taskBoardId;
     private String title;
+    private String performedBy;
+    private String performedBySessionId;
 }

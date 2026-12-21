@@ -8,7 +8,9 @@ import co.jinear.core.model.response.task.TaskCommentResponse;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
@@ -32,6 +34,9 @@ class TaskCommentControllerIT extends BaseIT {
     private static final String OTHER_TASK_COMMENT_ID = "it-comment-other";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String QUOTE_COMMENT_DIFFERENT_TASK_ERROR_CODE = "18401";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_add_comment_to_task() {
@@ -207,6 +212,13 @@ class TaskCommentControllerIT extends BaseIT {
         Map<String, Object> deletedComment = commentsJson.read("$.data.content[1]");
         assertThat(commentIds).containsExactly(OWNER_COMMENT_ID, MEMBER_COMMENT_ID);
         assertThat(deletedComment).containsKey("passiveId").doesNotContainKey("richText");
+        Map<String, Object> activity = jdbcTemplate.queryForMap("select team_id, performed_by, performed_by_session_id, related_object_id, old_state from workspace_activity where task_id = ? and activity_type = 'TASK_COMMENT_DELETED'", TASK_ID);
+        assertThat(activity)
+                .containsEntry("team_id", "it-team")
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("related_object_id", TASK_ID)
+                .containsEntry("old_state", MEMBER_COMMENT_ID);
     }
 
     @Test

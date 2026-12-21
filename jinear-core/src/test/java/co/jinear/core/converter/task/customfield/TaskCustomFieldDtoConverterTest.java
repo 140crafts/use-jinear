@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.entity.task.TaskCustomField;
 import co.jinear.core.model.entity.task.TaskCustomFieldOption;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,8 @@ class TaskCustomFieldDtoConverterTest extends BaseTest {
         field.setMaxDecimalPlaces(2);
         field.setRequired(true);
         field.setShowOnCard(true);
+        field.setIcon(AppIconEnumType.ROCKET);
+        field.setIconColor("2863d9");
 
         TaskCustomFieldDto dto = converter.map(field);
 
@@ -51,6 +54,8 @@ class TaskCustomFieldDtoConverterTest extends BaseTest {
         assertThat(dto.getMaxDecimalPlaces()).isEqualTo(2);
         assertThat(dto.getRequired()).isTrue();
         assertThat(dto.getShowOnCard()).isTrue();
+        assertThat(dto.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
+        assertThat(dto.getIconColor()).isEqualTo("2863d9");
         assertThat(dto.getActiveOptions()).isNull();
     }
 

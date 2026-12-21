@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface NotebookUpdateRequestToVoConverter {
 
-    NotebookUpdateVo convert(NotebookUpdateRequest request);
+    NotebookUpdateVo convert(NotebookUpdateRequest request, String performedBy, String performedBySessionId);
 }

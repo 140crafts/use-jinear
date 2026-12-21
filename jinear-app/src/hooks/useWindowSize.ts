@@ -7,6 +7,8 @@ interface IWindowSizeState {
     isTablet?: any;
 }
 
+export const TABLET_MAX_WINDOW_WIDTH_IN_PIXELS = 768;
+
 function useWindowSize(): IWindowSizeState {
     // Initialize state with undefined width/height so server and client renders match
     // Learn more here: https://joshwcomeau.com/react/the-perils-of-rehydration/
@@ -27,7 +29,7 @@ function useWindowSize(): IWindowSizeState {
                     width: window.innerWidth,
                     height: window.innerHeight,
                     isMobile: window.innerWidth < 425, //same as breakpoints.scss
-                    isTablet: window.innerWidth <= 768,
+                    isTablet: window.innerWidth <= TABLET_MAX_WINDOW_WIDTH_IN_PIXELS,
                 });
             };
 

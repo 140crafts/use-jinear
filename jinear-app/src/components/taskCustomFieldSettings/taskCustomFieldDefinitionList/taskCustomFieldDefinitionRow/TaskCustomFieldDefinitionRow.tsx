@@ -1,5 +1,5 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import TaskCustomFieldTypeIcon from "@/components/taskCustomFieldTypeIcon/TaskCustomFieldTypeIcon";
+import TaskCustomFieldIcon from "@/components/taskCustomFieldIcon/TaskCustomFieldIcon";
 import type {DragToReorderHandlers} from "@/hooks/useDragToReorder";
 import type {TaskCustomFieldDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
@@ -81,7 +81,7 @@ const TaskCustomFieldDefinitionRow: React.FC<TaskCustomFieldDefinitionRowProps> 
                 </div>
             )}
             <div className={styles.typeIcon}>
-                <TaskCustomFieldTypeIcon fieldType={taskCustomField.fieldType} size={16}/>
+                <TaskCustomFieldIcon taskCustomField={taskCustomField} size={16}/>
             </div>
             <div className={styles.labelContainer}>
                 <div className={styles.name} data-tooltip={taskCustomField.description ?? undefined}>

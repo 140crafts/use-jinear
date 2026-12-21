@@ -12,4 +12,6 @@ public class AddNotebookMemberVo {
     private String accountId;
     private String workspaceId;
     private String notebookId;
+    private String performedBy;
+    private String performedBySessionId;
 }

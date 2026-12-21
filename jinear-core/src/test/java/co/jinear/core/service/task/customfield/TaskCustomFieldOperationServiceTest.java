@@ -12,6 +12,7 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.entity.task.Task;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldOptionVo;
@@ -388,6 +389,70 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
         assertThat(created.getRequired()).isFalse();
         assertThat(created.getShowOnCard()).isFalse();
         assertThat(created.getOrder()).isZero();
+    }
+
+    @Test
+    void should_save_icon_and_icon_color_when_field_is_initialized() {
+        TaskCustomFieldInitializeVo vo = new TaskCustomFieldInitializeVo();
+        vo.setWorkspaceId(WORKSPACE_ID);
+        vo.setName("Client");
+        vo.setFieldType(TaskCustomFieldType.TEXT);
+        vo.setIcon(AppIconEnumType.BRIEFCASE);
+        vo.setIconColor("2863d9");
+
+        TaskCustomFieldDto created = taskCustomFieldOperationService.initializeFieldWithOptions(vo);
+
+        assertThat(created.getIcon()).isEqualTo(AppIconEnumType.BRIEFCASE);
+        assertThat(created.getIconColor()).isEqualTo("2863d9");
+    }
+
+    @Test
+    void should_leave_icon_null_and_save_empty_icon_color_as_null_when_field_is_initialized() {
+        TaskCustomFieldInitializeVo vo = new TaskCustomFieldInitializeVo();
+        vo.setWorkspaceId(WORKSPACE_ID);
+        vo.setName("Client");
+        vo.setFieldType(TaskCustomFieldType.TEXT);
+        vo.setIconColor("");
+
+        TaskCustomFieldDto created = taskCustomFieldOperationService.initializeFieldWithOptions(vo);
+
+        assertThat(created.getIcon()).isNull();
+        assertThat(created.getIconColor()).isNull();
+    }
+
+    @Test
+    void should_change_icon_and_icon_color_when_field_is_updated() {
+        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
+        update.setTaskCustomFieldId(client.getTaskCustomFieldId());
+        update.setName("Client");
+        update.setIcon(AppIconEnumType.BUILDING);
+        update.setIconColor("d9453b");
+
+        TaskCustomFieldDto updated = taskCustomFieldOperationService.updateNameAndSettings(update);
+
+        assertThat(updated.getIcon()).isEqualTo(AppIconEnumType.BUILDING);
+        assertThat(updated.getIconColor()).isEqualTo("d9453b");
+    }
+
+    @Test
+    void should_clear_icon_and_icon_color_when_update_has_none() {
+        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldUpdateVo updateWithIconAndIconColor = new TaskCustomFieldUpdateVo();
+        updateWithIconAndIconColor.setTaskCustomFieldId(client.getTaskCustomFieldId());
+        updateWithIconAndIconColor.setName("Client");
+        updateWithIconAndIconColor.setIcon(AppIconEnumType.BUILDING);
+        updateWithIconAndIconColor.setIconColor("d9453b");
+        taskCustomFieldOperationService.updateNameAndSettings(updateWithIconAndIconColor);
+        TaskCustomFieldUpdateVo updateWithoutIconAndIconColor = new TaskCustomFieldUpdateVo();
+        updateWithoutIconAndIconColor.setTaskCustomFieldId(client.getTaskCustomFieldId());
+        updateWithoutIconAndIconColor.setName("Client");
+        updateWithoutIconAndIconColor.setIconColor("");
+
+        TaskCustomFieldDto updated = taskCustomFieldOperationService.updateNameAndSettings(updateWithoutIconAndIconColor);
+
+        assertThat(updated.getIcon()).isNull();
+        assertThat(updated.getIconColor()).isNull();
     }
 
     @Test

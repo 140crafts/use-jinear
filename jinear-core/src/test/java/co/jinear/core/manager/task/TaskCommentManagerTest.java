@@ -160,17 +160,28 @@ class TaskCommentManagerTest extends BaseTest {
     }
 
     @Test
-    void should_delete_comment_and_assign_ownership_when_account_owns_comment() {
+    void should_delete_comment_assign_ownership_and_initialize_activity_when_account_owns_comment() {
+        CommentDto commentDto = new CommentDto();
+        commentDto.setCommentId(QUOTE_COMMENT_ID);
+        commentDto.setTaskId(TASK_ID);
+        TaskDto taskDto = new TaskDto();
+        taskDto.setTaskId(TASK_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(commentRetrieveService.checkCommentOwnership(QUOTE_COMMENT_ID, ACCOUNT_ID)).thenReturn(true);
+        when(commentRetrieveService.retrieveComment(QUOTE_COMMENT_ID)).thenReturn(commentDto);
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(commentOperationService.deleteComment(QUOTE_COMMENT_ID)).thenReturn("passive-1");
 
         BaseResponse response = taskCommentManager.deleteComment(QUOTE_COMMENT_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(commentRetrieveService, commentOperationService, passiveService);
+        InOrder inOrder = Mockito.inOrder(commentRetrieveService, taskRetrieveService, commentOperationService, passiveService, taskActivityService);
         inOrder.verify(commentRetrieveService).checkCommentOwnership(QUOTE_COMMENT_ID, ACCOUNT_ID);
+        inOrder.verify(commentRetrieveService).retrieveComment(QUOTE_COMMENT_ID);
+        inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
         inOrder.verify(commentOperationService).deleteComment(QUOTE_COMMENT_ID);
         inOrder.verify(passiveService).assignOwnership("passive-1", ACCOUNT_ID);
+        inOrder.verify(taskActivityService).initializeTaskCommentDeletedActivity(ACCOUNT_ID, SESSION_ID, taskDto, QUOTE_COMMENT_ID);
     }
 
     @Test
@@ -180,7 +191,7 @@ class TaskCommentManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskCommentManager.deleteComment(QUOTE_COMMENT_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(commentOperationService, passiveService);
+        verifyNoInteractions(commentOperationService, passiveService, taskActivityService);
     }
 
     @Test

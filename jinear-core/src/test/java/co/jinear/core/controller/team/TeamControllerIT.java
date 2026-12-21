@@ -6,6 +6,7 @@ import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
 import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
 import co.jinear.core.model.request.team.TeamInitializeRequest;
+import co.jinear.core.model.request.team.TeamNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.team.TeamListingResponse;
 import co.jinear.core.model.response.team.TeamResponse;
@@ -45,6 +46,8 @@ class TeamControllerIT extends BaseIT {
     private static final String EXCEEDS_TIER_LIMITS_ERROR_CODE = "14100";
     private static final String TEAM_QUERY = "SELECT team_id, initialized_by, task_visibility, team_state, join_method FROM team WHERE workspace_id = ? AND name = ?";
     private static final String TEAM_COUNT_QUERY = "SELECT COUNT(*) FROM team WHERE workspace_id = ?";
+    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -79,6 +82,17 @@ class TeamControllerIT extends BaseIT {
         assertThat(teamMembers.getFirst().get("role")).isEqualTo(0);
         List<String> workflowStateGroups = jdbcTemplate.queryForList("SELECT workflow_state_group FROM team_workflow_status WHERE team_id = ? AND passive_id IS NULL", String.class, teamId);
         assertThat(workflowStateGroups).containsExactlyInAnyOrder("BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, teamId, "TEAM_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", teamId)
+                .containsEntry("task_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "Design Ops");
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isEqualTo(1);
     }
 
     @Test
@@ -99,7 +113,7 @@ class TeamControllerIT extends BaseIT {
         List<String> teamMemberAccountIds = jdbcTemplate.queryForList("SELECT account_id FROM team_member WHERE team_id = ? AND passive_id IS NULL", String.class, teamId);
         assertThat(teamMemberAccountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
-            List<Map<String, Object>> activities = jdbcTemplate.queryForList("SELECT activity_type, performed_by, related_object_id FROM workspace_activity WHERE team_id = ?", teamId);
+            List<Map<String, Object>> activities = jdbcTemplate.queryForList("SELECT activity_type, performed_by, related_object_id FROM workspace_activity WHERE team_id = ? AND activity_type = 'MEMBER_JOIN'", teamId);
             assertThat(activities).hasSize(1);
             assertThat(activities.getFirst().get("activity_type")).isEqualTo("MEMBER_JOIN");
             assertThat(activities.getFirst().get("performed_by")).isEqualTo(OWNER_ACCOUNT_ID);
@@ -297,6 +311,14 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM team WHERE team_id = ?", Integer.class, OUTSIDER_TEAM_ID);
         assertThat(taskVisibility).isEqualTo(1);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_TEAM_ID, "TEAM_TASK_VISIBILITY_TYPE_CHANGED");
+        assertThat(activity)
+                .containsEntry("workspace_id", OUTSIDER_WORKSPACE_ID)
+                .containsEntry("team_id", OUTSIDER_TEAM_ID)
+                .containsEntry("performed_by", OUTSIDER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
+                .containsEntry("old_state", "VISIBLE_TO_ALL_TEAM_MEMBERS")
+                .containsEntry("new_state", "OWNER_ASSIGNEE_AND_ADMINS");
     }
 
     @Test
@@ -312,6 +334,8 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EXCEEDS_TIER_LIMITS_ERROR_CODE);
         Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
         assertThat(taskVisibility).isZero();
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
     }
 
     @Test
@@ -338,6 +362,28 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, PRIVATE_TEAM_ID);
         assertThat(teamState).isEqualTo(TeamStateType.ARCHIVED.getValue());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_TEAM_ID, "TEAM_STATE_CHANGED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", PRIVATE_TEAM_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "ACTIVE")
+                .containsEntry("new_state", "ARCHIVED");
+    }
+
+    @Test
+    void should_not_write_activity_when_team_state_is_already_the_requested_state() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", ARCHIVED_TEAM_ID, TeamStateType.ARCHIVED)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
     }
 
     @Test
@@ -352,6 +398,62 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
         assertThat(teamState).isEqualTo(TeamStateType.ACTIVE.getValue());
+    }
+
+    @Test
+    void should_rename_team_when_account_is_workspace_owner() {
+        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo("Renamed IT");
+    }
+
+    @Test
+    void should_refuse_team_rename_when_name_is_taken() {
+        String nameOfAnotherTeam = retrieveTeamName(PRIVATE_TEAM_ID);
+        String currentName = retrieveTeamName(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, nameOfAnotherTeam);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(TEAM_NAME_TAKEN_ERROR_CODE);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
+    }
+
+    @Test
+    void should_refuse_team_rename_when_account_is_not_team_admin() {
+        String currentName = retrieveTeamName(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateTeamName(MEMBER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
+    }
+
+    @Test
+    void should_refuse_team_rename_when_name_is_blank() {
+        String currentName = retrieveTeamName(TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, " ");
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
+    }
+
+    private EntityExchangeResult<BaseResponse> updateTeamName(String accountId, String teamId, String name) {
+        TeamNameUpdateRequest request = new TeamNameUpdateRequest();
+        request.setName(name);
+        return restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/name", teamId)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+    }
+
+    private String retrieveTeamName(String teamId) {
+        return jdbcTemplate.queryForObject("SELECT name FROM team WHERE team_id = ?", String.class, teamId);
     }
 
     private TeamInitializeRequest buildInitializeRequest(String workspaceId, String name, String username, String tag) {

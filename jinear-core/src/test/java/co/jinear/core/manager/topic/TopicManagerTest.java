@@ -14,6 +14,7 @@ import co.jinear.core.model.vo.topic.TopicDeleteVo;
 import co.jinear.core.model.vo.topic.TopicInitializeVo;
 import co.jinear.core.model.vo.topic.TopicUpdateVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.topic.TopicActivityService;
 import co.jinear.core.service.topic.TopicInitializeService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.topic.TopicUpdateService;
@@ -39,6 +40,7 @@ import static org.mockito.Mockito.when;
 class TopicManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String TEAM_ID = "team-1";
     private static final String TOPIC_ID = "topic-1";
@@ -63,6 +65,8 @@ class TopicManagerTest extends BaseTest {
     private TopicInitializeVoConverter topicInitializeVoConverter;
     @Mock
     private TopicUpdateVoConverter topicUpdateVoConverter;
+    @Mock
+    private TopicActivityService topicActivityService;
 
     private TopicManager topicManager;
 
@@ -77,7 +81,8 @@ class TopicManagerTest extends BaseTest {
                 teamAccessValidator,
                 colorValidator,
                 topicInitializeVoConverter,
-                topicUpdateVoConverter
+                topicUpdateVoConverter,
+                topicActivityService
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
@@ -148,18 +153,20 @@ class TopicManagerTest extends BaseTest {
         request.setColor("FF6600");
         TopicInitializeVo topicInitializeVo = new TopicInitializeVo();
         TopicDto topicDto = buildTopic();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(topicInitializeVoConverter.map(request, ACCOUNT_ID)).thenReturn(topicInitializeVo);
         when(topicInitializeService.initializeTopic(topicInitializeVo)).thenReturn(topicDto);
 
         TopicResponse response = topicManager.initializeTopic(request);
 
         assertThat(response.getTopicDto()).isSameAs(topicDto);
-        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator, colorValidator, topicInitializeVoConverter, topicInitializeService);
+        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator, colorValidator, topicInitializeVoConverter, topicInitializeService, topicActivityService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
         inOrder.verify(topicInitializeVoConverter).map(request, ACCOUNT_ID);
         inOrder.verify(topicInitializeService).initializeTopic(topicInitializeVo);
+        inOrder.verify(topicActivityService).initializeTopicInitializedActivity(ACCOUNT_ID, SESSION_ID, topicDto);
     }
 
     @Test
@@ -222,6 +229,7 @@ class TopicManagerTest extends BaseTest {
         TopicUpdateRequest request = buildUpdateRequest("QA1");
         TopicUpdateVo topicUpdateVo = new TopicUpdateVo();
         TopicDto updatedTopicDto = buildTopic();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
         when(topicUpdateVoConverter.map(request)).thenReturn(topicUpdateVo);
         when(topicUpdateService.updateTopic(topicUpdateVo)).thenReturn(updatedTopicDto);
@@ -229,11 +237,12 @@ class TopicManagerTest extends BaseTest {
         TopicResponse response = topicManager.updateTopic(request);
 
         assertThat(response.getTopicDto()).isSameAs(updatedTopicDto);
-        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator, topicUpdateVoConverter, topicUpdateService);
+        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator, topicUpdateVoConverter, topicUpdateService, topicActivityService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verify(topicUpdateVoConverter).map(request);
         inOrder.verify(topicUpdateService).updateTopic(topicUpdateVo);
+        inOrder.verify(topicActivityService).initializeTopicNameTagAndColorChangedActivities(ACCOUNT_ID, SESSION_ID, topicDto, updatedTopicDto);
     }
 
     @Test
@@ -265,8 +274,9 @@ class TopicManagerTest extends BaseTest {
     }
 
     @Test
-    void should_delete_topic_with_current_account_as_responsible() {
+    void should_delete_topic_with_current_account_as_responsible_and_initialize_activity() {
         TopicDto topicDto = buildTopic();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
 
         BaseResponse response = topicManager.deleteTopic(TOPIC_ID);
@@ -277,6 +287,7 @@ class TopicManagerTest extends BaseTest {
         TopicDeleteVo topicDeleteVo = voCaptor.getValue();
         assertThat(topicDeleteVo.getTopicId()).isEqualTo(TOPIC_ID);
         assertThat(topicDeleteVo.getResponsibleAccountId()).isEqualTo(ACCOUNT_ID);
+        verify(topicActivityService).initializeTopicDeletedActivity(ACCOUNT_ID, SESSION_ID, topicDto);
     }
 
     @Test

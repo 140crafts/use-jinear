@@ -40,23 +40,25 @@ public class MaterialAccessManager {
 
     public BaseResponse giveAccess(String materialId, String accountId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
         log.info("Give access has started. currentAccountId: {}", currentAccountId);
-        materialAccessService.giveAccess(materialId, accountId);
+        materialAccessService.giveAccess(materialDto, accountId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public BaseResponse revokeAccess(String materialId, String accountId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
         materialAccessValidationService.validateAccountIsNotMaterialOwner(accountId, materialDto);
         log.info("Revoke access has started. currentAccountId: {}", currentAccountId);
         String passiveId = passiveService.createUserActionPassive(currentAccountId);
-        materialAccessService.revokeAccess(materialId, accountId, passiveId);
+        materialAccessService.revokeAccess(materialDto, accountId, passiveId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 

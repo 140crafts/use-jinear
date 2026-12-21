@@ -39,12 +39,24 @@ public class WorkspaceActivity extends BaseEntity {
     @Column(name = "board_id")
     private String boardId;
 
+    @Column(name = "notebook_id")
+    private String notebookId;
+
+    @Column(name = "note_id")
+    private String noteId;
+
+    @Column(name = "material_id")
+    private String materialId;
+
     @Convert(converter = WorkspaceActivityTypeConverter.class)
     @Column(name = "activity_type")
     private WorkspaceActivityType type;
 
     @Column(name = "performed_by")
     private String performedBy;
+
+    @Column(name = "performed_by_session_id")
+    private String performedBySessionId;
 
     @Column(name = "related_object_id")
     private String relatedObjectId;

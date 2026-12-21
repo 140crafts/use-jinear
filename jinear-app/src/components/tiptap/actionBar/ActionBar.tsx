@@ -32,6 +32,7 @@ import { changeLoadingModalVisibility } from "@/slice/modalSlice";
 import cn from "classnames";
 import type { WorkspaceDto } from "@/be/jinear-core";
 import TaskLinkButton from "./taskLinkButton/TaskLinkButton";
+import {applyBlockFormatToSelectionOnly, toggleCodeOnSelectionOnly} from "./formatOnlySelection";
 
 export type TipTapActionBarMode = "simple" | "full" | "none";
 
@@ -135,7 +136,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       </Button>
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().clearNodes().run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.clearNodes())}
           disabled={!editor.can().chain().focus().unsetAllMarks().run()}
           variant={ButtonVariants.hoverFilled}
         >
@@ -145,7 +146,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       {mode != "simple" && <span className={styles.divider} />}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleHeading({ level: 1 }))}
           variant={editor.isActive("heading", { level: 1 }) ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuHeading1 />
@@ -153,7 +154,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleHeading({ level: 2 }))}
           variant={editor.isActive("heading", { level: 2 }) ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuHeading2 />
@@ -161,7 +162,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleHeading({ level: 3 }))}
           variant={editor.isActive("heading", { level: 3 }) ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuHeading3 />
@@ -169,7 +170,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleHeading({ level: 4 }))}
           variant={editor.isActive("heading", { level: 4 }) ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuHeading4 />
@@ -177,7 +178,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 5 }).run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleHeading({ level: 5 }))}
           variant={editor.isActive("heading", { level: 5 }) ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuHeading5 />
@@ -185,7 +186,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 6 }).run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleHeading({ level: 6 }))}
           variant={editor.isActive("heading", { level: 6 }) ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuHeading6 />
@@ -194,7 +195,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       {mode != "simple" && <span className={styles.divider} />}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleBulletList())}
           disabled={!editor.can().chain().focus().toggleBulletList().run()}
           variant={editor.isActive("bulletList") ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
@@ -203,7 +204,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleOrderedList())}
           disabled={!editor.can().chain().focus().toggleOrderedList().run()}
           variant={editor.isActive("orderedList") ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
@@ -212,7 +213,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleTaskList().run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleTaskList())}
           disabled={!taskListState?.canToggle}
           variant={taskListState?.isActive ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
           data-tooltip-top={t("textEditorTaskList")}
@@ -223,16 +224,16 @@ const ActionBar: React.FC<ActionBarProps> = ({ editor, mode = "full", workspaceI
       {mode != "simple" && <span className={styles.divider} />}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          onClick={() => toggleCodeOnSelectionOnly(editor)}
           disabled={!editor.can().chain().focus().toggleCodeBlock().run()}
-          variant={editor.isActive("codeBlock") ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
+          variant={editor.isActive("codeBlock") || editor.isActive("code") ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >
           <LuCodeXml />
         </Button>
       )}
       {mode != "simple" && (
         <Button
-          onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          onClick={() => applyBlockFormatToSelectionOnly(editor, (chain) => chain.toggleBlockquote())}
           disabled={!editor.can().chain().focus().toggleBlockquote().run()}
           variant={editor.isActive("blockquote") ? ButtonVariants.contrast : ButtonVariants.hoverFilled}
         >

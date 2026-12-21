@@ -4,10 +4,15 @@ import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.notebook.NotebookMemberDto;
 import co.jinear.core.model.response.BaseResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,8 +33,14 @@ class NotebookMemberControllerIT extends BaseIT {
     private static final String NOT_VALID_ERROR_CODE = "003";
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
+    private static final String WORKSPACE_ID = "it-workspace";
+    private static final String NOTEBOOK_MEMBER_ACTIVITY_SQL = "SELECT workspace_id, team_id, performed_by, performed_by_session_id, related_object_id FROM workspace_activity WHERE notebook_id = ? AND activity_type = ?";
+    private static final String NOTEBOOK_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE notebook_id = ?";
     private static final ParameterizedTypeReference<PageDtoResponse<NotebookMemberDto>> NOTEBOOK_MEMBER_PAGE = new ParameterizedTypeReference<>() {
     };
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_list_members_of_shared_notebook() {
@@ -101,6 +112,13 @@ class NotebookMemberControllerIT extends BaseIT {
         assertThat(listResult.getResponseBody().getPageData().getContent())
                 .extracting(NotebookMemberDto::getAccountId)
                 .containsExactly(MEMBER_ACCOUNT_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTEBOOK_MEMBER_ACTIVITY_SQL, SHARED_EMPTY_NOTEBOOK_ID, "NOTEBOOK_MEMBER_ADDED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("related_object_id", MEMBER_ACCOUNT_ID);
     }
 
     @Test
@@ -120,6 +138,8 @@ class NotebookMemberControllerIT extends BaseIT {
 
         assertThat(secondAddResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(listResult.getResponseBody().getPageData().getTotalElements()).isEqualTo(1L);
+        List<String> activityTypes = jdbcTemplate.queryForList(NOTEBOOK_ACTIVITY_TYPES_SQL, String.class, SHARED_NOTEBOOK_ID);
+        assertThat(activityTypes).isEmpty();
     }
 
     @Test
@@ -197,6 +217,11 @@ class NotebookMemberControllerIT extends BaseIT {
         assertThat(removeResult.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(memberRetrieveResult.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(listResult.getResponseBody().getPageData().getContent()).isEmpty();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(NOTEBOOK_MEMBER_ACTIVITY_SQL, SHARED_NOTEBOOK_ID, "NOTEBOOK_MEMBER_REMOVED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("related_object_id", MEMBER_ACCOUNT_ID);
     }
 
     @Test

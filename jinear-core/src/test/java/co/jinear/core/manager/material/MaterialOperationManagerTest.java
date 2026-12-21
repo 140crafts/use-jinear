@@ -42,6 +42,7 @@ import static org.mockito.Mockito.when;
 class MaterialOperationManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String OWNER_ID = "owner";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String MATERIAL_ID = "material-1";
@@ -102,16 +103,18 @@ class MaterialOperationManagerTest extends BaseTest {
         request.setMaterialAccessType(MaterialAccessType.WORKSPACE_MEMBERS);
         MaterialFolderInitializeVo materialFolderInitializeVo = new MaterialFolderInitializeVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(materialInitializeFolderRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID)).thenReturn(materialFolderInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialInitializeFolderRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(materialFolderInitializeVo);
 
         BaseResponse response = materialOperationManager.initializeFolder(request, WORKSPACE_ID);
 
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, workspaceTierValidator, materialInitializeFolderRequestToVoConverter, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(workspaceTierValidator).validateWorkspaceCanShareMaterialWithAnyoneWithLink(WORKSPACE_ID, MaterialAccessType.WORKSPACE_MEMBERS);
-        inOrder.verify(materialInitializeFolderRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID);
+        inOrder.verify(materialInitializeFolderRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(materialOperationService).initialize(materialFolderInitializeVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -121,6 +124,7 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialInitializeFolderRequest request = new MaterialInitializeFolderRequest();
         request.setMaterialAccessType(MaterialAccessType.ANYONE_WITH_LINK);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new BusinessException()).when(workspaceTierValidator).validateWorkspaceCanShareMaterialWithAnyoneWithLink(WORKSPACE_ID, MaterialAccessType.ANYONE_WITH_LINK);
 
         assertThatThrownBy(() -> materialOperationManager.initializeFolder(request, WORKSPACE_ID))
@@ -133,6 +137,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_not_initialize_folder_when_account_is_not_in_workspace() {
         MaterialInitializeFolderRequest request = new MaterialInitializeFolderRequest();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
         assertThatThrownBy(() -> materialOperationManager.initializeFolder(request, WORKSPACE_ID))
@@ -148,6 +153,7 @@ class MaterialOperationManagerTest extends BaseTest {
         request.setMaterialId(MATERIAL_ID);
         request.setParentMaterialId(PARENT_MATERIAL_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
 
         BaseResponse response = materialOperationManager.moveTo(request);
@@ -155,10 +161,11 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, materialRetrieveService, workspaceValidator, materialAccessValidationService, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
-        inOrder.verify(materialOperationService).moveTo(MATERIAL_ID, PARENT_MATERIAL_ID);
+        inOrder.verify(materialOperationService).moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -168,6 +175,7 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialMoveRequest request = new MaterialMoveRequest();
         request.setMaterialId(MATERIAL_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
 
@@ -184,6 +192,7 @@ class MaterialOperationManagerTest extends BaseTest {
         request.setMaterialId(MATERIAL_ID);
         request.setNewName("Contracts");
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
 
         BaseResponse response = materialOperationManager.rename(request);
@@ -191,10 +200,11 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, materialRetrieveService, workspaceValidator, materialAccessValidationService, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
-        inOrder.verify(materialOperationService).rename(MATERIAL_ID, "Contracts");
+        inOrder.verify(materialOperationService).rename(MATERIAL_ID, "Contracts", ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -204,6 +214,7 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialRenameRequest request = new MaterialRenameRequest();
         request.setMaterialId(MATERIAL_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
@@ -219,7 +230,8 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialFileInitializeVo materialFileInitializeVo = new MaterialFileInitializeVo();
         WaitingForUploadMaterialResultDto waitingForUploadMaterialResultDto = new WaitingForUploadMaterialResultDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(materialInitializeFileUploadRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID)).thenReturn(materialFileInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialInitializeFileUploadRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(materialFileInitializeVo);
         when(materialOperationService.initialize(materialFileInitializeVo)).thenReturn(waitingForUploadMaterialResultDto);
 
         MaterialInitializeFileUploadResponse response = materialOperationManager.initializeFileUpload(request, WORKSPACE_ID);
@@ -227,11 +239,12 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThat(response.getWaitingForUploadMaterialResultDto()).isSameAs(waitingForUploadMaterialResultDto);
         InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, workspaceTierValidator, workspaceMediaLimitQueryService, materialAccessValidationService, materialInitializeFileUploadRequestToVoConverter, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(workspaceTierValidator).validateWorkspaceCanShareMaterialWithAnyoneWithLink(WORKSPACE_ID, MaterialAccessType.OWNER_ONLY);
         inOrder.verify(workspaceMediaLimitQueryService).validateWorkspaceStorageLimitNotExceeded(WORKSPACE_ID, FILE_SIZE);
         inOrder.verify(materialAccessValidationService).validateMaterialReadAccess(ACCOUNT_ID, PARENT_MATERIAL_ID);
-        inOrder.verify(materialInitializeFileUploadRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID);
+        inOrder.verify(materialInitializeFileUploadRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(materialOperationService).initialize(materialFileInitializeVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -242,7 +255,8 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialFileInitializeVo materialFileInitializeVo = new MaterialFileInitializeVo();
         WaitingForUploadMaterialResultDto waitingForUploadMaterialResultDto = new WaitingForUploadMaterialResultDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(materialInitializeFileUploadRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID)).thenReturn(materialFileInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialInitializeFileUploadRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(materialFileInitializeVo);
         when(materialOperationService.initialize(materialFileInitializeVo)).thenReturn(waitingForUploadMaterialResultDto);
 
         MaterialInitializeFileUploadResponse response = materialOperationManager.initializeFileUpload(request, WORKSPACE_ID);
@@ -255,6 +269,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_not_initialize_file_upload_when_storage_limit_is_exceeded() {
         MaterialInitializeFileUploadRequest request = buildUploadRequest(PARENT_MATERIAL_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new BusinessException("workspace.max-file-size-reached")).when(workspaceMediaLimitQueryService).validateWorkspaceStorageLimitNotExceeded(WORKSPACE_ID, FILE_SIZE);
 
         assertThatThrownBy(() -> materialOperationManager.initializeFileUpload(request, WORKSPACE_ID))
@@ -268,6 +283,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_not_initialize_file_upload_when_account_cannot_read_parent_folder() {
         MaterialInitializeFileUploadRequest request = buildUploadRequest(PARENT_MATERIAL_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialReadAccess(ACCOUNT_ID, PARENT_MATERIAL_ID);
 
         assertThatThrownBy(() -> materialOperationManager.initializeFileUpload(request, WORKSPACE_ID))
@@ -281,6 +297,7 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialInitializeFileUploadRequest request = buildUploadRequest(null);
         request.setMaterialAccessType(MaterialAccessType.ANYONE_WITH_LINK);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new BusinessException()).when(workspaceTierValidator).validateWorkspaceCanShareMaterialWithAnyoneWithLink(WORKSPACE_ID, MaterialAccessType.ANYONE_WITH_LINK);
 
         assertThatThrownBy(() -> materialOperationManager.initializeFileUpload(request, WORKSPACE_ID))
@@ -292,6 +309,7 @@ class MaterialOperationManagerTest extends BaseTest {
     @Test
     void should_notify_upload_complete_after_ownership_and_storage_checks() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(buildFileWithMedia());
         when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
 
@@ -300,10 +318,11 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, materialAccessValidationService, mediaRetrieveService, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateOwnership(WORKSPACE_ID, MATERIAL_ID, ACCOUNT_ID);
         inOrder.verify(mediaRetrieveService).checkMediaFileExistsInStorage(MEDIA_ID);
-        inOrder.verify(materialOperationService).notifyUploadComplete(MATERIAL_ID);
+        inOrder.verify(materialOperationService).notifyUploadComplete(MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -312,6 +331,7 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialDto waitingFile = buildFileWithMedia();
         MaterialDto completedFile = buildFileWithMedia();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(waitingFile, completedFile);
         when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
 
@@ -319,7 +339,7 @@ class MaterialOperationManagerTest extends BaseTest {
 
         assertThat(result).isSameAs(completedFile);
         InOrder inOrder = inOrder(materialOperationService, materialRetrieveService);
-        inOrder.verify(materialOperationService).notifyUploadComplete(MATERIAL_ID);
+        inOrder.verify(materialOperationService).notifyUploadComplete(MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
     }
 
@@ -352,6 +372,7 @@ class MaterialOperationManagerTest extends BaseTest {
     @Test
     void should_not_notify_upload_complete_when_account_is_not_the_file_owner() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateOwnership(WORKSPACE_ID, MATERIAL_ID, ACCOUNT_ID);
 
         assertThatThrownBy(() -> materialOperationManager.notifyFileUploadComplete(WORKSPACE_ID, MATERIAL_ID))
@@ -364,6 +385,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_delete_material_with_a_passive_of_current_account() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
@@ -372,11 +394,12 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, materialRetrieveService, workspaceValidator, materialAccessValidationService, passiveService, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
         inOrder.verify(passiveService).createUserActionPassive(ACCOUNT_ID);
-        inOrder.verify(materialOperationService).delete(MATERIAL_ID, PASSIVE_ID);
+        inOrder.verify(materialOperationService).delete(MATERIAL_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -384,6 +407,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_not_delete_material_when_account_cannot_change_it() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
 
@@ -397,6 +421,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_update_access_type_and_give_owner_access_after_checks() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
 
         BaseResponse response = materialOperationManager.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS);
@@ -404,11 +429,12 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = inOrder(sessionInfoService, materialRetrieveService, workspaceValidator, materialAccessValidationService, workspaceTierValidator, materialOperationService, materialAccessService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
         inOrder.verify(workspaceTierValidator).validateWorkspaceCanShareMaterialWithAnyoneWithLink(WORKSPACE_ID, MaterialAccessType.WORKSPACE_MEMBERS);
-        inOrder.verify(materialOperationService).updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, ACCOUNT_ID);
+        inOrder.verify(materialOperationService).updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(materialAccessService).giveOwnerAccessIfGrained(MATERIAL_ID, OWNER_ID, MaterialAccessType.WORKSPACE_MEMBERS);
         inOrder.verifyNoMoreInteractions();
     }
@@ -418,6 +444,7 @@ class MaterialOperationManagerTest extends BaseTest {
         MaterialDto materialDto = buildMaterial();
         materialDto.setMaterialAccessType(MaterialAccessType.OWNER_ONLY);
         when(sessionInfoService.currentAccountId()).thenReturn("admin");
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
 
         materialOperationManager.updateAccessType(MATERIAL_ID, MaterialAccessType.GRAINED);
@@ -429,6 +456,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_not_update_access_type_to_link_sharing_when_tier_does_not_allow_it() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new BusinessException()).when(workspaceTierValidator).validateWorkspaceCanShareMaterialWithAnyoneWithLink(WORKSPACE_ID, MaterialAccessType.ANYONE_WITH_LINK);
 
@@ -442,6 +470,7 @@ class MaterialOperationManagerTest extends BaseTest {
     void should_not_update_access_type_when_account_cannot_change_material() {
         MaterialDto materialDto = buildMaterial();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
         doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
 

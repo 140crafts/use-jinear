@@ -1,11 +1,10 @@
 import {useOnlineStatus} from "@/hooks/useOnlineStatus";
-import {useAccountsPreferredWorkspaceIfLoggedIn} from "@/hooks/useAccountsPreferredWorkspaceIfLoggedIn";
-import {selectCurrentAccountId, selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
+import {useWorkspaceIdOfUrlOrOfPreferredWorkspace} from "@/hooks/useWorkspaceIdOfUrlOrOfPreferredWorkspace";
+import {selectCurrentAccountId} from "@/store/slice/accountSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import {getDeviceProfile, type DeviceTier} from "@/util/deviceProfile";
 import Logger from "@/util/logger";
 import React, {useEffect} from "react";
-import {useLocation} from "react-router-dom";
 import {
     buildPrefetchRequest,
     buildPrefetchSeeds,
@@ -13,6 +12,7 @@ import {
     type PrefetchSubscription
 } from "./offlinePrefetchDescriptors";
 import {workspacePrefetchApi} from "@/store/api/workspacePrefetchApi";
+import {onWindowReactivatedAfterBeingAway} from "@/util/windowReactivation";
 
 const logger = Logger("OfflinePrefetchManager");
 
@@ -31,13 +31,9 @@ const scheduleIdle = (fn: () => void): (() => void) => {
 
 const OfflinePrefetchManager: React.FC = () => {
     const dispatch = useAppDispatch();
-    const {pathname} = useLocation();
     const online = useOnlineStatus();
     const accountId = useTypedSelector(selectCurrentAccountId);
-    const workspaceNameFromUrl = pathname.split("/")?.[1];
-    const workspaceFromUrl = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceNameFromUrl));
-    const preferredWorkspace = useAccountsPreferredWorkspaceIfLoggedIn();
-    const workspaceId = (workspaceFromUrl ?? preferredWorkspace)?.workspaceId;
+    const workspaceId = useWorkspaceIdOfUrlOrOfPreferredWorkspace();
 
     useEffect(() => {
         if (!accountId || !workspaceId || !online) {
@@ -49,7 +45,7 @@ const OfflinePrefetchManager: React.FC = () => {
             return;
         }
         let cancelled = false;
-        const subscriptions: PrefetchSubscription[] = [];
+        let subscriptions: PrefetchSubscription[] = [];
         let cancelIdle: (() => void) | undefined;
 
         const seedCache = async () => {
@@ -61,7 +57,9 @@ const OfflinePrefetchManager: React.FC = () => {
                 return;
             }
             const seeds = buildPrefetchSeeds({request, prefetch: response.data, accountId});
-            subscriptions.push(...seedPrefetchCache(dispatch, seeds));
+            const previousSubscriptions = subscriptions;
+            subscriptions = seedPrefetchCache(dispatch, seeds);
+            previousSubscriptions.forEach((subscription) => subscription.unsubscribe());
         };
 
         const start = () => {
@@ -80,10 +78,16 @@ const OfflinePrefetchManager: React.FC = () => {
         };
 
         const startTimeoutId = setTimeout(start, START_DELAY_MS[tier]);
+        const stopReseedingOnReactivation = onWindowReactivatedAfterBeingAway(() => {
+            clearTimeout(startTimeoutId);
+            cancelIdle?.();
+            start();
+        });
 
         return () => {
             cancelled = true;
             clearTimeout(startTimeoutId);
+            stopReseedingOnReactivation();
             cancelIdle?.();
             subscriptions.forEach((subscription) => subscription.unsubscribe());
         };

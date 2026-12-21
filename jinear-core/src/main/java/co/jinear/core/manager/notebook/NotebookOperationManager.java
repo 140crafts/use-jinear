@@ -35,9 +35,10 @@ public class NotebookOperationManager {
 
     public NotebookInitializeResponse initialize(NotebookInitializeRequest request, String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         log.info("Initialize notebook has started. currentAccountId: {}", currentAccountId);
-        NotebookInitializeVo notebookInitializeVo = notebookInitializeRequestToVoConverter.convert(request, workspaceId, currentAccountId);
+        NotebookInitializeVo notebookInitializeVo = notebookInitializeRequestToVoConverter.convert(request, workspaceId, currentAccountId, currentAccountSessionId);
         String notebookId = notebookOperationService.initialize(notebookInitializeVo);
         NotebookInitializeResponse response = new NotebookInitializeResponse();
         response.setNotebookId(notebookId);
@@ -46,22 +47,24 @@ public class NotebookOperationManager {
 
     public BaseResponse update(NotebookUpdateRequest request) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NotebookDto notebookDto = notebookRetrieveService.retrieve(request.getNotebookId());
         workspaceValidator.validateHasAccess(currentAccountId, notebookDto.getWorkspaceId());
         notebookAccessValidator.validateHasManageAccess(currentAccountId, notebookDto);
         log.info("Update notebook has started. currentAccountId: {}", currentAccountId);
-        NotebookUpdateVo notebookUpdateVo = notebookUpdateRequestToVoConverter.convert(request);
+        NotebookUpdateVo notebookUpdateVo = notebookUpdateRequestToVoConverter.convert(request, currentAccountId, currentAccountSessionId);
         notebookOperationService.update(notebookUpdateVo);
         return new BaseResponse();
     }
 
     public BaseResponse delete(String notebookId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         NotebookDto notebookDto = notebookRetrieveService.retrieve(notebookId);
         workspaceValidator.validateHasAccess(currentAccountId, notebookDto.getWorkspaceId());
         notebookAccessValidator.validateHasManageAccess(currentAccountId, notebookDto);
         log.info("Delete notebook has started. currentAccountId: {}", currentAccountId);
-        String passiveId = notebookOperationService.delete(notebookId);
+        String passiveId = notebookOperationService.delete(notebookId, currentAccountId, currentAccountSessionId);
         passiveService.assignOwnership(passiveId, currentAccountId);
         return new BaseResponse();
     }

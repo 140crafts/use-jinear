@@ -3,6 +3,7 @@ export const __DEV__ = !import.meta.env.MODE || import.meta.env.MODE === "develo
 export const ROUTE_IF_LOGGED_IN = '/';
 
 export const EMAIL_NOT_CONFIRMED_ERROR_CODE = "16003";
+export const NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
 export const TERMS = "https://jinear.co/terms";
 export const CHANGELOG = "https://jinear.co/blog";

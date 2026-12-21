@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +35,8 @@ class WorkspaceMemberControllerIT extends BaseIT {
     private static final String UNKNOWN_ERROR_CODE = "99999";
     private static final String ACTIVE_MEMBERSHIP_ROLE_QUERY = "SELECT role FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL";
     private static final String ACTIVE_MEMBERSHIP_COUNT_QUERY = "SELECT COUNT(*) FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL";
+    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -104,6 +107,15 @@ class WorkspaceMemberControllerIT extends BaseIT {
         assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID);
         String passiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM workspace_member WHERE workspace_member_id = ?", String.class, MEMBER_WORKSPACE_MEMBER_ID);
         assertThat(passiveId).isNotBlank();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_MEMBER_REMOVED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("task_id", null)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "MEMBER")
+                .containsEntry("new_state", null);
     }
 
     @Test
@@ -119,6 +131,8 @@ class WorkspaceMemberControllerIT extends BaseIT {
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(UNKNOWN_ERROR_CODE);
         Integer ownerMembershipCount = jdbcTemplate.queryForObject(ACTIVE_MEMBERSHIP_COUNT_QUERY, Integer.class, WORKSPACE_ID, OWNER_ACCOUNT_ID);
         assertThat(ownerMembershipCount).isEqualTo(1);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
     }
 
     @Test
@@ -147,6 +161,14 @@ class WorkspaceMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         String role = jdbcTemplate.queryForObject(ACTIVE_MEMBERSHIP_ROLE_QUERY, String.class, OUTSIDER_WORKSPACE_ID, MEMBER_ACCOUNT_ID);
         assertThat(role).isEqualTo("MEMBER");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_MEMBER_JOINED");
+        assertThat(activity)
+                .containsEntry("workspace_id", OUTSIDER_WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "MEMBER");
     }
 
     @Test
@@ -175,6 +197,14 @@ class WorkspaceMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer memberMembershipCount = jdbcTemplate.queryForObject(ACTIVE_MEMBERSHIP_COUNT_QUERY, Integer.class, WORKSPACE_ID, MEMBER_ACCOUNT_ID);
         assertThat(memberMembershipCount).isZero();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_MEMBER_LEFT");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", "MEMBER")
+                .containsEntry("new_state", null);
     }
 
     @Test
@@ -189,6 +219,8 @@ class WorkspaceMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         Integer ownerMembershipCount = jdbcTemplate.queryForObject(ACTIVE_MEMBERSHIP_COUNT_QUERY, Integer.class, WORKSPACE_ID, OWNER_ACCOUNT_ID);
         assertThat(ownerMembershipCount).isEqualTo(1);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
     }
 
     @Test
@@ -205,6 +237,14 @@ class WorkspaceMemberControllerIT extends BaseIT {
         String newOwnerRole = jdbcTemplate.queryForObject(ACTIVE_MEMBERSHIP_ROLE_QUERY, String.class, WORKSPACE_ID, MEMBER_ACCOUNT_ID);
         assertThat(previousOwnerRole).isEqualTo("MEMBER");
         assertThat(newOwnerRole).isEqualTo("OWNER");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_OWNERSHIP_TRANSFERRED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", OWNER_ACCOUNT_ID)
+                .containsEntry("new_state", MEMBER_ACCOUNT_ID);
     }
 
     @Test

@@ -4,7 +4,7 @@ import type {WorkspaceActivityDto} from "@/model/be/jinear-core";
 import decideWorkspaceActivityIcon from "@/util/workspaceActivityIconMap";
 import cn from "classnames";
 import {differenceInDays, differenceInHours, differenceInMinutes, format} from "date-fns";
-import useTranslation from "@/locales/useTranslation";
+import useTranslation, {type StringKeys} from "@/locales/useTranslation";
 import React, {useMemo} from "react";
 import {IoCheckmarkCircleSharp, IoRadioButtonOff} from "react-icons/io5";
 import styles from "./TaskActivity.module.scss";
@@ -78,7 +78,7 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
     const customFieldNameOrNull = activity.type == "TASK_UPDATE_CUSTOM_FIELD" ? fieldNameOfCustomFieldActivityOrNull(activity) : null;
     const activityInfoLabel = customFieldNameOrNull
         ? t("taskActivityCustomFieldChangedLabel").replace("${fieldName}", customFieldNameOrNull)
-        : t(`taskWorkflowActivityInfoLabel_${activity.type}`) || "";
+        : t(`taskWorkflowActivityInfoLabel_${activity.type}` as StringKeys) || "";
     const userName = activity?.performedByAccount?.username;
 
     return (

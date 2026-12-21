@@ -86,7 +86,7 @@ public class WorkspaceActivityFilterRepository {
         if (Objects.nonNull(teamMemberDtos)) {
             List<String> teamIdList = teamMemberDtos.stream().map(TeamMemberDto::getTeamId).toList();
             workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, predicateList);
-            workspaceActivityCriteriaBuilder.addKnownTypes(root, predicateList);
+            workspaceActivityCriteriaBuilder.addShownTypes(root, predicateList);
             workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addTeamIdList(teamIdList, criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addOwnerIdList(workspaceActivityFilterVo.getOwnerIds(), criteriaBuilder, root, predicateList);
@@ -142,7 +142,7 @@ public class WorkspaceActivityFilterRepository {
                 }
 
                 workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, teamPredicateList);
-                workspaceActivityCriteriaBuilder.addKnownTypes(root, teamPredicateList);
+                workspaceActivityCriteriaBuilder.addShownTypes(root, teamPredicateList);
                 workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, teamPredicateList);
                 workspaceActivityCriteriaBuilder.addTeamIdList(List.of(teamId), criteriaBuilder, root, teamPredicateList);
                 workspaceActivityCriteriaBuilder.addTaskIdList(workspaceActivityFilterVo.getTaskIds(), criteriaBuilder, root, teamPredicateList);

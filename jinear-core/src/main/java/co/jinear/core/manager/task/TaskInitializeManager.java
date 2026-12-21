@@ -88,6 +88,7 @@ public class TaskInitializeManager {
         log.info("Initialize task has started. currentAccount: {}", currentAccount);
         TaskInitializeVo taskInitializeVo = taskInitializeVoConverter.map(taskInitializeRequest);
         taskInitializeVo.setOwnerId(currentAccount);
+        taskInitializeVo.setOwnerSessionId(currentAccountSessionId);
         String initializedTaskId = taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo);
         TaskDto initializedTask = taskRetrieveService.retrieve(initializedTaskId);
         taskActivityService.initializeNewTaskActivity(currentAccount, currentAccountSessionId, initializedTask);

@@ -20,8 +20,7 @@ import WeekView from "./weekView/WeekView";
 import {
     type CalendarViewType,
     type ICalendarDayRowCell,
-    storeCalendarViewType,
-    useStoredCalendarViewType
+    useStoredCalendarViewTypeOrDefaultOfWindowWidth
 } from "@/components/calendar/calendarUtils";
 
 interface CalendarProps {
@@ -36,7 +35,7 @@ const Calendar: React.FC<CalendarProps> = ({workspace, className}) => {
     const setQueryStateMultiple = useSetQueryStateMultiple();
     const [highlightedEventId, setHighlightedEventId] = useState<string>("");
     const [squeezedView, setSqueezedView] = useState<boolean>(true);
-    const defaultCalendarViewType = useStoredCalendarViewType();
+    const defaultCalendarViewType = useStoredCalendarViewTypeOrDefaultOfWindowWidth();
     const viewType = useQueryState<CalendarViewType>("viewType");
     const viewingDate = useQueryState<Date>("viewingDate", queryStateShortDateParser);
 
@@ -53,7 +52,6 @@ const Calendar: React.FC<CalendarProps> = ({workspace, className}) => {
     useEffect(() => {
         const nextQueryState = new Map<string, string>([]);
         if (!viewType) {
-            storeCalendarViewType(defaultCalendarViewType);
             nextQueryState.set("viewType", defaultCalendarViewType);
         }
         if (!viewingDate) {

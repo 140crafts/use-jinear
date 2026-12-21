@@ -50,36 +50,40 @@ public class MaterialOperationManager {
 
     public BaseResponse initializeFolder(MaterialInitializeFolderRequest materialInitializeFolderRequest, String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         workspaceTierValidator.validateWorkspaceCanShareMaterialWithAnyoneWithLink(workspaceId, materialInitializeFolderRequest.getMaterialAccessType());
         log.info("Initialize folder has started. currentAccountId: {}", currentAccountId);
-        MaterialFolderInitializeVo materialFolderInitializeVo = materialInitializeFolderRequestToVoConverter.convert(materialInitializeFolderRequest, workspaceId, currentAccountId);
+        MaterialFolderInitializeVo materialFolderInitializeVo = materialInitializeFolderRequestToVoConverter.convert(materialInitializeFolderRequest, workspaceId, currentAccountId, currentAccountSessionId);
         materialOperationService.initialize(materialFolderInitializeVo);
         return new BaseResponse();
     }
 
     public BaseResponse moveTo(MaterialMoveRequest materialMoveRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         MaterialDto materialDto = materialRetrieveService.retrieve(materialMoveRequest.getMaterialId());
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
         log.info("Move material has started. currentAccountId: {}", currentAccountId);
-        materialOperationService.moveTo(materialMoveRequest.getMaterialId(), materialMoveRequest.getParentMaterialId());
+        materialOperationService.moveTo(materialMoveRequest.getMaterialId(), materialMoveRequest.getParentMaterialId(), currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public BaseResponse rename(MaterialRenameRequest materialRenameRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         MaterialDto materialDto = materialRetrieveService.retrieve(materialRenameRequest.getMaterialId());
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
         log.info("Rename material has started. currentAccountId: {}", currentAccountId);
-        materialOperationService.rename(materialRenameRequest.getMaterialId(), materialRenameRequest.getNewName());
+        materialOperationService.rename(materialRenameRequest.getMaterialId(), materialRenameRequest.getNewName(), currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public MaterialInitializeFileUploadResponse initializeFileUpload(MaterialInitializeFileUploadRequest materialInitializeFileUploadRequest, String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         workspaceTierValidator.validateWorkspaceCanShareMaterialWithAnyoneWithLink(workspaceId, materialInitializeFileUploadRequest.getMaterialAccessType());
         workspaceMediaLimitQueryService.validateWorkspaceStorageLimitNotExceeded(workspaceId, materialInitializeFileUploadRequest.getFileSize());
@@ -87,7 +91,7 @@ public class MaterialOperationManager {
             materialAccessValidationService.validateMaterialReadAccess(currentAccountId, materialInitializeFileUploadRequest.getParentMaterialId());
         }
         log.info("Initialize file upload has started. currentAccountId: {}", currentAccountId);
-        MaterialFileInitializeVo materialFileInitializeVo = materialInitializeFileUploadRequestToVoConverter.convert(materialInitializeFileUploadRequest, workspaceId, currentAccountId);
+        MaterialFileInitializeVo materialFileInitializeVo = materialInitializeFileUploadRequestToVoConverter.convert(materialInitializeFileUploadRequest, workspaceId, currentAccountId, currentAccountSessionId);
         WaitingForUploadMaterialResultDto waitingForUploadMaterialResultDto = materialOperationService.initialize(materialFileInitializeVo);
         return mapResponse(waitingForUploadMaterialResultDto);
     }
@@ -99,34 +103,37 @@ public class MaterialOperationManager {
 
     public MaterialDto completeFileUpload(String workspaceId, String materialId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         materialAccessValidationService.validateOwnership(workspaceId, materialId, currentAccountId);
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         validateMediaFileExistsInStorage(materialDto.getMediaId());
         log.info("Complete file upload has started. currentAccountId: {}, materialId: {}", currentAccountId, materialId);
-        materialOperationService.notifyUploadComplete(materialId);
+        materialOperationService.notifyUploadComplete(materialId, currentAccountId, currentAccountSessionId);
         return materialRetrieveService.retrieve(materialId);
     }
 
     public BaseResponse deletePermanent(String materialId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
         log.info("Delete material has started. currentAccountId: {}", currentAccountId);
         String passiveId = passiveService.createUserActionPassive(currentAccountId);
-        materialOperationService.delete(materialId, passiveId);
+        materialOperationService.delete(materialId, passiveId, currentAccountId, currentAccountSessionId);
         return new BaseResponse();
     }
 
     public BaseResponse updateAccessType(String materialId, MaterialAccessType materialAccessType) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
         workspaceTierValidator.validateWorkspaceCanShareMaterialWithAnyoneWithLink(materialDto.getWorkspaceId(), materialAccessType);
         log.info("Update access type has started. currentAccountId: {}", currentAccountId);
-        materialOperationService.updateAccessType(materialId, materialAccessType, currentAccountId);
+        materialOperationService.updateAccessType(materialId, materialAccessType, currentAccountId, currentAccountSessionId);
         materialAccessService.giveOwnerAccessIfGrained(materialId, materialDto.getOwnerId(), materialAccessType);
         return new BaseResponse();
     }

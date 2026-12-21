@@ -19,8 +19,9 @@ import {
     IoTrashBinOutline
 } from "react-icons/io5";
 import {LuBox, LuDiamond, LuUsers} from "react-icons/lu";
+import type {IconType} from "react-icons/lib";
 
-const workspaceIconMap = {
+const workspaceIconMap: Partial<Record<WorkspaceActivityType, IconType>> = {
     MEMBER_JOIN: IoPersonAddOutline,
     MEMBER_LEFT: IoPersonRemoveOutline,
     MEMBER_REMOVED: IoPersonRemoveOutline,

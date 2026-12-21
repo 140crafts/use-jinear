@@ -50,6 +50,7 @@ import static org.mockito.Mockito.when;
 class WorkspaceMemberInvitationManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String INVITED_ACCOUNT_ID = "account-2";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String INVITATION_ID = "invitation-1";
@@ -277,12 +278,13 @@ class WorkspaceMemberInvitationManagerTest extends BaseTest {
     }
 
     @Test
-    void should_respond_invitation_with_current_account_when_session_exists() {
+    void should_respond_invitation_with_current_account_and_its_session_id_when_session_exists() {
         WorkspaceMemberInvitationRespondRequest request = new WorkspaceMemberInvitationRespondRequest();
         Optional<String> currentAccountId = Optional.of(ACCOUNT_ID);
         WorkspaceInvitationRespondVo workspaceInvitationRespondVo = new WorkspaceInvitationRespondVo();
         when(sessionInfoService.currentAccountIdOptional()).thenReturn(currentAccountId);
-        when(workspaceInvitationRespondVoConverter.convert(request, currentAccountId, accountRetrieveService)).thenReturn(workspaceInvitationRespondVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(workspaceInvitationRespondVoConverter.convert(request, currentAccountId, SESSION_ID, accountRetrieveService)).thenReturn(workspaceInvitationRespondVo);
 
         BaseResponse response = workspaceMemberInvitationManager.respondInvitation(request);
 
@@ -291,16 +293,17 @@ class WorkspaceMemberInvitationManagerTest extends BaseTest {
     }
 
     @Test
-    void should_respond_invitation_without_session() {
+    void should_respond_invitation_without_session_and_not_read_session_id() {
         WorkspaceMemberInvitationRespondRequest request = new WorkspaceMemberInvitationRespondRequest();
         Optional<String> currentAccountId = Optional.empty();
         WorkspaceInvitationRespondVo workspaceInvitationRespondVo = new WorkspaceInvitationRespondVo();
         when(sessionInfoService.currentAccountIdOptional()).thenReturn(currentAccountId);
-        when(workspaceInvitationRespondVoConverter.convert(request, currentAccountId, accountRetrieveService)).thenReturn(workspaceInvitationRespondVo);
+        when(workspaceInvitationRespondVoConverter.convert(request, currentAccountId, null, accountRetrieveService)).thenReturn(workspaceInvitationRespondVo);
 
         workspaceMemberInvitationManager.respondInvitation(request);
 
         verify(workspaceInvitationOperationService).decideAndFinalizeInvitation(workspaceInvitationRespondVo);
+        verify(sessionInfoService, never()).currentAccountSessionId();
     }
 
     private WorkspaceMemberInviteRequest buildInviteRequest(WorkspaceAccountRoleType forRole) {

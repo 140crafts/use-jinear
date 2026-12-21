@@ -16,6 +16,7 @@ import co.jinear.core.model.vo.team.member.TeamMemberAddVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.team.member.TeamMemberActivityService;
 import co.jinear.core.service.team.member.TeamMemberListingService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberService;
@@ -44,43 +45,52 @@ public class TeamMemberManager {
     private final TeamMemberConverter teamMemberConverter;
     private final WorkspaceValidator workspaceValidator;
     private final PassiveService passiveService;
+    private final TeamMemberActivityService teamMemberActivityService;
 
     public BaseResponse addTeamMember(AddTeamMemberRequest addTeamMemberRequest) {
         String accountId = sessionInfoService.currentAccountId();
+        String sessionId = sessionInfoService.currentAccountSessionId();
         TeamDto teamDto = teamRetrieveService.retrieveTeam(addTeamMemberRequest.getTeamId());
         teamAccessValidator.validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, teamDto.getWorkspaceId(), teamDto.getTeamId());
         validateTeamExistenceAndState(teamDto.getWorkspaceId(), addTeamMemberRequest);
         TeamMemberAddVo teamMemberAddVo = teamMemberConverter.map(addTeamMemberRequest);
-        teamMemberService.addTeamMember(teamMemberAddVo);
+        TeamMemberDto teamMemberDto = teamMemberService.addTeamMember(teamMemberAddVo);
+        teamMemberActivityService.initializeTeamMemberAddedActivity(accountId, sessionId, teamMemberDto);
         return new BaseResponse();
     }
 
     public BaseResponse kickTeamMember(String teamMemberId) {
         String accountId = sessionInfoService.currentAccountId();
+        String sessionId = sessionInfoService.currentAccountSessionId();
         TeamMemberDto teamMemberDto = teamMemberRetrieveService.retrieve(teamMemberId);
         teamAccessValidator.validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, teamMemberDto.getWorkspaceId(), teamMemberDto.getTeamId());
         log.info("Kick team member has started. currentAccountId: {}", accountId);
         String passiveId = teamMemberService.removeTeamMember(teamMemberId);
         passiveService.assignOwnership(passiveId, accountId);
+        teamMemberActivityService.initializeTeamMemberRemovedActivity(accountId, sessionId, teamMemberDto);
         return new BaseResponse();
     }
 
     public BaseResponse joinTeam(String teamId) {
         String accountId = sessionInfoService.currentAccountId();
+        String sessionId = sessionInfoService.currentAccountSessionId();
         TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
         workspaceValidator.validateHasAccess(accountId, teamDto.getWorkspaceId());
         validateJoinMethodAndAccess(accountId, teamDto);
         TeamMemberAddVo teamMemberAddVo = TeamMemberAddVo.builder().teamId(teamId).accountId(accountId).role(TeamMemberRoleType.MEMBER).build();
-        teamMemberService.addTeamMember(teamMemberAddVo);
+        TeamMemberDto teamMemberDto = teamMemberService.addTeamMember(teamMemberAddVo);
+        teamMemberActivityService.initializeTeamMemberJoinedActivity(accountId, sessionId, teamMemberDto);
         return new BaseResponse();
     }
 
     public BaseResponse leaveTeam(String teamId) {
         String accountId = sessionInfoService.currentAccountId();
+        String sessionId = sessionInfoService.currentAccountSessionId();
         TeamMemberDto teamMemberDto = teamMemberRetrieveService.retrieve(accountId, teamId);
         log.info("Leave team has started. currentAccountId: {}", accountId);
         String passiveId = teamMemberService.removeTeamMember(teamMemberDto.getTeamMemberId());
         passiveService.assignOwnership(passiveId, accountId);
+        teamMemberActivityService.initializeTeamMemberLeftActivity(accountId, sessionId, teamMemberDto);
         return new BaseResponse();
     }
 

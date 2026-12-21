@@ -6,6 +6,7 @@ import {
     selectIconAndColorPickerModalInitiallyPickedHexColorWithoutHash,
     selectIconAndColorPickerModalInitiallyPickedIcon,
     selectIconAndColorPickerModalOnSubmitPickedIconAndColor,
+    selectIconAndColorPickerModalScaleOfIconsFromIconMap,
     selectIconAndColorPickerModalVisible
 } from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
@@ -21,6 +22,7 @@ const IconAndColorPickerModal: React.FC = () => {
     const initiallyPickedIcon = useTypedSelector(selectIconAndColorPickerModalInitiallyPickedIcon);
     const initiallyPickedHexColorWithoutHash = useTypedSelector(selectIconAndColorPickerModalInitiallyPickedHexColorWithoutHash);
     const iconShownWhenNoIconIsPicked = useTypedSelector(selectIconAndColorPickerModalIconShownWhenNoIconIsPicked);
+    const scaleOfIconsFromIconMap = useTypedSelector(selectIconAndColorPickerModalScaleOfIconsFromIconMap);
     const onSubmitPickedIconAndColor = useTypedSelector(selectIconAndColorPickerModalOnSubmitPickedIconAndColor);
 
     const close = () => {
@@ -46,6 +48,7 @@ const IconAndColorPickerModal: React.FC = () => {
                     initiallyPickedIcon={initiallyPickedIcon ?? null}
                     initiallyPickedHexColorWithoutHash={initiallyPickedHexColorWithoutHash?.toLowerCase() ?? null}
                     iconShownWhenNoIconIsPicked={iconShownWhenNoIconIsPicked}
+                    scaleOfIconsFromIconMap={scaleOfIconsFromIconMap}
                     submitPickedIconAndColorAndClose={submitPickedIconAndColorAndClose}
                     close={close}
                 />

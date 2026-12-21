@@ -68,4 +68,35 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-671-add-icon-and-icon_color-to-task_custom_field">
+        <addColumn tableName="task_custom_field">
+            <column name="icon" type="int"/>
+            <column name="icon_color" type="char(6)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-add-session-notebook-note-and-material-columns-to-workspace_activity">
+        <addColumn tableName="workspace_activity">
+            <column name="performed_by_session_id" type="char(26)"/>
+            <column name="notebook_id" type="char(26)"/>
+            <column name="note_id" type="char(26)"/>
+            <column name="material_id" type="char(26)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-removes-not-null-team_id-from-workspace_activity">
+        <dropNotNullConstraint
+                tableName="workspace_activity"
+                columnName="team_id"
+                columnDataType="char(26)"
+        />
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-add-workspace_id-idate-index-to-workspace_activity">
+        <createIndex indexName="workspace_activity_ix_workspace_id_idate" tableName="workspace_activity">
+            <column name="workspace_id"/>
+            <column name="idate"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

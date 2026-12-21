@@ -27,13 +27,14 @@ class NoteCreateVoConverterTest extends BaseTest {
         noteCreateVo.setTitle("Roadmap");
         noteCreateVo.setBody("<p>Body</p>");
 
-        NoteInitializeVo noteInitializeVo = noteCreateVoConverter.convert(noteCreateVo, "account-1", "AQID");
+        NoteInitializeVo noteInitializeVo = noteCreateVoConverter.convert(noteCreateVo, "account-1", "session-1", "AQID");
 
         assertThat(noteInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(noteInitializeVo.getNotebookId()).isEqualTo("notebook-1");
         assertThat(noteInitializeVo.getParentNoteId()).isEqualTo("note-parent");
         assertThat(noteInitializeVo.getTitle()).isEqualTo("Roadmap");
         assertThat(noteInitializeVo.getOwnerId()).isEqualTo("account-1");
+        assertThat(noteInitializeVo.getOwnerSessionId()).isEqualTo("session-1");
         assertThat(noteInitializeVo.getBodyState()).isEqualTo("AQID");
         assertThat(noteInitializeVo.getConversationId()).isNull();
     }

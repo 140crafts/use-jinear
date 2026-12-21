@@ -54,6 +54,7 @@ class TaskInitializeServiceTest extends BaseTest {
     private static final String TEAM_ID = "team-1";
     private static final String TOPIC_ID = "topic-1";
     private static final String OWNER_ID = "account-owner";
+    private static final String OWNER_SESSION_ID = "session-owner";
     private static final String ASSIGNEE_ID = "account-assignee";
     private static final String COLLABORATOR_ID = "account-collaborator";
     private static final String TITLE = "Write release notes";
@@ -231,6 +232,7 @@ class TaskInitializeServiceTest extends BaseTest {
         assertThat(taskRelationInitializeVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(taskRelationInitializeVo.getTeamId()).isEqualTo(TEAM_ID);
         assertThat(taskRelationInitializeVo.getPerformedBy()).isEqualTo(OWNER_ID);
+        assertThat(taskRelationInitializeVo.getPerformedBySessionId()).isEqualTo(OWNER_SESSION_ID);
         InitializeTaskBoardEntryVo initializeTaskBoardEntryVo = initializeTaskBoardEntryVoCaptor.getValue();
         assertThat(initializeTaskBoardEntryVo.getTaskId()).isEqualTo(TASK_ID);
         assertThat(initializeTaskBoardEntryVo.getTaskBoardId()).isEqualTo(BOARD_ID);
@@ -342,6 +344,7 @@ class TaskInitializeServiceTest extends BaseTest {
         taskInitializeVo.setWorkspaceId(WORKSPACE_ID);
         taskInitializeVo.setTeamId(TEAM_ID);
         taskInitializeVo.setOwnerId(OWNER_ID);
+        taskInitializeVo.setOwnerSessionId(OWNER_SESSION_ID);
         taskInitializeVo.setTitle(TITLE);
         return taskInitializeVo;
     }

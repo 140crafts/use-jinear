@@ -1,8 +1,10 @@
 package co.jinear.core.service.note.notebook;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.notebook.NotebookDtoConverter;
 import co.jinear.core.converter.notebook.NotebookEntityConverter;
 import co.jinear.core.exception.NotFoundException;
+import co.jinear.core.model.dto.notebook.NotebookDto;
 import co.jinear.core.model.entity.note.Notebook;
 import co.jinear.core.model.enumtype.notebook.NotebookVisibilityType;
 import co.jinear.core.model.vo.notebook.NotebookInitializeVo;
@@ -22,12 +24,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class NotebookOperationServiceTest extends BaseTest {
 
     private static final String NOTEBOOK_ID = "notebook-1";
     private static final String PASSIVE_ID = "passive-1";
+    private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
 
     @Mock
     private NotebookRepository notebookRepository;
@@ -43,6 +48,10 @@ class NotebookOperationServiceTest extends BaseTest {
     private NoteTagOperationService noteTagOperationService;
     @Mock
     private PassiveService passiveService;
+    @Mock
+    private NotebookDtoConverter notebookDtoConverter;
+    @Mock
+    private NotebookActivityService notebookActivityService;
 
     private NotebookOperationService notebookOperationService;
 
@@ -55,28 +64,38 @@ class NotebookOperationServiceTest extends BaseTest {
                 notebookMemberOperationService,
                 noteOperationService,
                 noteTagOperationService,
-                passiveService
+                passiveService,
+                notebookDtoConverter,
+                notebookActivityService
         );
     }
 
     @Test
-    void should_save_converted_notebook_and_return_its_id() {
+    void should_save_converted_notebook_initialize_its_activity_and_return_its_id() {
         NotebookInitializeVo notebookInitializeVo = new NotebookInitializeVo();
+        notebookInitializeVo.setOwnerId(ACCOUNT_ID);
+        notebookInitializeVo.setOwnerSessionId(SESSION_ID);
         Notebook notebook = new Notebook();
         Notebook saved = buildNotebook(NotebookVisibilityType.SHARED);
+        NotebookDto savedNotebookDto = new NotebookDto();
         when(notebookEntityConverter.convert(notebookInitializeVo)).thenReturn(notebook);
         when(notebookRepository.save(notebook)).thenReturn(saved);
+        when(notebookDtoConverter.convert(saved)).thenReturn(savedNotebookDto);
 
         String notebookId = notebookOperationService.initialize(notebookInitializeVo);
 
         assertThat(notebookId).isEqualTo(NOTEBOOK_ID);
+        verify(notebookActivityService).initializeNotebookInitializedActivity(ACCOUNT_ID, SESSION_ID, savedNotebookDto);
     }
 
     @Test
-    void should_update_title_description_and_visibility() {
+    void should_update_title_description_and_visibility_and_initialize_activities_with_notebook_before_and_after_update() {
         NotebookUpdateVo notebookUpdateVo = buildUpdateVo(NotebookVisibilityType.PRIVATE);
         Notebook notebook = buildNotebook(NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoBeforeUpdate = new NotebookDto();
+        NotebookDto notebookDtoAfterUpdate = new NotebookDto();
         when(notebookRetrieveService.retrieveEntity(NOTEBOOK_ID)).thenReturn(notebook);
+        when(notebookDtoConverter.convert(notebook)).thenReturn(notebookDtoBeforeUpdate, notebookDtoAfterUpdate);
 
         notebookOperationService.update(notebookUpdateVo);
 
@@ -84,6 +103,7 @@ class NotebookOperationServiceTest extends BaseTest {
         assertThat(notebook.getDescription()).isEqualTo("New description");
         assertThat(notebook.getVisibility()).isEqualTo(NotebookVisibilityType.PRIVATE);
         verify(notebookRepository).save(notebook);
+        verify(notebookActivityService).initializeNotebookTitleDescriptionAndVisibilityChangedActivities(ACCOUNT_ID, SESSION_ID, notebookDtoBeforeUpdate, notebookDtoAfterUpdate);
     }
 
     @Test
@@ -108,15 +128,18 @@ class NotebookOperationServiceTest extends BaseTest {
                 .isInstanceOf(NotFoundException.class);
 
         verify(notebookRepository, never()).save(any(Notebook.class));
+        verifyNoInteractions(notebookActivityService);
     }
 
     @Test
     void should_passivize_members_notes_tags_and_the_notebook_with_one_passive() {
         Notebook notebook = buildNotebook(NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoBeforeDelete = new NotebookDto();
         when(passiveService.createUserActionPassive()).thenReturn(PASSIVE_ID);
         when(notebookRetrieveService.retrieveEntity(NOTEBOOK_ID)).thenReturn(notebook);
+        when(notebookDtoConverter.convert(notebook)).thenReturn(notebookDtoBeforeDelete);
 
-        String passiveId = notebookOperationService.delete(NOTEBOOK_ID);
+        String passiveId = notebookOperationService.delete(NOTEBOOK_ID, ACCOUNT_ID, SESSION_ID);
 
         assertThat(passiveId).isEqualTo(PASSIVE_ID);
         assertThat(notebook.getPassiveId()).isEqualTo(PASSIVE_ID);
@@ -128,6 +151,7 @@ class NotebookOperationServiceTest extends BaseTest {
         inOrder.verify(notebookRetrieveService).retrieveEntity(NOTEBOOK_ID);
         inOrder.verify(notebookRepository).save(notebook);
         inOrder.verifyNoMoreInteractions();
+        verify(notebookActivityService).initializeNotebookDeletedActivity(ACCOUNT_ID, SESSION_ID, notebookDtoBeforeDelete);
     }
 
     private NotebookUpdateVo buildUpdateVo(NotebookVisibilityType visibility) {
@@ -136,6 +160,8 @@ class NotebookOperationServiceTest extends BaseTest {
         notebookUpdateVo.setTitle("New title");
         notebookUpdateVo.setDescription("New description");
         notebookUpdateVo.setVisibility(visibility);
+        notebookUpdateVo.setPerformedBy(ACCOUNT_ID);
+        notebookUpdateVo.setPerformedBySessionId(SESSION_ID);
         return notebookUpdateVo;
     }
 

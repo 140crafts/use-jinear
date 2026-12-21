@@ -1538,6 +1538,7 @@ export const selectIconAndColorPickerModalVisible = (state: RootState) => state.
 export const selectIconAndColorPickerModalInitiallyPickedIcon = (state: RootState) => state.modal.iconAndColorPickerModal?.initiallyPickedIcon;
 export const selectIconAndColorPickerModalInitiallyPickedHexColorWithoutHash = (state: RootState) => state.modal.iconAndColorPickerModal?.initiallyPickedHexColorWithoutHash;
 export const selectIconAndColorPickerModalIconShownWhenNoIconIsPicked = (state: RootState) => state.modal.iconAndColorPickerModal?.iconShownWhenNoIconIsPicked;
+export const selectIconAndColorPickerModalScaleOfIconsFromIconMap = (state: RootState) => state.modal.iconAndColorPickerModal?.scaleOfIconsFromIconMap;
 export const selectIconAndColorPickerModalOnSubmitPickedIconAndColor = (state: RootState) => state.modal.iconAndColorPickerModal?.onSubmitPickedIconAndColor;
 
 export const selectUploadStatusModalVisible = (state: RootState) => state.modal.uploadStatusModal?.visible;

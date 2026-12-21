@@ -1,6 +1,8 @@
 import type {
+    BaseResponse,
     TeamInitializeRequest,
     TeamListingResponse,
+    TeamNameUpdateRequest,
     TeamResponse,
     TeamStateType,
     TeamTaskVisibilityType,
@@ -44,6 +46,15 @@ export const teamApi = api.injectEndpoints({
             invalidatesTags: tagTypes,
         }),
         //
+        updateTeamName: build.mutation<BaseResponse, { teamId: string; body: TeamNameUpdateRequest }>({
+            query: ({teamId, body}) => ({
+                url: `v1/team/${teamId}/name`,
+                method: "PUT",
+                body,
+            }),
+            invalidatesTags: tagTypes,
+        }),
+        //
         updateTeamState: build.mutation<TeamResponse, { teamId: string; teamState: TeamStateType }>({
             query: ({teamId, teamState}) => ({
                 url: `v1/team/${teamId}/team-state/${teamState}`,
@@ -59,9 +70,10 @@ export const {
     useInitializeTeamMutation,
     useRetrieveWorkspaceTeamsQuery,
     useUpdateTeamTaskVisibilityTypeMutation,
+    useUpdateTeamNameMutation,
     useUpdateTeamStateMutation,
 } = teamApi;
 
 export const {
-    endpoints: {initializeTeam, retrieveWorkspaceTeams, updateTeamTaskVisibilityType, updateTeamState},
+    endpoints: {initializeTeam, retrieveWorkspaceTeams, updateTeamTaskVisibilityType, updateTeamName, updateTeamState},
 } = teamApi;

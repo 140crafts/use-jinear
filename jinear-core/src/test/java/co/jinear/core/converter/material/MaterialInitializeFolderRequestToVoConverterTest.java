@@ -22,7 +22,7 @@ class MaterialInitializeFolderRequestToVoConverterTest extends BaseTest {
         request.setParentMaterialId("folder-1");
         request.setMaterialAccessType(MaterialAccessType.WORKSPACE_MEMBERS);
 
-        MaterialFolderInitializeVo result = converter.convert(request, "workspace-1", "owner-1");
+        MaterialFolderInitializeVo result = converter.convert(request, "workspace-1", "owner-1", "session-1");
 
         assertThat(result.getName()).isEqualTo("Designs");
         assertThat(result.getIcon()).isEqualTo("folder");
@@ -31,5 +31,6 @@ class MaterialInitializeFolderRequestToVoConverterTest extends BaseTest {
         assertThat(result.getMaterialAccessType()).isEqualTo(MaterialAccessType.WORKSPACE_MEMBERS);
         assertThat(result.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(result.getOwnerId()).isEqualTo("owner-1");
+        assertThat(result.getOwnerSessionId()).isEqualTo("session-1");
     }
 }

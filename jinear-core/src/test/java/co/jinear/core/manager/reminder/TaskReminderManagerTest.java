@@ -6,6 +6,7 @@ import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.reminder.ReminderDto;
 import co.jinear.core.model.dto.reminder.ReminderJobDto;
+import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskReminderDto;
 import co.jinear.core.model.dto.task.TaskReminderScheduleDto;
 import co.jinear.core.model.enumtype.reminder.ReminderJobStatus;
@@ -16,6 +17,8 @@ import co.jinear.core.model.response.reminder.ReminderResponse;
 import co.jinear.core.model.vo.task.InitializeTaskRemindersVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.reminder.job.ReminderJobRetrieveService;
+import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.task.reminder.TaskReminderRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -39,6 +42,7 @@ import static org.mockito.Mockito.when;
 class TaskReminderManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String TASK_ID = "task-1";
     private static final String TASK_REMINDER_ID = "task-reminder-1";
     private static final String REMINDER_ID = "reminder-1";
@@ -55,6 +59,10 @@ class TaskReminderManagerTest extends BaseTest {
     private TaskReminderRetrieveService taskReminderRetrieveService;
     @Mock
     private ReminderJobRetrieveService reminderJobRetrieveService;
+    @Mock
+    private TaskRetrieveService taskRetrieveService;
+    @Mock
+    private TaskActivityService taskActivityService;
 
     private TaskReminderManager taskReminderManager;
 
@@ -66,28 +74,36 @@ class TaskReminderManagerTest extends BaseTest {
                 taskAccessValidator,
                 taskReminderOperationService,
                 taskReminderRetrieveService,
-                reminderJobRetrieveService
+                reminderJobRetrieveService,
+                taskRetrieveService,
+                taskActivityService
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
 
     @Test
-    void should_initialize_task_reminders_after_task_access_is_validated() {
+    void should_initialize_task_reminders_and_their_activities_after_task_access_is_validated() {
         TaskReminderInitializeRequest request = new TaskReminderInitializeRequest();
         request.setTaskId(TASK_ID);
         InitializeTaskRemindersVo initializeTaskRemindersVo = new InitializeTaskRemindersVo();
         ReminderDto reminderDto = new ReminderDto();
+        List<ReminderDto> reminders = List.of(reminderDto);
+        TaskDto taskDto = stubTask();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(reminderConverter.map(request, TASK_ID, ACCOUNT_ID)).thenReturn(initializeTaskRemindersVo);
-        when(taskReminderOperationService.initializeTaskReminders(initializeTaskRemindersVo)).thenReturn(List.of(reminderDto));
+        when(taskReminderOperationService.initializeTaskReminders(initializeTaskRemindersVo)).thenReturn(reminders);
 
         ReminderResponse response = taskReminderManager.initializeTaskReminder(request);
 
         assertThat(response.getReminders()).containsExactly(reminderDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, taskAccessValidator, reminderConverter, taskReminderOperationService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, reminderConverter, taskReminderOperationService, taskActivityService);
         inOrder.verify(sessionInfoService).currentAccountId();
-        inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, TASK_ID);
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
+        inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
+        inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
         inOrder.verify(reminderConverter).map(request, TASK_ID, ACCOUNT_ID);
         inOrder.verify(taskReminderOperationService).initializeTaskReminders(initializeTaskRemindersVo);
+        inOrder.verify(taskActivityService).initializeTaskRemindersInitializedActivities(ACCOUNT_ID, SESSION_ID, taskDto, reminders);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -95,25 +111,31 @@ class TaskReminderManagerTest extends BaseTest {
     void should_throw_exception_when_initializing_reminders_without_task_access() {
         TaskReminderInitializeRequest request = new TaskReminderInitializeRequest();
         request.setTaskId(TASK_ID);
-        doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, TASK_ID);
+        TaskDto taskDto = stubTask();
+        doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
 
         assertThatThrownBy(() -> taskReminderManager.initializeTaskReminder(request))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(reminderConverter, taskReminderOperationService);
+        verifyNoInteractions(reminderConverter, taskReminderOperationService, taskActivityService);
     }
 
     @Test
-    void should_passivize_task_reminder_after_task_access_is_validated() {
-        when(taskReminderRetrieveService.retrieve(TASK_REMINDER_ID)).thenReturn(taskReminderDto());
+    void should_passivize_task_reminder_and_initialize_activity_after_task_access_is_validated() {
+        TaskReminderDto taskReminderDto = taskReminderDto();
+        TaskDto taskDto = stubTask();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(taskReminderRetrieveService.retrieve(TASK_REMINDER_ID)).thenReturn(taskReminderDto);
 
         BaseResponse response = taskReminderManager.passivizeTaskReminder(TASK_REMINDER_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(taskReminderRetrieveService, taskAccessValidator, taskReminderOperationService);
+        InOrder inOrder = Mockito.inOrder(taskReminderRetrieveService, taskRetrieveService, taskAccessValidator, taskReminderOperationService, taskActivityService);
         inOrder.verify(taskReminderRetrieveService).retrieve(TASK_REMINDER_ID);
-        inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, TASK_ID);
+        inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
+        inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
         inOrder.verify(taskReminderOperationService).passivizeTaskReminder(TASK_REMINDER_ID);
+        inOrder.verify(taskActivityService).initializeTaskReminderRemovedActivity(ACCOUNT_ID, SESSION_ID, taskDto, taskReminderDto);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -124,18 +146,19 @@ class TaskReminderManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskReminderManager.passivizeTaskReminder(TASK_REMINDER_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(taskAccessValidator, taskReminderOperationService);
+        verifyNoInteractions(taskAccessValidator, taskReminderOperationService, taskActivityService);
     }
 
     @Test
     void should_throw_exception_when_passivizing_reminder_without_task_access() {
         when(taskReminderRetrieveService.retrieve(TASK_REMINDER_ID)).thenReturn(taskReminderDto());
-        doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, TASK_ID);
+        TaskDto taskDto = stubTask();
+        doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
 
         assertThatThrownBy(() -> taskReminderManager.passivizeTaskReminder(TASK_REMINDER_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskReminderOperationService);
+        verifyNoInteractions(taskReminderOperationService, taskActivityService);
     }
 
     @Test
@@ -191,6 +214,13 @@ class TaskReminderManagerTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskReminderRetrieveService, reminderJobRetrieveService);
+    }
+
+    private TaskDto stubTask() {
+        TaskDto taskDto = new TaskDto();
+        taskDto.setTaskId(TASK_ID);
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
+        return taskDto;
     }
 
     private TaskReminderDto taskReminderDto() {

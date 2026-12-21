@@ -43,6 +43,7 @@ import static org.mockito.Mockito.when;
 class NoteOperationManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String OTHER_WORKSPACE_ID = "workspace-2";
     private static final String NOTEBOOK_ID = "notebook-1";
@@ -101,8 +102,9 @@ class NoteOperationManagerTest extends BaseTest {
         NoteInitializeVo noteInitializeVo = new NoteInitializeVo();
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-        when(noteInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID)).thenReturn(noteInitializeVo);
+        when(noteInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(noteInitializeVo);
         when(idempotentNoteCreateService.initialize(noteInitializeVo)).thenReturn(noteDto);
 
         NoteInitializeResponse response = noteOperationManager.initialize(WORKSPACE_ID, request);
@@ -110,10 +112,11 @@ class NoteOperationManagerTest extends BaseTest {
         assertThat(response.getNoteDto()).isSameAs(noteDto);
         InOrder inOrder = Mockito.inOrder(sessionInfoService, workspaceValidator, notebookRetrieveService, notebookAccessValidator, noteInitializeRequestToVoConverter, idempotentNoteCreateService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
-        inOrder.verify(noteInitializeRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID);
+        inOrder.verify(noteInitializeRequestToVoConverter).convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(idempotentNoteCreateService).initialize(noteInitializeVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -124,7 +127,8 @@ class NoteOperationManagerTest extends BaseTest {
         NoteInitializeVo noteInitializeVo = new NoteInitializeVo();
         NoteDto noteDto = buildNote(null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(noteInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID)).thenReturn(noteInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(noteInitializeRequestToVoConverter.convert(request, WORKSPACE_ID, ACCOUNT_ID, SESSION_ID)).thenReturn(noteInitializeVo);
         when(idempotentNoteCreateService.initialize(noteInitializeVo)).thenReturn(noteDto);
 
         NoteInitializeResponse response = noteOperationManager.initialize(WORKSPACE_ID, request);
@@ -139,6 +143,7 @@ class NoteOperationManagerTest extends BaseTest {
         NoteInitializeRequest request = new NoteInitializeRequest();
         request.setNotebookId(NOTEBOOK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
         assertThatThrownBy(() -> noteOperationManager.initialize(WORKSPACE_ID, request))
@@ -153,6 +158,7 @@ class NoteOperationManagerTest extends BaseTest {
         request.setNotebookId(NOTEBOOK_ID);
         NotebookDto notebookDto = buildNotebook(NOTEBOOK_ID, WORKSPACE_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
 
@@ -167,6 +173,7 @@ class NoteOperationManagerTest extends BaseTest {
         NoteDto noteDto = buildNote(null);
         NotebookDto targetNotebookDto = buildNotebook(TARGET_NOTEBOOK_ID, WORKSPACE_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(TARGET_NOTEBOOK_ID)).thenReturn(targetNotebookDto);
 
@@ -175,11 +182,12 @@ class NoteOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, noteAccessValidator, notebookRetrieveService, notebookAccessValidator, noteOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
         inOrder.verify(notebookRetrieveService).retrieve(TARGET_NOTEBOOK_ID);
         inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, targetNotebookDto);
-        inOrder.verify(noteOperationService).changeNotebook(NOTE_ID, TARGET_NOTEBOOK_ID);
+        inOrder.verify(noteOperationService).changeNotebook(NOTE_ID, TARGET_NOTEBOOK_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -187,6 +195,7 @@ class NoteOperationManagerTest extends BaseTest {
     void should_throw_exception_when_account_can_not_edit_note_on_change_notebook() {
         NoteDto noteDto = buildNote(null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         doThrow(new NoAccessException()).when(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
 
@@ -201,6 +210,7 @@ class NoteOperationManagerTest extends BaseTest {
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         NotebookDto targetNotebookDto = buildNotebook(TARGET_NOTEBOOK_ID, WORKSPACE_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(TARGET_NOTEBOOK_ID)).thenReturn(targetNotebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, targetNotebookDto);
@@ -216,6 +226,7 @@ class NoteOperationManagerTest extends BaseTest {
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         NotebookDto targetNotebookDto = buildNotebook(TARGET_NOTEBOOK_ID, OTHER_WORKSPACE_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(notebookRetrieveService.retrieve(TARGET_NOTEBOOK_ID)).thenReturn(targetNotebookDto);
 
@@ -229,6 +240,7 @@ class NoteOperationManagerTest extends BaseTest {
     void should_throw_exception_when_target_notebook_is_not_given() {
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
 
         assertThatThrownBy(() -> noteOperationManager.changeNotebook(WORKSPACE_ID, NOTE_ID, null))
@@ -243,19 +255,21 @@ class NoteOperationManagerTest extends BaseTest {
         request.setNoteId(NOTE_ID);
         request.setTitle("Roadmap");
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
-        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, "Roadmap");
+        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, "Roadmap", ACCOUNT_ID, SESSION_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
-        when(noteUpdateRequestToVoConverter.convert(request)).thenReturn(noteUpdateVo);
+        when(noteUpdateRequestToVoConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(noteUpdateVo);
 
         BaseResponse response = noteOperationManager.update(WORKSPACE_ID, request);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, noteAccessValidator, noteUpdateRequestToVoConverter, noteOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
-        inOrder.verify(noteUpdateRequestToVoConverter).convert(request);
+        inOrder.verify(noteUpdateRequestToVoConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(noteOperationService).update(noteUpdateVo);
         inOrder.verifyNoMoreInteractions();
     }
@@ -266,6 +280,7 @@ class NoteOperationManagerTest extends BaseTest {
         request.setNoteId(NOTE_ID);
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         doThrow(new NoAccessException()).when(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
 
@@ -282,6 +297,7 @@ class NoteOperationManagerTest extends BaseTest {
         request.setParentNoteId(PARENT_NOTE_ID);
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
 
         BaseResponse response = noteOperationManager.move(WORKSPACE_ID, request);
@@ -289,9 +305,10 @@ class NoteOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, noteAccessValidator, noteOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
-        inOrder.verify(noteOperationService).moveTo(NOTE_ID, PARENT_NOTE_ID);
+        inOrder.verify(noteOperationService).moveTo(NOTE_ID, PARENT_NOTE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -301,11 +318,12 @@ class NoteOperationManagerTest extends BaseTest {
         request.setNoteId(NOTE_ID);
         NoteDto noteDto = buildNote(NOTEBOOK_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
 
         noteOperationManager.move(WORKSPACE_ID, request);
 
-        verify(noteOperationService).moveTo(NOTE_ID, null);
+        verify(noteOperationService).moveTo(NOTE_ID, null, ACCOUNT_ID, SESSION_ID);
     }
 
     @Test
@@ -314,19 +332,21 @@ class NoteOperationManagerTest extends BaseTest {
         request.setNoteId(NOTE_ID);
         NoteDto noteDto = buildNote(null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         doThrow(new NoAccessException()).when(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
 
         assertThatThrownBy(() -> noteOperationManager.move(WORKSPACE_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
-        verify(noteOperationService, never()).moveTo(anyString(), any());
+        verify(noteOperationService, never()).moveTo(anyString(), any(), any(), any());
     }
 
     @Test
     void should_delete_note_with_a_user_action_passive_after_edit_access_is_validated() {
         NoteDto noteDto = buildNote(null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
@@ -335,10 +355,11 @@ class NoteOperationManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, noteRetrieveService, noteAccessValidator, passiveService, noteOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
         inOrder.verify(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
         inOrder.verify(passiveService).createUserActionPassive(ACCOUNT_ID);
-        inOrder.verify(noteOperationService).delete(NOTE_ID, PASSIVE_ID);
+        inOrder.verify(noteOperationService).delete(NOTE_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -346,6 +367,7 @@ class NoteOperationManagerTest extends BaseTest {
     void should_throw_exception_when_account_can_not_edit_note_on_delete() {
         NoteDto noteDto = buildNote(null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
         doThrow(new NoAccessException()).when(noteAccessValidator).validateCanEdit(ACCOUNT_ID, OTHER_WORKSPACE_ID, noteDto);
 
@@ -353,7 +375,7 @@ class NoteOperationManagerTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(passiveService);
-        verify(noteOperationService, never()).delete(anyString(), any());
+        verify(noteOperationService, never()).delete(anyString(), any(), any(), any());
     }
 
     private NoteDto buildNote(String notebookId) {
