@@ -7909,6 +7909,10 @@ const translations = {
         en: "Your session has ended. Log in again.",
         tr: "Oturumunuz sona erdi. Tekrar giriş yapın."
     },
+    viaClientLabel: {
+        en: "via ${clientName}",
+        tr: "${clientName} aracılığıyla"
+    },
     accountSessionsTitle: {
         en: "Sessions",
         tr: "Oturumlar"
