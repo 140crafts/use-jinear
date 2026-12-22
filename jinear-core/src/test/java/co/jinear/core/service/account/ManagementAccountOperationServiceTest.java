@@ -17,6 +17,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -82,6 +83,17 @@ class ManagementAccountOperationServiceTest extends BaseTest {
         inOrder.verify(managementAccountLockService).unlockForManagementAccountRoleSync();
         inOrder.verifyNoMoreInteractions();
         verifyNoInteractions(accountRetrieveService, accountInitializeService, accountPasswordService, accountUpdateService);
+    }
+
+    @Test
+    void should_retrieve_ids_of_accounts_with_the_admin_role() {
+        AccountRole firstAdminRole = buildAdminRole(ADMIN_ACCOUNT_ID, ADMIN_EMAIL);
+        AccountRole secondAdminRole = buildAdminRole(OTHER_ADMIN_ACCOUNT_ID, OTHER_ADMIN_EMAIL);
+        when(accountRoleService.retrieveAllWithRole(RoleType.ADMIN)).thenReturn(List.of(firstAdminRole, secondAdminRole));
+
+        Set<String> adminAccountIds = managementAccountOperationService.retrieveAdminAccountIds();
+
+        assertThat(adminAccountIds).containsExactlyInAnyOrder(ADMIN_ACCOUNT_ID, OTHER_ADMIN_ACCOUNT_ID);
     }
 
     @Test

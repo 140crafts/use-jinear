@@ -16,6 +16,8 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -60,6 +62,12 @@ public class ManagementAccountOperationService {
         } finally {
             managementAccountLockService.unlockForManagementAccountRoleSync();
         }
+    }
+
+    public Set<String> retrieveAdminAccountIds() {
+        return accountRoleService.retrieveAllWithRole(RoleType.ADMIN).stream()
+                .map(AccountRole::getAccountId)
+                .collect(Collectors.toSet());
     }
 
     private void revokeAdminRoleFromOtherAccounts(List<AccountRole> currentAdminRoles, String adminEmail) {
