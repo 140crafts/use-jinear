@@ -15,6 +15,8 @@ public interface SessionInfoRepository extends JpaRepository<SessionInfo, String
 
     List<SessionInfo> findAllByAccountIdAndEndedAtIsNull(String accountId);
 
+    List<SessionInfo> findAllBySessionInfoIdInAndProviderAndClientNameIsNotNull(List<String> sessionInfoIds, ProviderType provider);
+
     @Query("""
             select sessionInfo from SessionInfo sessionInfo
                 where

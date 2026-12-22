@@ -37,6 +37,9 @@ public class Note extends BaseEntity {
     @Column(name = "owner_id", nullable = false)
     private String ownerId;
 
+    @Column(name = "owner_session_id")
+    private String ownerSessionId;
+
     @Column(name = "parent_note_id")
     private String parentNoteId;
 

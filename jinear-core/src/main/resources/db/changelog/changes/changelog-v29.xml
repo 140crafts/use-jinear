@@ -155,4 +155,13 @@
         <rollback/>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-678-add-owner_session_id-to-comment-and-note">
+        <addColumn tableName="comment">
+            <column name="owner_session_id" type="char(26)"/>
+        </addColumn>
+        <addColumn tableName="note">
+            <column name="owner_session_id" type="char(26)"/>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

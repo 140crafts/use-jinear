@@ -89,7 +89,7 @@ class TaskCommentManagerTest extends BaseTest {
         CommentDto commentDto = new CommentDto();
         commentDto.setCommentId("comment-new");
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDto);
-        when(initializeTaskCommentVoConverter.convert(request, ACCOUNT_ID)).thenReturn(initializeTaskCommentVo);
+        when(initializeTaskCommentVoConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(initializeTaskCommentVo);
         when(commentOperationService.initializeTaskComment(initializeTaskCommentVo)).thenReturn(commentDto);
 
         TaskCommentResponse response = taskCommentManager.initializeComment(request);
@@ -99,7 +99,7 @@ class TaskCommentManagerTest extends BaseTest {
         InOrder inOrder = Mockito.inOrder(taskRetrieveService, taskAccessValidator, initializeTaskCommentVoConverter, commentOperationService, taskActivityService);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
-        inOrder.verify(initializeTaskCommentVoConverter).convert(request, ACCOUNT_ID);
+        inOrder.verify(initializeTaskCommentVoConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(commentOperationService).initializeTaskComment(initializeTaskCommentVo);
         inOrder.verify(taskActivityService).initializeNewCommentActivity(ACCOUNT_ID, SESSION_ID, "comment-new", taskDto);
         inOrder.verifyNoMoreInteractions();

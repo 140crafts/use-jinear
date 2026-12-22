@@ -986,6 +986,7 @@ export interface RichTextVersionDto extends BaseDto {
     richTextId: string;
     accountId: string;
     account?: PlainAccountProfileDto | null;
+    viaClientName?: string | null;
 }
 
 export interface RobotDto extends BaseDto {
@@ -1033,6 +1034,7 @@ export interface CommentDto extends BaseDto {
     owner: PlainAccountProfileDto;
     richText: RichTextDto;
     quote: CommentDto;
+    viaClientName?: string | null;
 }
 
 export interface DetailedTaskSubscriptionDto extends BaseDto {
@@ -1388,6 +1390,7 @@ export interface WorkspaceActivityDto extends BaseDto {
     oldState?: string | null;
     newState?: string | null;
     performedByAccount: PlainAccountProfileDto;
+    viaClientName?: string | null;
     workspaceDto?: WorkspaceDto | null;
     teamDto?: TeamDto | null;
     relatedAccount?: PlainAccountProfileDto | null;

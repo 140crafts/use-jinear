@@ -28,6 +28,9 @@ public class Comment extends BaseEntity {
     @Column(name = "owner_id")
     private String ownerId;
 
+    @Column(name = "owner_session_id")
+    private String ownerSessionId;
+
     @Column(name = "rich_text_id")
     private String richTextId;
 
