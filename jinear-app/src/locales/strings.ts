@@ -7905,6 +7905,10 @@ const translations = {
         en: "Change icon and color",
         tr: "İkonu ve rengi değiştir"
     },
+    sessionEndedToast: {
+        en: "Your session has ended. Log in again.",
+        tr: "Oturumunuz sona erdi. Tekrar giriş yapın."
+    },
 
 };
 
