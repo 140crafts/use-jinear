@@ -30,7 +30,7 @@ const paddedBoxOf = async (target: Locator | FocusBox): Promise<FocusBox> => {
     return {x: box.x - FOCUS_PADDING_PIXELS, y: box.y - FOCUS_PADDING_PIXELS, width: box.width + 2 * FOCUS_PADDING_PIXELS, height: box.height + 2 * FOCUS_PADDING_PIXELS};
 };
 
-export const createTutorialDirector = (performer: Performer, outputSecondsNow: () => number): TutorialDirector => {
+export const createTutorialDirector = (performer: Performer, outputSecondsNow: () => number, viewport = DEMO_VIEWPORT): TutorialDirector => {
     const captions: {startSeconds: number; text: string}[] = [];
     const cameraMoves: CameraMove[] = [];
     const waitUntilLastCaptionIsRead = async () => {
@@ -59,7 +59,7 @@ export const createTutorialDirector = (performer: Performer, outputSecondsNow: (
             endSeconds: captions[index + 1]?.startSeconds ?? durationSeconds,
             text: current.text
         }));
-        return {durationSeconds, viewportWidth: DEMO_VIEWPORT.width, viewportHeight: DEMO_VIEWPORT.height, captions: timedCaptions, cameraMoves};
+        return {durationSeconds, viewportWidth: viewport.width, viewportHeight: viewport.height, captions: timedCaptions, cameraMoves};
     };
     return {performer, caption, zoomTo, zoomOut, finish: waitUntilLastCaptionIsRead, timelineOf};
 };

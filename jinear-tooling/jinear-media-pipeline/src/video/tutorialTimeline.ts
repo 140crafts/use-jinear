@@ -31,3 +31,8 @@ export interface TutorialVideoProps extends Record<string, unknown> {
     recordingFileName: string;
     timeline: TutorialTimeline;
 }
+
+export interface TourStepVideoProps extends Record<string, unknown> {
+    recordingFileName: string;
+    timeline: TutorialTimeline;
+}

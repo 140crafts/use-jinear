@@ -30,10 +30,11 @@ Each command reads `.env`. Add a profile name to read `.env.<profile>` instead, 
 | `yarn clips`            | Records the short looping clips for the site.                         | `out/site-assets/videos/`    |
 | `yarn appearance-clips` | Makes the square close-up clips of themes, fonts and mouse pointers.  | `out/site-assets/videos/`    |
 | `yarn tutorials`        | Records and renders the tutorial videos.                              | `out/tutorials/`             |
+| `yarn tour`             | Records the steps of the tour that explains how Jinear is organized.  | `out/tour/`                  |
 | `yarn mcp-call`         | Calls one MCP tool as the demo owner, for the MCP chat demo.          | `out/mcp-calls.<profile>.jsonl` |
 | `yarn mcp-capture`      | Takes a wide and a phone screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
 
-`capture`, `clips`, `appearance-clips` and `tutorials` accept `--only` with a list of names, for example
+`capture`, `clips`, `appearance-clips`, `tutorials` and `tour` accept `--only` with a list of names, for example
 `yarn clips --only search,board-drag`. `yarn tutorials --render-only` renders the videos again
 from the last recordings, without the browser. Use it after a change in `src/video/`.
 
@@ -142,6 +143,36 @@ the cursor that the CSS of the element under it asks for.
 and zooms, and Remotion (`src/video/`) renders a 1920 x 1080 mp4 with a title card, the
 recording in a frame, the captions and an end card. A tutorial puts the workspace and the
 instance settings back as they were.
+
+## Tour
+
+`src/tour/tourSteps.ts` lists the steps of the tour that explains how Jinear is organized: the
+workspace, teams, a new task, the inside of a task, subtasks, topics, boards, notes, and the
+calendar and files. Each step has a title and a short explanation for the step modal, and a
+recording in the real app with captions, zooms and a spotlight on the part that the caption
+names.
+
+`tour` records each step at 1280 x 800 with a device scale factor of 2, in the light and the
+dark Jinear Classic theme. Remotion (`src/video/TourStepVideo.tsx`) renders the recording with
+its zooms and captions, without a title card. For each step and theme, `tour` writes
+`<theme>/<step>.mp4`, `<theme>/<step>.webm` and `<theme>/<step>-poster.webp`. The clips are
+1472 x 920 and loop.
+
+`out/tour/index.html` shows the clips in a step modal with Back, Next and Skip, and a light and
+dark switch. Open it to check the clips after a UI change.
+
+```bash
+yarn tour --only teams,boards --appearance light
+yarn tour --render-only
+```
+
+`--appearance` selects `light`, `dark` or both. `--render-only` renders the clips again from the
+last recordings, without the browser.
+
+A step puts the workspace back as it was. The "Create a task" step adds a task, and the API cannot
+delete a task, so the step moves it to Cancelled. Each run leaves one cancelled task in Product.
+
+One step takes about 5 minutes to record and 6 minutes to render on one CPU core.
 
 ## MCP chat demo
 

@@ -19,10 +19,13 @@ export interface PipelineArguments {
     only: string[];
 }
 
+const VALUE_FLAGS = ["--only", "--appearance"];
+
 export const parsePipelineArguments = (commandArguments: string[]): PipelineArguments => {
     const onlyFlagIndex = commandArguments.indexOf("--only");
     const onlyValue = onlyFlagIndex >= 0 ? commandArguments[onlyFlagIndex + 1] ?? "" : "";
-    const positionalArguments = commandArguments.filter((argument, index) => !argument.startsWith("--") && (onlyFlagIndex < 0 || index !== onlyFlagIndex + 1));
+    const flagValueIndexes = VALUE_FLAGS.map((flag) => commandArguments.indexOf(flag)).filter((flagIndex) => flagIndex >= 0).map((flagIndex) => flagIndex + 1);
+    const positionalArguments = commandArguments.filter((argument, index) => !argument.startsWith("--") && !flagValueIndexes.includes(index));
     return {
         profileName: positionalArguments[0],
         only: onlyValue.split(",").map((name) => name.trim()).filter((name) => name.length > 0)
