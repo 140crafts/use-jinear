@@ -1,5 +1,6 @@
 import MainFeaturesSideMenu from "@/components/mainFeaturesSideMenu/MainFeaturesSideMenu";
 import WorkspaceLayoutHeader from "@/components/workspaceLayoutHeader/WorkspaceLayoutHeader";
+import PullToRefresh from "@/components/pullToRefresh/PullToRefresh";
 import useWidthLimit, {MOBILE_LAYOUT_BREAKPOINT} from "@/hooks/useWidthLimit";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {closeAllMenus} from "@/store/slice/displayPreferenceSlice";
@@ -38,6 +39,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({}) => {
             <div id="workspace-layout-header" className={styles.header}>
                 <WorkspaceLayoutHeader/>
             </div>
+            {_isPwa && <PullToRefresh/>}
             <div id="workspace-layout-content" className={styles.content}>
                 <div
                     id="workspace-layout-page-side-menu-container"
