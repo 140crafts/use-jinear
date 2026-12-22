@@ -9,6 +9,7 @@ import co.jinear.core.service.account.AccountRetrieveService;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import java.util.Objects;
@@ -17,7 +18,11 @@ import java.util.Objects;
 public interface CommentDtoConverter {
 //can be abstract class so AccountRetrieveService can be autowired
 
+    @Mapping(source = "comment.ownerSession.clientName", target = "viaClientName")
     CommentDto convert(Comment comment, AccountRetrieveService accountRetrieveService);
+
+    @Mapping(source = "ownerSession.clientName", target = "viaClientName")
+    CommentDto convertQuote(Comment quote);
 
     @AfterMapping
     default void afterMap(@MappingTarget CommentDto commentDto, AccountRetrieveService accountRetrieveService) {
@@ -36,6 +41,7 @@ public interface CommentDtoConverter {
                 commentDto.setRichTextId(null);
                 commentDto.setRichText(null);
                 commentDto.setQuote(null);
+                commentDto.setViaClientName(null);
             }
             if (Objects.isNull(comment.getPassiveId()) && Objects.nonNull(comment.getQuote()) && Objects.nonNull(comment.getQuote().getPassiveId())) {
                 CommentDto quote = convertAndAnonymize(comment.getQuote(), accountRetrieveService);

@@ -1,6 +1,7 @@
 package co.jinear.core.model.entity.task;
 
 import co.jinear.core.model.entity.BaseEntity;
+import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.richtext.RichText;
 import jakarta.persistence.*;
@@ -46,6 +47,11 @@ public class Comment extends BaseEntity {
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "owner_id", insertable = false, updatable = false)
     private Account owner;
+
+    @ManyToOne
+    @NotFound(action = NotFoundAction.IGNORE)
+    @JoinColumn(name = "owner_session_id", insertable = false, updatable = false)
+    private SessionInfo ownerSession;
 
     @OneToOne
     @NotFound(action = NotFoundAction.IGNORE)
