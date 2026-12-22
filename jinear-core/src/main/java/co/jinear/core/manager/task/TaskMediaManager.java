@@ -168,9 +168,8 @@ public class TaskMediaManager {
         validateMediaRelatedWithTask(taskId, mediaId);
         validateMediaFileExistsInStorage(mediaId);
         log.info("Complete task media upload has started. currentAccountId: {}, mediaId: {}", currentAccountId, mediaId);
-        boolean uploadAlreadyCompleted = mediaRetrieveService.checkMediaUploadCompleted(mediaId);
-        taskMediaOperationService.updateTaskMediaAsCompleted(mediaId);
-        if (!uploadAlreadyCompleted) {
+        boolean completedNow = taskMediaOperationService.updateTaskMediaAsCompleted(mediaId);
+        if (completedNow) {
             taskActivityService.initializeTaskAttachmentAddedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaId);
         }
         taskFtsRefreshService.markDirty();

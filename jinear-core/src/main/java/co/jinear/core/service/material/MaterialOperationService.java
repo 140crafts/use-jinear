@@ -9,11 +9,9 @@ import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
 import co.jinear.core.model.dto.media.WaitingMediaResultDto;
 import co.jinear.core.model.entity.material.Material;
-import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.material.MaterialType;
 import co.jinear.core.model.enumtype.media.FileType;
-import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaOwnerType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.vo.material.MaterialFileInitializeVo;
@@ -81,10 +79,9 @@ public class MaterialOperationService {
     public void notifyUploadComplete(String materialId, String performedBy, String performedBySessionId) {
         log.info("Notify upload complete has started. materialId: {}", materialId);
         Material material = materialRetrieveService.retrieveEntity(materialId);
-        boolean uploadAlreadyCompleted = isUploadAlreadyCompleted(material);
         MaterialDto materialDto = materialDtoConverter.convert(material);
-        mediaOperationService.updateAsUploadCompleted(material.getMediaId());
-        if (!uploadAlreadyCompleted) {
+        boolean completedNow = mediaOperationService.updateAsUploadCompleted(material.getMediaId());
+        if (completedNow) {
             materialActivityService.initializeMaterialFileUploadCompletedActivity(performedBy, performedBySessionId, materialDto);
         }
     }
@@ -146,14 +143,6 @@ public class MaterialOperationService {
         material.setMaterialAccessType(nextMaterialAccessType);
         materialRepository.save(material);
         materialActivityService.initializeMaterialAccessTypeChangedActivity(currentAccountId, currentAccountSessionId, materialDtoBeforeUpdate, nextMaterialAccessType);
-    }
-
-    private boolean isUploadAlreadyCompleted(Material material) {
-        return Optional.of(material)
-                .map(Material::getMedia)
-                .map(Media::getUploadStatus)
-                .filter(MediaFileUploadStatusType.COMPLETED::equals)
-                .isPresent();
     }
 
     private void giveOwnerAccessIfGrained(Material material) {

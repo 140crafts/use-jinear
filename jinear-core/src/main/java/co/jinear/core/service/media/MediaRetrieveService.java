@@ -105,14 +105,6 @@ public class MediaRetrieveService {
         return mediaRepository.existsByMediaIdAndRelatedObjectIdAndPassiveIdIsNull(mediaId, relatedObjectId);
     }
 
-    public boolean checkMediaUploadCompleted(String mediaId) {
-        log.info("Check media upload completed has started. mediaId: {}", mediaId);
-        return mediaRepository.findByMediaIdAndPassiveIdIsNull(mediaId)
-                .map(Media::getUploadStatus)
-                .filter(MediaFileUploadStatusType.COMPLETED::equals)
-                .isPresent();
-    }
-
     public boolean checkMediaFileExistsInStorage(String mediaId) {
         log.info("Check media file exists in storage has started. mediaId: {}", mediaId);
         Media media = mediaRepository.findByMediaIdAndPassiveIdIsNull(mediaId).orElseThrow(NotFoundException::new);

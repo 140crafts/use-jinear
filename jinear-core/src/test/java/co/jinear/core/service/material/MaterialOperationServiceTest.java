@@ -10,11 +10,9 @@ import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
 import co.jinear.core.model.dto.media.WaitingMediaResultDto;
 import co.jinear.core.model.entity.material.Material;
-import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.material.MaterialType;
 import co.jinear.core.model.enumtype.media.FileType;
-import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaOwnerType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.vo.material.MaterialFileInitializeVo;
@@ -182,12 +180,10 @@ class MaterialOperationServiceTest extends BaseTest {
     void should_mark_media_as_upload_completed_and_initialize_file_upload_completed_activity() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         material.setMediaId(MEDIA_ID);
-        Media media = new Media();
-        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
-        material.setMedia(media);
         MaterialDto materialDto = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
         when(materialDtoConverter.convert(material)).thenReturn(materialDto);
+        when(mediaOperationService.updateAsUploadCompleted(MEDIA_ID)).thenReturn(true);
 
         materialOperationService.notifyUploadComplete(MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
@@ -199,10 +195,8 @@ class MaterialOperationServiceTest extends BaseTest {
     void should_not_initialize_file_upload_completed_activity_when_upload_is_already_completed() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         material.setMediaId(MEDIA_ID);
-        Media media = new Media();
-        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
-        material.setMedia(media);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(mediaOperationService.updateAsUploadCompleted(MEDIA_ID)).thenReturn(false);
 
         materialOperationService.notifyUploadComplete(MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 

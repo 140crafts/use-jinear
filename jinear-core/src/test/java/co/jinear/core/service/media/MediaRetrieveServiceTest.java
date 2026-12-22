@@ -250,19 +250,6 @@ class MediaRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_check_whether_upload_of_media_is_completed() {
-        Media media = waitingMedia();
-        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
-
-        boolean completedWhileWaiting = mediaRetrieveService.checkMediaUploadCompleted(MEDIA_ID);
-        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
-        boolean completedAfterUpload = mediaRetrieveService.checkMediaUploadCompleted(MEDIA_ID);
-
-        assertThat(completedWhileWaiting).isFalse();
-        assertThat(completedAfterUpload).isTrue();
-    }
-
-    @Test
     void should_check_that_the_file_of_media_is_in_storage_with_the_strategy_of_its_provider() {
         Media media = waitingMedia();
         when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));

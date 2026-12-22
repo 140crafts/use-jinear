@@ -394,12 +394,12 @@ class TaskMediaManagerTest extends BaseTest {
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(true);
         when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
+        when(taskMediaOperationService.updateTaskMediaAsCompleted(MEDIA_ID)).thenReturn(true);
 
         BaseResponse response = taskMediaManager.notifyUploadCompleted(TASK_ID, MEDIA_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(mediaRetrieveService, taskMediaOperationService, taskActivityService, taskFtsRefreshService);
-        inOrder.verify(mediaRetrieveService).checkMediaUploadCompleted(MEDIA_ID);
+        InOrder inOrder = Mockito.inOrder(taskMediaOperationService, taskActivityService, taskFtsRefreshService);
         inOrder.verify(taskMediaOperationService).updateTaskMediaAsCompleted(MEDIA_ID);
         inOrder.verify(taskActivityService).initializeTaskAttachmentAddedActivity(VIEWER, SESSION_ID, taskDto, MEDIA_ID);
         inOrder.verify(taskFtsRefreshService).markDirty();
@@ -413,7 +413,7 @@ class TaskMediaManagerTest extends BaseTest {
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(MEDIA_ID, TASK_ID)).thenReturn(true);
         when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
-        when(mediaRetrieveService.checkMediaUploadCompleted(MEDIA_ID)).thenReturn(true);
+        when(taskMediaOperationService.updateTaskMediaAsCompleted(MEDIA_ID)).thenReturn(false);
         when(taskMediaRetrieveService.retrieve(TASK_ID, MEDIA_ID)).thenReturn(completedMedia);
 
         MediaDto result = taskMediaManager.completeTaskMediaUpload(TASK_ID, MEDIA_ID);

@@ -21,6 +21,8 @@ import co.jinear.core.system.NormalizeHelper;
 import co.jinear.core.system.RandomHelper;
 import co.jinear.core.system.util.ContentTypeFinder;
 import co.jinear.core.system.util.UrlContentInfo;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +49,7 @@ public class MediaOperationService {
     private final FileStorageProperties fileStorageProperties;
     private final MediaFileOperationServiceFactory mediaFileOperationServiceFactory;
     private final MediaEntityConverter mediaEntityConverter;
+    private final EntityManager entityManager;
 
     @Transactional
     public AccessibleMediaDto changeProfilePicture(InitializeMediaVo initializeMediaVo) {
@@ -161,13 +164,17 @@ public class MediaOperationService {
     @Transactional
     public void updateMediaVisibility(String mediaId, MediaVisibilityType mediaVisibilityType) {
         log.info("Update media visibility has started. mediaId: {}, mediaVisibilityType: {}", mediaId, mediaVisibilityType);
-        Media media = retrieveMedia(mediaId);
+        Media media = retrieveLatestMediaAndLock(mediaId);
         media.setVisibility(mediaVisibilityType);
         Optional.ofNullable(mediaVisibilityType)
                 .filter(MediaVisibilityType.TEMP_PUBLIC::equals)
                 .map(tempPublic -> ZonedDateTime.now().plusSeconds(PUBLIC_WINDOW_IN_SECONDS))
                 .ifPresentOrElse(media::setPublicUntil, () -> media.setPublicUntil(null));
         mediaRepository.save(media);
+        if (!isUploadCompleted(media)) {
+            log.info("File is not uploaded yet. Visibility is applied to the file when its upload is completed. mediaId: {}", mediaId);
+            return;
+        }
 
         MediaFileOperationStrategy mediaFileOperationStrategy = mediaFileOperationServiceFactory.getStrategy(media.getProviderType());
         String newBucketName = MediaVisibilityType.PRIVATE.equals(mediaVisibilityType) ? mediaFileOperationStrategy.makePrivate(media.getBucketName(), media.getStoragePath()) : mediaFileOperationStrategy.makePublic(media.getBucketName(), media.getStoragePath());
@@ -185,30 +192,57 @@ public class MediaOperationService {
                 });
     }
 
-    public void updateAsUploadCompleted(String mediaId) {
+    @Transactional
+    public boolean updateAsUploadCompleted(String mediaId) {
         log.info("Update as upload completed has started. mediaId: {}", mediaId);
-        Media media = retrieveMedia(mediaId);
-        if (!MediaFileUploadStatusType.COMPLETED.equals(media.getUploadStatus())) {
-            media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
-            mediaRepository.save(media);
+        Media media = retrieveLatestMediaAndLock(mediaId);
+        if (isUploadCompleted(media)) {
+            log.info("Upload is already completed. mediaId: {}", mediaId);
+            return false;
         }
+        completeUpload(media);
+        return true;
     }
 
-    public void checkExistenceAndUpdateStatus(Media media) {
-        log.info("Check existence and update status has started. mediaId: {}", media.getMediaId());
+    @Transactional
+    public Optional<AccessibleMediaDto> checkExistenceAndUpdateStatus(String mediaId) {
+        log.info("Check existence and update status has started. mediaId: {}", mediaId);
+        Media media = retrieveLatestMediaAndLock(mediaId);
+        if (!MediaFileUploadStatusType.WAITING.equals(media.getUploadStatus())) {
+            log.info("Media is not waiting for upload anymore. uploadStatus: {}", media.getUploadStatus());
+            return Optional.empty();
+        }
         MediaFileProviderType activeFileStorageType = fileStorageProperties.getActiveFileStorageType();
         MediaFileOperationStrategy mediaFileOperationStrategy = mediaFileOperationServiceFactory.getStrategy(activeFileStorageType);
         boolean mediaExists = mediaFileOperationStrategy.doesObjectExists(media.getBucketName(), media.getStoragePath());
         ZonedDateTime uploadWindowExpiresAt = media.getUploadWindowExpiresAt();
         log.info("mediaExists: {}, uploadWindowExpiresAt: {}", mediaExists, uploadWindowExpiresAt);
-        if (!mediaExists && ZonedDateTime.now().isAfter(uploadWindowExpiresAt)) {
+        if (mediaExists) {
+            completeUpload(media);
+            AccessibleMediaDto completedMedia = accessibleMediaDtoConverter.mapToAccessibleMediaDto(media);
+            return Optional.of(completedMedia);
+        }
+        if (ZonedDateTime.now().isAfter(uploadWindowExpiresAt)) {
             log.info("Updating upload status as failed.");
             media.setUploadStatus(MediaFileUploadStatusType.FAILED);
-        } else if (mediaExists) {
-            log.info("Updating upload status as completed.");
-            media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
+            mediaRepository.save(media);
         }
+        return Optional.empty();
+    }
+
+    private void completeUpload(Media media) {
+        log.info("Updating upload status as completed. mediaId: {}", media.getMediaId());
+        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
         mediaRepository.save(media);
+        if (MediaVisibilityType.PUBLIC.equals(media.getVisibility())) {
+            MediaFileOperationStrategy mediaFileOperationStrategy = mediaFileOperationServiceFactory.getStrategy(media.getProviderType());
+            String newBucketName = mediaFileOperationStrategy.makePublic(media.getBucketName(), media.getStoragePath());
+            updateBucketName(media, newBucketName);
+        }
+    }
+
+    private boolean isUploadCompleted(Media media) {
+        return MediaFileUploadStatusType.COMPLETED.equals(media.getUploadStatus());
     }
 
     private void deleteProfilePictureIfExists(InitializeMediaVo initializeMediaVo, Optional<AccessibleMediaDto> mediaDtoOptional) {
@@ -223,6 +257,12 @@ public class MediaOperationService {
 
     private Media retrieveMedia(String mediaId) {
         return mediaRepository.findByMediaIdAndPassiveIdIsNull(mediaId).orElseThrow(NotFoundException::new);
+    }
+
+    private Media retrieveLatestMediaAndLock(String mediaId) {
+        Media media = retrieveMedia(mediaId);
+        entityManager.refresh(media, LockModeType.PESSIMISTIC_WRITE);
+        return media;
     }
 
     private void updateBucketName(Media media, String bucketName) {
