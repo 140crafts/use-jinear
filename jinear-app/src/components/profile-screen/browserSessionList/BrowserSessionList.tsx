@@ -1,4 +1,4 @@
-import Button, {ButtonVariants} from "@/components/button";
+import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import AccountAccessRow from "@/components/profile-screen/accountAccessSection/accountAccessRow/AccountAccessRow";
 import AccountAccessSection from "@/components/profile-screen/accountAccessSection/AccountAccessSection";
@@ -16,7 +16,6 @@ import {isUserAgentOfMobileDevice, retrieveBrowserAndOperatingSystemOfUserAgent}
 import {format} from "date-fns";
 import React from "react";
 import {LuMonitor, LuSmartphone} from "react-icons/lu";
-import styles from "./BrowserSessionList.module.css";
 
 const LOGIN_METHOD_BRAND_NAMES: Partial<Record<ProviderType, string>> = {
     OAUTH_MAIL: "Google",
@@ -63,26 +62,20 @@ const BrowserSessionList: React.FC = () => {
         return stringKey ? t(stringKey) : LOGIN_METHOD_BRAND_NAMES[provider];
     };
 
-    const retrieveLastActiveLabel = ({currentSession, lastActiveAt}: AccountSessionDto) => {
-        if (currentSession) {
-            return undefined;
-        }
-        return lastActiveAt
-            ? t("accountSessionLastActiveAt").replace("${date}", calculateDateDiff(lastActiveAt))
-            : t("accountSessionLastActiveUnknown");
-    };
+    const retrieveLoginCell = (session: AccountSessionDto) => ({
+        label: format(new Date(session.createdDate), t("dateFormat")),
+        tooltip: [format(new Date(session.createdDate), t("dateTimeFormat")), retrieveLoginMethodLabel(session)]
+            .filter(Boolean).join(" · ")
+    });
 
-    const retrieveLastActivityDetail = (session: AccountSessionDto) =>
-        [retrieveLastActiveLabel(session), session.remoteAddr].filter(Boolean).join(" · ");
-
-    const retrieveLoginDetail = (session: AccountSessionDto) => [
-        t("accountSessionLoggedInAt").replace("${date}", format(new Date(session.createdDate), t("dateFormat"))),
-        retrieveLoginMethodLabel(session)
-    ].filter(Boolean).join(" · ");
+    const retrieveLastActiveCell = ({lastActiveAt}: AccountSessionDto) => lastActiveAt
+        ? {label: calculateDateDiff(lastActiveAt), tooltip: format(new Date(lastActiveAt), t("dateTimeFormat"))}
+        : {label: t("accountSessionLastActiveUnknown")};
 
     const endOtherSessionsButton = anyOtherSessionExists && (
         <Button
-            variant={ButtonVariants.filled}
+            variant={ButtonVariants.outline}
+            heightVariant={ButtonHeight.short}
             loading={isEndOtherSessionsLoading}
             disabled={isEnding}
             onClick={popAreYouSureModalForEndOtherSessions}
@@ -92,20 +85,31 @@ const BrowserSessionList: React.FC = () => {
     );
 
     return (
-        <AccountAccessSection title={t("accountSessionsBrowserListTitle")} titleAction={endOtherSessionsButton}>
-            {isFetching && sessionsResponse == null && <CircularLoading size={21}/>}
+        <AccountAccessSection
+            title={t("accountSessionsBrowserListTitle")}
+            titleAction={endOtherSessionsButton}
+            columnLabels={[
+                t("accountSessionsDeviceColumn"),
+                t("accountSessionsIpAddressColumn"),
+                t("accountSessionsLoggedInColumn"),
+                t("accountSessionsLastActiveColumn")
+            ]}
+            hasRows={!!sessionsResponse?.data?.length}
+            placeholder={isFetching && sessionsResponse == null && <CircularLoading size={21}/>}
+        >
             {sessionsResponse?.data?.map((session) => (
                 <AccountAccessRow
                     key={session.sessionInfoId}
                     icon={isUserAgentOfMobileDevice(session.userAgent) ? LuSmartphone : LuMonitor}
                     title={retrieveBrowserAndOperatingSystemOfUserAgent(session.userAgent) || t("accountSessionUnknownDevice")}
-                    details={[retrieveLastActivityDetail(session), retrieveLoginDetail(session)]}
+                    detailCells={[{label: session.remoteAddr, canWrap: true}, retrieveLoginCell(session)]}
+                    lastActivityCell={retrieveLastActiveCell(session)}
+                    actionIsAlwaysVisible={session.currentSession}
                 >
-                    {session.currentSession ? (
-                        <span className={styles.thisDeviceLabel}>{t("accountSessionThisDevice")}</span>
-                    ) : (
+                    {session.currentSession ? t("accountSessionThisDevice") : (
                         <Button
-                            variant={ButtonVariants.hoverFilled2}
+                            variant={ButtonVariants.default}
+                            heightVariant={ButtonHeight.short}
                             disabled={isEnding}
                             onClick={() => endSession({sessionInfoId: session.sessionInfoId})}
                         >

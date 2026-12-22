@@ -1,4 +1,4 @@
-import Button, {ButtonVariants} from "@/components/button";
+import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import AccountAccessRow from "@/components/profile-screen/accountAccessSection/accountAccessRow/AccountAccessRow";
 import AccountAccessSection from "@/components/profile-screen/accountAccessSection/AccountAccessSection";
 import useTranslation from "@/locales/useTranslation";
@@ -7,6 +7,7 @@ import {useRetrieveOauthConnectionsQuery, useRevokeOauthConnectionMutation} from
 import {changeLoadingModalVisibility} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import {calculateDateDiff} from "@/util/DateHelper";
+import {format} from "date-fns";
 import React, {useEffect} from "react";
 import {LuBot} from "react-icons/lu";
 import styles from "./ConnectedAssistantList.module.css";
@@ -25,24 +26,34 @@ const ConnectedAssistantList: React.FC = () => {
         revokeConnection({oauthConnectionId});
     };
 
-    const retrieveLastUsedLabel = ({lastUsedAt}: OauthConnectionDto) => lastUsedAt
-        ? `${t("mcpConnectionsLastUsedLabel")} ${calculateDateDiff(lastUsedAt)}`
-        : t("mcpConnectionsNeverUsedLabel");
+    const retrieveLastUsedCell = ({lastUsedAt}: OauthConnectionDto) => lastUsedAt
+        ? {label: calculateDateDiff(lastUsedAt), tooltip: format(new Date(lastUsedAt), t("dateTimeFormat"))}
+        : {label: t("mcpConnectionsNeverUsedLabel")};
 
     return (
-        <AccountAccessSection title={t("mcpConnectionsListTitle")}>
-            {connectionsResponse?.data?.length == 0 && (
+        <AccountAccessSection
+            title={t("mcpConnectionsListTitle")}
+            columnLabels={[
+                t("mcpConnectionsAddressColumn"),
+                t("mcpConnectionsNameColumn"),
+                t("mcpConnectionsLastUsedLabel")
+            ]}
+            hasRows={!!connectionsResponse?.data?.length}
+            placeholder={connectionsResponse?.data?.length == 0 && (
                 <span className={styles.emptyText}>{t("mcpConnectionsListEmpty")}</span>
             )}
+        >
             {connectionsResponse?.data?.map((connection) => (
                 <AccountAccessRow
                     key={connection.oauthConnectionId}
                     icon={LuBot}
                     title={connection.clientDisplayHost}
-                    details={[[connection.clientName, retrieveLastUsedLabel(connection)].filter(Boolean).join(" · ")]}
+                    detailCells={[{label: connection.clientName, canWrap: true}]}
+                    lastActivityCell={retrieveLastUsedCell(connection)}
                 >
                     <Button
-                        variant={ButtonVariants.hoverFilled2}
+                        variant={ButtonVariants.default}
+                        heightVariant={ButtonHeight.short}
                         disabled={isRevokeLoading}
                         onClick={disconnect(connection.oauthConnectionId)}
                     >

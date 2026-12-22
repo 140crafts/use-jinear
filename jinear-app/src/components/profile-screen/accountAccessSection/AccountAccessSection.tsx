@@ -1,24 +1,41 @@
-import GradientLine from "@/components/gradientLine/GradientLine";
+import TaskSectionHeader from "@/components/taskDetail/taskSectionHeader/TaskSectionHeader";
 import React from "react";
-import styles from "./AccountAccessSection.module.css";
+import styles from "./AccountAccessSection.module.scss";
 
 interface AccountAccessSectionProps {
     title: string;
     titleAction?: React.ReactNode;
+    columnLabels: string[];
+    hasRows: boolean;
+    placeholder?: React.ReactNode;
     children: React.ReactNode;
 }
 
-const AccountAccessSection: React.FC<AccountAccessSectionProps> = ({title, titleAction, children}) => {
+const AccountAccessSection: React.FC<AccountAccessSectionProps> = ({
+                                                                       title,
+                                                                       titleAction,
+                                                                       columnLabels,
+                                                                       hasRows,
+                                                                       placeholder,
+                                                                       children
+                                                                   }) => {
     return (
         <div className={styles.container}>
-            <div className={styles.titleContainer}>
-                <div className={styles.titleRow}>
-                    <h3 className="flex-1">{title}</h3>
-                    {titleAction}
+            <TaskSectionHeader title={title}>{titleAction}</TaskSectionHeader>
+            {!hasRows && placeholder}
+            {hasRows && (
+                <div className={styles.tableContainer}>
+                    <table className={styles.table}>
+                        <thead>
+                        <tr>
+                            {columnLabels.map((columnLabel) => <th key={columnLabel} scope="col">{columnLabel}</th>)}
+                            <td/>
+                        </tr>
+                        </thead>
+                        <tbody>{children}</tbody>
+                    </table>
                 </div>
-                <GradientLine/>
-            </div>
-            <div className={styles.rows}>{children}</div>
+            )}
         </div>
     );
 };

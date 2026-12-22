@@ -7048,6 +7048,14 @@ const translations = {
         en: "You have not connected an assistant yet.",
         tr: "Henüz bir asistan bağlamadınız."
     },
+    mcpConnectionsAddressColumn: {
+        en: "Address",
+        tr: "Adres"
+    },
+    mcpConnectionsNameColumn: {
+        en: "Name",
+        tr: "Ad"
+    },
     mcpConnectionsLastUsedLabel: {
         en: "Last used",
         tr: "Son kullanım"
@@ -7929,6 +7937,22 @@ const translations = {
         en: "Browser sessions",
         tr: "Tarayıcı oturumları"
     },
+    accountSessionsDeviceColumn: {
+        en: "Device",
+        tr: "Cihaz"
+    },
+    accountSessionsIpAddressColumn: {
+        en: "IP address",
+        tr: "IP adresi"
+    },
+    accountSessionsLoggedInColumn: {
+        en: "Logged in",
+        tr: "Giriş"
+    },
+    accountSessionsLastActiveColumn: {
+        en: "Last active",
+        tr: "Son etkinlik"
+    },
     accountSessionUnknownDevice: {
         en: "Unknown device",
         tr: "Bilinmeyen cihaz"
@@ -7945,17 +7969,9 @@ const translations = {
         en: "Email code",
         tr: "E-posta kodu"
     },
-    accountSessionLoggedInAt: {
-        en: "Logged in: ${date}",
-        tr: "Giriş: ${date}"
-    },
-    accountSessionLastActiveAt: {
-        en: "Last active: ${date}",
-        tr: "Son etkinlik: ${date}"
-    },
     accountSessionLastActiveUnknown: {
-        en: "Last active: unknown",
-        tr: "Son etkinlik: bilinmiyor"
+        en: "Unknown",
+        tr: "Bilinmiyor"
     },
     accountSessionEndButton: {
         en: "End",
