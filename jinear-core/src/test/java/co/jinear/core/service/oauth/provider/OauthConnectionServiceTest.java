@@ -9,6 +9,7 @@ import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.repository.oauth.OauthConnectionRepository;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.session.SessionInfoUpdateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +42,8 @@ class OauthConnectionServiceTest extends BaseTest {
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
+    private SessionInfoUpdateService sessionInfoUpdateService;
+    @Mock
     private PassiveService passiveService;
     @Mock
     private OauthDtoConverter oauthDtoConverter;
@@ -53,6 +56,7 @@ class OauthConnectionServiceTest extends BaseTest {
                 oauthConnectionRepository,
                 oauthScopeService,
                 sessionInfoService,
+                sessionInfoUpdateService,
                 passiveService,
                 oauthDtoConverter
         );
@@ -97,6 +101,7 @@ class OauthConnectionServiceTest extends BaseTest {
         assertThat(existing.getClientName()).isEqualTo("Claude renamed");
         assertThat(existing.getSessionInfoId()).isEqualTo(SESSION_INFO_ID);
         verify(sessionInfoService, never()).initialize(any(ProviderType.class), any(String.class));
+        verify(sessionInfoUpdateService).updateOauthConnection(SESSION_INFO_ID, CONNECTION_ID, "Claude renamed");
     }
 
     @Test

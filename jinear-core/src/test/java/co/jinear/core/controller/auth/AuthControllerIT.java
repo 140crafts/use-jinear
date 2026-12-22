@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -57,6 +58,7 @@ class AuthControllerIT extends BaseIT {
     private static final String BAD_CREDENTIALS_ERROR_CODE = "401";
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
+    private static final String USER_AGENT = "Mozilla/5.0 (Macintosh)";
     private static final String VALIDATION_FAIL_ERROR_CODE = "99997";
     private static final String REGISTRATION_CLOSED_ERROR_CODE = "16006";
 
@@ -70,6 +72,7 @@ class AuthControllerIT extends BaseIT {
         EntityExchangeResult<AuthResponse> result = restTestClient.post()
                 .uri(AUTH_BASE_URL + "/password/email")
                 .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .header(HttpHeaders.USER_AGENT, USER_AGENT)
                 .body(request)
                 .exchange()
                 .expectBody(AuthResponse.class)
@@ -83,8 +86,14 @@ class AuthControllerIT extends BaseIT {
         assertThat(jwtCookie.isHttpOnly()).isTrue();
         assertThat(jwtCookie.getPath()).isEqualTo("/");
         assertThat(jwtCookie.getMaxAge()).isEqualTo(Duration.ofDays(JwtHelper.JWT_TOKEN_VALIDITY));
-        String provider = jdbcTemplate.queryForObject("SELECT provider FROM session_info WHERE account_id = ?", String.class, OWNER_ACCOUNT_ID);
-        assertThat(provider).isEqualTo(ProviderType.PASSWORD_MAIL.name());
+        Map<String, Object> session = jdbcTemplate.queryForMap("SELECT provider, remote_addr, user_agent, last_active_at, expires_at, ended_at FROM session_info WHERE account_id = ?", OWNER_ACCOUNT_ID);
+        assertThat(session)
+                .containsEntry("provider", ProviderType.PASSWORD_MAIL.name())
+                .containsEntry("user_agent", USER_AGENT)
+                .containsEntry("ended_at", null);
+        assertThat(session.get("remote_addr")).isNotNull();
+        assertThat(session.get("last_active_at")).isNotNull();
+        assertThat(session.get("expires_at")).isNotNull();
     }
 
     @Test

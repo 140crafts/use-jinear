@@ -8,6 +8,7 @@ import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.repository.oauth.OauthConnectionRepository;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.session.SessionInfoUpdateService;
 import co.jinear.core.system.util.DateHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +27,7 @@ public class OauthConnectionService {
     private final OauthConnectionRepository oauthConnectionRepository;
     private final OauthScopeService oauthScopeService;
     private final SessionInfoService sessionInfoService;
+    private final SessionInfoUpdateService sessionInfoUpdateService;
     private final PassiveService passiveService;
     private final OauthDtoConverter oauthDtoConverter;
 
@@ -39,6 +41,7 @@ public class OauthConnectionService {
             connection.setSessionInfoId(sessionInfoService.initialize(ProviderType.OAUTH_CONNECTION, accountId));
         }
         OauthConnection saved = oauthConnectionRepository.save(connection);
+        sessionInfoUpdateService.updateOauthConnection(saved.getSessionInfoId(), saved.getOauthConnectionId(), clientName);
         log.info("[OAUTH] Granted connection. accountId: {}, clientId: {}, scopes: {}", accountId, clientId, scopes);
         return oauthDtoConverter.convert(saved, null);
     }
