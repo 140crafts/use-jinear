@@ -56,4 +56,17 @@ class NotificationTargetRepositoryTest extends BaseJpaTest {
         assertThat(testEntityManager.find(NotificationTarget.class, "jpa-target-deleted").getPassiveId()).isEqualTo("jpa-passive");
         assertThat(testEntityManager.find(NotificationTarget.class, "jpa-target-other-account").getPassiveId()).isNull();
     }
+
+    @Test
+    void should_mark_all_active_targets_of_the_sessions_as_passive_without_touching_others() {
+        List<String> sessionInfoIds = List.of("jpa-session", "jpa-session-other");
+
+        notificationTargetRepository.updateAllBySessionInfoIds("jpa-account", sessionInfoIds, "jpa-passive-new");
+
+        assertThat(notificationTargetRepository.existsByAccountIdAndSessionInfoIdInAndPassiveIdIsNull("jpa-account", sessionInfoIds)).isFalse();
+        assertThat(testEntityManager.find(NotificationTarget.class, "jpa-target-old").getPassiveId()).isEqualTo("jpa-passive-new");
+        assertThat(testEntityManager.find(NotificationTarget.class, "jpa-target-new").getPassiveId()).isEqualTo("jpa-passive-new");
+        assertThat(testEntityManager.find(NotificationTarget.class, "jpa-target-deleted").getPassiveId()).isEqualTo("jpa-passive");
+        assertThat(testEntityManager.find(NotificationTarget.class, "jpa-target-other-account").getPassiveId()).isNull();
+    }
 }

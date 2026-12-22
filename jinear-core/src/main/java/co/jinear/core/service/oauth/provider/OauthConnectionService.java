@@ -5,6 +5,7 @@ import co.jinear.core.converter.oauth.OauthDtoConverter;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.entity.oauth.OauthConnection;
 import co.jinear.core.model.enumtype.auth.ProviderType;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.repository.oauth.OauthConnectionRepository;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
@@ -90,8 +91,15 @@ public class OauthConnectionService {
         String passiveId = passiveService.createUserActionPassive(connection.getAccountId());
         connection.setPassiveId(passiveId);
         oauthConnectionRepository.save(connection);
+        endSessionOfConnection(connection);
         log.info("[OAUTH] Revoked connection. oauthConnectionId: {}", oauthConnectionId);
         return passiveId;
+    }
+
+    private void endSessionOfConnection(OauthConnection connection) {
+        Optional.ofNullable(connection.getSessionInfoId())
+                .map(List::of)
+                .ifPresent(sessionInfoIds -> sessionInfoUpdateService.endSessions(connection.getAccountId(), sessionInfoIds, SessionEndReason.CONNECTION_REVOKED));
     }
 
     private OauthConnection retrieve(String accountId, String clientId) {

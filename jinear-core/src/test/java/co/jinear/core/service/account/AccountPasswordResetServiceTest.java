@@ -121,8 +121,9 @@ class AccountPasswordResetServiceTest extends BaseTest {
         when(tokenService.retrieveValidToken(RESET_TOKEN, TokenType.RESET_PASSWORD)).thenReturn(tokenDto);
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto());
 
-        accountPasswordResetService.validateAndResetAccountPassword(RESET_TOKEN, LocaleType.TR);
+        String accountId = accountPasswordResetService.validateAndResetAccountPassword(RESET_TOKEN, LocaleType.TR);
 
+        assertThat(accountId).isEqualTo(ACCOUNT_ID);
         ArgumentCaptor<AccountPasswordVo> passwordCaptor = ArgumentCaptor.forClass(AccountPasswordVo.class);
         ArgumentCaptor<AccountEngageMailVo> mailCaptor = ArgumentCaptor.forClass(AccountEngageMailVo.class);
         InOrder inOrder = Mockito.inOrder(tokenService, accountLockService, accountRetrieveService, accountPasswordService, accountUpdateService, mailService);

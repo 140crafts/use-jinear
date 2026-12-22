@@ -6,6 +6,7 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.entity.oauth.OauthConnection;
 import co.jinear.core.model.enumtype.auth.ProviderType;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.repository.oauth.OauthConnectionRepository;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
@@ -183,6 +184,7 @@ class OauthConnectionServiceTest extends BaseTest {
     @Test
     void should_revoke_a_connection_with_a_passive_record_of_its_owner() {
         OauthConnection stored = buildConnection();
+        stored.setSessionInfoId(SESSION_INFO_ID);
         when(oauthConnectionRepository.findByOauthConnectionIdAndPassiveIdIsNull(CONNECTION_ID)).thenReturn(Optional.of(stored));
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn("passive-1");
 
@@ -191,6 +193,7 @@ class OauthConnectionServiceTest extends BaseTest {
         assertThat(passiveId).isEqualTo("passive-1");
         assertThat(stored.getPassiveId()).isEqualTo("passive-1");
         verify(oauthConnectionRepository).save(stored);
+        verify(sessionInfoUpdateService).endSessions(ACCOUNT_ID, List.of(SESSION_INFO_ID), SessionEndReason.CONNECTION_REVOKED);
     }
 
     @Test

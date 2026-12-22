@@ -1,6 +1,7 @@
 package co.jinear.core.manager.account;
 
 import co.jinear.core.converter.account.InitializeResetPasswordVoConverter;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.enumtype.management.InstanceFlagType;
 import co.jinear.core.model.request.account.CompleteResetPasswordRequest;
 import co.jinear.core.model.request.account.InitializeResetPasswordRequest;
@@ -12,6 +13,8 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountPasswordResetService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.management.InstanceFlagService;
+import co.jinear.core.service.session.AccountAccessEndService;
+import co.jinear.core.service.session.SessionEndService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,12 +29,16 @@ public class AccountPasswordManager {
     private final InitializeResetPasswordVoConverter initializeResetPasswordVoConverter;
     private final SessionInfoService sessionInfoService;
     private final InstanceFlagService instanceFlagService;
+    private final SessionEndService sessionEndService;
+    private final AccountAccessEndService accountAccessEndService;
 
     public BaseResponse updateAccountPassword(UpdatePasswordRequest updatePasswordRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         log.info("Update account password has started. accountId: {}", currentAccountId);
         validatePassword(updatePasswordRequest, currentAccountId);
         updatePassword(updatePasswordRequest, currentAccountId);
+        String currentSessionInfoId = sessionInfoService.currentAccountSessionId();
+        sessionEndService.endOtherBrowserSessions(currentAccountId, currentSessionInfoId, SessionEndReason.PASSWORD_CHANGED);
         return new BaseResponse();
     }
 
@@ -45,7 +52,8 @@ public class AccountPasswordManager {
 
     public BaseResponse validateAndResetPassword(CompleteResetPasswordRequest completeResetPasswordRequest) {
         log.info("Validate and reset password has started. completeResetPasswordRequest: {}", completeResetPasswordRequest);
-        accountPasswordResetService.validateAndResetAccountPassword(completeResetPasswordRequest.getUniqueToken(), completeResetPasswordRequest.getLocale());
+        String accountId = accountPasswordResetService.validateAndResetAccountPassword(completeResetPasswordRequest.getUniqueToken(), completeResetPasswordRequest.getLocale());
+        accountAccessEndService.endAllBrowserSessionsAndConnections(accountId, SessionEndReason.PASSWORD_RESET);
         return new BaseResponse();
     }
 
