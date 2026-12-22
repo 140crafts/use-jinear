@@ -148,26 +148,50 @@ instance settings back as they were.
 
 `src/tour/tourSteps.ts` lists the steps of the tour that explains how Jinear is organized: the
 workspace, teams, a new task, the inside of a task, subtasks, topics, boards, notes, and the
-calendar and files. Each step has a title and a short explanation for the step modal, and a
-recording in the real app with captions, zooms and a spotlight on the part that the caption
-names.
+calendar and files. Each step has a title and a short explanation for the step modal, the
+captions in English and Turkish, and a recording in the real app with zooms and a spotlight on
+the part that the caption names.
 
 `tour` records each step at 1280 x 800 with a device scale factor of 2, in the light and the
 dark Jinear Classic theme. Remotion (`src/video/TourStepVideo.tsx`) renders the recording with
-its zooms and captions, without a title card. For each step and theme, `tour` writes
-`<theme>/<step>.mp4`, `<theme>/<step>.webm` and `<theme>/<step>-poster.webp`. The clips are
-1472 x 920 and loop.
+its zooms, without a title card and without captions. The captions go to WebVTT subtitle files,
+so the app can show them in the language of its UI. For each step and theme, `tour` writes
+`<theme>/<step>.mp4`, `<theme>/<step>.webm`, `<theme>/<step>-poster.webp`,
+`<theme>/<step>.en.vtt` and `<theme>/<step>.tr.vtt`. The clips are 1472 x 920 and loop.
 
-`out/tour/index.html` shows the clips in a step modal with Back, Next and Skip, and a light and
-dark switch. Open it to check the clips after a UI change.
+`out/tour/manifest.json` lists the steps in order, with the title and the explanation in each
+language and the relative path of each file. It is the input for the step modal in jinear-app.
+`out/tour/index.html` shows the clips in a step modal with Back, Next and Skip, a light and dark
+switch and an EN and TR switch. Browsers do not load subtitle files from `file://` pages, so serve
+the folder to check it: `npx -y http-server out/tour -p 8090`, then open `http://localhost:8090`.
 
 ```bash
 yarn tour --only teams,boards --appearance light
 yarn tour --render-only
+yarn tour --captions-only
 ```
 
 `--appearance` selects `light`, `dark` or both. `--render-only` renders the clips again from the
-last recordings, without the browser.
+last recordings, without the browser. `--captions-only` writes the subtitles, the manifest and
+the preview again in a few seconds, without the browser and without a render.
+
+### Captions
+
+A step calls `director.caption("key", values)`, and `captions` in the step holds the text of each
+key in every language. `{name}` in a text is a value that the recording finds, for example the
+number of the new task. The recording keeps the key, the values and the times of each caption in
+`out/recordings/tour-<theme>-<step>/captions.json`. After a change to a caption text or a title,
+run `yarn tour --captions-only`: the subtitle timing stays the same. Record the step again only
+when the step does other actions or shows a new caption.
+
+### Publish
+
+Upload the whole `out/tour` folder to a new versioned folder, for example
+`gs://jinear-b0/web-assets/tour/v1/`, and do not change a published version: an app release
+points to one version, and a later recording goes to `v2`. A page on another domain can read
+`manifest.json` and the subtitle files only with CORS, so the bucket needs a CORS rule that allows
+`GET` from any origin (self-hosted apps run on their own domains). The videos and posters play
+without CORS.
 
 A step puts the workspace back as it was. The "Create a task" step adds a task, and the API cannot
 delete a task, so the step moves it to Cancelled. Each run leaves one cancelled task in Product.

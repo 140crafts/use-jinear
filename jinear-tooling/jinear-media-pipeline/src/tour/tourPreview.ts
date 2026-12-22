@@ -1,19 +1,18 @@
 import {mkdir, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {packageFile} from "../pipelineEnvironment";
-import type {TourStep} from "./tourSteps";
+import type {TourManifest} from "./tourManifest";
 
 export const TOUR_FOLDER = packageFile("out/tour");
 
-interface PreviewStep {
-    name: string;
-    title: string;
-    explanation: string;
-}
+const PREVIEW_LABELS = {
+    en: {stepCount: "{step} of {total}", skip: "Skip tour", back: "Back", next: "Next", finish: "Start using Jinear"},
+    tr: {stepCount: "{step} / {total}", skip: "Turu geç", back: "Geri", next: "İleri", finish: "Jinear'ı kullanmaya başla"}
+};
 
 const scriptSafeJsonOf = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
-const previewHtmlOf = (steps: PreviewStep[]) => `<!doctype html>
+const previewHtmlOf = (manifest: TourManifest) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -24,9 +23,9 @@ const previewHtmlOf = (steps: PreviewStep[]) => `<!doctype html>
 body.dark{--page:#0d0d0f;--surface:#1b1b1f;--sunk:#141417;--line:#2c2c31;--text:#ececef;--muted:#9d9da6;--accent:#f26b1d;--on-accent:#fff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--page);color:var(--text);font:14px/1.5 Inter,-apple-system,"Segoe UI",sans-serif;padding:24px}
-.appearance{position:fixed;top:16px;right:16px;display:flex;gap:6px}
-.appearance button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
-.appearance button[aria-pressed=true]{border-color:var(--accent)}
+.switches{position:fixed;top:16px;right:16px;display:flex;gap:6px}
+.switches button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.switches button[aria-pressed=true]{border-color:var(--accent)}
 .modal{width:min(920px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.18);overflow:hidden}
 .top{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
 .count{color:var(--muted);white-space:nowrap}
@@ -46,45 +45,80 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 </style>
 </head>
 <body>
-<div class="appearance"><button data-appearance="light">Light</button><button data-appearance="dark">Dark</button></div>
+<div class="switches"><button data-appearance="light">Light</button><button data-appearance="dark">Dark</button><button data-language="en">EN</button><button data-language="tr">TR</button></div>
 <div class="modal" role="dialog" aria-labelledby="step-title">
 <div class="top"><span class="count" id="step-count"></span><div class="progress" id="progress"></div><button class="skip" id="skip">Skip tour</button></div>
-<div class="media"><video id="video" autoplay muted loop playsinline></video></div>
+<div class="media"><video id="video" autoplay muted loop playsinline crossorigin="anonymous"></video></div>
 <div class="text"><h2 id="step-title"></h2><p id="step-explanation"></p></div>
 <div class="actions"><button id="back">Back</button><button class="next" id="next">Next</button></div>
 </div>
 <script>
-const steps = ${scriptSafeJsonOf(steps)};
+const manifest = ${scriptSafeJsonOf(manifest)};
+const labels = ${scriptSafeJsonOf(PREVIEW_LABELS)};
+const steps = manifest.steps;
+const query = new URLSearchParams(location.search);
 let stepIndex = 0;
-let appearance = new URLSearchParams(location.search).get("appearance") === "dark" ? "dark" : "light";
+let appearance = query.get("appearance") === "dark" ? "dark" : "light";
+let language = query.get("language") === "tr" ? "tr" : "en";
 const video = document.getElementById("video");
 const progress = document.getElementById("progress");
 steps.forEach((step, index) => {
     const segment = document.createElement("button");
-    segment.title = step.title;
+    segment.title = step.title.en;
     segment.addEventListener("click", () => show(index));
     progress.appendChild(segment);
 });
+const showSubtitlesOfLanguage = () => {
+    [...video.textTracks].forEach((textTrack) => {
+        const mode = textTrack.language === language ? "showing" : "disabled";
+        if (textTrack.mode !== mode) textTrack.mode = mode;
+    });
+};
+video.addEventListener("loadedmetadata", showSubtitlesOfLanguage);
+video.textTracks.addEventListener("change", showSubtitlesOfLanguage);
 const show = (index) => {
     stepIndex = Math.max(0, Math.min(steps.length - 1, index));
     const step = steps[stepIndex];
+    const media = step.media[appearance];
+    const text = labels[language];
+    document.documentElement.lang = language;
     document.body.classList.toggle("dark", appearance === "dark");
     document.querySelectorAll("[data-appearance]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.appearance === appearance)));
-    document.getElementById("step-count").textContent = (stepIndex + 1) + " of " + steps.length;
-    document.getElementById("step-title").textContent = step.title;
-    document.getElementById("step-explanation").textContent = step.explanation;
+    document.querySelectorAll("[data-language]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
+    document.getElementById("step-count").textContent = text.stepCount.replace("{step}", stepIndex + 1).replace("{total}", steps.length);
+    document.getElementById("step-title").textContent = step.title[language];
+    document.getElementById("step-explanation").textContent = step.explanation[language];
+    document.getElementById("skip").textContent = text.skip;
+    document.getElementById("back").textContent = text.back;
     [...progress.children].forEach((segment, segmentIndex) => segment.classList.toggle("done", segmentIndex <= stepIndex));
-    video.poster = appearance + "/" + step.name + "-poster.webp";
-    video.innerHTML = '<source src="' + appearance + "/" + step.name + '.webm" type="video/webm"><source src="' + appearance + "/" + step.name + '.mp4" type="video/mp4">';
+    video.poster = media.poster;
+    video.replaceChildren();
+    [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(([format, type]) => {
+        const source = document.createElement("source");
+        source.src = media[format];
+        source.type = type;
+        video.appendChild(source);
+    });
+    manifest.languages.forEach((trackLanguage) => {
+        const track = document.createElement("track");
+        track.kind = "subtitles";
+        track.srclang = trackLanguage;
+        track.label = trackLanguage.toUpperCase();
+        track.src = media.subtitles[trackLanguage];
+        track.default = trackLanguage === language;
+        video.appendChild(track);
+    });
     video.load();
+    showSubtitlesOfLanguage();
     video.play().catch(() => undefined);
     document.getElementById("back").disabled = stepIndex === 0;
-    document.getElementById("next").textContent = stepIndex === steps.length - 1 ? "Start using Jinear" : "Next";
+    document.getElementById("next").textContent = stepIndex === steps.length - 1 ? text.finish : text.next;
 };
 document.getElementById("back").addEventListener("click", () => show(stepIndex - 1));
 document.getElementById("next").addEventListener("click", () => show(stepIndex === steps.length - 1 ? 0 : stepIndex + 1));
 document.getElementById("skip").addEventListener("click", () => show(steps.length - 1));
 document.querySelectorAll("[data-appearance]").forEach((button) => button.addEventListener("click", () => { appearance = button.dataset.appearance; show(stepIndex); }));
+document.querySelectorAll("[data-language]").forEach((button) => button.addEventListener("click", () => { language = button.dataset.language; show(stepIndex); }));
 document.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") show(stepIndex + 1);
     if (event.key === "ArrowLeft") show(stepIndex - 1);
@@ -95,8 +129,7 @@ show(0);
 </html>
 `;
 
-export const writeTourPreview = async (steps: TourStep[]) => {
+export const writeTourPreview = async (manifest: TourManifest) => {
     await mkdir(TOUR_FOLDER, {recursive: true});
-    const previewSteps: PreviewStep[] = steps.map(({name, title, explanation}) => ({name, title, explanation}));
-    await writeFile(join(TOUR_FOLDER, "index.html"), previewHtmlOf(previewSteps));
+    await writeFile(join(TOUR_FOLDER, "index.html"), previewHtmlOf(manifest));
 };
