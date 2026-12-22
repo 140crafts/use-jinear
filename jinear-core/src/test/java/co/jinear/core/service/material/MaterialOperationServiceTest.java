@@ -3,17 +3,16 @@ package co.jinear.core.service.material;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.material.MaterialDtoConverter;
 import co.jinear.core.converter.material.MaterialEntityConverter;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
 import co.jinear.core.model.dto.media.WaitingMediaResultDto;
 import co.jinear.core.model.entity.material.Material;
-import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.material.MaterialType;
 import co.jinear.core.model.enumtype.media.FileType;
-import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaOwnerType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.vo.material.MaterialFileInitializeVo;
@@ -181,12 +180,10 @@ class MaterialOperationServiceTest extends BaseTest {
     void should_mark_media_as_upload_completed_and_initialize_file_upload_completed_activity() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         material.setMediaId(MEDIA_ID);
-        Media media = new Media();
-        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
-        material.setMedia(media);
         MaterialDto materialDto = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
         when(materialDtoConverter.convert(material)).thenReturn(materialDto);
+        when(mediaOperationService.updateAsUploadCompleted(MEDIA_ID)).thenReturn(true);
 
         materialOperationService.notifyUploadComplete(MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
@@ -198,10 +195,8 @@ class MaterialOperationServiceTest extends BaseTest {
     void should_not_initialize_file_upload_completed_activity_when_upload_is_already_completed() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         material.setMediaId(MEDIA_ID);
-        Media media = new Media();
-        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
-        material.setMedia(media);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(mediaOperationService.updateAsUploadCompleted(MEDIA_ID)).thenReturn(false);
 
         materialOperationService.notifyUploadComplete(MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
@@ -210,42 +205,76 @@ class MaterialOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_move_material_into_a_folder_after_type_validation() {
+    void should_move_material_into_a_folder_of_the_same_workspace() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         MaterialDto materialDtoBeforeMove = buildMaterialDto(MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(materialRepository.existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(PARENT_MATERIAL_ID, MaterialType.FOLDER, WORKSPACE_ID)).thenReturn(true);
+        when(materialRetrieveService.isMaterialOrInsideMaterial(PARENT_MATERIAL_ID, MATERIAL_ID)).thenReturn(false);
         when(materialDtoConverter.convert(material)).thenReturn(materialDtoBeforeMove);
 
         materialOperationService.moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID);
 
-        verify(materialRetrieveService).validateMaterialType(PARENT_MATERIAL_ID, MaterialType.FOLDER);
         assertThat(material.getParentMaterialId()).isEqualTo(PARENT_MATERIAL_ID);
         verify(materialRepository).save(material);
         verify(materialActivityService).initializeMaterialParentMaterialChangedActivity(OWNER_ACCOUNT_ID, SESSION_ID, materialDtoBeforeMove, PARENT_MATERIAL_ID);
     }
 
     @Test
-    void should_move_material_to_root_without_type_validation() {
+    void should_move_material_to_root_without_parent_validation() {
         Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
         material.setParentMaterialId(PARENT_MATERIAL_ID);
         when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
 
         materialOperationService.moveTo(MATERIAL_ID, null, OWNER_ACCOUNT_ID, SESSION_ID);
 
-        verify(materialRetrieveService, never()).validateMaterialType(any(), any());
+        verify(materialRepository, never()).existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(any(), any(), any());
+        verify(materialRetrieveService, never()).isMaterialOrInsideMaterial(any(), any());
         assertThat(material.getParentMaterialId()).isNull();
         verify(materialRepository).save(material);
     }
 
     @Test
-    void should_not_move_material_when_target_is_not_a_folder() {
-        doThrow(new NotFoundException()).when(materialRetrieveService).validateMaterialType(PARENT_MATERIAL_ID, MaterialType.FOLDER);
+    void should_not_move_material_when_target_is_not_a_folder_of_the_same_workspace() {
+        Material material = buildMaterial(MATERIAL_ID, MaterialType.FILE, MaterialAccessType.OWNER_ONLY);
+        when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(material);
+        when(materialRepository.existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(PARENT_MATERIAL_ID, MaterialType.FOLDER, WORKSPACE_ID)).thenReturn(false);
 
         assertThatThrownBy(() -> materialOperationService.moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID))
                 .isInstanceOf(NotFoundException.class);
 
         verify(materialRepository, never()).save(any(Material.class));
         verifyNoInteractions(materialActivityService);
+    }
+
+    @Test
+    void should_not_move_a_folder_into_itself() {
+        Material folder = buildMaterial(MATERIAL_ID, MaterialType.FOLDER, MaterialAccessType.OWNER_ONLY);
+        when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(folder);
+        when(materialRepository.existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(MATERIAL_ID, MaterialType.FOLDER, WORKSPACE_ID)).thenReturn(true);
+        when(materialRetrieveService.isMaterialOrInsideMaterial(MATERIAL_ID, MATERIAL_ID)).thenReturn(true);
+
+        assertThatThrownBy(() -> materialOperationService.moveTo(MATERIAL_ID, MATERIAL_ID, OWNER_ACCOUNT_ID, SESSION_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("workspace.material.cannot-move-into-itself");
+
+        verify(materialRepository, never()).save(any(Material.class));
+        verifyNoInteractions(materialActivityService);
+    }
+
+    @Test
+    void should_not_move_a_folder_into_a_folder_inside_it() {
+        Material folder = buildMaterial(MATERIAL_ID, MaterialType.FOLDER, MaterialAccessType.OWNER_ONLY);
+        when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(folder);
+        when(materialRepository.existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull("grand-child-folder", MaterialType.FOLDER, WORKSPACE_ID)).thenReturn(true);
+        when(materialRetrieveService.isMaterialOrInsideMaterial("grand-child-folder", MATERIAL_ID)).thenReturn(true);
+
+        assertThatThrownBy(() -> materialOperationService.moveTo(MATERIAL_ID, "grand-child-folder", OWNER_ACCOUNT_ID, SESSION_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("workspace.material.cannot-move-into-itself");
+
+        assertThat(folder.getParentMaterialId()).isNull();
+        verify(materialRepository, never()).save(any(Material.class));
     }
 
     @Test
@@ -386,6 +415,18 @@ class MaterialOperationServiceTest extends BaseTest {
         materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.WORKSPACE_MEMBERS, OWNER_ACCOUNT_ID, SESSION_ID);
 
         verify(mediaOperationService).updateMediaVisibility(MEDIA_ID, MediaVisibilityType.PRIVATE);
+    }
+
+    @Test
+    void should_change_the_access_type_of_a_folder_to_anyone_with_link_without_a_media_update() {
+        Material folder = buildMaterial(MATERIAL_ID, MaterialType.FOLDER, MaterialAccessType.OWNER_ONLY);
+        when(materialRetrieveService.retrieveEntity(MATERIAL_ID)).thenReturn(folder);
+
+        materialOperationService.updateAccessType(MATERIAL_ID, MaterialAccessType.ANYONE_WITH_LINK, OWNER_ACCOUNT_ID, SESSION_ID);
+
+        assertThat(folder.getMaterialAccessType()).isEqualTo(MaterialAccessType.ANYONE_WITH_LINK);
+        verify(materialRepository).save(folder);
+        verifyNoInteractions(mediaOperationService);
     }
 
     private MaterialFolderInitializeVo buildFolderVo(String parentMaterialId) {

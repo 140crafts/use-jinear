@@ -7105,8 +7105,12 @@ const translations = {
         tr: "Notlarınızı oluşturabilir, düzenleyebilir, taşıyabilir ve silebilir"
     },
     oauthConsentScopeFilesRead: {
-        en: "Read your files and get links to them",
-        tr: "Dosyalarınızı görüntüleyebilir ve bağlantılarını alabilir"
+        en: "Read your files, get links to them and see who can reach them",
+        tr: "Dosyalarınızı görüntüleyebilir, bağlantılarını alabilir ve kimlerin erişebildiğini görebilir"
+    },
+    oauthConsentScopeFilesWrite: {
+        en: "Upload, rename, move and delete your files, and change who can reach them",
+        tr: "Dosyalarınızı yükleyebilir, yeniden adlandırabilir, taşıyabilir, silebilir ve kimlerin erişebileceğini değiştirebilir"
     },
     oauthConsentScopeOfflineAccess: {
         en: "Stay connected until you disconnect it",

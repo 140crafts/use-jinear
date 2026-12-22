@@ -23,10 +23,16 @@ import co.jinear.core.repository.MediaRepository;
 import co.jinear.core.service.media.fileoperation.MediaFileOperationServiceFactory;
 import co.jinear.core.service.media.fileoperation.MediaFileOperationStrategy;
 import co.jinear.core.service.passive.PassiveService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.net.URI;
@@ -65,6 +71,8 @@ class MediaOperationServiceTest extends BaseTest {
     @Mock
     private MediaEntityConverter mediaEntityConverter;
     @Mock
+    private EntityManager entityManager;
+    @Mock
     private MediaFileOperationStrategy strategy;
 
     private MediaOperationService mediaOperationService;
@@ -78,7 +86,8 @@ class MediaOperationServiceTest extends BaseTest {
                 accessibleMediaDtoConverter,
                 fileStorageProperties,
                 mediaFileOperationServiceFactory,
-                mediaEntityConverter
+                mediaEntityConverter,
+                entityManager
         );
     }
 
@@ -357,26 +366,58 @@ class MediaOperationServiceTest extends BaseTest {
         verifyNoInteractions(mediaRepository);
     }
 
-    @Test
-    void should_mark_waiting_media_as_upload_completed() {
+    @ParameterizedTest
+    @EnumSource(value = MediaFileUploadStatusType.class, names = {"WAITING", "FAILED"})
+    void should_only_store_the_visibility_when_file_is_not_uploaded_yet(MediaFileUploadStatusType uploadStatus) {
         Media media = buildStoredMedia();
-        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
+        media.setUploadStatus(uploadStatus);
         when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+
+        mediaOperationService.updateMediaVisibility(MEDIA_ID, MediaVisibilityType.PUBLIC);
+
+        assertThat(media.getVisibility()).isEqualTo(MediaVisibilityType.PUBLIC);
+        assertThat(media.getBucketName()).isEqualTo(BUCKET);
+        verify(mediaRepository).save(media);
+        verifyNoInteractions(mediaFileOperationServiceFactory);
+    }
+
+    @Test
+    void should_mark_waiting_media_as_upload_completed_after_the_latest_row_is_locked() {
+        Media media = buildWaitingMedia(ZonedDateTime.now().plusMinutes(10));
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+
+        boolean completedNow = mediaOperationService.updateAsUploadCompleted(MEDIA_ID);
+
+        assertThat(completedNow).isTrue();
+        assertThat(media.getUploadStatus()).isEqualTo(MediaFileUploadStatusType.COMPLETED);
+        InOrder inOrder = Mockito.inOrder(entityManager, mediaRepository);
+        inOrder.verify(entityManager).refresh(media, LockModeType.PESSIMISTIC_WRITE);
+        inOrder.verify(mediaRepository).save(media);
+        verifyNoInteractions(mediaFileOperationServiceFactory);
+    }
+
+    @Test
+    void should_make_the_file_public_when_upload_of_public_media_is_completed() {
+        Media media = buildWaitingMedia(ZonedDateTime.now().plusMinutes(10));
+        media.setVisibility(MediaVisibilityType.PUBLIC);
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(strategy);
+        when(strategy.makePublic(BUCKET, STORAGE_PATH)).thenReturn("public-bucket");
 
         mediaOperationService.updateAsUploadCompleted(MEDIA_ID);
 
         assertThat(media.getUploadStatus()).isEqualTo(MediaFileUploadStatusType.COMPLETED);
-        verify(mediaRepository).save(media);
+        assertThat(media.getBucketName()).isEqualTo("public-bucket");
     }
 
     @Test
     void should_not_save_media_that_is_already_upload_completed() {
         Media media = buildStoredMedia();
-        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
         when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
 
-        mediaOperationService.updateAsUploadCompleted(MEDIA_ID);
+        boolean completedNow = mediaOperationService.updateAsUploadCompleted(MEDIA_ID);
 
+        assertThat(completedNow).isFalse();
         verify(mediaRepository, never()).save(any(Media.class));
     }
 
@@ -389,47 +430,68 @@ class MediaOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_mark_media_as_completed_when_the_object_exists() {
-        Media media = buildStoredMedia();
-        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
-        media.setUploadWindowExpiresAt(ZonedDateTime.now().plusMinutes(10));
-        when(fileStorageProperties.getActiveFileStorageType()).thenReturn(MediaFileProviderType.MINIO);
-        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(strategy);
-        when(strategy.doesObjectExists(BUCKET, STORAGE_PATH)).thenReturn(true);
+    void should_mark_media_as_completed_and_return_it_when_the_object_exists() {
+        Media media = buildWaitingMedia(ZonedDateTime.now().plusMinutes(10));
+        AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+        givenObjectExists(true);
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(media)).thenReturn(accessibleMediaDto);
 
-        mediaOperationService.checkExistenceAndUpdateStatus(media);
+        Optional<AccessibleMediaDto> completedMedia = mediaOperationService.checkExistenceAndUpdateStatus(MEDIA_ID);
 
+        assertThat(completedMedia).containsSame(accessibleMediaDto);
         assertThat(media.getUploadStatus()).isEqualTo(MediaFileUploadStatusType.COMPLETED);
         verify(mediaRepository).save(media);
     }
 
     @Test
     void should_mark_media_as_failed_when_object_is_missing_after_the_upload_window() {
-        Media media = buildStoredMedia();
-        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
-        media.setUploadWindowExpiresAt(ZonedDateTime.now().minusMinutes(1));
-        when(fileStorageProperties.getActiveFileStorageType()).thenReturn(MediaFileProviderType.MINIO);
-        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(strategy);
-        when(strategy.doesObjectExists(BUCKET, STORAGE_PATH)).thenReturn(false);
+        Media media = buildWaitingMedia(ZonedDateTime.now().minusMinutes(1));
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+        givenObjectExists(false);
 
-        mediaOperationService.checkExistenceAndUpdateStatus(media);
+        Optional<AccessibleMediaDto> completedMedia = mediaOperationService.checkExistenceAndUpdateStatus(MEDIA_ID);
 
+        assertThat(completedMedia).isEmpty();
         assertThat(media.getUploadStatus()).isEqualTo(MediaFileUploadStatusType.FAILED);
         verify(mediaRepository).save(media);
     }
 
     @Test
     void should_keep_media_waiting_when_object_is_missing_inside_the_upload_window() {
+        Media media = buildWaitingMedia(ZonedDateTime.now().plusMinutes(10));
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+        givenObjectExists(false);
+
+        Optional<AccessibleMediaDto> completedMedia = mediaOperationService.checkExistenceAndUpdateStatus(MEDIA_ID);
+
+        assertThat(completedMedia).isEmpty();
+        assertThat(media.getUploadStatus()).isEqualTo(MediaFileUploadStatusType.WAITING);
+    }
+
+    @Test
+    void should_not_check_storage_when_media_is_not_waiting_anymore() {
         Media media = buildStoredMedia();
-        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
-        media.setUploadWindowExpiresAt(ZonedDateTime.now().plusMinutes(10));
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+
+        Optional<AccessibleMediaDto> completedMedia = mediaOperationService.checkExistenceAndUpdateStatus(MEDIA_ID);
+
+        assertThat(completedMedia).isEmpty();
+        verifyNoInteractions(mediaFileOperationServiceFactory);
+        verify(mediaRepository, never()).save(any(Media.class));
+    }
+
+    private void givenObjectExists(boolean exists) {
         when(fileStorageProperties.getActiveFileStorageType()).thenReturn(MediaFileProviderType.MINIO);
         when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(strategy);
-        when(strategy.doesObjectExists(BUCKET, STORAGE_PATH)).thenReturn(false);
+        when(strategy.doesObjectExists(BUCKET, STORAGE_PATH)).thenReturn(exists);
+    }
 
-        mediaOperationService.checkExistenceAndUpdateStatus(media);
-
-        assertThat(media.getUploadStatus()).isEqualTo(MediaFileUploadStatusType.WAITING);
+    private Media buildWaitingMedia(ZonedDateTime uploadWindowExpiresAt) {
+        Media media = buildStoredMedia();
+        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
+        media.setUploadWindowExpiresAt(uploadWindowExpiresAt);
+        return media;
     }
 
     private InitializeMediaVo buildInitializeMediaVo() {
@@ -449,6 +511,7 @@ class MediaOperationServiceTest extends BaseTest {
         media.setProviderType(MediaFileProviderType.MINIO);
         media.setBucketName(BUCKET);
         media.setStoragePath(STORAGE_PATH);
+        media.setUploadStatus(MediaFileUploadStatusType.COMPLETED);
         return media;
     }
 }

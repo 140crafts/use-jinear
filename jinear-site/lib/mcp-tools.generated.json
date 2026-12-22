@@ -56,9 +56,53 @@
       "openWorldHint" : false
     }
   }, {
+    "name" : "add_file_access",
+    "title" : "Give a person access to a file or folder",
+    "description" : "Adds a workspace member to the access list of a file or a folder whose accessType is GRAINED, so that person can reach it. Fails for the other access types; set_file_access_type changes the type. Only the owner of the item, or a workspace owner or admin, can change the list. Adding an account that is already on the list changes nothing.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        },
+        "accountId" : {
+          "type" : "string",
+          "description" : "Account id of a workspace member, from list_workspace_members."
+        }
+      },
+      "required" : [ "materialId", "accountId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder the operation applied to."
+        },
+        "accountId" : {
+          "type" : "string",
+          "description" : "Account the operation applied to."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Give a person access to a file or folder",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
     "name" : "add_task_attachment",
     "title" : "Attach a file to a task",
-    "description" : "Attaches a new file to a task, attributed to the signed in account. Pass the content as text for text files such as Markdown, CSV or JSON, or as contentBase64 for binary files such as images or PDFs. Needs a PRO workspace with free storage. Returns the new attachment's id and a downloadUrl for the person.",
+    "description" : "Attaches a new text file, such as Markdown, CSV or JSON, to a task, attributed to the signed in account. The content travels in the call as text. For a binary file such as an image, a PDF or a video, use start_task_attachment_upload, which uploads the file straight to storage. Needs a PRO workspace with free storage. Returns the new attachment's id and a downloadUrl for the person.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -68,22 +112,18 @@
         },
         "fileName" : {
           "type" : "string",
-          "description" : "File name with its extension, for example notes.md or chart.png."
+          "description" : "File name with its extension, for example notes.md or data.csv."
         },
         "contentType" : {
           "type" : "string",
-          "description" : "MIME type, for example text/markdown or image/png. Guessed from fileName when omitted."
+          "description" : "MIME type, for example text/markdown or text/csv. Guessed from fileName when omitted."
         },
         "text" : {
           "type" : "string",
-          "description" : "File content as plain text, stored as UTF-8. For text files. Pass either text or contentBase64, not both."
-        },
-        "contentBase64" : {
-          "type" : "string",
-          "description" : "File content encoded as base64. For binary files such as images or PDFs. Pass either text or contentBase64, not both."
+          "description" : "File content as plain text, stored as UTF-8."
         }
       },
-      "required" : [ "taskId", "fileName" ],
+      "required" : [ "taskId", "fileName", "text" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -430,6 +470,130 @@
     },
     "annotations" : {
       "title" : "Add to a note",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : false,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "complete_file_upload",
+    "title" : "Complete a file upload to the workspace files",
+    "description" : "Completes an upload started with start_file_upload. Checks that the file is in storage and makes it ready in the workspace files. Only the account that started the upload can complete it. Fails while the file is not uploaded. Returns the file's id, name, type, size and a Jinear download link for the person.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "materialId" : {
+          "type" : "string",
+          "description" : "File id, the materialId from start_file_upload."
+        }
+      },
+      "required" : [ "workspaceId", "materialId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "Id of the stored file."
+        },
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace the file is stored in."
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "File name as stored."
+        },
+        "parentMaterialId" : {
+          "type" : "string",
+          "description" : "Containing folder, or null at the root."
+        },
+        "accessType" : {
+          "type" : "string",
+          "description" : "Who can reach the file."
+        },
+        "contentType" : {
+          "type" : "string",
+          "description" : "MIME type of the file."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "File size in bytes."
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "Absolute Jinear URL that downloads the file for a reader who can see it."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Complete a file upload to the workspace files",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : false,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "complete_task_attachment_upload",
+    "title" : "Complete a file upload to a task",
+    "description" : "Completes an upload started with start_task_attachment_upload. Checks that the file is in storage, attaches it to the task, attributed to the signed in account, and records the attachment in the task activity. Fails while the file is not uploaded. Returns the attachment's id, name, size and a downloadUrl for the person.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskId" : {
+          "type" : "string",
+          "description" : "Task id."
+        },
+        "mediaId" : {
+          "type" : "string",
+          "description" : "Attachment id, the mediaId from start_task_attachment_upload."
+        }
+      },
+      "required" : [ "taskId", "mediaId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskId" : {
+          "type" : "string",
+          "description" : "The task the file was attached to."
+        },
+        "mediaId" : {
+          "type" : "string",
+          "description" : "Id of the new attachment."
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "File name as stored."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "File size in bytes."
+        },
+        "downloadUrl" : {
+          "type" : "string",
+          "description" : "Absolute Jinear URL that downloads the file for a signed in reader who can see the task."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Complete a file upload to a task",
       "readOnlyHint" : false,
       "destructiveHint" : false,
       "idempotentHint" : false,
@@ -989,6 +1153,42 @@
     },
     "annotations" : {
       "title" : "Delete a checklist item",
+      "readOnlyHint" : false,
+      "destructiveHint" : true,
+      "idempotentHint" : false,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "delete_file",
+    "title" : "Delete a file or folder",
+    "description" : "Deletes a file, or a folder with all the files and folders inside it, from a workspace's file storage. The stored file contents are removed too, so this cannot be undone. Only the owner of the item, or a workspace owner or admin, can delete it.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        }
+      },
+      "required" : [ "materialId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "The file or folder that was deleted."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Delete a file or folder",
       "readOnlyHint" : false,
       "destructiveHint" : true,
       "idempotentHint" : false,
@@ -2188,6 +2388,90 @@
     },
     "annotations" : {
       "title" : "List calendar events in a date range",
+      "readOnlyHint" : true,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "list_file_access",
+    "title" : "List who has access to a file or folder",
+    "description" : "Lists the accounts on the access list of a file or a folder, oldest first. The list decides who can reach the item only when its accessType is GRAINED; for the other access types it is empty.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        },
+        "page" : {
+          "type" : "integer",
+          "description" : "Zero based page number. Defaults to 0.",
+          "minimum" : 0
+        }
+      },
+      "required" : [ "materialId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "items" : {
+          "type" : "array",
+          "description" : "Accounts on the access list.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "materialAccessId" : {
+                "type" : "string",
+                "description" : "Access entry id."
+              },
+              "materialId" : {
+                "type" : "string",
+                "description" : "File or folder the entry belongs to."
+              },
+              "accountId" : {
+                "type" : "string",
+                "description" : "Account that has access."
+              },
+              "username" : {
+                "type" : "string",
+                "description" : "Handle of that account."
+              },
+              "createdAt" : {
+                "type" : "string",
+                "description" : "ISO 8601 instant the access was given."
+              }
+            },
+            "additionalProperties" : false
+          }
+        },
+        "page" : {
+          "type" : "integer",
+          "description" : "Zero based page number of this result."
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "description" : "Items per page."
+        },
+        "totalElements" : {
+          "type" : "integer",
+          "description" : "Total matching items across all pages."
+        },
+        "totalPages" : {
+          "type" : "integer",
+          "description" : "Total number of pages."
+        },
+        "hasNext" : {
+          "type" : "boolean",
+          "description" : "True when another page is available."
+        }
+      },
+      "required" : [ "items" ],
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "List who has access to a file or folder",
       "readOnlyHint" : true,
       "destructiveHint" : false,
       "idempotentHint" : true,
@@ -3654,6 +3938,74 @@
       "openWorldHint" : false
     }
   }, {
+    "name" : "move_file",
+    "title" : "Move a file or folder",
+    "description" : "Moves a file or a folder, with everything inside it, to another folder of the same workspace or to the root. Only the owner of the item, or a workspace owner or admin, can move it, and the signed in account must be able to see the target folder. Returns the item with its new parentMaterialId.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        },
+        "parentFolderId" : {
+          "type" : "string",
+          "description" : "Target folder, a FOLDER materialId from list_files in the same workspace. Leave it out to move the item to the root of the workspace. A folder cannot go into itself or into a folder inside it."
+        }
+      },
+      "required" : [ "materialId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id."
+        },
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace this item belongs to."
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "File or folder name."
+        },
+        "materialType" : {
+          "type" : "string",
+          "description" : "FOLDER or FILE."
+        },
+        "parentMaterialId" : {
+          "type" : "string",
+          "description" : "Containing folder, or null at the root."
+        },
+        "accessType" : {
+          "type" : "string",
+          "description" : "Who can reach this item."
+        },
+        "contentType" : {
+          "type" : "string",
+          "description" : "MIME type for a file, null for a folder or when unknown."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "File size in bytes, null for a folder."
+        },
+        "createdAt" : {
+          "type" : "string",
+          "description" : "ISO 8601 instant the item was created."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Move a file or folder",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
     "name" : "move_note",
     "title" : "Move a note",
     "description" : "Moves a note to another notebook, under another note, or to the top level. Child notes move with it. Returns the link to the note at its new place.",
@@ -3740,6 +4092,50 @@
     },
     "annotations" : {
       "title" : "Move a task on a board",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "remove_file_access",
+    "title" : "Remove a person's access to a file or folder",
+    "description" : "Removes an account from the access list of a file or a folder. The owner of the item stays on the list and cannot be removed. Only the owner of the item, or a workspace owner or admin, can change the list. Removing an account that is not on the list changes nothing.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        },
+        "accountId" : {
+          "type" : "string",
+          "description" : "Account id of a workspace member, from list_workspace_members."
+        }
+      },
+      "required" : [ "materialId", "accountId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder the operation applied to."
+        },
+        "accountId" : {
+          "type" : "string",
+          "description" : "Account the operation applied to."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Remove a person's access to a file or folder",
       "readOnlyHint" : false,
       "destructiveHint" : false,
       "idempotentHint" : true,
@@ -3851,6 +4247,74 @@
       "readOnlyHint" : false,
       "destructiveHint" : true,
       "idempotentHint" : false,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "rename_file",
+    "title" : "Rename a file or folder",
+    "description" : "Renames a file or a folder in a workspace's file storage. Only the owner of the item, or a workspace owner or admin, can rename it. Returns the item with its new name.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "New name. For a file, keep the extension, for example report-final.pdf."
+        }
+      },
+      "required" : [ "materialId", "name" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id."
+        },
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace this item belongs to."
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "File or folder name."
+        },
+        "materialType" : {
+          "type" : "string",
+          "description" : "FOLDER or FILE."
+        },
+        "parentMaterialId" : {
+          "type" : "string",
+          "description" : "Containing folder, or null at the root."
+        },
+        "accessType" : {
+          "type" : "string",
+          "description" : "Who can reach this item."
+        },
+        "contentType" : {
+          "type" : "string",
+          "description" : "MIME type for a file, null for a folder or when unknown."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "File size in bytes, null for a folder."
+        },
+        "createdAt" : {
+          "type" : "string",
+          "description" : "ISO 8601 instant the item was created."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Rename a file or folder",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
       "openWorldHint" : false
     }
   }, {
@@ -4349,6 +4813,75 @@
       "openWorldHint" : false
     }
   }, {
+    "name" : "set_file_access_type",
+    "title" : "Change who can reach a file or folder",
+    "description" : "Changes the access type of a file or a folder: owner only, workspace members, anyone with the link, or a list of chosen people (GRAINED). A change to or from GRAINED clears the access list; a GRAINED item then starts with only its owner. Only the owner of the item, or a workspace owner or admin, can change it. Returns the item with its new accessType.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id, the materialId from list_files or search_files."
+        },
+        "accessType" : {
+          "type" : "string",
+          "description" : "Who can reach the item. OWNER_ONLY: only its owner. WORKSPACE_MEMBERS: every workspace member. ANYONE_WITH_LINK: everyone who has the link (needs a PRO workspace). GRAINED: the owner and the accounts on its access list (add_file_access).",
+          "enum" : [ "OWNER_ONLY", "WORKSPACE_MEMBERS", "GRAINED", "ANYONE_WITH_LINK" ]
+        }
+      },
+      "required" : [ "materialId", "accessType" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "materialId" : {
+          "type" : "string",
+          "description" : "File or folder id."
+        },
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace this item belongs to."
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "File or folder name."
+        },
+        "materialType" : {
+          "type" : "string",
+          "description" : "FOLDER or FILE."
+        },
+        "parentMaterialId" : {
+          "type" : "string",
+          "description" : "Containing folder, or null at the root."
+        },
+        "accessType" : {
+          "type" : "string",
+          "description" : "Who can reach this item."
+        },
+        "contentType" : {
+          "type" : "string",
+          "description" : "MIME type for a file, null for a folder or when unknown."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "File size in bytes, null for a folder."
+        },
+        "createdAt" : {
+          "type" : "string",
+          "description" : "ISO 8601 instant the item was created."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Change who can reach a file or folder",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
     "name" : "set_task_status",
     "title" : "Move a task to a workflow status",
     "description" : "Moves a task into one of its team's workflow statuses, for example from In Progress to Done. Statuses are per team and referenced by id, so call list_workflow_statuses for the task's team first. Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group.",
@@ -4442,6 +4975,173 @@
       "readOnlyHint" : false,
       "destructiveHint" : false,
       "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "start_file_upload",
+    "title" : "Start a file upload to the workspace files",
+    "description" : "Starts a direct upload of a file of any size or type, such as an image, a PDF or a video, to a workspace's file storage, the same place list_files reads. Returns a presigned uploadUrl, the HTTP method and the headers that the upload request needs, and a materialId. The file bytes go straight to storage, not through this connection. The file is ready when complete_file_upload is called with the materialId after the upload. Needs free workspace storage for size.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "fileName" : {
+          "type" : "string",
+          "description" : "File name with its extension, for example report.pdf or screenshot.png."
+        },
+        "contentType" : {
+          "type" : "string",
+          "description" : "MIME type, for example application/pdf or image/png. Guessed from fileName when omitted."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "Exact file size in bytes. The upload must send exactly this many bytes.",
+          "minimum" : 1
+        },
+        "parentFolderId" : {
+          "type" : "string",
+          "description" : "Folder to put the file in, a FOLDER materialId from list_files. Omit for the root of the workspace."
+        },
+        "accessType" : {
+          "type" : "string",
+          "description" : "Who can reach the file. OWNER_ONLY (only the signed in account) when left out. WORKSPACE_MEMBERS shares it with the workspace, ANYONE_WITH_LINK with everyone who has the link (needs a PRO workspace). GRAINED starts with only the signed in account; add others with add_file_access.",
+          "enum" : [ "OWNER_ONLY", "WORKSPACE_MEMBERS", "GRAINED", "ANYONE_WITH_LINK" ]
+        }
+      },
+      "required" : [ "workspaceId", "fileName", "size" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace the file will be stored in."
+        },
+        "materialId" : {
+          "type" : "string",
+          "description" : "Id of the pending file. Pass it to complete_file_upload after the upload."
+        },
+        "uploadUrl" : {
+          "type" : "string",
+          "description" : "Presigned storage URL that accepts the file bytes as the request body, with no Jinear credentials."
+        },
+        "uploadMethod" : {
+          "type" : "string",
+          "description" : "HTTP method of the upload request."
+        },
+        "uploadHeaders" : {
+          "type" : "array",
+          "description" : "Headers the upload request must send with exactly these values. The signature covers them.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "name" : {
+                "type" : "string",
+                "description" : "Header name."
+              },
+              "value" : {
+                "type" : "string",
+                "description" : "Header value."
+              }
+            },
+            "additionalProperties" : false
+          }
+        },
+        "expiresAt" : {
+          "type" : "string",
+          "description" : "Time after which uploadUrl stops accepting the upload, ISO 8601 in UTC."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Start a file upload to the workspace files",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : false,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "start_task_attachment_upload",
+    "title" : "Start a file upload to a task",
+    "description" : "Starts a direct upload of a file of any size or type, such as an image, a PDF or a video, to a task. Returns a presigned uploadUrl, the HTTP method and the headers that the upload request needs, and a mediaId. The file bytes go straight to storage, not through this connection. The file becomes a task attachment when complete_task_attachment_upload is called with the mediaId after the upload. Needs a PRO workspace with free storage for size.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskId" : {
+          "type" : "string",
+          "description" : "Task id."
+        },
+        "fileName" : {
+          "type" : "string",
+          "description" : "File name with its extension, for example report.pdf or screenshot.png."
+        },
+        "contentType" : {
+          "type" : "string",
+          "description" : "MIME type, for example application/pdf or image/png. Guessed from fileName when omitted."
+        },
+        "size" : {
+          "type" : "integer",
+          "description" : "Exact file size in bytes. The upload must send exactly this many bytes.",
+          "minimum" : 1
+        }
+      },
+      "required" : [ "taskId", "fileName", "size" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskId" : {
+          "type" : "string",
+          "description" : "The task the file will be attached to."
+        },
+        "mediaId" : {
+          "type" : "string",
+          "description" : "Id of the pending attachment. Pass it to complete_task_attachment_upload after the upload."
+        },
+        "uploadUrl" : {
+          "type" : "string",
+          "description" : "Presigned storage URL that accepts the file bytes as the request body, with no Jinear credentials."
+        },
+        "uploadMethod" : {
+          "type" : "string",
+          "description" : "HTTP method of the upload request."
+        },
+        "uploadHeaders" : {
+          "type" : "array",
+          "description" : "Headers the upload request must send with exactly these values. The signature covers them.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "name" : {
+                "type" : "string",
+                "description" : "Header name."
+              },
+              "value" : {
+                "type" : "string",
+                "description" : "Header value."
+              }
+            },
+            "additionalProperties" : false
+          }
+        },
+        "expiresAt" : {
+          "type" : "string",
+          "description" : "Time after which uploadUrl stops accepting the upload, ISO 8601 in UTC."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Start a file upload to a task",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : false,
       "openWorldHint" : false
     }
   }, {
@@ -4662,7 +5362,7 @@
   }, {
     "name" : "update_task_board",
     "title" : "Update a board",
-    "description" : "Changes a board's title, due date, state or color, or removes its due date with clearDueDate. Set state to CLOSED when the work on the board is done. Supply only the fields to change.",
+    "description" : "Changes a board's title, due date, state or color, or removes its due date with clearDueDate. Set state to CLOSED when the work on the board is done. Changing the state or the color needs a team admin, a workspace admin or the workspace owner. Supply only the fields to change.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -4720,12 +5420,15 @@
   } ],
   "scopes" : {
     "add_checklist_item" : [ "tasks:write" ],
+    "add_file_access" : [ "files:write" ],
     "add_task_attachment" : [ "tasks:write" ],
     "add_task_comment" : [ "tasks:write" ],
     "add_task_relation" : [ "tasks:write" ],
     "add_task_reminder" : [ "tasks:write" ],
     "add_task_to_board" : [ "tasks:write" ],
     "append_to_note" : [ "notes:write" ],
+    "complete_file_upload" : [ "files:write" ],
+    "complete_task_attachment_upload" : [ "tasks:write" ],
     "create_note" : [ "notes:write" ],
     "create_notebook" : [ "notes:write" ],
     "create_task" : [ "tasks:write" ],
@@ -4733,6 +5436,7 @@
     "create_task_checklist" : [ "tasks:write" ],
     "create_topic" : [ "tasks:write" ],
     "delete_checklist_item" : [ "tasks:write" ],
+    "delete_file" : [ "files:write" ],
     "delete_note" : [ "notes:write" ],
     "delete_task_checklist" : [ "tasks:write" ],
     "fetch" : [ "notes:read", "tasks:read", "workspace:read" ],
@@ -4745,6 +5449,7 @@
     "get_workspace" : [ "workspace:read" ],
     "list_activity" : [ "tasks:read" ],
     "list_calendar_events" : [ "calendar:read" ],
+    "list_file_access" : [ "files:read" ],
     "list_files" : [ "files:read" ],
     "list_note_versions" : [ "notes:read" ],
     "list_notebooks" : [ "notes:read" ],
@@ -4761,18 +5466,24 @@
     "list_workflow_statuses" : [ "workspace:read" ],
     "list_workspace_members" : [ "workspace:read" ],
     "list_workspaces" : [ "workspace:read" ],
+    "move_file" : [ "files:write" ],
     "move_note" : [ "notes:write" ],
     "move_task_on_board" : [ "tasks:write" ],
+    "remove_file_access" : [ "files:write" ],
     "remove_task_from_board" : [ "tasks:write" ],
     "remove_task_relation" : [ "tasks:write" ],
     "remove_task_reminder" : [ "tasks:write" ],
+    "rename_file" : [ "files:write" ],
     "rename_task_checklist" : [ "tasks:write" ],
     "replace_in_note" : [ "notes:write" ],
     "search" : [ "notes:read", "tasks:read", "workspace:read" ],
     "search_files" : [ "files:read" ],
     "search_notes" : [ "notes:read" ],
     "search_tasks" : [ "tasks:read" ],
+    "set_file_access_type" : [ "files:write" ],
     "set_task_status" : [ "tasks:write" ],
+    "start_file_upload" : [ "files:write" ],
+    "start_task_attachment_upload" : [ "tasks:write" ],
     "update_checklist_item" : [ "tasks:write" ],
     "update_note_title" : [ "notes:write" ],
     "update_task" : [ "tasks:write" ],

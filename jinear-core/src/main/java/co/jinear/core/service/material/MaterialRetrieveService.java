@@ -16,8 +16,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -74,6 +77,21 @@ public class MaterialRetrieveService {
             log.info("Material not found. materialId: {}, materialType: {}", materialId, materialType);
             throw new NotFoundException();
         }
+    }
+
+    public boolean isMaterialOrInsideMaterial(String materialId, String containerMaterialId) {
+        log.info("Is material or inside material has started. materialId: {}, containerMaterialId: {}", materialId, containerMaterialId);
+        Set<String> visitedMaterialIds = new HashSet<>();
+        String currentMaterialId = materialId;
+        while (Objects.nonNull(currentMaterialId) && visitedMaterialIds.add(currentMaterialId)) {
+            if (currentMaterialId.equals(containerMaterialId)) {
+                return true;
+            }
+            currentMaterialId = materialRepository.findByMaterialIdAndPassiveIdIsNull(currentMaterialId)
+                    .map(Material::getParentMaterialId)
+                    .orElse(null);
+        }
+        return false;
     }
 
     public PathAwareMaterialDto retrievePathAware(String materialId) {

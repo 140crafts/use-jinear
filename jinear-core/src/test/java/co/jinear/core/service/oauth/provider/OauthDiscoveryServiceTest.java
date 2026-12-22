@@ -70,6 +70,6 @@ class OauthDiscoveryServiceTest extends BaseTest {
         OauthServerMetadataResponse document = oauthDiscoveryService.authorizationServerMetadata();
 
         assertThat(document.getScopesSupported())
-                .containsExactly("workspace:read", "tasks:read", "tasks:write", "calendar:read", "notes:read", "notes:write", "files:read", "offline_access");
+                .containsExactly("workspace:read", "tasks:read", "tasks:write", "calendar:read", "notes:read", "notes:write", "files:read", "files:write", "offline_access");
     }
 }

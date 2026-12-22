@@ -241,7 +241,8 @@ the `sed` line to see the error.
 | `calendar:read` | Calendar events |
 | `notes:read` | Notebooks and notes |
 | `notes:write` | Creating, editing, moving and deleting notes |
-| `files:read` | Files, folders and links |
+| `files:read` | Files, folders, links to them and who can reach them |
+| `files:write` | Uploading, renaming, moving and deleting files and folders, and changing who can reach them |
 | `offline_access` | A refresh token, so the connection lasts |
 
 If a tool answers `403` with `insufficient_scope`, the token is missing a scope that the
