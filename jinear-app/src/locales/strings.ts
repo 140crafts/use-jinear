@@ -7909,6 +7909,70 @@ const translations = {
         en: "Your session has ended. Log in again.",
         tr: "Oturumunuz sona erdi. Tekrar giriş yapın."
     },
+    accountSessionsTitle: {
+        en: "Sessions",
+        tr: "Oturumlar"
+    },
+    accountSessionsSectionText: {
+        en: "See where you are logged in, and end the sessions you do not recognize.",
+        tr: "Nerelerde giriş yaptığınızı görün ve tanımadığınız oturumları sonlandırın."
+    },
+    accountSessionsButtonLabel: {
+        en: "Manage sessions",
+        tr: "Oturumları yönet"
+    },
+    accountSessionsBrowserListTitle: {
+        en: "Browser sessions",
+        tr: "Tarayıcı oturumları"
+    },
+    accountSessionUnknownDevice: {
+        en: "Unknown device",
+        tr: "Bilinmeyen cihaz"
+    },
+    accountSessionThisDevice: {
+        en: "This device",
+        tr: "Bu cihaz"
+    },
+    accountSessionLoginMethodPassword: {
+        en: "Password",
+        tr: "Parola"
+    },
+    accountSessionLoginMethodEmailCode: {
+        en: "Email code",
+        tr: "E-posta kodu"
+    },
+    accountSessionLastIpAddress: {
+        en: "Last IP address: ${ipAddress}",
+        tr: "Son IP adresi: ${ipAddress}"
+    },
+    accountSessionLoggedInAt: {
+        en: "Logged in: ${date}",
+        tr: "Giriş: ${date}"
+    },
+    accountSessionLastActiveAt: {
+        en: "Last active: ${date}",
+        tr: "Son etkinlik: ${date}"
+    },
+    accountSessionLastActiveUnknown: {
+        en: "Last active: unknown",
+        tr: "Son etkinlik: bilinmiyor"
+    },
+    accountSessionEndButton: {
+        en: "End",
+        tr: "Sonlandır"
+    },
+    accountSessionsEndOthersButton: {
+        en: "End all other sessions",
+        tr: "Diğer tüm oturumları sonlandır"
+    },
+    accountSessionsEndOthersAreYouSureTitle: {
+        en: "End all other sessions?",
+        tr: "Diğer tüm oturumlar sonlandırılsın mı?"
+    },
+    accountSessionsEndOthersAreYouSureText: {
+        en: "All other browsers and devices are logged out. You stay logged in here, and connected assistants stay connected.",
+        tr: "Diğer tüm tarayıcı ve cihazlarda oturumunuz kapatılır. Burada girişiniz açık kalır, bağlı asistanların bağlantısı kesilmez."
+    },
 
 };
 

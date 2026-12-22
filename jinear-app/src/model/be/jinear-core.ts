@@ -1000,6 +1000,17 @@ export interface RobotSecretDto extends RobotDto {
     tokenClearText: string;
 }
 
+export interface AccountSessionDto {
+    sessionInfoId: string;
+    provider?: ProviderType | null;
+    createdDate: Date;
+    lastActiveAt?: Date | null;
+    expiresAt?: Date | null;
+    remoteAddr?: string | null;
+    userAgent?: string | null;
+    currentSession: boolean;
+}
+
 export interface ChecklistDto extends BaseDto {
     checklistId: string;
     taskId: string;
@@ -2423,6 +2434,10 @@ export interface AccountDeletionEligibilityResponse extends BaseResponse {
 export interface AccountRetrieveResponse extends BaseResponse {
     data: AccountDto;
     sessionId: string;
+}
+
+export interface AccountSessionListingResponse extends BaseResponse {
+    data: AccountSessionDto[];
 }
 
 export interface AuthInitializeResponse extends BaseResponse {

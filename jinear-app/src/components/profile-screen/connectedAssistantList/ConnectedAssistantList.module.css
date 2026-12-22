@@ -1,0 +1,45 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.text {
+  color: var(--c-secondary-shade-0);
+  line-height: 1.6;
+}
+
+.connectionList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.connectionRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--c-primary-shade-1);
+  border-radius: var(--border-radius);
+}
+
+.connectionText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.connectionHost {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.connectionName,
+.connectionMeta {
+  color: var(--c-secondary-shade-0);
+  overflow-wrap: anywhere;
+}
