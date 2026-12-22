@@ -3,6 +3,6 @@ INSERT INTO session_info (session_info_id, account_id, provider, idate, expires_
 INSERT INTO session_info (session_info_id, account_id, provider, idate) VALUES ('jpa-si-without-planned-end', 'jpa-si-account', NULL, TIMESTAMP '2026-01-15 10:00:00');
 INSERT INTO session_info (session_info_id, account_id, provider, idate) VALUES ('jpa-si-old-without-planned-end', 'jpa-si-account', 'OTP_MAIL', TIMESTAMP '2025-01-15 10:00:00');
 INSERT INTO session_info (session_info_id, account_id, provider, idate, expires_at) VALUES ('jpa-si-expired', 'jpa-si-account', 'OTP_MAIL', TIMESTAMP '2026-01-01 10:00:00', TIMESTAMP '2026-02-01 10:00:00');
-INSERT INTO session_info (session_info_id, account_id, provider, idate, expires_at, ended_at, end_reason) VALUES ('jpa-si-ended', 'jpa-si-account', 'OTP_MAIL', TIMESTAMP '2026-01-01 10:00:00', TIMESTAMP '2026-06-30 10:00:00', TIMESTAMP '2026-01-02 10:00:00', 'LOGOUT');
+INSERT INTO session_info (session_info_id, account_id, provider, idate, expires_at, ended_at, end_reason) VALUES ('jpa-si-ended', 'jpa-si-account', 'OTP_MAIL', TIMESTAMP '2026-01-01 10:00:00', TIMESTAMP '2026-06-30 10:00:00', TIMESTAMP '2026-01-02 10:00:00', 0);
 INSERT INTO session_info (session_info_id, account_id, provider, idate) VALUES ('jpa-si-connection', 'jpa-si-account', 'OAUTH_CONNECTION', TIMESTAMP '2026-02-01 10:00:00');
 INSERT INTO session_info (session_info_id, account_id, provider, idate, expires_at) VALUES ('jpa-si-other-account', 'jpa-si-account-other', 'OTP_MAIL', TIMESTAMP '2026-02-01 10:00:00', TIMESTAMP '2026-07-31 10:00:00');

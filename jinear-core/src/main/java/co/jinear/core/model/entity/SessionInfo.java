@@ -1,5 +1,6 @@
 package co.jinear.core.model.entity;
 
+import co.jinear.core.converter.auth.SessionEndReasonConverter;
 import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import jakarta.persistence.*;
@@ -48,7 +49,7 @@ public class SessionInfo extends BaseEntity {
     @Column(name = "ended_at")
     private Date endedAt;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = SessionEndReasonConverter.class)
     @Column(name = "end_reason")
     private SessionEndReason endReason;
 

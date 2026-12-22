@@ -2,6 +2,7 @@ package co.jinear.core.controller.account;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.session.AccountSessionDto;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.enumtype.token.TokenType;
 import co.jinear.core.model.request.account.CompleteResetPasswordRequest;
 import co.jinear.core.model.request.account.UpdatePasswordRequest;
@@ -67,7 +68,7 @@ class AccountSessionControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = exchange(HttpMethod.DELETE, SESSION_URL + "/" + PHONE_SESSION_ID, buildMemberHeaders(MEMBER_ACCOUNT_ID), null);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo("ENDED_BY_USER");
+        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo(SessionEndReason.ENDED_BY_USER.getValue());
         assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isNull();
         String passiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM notification_target WHERE notification_target_id = 'it-target-member-phone'", String.class);
         assertThat(passiveId).isNotNull();
@@ -100,7 +101,7 @@ class AccountSessionControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = exchange(HttpMethod.POST, SESSION_URL + "/end-others", buildMemberHeaders(MEMBER_ACCOUNT_ID), null);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo("ENDED_BY_USER");
+        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo(SessionEndReason.ENDED_BY_USER.getValue());
         assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isNull();
         assertThat(retrieveEndReason(CONNECTION_SESSION_ID)).isNull();
         assertThat(retrieveEndReason(OUTSIDER_SESSION_ID)).isNull();
@@ -110,7 +111,7 @@ class AccountSessionControllerIT extends BaseIT {
     void should_refuse_requests_of_an_ended_session() {
         HttpHeaders memberHeaders = buildMemberHeaders(MEMBER_ACCOUNT_ID);
         HttpStatusCode statusBefore = exchange(HttpMethod.GET, ACCOUNT_URL, memberHeaders, null).getStatus();
-        jdbcTemplate.update("UPDATE session_info SET ended_at = CURRENT_TIMESTAMP, end_reason = 'ENDED_BY_USER' WHERE session_info_id = ?", CURRENT_SESSION_ID);
+        jdbcTemplate.update("UPDATE session_info SET ended_at = CURRENT_TIMESTAMP, end_reason = ? WHERE session_info_id = ?", SessionEndReason.ENDED_BY_USER.getValue(), CURRENT_SESSION_ID);
 
         HttpStatusCode statusAfter = exchange(HttpMethod.GET, ACCOUNT_URL, memberHeaders, null).getStatus();
 
@@ -127,7 +128,7 @@ class AccountSessionControllerIT extends BaseIT {
 
         assertThat(logoutStatus).isEqualTo(HttpStatus.OK);
         assertThat(statusAfter).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isEqualTo("LOGOUT");
+        assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isEqualTo(SessionEndReason.LOGOUT.getValue());
         assertThat(retrieveEndReason(PHONE_SESSION_ID)).isNull();
     }
 
@@ -152,7 +153,7 @@ class AccountSessionControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = exchange(HttpMethod.POST, ACCOUNT_URL + "/password/update", buildMemberHeaders(MEMBER_ACCOUNT_ID), request);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo("PASSWORD_CHANGED");
+        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo(SessionEndReason.PASSWORD_CHANGED.getValue());
         assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isNull();
         assertThat(isConnectionRevoked()).isFalse();
     }
@@ -167,7 +168,7 @@ class AccountSessionControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = exchange(HttpMethod.POST, ACCOUNT_URL + "/password/reset/complete", buildGuestHeaders(), request);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertAllAccessEnded("PASSWORD_RESET");
+        assertAllAccessEnded(SessionEndReason.PASSWORD_RESET);
     }
 
     @Test
@@ -179,7 +180,7 @@ class AccountSessionControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = exchange(HttpMethod.PUT, "/v1/admin/account/" + MEMBER_ACCOUNT_ID + "/password", buildAdminHeaders(ADMIN_ACCOUNT_ID), request);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertAllAccessEnded("PASSWORD_SET_BY_ADMIN");
+        assertAllAccessEnded(SessionEndReason.PASSWORD_SET_BY_ADMIN);
         assertThat(retrieveEndReason(OUTSIDER_SESSION_ID)).isNull();
     }
 
@@ -192,7 +193,7 @@ class AccountSessionControllerIT extends BaseIT {
 
         assertThat(deleteStatus).isEqualTo(HttpStatus.OK);
         assertThat(statusAfter).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertAllAccessEnded("ACCOUNT_DELETED");
+        assertAllAccessEnded(SessionEndReason.ACCOUNT_DELETED);
     }
 
     @Test
@@ -216,17 +217,17 @@ class AccountSessionControllerIT extends BaseIT {
                 .returnResult();
     }
 
-    private void assertAllAccessEnded(String browserEndReason) {
-        assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isEqualTo(browserEndReason);
-        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo(browserEndReason);
-        assertThat(retrieveEndReason(CONNECTION_SESSION_ID)).isEqualTo("CONNECTION_REVOKED");
+    private void assertAllAccessEnded(SessionEndReason browserEndReason) {
+        assertThat(retrieveEndReason(CURRENT_SESSION_ID)).isEqualTo(browserEndReason.getValue());
+        assertThat(retrieveEndReason(PHONE_SESSION_ID)).isEqualTo(browserEndReason.getValue());
+        assertThat(retrieveEndReason(CONNECTION_SESSION_ID)).isEqualTo(SessionEndReason.CONNECTION_REVOKED.getValue());
         assertThat(isConnectionRevoked()).isTrue();
         Integer activeRefreshTokenCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM oauth_refresh_token WHERE oauth_connection_id = ? AND passive_id IS NULL", Integer.class, CONNECTION_ID);
         assertThat(activeRefreshTokenCount).isZero();
     }
 
-    private String retrieveEndReason(String sessionInfoId) {
-        return jdbcTemplate.queryForObject("SELECT end_reason FROM session_info WHERE session_info_id = ?", String.class, sessionInfoId);
+    private Integer retrieveEndReason(String sessionInfoId) {
+        return jdbcTemplate.queryForObject("SELECT end_reason FROM session_info WHERE session_info_id = ?", Integer.class, sessionInfoId);
     }
 
     private boolean isConnectionRevoked() {

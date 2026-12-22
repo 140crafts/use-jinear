@@ -103,7 +103,7 @@
         <addColumn tableName="session_info">
             <column name="expires_at" type="datetime"/>
             <column name="ended_at" type="datetime"/>
-            <column name="end_reason" type="varchar(255)"/>
+            <column name="end_reason" type="int"/>
             <column name="last_active_at" type="datetime"/>
             <column name="user_agent" type="varchar(512)"/>
             <column name="oauth_connection_id" type="char(26)"/>
@@ -143,7 +143,7 @@
 
             update session_info
             set ended_at = current_timestamp,
-                end_reason = 'CONNECTION_REVOKED'
+                end_reason = 6
             where exists (
                     select 1
                     from oauth_connection
