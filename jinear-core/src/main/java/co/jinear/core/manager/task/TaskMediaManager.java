@@ -168,8 +168,11 @@ public class TaskMediaManager {
         validateMediaRelatedWithTask(taskId, mediaId);
         validateMediaFileExistsInStorage(mediaId);
         log.info("Complete task media upload has started. currentAccountId: {}, mediaId: {}", currentAccountId, mediaId);
+        boolean uploadAlreadyCompleted = mediaRetrieveService.checkMediaUploadCompleted(mediaId);
         taskMediaOperationService.updateTaskMediaAsCompleted(mediaId);
-        taskActivityService.initializeTaskAttachmentAddedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaId);
+        if (!uploadAlreadyCompleted) {
+            taskActivityService.initializeTaskAttachmentAddedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaId);
+        }
         taskFtsRefreshService.markDirty();
         return taskMediaRetrieveService.retrieve(taskId, mediaId);
     }

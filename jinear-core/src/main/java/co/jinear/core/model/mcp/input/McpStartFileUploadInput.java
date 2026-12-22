@@ -29,6 +29,6 @@ public class McpStartFileUploadInput extends McpWorkspaceScopedInput {
 
     @McpField("Who can reach the file. OWNER_ONLY (only the signed in account) when left out. WORKSPACE_MEMBERS shares it "
               + "with the workspace, ANYONE_WITH_LINK with everyone who has the link (needs a PRO workspace). GRAINED "
-              + "starts with only the signed in account; others are added in Jinear.")
+              + "starts with only the signed in account; add others with add_file_access.")
     private MaterialAccessType accessType;
 }

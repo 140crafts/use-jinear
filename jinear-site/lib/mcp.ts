@@ -71,7 +71,7 @@ export const MCP_NOTES: McpNote[] = [
   },
   {
     lead: "Uploads go straight to storage.",
-    rest: " To upload a file to your files or to a task, an assistant gets a one-time upload address and sends the file there. A large image, PDF or video does not pass through the conversation.",
+    rest: " To upload a file to your files or to a task, an assistant gets a short-lived upload address and sends the file there. A large image, PDF or video does not pass through the conversation.",
   },
   {
     lead: "Every tool works inside one workspace",
