@@ -1,34 +1,5 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.sessionRow {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid var(--c-primary-shade-1);
-  border-radius: var(--border-radius);
-}
-
-.sessionText {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.sessionMeta {
+.thisDeviceLabel {
+  flex-shrink: 0;
+  padding: 0 0.75rem;
   color: var(--c-secondary-shade-0);
-  overflow-wrap: anywhere;
-}
-
-.endOthersContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
 }

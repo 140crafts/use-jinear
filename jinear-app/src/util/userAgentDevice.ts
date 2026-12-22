@@ -31,3 +31,5 @@ export const retrieveBrowserAndOperatingSystemOfUserAgent = (userAgent?: string 
     [findName(BROWSERS, userAgent ?? ""), findName(OPERATING_SYSTEMS, userAgent ?? "")]
         .filter((name) => name != undefined)
         .join(", ");
+
+export const isUserAgentOfMobileDevice = (userAgent?: string | null) => /iPhone|iPad|Android/.test(userAgent ?? "");

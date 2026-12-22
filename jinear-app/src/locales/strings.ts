@@ -7945,10 +7945,6 @@ const translations = {
         en: "Email code",
         tr: "E-posta kodu"
     },
-    accountSessionLastIpAddress: {
-        en: "Last IP address: ${ipAddress}",
-        tr: "Son IP adresi: ${ipAddress}"
-    },
     accountSessionLoggedInAt: {
         en: "Logged in: ${date}",
         tr: "Giriş: ${date}"

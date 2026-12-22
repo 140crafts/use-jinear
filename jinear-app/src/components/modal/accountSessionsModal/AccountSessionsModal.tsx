@@ -23,7 +23,7 @@ const AccountSessionsModal: React.FC = () => {
     return (
         <Modal
             visible={visible}
-            width={isMobile ? "fullscreen" : "medium-fixed"}
+            width={isMobile ? "fullscreen" : "large"}
             title={t("accountSessionsTitle")}
             hasTitleCloseButton={true}
             requestClose={close}

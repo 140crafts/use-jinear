@@ -1,10 +1,14 @@
-import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
+import Button, {ButtonVariants} from "@/components/button";
+import AccountAccessRow from "@/components/profile-screen/accountAccessSection/accountAccessRow/AccountAccessRow";
+import AccountAccessSection from "@/components/profile-screen/accountAccessSection/AccountAccessSection";
 import useTranslation from "@/locales/useTranslation";
+import type {OauthConnectionDto} from "@/model/be/jinear-core";
 import {useRetrieveOauthConnectionsQuery, useRevokeOauthConnectionMutation} from "@/store/api/oauthApi";
 import {changeLoadingModalVisibility} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import {calculateDateDiff} from "@/util/DateHelper";
 import React, {useEffect} from "react";
+import {LuBot} from "react-icons/lu";
 import styles from "./ConnectedAssistantList.module.css";
 
 const ConnectedAssistantList: React.FC = () => {
@@ -21,36 +25,32 @@ const ConnectedAssistantList: React.FC = () => {
         revokeConnection({oauthConnectionId});
     };
 
+    const retrieveLastUsedLabel = ({lastUsedAt}: OauthConnectionDto) => lastUsedAt
+        ? `${t("mcpConnectionsLastUsedLabel")} ${calculateDateDiff(lastUsedAt)}`
+        : t("mcpConnectionsNeverUsedLabel");
+
     return (
-        <div className={styles.container}>
-            <h3>{t("mcpConnectionsListTitle")}</h3>
-            {connectionsResponse?.data?.length == 0 && <span className={styles.text}>{t("mcpConnectionsListEmpty")}</span>}
-            <div className={styles.connectionList}>
-                {connectionsResponse?.data?.map((connection) => (
-                    <div key={connection.oauthConnectionId} className={styles.connectionRow}>
-                        <div className={styles.connectionText}>
-                            <div className={styles.connectionHost}>{connection.clientDisplayHost}</div>
-                            {connection.clientName && (
-                                <div className={styles.connectionName}>{connection.clientName}</div>
-                            )}
-                            <div className={styles.connectionMeta}>
-                                {connection.lastUsedAt
-                                    ? `${t("mcpConnectionsLastUsedLabel")} ${calculateDateDiff(connection.lastUsedAt)}`
-                                    : t("mcpConnectionsNeverUsedLabel")}
-                            </div>
-                        </div>
-                        <Button
-                            heightVariant={ButtonHeight.short}
-                            variant={ButtonVariants.outline}
-                            disabled={isRevokeLoading}
-                            onClick={disconnect(connection.oauthConnectionId)}
-                        >
-                            {t("mcpConnectionsDisconnectButton")}
-                        </Button>
-                    </div>
-                ))}
-            </div>
-        </div>
+        <AccountAccessSection title={t("mcpConnectionsListTitle")}>
+            {connectionsResponse?.data?.length == 0 && (
+                <span className={styles.emptyText}>{t("mcpConnectionsListEmpty")}</span>
+            )}
+            {connectionsResponse?.data?.map((connection) => (
+                <AccountAccessRow
+                    key={connection.oauthConnectionId}
+                    icon={LuBot}
+                    title={connection.clientDisplayHost}
+                    details={[[connection.clientName, retrieveLastUsedLabel(connection)].filter(Boolean).join(" · ")]}
+                >
+                    <Button
+                        variant={ButtonVariants.hoverFilled2}
+                        disabled={isRevokeLoading}
+                        onClick={disconnect(connection.oauthConnectionId)}
+                    >
+                        {t("mcpConnectionsDisconnectButton")}
+                    </Button>
+                </AccountAccessRow>
+            ))}
+        </AccountAccessSection>
     );
 };
 
