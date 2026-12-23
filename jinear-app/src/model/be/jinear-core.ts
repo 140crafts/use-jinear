@@ -1161,6 +1161,7 @@ export interface TaskDto extends BaseDto {
     milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
     customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
+    viaClientName?: string | null;
 }
 
 export interface TaskFeedItemDto extends BaseDto {
