@@ -5,6 +5,7 @@ import {TaskItem, TaskList} from "@tiptap/extension-list";
 import Placeholder from "@tiptap/extension-placeholder";
 import {TableKit} from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
+import {Mention} from "./mention/Mention";
 import {NoNestedTables} from "./noNestedTables/NoNestedTables";
 
 interface BuildEditorExtensionsOptions {
@@ -75,6 +76,7 @@ export const buildEditorExtensions = ({
         // schema itself rejects a nested list rather than relying on the Tab shortcut being absent.
         // Pasted or legacy nested markup gets normalised on the way in.
     }).configure({nested: false}),
+    Mention,
     NoNestedTables,
     ...extra
 ];

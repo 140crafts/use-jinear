@@ -8,6 +8,7 @@ import type {WorkspaceDto} from "@/be/jinear-core";
 import ActionBar, {type TipTapActionBarMode} from "./actionBar/ActionBar";
 import {CRDT_FIELD} from "./crdt/constants";
 import {buildEditorExtensions} from "./editorExtensions";
+import {useCurrentUsernamesInMentions} from "./mention/useCurrentUsernamesInMentions";
 import styles from "./Tiptap.module.css";
 
 export interface ICollaborativeRichTextRef {
@@ -87,6 +88,7 @@ const CollaborativeRichText = (
         },
         [doc]
     );
+    useCurrentUsernamesInMentions(editor);
 
     useImperativeHandle(ref, () => ({
         getHTML: () => editor?.getHTML(),

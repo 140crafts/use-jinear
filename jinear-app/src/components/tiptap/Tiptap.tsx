@@ -6,6 +6,7 @@ import styles from "./Tiptap.module.css";
 import ActionBar, {type TipTapActionBarMode} from "./actionBar/ActionBar";
 import {Extension} from "@tiptap/core";
 import {buildEditorExtensions} from "./editorExtensions";
+import {useCurrentUsernamesInMentions} from "./mention/useCurrentUsernamesInMentions";
 
 export interface ITiptapRef {
     clearContent: () => void;
@@ -73,6 +74,7 @@ const Tiptap = (
             setHtml(editor.getHTML());
         }
     });
+    useCurrentUsernamesInMentions(editor);
     const shouldHideActionBar = editor && editor.isEmpty && hideActionBarWhenEmpty;
 
     useImperativeHandle(ref, () => ({
