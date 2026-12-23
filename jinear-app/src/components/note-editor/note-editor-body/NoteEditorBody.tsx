@@ -8,11 +8,13 @@ import taskLinkChipStyles from "@/components/tiptap/taskLinkChips/TaskLinkChips.
 import {useTypedSelector} from "@/store";
 import {selectNoteTextWidth} from "@/slice/displayPreferenceSlice.ts";
 import cn from "classnames";
+import {useMentionCandidatesOfNote} from "./useMentionCandidatesOfNote";
 import NoteTextWidthButton from "@/components/note-editor/note-editor-body/note-text-width-button/NoteTextWidthButton.tsx";
 
 const NoteEditorBody: React.FC = () => {
     const {t} = useTranslation();
     const {workspace, doc, flushNow, registerEditor, setTaskTags} = useNoteEditorContext();
+    const mentionCandidates = useMentionCandidatesOfNote();
     const noteTextWidth = useTypedSelector(selectNoteTextWidth);
 
     const extensions = useMemo(() => [
@@ -34,6 +36,7 @@ const NoteEditorBody: React.FC = () => {
             workspaceIdForImages={workspace?.workspaceId}
             workspaceForTaskLinks={workspace}
             extensions={extensions}
+            mentionCandidates={mentionCandidates}
             actionBarEndContent={<NoteTextWidthButton/>}
             onSettle={flushNow}
             actionBarClassName={styles.actionBarClassName}

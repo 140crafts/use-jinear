@@ -8,7 +8,11 @@ import type {WorkspaceDto} from "@/be/jinear-core";
 import ActionBar, {type TipTapActionBarMode} from "./actionBar/ActionBar";
 import {CRDT_FIELD} from "./crdt/constants";
 import {buildEditorExtensions} from "./editorExtensions";
+import type {MentionCandidate} from "./mention/MentionCandidate";
+import MentionPicker from "./mention/mentionPicker/MentionPicker";
+import {MentionSuggestion} from "./mention/MentionSuggestion";
 import {useCurrentUsernamesInMentions} from "./mention/useCurrentUsernamesInMentions";
+import {useMentionPickerContent} from "./mention/useMentionPickerContent";
 import styles from "./Tiptap.module.css";
 
 export interface ICollaborativeRichTextRef {
@@ -35,7 +39,8 @@ interface CollaborativeRichTextProps {
     /** Called on blur so the transport can force a settle flush (HTML included). */
     onSettle?: () => void;
     actionBarClassName?: string;
-    withOutlineOnFocus?: boolean
+    withOutlineOnFocus?: boolean;
+    mentionCandidates?: MentionCandidate[];
 }
 
 const CollaborativeRichText = (
@@ -54,7 +59,8 @@ const CollaborativeRichText = (
         onHtml,
         onSettle,
         actionBarClassName,
-        withOutlineOnFocus = true
+        withOutlineOnFocus = true,
+        mentionCandidates
     }: CollaborativeRichTextProps,
     ref: any
 ) => {
@@ -76,7 +82,8 @@ const CollaborativeRichText = (
                     document: doc,
                     field: CRDT_FIELD
                 }),
-                ...extensions
+                ...extensions,
+                MentionSuggestion
             ],
             editable,
             onUpdate({editor}) {
@@ -89,6 +96,7 @@ const CollaborativeRichText = (
         [doc]
     );
     useCurrentUsernamesInMentions(editor);
+    const mentionPickerContent = useMentionPickerContent(editor, mentionCandidates);
 
     useImperativeHandle(ref, () => ({
         getHTML: () => editor?.getHTML(),
@@ -109,6 +117,7 @@ const CollaborativeRichText = (
                 />
             )}
             <EditorContent editor={editor} className={editorWrapperClassName}/>
+            {editor && mentionPickerContent && <MentionPicker editor={editor} pickerContent={mentionPickerContent}/>}
         </div>
     );
 };
