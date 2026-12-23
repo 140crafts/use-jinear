@@ -6,10 +6,10 @@ import type {OauthConnectionDto} from "@/model/be/jinear-core";
 import {useRetrieveOauthConnectionsQuery, useRevokeOauthConnectionMutation} from "@/store/api/oauthApi";
 import {changeLoadingModalVisibility} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
+import {retrieveIconOfConnectedClient} from "@/util/connectedClientIcon";
 import {calculateDateDiff} from "@/util/DateHelper";
 import {format} from "date-fns";
 import React, {useEffect} from "react";
-import {LuBot} from "react-icons/lu";
 import styles from "./ConnectedAssistantList.module.css";
 
 const ConnectedAssistantList: React.FC = () => {
@@ -46,9 +46,9 @@ const ConnectedAssistantList: React.FC = () => {
             {connectionsResponse?.data?.map((connection) => (
                 <AccountAccessRow
                     key={connection.oauthConnectionId}
-                    icon={LuBot}
+                    icon={retrieveIconOfConnectedClient(connection.clientName || connection.clientDisplayHost)}
                     title={connection.clientDisplayHost}
-                    detailCells={[{label: connection.clientName, canWrap: true}]}
+                    detailCells={[{label: connection.clientName, wrap: "betweenWords"}]}
                     lastActivityCell={retrieveLastUsedCell(connection)}
                 >
                     <Button

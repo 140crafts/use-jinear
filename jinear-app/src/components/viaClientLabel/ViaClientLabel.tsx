@@ -1,6 +1,6 @@
 import useTranslation from "@/locales/useTranslation";
+import {retrieveIconOfConnectedClient} from "@/util/connectedClientIcon";
 import React from "react";
-import {LuBot} from "react-icons/lu";
 import styles from "./ViaClientLabel.module.css";
 
 interface ViaClientLabelProps {
@@ -12,7 +12,7 @@ const ViaClientLabel: React.FC<ViaClientLabelProps> = ({clientName}) => {
 
     return (
         <span className={styles.container}>
-            <LuBot className={styles.icon}/>
+            {React.createElement(retrieveIconOfConnectedClient(clientName), {className: styles.icon})}
             {t("viaClientLabel").replace("${clientName}", () => clientName)}
         </span>
     );

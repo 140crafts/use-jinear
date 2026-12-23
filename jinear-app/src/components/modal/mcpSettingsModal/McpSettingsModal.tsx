@@ -21,7 +21,7 @@ const McpSettingsModal: React.FC<McpSettingsModalProps> = ({}) => {
   return (
     <Modal
       visible={visible}
-      width={isMobile ? "fullscreen" : "medium-fixed"}
+      width={isMobile ? "fullscreen" : "xlarge"}
       title={t("mcpConnectionsTitle")}
       hasTitleCloseButton={true}
       requestClose={close}

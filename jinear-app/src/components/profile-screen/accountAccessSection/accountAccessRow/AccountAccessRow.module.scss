@@ -34,7 +34,12 @@
   white-space: nowrap;
 }
 
-.cellThatCanWrap {
+.betweenWords {
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.anywhere {
   overflow-wrap: anywhere;
   white-space: normal;
 }

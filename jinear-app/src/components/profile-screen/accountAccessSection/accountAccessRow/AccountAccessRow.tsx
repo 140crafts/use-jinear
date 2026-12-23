@@ -6,7 +6,7 @@ import styles from "./AccountAccessRow.module.scss";
 export interface AccountAccessCell {
     label?: string | null;
     tooltip?: string;
-    canWrap?: boolean;
+    wrap?: "betweenWords" | "anywhere";
 }
 
 interface AccountAccessRowProps {
@@ -34,8 +34,8 @@ const AccountAccessRow: React.FC<AccountAccessRowProps> = ({
                     <span className={cn(styles.title, "single-line")}>{title}</span>
                 </div>
             </td>
-            {detailCells.map(({label, tooltip, canWrap}, index) => (
-                <td key={index} className={cn(styles.detailCell, canWrap && styles.cellThatCanWrap)}>
+            {detailCells.map(({label, tooltip, wrap}, index) => (
+                <td key={index} className={cn(styles.detailCell, wrap && styles[wrap])}>
                     <span data-tooltip={tooltip}>{label}</span>
                 </td>
             ))}

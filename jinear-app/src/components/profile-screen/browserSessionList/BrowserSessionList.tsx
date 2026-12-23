@@ -102,7 +102,7 @@ const BrowserSessionList: React.FC = () => {
                     key={session.sessionInfoId}
                     icon={isUserAgentOfMobileDevice(session.userAgent) ? LuSmartphone : LuMonitor}
                     title={retrieveBrowserAndOperatingSystemOfUserAgent(session.userAgent) || t("accountSessionUnknownDevice")}
-                    detailCells={[{label: session.remoteAddr, canWrap: true}, retrieveLoginCell(session)]}
+                    detailCells={[{label: session.remoteAddr, wrap: "anywhere"}, retrieveLoginCell(session)]}
                     lastActivityCell={retrieveLastActiveCell(session)}
                     actionIsAlwaysVisible={session.currentSession}
                 >
