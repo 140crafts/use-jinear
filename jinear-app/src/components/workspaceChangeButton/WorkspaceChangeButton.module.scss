@@ -7,7 +7,7 @@
 
 .label {
   display: block;
-  max-width: 45px;
+  max-width: 90px;
   font-weight: 600;
 }
 
@@ -19,15 +19,42 @@
   margin-right: -0.75rem;
 }
 
-@media (min-width: $mobile-s) {
-  .label {
-    max-width: 35px;
-  }
+.workspacePictureOrFirstLetter {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-1);
+  font-weight: 700;
 }
 
-@media (min-width: $mobile-m) {
-  .label {
-    max-width: 90px;
+.workspacePicture {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: var(--border-radius) !important;
+}
+
+.workspacePictureImage {
+  border: none;
+  border-radius: var(--border-radius);
+}
+
+@media (max-width: $mobile-m - 1px) {
+  .button {
+    width: 38px;
+    min-width: 26px !important;
+    min-height: 29px;
+    padding: 0 !important;
+  }
+  .workspacePictureOrFirstLetter {
+    display: flex;
+  }
+  .label,
+  .iconContainer {
+    display: none;
   }
 }
 
