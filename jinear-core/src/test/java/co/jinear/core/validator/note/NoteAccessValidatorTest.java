@@ -332,6 +332,54 @@ class NoteAccessValidatorTest extends BaseTest {
         verify(notebookRetrieveService, times(1)).retrieveOptional(OTHER_NOTEBOOK_ID);
     }
 
+    @Test
+    void should_have_note_access_as_a_workspace_member_who_can_read_the_notebook() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, NOTEBOOK_ID, WORKSPACE_ID);
+        NotebookDto notebookDto = buildNotebook(NOTEBOOK_ID, WORKSPACE_ID);
+        when(workspaceValidator.isAccountWorkspaceMember(VIEWER_ID, WORKSPACE_ID)).thenReturn(true);
+        when(notebookRetrieveService.retrieveOptional(NOTEBOOK_ID)).thenReturn(Optional.of(notebookDto));
+        when(notebookAccessValidator.hasAccess(VIEWER_ID, notebookDto)).thenReturn(true);
+
+        boolean hasNoteAccess = noteAccessValidator.hasNoteAccess(VIEWER_ID, noteDto);
+
+        assertThat(hasNoteAccess).isTrue();
+    }
+
+    @Test
+    void should_have_no_note_access_without_notebook_access() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, NOTEBOOK_ID, WORKSPACE_ID);
+        NotebookDto notebookDto = buildNotebook(NOTEBOOK_ID, WORKSPACE_ID);
+        when(workspaceValidator.isAccountWorkspaceMember(VIEWER_ID, WORKSPACE_ID)).thenReturn(true);
+        when(notebookRetrieveService.retrieveOptional(NOTEBOOK_ID)).thenReturn(Optional.of(notebookDto));
+        when(notebookAccessValidator.hasAccess(VIEWER_ID, notebookDto)).thenReturn(false);
+
+        boolean hasNoteAccess = noteAccessValidator.hasNoteAccess(VIEWER_ID, noteDto);
+
+        assertThat(hasNoteAccess).isFalse();
+    }
+
+    @Test
+    void should_have_no_note_access_after_leaving_the_workspace_even_as_the_note_owner() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, NOTEBOOK_ID, WORKSPACE_ID);
+        when(workspaceValidator.isAccountWorkspaceMember(NOTE_OWNER_ID, WORKSPACE_ID)).thenReturn(false);
+
+        boolean hasNoteAccess = noteAccessValidator.hasNoteAccess(NOTE_OWNER_ID, noteDto);
+
+        assertThat(hasNoteAccess).isFalse();
+        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+    }
+
+    @Test
+    void should_have_no_note_access_to_the_draft_of_another_member() {
+        NoteDto noteDto = buildNote(NOTE_OWNER_ID, null, WORKSPACE_ID);
+        when(workspaceValidator.isAccountWorkspaceMember(VIEWER_ID, WORKSPACE_ID)).thenReturn(true);
+
+        boolean hasNoteAccess = noteAccessValidator.hasNoteAccess(VIEWER_ID, noteDto);
+
+        assertThat(hasNoteAccess).isFalse();
+        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+    }
+
     private NoteDto buildNote(String ownerId, String notebookId, String workspaceId) {
         NoteDto noteDto = new NoteDto();
         noteDto.setNoteId(NOTE_ID);

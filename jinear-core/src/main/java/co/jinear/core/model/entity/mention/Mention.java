@@ -44,4 +44,7 @@ public class Mention extends BaseEntity {
     @Convert(converter = MentionNotificationStateConverter.class)
     @Column(name = "notification_state")
     private MentionNotificationState notificationState;
+
+    @Column(name = "mention_count_before_change")
+    private Long mentionCountBeforeChange;
 }

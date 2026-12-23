@@ -13,6 +13,7 @@ import co.jinear.core.service.mcp.analytics.McpRetentionService;
 import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.media.MediaUploadActivityService;
+import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
 import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
@@ -70,6 +71,8 @@ class ScheduledJobManagerTest extends BaseTest {
     private OauthRetentionService oauthRetentionService;
     @Mock
     private InstanceReportSendManager instanceReportSendManager;
+    @Mock
+    private NoteMentionNotifyService noteMentionNotifyService;
 
     private ScheduledJobManager scheduledJobManager;
 
@@ -87,8 +90,16 @@ class ScheduledJobManagerTest extends BaseTest {
                 materialFtsRefreshService,
                 mcpRetentionService,
                 oauthRetentionService,
-                instanceReportSendManager
+                instanceReportSendManager,
+                noteMentionNotifyService
         );
+    }
+
+    @Test
+    void should_notify_pending_note_mentions() {
+        scheduledJobManager.notifyPendingNoteMentions();
+
+        verify(noteMentionNotifyService).notifyPendingMentionsOfNotesNotBeingEdited();
     }
 
     @Test

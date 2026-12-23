@@ -6,6 +6,7 @@ import co.jinear.core.manager.mcp.McpProtocolManager;
 import co.jinear.core.manager.mcp.tool.McpToolRegistry;
 import co.jinear.core.model.entity.mcp.McpToolCallLog;
 import co.jinear.core.model.enumtype.mcp.McpToolCallStatus;
+import co.jinear.core.model.enumtype.mention.MentionNotificationState;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import co.jinear.core.repository.mcp.McpToolCallLogRepository;
@@ -208,7 +209,7 @@ class McpControllerIT extends BaseIT {
     @Test
     @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
     @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_mention_add.sql")
-    void should_keep_a_mention_in_a_note_written_and_read_by_an_agent() {
+    void should_keep_a_mention_in_a_note_written_by_an_agent_and_save_it_as_pending() {
         String token = ownerToken(OWNER_SCOPES);
         String mention = McpMentionDescriptions.MENTION_HTML.replace("ACCOUNT_ID", MENTIONED_ACCOUNT_ID);
         String createNoteArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "title", "Release plan", "body", "<p>Ask " + mention + "</p>"));
@@ -219,7 +220,9 @@ class McpControllerIT extends BaseIT {
         JsonNode read = postWithToken(token, toolCall("get_note", getNoteArguments)).getResponseBody();
 
         String noteBody = read.at("/result/structuredContent/note/body").asString();
+        List<Integer> mentionStates = jdbcTemplate.queryForList("SELECT notification_state FROM mention WHERE source_id = ?", Integer.class, noteId);
         assertThat(noteBody).isEqualTo("<p>Ask " + mention + "</p>");
+        assertThat(mentionStates).containsExactly(MentionNotificationState.PENDING.getValue());
         awaitCallLog("create_note", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
         awaitCallLog("get_note", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
     }

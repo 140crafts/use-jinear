@@ -27,7 +27,7 @@ public class RichTextMentionConverter {
                 .collect(Collectors.toSet());
     }
 
-    private Map<String, Long> countMentionsByAccountId(String html) {
+    public Map<String, Long> countMentionsByAccountId(String html) {
         if (StringUtils.isBlank(html)) {
             return Map.of();
         }

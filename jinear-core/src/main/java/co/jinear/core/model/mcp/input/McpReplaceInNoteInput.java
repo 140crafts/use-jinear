@@ -19,6 +19,6 @@ public class McpReplaceInNoteInput extends McpNoteScopedInput {
 
     @NotNull
     @Size(max = McpInputDescriptions.NOTE_BODY_MAX_LENGTH)
-    @McpField("HTML to put in its place. Empty removes oldText." + McpMentionDescriptions.WRITE_MENTION)
+    @McpField("HTML to put in its place. Empty removes oldText." + McpMentionDescriptions.WRITE_MENTION_IN_NOTE)
     private String newText;
 }

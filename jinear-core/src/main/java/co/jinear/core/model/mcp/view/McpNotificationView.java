@@ -13,7 +13,7 @@ public class McpNotificationView implements McpToolPayload {
     @McpField("Notification id.")
     private String notificationId;
 
-    @McpField("What the notification is about, for example TASK_CHANGE_ASSIGNEE, TASK_NEW_COMMENT, TASK_COMMENT_MENTION, TASK_DESCRIPTION_MENTION or TASK_REMINDER.")
+    @McpField("What the notification is about, for example TASK_CHANGE_ASSIGNEE, TASK_NEW_COMMENT, TASK_COMMENT_MENTION, TASK_DESCRIPTION_MENTION, NOTE_MENTION or TASK_REMINDER.")
     private String type;
 
     @McpField("Notification title.")

@@ -431,7 +431,7 @@
         },
         "body" : {
           "type" : "string",
-          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text."
+          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text. Each new mention notifies the person if they can open the note, after the note has no edits for about two minutes. In a note with no notebook, it notifies after the note moves to a notebook."
         },
         "position" : {
           "type" : "string",
@@ -616,7 +616,7 @@
         },
         "body" : {
           "type" : "string",
-          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text."
+          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text. Each new mention notifies the person if they can open the note, after the note has no edits for about two minutes. In a note with no notebook, it notifies after the note moves to a notebook."
         },
         "notebookId" : {
           "type" : "string",
@@ -2902,7 +2902,7 @@
               },
               "type" : {
                 "type" : "string",
-                "description" : "What the notification is about, for example TASK_CHANGE_ASSIGNEE, TASK_NEW_COMMENT, TASK_COMMENT_MENTION, TASK_DESCRIPTION_MENTION or TASK_REMINDER."
+                "description" : "What the notification is about, for example TASK_CHANGE_ASSIGNEE, TASK_NEW_COMMENT, TASK_COMMENT_MENTION, TASK_DESCRIPTION_MENTION, NOTE_MENTION or TASK_REMINDER."
               },
               "title" : {
                 "type" : "string",
@@ -4378,7 +4378,7 @@
         },
         "newText" : {
           "type" : "string",
-          "description" : "HTML to put in its place. Empty removes oldText. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text."
+          "description" : "HTML to put in its place. Empty removes oldText. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text. Each new mention notifies the person if they can open the note, after the note has no edits for about two minutes. In a note with no notebook, it notifies after the note moves to a notebook."
         }
       },
       "required" : [ "workspaceId", "noteId", "oldText", "newText" ],

@@ -1,6 +1,7 @@
 package co.jinear.core.service.mention;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.mention.MentionReachOutVoConverter;
 import co.jinear.core.converter.richtext.RichTextMentionConverter;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.CommentDto;
@@ -8,6 +9,7 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.mention.MentionNotificationState;
 import co.jinear.core.model.enumtype.mention.MentionSourceType;
 import co.jinear.core.model.vo.mention.InitializeMentionVo;
+import co.jinear.core.model.vo.mention.MentionReachOutVo;
 import co.jinear.core.model.vo.mention.TaskMentionVo;
 import co.jinear.core.service.richtext.RichTextRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -40,7 +42,9 @@ class TaskMentionServiceTest extends BaseTest {
     @Mock
     private TaskAccessValidator taskAccessValidator;
     @Mock
-    private TaskMentionReachOutService taskMentionReachOutService;
+    private MentionReachOutVoConverter mentionReachOutVoConverter;
+    @Mock
+    private MentionReachOutService mentionReachOutService;
     @Mock
     private MentionOperationService mentionOperationService;
 
@@ -52,20 +56,23 @@ class TaskMentionServiceTest extends BaseTest {
                 new RichTextMentionConverter(),
                 richTextRetrieveService,
                 taskAccessValidator,
-                taskMentionReachOutService,
+                mentionReachOutVoConverter,
+                mentionReachOutService,
                 mentionOperationService
         );
     }
 
     @Test
     void should_notify_and_save_the_mention_of_a_new_task() {
+        MentionReachOutVo mentionReachOutVo = new MentionReachOutVo();
+        when(mentionReachOutVoConverter.mapTaskMention(any(TaskMentionVo.class))).thenReturn(mentionReachOutVo);
         TaskDto taskDto = buildTask(mentionOf(BOB));
         when(taskAccessValidator.hasTaskAccess(BOB, taskDto)).thenReturn(true);
 
         taskMentionService.saveAndNotifyMentionsOfNewTask(ADA, SESSION_ID, taskDto);
 
         InitializeMentionVo saved = captureSavedMention();
-        verify(taskMentionReachOutService).notifyMentionedAccount(eq(BOB), any(TaskMentionVo.class));
+        verify(mentionReachOutService).notifyMentionedAccount(eq(BOB), eq(mentionReachOutVo));
         assertThat(saved.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(saved.getSourceType()).isEqualTo(MentionSourceType.TASK_DESCRIPTION);
         assertThat(saved.getSourceId()).isEqualTo(TASK_ID);
@@ -84,7 +91,7 @@ class TaskMentionServiceTest extends BaseTest {
 
         InitializeMentionVo saved = captureSavedMention();
         assertThat(saved.getNotificationState()).isEqualTo(MentionNotificationState.NO_ACCESS);
-        verifyNoInteractions(taskMentionReachOutService);
+        verifyNoInteractions(mentionReachOutService);
     }
 
     @Test
@@ -93,7 +100,7 @@ class TaskMentionServiceTest extends BaseTest {
 
         taskMentionService.saveAndNotifyMentionsOfNewTask(ADA, SESSION_ID, taskDto);
 
-        verifyNoInteractions(taskAccessValidator, taskMentionReachOutService, mentionOperationService);
+        verifyNoInteractions(taskAccessValidator, mentionReachOutService, mentionOperationService);
     }
 
     @Test
@@ -103,7 +110,7 @@ class TaskMentionServiceTest extends BaseTest {
 
         taskMentionService.saveAndNotifyMentionsAddedToDescription(ADA, SESSION_ID, before, after);
 
-        verifyNoInteractions(taskAccessValidator, taskMentionReachOutService, mentionOperationService);
+        verifyNoInteractions(taskAccessValidator, mentionReachOutService, mentionOperationService);
     }
 
     @Test
@@ -125,7 +132,7 @@ class TaskMentionServiceTest extends BaseTest {
 
         taskMentionService.saveAndNotifyMentionsOfNewTask(ADA, SESSION_ID, taskDto);
 
-        verifyNoInteractions(taskAccessValidator, taskMentionReachOutService, mentionOperationService);
+        verifyNoInteractions(taskAccessValidator, mentionReachOutService, mentionOperationService);
     }
 
     @Test

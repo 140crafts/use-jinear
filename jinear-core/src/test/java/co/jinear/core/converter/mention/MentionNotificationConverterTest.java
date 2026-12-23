@@ -1,15 +1,13 @@
 package co.jinear.core.converter.mention;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.task.TaskTagConverter;
-import co.jinear.core.converter.task.TaskUrlConverter;
-import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.localestring.LocaleStringType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.mention.MentionSourceType;
 import co.jinear.core.model.enumtype.notification.NotificationType;
 import co.jinear.core.model.vo.mail.GenericInfoWithSubInfoMailWithCtaButtonVo;
-import co.jinear.core.model.vo.mention.TaskMentionNotificationVo;
+import co.jinear.core.model.vo.mention.MentionNotificationVo;
+import co.jinear.core.model.vo.mention.MentionReachOutVo;
 import co.jinear.core.model.vo.notification.NotificationSendVo;
 import co.jinear.core.service.mail.LocaleStringService;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,38 +17,35 @@ import org.mockito.Mock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
-class TaskMentionNotificationConverterTest extends BaseTest {
+class MentionNotificationConverterTest extends BaseTest {
 
     private static final String TASK_TAG = "jit-12";
     private static final String TASK_URL = "https://app.jinear.test/jinear-it/task/jit-12";
 
     @Mock
     private LocaleStringService localeStringService;
-    @Mock
-    private TaskTagConverter taskTagConverter;
-    @Mock
-    private TaskUrlConverter taskUrlConverter;
 
-    private TaskMentionNotificationConverter taskMentionNotificationConverter;
-    private TaskDto taskDto;
+    private MentionNotificationConverter mentionNotificationConverter;
+    private MentionReachOutVo mentionReachOutVo;
 
     @BeforeEach
     void setUp() {
-        taskMentionNotificationConverter = new TaskMentionNotificationConverter(localeStringService, taskTagConverter, taskUrlConverter);
-        taskDto = new TaskDto();
-        taskDto.setTaskId("task-1");
-        taskDto.setTeamId("team-1");
-        taskDto.setWorkspaceId("workspace-1");
-        taskDto.setTitle("Write release notes");
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn(TASK_TAG);
-        when(taskUrlConverter.taskUrl(taskDto)).thenReturn(TASK_URL);
+        mentionNotificationConverter = new MentionNotificationConverter(localeStringService);
+        mentionReachOutVo = new MentionReachOutVo();
+        mentionReachOutVo.setWorkspaceId("workspace-1");
+        mentionReachOutVo.setTeamId("team-1");
+        mentionReachOutVo.setTaskId("task-1");
+        mentionReachOutVo.setTaskTag(TASK_TAG);
+        mentionReachOutVo.setText("[jit-12] Write release notes");
+        mentionReachOutVo.setUrl(TASK_URL);
+        mentionReachOutVo.setMentionedBySessionId("session-1");
     }
 
     @Test
     void should_map_notification_of_a_description_mention() {
         when(localeStringService.retrieveLocalString(LocaleStringType.TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION, LocaleType.TR)).thenReturn("${mentionedByUsername} mentioned you");
 
-        NotificationSendVo notificationSendVo = taskMentionNotificationConverter.mapToNotificationSendVo(buildVo(MentionSourceType.TASK_DESCRIPTION, "ada", true));
+        NotificationSendVo notificationSendVo = mentionNotificationConverter.mapToNotificationSendVo(buildVo(MentionSourceType.TASK_DESCRIPTION, "ada", true));
 
         assertThat(notificationSendVo.getAccountId()).isEqualTo("account-bob");
         assertThat(notificationSendVo.getWorkspaceId()).isEqualTo("workspace-1");
@@ -69,10 +64,10 @@ class TaskMentionNotificationConverterTest extends BaseTest {
 
     @Test
     void should_map_a_silent_notification_of_a_comment_mention_and_leave_user_text_as_it_is() {
-        taskDto.setTitle("100% ${mentionedByUsername}");
+        mentionReachOutVo.setText("[jit-12] 100% ${mentionedByUsername}");
         when(localeStringService.retrieveLocalString(LocaleStringType.TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT, LocaleType.TR)).thenReturn("${mentionedByUsername} mentioned you in a comment");
 
-        NotificationSendVo notificationSendVo = taskMentionNotificationConverter.mapToNotificationSendVo(buildVo(MentionSourceType.TASK_COMMENT, "${mentionedByUsername}", false));
+        NotificationSendVo notificationSendVo = mentionNotificationConverter.mapToNotificationSendVo(buildVo(MentionSourceType.TASK_COMMENT, "${mentionedByUsername}", false));
 
         assertThat(notificationSendVo.getTitle()).isEqualTo("${mentionedByUsername} mentioned you in a comment");
         assertThat(notificationSendVo.getText()).isEqualTo("[jit-12] 100% ${mentionedByUsername}");
@@ -86,7 +81,7 @@ class TaskMentionNotificationConverterTest extends BaseTest {
         when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_SUBTEXT_VISIT_TASK_PAGE_TO_GET_MORE_DETAIL, LocaleType.TR)).thenReturn("Visit the task");
         when(localeStringService.retrieveLocalString(LocaleStringType.WORKSPACE_ACTIVITY_NOTIFICATION_CTA_LABEL, LocaleType.TR)).thenReturn("Go to task");
 
-        GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = taskMentionNotificationConverter.mapToMailVo(buildVo(MentionSourceType.TASK_COMMENT, "ada", true));
+        GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = mentionNotificationConverter.mapToMailVo(buildVo(MentionSourceType.TASK_COMMENT, "ada", true));
 
         assertThat(mailVo.getEmail()).isEqualTo("bob@jinear.test");
         assertThat(mailVo.getPreferredLocale()).isEqualTo(LocaleType.TR);
@@ -98,16 +93,39 @@ class TaskMentionNotificationConverterTest extends BaseTest {
         assertThat(mailVo.getHref()).isEqualTo(TASK_URL);
     }
 
-    private TaskMentionNotificationVo buildVo(MentionSourceType sourceType, String mentionedByUsername, boolean hasPushNotificationPermission) {
-        TaskMentionNotificationVo taskMentionNotificationVo = new TaskMentionNotificationVo();
-        taskMentionNotificationVo.setTaskDto(taskDto);
-        taskMentionNotificationVo.setSourceType(sourceType);
-        taskMentionNotificationVo.setMentionedAccountId("account-bob");
-        taskMentionNotificationVo.setMentionedAccountEmail("bob@jinear.test");
-        taskMentionNotificationVo.setMentionedAccountLocaleType(LocaleType.TR);
-        taskMentionNotificationVo.setHasPushNotificationPermission(hasPushNotificationPermission);
-        taskMentionNotificationVo.setMentionedByUsername(mentionedByUsername);
-        taskMentionNotificationVo.setMentionedBySessionId("session-1");
-        return taskMentionNotificationVo;
+    @Test
+    void should_map_notification_and_mail_of_a_mention_in_a_note_without_a_title() {
+        mentionReachOutVo.setTeamId(null);
+        mentionReachOutVo.setTaskId(null);
+        mentionReachOutVo.setTaskTag(null);
+        mentionReachOutVo.setText(" ");
+        when(localeStringService.retrieveLocalString(LocaleStringType.NOTE_MENTION_NOTIFICATION_TITLE, LocaleType.TR)).thenReturn("${mentionedByUsername} mentioned you in a note");
+        when(localeStringService.retrieveLocalString(LocaleStringType.NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE, LocaleType.TR)).thenReturn("Untitled");
+        when(localeStringService.retrieveLocalString(LocaleStringType.NOTE_MENTION_NOTIFICATION_SUBTEXT, LocaleType.TR)).thenReturn("Visit the note");
+        when(localeStringService.retrieveLocalString(LocaleStringType.NOTE_MENTION_NOTIFICATION_CTA_LABEL, LocaleType.TR)).thenReturn("Go to note");
+        MentionNotificationVo mentionNotificationVo = buildVo(MentionSourceType.NOTE, "ada", true);
+
+        NotificationSendVo notificationSendVo = mentionNotificationConverter.mapToNotificationSendVo(mentionNotificationVo);
+        GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = mentionNotificationConverter.mapToMailVo(mentionNotificationVo);
+
+        assertThat(notificationSendVo.getTitle()).isEqualTo("ada mentioned you in a note");
+        assertThat(notificationSendVo.getText()).isEqualTo("Untitled");
+        assertThat(notificationSendVo.getTaskId()).isNull();
+        assertThat(notificationSendVo.getNotificationType()).isEqualTo(NotificationType.NOTE_MENTION);
+        assertThat(mailVo.getMailBodyText()).isEqualTo("Untitled");
+        assertThat(mailVo.getMailBodySubtext()).isEqualTo("Visit the note");
+        assertThat(mailVo.getCtaLabel()).isEqualTo("Go to note");
+    }
+
+    private MentionNotificationVo buildVo(MentionSourceType sourceType, String mentionedByUsername, boolean hasPushNotificationPermission) {
+        mentionReachOutVo.setSourceType(sourceType);
+        MentionNotificationVo mentionNotificationVo = new MentionNotificationVo();
+        mentionNotificationVo.setMentionReachOutVo(mentionReachOutVo);
+        mentionNotificationVo.setMentionedAccountId("account-bob");
+        mentionNotificationVo.setMentionedAccountEmail("bob@jinear.test");
+        mentionNotificationVo.setMentionedAccountLocaleType(LocaleType.TR);
+        mentionNotificationVo.setHasPushNotificationPermission(hasPushNotificationPermission);
+        mentionNotificationVo.setMentionedByUsername(mentionedByUsername);
+        return mentionNotificationVo;
     }
 }

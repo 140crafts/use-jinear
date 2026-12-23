@@ -8,7 +8,8 @@ import lombok.Getter;
 public enum MentionSourceType {
 
     TASK_DESCRIPTION(0),
-    TASK_COMMENT(1);
+    TASK_COMMENT(1),
+    NOTE(2);
 
     private final int value;
 }

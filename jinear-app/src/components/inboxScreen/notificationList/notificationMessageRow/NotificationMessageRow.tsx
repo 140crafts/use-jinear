@@ -50,6 +50,7 @@ const NOTIFICATION_ICON_MAP = {
   TASK_UPDATE_CUSTOM_FIELD: IoReaderOutline,
   TASK_DESCRIPTION_MENTION: IoAtOutline,
   TASK_COMMENT_MENTION: IoAtOutline,
+  NOTE_MENTION: IoAtOutline,
   default: IoNotificationsOutline,
 };
 

@@ -213,4 +213,33 @@
         </rollback>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-611-mention-add-mention_count_before_change-and-pending-index">
+        <addColumn tableName="mention">
+            <column name="mention_count_before_change" type="bigint"/>
+        </addColumn>
+        <createIndex indexName="mention_ix_source_type_notification_state_source_id" tableName="mention">
+            <column name="source_type"/>
+            <column name="notification_state"/>
+            <column name="source_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-611-note-mention-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (127, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_TITLE', 'TR', '${mentionedByUsername} bir notta senden bahsetti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (128, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_TITLE', 'EN', '${mentionedByUsername} mentioned you in a note');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (129, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE', 'TR', 'Başlıksız');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (130, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE', 'EN', 'Untitled');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (131, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_SUBTEXT', 'TR', 'Detaylı bilgi almak için notu ziyaret et.');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (132, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_SUBTEXT', 'EN', 'Visit the note to get more detail.');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (133, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_CTA_LABEL', 'TR', 'Nota Git');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (134, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_CTA_LABEL', 'EN', 'Go To Note');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (127, 128, 129, 130, 131, 132, 133, 134);</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

@@ -20,4 +20,6 @@ public class InitializeMentionVo {
     @Nullable
     private String mentionedBySessionId;
     private MentionNotificationState notificationState;
+    @Nullable
+    private Long mentionCountBeforeChange;
 }

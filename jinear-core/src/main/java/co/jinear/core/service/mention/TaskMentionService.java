@@ -1,5 +1,6 @@
 package co.jinear.core.service.mention;
 
+import co.jinear.core.converter.mention.MentionReachOutVoConverter;
 import co.jinear.core.converter.richtext.RichTextMentionConverter;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.CommentDto;
@@ -7,6 +8,7 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.mention.MentionNotificationState;
 import co.jinear.core.model.enumtype.mention.MentionSourceType;
 import co.jinear.core.model.vo.mention.InitializeMentionVo;
+import co.jinear.core.model.vo.mention.MentionReachOutVo;
 import co.jinear.core.model.vo.mention.TaskMentionVo;
 import co.jinear.core.service.richtext.RichTextRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -28,7 +30,8 @@ public class TaskMentionService {
     private final RichTextMentionConverter richTextMentionConverter;
     private final RichTextRetrieveService richTextRetrieveService;
     private final TaskAccessValidator taskAccessValidator;
-    private final TaskMentionReachOutService taskMentionReachOutService;
+    private final MentionReachOutVoConverter mentionReachOutVoConverter;
+    private final MentionReachOutService mentionReachOutService;
     private final MentionOperationService mentionOperationService;
 
     public void saveAndNotifyMentionsOfNewTask(String performedBy, String performingAccountSessionId, TaskDto taskDto) {
@@ -74,7 +77,8 @@ public class TaskMentionService {
             log.info("Mentioned account has no task access, it is not notified. mentionedAccountId: {}, taskId: {}", mentionedAccountId, taskMentionVo.getTaskDto().getTaskId());
             return MentionNotificationState.NO_ACCESS;
         }
-        taskMentionReachOutService.notifyMentionedAccount(mentionedAccountId, taskMentionVo);
+        MentionReachOutVo mentionReachOutVo = mentionReachOutVoConverter.mapTaskMention(taskMentionVo);
+        mentionReachOutService.notifyMentionedAccount(mentionedAccountId, mentionReachOutVo);
         return MentionNotificationState.NOTIFIED;
     }
 

@@ -12,6 +12,7 @@ import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.media.MediaUploadActivityService;
 import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
 import co.jinear.core.service.mcp.analytics.McpRetentionService;
+import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
@@ -42,6 +43,7 @@ public class ScheduledJobManager {
     private final McpRetentionService mcpRetentionService;
     private final OauthRetentionService oauthRetentionService;
     private final InstanceReportSendManager instanceReportSendManager;
+    private final NoteMentionNotifyService noteMentionNotifyService;
 
     @Async
     @Scheduled(fixedRate = 1440, initialDelay = 10, timeUnit = TimeUnit.MINUTES)
@@ -133,6 +135,12 @@ public class ScheduledJobManager {
     public void processUpcomingReminders() {
         log.info("Process upcoming reminders has started.");
         reminderProcessManager.remindUpcomingJobs();
+    }
+
+    @Async
+    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
+    public void notifyPendingNoteMentions() {
+        noteMentionNotifyService.notifyPendingMentionsOfNotesNotBeingEdited();
     }
 
     @Async
