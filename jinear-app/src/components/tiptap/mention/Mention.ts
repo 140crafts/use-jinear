@@ -1,6 +1,6 @@
 import {type Editor, mergeAttributes, Node} from "@tiptap/core";
 
-const MENTION = "mention";
+export const MENTION = "mention";
 const ACCOUNT_ID_ATTRIBUTE = "data-account-id";
 
 export type UsernamesByAccountId = Record<string, string | null | undefined>;

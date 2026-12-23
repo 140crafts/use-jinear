@@ -2112,6 +2112,11 @@
     "@tiptap/extensions" "^3.23.6"
     "@tiptap/pm" "^3.23.6"
 
+"@tiptap/suggestion@3.23.6":
+  version "3.23.6"
+  resolved "https://registry.yarnpkg.com/@tiptap/suggestion/-/suggestion-3.23.6.tgz#0811d15cf1a660bc7f40d2f9bd368a9bf2975fc5"
+  integrity sha512-YAoI2jctPClcyUhIcpxb1QlrUFG2a1Xsv1gS4tIfgh5KoOuEfGfCoeCq89TKgz/rHeP+ktRhzg1E2E4EY68HEA==
+
 "@tiptap/y-tiptap@^3.0.5":
   version "3.0.5"
   resolved "https://registry.yarnpkg.com/@tiptap/y-tiptap/-/y-tiptap-3.0.5.tgz#771644c5b058f58bf27bf864cb18be85a8923564"

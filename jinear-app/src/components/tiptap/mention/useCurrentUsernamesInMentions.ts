@@ -1,15 +1,14 @@
 import type {Editor} from "@tiptap/core";
 import {useEffect} from "react";
+import {useAllWorkspaceMembers} from "@/hooks/useAllWorkspaceMembers";
 import {useWorkspaceIdOfUrlOrOfPreferredWorkspace} from "@/hooks/useWorkspaceIdOfUrlOrOfPreferredWorkspace";
-import {useRetrieveWorkspaceMembersQuery} from "@/store/api/workspaceMemberApi";
 import {showCurrentUsernamesInMentions} from "./Mention";
 
 export const useCurrentUsernamesInMentions = (editor: Editor | null) => {
-    const workspaceId = useWorkspaceIdOfUrlOrOfPreferredWorkspace() ?? "";
-    const {currentData: workspaceMembersResponse} = useRetrieveWorkspaceMembersQuery({workspaceId}, {skip: !workspaceId});
+    const workspaceId = useWorkspaceIdOfUrlOrOfPreferredWorkspace();
+    const workspaceMembers = useAllWorkspaceMembers(workspaceId);
 
     useEffect(() => {
-        const workspaceMembers = workspaceMembersResponse?.data?.content;
         if (!editor || !workspaceMembers) {
             return;
         }
@@ -17,5 +16,5 @@ export const useCurrentUsernamesInMentions = (editor: Editor | null) => {
             workspaceMembers.map(({accountId, account}) => [accountId, account?.username])
         );
         showCurrentUsernamesInMentions(editor, currentUsernamesByAccountId);
-    }, [editor, workspaceMembersResponse]);
+    }, [editor, workspaceMembers]);
 };

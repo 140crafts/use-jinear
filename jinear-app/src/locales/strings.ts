@@ -7989,6 +7989,10 @@ const translations = {
         en: "All other browsers and devices are logged out. You stay logged in here, and connected assistants stay connected.",
         tr: "Diğer tüm tarayıcı ve cihazlarda oturumunuz kapatılır. Burada girişiniz açık kalır, bağlı asistanların bağlantısı kesilmez."
     },
+    mentionPickerNoAccess: {
+        en: "Has no access",
+        tr: "Erişimi yok"
+    },
 
 };
 
