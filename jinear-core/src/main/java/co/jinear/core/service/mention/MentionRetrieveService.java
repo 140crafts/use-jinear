@@ -29,7 +29,7 @@ public class MentionRetrieveService {
     }
 
     public List<MentionDto> retrievePendingMentionsInNotebookNotesLastEditedBefore(Date lastEditedBefore) {
-        log.info("Retrieve pending mentions in notebook notes has started. lastEditedBefore: {}", lastEditedBefore);
+        log.debug("Retrieve pending mentions in notebook notes has started. lastEditedBefore: {}", lastEditedBefore);
         return mentionRepository.findAllInNotebookNotesLastEditedBefore(MentionSourceType.NOTE, MentionNotificationState.PENDING, lastEditedBefore)
                 .stream()
                 .map(mentionConverter::map)

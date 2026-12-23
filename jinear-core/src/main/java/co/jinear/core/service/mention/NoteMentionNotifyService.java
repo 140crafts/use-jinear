@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class NoteMentionNotifyService {
 
-    private static final int MINUTES_WITHOUT_AN_EDIT = 2;
+    private static final int SECONDS_WITHOUT_AN_EDIT = 30;
     private static final String NOTIFY_LOCK_KEY = "pending-note-mentions";
 
     private final LockService lockService;
@@ -47,7 +47,7 @@ public class NoteMentionNotifyService {
             return;
         }
         try {
-            Date lastEditedBefore = DateHelper.substractMinutes(DateHelper.now(), MINUTES_WITHOUT_AN_EDIT);
+            Date lastEditedBefore = DateHelper.substractSeconds(DateHelper.now(), SECONDS_WITHOUT_AN_EDIT);
             List<MentionDto> pendingMentions = mentionRetrieveService.retrievePendingMentionsInNotebookNotesLastEditedBefore(lastEditedBefore);
             Map<String, List<MentionDto>> pendingMentionsByNoteId = pendingMentions.stream()
                     .collect(Collectors.groupingBy(MentionDto::getSourceId));

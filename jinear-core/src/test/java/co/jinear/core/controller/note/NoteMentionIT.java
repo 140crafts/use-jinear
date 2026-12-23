@@ -42,14 +42,14 @@ class NoteMentionIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_notify_only_after_the_note_has_no_edits_for_two_minutes() {
+    void should_notify_only_after_the_note_has_no_edits_for_thirty_seconds() {
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask " + MENTION + "</p>");
 
         noteMentionNotifyService.notifyPendingMentionsOfNotesNotBeingEdited();
         List<Integer> statesWhileTyping = retrieveMentionStates();
         List<Map<String, Object>> notificationsWhileTyping = retrieveNotifications();
-        notifyAfterTwoMinutesWithoutAnEdit(ROOT_RICH_TEXT_ID);
-        notifyAfterTwoMinutesWithoutAnEdit(ROOT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(ROOT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(ROOT_RICH_TEXT_ID);
 
         List<Map<String, Object>> notifications = retrieveNotifications();
         assertThat(statesWhileTyping).containsExactly(PENDING);
@@ -69,7 +69,7 @@ class NoteMentionIT extends BaseIT {
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask " + MENTION + "</p>");
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask nobody</p>");
 
-        notifyAfterTwoMinutesWithoutAnEdit(ROOT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(ROOT_RICH_TEXT_ID);
 
         assertThat(retrieveMentionStates()).containsExactly(NO_NEW_MENTION);
         assertThat(retrieveNotifications()).isEmpty();
@@ -78,13 +78,13 @@ class NoteMentionIT extends BaseIT {
     @Test
     void should_notify_again_for_one_more_mention_but_not_for_a_moved_one() {
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask " + MENTION + "</p>");
-        notifyAfterTwoMinutesWithoutAnEdit(ROOT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(ROOT_RICH_TEXT_ID);
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask</p>");
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask</p><p>" + MENTION + "</p>");
-        notifyAfterTwoMinutesWithoutAnEdit(ROOT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(ROOT_RICH_TEXT_ID);
         List<Map<String, Object>> notificationsAfterMove = retrieveNotifications();
         saveNote(ROOT_RICH_TEXT_ID, "<p>Ask " + MENTION + "</p><p>" + MENTION + "</p>");
-        notifyAfterTwoMinutesWithoutAnEdit(ROOT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(ROOT_RICH_TEXT_ID);
 
         assertThat(notificationsAfterMove).hasSize(1);
         assertThat(retrieveNotifications()).hasSize(2);
@@ -95,7 +95,7 @@ class NoteMentionIT extends BaseIT {
     void should_not_notify_a_member_who_cannot_open_the_notebook() {
         saveNote(PRIVATE_RICH_TEXT_ID, "<p>Ask " + MENTION + "</p>");
 
-        notifyAfterTwoMinutesWithoutAnEdit(PRIVATE_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(PRIVATE_RICH_TEXT_ID);
 
         assertThat(retrieveMentionStates()).containsExactly(NO_ACCESS);
         assertThat(retrieveNotifications()).isEmpty();
@@ -104,12 +104,12 @@ class NoteMentionIT extends BaseIT {
     @Test
     void should_notify_for_a_draft_only_after_it_moves_to_a_notebook() {
         saveNote(DRAFT_RICH_TEXT_ID, "<p>Ask " + MENTION + "</p>");
-        notifyAfterTwoMinutesWithoutAnEdit(DRAFT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(DRAFT_RICH_TEXT_ID);
         List<Integer> statesAsDraft = retrieveMentionStates();
         List<Map<String, Object>> notificationsAsDraft = retrieveNotifications();
 
         moveDraftToTheWorkspaceNotebook();
-        notifyAfterTwoMinutesWithoutAnEdit(DRAFT_RICH_TEXT_ID);
+        notifyAfterThirtySecondsWithoutAnEdit(DRAFT_RICH_TEXT_ID);
 
         assertThat(statesAsDraft).containsExactly(PENDING);
         assertThat(notificationsAsDraft).isEmpty();
@@ -151,8 +151,8 @@ class NoteMentionIT extends BaseIT {
                 .isOk();
     }
 
-    private void notifyAfterTwoMinutesWithoutAnEdit(String richTextId) {
-        jdbcTemplate.update("UPDATE rich_text SET udate = DATEADD(MINUTE, -3, CURRENT_TIMESTAMP) WHERE rich_text_id = ?", richTextId);
+    private void notifyAfterThirtySecondsWithoutAnEdit(String richTextId) {
+        jdbcTemplate.update("UPDATE rich_text SET udate = DATEADD(SECOND, -40, CURRENT_TIMESTAMP) WHERE rich_text_id = ?", richTextId);
         noteMentionNotifyService.notifyPendingMentionsOfNotesNotBeingEdited();
     }
 

@@ -16,6 +16,84 @@ turning a new feature on, not for keeping the server running.
 
 ---
 
+## v0.1.1692
+
+Nothing has to change before you pull.
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+### After you pull: open the app again
+
+People can now mention each other in tasks, comments and notes. The previous version of the
+app does not know mentions: when it opens a note that has a mention, it deletes the mention
+from the note.
+
+Ask your members to close every Jinear tab and the installed app, and open them again,
+before they use mentions in notes.
+
+**The database updates itself.** Liquibase adds the `mention` table, new columns and
+indexes, and the texts of the mention notifications.
+
+### Rolling back
+
+**A rollback deletes mentions from notes.** The previous version deletes the mentions of
+each note that it opens, and a later upgrade does not bring them back. The rest of the note
+stays. In tasks and comments, a mention stays as plain text.
+
+Pin the previous images of `jinear-core` and `jinear-app`:
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-core:v0.1.1691
+```
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-app:v0.1.1691
+```
+
+The older version cannot read the new types of activity rows. Hide them before it starts:
+
+```bash
+cd ~/jinear
+docker compose stop jinear-core
+docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+UPDATE workspace_activity SET passive_id = 'v0.1.1692-rollback'
+WHERE passive_id IS NULL AND activity_type NOT IN (
+    'ATTACHMENT_ADDED', 'ATTACHMENT_DELETED',
+    'CHECKLIST_INITIALIZED', 'CHECKLIST_ITEM_CHECKED_STATUS_CHANGED',
+    'CHECKLIST_ITEM_INITIALIZED', 'CHECKLIST_ITEM_LABEL_CHANGED',
+    'CHECKLIST_ITEM_REMOVED', 'CHECKLIST_REMOVED',
+    'CHECKLIST_TITLE_CHANGED', 'EDIT_TASK_DESC',
+    'EDIT_TASK_TITLE', 'MEMBER_JOIN',
+    'MEMBER_LEFT', 'MEMBER_REMOVED',
+    'MEMBER_REQUESTED_ACCESS', 'RELATION_INITIALIZED',
+    'RELATION_REMOVED', 'TASK_BOARD_ENTRY_INIT',
+    'TASK_BOARD_ENTRY_ORDER_CHANGE', 'TASK_BOARD_ENTRY_REMOVED',
+    'TASK_CHANGE_ASSIGNED_DATE', 'TASK_CHANGE_ASSIGNEE',
+    'TASK_CHANGE_COLLABORATOR_LIST', 'TASK_CHANGE_DUE_DATE',
+    'TASK_CLOSED', 'TASK_INITIALIZED',
+    'TASK_MILESTONE_ASSIGNMENT_UPDATE', 'TASK_NEW_COMMENT',
+    'TASK_PROJECT_ASSIGNMENT_UPDATE', 'TASK_UPDATE_CUSTOM_FIELD',
+    'TASK_UPDATE_TOPIC', 'TASK_UPDATE_WORKFLOW_STATUS'
+);
+SQL
+docker compose up -d
+```
+
+There is no need to restore the database. The older version ignores the new table and
+columns. When you update to v0.1.1692 again, show the hidden rows again:
+
+```bash
+docker exec -i jinear-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+UPDATE workspace_activity SET passive_id = NULL WHERE passive_id = 'v0.1.1692-rollback';
+SQL
+```
+
+---
+
 ## v0.1.1691
 
 Most instances have nothing to do. This release writes every account email in lower case,

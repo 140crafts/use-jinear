@@ -138,7 +138,7 @@ public class ScheduledJobManager {
     }
 
     @Async
-    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
+    @Scheduled(fixedRate = 15, timeUnit = TimeUnit.SECONDS)
     public void notifyPendingNoteMentions() {
         noteMentionNotifyService.notifyPendingMentionsOfNotesNotBeingEdited();
     }
