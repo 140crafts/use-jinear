@@ -164,4 +164,53 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-611-create-mention">
+        <createTable tableName="mention">
+            <column name="mention_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="workspace_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_type" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mentioned_account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mentioned_by_account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mentioned_by_session_id" type="char(26)"/>
+            <column name="notification_state" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="mention"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-611-task-mention-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (123, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION', 'TR', '${mentionedByUsername} bir görev açıklamasında senden bahsetti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (124, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION', 'EN', '${mentionedByUsername} mentioned you in a task description');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (125, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT', 'TR', '${mentionedByUsername} bir yorumda senden bahsetti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (126, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT', 'EN', '${mentionedByUsername} mentioned you in a comment');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (123, 124, 125, 126);</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

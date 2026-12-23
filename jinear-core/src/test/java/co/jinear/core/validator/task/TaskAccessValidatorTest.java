@@ -15,6 +15,7 @@ import org.mockito.Mock;
 
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -119,6 +120,53 @@ class TaskAccessValidatorTest extends BaseTest {
         assertThatThrownBy(() -> taskAccessValidator.validateTaskAccess(ACCOUNT_ID, taskDto))
                 .isInstanceOf(NoAccessException.class)
                 .hasMessage("common.error.no-access");
+    }
+
+    @Test
+    void should_have_access_when_team_visibility_shows_task_to_team_member() {
+        TaskDto taskDto = buildTaskDto();
+        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
+        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(taskTeamVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID)).thenReturn(true);
+
+        boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, taskDto);
+
+        assertThat(hasTaskAccess).isTrue();
+    }
+
+    @Test
+    void should_have_no_access_when_team_visibility_hides_task_from_team_member() {
+        TaskDto taskDto = buildTaskDto();
+        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
+        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(taskTeamVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID)).thenReturn(false);
+
+        boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, taskDto);
+
+        assertThat(hasTaskAccess).isFalse();
+    }
+
+    @Test
+    void should_have_no_access_when_account_is_not_in_task_team() {
+        when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
+        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+
+        boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, buildTaskDto());
+
+        assertThat(hasTaskAccess).isFalse();
+        verifyNoInteractions(taskTeamVisibilityTypeAccessValidator);
+    }
+
+    @Test
+    void should_have_no_access_when_account_is_not_in_task_workspace() {
+        when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(false);
+
+        boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, buildTaskDto());
+
+        assertThat(hasTaskAccess).isFalse();
+        verifyNoInteractions(teamMemberRetrieveService, taskTeamVisibilityTypeAccessValidator);
     }
 
     private TaskDto buildTaskDto() {

@@ -29,6 +29,7 @@ TRUNCATE TABLE "material_access";
 TRUNCATE TABLE "mcp_tool_call_log";
 TRUNCATE TABLE "mcp_usage_daily";
 TRUNCATE TABLE "media";
+TRUNCATE TABLE "mention";
 TRUNCATE TABLE "message";
 TRUNCATE TABLE "message_data";
 TRUNCATE TABLE "message_reaction";

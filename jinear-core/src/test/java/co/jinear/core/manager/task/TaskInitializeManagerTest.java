@@ -21,6 +21,7 @@ import co.jinear.core.model.vo.task.InitializeTaskRemindersVo;
 import co.jinear.core.model.vo.task.TaskInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
@@ -73,6 +74,8 @@ class TaskInitializeManagerTest extends BaseTest {
     private static final String ASSIGNEE_ID = "assignee-1";
     private static final String COLLABORATOR_ID = "collaborator-1";
 
+    @Mock
+    private TaskMentionService taskMentionService;
     @Mock
     private TaskInitializeService taskInitializeService;
     @Mock
@@ -137,7 +140,8 @@ class TaskInitializeManagerTest extends BaseTest {
                 taskCustomFieldValueValidator,
                 taskCustomFieldVoConverter,
                 taskTeamVisibilityMaskService,
-                taskAccessValidator
+                taskAccessValidator,
+                taskMentionService
         );
     }
 
@@ -175,6 +179,7 @@ class TaskInitializeManagerTest extends BaseTest {
         inOrder.verify(taskActivityService).initializeNewTaskActivity(ACCOUNT_ID, SESSION_ID, initializedTaskDto);
         inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, initializedTaskDto);
         inOrder.verifyNoMoreInteractions();
+        verify(taskMentionService).saveAndNotifyMentionsOfNewTask(ACCOUNT_ID, SESSION_ID, initializedTaskDto);
         verifyNoInteractions(taskBoardAccessValidator, topicRetrieveService, projectAccessValidator, milestoneValidator, taskAccessValidator,
                 reminderConverter, taskReminderOperationService);
     }
@@ -660,7 +665,8 @@ class TaskInitializeManagerTest extends BaseTest {
                 new TaskCustomFieldValueValidator(teamMemberRetrieveService),
                 Mappers.getMapper(TaskCustomFieldVoConverter.class),
                 taskTeamVisibilityMaskService,
-                taskAccessValidator
+                taskAccessValidator,
+                taskMentionService
         );
     }
 
