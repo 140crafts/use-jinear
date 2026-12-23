@@ -34,7 +34,7 @@ public class ListNotificationsTool implements McpTool {
                 .named("list_notifications")
                 .title("List notifications")
                 .description("Lists the signed in account's notifications in a workspace, newest first: assignments, comments, "
-                             + "status changes and reminders on tasks the account follows. "
+                             + "status changes and reminders on tasks the account follows, and mentions of the account. "
                              + "Like opening the inbox in the Jinear app, this marks the listed workspace's or team's notifications as read. "
                              + "Use get_unread_notification_count to check for new ones without reading them.")
                 .input(McpSchemaGenerator.forInput(McpListNotificationsInput.class))

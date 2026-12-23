@@ -1,6 +1,7 @@
 package co.jinear.core.model.mcp.view;
 
 import co.jinear.core.model.mcp.schema.McpField;
+import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,7 +23,7 @@ public class McpCommentView implements McpToolPayload {
     @McpField("Author handle.")
     private String authorUsername;
 
-    @McpField("Comment body as HTML.")
+    @McpField("Comment body as HTML." + McpMentionDescriptions.READ_MENTION)
     private String body;
 
     @McpField("Id of the comment this one replies to, or null.")

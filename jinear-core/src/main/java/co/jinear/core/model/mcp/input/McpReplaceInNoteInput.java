@@ -1,6 +1,7 @@
 package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.mcp.schema.McpField;
+import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,6 +19,6 @@ public class McpReplaceInNoteInput extends McpNoteScopedInput {
 
     @NotNull
     @Size(max = McpInputDescriptions.NOTE_BODY_MAX_LENGTH)
-    @McpField("HTML to put in its place. Empty removes oldText.")
+    @McpField("HTML to put in its place. Empty removes oldText." + McpMentionDescriptions.WRITE_MENTION)
     private String newText;
 }

@@ -176,7 +176,7 @@
         },
         "comment" : {
           "type" : "string",
-          "description" : "Comment body. Plain text or simple HTML."
+          "description" : "Comment body. Plain text or simple HTML. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text. Each new mention notifies the person if they can open the task."
         },
         "quoteCommentId" : {
           "type" : "string",
@@ -431,7 +431,7 @@
         },
         "body" : {
           "type" : "string",
-          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images."
+          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text."
         },
         "position" : {
           "type" : "string",
@@ -616,7 +616,7 @@
         },
         "body" : {
           "type" : "string",
-          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images."
+          "description" : "Body as HTML. Allowed: headings, paragraphs, marks, links, lists, task lists, code blocks, tables, images. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text."
         },
         "notebookId" : {
           "type" : "string",
@@ -733,7 +733,7 @@
         },
         "description" : {
           "type" : "string",
-          "description" : "Task body. Plain text or simple HTML."
+          "description" : "Task body. Plain text or simple HTML. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text. Each new mention notifies the person if they can open the task."
         },
         "assignedTo" : {
           "type" : "string",
@@ -1660,7 +1660,7 @@
             },
             "body" : {
               "type" : "string",
-              "description" : "Note body as HTML, or null when the note has no body."
+              "description" : "Note body as HTML, or null when the note has no body. A mention of a person is <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span>. The username is the one at the time of the mention; the account id always identifies the person."
             }
           },
           "additionalProperties" : false
@@ -1836,7 +1836,7 @@
             },
             "description" : {
               "type" : "string",
-              "description" : "Task body as HTML, or null when the task has no body."
+              "description" : "Task body as HTML, or null when the task has no body. A mention of a person is <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span>. The username is the one at the time of the mention; the account id always identifies the person."
             },
             "collaborators" : {
               "type" : "array",
@@ -2866,7 +2866,7 @@
   }, {
     "name" : "list_notifications",
     "title" : "List notifications",
-    "description" : "Lists the signed in account's notifications in a workspace, newest first: assignments, comments, status changes and reminders on tasks the account follows. Like opening the inbox in the Jinear app, this marks the listed workspace's or team's notifications as read. Use get_unread_notification_count to check for new ones without reading them.",
+    "description" : "Lists the signed in account's notifications in a workspace, newest first: assignments, comments, status changes and reminders on tasks the account follows, and mentions of the account. Like opening the inbox in the Jinear app, this marks the listed workspace's or team's notifications as read. Use get_unread_notification_count to check for new ones without reading them.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -2902,7 +2902,7 @@
               },
               "type" : {
                 "type" : "string",
-                "description" : "What the notification is about, for example TASK_CHANGE_ASSIGNEE, TASK_NEW_COMMENT or TASK_REMINDER."
+                "description" : "What the notification is about, for example TASK_CHANGE_ASSIGNEE, TASK_NEW_COMMENT, TASK_COMMENT_MENTION, TASK_DESCRIPTION_MENTION or TASK_REMINDER."
               },
               "title" : {
                 "type" : "string",
@@ -3173,7 +3173,7 @@
               },
               "body" : {
                 "type" : "string",
-                "description" : "Comment body as HTML."
+                "description" : "Comment body as HTML. A mention of a person is <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span>. The username is the one at the time of the mention; the account id always identifies the person."
               },
               "quoteCommentId" : {
                 "type" : "string",
@@ -3799,7 +3799,7 @@
   }, {
     "name" : "list_workspace_members",
     "title" : "List workspace members",
-    "description" : "Lists the people in a workspace with their account ids and workspace roles. Use it to turn a person's name into an accountId for filters such as the creator or assignee filters of list_tasks. The assignee and the collaborators of a task come from list_team_members, because they must be members of the task's team.",
+    "description" : "Lists the people in a workspace with their account ids and workspace roles. Use it to turn a person's name into an accountId for filters such as the creator or assignee filters of list_tasks, or for a mention in a task, a comment or a note. The assignee and the collaborators of a task come from list_team_members, because they must be members of the task's team.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -4378,7 +4378,7 @@
         },
         "newText" : {
           "type" : "string",
-          "description" : "HTML to put in its place. Empty removes oldText."
+          "description" : "HTML to put in its place. Empty removes oldText. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text."
         }
       },
       "required" : [ "workspaceId", "noteId", "oldText", "newText" ],
@@ -5261,7 +5261,7 @@
         },
         "description" : {
           "type" : "string",
-          "description" : "New task body. Plain text or simple HTML."
+          "description" : "New task body. Plain text or simple HTML. To mention a person, write <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span> with the account id from list_workspace_members. A plain @username is only text. Each new mention notifies the person if they can open the task. Keep the mentions that the body already has: they do not notify again."
         },
         "assignedTo" : {
           "type" : "string",
