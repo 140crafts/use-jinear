@@ -2,6 +2,7 @@ package co.jinear.core.repository;
 
 import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
+import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.jdbc.Sql;
@@ -39,5 +40,12 @@ class WorkspaceActivityRepositoryTest extends BaseJpaTest {
         Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of());
 
         assertThat(latest).isEmpty();
+    }
+
+    @Test
+    void should_find_active_activity_of_given_type_and_task() {
+        Optional<WorkspaceActivity> taskCreatedActivity = workspaceActivityRepository.findFirstByTaskIdAndTypeAndPassiveIdIsNullOrderByCreatedDateAsc("jpa-wa-task-1", WorkspaceActivityType.TASK_INITIALIZED);
+
+        assertThat(taskCreatedActivity).map(WorkspaceActivity::getWorkspaceActivityId).contains("jpa-wa-task-1-created");
     }
 }

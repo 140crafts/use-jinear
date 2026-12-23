@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import lombok.Getter;
 import lombok.Setter;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 @Getter
 @Setter
@@ -17,4 +18,6 @@ public class CommentDto extends BaseDto {
     private PlainAccountProfileDto owner;
     private RichTextDto richText;
     private CommentDto quote;
+    @Nullable
+    private String viaClientName;
 }

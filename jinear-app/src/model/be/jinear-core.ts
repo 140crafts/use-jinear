@@ -982,6 +982,7 @@ export interface RichTextVersionDto extends BaseDto {
     richTextId: string;
     accountId: string;
     account?: PlainAccountProfileDto | null;
+    viaClientName?: string | null;
 }
 
 export interface RichTextVersionDetailDto extends RichTextVersionDto {
@@ -998,6 +999,17 @@ export interface RobotDto extends BaseDto {
 
 export interface RobotSecretDto extends RobotDto {
     tokenClearText: string;
+}
+
+export interface AccountSessionDto {
+    sessionInfoId: string;
+    provider?: ProviderType | null;
+    createdDate: Date;
+    lastActiveAt?: Date | null;
+    expiresAt?: Date | null;
+    remoteAddr?: string | null;
+    userAgent?: string | null;
+    currentSession: boolean;
 }
 
 export interface ChecklistDto extends BaseDto {
@@ -1023,6 +1035,7 @@ export interface CommentDto extends BaseDto {
     owner: PlainAccountProfileDto;
     richText: RichTextDto;
     quote: CommentDto;
+    viaClientName?: string | null;
 }
 
 export interface DetailedTaskSubscriptionDto extends BaseDto {
@@ -1148,6 +1161,7 @@ export interface TaskDto extends BaseDto {
     milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
     customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
+    viaClientName?: string | null;
 }
 
 export interface TaskFeedItemDto extends BaseDto {
@@ -1378,6 +1392,7 @@ export interface WorkspaceActivityDto extends BaseDto {
     oldState?: string | null;
     newState?: string | null;
     performedByAccount: PlainAccountProfileDto;
+    viaClientName?: string | null;
     workspaceDto?: WorkspaceDto | null;
     teamDto?: TeamDto | null;
     relatedAccount?: PlainAccountProfileDto | null;
@@ -2423,6 +2438,10 @@ export interface AccountDeletionEligibilityResponse extends BaseResponse {
 export interface AccountRetrieveResponse extends BaseResponse {
     data: AccountDto;
     sessionId: string;
+}
+
+export interface AccountSessionListingResponse extends BaseResponse {
+    data: AccountSessionDto[];
 }
 
 export interface AuthInitializeResponse extends BaseResponse {

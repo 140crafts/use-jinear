@@ -3,11 +3,13 @@ package co.jinear.core.manager.account;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.account.AccountDeleteEligibilityDto;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountDeletionEligibilityResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountDeleteService;
 import co.jinear.core.service.account.AccountLogoutService;
+import co.jinear.core.service.session.AccountAccessEndService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +40,8 @@ class AccountDeleteManagerTest extends BaseTest {
     @Mock
     private AccountLogoutService accountLogoutService;
     @Mock
+    private AccountAccessEndService accountAccessEndService;
+    @Mock
     private HttpServletRequest httpServletRequest;
     @Mock
     private HttpServletResponse httpServletResponse;
@@ -49,7 +53,8 @@ class AccountDeleteManagerTest extends BaseTest {
         accountDeleteManager = new AccountDeleteManager(
                 sessionInfoService,
                 accountDeleteService,
-                accountLogoutService
+                accountLogoutService,
+                accountAccessEndService
         );
     }
 
@@ -98,10 +103,9 @@ class AccountDeleteManagerTest extends BaseTest {
         BaseResponse response = accountDeleteManager.confirmDelete(DELETION_TOKEN, httpServletRequest, httpServletResponse);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountDeleteService, accountLogoutService);
-        inOrder.verify(sessionInfoService).currentAccountId();
+        InOrder inOrder = Mockito.inOrder(accountDeleteService, accountAccessEndService, accountLogoutService);
         inOrder.verify(accountDeleteService).confirmDelete(DELETION_TOKEN, ACCOUNT_ID);
-        inOrder.verify(sessionInfoService).currentAccountSessionId();
+        inOrder.verify(accountAccessEndService).endAllBrowserSessionsAndConnections(ACCOUNT_ID, SessionEndReason.ACCOUNT_DELETED);
         inOrder.verify(accountLogoutService).logout(ACCOUNT_ID, SESSION_INFO_ID, httpServletRequest, httpServletResponse);
         inOrder.verifyNoMoreInteractions();
     }
@@ -114,7 +118,7 @@ class AccountDeleteManagerTest extends BaseTest {
         assertThatThrownBy(() -> accountDeleteManager.confirmDelete(DELETION_TOKEN, httpServletRequest, httpServletResponse))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(accountLogoutService);
+        verifyNoInteractions(accountAccessEndService, accountLogoutService);
     }
 
     @Test
@@ -125,10 +129,9 @@ class AccountDeleteManagerTest extends BaseTest {
         BaseResponse response = accountDeleteManager.deleteWithoutConfirmation(httpServletRequest, httpServletResponse);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountDeleteService, accountLogoutService);
-        inOrder.verify(sessionInfoService).currentAccountId();
+        InOrder inOrder = Mockito.inOrder(accountDeleteService, accountAccessEndService, accountLogoutService);
         inOrder.verify(accountDeleteService).validateEligibilityAndAnonymize(ACCOUNT_ID);
-        inOrder.verify(sessionInfoService).currentAccountSessionId();
+        inOrder.verify(accountAccessEndService).endAllBrowserSessionsAndConnections(ACCOUNT_ID, SessionEndReason.ACCOUNT_DELETED);
         inOrder.verify(accountLogoutService).logout(ACCOUNT_ID, SESSION_INFO_ID, httpServletRequest, httpServletResponse);
         inOrder.verifyNoMoreInteractions();
     }
@@ -141,6 +144,6 @@ class AccountDeleteManagerTest extends BaseTest {
         assertThatThrownBy(() -> accountDeleteManager.deleteWithoutConfirmation(httpServletRequest, httpServletResponse))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(accountLogoutService);
+        verifyNoInteractions(accountAccessEndService, accountLogoutService);
     }
 }

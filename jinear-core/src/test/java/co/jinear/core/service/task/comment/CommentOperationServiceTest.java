@@ -64,6 +64,7 @@ class CommentOperationServiceTest extends BaseTest {
         InitializeTaskCommentVo vo = new InitializeTaskCommentVo();
         vo.setTaskId("task-1");
         vo.setOwnerId("owner-1");
+        vo.setOwnerSessionId("session-1");
         vo.setComment("Hello");
         vo.setQuoteCommentId("comment-0");
         RichTextDto richTextDto = new RichTextDto();
@@ -89,6 +90,7 @@ class CommentOperationServiceTest extends BaseTest {
         assertThat(richTextCaptor.getValue().getType()).isEqualTo(RichTextType.TASK_COMMENT);
         assertThat(commentCaptor.getValue().getTaskId()).isEqualTo("task-1");
         assertThat(commentCaptor.getValue().getOwnerId()).isEqualTo("owner-1");
+        assertThat(commentCaptor.getValue().getOwnerSessionId()).isEqualTo("session-1");
         assertThat(commentCaptor.getValue().getQuoteCommentId()).isEqualTo("comment-0");
         assertThat(commentCaptor.getValue().getRichTextId()).isEqualTo("rich-1");
     }

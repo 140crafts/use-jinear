@@ -1,7 +1,8 @@
 package co.jinear.core.config.security;
 
-import co.jinear.core.exception.BusinessException;
+import co.jinear.core.model.vo.auth.SessionStateVo;
 import co.jinear.core.service.robot.RobotTokenValidator;
+import co.jinear.core.service.session.SessionStateService;
 import co.jinear.core.system.mcp.McpPaths;
 import co.jinear.core.system.JwtHelper;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -27,6 +28,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import static co.jinear.core.system.JwtHelper.JWT_COOKIE;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
@@ -37,8 +40,11 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 public class JwtRequestFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
+    private static final Set<String> SERVICE_AUTHORITIES = Set.of("ROLE_INTERNAL", "ROLE_DOMAINSERVER");
+
     private final JwtHelper jwtHelper;
     private final RobotTokenValidator robotTokenValidator;
+    private final SessionStateService sessionStateService;
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
@@ -90,35 +96,46 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         }
         try {
             jwtHelper.validateToken(token);
-            checkAndValidateRobotToken(token);
-            setAuthentication(token);
-        } catch (SignatureException | MalformedJwtException | UnsupportedJwtException exception) {
-            log.warn("[JWT] Ignoring an unreadable token: {}", exception.getClass().getSimpleName());
+            String subjectId = jwtHelper.getSubjectFromToken(token);
+            retrieveCurrentAuthorities(token, subjectId)
+                    .ifPresent(grantedAuthorities -> setAuthentication(token, subjectId, grantedAuthorities));
+        } catch (ExpiredJwtException | SignatureException | MalformedJwtException | UnsupportedJwtException exception) {
+            log.warn("[JWT] Ignoring an expired or unreadable token: {}", exception.getClass().getSimpleName());
         }
     }
 
-    private void checkAndValidateRobotToken(String token) {
-        if (Boolean.TRUE.equals(jwtHelper.isRobot(token))) {
+    private Optional<List<SimpleGrantedAuthority>> retrieveCurrentAuthorities(String token, String subjectId) {
+        if (jwtHelper.isRobot(token)) {
             robotTokenValidator.validate(token);
+            return Optional.of(jwtHelper.getGrantedAuthorities(token));
         }
+        String sessionInfoId = jwtHelper.getSessionIdFromToken(token);
+        return Objects.isNull(sessionInfoId)
+                ? retrieveServiceAuthorities(token)
+                : retrieveSessionAuthorities(sessionInfoId, subjectId);
     }
 
-    private void setAuthentication(String token) {
-        String subjectId = getSubjectId(token);
-        List<SimpleGrantedAuthority> grantedAuthorities = jwtHelper.getGrantedAuthorities(token);
+    private Optional<List<SimpleGrantedAuthority>> retrieveSessionAuthorities(String sessionInfoId, String accountId) {
+        Optional<SessionStateVo> sessionStateVo = sessionStateService.retrieveActiveSessionState(sessionInfoId, accountId);
+        if (sessionStateVo.isEmpty()) {
+            log.info("[JWT] Ignoring the token of an ended or unknown session. sessionInfoId: {}", sessionInfoId);
+        }
+        return sessionStateVo
+                .map(SessionStateVo::getAuthorities)
+                .map(authorities -> authorities.stream().map(SimpleGrantedAuthority::new).toList());
+    }
+
+    // Service tokens are signed by hand and have no session. They must never carry the authorities of a user or an admin.
+    private Optional<List<SimpleGrantedAuthority>> retrieveServiceAuthorities(String token) {
+        List<SimpleGrantedAuthority> serviceAuthorities = jwtHelper.getGrantedAuthorities(token).stream()
+                .filter(authority -> SERVICE_AUTHORITIES.contains(authority.getAuthority()))
+                .toList();
+        return Optional.of(serviceAuthorities)
+                .filter(Predicate.not(List::isEmpty));
+    }
+
+    private void setAuthentication(String token, String subjectId, List<SimpleGrantedAuthority> grantedAuthorities) {
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(subjectId, token, grantedAuthorities);
         SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
-    }
-
-    private String getSubjectId(String jwtToken) {
-        try {
-            return jwtHelper.getSubjectFromToken(jwtToken);
-        } catch (IllegalArgumentException e) {
-            log.error("[JWT] Unable to get JWT Token");
-        } catch (ExpiredJwtException e) {
-            log.error("[JWT] JWT Token has expired");
-            throw new BusinessException("common.error.session-expired");
-        }
-        return null;
     }
 }

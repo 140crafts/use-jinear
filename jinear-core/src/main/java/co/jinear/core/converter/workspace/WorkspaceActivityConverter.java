@@ -12,5 +12,6 @@ public interface WorkspaceActivityConverter {
 
     @Mapping(source = "performedByAccount.username.username", target = "performedByAccount.username")
     @Mapping(source = "relatedAccount.username.username", target = "relatedAccount.username")
+    @Mapping(source = "performedBySession.clientName", target = "viaClientName")
     WorkspaceActivityDto map(WorkspaceActivity workspaceActivity);
 }

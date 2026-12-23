@@ -12,7 +12,6 @@ import co.jinear.core.model.response.account.AccountRetrieveResponse;
 import co.jinear.core.system.JwtHelper;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -170,7 +169,6 @@ class AccountControllerIT extends BaseIT {
     }
 
     @Test
-    @Disabled("JIN-629")
     void should_ignore_expired_session_token_on_public_endpoint() {
         List<String> authorities = toAuthorityNames(RoleType.USER);
         Duration pastOffset = SESSION_OFFSET.negated();

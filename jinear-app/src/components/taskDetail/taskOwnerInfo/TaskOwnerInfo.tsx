@@ -7,12 +7,13 @@ import styles from "./TaskOwnerInfo.module.css";
 interface TaskOwnerAndAssigneeInfoProps {
     createdDate: Date;
     owner?: PlainAccountProfileDto | null;
+    viaClientName?: string | null;
 }
 
-const TaskOwnerAndAssigneeInfo: React.FC<TaskOwnerAndAssigneeInfoProps> = ({createdDate, owner}) => {
+const TaskOwnerAndAssigneeInfo: React.FC<TaskOwnerAndAssigneeInfoProps> = ({createdDate, owner, viaClientName}) => {
     const {t} = useTranslation();
 
-    return <div className={styles.container}>{owner && <AccountProfileInfo {...owner} />}</div>;
+    return <div className={styles.container}>{owner && <AccountProfileInfo {...owner} viaClientName={viaClientName}/>}</div>;
 };
 
 export default TaskOwnerAndAssigneeInfo;

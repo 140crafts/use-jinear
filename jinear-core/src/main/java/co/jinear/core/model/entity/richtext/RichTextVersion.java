@@ -1,6 +1,7 @@
 package co.jinear.core.model.entity.richtext;
 
 import co.jinear.core.model.entity.BaseEntity;
+import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.entity.account.Account;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -42,4 +43,9 @@ public class RichTextVersion extends BaseEntity {
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "account_id", insertable = false, updatable = false)
     private Account account;
+
+    @ManyToOne
+    @NotFound(action = NotFoundAction.IGNORE)
+    @JoinColumn(name = "session_info_id", insertable = false, updatable = false)
+    private SessionInfo sessionInfo;
 }

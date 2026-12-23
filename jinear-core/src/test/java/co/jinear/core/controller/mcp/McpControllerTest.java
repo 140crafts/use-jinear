@@ -14,6 +14,7 @@ import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.mcp.jsonrpc.McpJsonRpcError;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
+import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mcp.McpDiscoveryService;
 import co.jinear.core.service.mcp.McpToolCallLogService;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
@@ -66,6 +67,8 @@ class McpControllerTest extends BaseTest {
 
     @Mock
     private OauthConnectionService oauthConnectionService;
+    @Mock
+    private AccountRetrieveService accountRetrieveService;
 
     private McpProperties mcpProperties;
 
@@ -91,7 +94,7 @@ class McpControllerTest extends BaseTest {
         McpProtocolManager mcpProtocolManager = new McpProtocolManager(mcpToolRegistry, mcpToolCallLogService, McpToolFixtures.JSON_MAPPER,
                 McpToolFixtures.VALIDATOR, McpTestTools.messageSourceLocalizer());
         McpDiscoveryService mcpDiscoveryService = new McpDiscoveryService(mcpProperties, oauthProperties);
-        OauthAccessTokenResolver oauthAccessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService);
+        OauthAccessTokenResolver oauthAccessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService, accountRetrieveService);
         McpToolScopeValidator mcpToolScopeValidator = new McpToolScopeValidator(mcpToolCallLogService, mcpDiscoveryService);
         McpEnabledValidator mcpEnabledValidator = new McpEnabledValidator(mcpProperties);
         McpManager mcpManager = new McpManager(mcpProtocolManager, mcpToolScopeValidator, mcpToolRegistry, oauthAccessTokenResolver, mcpEnabledValidator);

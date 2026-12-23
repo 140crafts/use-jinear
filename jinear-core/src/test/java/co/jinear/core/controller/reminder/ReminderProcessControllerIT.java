@@ -2,9 +2,6 @@ package co.jinear.core.controller.reminder;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.enumtype.account.RoleType;
-import co.jinear.core.model.enumtype.localestring.LocaleType;
-import co.jinear.core.model.vo.auth.AuthResponseVo;
-import co.jinear.core.system.JwtHelper;
 import co.jinear.core.model.response.BaseResponse;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -12,11 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,8 +30,6 @@ class ReminderProcessControllerIT extends BaseIT {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-    @Autowired
-    private JwtHelper jwtHelper;
 
     @Test
     void should_complete_due_job_and_schedule_next_job_of_repeating_reminder() {
@@ -121,12 +114,7 @@ class ReminderProcessControllerIT extends BaseIT {
     }
 
     private HttpHeaders buildServiceHeaders(String accountId) {
-        List<GrantedAuthority> authorities = new ArrayList<>(RoleType.USER.getGrantedAuthorities());
-        authorities.addAll(RoleType.SERVICE.getGrantedAuthorities());
-        AuthResponseVo authResponseVo = new AuthResponseVo(accountId, LocaleType.EN, authorities);
-        String token = jwtHelper.generateToken(authResponseVo, "session-of-" + accountId);
-        HttpHeaders headers = buildGuestHeaders();
-        headers.add(HttpHeaders.COOKIE, JwtHelper.JWT_COOKIE + "=" + token);
-        return headers;
+        jdbcTemplate.update("INSERT INTO account_role (account_role_id, account_id, role, idate) VALUES (9150, ?, ?, CURRENT_TIMESTAMP)", accountId, RoleType.SERVICE.name());
+        return buildMemberHeaders(accountId);
     }
 }

@@ -132,6 +132,7 @@ export const tagTypes = [
     "v1/admin/team/{teamId}/member/list",
     "v1/oauth/authorize/info/{requestId}",
     "v1/oauth/connection/list",
+    "v1/account/session/list",
     "v1/mcp/info",
     "v1/admin/mcp/analytics",
     "v1/admin/oauth/client/list",

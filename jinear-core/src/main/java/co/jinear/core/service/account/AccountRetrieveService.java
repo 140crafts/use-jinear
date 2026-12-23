@@ -51,6 +51,10 @@ public class AccountRetrieveService {
                 .map(accountDtoConverter::map);
     }
 
+    public boolean isAccountActive(String accountId) {
+        return accountRepository.existsByAccountIdAndGhostFalseAndPassiveIdIsNull(accountId);
+    }
+
     public Optional<AccountDto> retrieveByEmailOptional(String email) {
         String normalizedEmail = NormalizeHelper.normalizeEmail(email);
         log.info("Retrieving account with email: {}", normalizedEmail);

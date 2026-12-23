@@ -986,6 +986,7 @@ export interface RichTextVersionDto extends BaseDto {
     richTextId: string;
     accountId: string;
     account?: PlainAccountProfileDto | null;
+    viaClientName?: string | null;
 }
 
 export interface RobotDto extends BaseDto {
@@ -997,6 +998,17 @@ export interface RobotDto extends BaseDto {
 
 export interface RobotSecretDto extends RobotDto {
     tokenClearText: string;
+}
+
+export interface AccountSessionDto {
+    sessionInfoId: string;
+    provider?: ProviderType | null;
+    createdDate: Date;
+    lastActiveAt?: Date | null;
+    expiresAt?: Date | null;
+    remoteAddr?: string | null;
+    userAgent?: string | null;
+    currentSession: boolean;
 }
 
 export interface ChecklistDto extends BaseDto {
@@ -1022,6 +1034,7 @@ export interface CommentDto extends BaseDto {
     owner: PlainAccountProfileDto;
     richText: RichTextDto;
     quote: CommentDto;
+    viaClientName?: string | null;
 }
 
 export interface DetailedTaskSubscriptionDto extends BaseDto {
@@ -1147,6 +1160,7 @@ export interface TaskDto extends BaseDto {
     milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
     customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
+    viaClientName?: string | null;
 }
 
 export interface TaskFeedItemDto extends BaseDto {
@@ -1377,6 +1391,7 @@ export interface WorkspaceActivityDto extends BaseDto {
     oldState?: string | null;
     newState?: string | null;
     performedByAccount: PlainAccountProfileDto;
+    viaClientName?: string | null;
     workspaceDto?: WorkspaceDto | null;
     teamDto?: TeamDto | null;
     relatedAccount?: PlainAccountProfileDto | null;
@@ -2424,6 +2439,10 @@ export interface AccountRetrieveResponse extends BaseResponse {
     sessionId: string;
 }
 
+export interface AccountSessionListingResponse extends BaseResponse {
+    data: AccountSessionDto[];
+}
+
 export interface AuthInitializeResponse extends BaseResponse {
     email: string;
     csrf: string;
@@ -3463,6 +3482,8 @@ export type PermissionType = "ACCOUNT_ROLE_EDIT" | "PROCESS_REMINDER_JOB" | "EXP
 export type RoleType = "ADMIN" | "SERVICE" | "USER" | "ROBOT";
 
 export type ProviderType = "OAUTH_MAIL" | "OTP_MAIL" | "PASSWORD_MAIL" | "SIGN_IN_WITH_APPLE" | "SINGLE_USE_LOGIN_TOKEN" | "OAUTH_CONNECTION";
+
+export type SessionEndReason = "LOGOUT" | "ENDED_BY_USER" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "PASSWORD_SET_BY_ADMIN" | "ACCOUNT_DELETED" | "CONNECTION_REVOKED";
 
 export type CalendarEventSourceType = "TASK" | "GOOGLE_CALENDAR";
 

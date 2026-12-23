@@ -1,7 +1,7 @@
 import type {AccountDto, AccountsWorkspacePerspectiveDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {accountApi} from "@/api/accountApi";
 import Logger from "@/util/logger";
-import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
+import {createSlice, isRejectedWithValue, type PayloadAction} from "@reduxjs/toolkit";
 import type {RootState} from "@/store";
 
 export type NavigationStatus = "NOT_DECIDED" | "LOGGED_IN" | "NOT_LOGGED_IN";
@@ -61,6 +61,11 @@ export default slice.reducer;
 
 export const isSessionEndedAction = (action: unknown) =>
     accountApi.endpoints.me.matchRejected(action) && !action.meta.condition && action.payload?.status === 401;
+
+export const isUnauthorizedActionOfAnotherEndpoint = (action: unknown) =>
+    isRejectedWithValue(action)
+    && !accountApi.endpoints.me.matchRejected(action)
+    && (action.payload as { status?: unknown } | undefined)?.status === 401;
 
 export const selectAuthState = (state: RootState) => state.account.authState;
 export const selectIsLoggedIn = (state: RootState) => state.account.authState == "LOGGED_IN";

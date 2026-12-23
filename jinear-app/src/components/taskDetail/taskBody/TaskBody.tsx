@@ -18,7 +18,7 @@ const TaskBody: React.FC<TaskBodyProps> = ({ className }) => {
     <div className={cn(styles.container, className)}>
       <TaskTitle taskId={task.taskId} title={task.title} />
       <TaskDescription taskId={task.taskId} description={task.description} />
-      <TaskOwnerInfo owner={task.owner} createdDate={task.createdDate} />
+      <TaskOwnerInfo owner={task.owner} createdDate={task.createdDate} viaClientName={task.viaClientName} />
       <TaskFeedItemList />
       <TaskRelationList />
     </div>

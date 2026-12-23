@@ -30,9 +30,10 @@ class WorkspaceInitializeVoConverterTest extends BaseTest {
         request.setJoinType(WorkspaceJoinType.WITH_PASSWORD);
         request.setLocale(LocaleType.TR);
 
-        WorkspaceInitializeVo result = converter.map(request, OWNER_ID);
+        WorkspaceInitializeVo result = converter.map(request, OWNER_ID, "session-1");
 
         assertThat(result.getOwnerId()).isEqualTo(OWNER_ID);
+        assertThat(result.getOwnerSessionId()).isEqualTo("session-1");
         assertThat(result.getTitle()).isEqualTo(TITLE);
         assertThat(result.getDescription()).isEqualTo(DESCRIPTION);
         assertThat(result.getHandle()).isEqualTo(HANDLE);
@@ -46,7 +47,7 @@ class WorkspaceInitializeVoConverterTest extends BaseTest {
         WorkspaceInitializeRequest request = new WorkspaceInitializeRequest();
         request.setTitle(TITLE);
 
-        WorkspaceInitializeVo result = converter.map(request, OWNER_ID);
+        WorkspaceInitializeVo result = converter.map(request, OWNER_ID, "session-1");
 
         assertThat(result.getVisibility()).isEqualTo(WorkspaceVisibilityType.HIDDEN_UNLISTED);
         assertThat(result.getJoinType()).isEqualTo(WorkspaceJoinType.WITH_REQUEST);
@@ -54,8 +55,8 @@ class WorkspaceInitializeVoConverterTest extends BaseTest {
     }
 
     @Test
-    void should_map_to_null_when_request_and_owner_are_null() {
-        WorkspaceInitializeVo result = converter.map(null, null);
+    void should_map_to_null_when_all_sources_are_null() {
+        WorkspaceInitializeVo result = converter.map(null, null, null);
 
         assertThat(result).isNull();
     }

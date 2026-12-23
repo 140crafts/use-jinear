@@ -27,4 +27,17 @@ public interface NotificationTargetRepository extends JpaRepository<Notification
                         nt.passiveId is null
                 """)
     void updateAllByAccountId(@Param("accountId") String accountId, @Param("passiveId") String passiveId);
+
+    boolean existsByAccountIdAndSessionInfoIdInAndPassiveIdIsNull(String accountId, List<String> sessionInfoIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update NotificationTarget nt
+                set nt.passiveId=:passiveId
+                    where
+                        nt.accountId = :accountId and
+                        nt.sessionInfoId in :sessionInfoIds and
+                        nt.passiveId is null
+                """)
+    void updateAllBySessionInfoIds(@Param("accountId") String accountId, @Param("sessionInfoIds") List<String> sessionInfoIds, @Param("passiveId") String passiveId);
 }

@@ -1,4 +1,5 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
+import ViaClientLabel from "@/components/viaClientLabel/ViaClientLabel";
 import {useToggle} from "@/hooks/useToggle";
 import type {WorkspaceActivityDto} from "@/model/be/jinear-core";
 import decideWorkspaceActivityIcon from "@/util/workspaceActivityIconMap";
@@ -92,6 +93,7 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
                 <span className={styles.infoText}>
                     <span className={styles.performerAndAction}>
                         <b className={styles.userName}>{`${userName}`}</b>
+                        {activity.viaClientName && <>{" "}<ViaClientLabel clientName={activity.viaClientName}/></>}
                         {` ${activityInfoLabel}`}
                     </span>
                     <p className={styles.dateDiff}>{`(${dateDiff})`}</p>

@@ -99,6 +99,8 @@ class WorkspaceControllerIT extends BaseIT {
 
         Integer notebookCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM notebook WHERE workspace_id = ? AND owner_id = ? AND title = ?", Integer.class, newWorkspaceId, OUTSIDER_ACCOUNT_ID, NEW_WORKSPACE_HANDLE);
         assertThat(notebookCount).isEqualTo(1);
+        String notebookActivitySessionId = jdbcTemplate.queryForObject("SELECT performed_by_session_id FROM workspace_activity WHERE workspace_id = ? AND activity_type = 'NOTEBOOK_INITIALIZED'", String.class, newWorkspaceId);
+        assertThat(notebookActivitySessionId).isEqualTo("session-of-" + OUTSIDER_ACCOUNT_ID);
 
         Map<String, Object> displayPreference = jdbcTemplate.queryForMap("SELECT preferred_workspace_id, preferred_team_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL", OUTSIDER_ACCOUNT_ID);
         assertThat(displayPreference.get("preferred_workspace_id")).isEqualTo(newWorkspaceId);

@@ -6,9 +6,12 @@ import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
+import co.jinear.core.model.vo.auth.RequestClientVo;
 import co.jinear.core.model.vo.auth.SessionCarrier;
 import co.jinear.core.repository.SessionInfoRepository;
+import co.jinear.core.service.session.RequestClientRetrieveService;
 import co.jinear.core.system.JwtHelper;
+import co.jinear.core.system.util.DateHelper;
 import org.apache.commons.lang3.EnumUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,9 +21,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.request.RequestContextHolder;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,6 +38,7 @@ public class SessionInfoService {
     private static final String ANONYMOUS_USER = "anonymousUser";
     private final SessionInfoRepository sessionInfoRepository;
     private final JwtHelper jwtHelper;
+    private final RequestClientRetrieveService requestClientRetrieveService;
 
     public String currentAccountId() {
         AbstractAuthenticationToken auth = (AbstractAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
@@ -142,13 +146,23 @@ public class SessionInfoService {
 
     private String saveSessionInfo(ProviderType provider, String accountId) {
         log.info("New session info save has started. provider: {}, accountId: {}", provider, accountId);
-        String sessionId = RequestContextHolder.currentRequestAttributes().getSessionId();
         SessionInfo sessionInfo = new SessionInfo();
         sessionInfo.setProvider(provider);
         sessionInfo.setAccountId(accountId);
-        sessionInfo.setSessionId(sessionId);
+        if (!ProviderType.OAUTH_CONNECTION.equals(provider)) {
+            fillBrowserSessionFields(sessionInfo);
+        }
         SessionInfo saved = sessionInfoRepository.save(sessionInfo);
         log.info("New session info saved. sessionInfoId: {}", saved.getSessionInfoId());
         return saved.getSessionInfoId();
+    }
+
+    private void fillBrowserSessionFields(SessionInfo sessionInfo) {
+        Date now = DateHelper.now();
+        RequestClientVo requestClientVo = requestClientRetrieveService.retrieveClientOfCurrentRequest();
+        sessionInfo.setRemoteAddr(requestClientVo.getRemoteAddr());
+        sessionInfo.setUserAgent(requestClientVo.getUserAgent());
+        sessionInfo.setLastActiveAt(now);
+        sessionInfo.setExpiresAt(DateHelper.addDays(now, JwtHelper.JWT_TOKEN_VALIDITY));
     }
 }
