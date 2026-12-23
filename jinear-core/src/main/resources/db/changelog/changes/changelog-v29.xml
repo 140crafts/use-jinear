@@ -99,4 +99,69 @@
         </createIndex>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-678-add-end-activity-and-client-columns-to-session_info">
+        <addColumn tableName="session_info">
+            <column name="expires_at" type="datetime"/>
+            <column name="ended_at" type="datetime"/>
+            <column name="end_reason" type="int"/>
+            <column name="last_active_at" type="datetime"/>
+            <column name="user_agent" type="varchar(512)"/>
+            <column name="oauth_connection_id" type="char(26)"/>
+            <column name="client_name" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-add-account_id-ended_at-index-to-session_info">
+        <createIndex indexName="session_info_ix_account_id_ended_at" tableName="session_info">
+            <column name="account_id"/>
+            <column name="ended_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-fill-new-session_info-columns-of-existing-sessions">
+        <!-- @formatter:off-->
+        <sql><![CDATA[
+            update session_info
+            set expires_at = idate + interval '180' day
+            where provider <> 'OAUTH_CONNECTION';
+
+            update session_info
+            set oauth_connection_id = (
+                    select max(oauth_connection.oauth_connection_id)
+                    from oauth_connection
+                    where oauth_connection.session_info_id = session_info.session_info_id
+                )
+            where provider = 'OAUTH_CONNECTION';
+
+            update session_info
+            set client_name = (
+                    select oauth_connection.client_name
+                    from oauth_connection
+                    where oauth_connection.oauth_connection_id = session_info.oauth_connection_id
+                )
+            where oauth_connection_id is not null;
+
+            update session_info
+            set ended_at = current_timestamp,
+                end_reason = 6
+            where exists (
+                    select 1
+                    from oauth_connection
+                    where oauth_connection.oauth_connection_id = session_info.oauth_connection_id
+                      and oauth_connection.passive_id is not null
+                );
+        ]]></sql>
+        <!-- @formatter:on-->
+        <rollback/>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-add-owner_session_id-to-comment-and-note">
+        <addColumn tableName="comment">
+            <column name="owner_session_id" type="char(26)"/>
+        </addColumn>
+        <addColumn tableName="note">
+            <column name="owner_session_id" type="char(26)"/>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

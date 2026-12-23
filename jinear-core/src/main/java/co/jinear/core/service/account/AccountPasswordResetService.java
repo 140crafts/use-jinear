@@ -46,7 +46,7 @@ public class AccountPasswordResetService {
     }
 
     @Transactional
-    public void validateAndResetAccountPassword(String uniqueToken, LocaleType preferredLocale) {
+    public String validateAndResetAccountPassword(String uniqueToken, LocaleType preferredLocale) {
         log.info("Validate and reset account password has started for uniqueToken: {}", uniqueToken);
 
         TokenDto requestedTokenDto = tokenService.retrieveValidToken(uniqueToken, RESET_PASSWORD);
@@ -66,6 +66,7 @@ public class AccountPasswordResetService {
             accountUpdateService.updateEmailConfirmed(accountId, Boolean.TRUE);
             tokenService.passivizeToken(tokenDto.getTokenId(), accountDto.getAccountId(), PassiveReason.USER_ACTION);
             sendNewPasswordMail(preferredLocale, accountDto, newPassword);
+            return accountId;
         } finally {
             accountLockService.unlockAccountForPasswordReset(accountId);
         }

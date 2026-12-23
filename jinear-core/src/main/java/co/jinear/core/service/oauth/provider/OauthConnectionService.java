@@ -5,9 +5,11 @@ import co.jinear.core.converter.oauth.OauthDtoConverter;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.entity.oauth.OauthConnection;
 import co.jinear.core.model.enumtype.auth.ProviderType;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.repository.oauth.OauthConnectionRepository;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.session.SessionInfoUpdateService;
 import co.jinear.core.system.util.DateHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,7 @@ public class OauthConnectionService {
     private final OauthConnectionRepository oauthConnectionRepository;
     private final OauthScopeService oauthScopeService;
     private final SessionInfoService sessionInfoService;
+    private final SessionInfoUpdateService sessionInfoUpdateService;
     private final PassiveService passiveService;
     private final OauthDtoConverter oauthDtoConverter;
 
@@ -39,6 +42,7 @@ public class OauthConnectionService {
             connection.setSessionInfoId(sessionInfoService.initialize(ProviderType.OAUTH_CONNECTION, accountId));
         }
         OauthConnection saved = oauthConnectionRepository.save(connection);
+        sessionInfoUpdateService.updateOauthConnection(saved.getSessionInfoId(), saved.getOauthConnectionId(), clientName);
         log.info("[OAUTH] Granted connection. accountId: {}, clientId: {}, scopes: {}", accountId, clientId, scopes);
         return oauthDtoConverter.convert(saved, null);
     }
@@ -87,8 +91,15 @@ public class OauthConnectionService {
         String passiveId = passiveService.createUserActionPassive(connection.getAccountId());
         connection.setPassiveId(passiveId);
         oauthConnectionRepository.save(connection);
+        endSessionOfConnection(connection);
         log.info("[OAUTH] Revoked connection. oauthConnectionId: {}", oauthConnectionId);
         return passiveId;
+    }
+
+    private void endSessionOfConnection(OauthConnection connection) {
+        Optional.ofNullable(connection.getSessionInfoId())
+                .map(List::of)
+                .ifPresent(sessionInfoIds -> sessionInfoUpdateService.endSessions(connection.getAccountId(), sessionInfoIds, SessionEndReason.CONNECTION_REVOKED));
     }
 
     private OauthConnection retrieve(String accountId, String clientId) {

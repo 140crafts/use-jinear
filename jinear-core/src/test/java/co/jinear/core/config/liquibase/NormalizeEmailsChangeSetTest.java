@@ -3,17 +3,9 @@ package co.jinear.core.config.liquibase;
 import co.jinear.core.configuration.BaseJpaTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.context.jdbc.Sql;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
 
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.function.Predicate;
-import java.util.stream.IntStream;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,15 +15,11 @@ class NormalizeEmailsChangeSetTest extends BaseJpaTest {
 
     private static final String CHANGELOG_PATH = "db/changelog/changes/changelog-v29.xml";
     private static final String CHANGESET_ID = "jin-627-normalize-emails";
-    private static final String LIQUIBASE_NAMESPACE = "http://www.liquibase.org/xml/ns/dbchangelog";
 
     @BeforeEach
     void runChangeSetSql() throws Exception {
-        String changeSetSql = retrieveChangeSetSql();
-        Arrays.stream(changeSetSql.split(";"))
-                .map(String::trim)
-                .filter(Predicate.not(String::isBlank))
-                .forEach(this::executeStatement);
+        List<String> statements = ChangeSetSqlReader.readStatements(CHANGELOG_PATH, CHANGESET_ID);
+        statements.forEach(this::executeStatement);
     }
 
     @Test
@@ -70,30 +58,6 @@ class NormalizeEmailsChangeSetTest extends BaseJpaTest {
         assertThat(retrieveEmail("jpa-dup-deleted-second")).isEmpty();
         assertThat(retrieveEmail("jpa-dup-empty-first")).isEmpty();
         assertThat(retrieveEmail("jpa-dup-empty-second")).isEmpty();
-    }
-
-    private String retrieveChangeSetSql() throws Exception {
-        Document changelog = parseChangelog();
-        NodeList changeSets = changelog.getElementsByTagNameNS(LIQUIBASE_NAMESPACE, "changeSet");
-        Element changeSet = IntStream.range(0, changeSets.getLength())
-                .mapToObj(changeSets::item)
-                .map(Element.class::cast)
-                .filter(this::isNormalizeEmailsChangeSet)
-                .findFirst()
-                .orElseThrow();
-        return changeSet.getElementsByTagNameNS(LIQUIBASE_NAMESPACE, "sql").item(0).getTextContent();
-    }
-
-    private Document parseChangelog() throws Exception {
-        DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-        documentBuilderFactory.setNamespaceAware(true);
-        try (InputStream changelogStream = new ClassPathResource(CHANGELOG_PATH).getInputStream()) {
-            return documentBuilderFactory.newDocumentBuilder().parse(changelogStream);
-        }
-    }
-
-    private boolean isNormalizeEmailsChangeSet(Element changeSet) {
-        return CHANGESET_ID.equals(changeSet.getAttribute("id"));
     }
 
     private void executeStatement(String statement) {

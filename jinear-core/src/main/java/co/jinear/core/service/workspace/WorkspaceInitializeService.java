@@ -94,6 +94,7 @@ public class WorkspaceInitializeService {
         NotebookInitializeVo notebookInitializeVo = new NotebookInitializeVo();
         notebookInitializeVo.setWorkspaceId(workspace.getWorkspaceId());
         notebookInitializeVo.setOwnerId(workspaceInitializeVo.getOwnerId());
+        notebookInitializeVo.setOwnerSessionId(workspaceInitializeVo.getOwnerSessionId());
         notebookInitializeVo.setTitle(usernameDto.getUsername());
         notebookInitializeVo.setVisibility(NotebookVisibilityType.PUBLIC_WITHIN_WORKSPACE);
         notebookOperationService.initialize(notebookInitializeVo);

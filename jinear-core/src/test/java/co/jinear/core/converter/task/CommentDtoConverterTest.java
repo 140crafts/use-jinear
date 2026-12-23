@@ -6,6 +6,7 @@ import co.jinear.core.converter.richtext.RichTextConverter;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.CommentDto;
+import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.entity.richtext.RichText;
 import co.jinear.core.model.entity.task.Comment;
 import co.jinear.core.service.account.AccountRetrieveService;
@@ -136,10 +137,45 @@ class CommentDtoConverterTest extends BaseTest {
     }
 
     @Test
+    void should_map_the_client_name_of_the_comment_and_of_its_quote() {
+        Comment quote = comment("comment-0", "owner-2", new Date(500L));
+        quote.setOwnerSession(session("Claude"));
+        Comment comment = comment("comment-1", "owner-1", new Date(1000L));
+        comment.setOwnerSession(session("ChatGPT"));
+        comment.setQuote(quote);
+
+        CommentDto result = converter.convertAndAnonymize(comment, accountRetrieveService);
+
+        assertThat(result.getViaClientName()).isEqualTo("ChatGPT");
+        assertThat(result.getQuote().getViaClientName()).isEqualTo("Claude");
+    }
+
+    @Test
+    void should_not_show_the_client_name_of_a_deleted_comment_or_a_deleted_quote() {
+        Comment deletedComment = comment("comment-0", "owner-2", new Date(500L));
+        deletedComment.setPassiveId("passive-1");
+        deletedComment.setOwnerSession(session("Claude"));
+        Comment comment = comment("comment-1", "owner-1", new Date(1000L));
+        comment.setQuote(deletedComment);
+
+        CommentDto deletedResult = converter.convertAndAnonymize(deletedComment, accountRetrieveService);
+        CommentDto result = converter.convertAndAnonymize(comment, accountRetrieveService);
+
+        assertThat(deletedResult.getViaClientName()).isNull();
+        assertThat(result.getQuote().getViaClientName()).isNull();
+    }
+
+    @Test
     void should_return_null_when_anonymizing_null_comment() {
         CommentDto result = converter.convertAndAnonymize(null, accountRetrieveService);
 
         assertThat(result).isNull();
+    }
+
+    private SessionInfo session(String clientName) {
+        SessionInfo sessionInfo = new SessionInfo();
+        sessionInfo.setClientName(clientName);
+        return sessionInfo;
     }
 
     private Comment comment(String commentId, String ownerId, Date createdDate) {

@@ -57,6 +57,7 @@ public class CommentOperationService {
         Comment comment = new Comment();
         comment.setTaskId(initializeTaskCommentVo.getTaskId());
         comment.setOwnerId(initializeTaskCommentVo.getOwnerId());
+        comment.setOwnerSessionId(initializeTaskCommentVo.getOwnerSessionId());
         comment.setQuoteCommentId(initializeTaskCommentVo.getQuoteCommentId());
         comment.setRichTextId(richTextDto.getRichTextId());
         return commentRepository.save(comment);

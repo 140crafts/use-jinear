@@ -190,6 +190,9 @@ const initialState = {
     mcpSettingsModal: {
         visible: false
     },
+    accountSessionsModal: {
+        visible: false
+    },
     themePickerModal: {
         visible: false
     },
@@ -361,6 +364,7 @@ const initialState = {
     upgradeWorkspacePlanModal: null | UpgradeWorkspacePlanModalState;
     accountProfileModal: null | ModalState;
     mcpSettingsModal: null | ModalState;
+    accountSessionsModal: null | ModalState;
     themePickerModal: null | ModalState;
     workspaceSwitchModal: null | ModalState;
     menuMoreActionModal: null | ModalState;
@@ -661,6 +665,13 @@ const slice = createSlice({
         },
         closeMcpSettingsModal: (state, action: PayloadAction<void>) => {
             state.mcpSettingsModal = initialState.mcpSettingsModal;
+        },
+
+        popAccountSessionsModal: (state, action: PayloadAction<void>) => {
+            state.accountSessionsModal = {visible: true};
+        },
+        closeAccountSessionsModal: (state, action: PayloadAction<void>) => {
+            state.accountSessionsModal = initialState.accountSessionsModal;
         },
 
         popThemePickerModal: (state, action: PayloadAction<void>) => {
@@ -1090,6 +1101,8 @@ export const {
     closeAccountProfileModal,
     popMcpSettingsModal,
     closeMcpSettingsModal,
+    popAccountSessionsModal,
+    closeAccountSessionsModal,
     popThemePickerModal,
     closeThemePickerModal,
     popWorkspaceSwitchModal,
@@ -1404,6 +1417,8 @@ export const selectUpgradeWorkspacePlanModalWorkspaceId = (state: RootState) =>
 export const selectAccountProfileModalVisible = (state: RootState) => state.modal.accountProfileModal?.visible;
 
 export const selectMcpSettingsModalVisible = (state: RootState) => state.modal.mcpSettingsModal?.visible;
+
+export const selectAccountSessionsModalVisible = (state: RootState) => state.modal.accountSessionsModal?.visible;
 
 export const selectThemePickerModalVisible = (state: RootState) => state.modal.themePickerModal?.visible;
 

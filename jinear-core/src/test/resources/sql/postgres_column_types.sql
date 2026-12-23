@@ -51,7 +51,6 @@ ALTER TABLE "service_log" ALTER COLUMN "response_headers" SET DATA TYPE varchar(
 ALTER TABLE "service_log" ALTER COLUMN "response_payload" SET DATA TYPE varchar(1000000);
 ALTER TABLE "service_log" ALTER COLUMN "status_text" SET DATA TYPE varchar(1000000);
 ALTER TABLE "service_log" ALTER COLUMN "uri" SET DATA TYPE varchar(1000000);
-ALTER TABLE "session_info" ALTER COLUMN "token" SET DATA TYPE varchar(1000000);
 ALTER TABLE "task_custom_field" ALTER COLUMN "description" SET DATA TYPE varchar(1024);
 ALTER TABLE "task_custom_field_value" ALTER COLUMN "text_value" SET DATA TYPE varchar(1024);
 ALTER TABLE "token" ALTER COLUMN "additional_data" SET DATA TYPE varchar(1000000);

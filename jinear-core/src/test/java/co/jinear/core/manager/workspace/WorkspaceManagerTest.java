@@ -52,6 +52,7 @@ import static org.mockito.Mockito.when;
 
 class WorkspaceManagerTest extends BaseTest {
 
+    private static final String SESSION_ID = "session-1";
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String WORKSPACE_USERNAME = "acme";
@@ -115,7 +116,8 @@ class WorkspaceManagerTest extends BaseTest {
         WorkspaceInitializeVo workspaceInitializeVo = buildInitializeVo("Acme Labs", "acme-labs");
         WorkspaceDto workspaceDto = buildWorkspaceDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID)).thenReturn(workspaceInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID, SESSION_ID)).thenReturn(workspaceInitializeVo);
         when(workspaceInitializeService.initializeWorkspace(workspaceInitializeVo)).thenReturn(workspaceDto);
 
         WorkspaceBaseResponse response = workspaceManager.initializeWorkspace(null, request);
@@ -136,7 +138,8 @@ class WorkspaceManagerTest extends BaseTest {
         WorkspaceInitializeVo workspaceInitializeVo = buildInitializeVo("Acme Labs", null);
         WorkspaceDto workspaceDto = buildWorkspaceDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID)).thenReturn(workspaceInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID, SESSION_ID)).thenReturn(workspaceInitializeVo);
         when(workspaceInitializeService.initializeWorkspace(workspaceInitializeVo)).thenReturn(workspaceDto);
 
         workspaceManager.initializeWorkspace(null, request);
@@ -150,7 +153,8 @@ class WorkspaceManagerTest extends BaseTest {
         WorkspaceInitializeVo workspaceInitializeVo = buildInitializeVo("Ab", null);
         WorkspaceDto workspaceDto = buildWorkspaceDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID)).thenReturn(workspaceInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID, SESSION_ID)).thenReturn(workspaceInitializeVo);
         when(workspaceInitializeService.initializeWorkspace(workspaceInitializeVo)).thenReturn(workspaceDto);
 
         workspaceManager.initializeWorkspace(null, request);
@@ -167,7 +171,8 @@ class WorkspaceManagerTest extends BaseTest {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
         AccessibleMediaDto profilePicture = new AccessibleMediaDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID)).thenReturn(workspaceInitializeVo);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(workspaceInitializeVoConverter.map(request, ACCOUNT_ID, SESSION_ID)).thenReturn(workspaceInitializeVo);
         when(workspaceInitializeService.initializeWorkspace(workspaceInitializeVo)).thenReturn(workspaceDto);
         when(workspaceMediaService.changeProfilePicture(logo, WORKSPACE_ID)).thenReturn(profilePicture);
 

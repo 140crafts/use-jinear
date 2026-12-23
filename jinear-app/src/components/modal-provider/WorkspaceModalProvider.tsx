@@ -9,6 +9,7 @@ import CalendarExternalEventViewModal
 import NewMailIntegrationModal from "@/components/modal/newMailIntegrationModal/NewMailIntegrationModal.tsx";
 import WorkspaceSwitchModal from "@/components/modal/workspaceSwitchModal/WorkspaceSwitchModal.tsx";
 import AccountProfileModal from "@/components/modal/accountProfileModal/AccountProfileModal.tsx";
+import AccountSessionsModal from "@/components/modal/accountSessionsModal/AccountSessionsModal.tsx";
 import McpSettingsModal from "@/components/modal/mcpSettingsModal/McpSettingsModal.tsx";
 import TaskOverviewModal from "@/components/modal/taskOverviewModal/TaskOverviewModal.tsx";
 import NotificationPermissionModal
@@ -71,6 +72,7 @@ const workspaceModals: any = (
         <WorkspaceSwitchModal/>
         <AccountProfileModal/>
         <McpSettingsModal/>
+        <AccountSessionsModal/>
         <TaskOverviewModal/>
         <NotificationPermissionModal/>
         <AddMemberToTeamModal/>

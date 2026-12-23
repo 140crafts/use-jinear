@@ -48,7 +48,7 @@ public class TaskCommentManager {
         TaskDto taskDto = validateAccess(initializeTaskCommentRequest.getTaskId(), currentAccountId);
         validateQuotedCommentInSameTaskIfPresent(initializeTaskCommentRequest);
         log.info("Initialize comment has started. currentAccountId: {}", currentAccountId);
-        InitializeTaskCommentVo initializeTaskCommentVo = initializeTaskCommentVoConverter.convert(initializeTaskCommentRequest, currentAccountId);
+        InitializeTaskCommentVo initializeTaskCommentVo = initializeTaskCommentVoConverter.convert(initializeTaskCommentRequest, currentAccountId, currentAccountSessionId);
         CommentDto commentDto = commentOperationService.initializeTaskComment(initializeTaskCommentVo);
         taskActivityService.initializeNewCommentActivity(currentAccountId, currentAccountSessionId, commentDto.getCommentId(), taskDto);
         return mapResponse(commentDto);

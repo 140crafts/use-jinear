@@ -7048,6 +7048,14 @@ const translations = {
         en: "You have not connected an assistant yet.",
         tr: "Henüz bir asistan bağlamadınız."
     },
+    mcpConnectionsAddressColumn: {
+        en: "Address",
+        tr: "Adres"
+    },
+    mcpConnectionsNameColumn: {
+        en: "Name",
+        tr: "Ad"
+    },
     mcpConnectionsLastUsedLabel: {
         en: "Last used",
         tr: "Son kullanım"
@@ -7904,6 +7912,82 @@ const translations = {
     workflowStatusChangeIconAndColorTooltip: {
         en: "Change icon and color",
         tr: "İkonu ve rengi değiştir"
+    },
+    sessionEndedToast: {
+        en: "Your session has ended. Log in again.",
+        tr: "Oturumunuz sona erdi. Tekrar giriş yapın."
+    },
+    viaClientLabel: {
+        en: "via ${clientName}",
+        tr: "${clientName} aracılığıyla"
+    },
+    accountSessionsTitle: {
+        en: "Sessions",
+        tr: "Oturumlar"
+    },
+    accountSessionsSectionText: {
+        en: "See where you are logged in, and end the sessions you do not recognize.",
+        tr: "Nerelerde giriş yaptığınızı görün ve tanımadığınız oturumları sonlandırın."
+    },
+    accountSessionsButtonLabel: {
+        en: "Manage sessions",
+        tr: "Oturumları yönet"
+    },
+    accountSessionsBrowserListTitle: {
+        en: "Browser sessions",
+        tr: "Tarayıcı oturumları"
+    },
+    accountSessionsDeviceColumn: {
+        en: "Device",
+        tr: "Cihaz"
+    },
+    accountSessionsIpAddressColumn: {
+        en: "IP address",
+        tr: "IP adresi"
+    },
+    accountSessionsLoggedInColumn: {
+        en: "Logged in",
+        tr: "Giriş"
+    },
+    accountSessionsLastActiveColumn: {
+        en: "Last active",
+        tr: "Son etkinlik"
+    },
+    accountSessionUnknownDevice: {
+        en: "Unknown device",
+        tr: "Bilinmeyen cihaz"
+    },
+    accountSessionThisDevice: {
+        en: "This device",
+        tr: "Bu cihaz"
+    },
+    accountSessionLoginMethodPassword: {
+        en: "Password",
+        tr: "Parola"
+    },
+    accountSessionLoginMethodEmailCode: {
+        en: "Email code",
+        tr: "E-posta kodu"
+    },
+    accountSessionLastActiveUnknown: {
+        en: "Unknown",
+        tr: "Bilinmiyor"
+    },
+    accountSessionEndButton: {
+        en: "End",
+        tr: "Sonlandır"
+    },
+    accountSessionsEndOthersButton: {
+        en: "End all other sessions",
+        tr: "Diğer tüm oturumları sonlandır"
+    },
+    accountSessionsEndOthersAreYouSureTitle: {
+        en: "End all other sessions?",
+        tr: "Diğer tüm oturumlar sonlandırılsın mı?"
+    },
+    accountSessionsEndOthersAreYouSureText: {
+        en: "All other browsers and devices are logged out. You stay logged in here, and connected assistants stay connected.",
+        tr: "Diğer tüm tarayıcı ve cihazlarda oturumunuz kapatılır. Burada girişiniz açık kalır, bağlı asistanların bağlantısı kesilmez."
     },
 
 };

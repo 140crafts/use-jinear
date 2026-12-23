@@ -67,7 +67,7 @@ class InternalAccountControllerIT extends BaseIT {
     private HttpHeaders buildInternalHeaders() {
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(INTERNAL_ROLE));
         AuthResponseVo authResponseVo = new AuthResponseVo(INTERNAL_SERVICE_ID, LocaleType.EN, authorities);
-        String token = jwtHelper.generateToken(authResponseVo, "session-of-" + INTERNAL_SERVICE_ID);
+        String token = jwtHelper.generateToken(authResponseVo, null);
         HttpHeaders headers = buildGuestHeaders();
         headers.add(HttpHeaders.COOKIE, JwtHelper.JWT_COOKIE + "=" + token);
         return headers;

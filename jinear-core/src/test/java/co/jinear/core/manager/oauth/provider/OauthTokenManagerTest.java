@@ -13,6 +13,7 @@ import co.jinear.core.model.request.oauth.OauthTokenRequest;
 import co.jinear.core.model.response.oauth.OauthClientRegistrationResponse;
 import co.jinear.core.model.response.oauth.OauthTokenResponse;
 import co.jinear.core.model.vo.oauth.OauthClientMetadataVo;
+import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.oauth.provider.OauthAuthorizationCodeService;
 import co.jinear.core.service.oauth.provider.OauthClientService;
 import co.jinear.core.service.oauth.provider.OauthConnectionService;
@@ -46,6 +47,7 @@ class OauthTokenManagerTest extends BaseTest {
     private static final String CODE = "code-id.secret";
     private static final String REFRESH_TOKEN = "token-id.secret";
     private static final String CONNECTION_ID = "connection-1";
+    private static final String ACCOUNT_ID = "account-1";
     private static final String CLIENT_ID = "client-1";
     private static final String INVALID_GRANT = "oauth.error.invalid-grant";
     private static final String DISABLED = "oauth.error.disabled";
@@ -68,6 +70,8 @@ class OauthTokenManagerTest extends BaseTest {
     private OauthEnabledValidator oauthEnabledValidator;
     @Mock
     private OauthClientMetadataVoConverter oauthClientMetadataVoConverter;
+    @Mock
+    private AccountRetrieveService accountRetrieveService;
 
     private OauthTokenManager oauthTokenManager;
 
@@ -82,7 +86,8 @@ class OauthTokenManagerTest extends BaseTest {
                 oauthScopeService,
                 oauthTokenRequestValidator,
                 oauthEnabledValidator,
-                oauthClientMetadataVoConverter
+                oauthClientMetadataVoConverter,
+                accountRetrieveService
         );
     }
 
@@ -93,6 +98,8 @@ class OauthTokenManagerTest extends BaseTest {
         code.setOauthConnectionId(CONNECTION_ID);
         code.setScope("tasks:read");
         OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setAccountId(ACCOUNT_ID);
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
         Set<String> scopes = new LinkedHashSet<>(Set.of("tasks:read"));
         OauthTokenResponse tokenResponse = new OauthTokenResponse();
         when(oauthAuthorizationCodeService.redeem(CODE)).thenReturn(code);
@@ -158,6 +165,8 @@ class OauthTokenManagerTest extends BaseTest {
         refreshToken.setOauthConnectionId(CONNECTION_ID);
         OauthConnectionDto connection = new OauthConnectionDto();
         connection.setClientId(CLIENT_ID);
+        connection.setAccountId(ACCOUNT_ID);
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
         connection.setGrantedScopes(List.of("tasks:read", "tasks:write"));
         Set<String> effective = new LinkedHashSet<>(Set.of("tasks:read"));
         OauthTokenResponse tokenResponse = new OauthTokenResponse();
@@ -180,6 +189,32 @@ class OauthTokenManagerTest extends BaseTest {
         inOrder.verify(oauthScopeService).negotiateRefreshScopes(connection.getGrantedScopes(), "tasks:read");
         inOrder.verify(oauthRefreshTokenService).rotate("token-id");
         inOrder.verify(oauthTokenIssueService).issue(connection, effective, "rotated.secret");
+    }
+
+    @Test
+    void should_refuse_the_code_exchange_and_the_refresh_of_a_deleted_account() {
+        OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setAccountId(ACCOUNT_ID);
+        connection.setClientId(CLIENT_ID);
+        OauthAuthorizationCodeDto code = new OauthAuthorizationCodeDto();
+        code.setOauthConnectionId(CONNECTION_ID);
+        OauthRefreshTokenDto refreshToken = new OauthRefreshTokenDto();
+        refreshToken.setOauthConnectionId(CONNECTION_ID);
+        when(oauthAuthorizationCodeService.redeem(CODE)).thenReturn(code);
+        when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.of(new OauthClient()));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> oauthTokenManager.token(buildCodeRequest()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(INVALID_GRANT);
+        assertThatThrownBy(() -> oauthTokenManager.token(buildRefreshRequest(null)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(INVALID_GRANT);
+
+        verify(oauthRefreshTokenService, never()).rotate(any(String.class));
+        verifyNoInteractions(oauthTokenIssueService);
     }
 
     @Test
@@ -221,7 +256,9 @@ class OauthTokenManagerTest extends BaseTest {
         refreshToken.setOauthConnectionId(CONNECTION_ID);
         OauthConnectionDto connection = new OauthConnectionDto();
         connection.setClientId(CLIENT_ID);
+        connection.setAccountId(ACCOUNT_ID);
         OauthClient client = new OauthClient();
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
         when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
         when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.of(client));
@@ -241,8 +278,10 @@ class OauthTokenManagerTest extends BaseTest {
         refreshToken.setOauthConnectionId(CONNECTION_ID);
         OauthConnectionDto connection = new OauthConnectionDto();
         connection.setClientId(CLIENT_ID);
+        connection.setAccountId(ACCOUNT_ID);
         connection.setGrantedScopes(List.of("tasks:read"));
         OauthClient client = new OauthClient();
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
         when(oauthRefreshTokenService.redeem(REFRESH_TOKEN)).thenReturn(refreshToken);
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
         when(oauthClientService.retrieveOptional(CLIENT_ID)).thenReturn(Optional.of(client));

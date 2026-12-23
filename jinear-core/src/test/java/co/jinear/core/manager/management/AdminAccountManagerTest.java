@@ -5,6 +5,7 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.request.management.AdminAccountCreateRequest;
 import co.jinear.core.model.request.management.AdminAccountEmailUpdateRequest;
@@ -21,6 +22,7 @@ import co.jinear.core.service.account.AccountEmailUpdateService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.session.AccountAccessEndService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +62,8 @@ class AdminAccountManagerTest extends BaseTest {
     private WorkspaceMemberListingService workspaceMemberListingService;
     @Mock
     private TeamMemberRetrieveService teamMemberRetrieveService;
+    @Mock
+    private AccountAccessEndService accountAccessEndService;
 
     private AdminAccountManager adminAccountManager;
 
@@ -72,7 +76,8 @@ class AdminAccountManagerTest extends BaseTest {
                 accountPasswordService,
                 accountEmailUpdateService,
                 workspaceMemberListingService,
-                teamMemberRetrieveService
+                teamMemberRetrieveService,
+                accountAccessEndService
         );
     }
 
@@ -128,10 +133,11 @@ class AdminAccountManagerTest extends BaseTest {
 
         assertThat(response).isNotNull();
         ArgumentCaptor<AccountPasswordVo> captor = ArgumentCaptor.forClass(AccountPasswordVo.class);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, accountPasswordService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, accountPasswordService, accountAccessEndService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
         inOrder.verify(accountPasswordService).updateAccountPassword(captor.capture());
+        inOrder.verify(accountAccessEndService).endAllBrowserSessionsAndConnections(TARGET_ACCOUNT_ID, SessionEndReason.PASSWORD_SET_BY_ADMIN);
         inOrder.verifyNoMoreInteractions();
         AccountPasswordVo passwordVo = captor.getValue();
         assertThat(passwordVo.getAccountId()).isEqualTo(TARGET_ACCOUNT_ID);
@@ -150,7 +156,7 @@ class AdminAccountManagerTest extends BaseTest {
         assertThatThrownBy(() -> adminAccountManager.updatePassword(TARGET_ACCOUNT_ID, request))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(accountPasswordService);
+        verifyNoInteractions(accountPasswordService, accountAccessEndService);
     }
 
     @Test

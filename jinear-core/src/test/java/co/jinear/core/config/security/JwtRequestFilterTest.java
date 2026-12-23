@@ -2,8 +2,11 @@ package co.jinear.core.config.security;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.NoAccessException;
+import co.jinear.core.model.vo.auth.SessionStateVo;
 import co.jinear.core.service.robot.RobotTokenValidator;
+import co.jinear.core.service.session.SessionStateService;
 import co.jinear.core.system.JwtHelper;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.SignatureException;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
@@ -20,10 +23,12 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -36,12 +41,15 @@ class JwtRequestFilterTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String ROBOT_ID = "robot-1";
     private static final String API_PATH = "/v1/account";
+    private static final String SESSION_INFO_ID = "session-1";
     private static final List<SimpleGrantedAuthority> AUTHORITIES = List.of(new SimpleGrantedAuthority("ROLE_USER"));
 
     @Mock
     private JwtHelper jwtHelper;
     @Mock
     private RobotTokenValidator robotTokenValidator;
+    @Mock
+    private SessionStateService sessionStateService;
 
     private JwtRequestFilter jwtRequestFilter;
     private MockHttpServletRequest request;
@@ -52,7 +60,8 @@ class JwtRequestFilterTest extends BaseTest {
     void setUp() {
         jwtRequestFilter = new JwtRequestFilter(
                 jwtHelper,
-                robotTokenValidator
+                robotTokenValidator,
+                sessionStateService
         );
         request = new MockHttpServletRequest();
         request.setServletPath(API_PATH);
@@ -186,10 +195,71 @@ class JwtRequestFilterTest extends BaseTest {
         verifyNoInteractions(jwtHelper);
     }
 
+    @Test
+    void should_take_authorities_from_the_session_state_and_not_from_the_token() throws Exception {
+        request.setCookies(new Cookie(JwtHelper.JWT_COOKIE, COOKIE_TOKEN));
+        givenValidToken(COOKIE_TOKEN, ACCOUNT_ID);
+
+        jwtRequestFilter.doFilter(request, response, filterChain);
+
+        verify(jwtHelper, never()).getGrantedAuthorities(COOKIE_TOKEN);
+    }
+
+    @Test
+    void should_ignore_token_whose_session_is_not_active() throws Exception {
+        request.setCookies(new Cookie(JwtHelper.JWT_COOKIE, COOKIE_TOKEN));
+        when(jwtHelper.getSubjectFromToken(COOKIE_TOKEN)).thenReturn(ACCOUNT_ID);
+        when(jwtHelper.getSessionIdFromToken(COOKIE_TOKEN)).thenReturn(SESSION_INFO_ID);
+        when(sessionStateService.retrieveActiveSessionState(SESSION_INFO_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+
+        jwtRequestFilter.doFilter(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertThat(filterChain.getRequest()).isSameAs(request);
+    }
+
+    @Test
+    void should_ignore_expired_token_and_continue() throws Exception {
+        request.setCookies(new Cookie(JwtHelper.JWT_COOKIE, COOKIE_TOKEN));
+        when(jwtHelper.validateToken(COOKIE_TOKEN)).thenThrow(new ExpiredJwtException(null, null, "expired"));
+
+        jwtRequestFilter.doFilter(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertThat(filterChain.getRequest()).isSameAs(request);
+    }
+
+    @Test
+    void should_keep_only_service_authorities_of_a_token_without_a_session() throws Exception {
+        request.addHeader("Authorization", "Bearer " + BEARER_TOKEN);
+        when(jwtHelper.getSubjectFromToken(BEARER_TOKEN)).thenReturn("payment-processor");
+        when(jwtHelper.getGrantedAuthorities(BEARER_TOKEN)).thenReturn(List.of(new SimpleGrantedAuthority("ROLE_INTERNAL"), new SimpleGrantedAuthority("ROLE_ADMIN")));
+
+        jwtRequestFilter.doFilter(request, response, filterChain);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assertThat(authentication.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_INTERNAL");
+        verifyNoInteractions(sessionStateService);
+    }
+
+    @Test
+    void should_ignore_account_token_without_a_session() throws Exception {
+        request.setCookies(new Cookie(JwtHelper.JWT_COOKIE, COOKIE_TOKEN));
+        when(jwtHelper.getSubjectFromToken(COOKIE_TOKEN)).thenReturn(ACCOUNT_ID);
+        when(jwtHelper.getGrantedAuthorities(COOKIE_TOKEN)).thenReturn(AUTHORITIES);
+
+        jwtRequestFilter.doFilter(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
     private void givenValidToken(String token, String subject) {
+        SessionStateVo sessionStateVo = new SessionStateVo();
+        sessionStateVo.setAuthorities(List.of("ROLE_USER"));
         when(jwtHelper.validateToken(token)).thenReturn(true);
         when(jwtHelper.isRobot(token)).thenReturn(false);
         when(jwtHelper.getSubjectFromToken(token)).thenReturn(subject);
-        when(jwtHelper.getGrantedAuthorities(token)).thenReturn(AUTHORITIES);
+        when(jwtHelper.getSessionIdFromToken(token)).thenReturn(SESSION_INFO_ID);
+        when(sessionStateService.retrieveActiveSessionState(SESSION_INFO_ID, subject)).thenReturn(Optional.of(sessionStateVo));
     }
 }

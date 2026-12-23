@@ -1,5 +1,6 @@
 import {type CommentDto } from "@/model/be/jinear-core";
 import { differenceInDays, differenceInHours, differenceInMinutes, format } from "date-fns";
+import ViaClientLabel from "@/components/viaClientLabel/ViaClientLabel";
 import useTranslation from "@/locales/useTranslation";
 import React, { useMemo } from "react";
 import styles from "./CommentFooter.module.css";
@@ -54,6 +55,7 @@ const CommentFooter: React.FC<CommentFooterProps> = ({ comment }) => {
         <span data-tooltip-right={`${t("taskCommentUpdateDate")} ${updateDate}`}>{"~ " + updateDateDiff}&nbsp;</span>
       )}
       <b>{"- " + comment.owner.username}</b>
+      {comment.viaClientName && <>&nbsp;<ViaClientLabel clientName={comment.viaClientName} /></>}
     </div>
   );
 };

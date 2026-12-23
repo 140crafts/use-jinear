@@ -63,6 +63,21 @@ class TaskCommentControllerIT extends BaseIT {
         assertThat(commentIds).containsExactly(OWNER_COMMENT_ID, MEMBER_COMMENT_ID, commentDto.getCommentId());
         assertThat(lastCommentText).contains("Ship it");
         assertThat(lastCommentRelatedObjectId).isEqualTo(commentDto.getCommentId());
+        String ownerSessionId = jdbcTemplate.queryForObject("SELECT owner_session_id FROM comment WHERE comment_id = ?", String.class, commentDto.getCommentId());
+        assertThat(ownerSessionId).isEqualTo("session-of-" + MEMBER_ACCOUNT_ID);
+    }
+
+    @Test
+    void should_show_the_client_name_only_on_a_comment_written_by_a_connected_client() {
+        jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-comment-session', ?, 'OAUTH_CONNECTION', 'Claude', CURRENT_TIMESTAMP)", OWNER_ACCOUNT_ID);
+        jdbcTemplate.update("UPDATE comment SET owner_session_id = 'it-comment-session' WHERE comment_id = ?", OWNER_COMMENT_ID);
+
+        DocumentContext commentsJson = listComments();
+
+        List<String> clientNames = commentsJson.read("$.data.content[*].viaClientName");
+        List<String> commentIdsWithClientName = commentsJson.read("$.data.content[?(@.viaClientName)].commentId");
+        assertThat(clientNames).containsExactly("Claude");
+        assertThat(commentIdsWithClientName).containsExactly(OWNER_COMMENT_ID);
     }
 
     @Test

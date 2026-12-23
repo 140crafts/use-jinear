@@ -8,5 +8,5 @@ import org.mapstruct.Mapper;
 public interface WorkspaceInitializeVoConverter {
 
 //    @Mapping(source = "ownerId",target = "")
-    WorkspaceInitializeVo map(WorkspaceInitializeRequest workspaceInitializeRequest,String ownerId);
+    WorkspaceInitializeVo map(WorkspaceInitializeRequest workspaceInitializeRequest, String ownerId, String ownerSessionId);
 }

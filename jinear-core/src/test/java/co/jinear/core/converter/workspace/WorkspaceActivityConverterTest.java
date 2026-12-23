@@ -4,6 +4,7 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.TaskDtoConverter;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
+import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskBoard;
@@ -49,6 +50,8 @@ class WorkspaceActivityConverterTest extends BaseTest {
         Date createdDate = new Date();
         Account performedByAccount = buildAccount(PERFORMED_BY_ACCOUNT_ID, PERFORMED_BY_USERNAME);
         Account relatedAccount = buildAccount(RELATED_ACCOUNT_ID, RELATED_USERNAME);
+        SessionInfo performedBySession = new SessionInfo();
+        performedBySession.setClientName("Claude");
         Task relatedTask = new Task();
         TaskDto relatedTaskDto = new TaskDto();
         TaskBoard taskBoard = new TaskBoard();
@@ -66,6 +69,7 @@ class WorkspaceActivityConverterTest extends BaseTest {
         workspaceActivity.setNewState(NEW_STATE);
         workspaceActivity.setCreatedDate(createdDate);
         workspaceActivity.setPerformedByAccount(performedByAccount);
+        workspaceActivity.setPerformedBySession(performedBySession);
         workspaceActivity.setRelatedAccount(relatedAccount);
         workspaceActivity.setRelatedTask(relatedTask);
         workspaceActivity.setTaskBoard(taskBoard);
@@ -85,6 +89,7 @@ class WorkspaceActivityConverterTest extends BaseTest {
         assertThat(result.getCreatedDate()).isEqualTo(createdDate);
         assertThat(result.getPerformedByAccount().getAccountId()).isEqualTo(PERFORMED_BY_ACCOUNT_ID);
         assertThat(result.getPerformedByAccount().getUsername()).isEqualTo(PERFORMED_BY_USERNAME);
+        assertThat(result.getViaClientName()).isEqualTo("Claude");
         assertThat(result.getRelatedAccount().getAccountId()).isEqualTo(RELATED_ACCOUNT_ID);
         assertThat(result.getRelatedAccount().getUsername()).isEqualTo(RELATED_USERNAME);
         assertThat(result.getRelatedTask()).isSameAs(relatedTaskDto);
@@ -108,6 +113,7 @@ class WorkspaceActivityConverterTest extends BaseTest {
 
         assertThat(result.getWorkspaceActivityId()).isEqualTo(ACTIVITY_ID);
         assertThat(result.getPerformedByAccount()).isNull();
+        assertThat(result.getViaClientName()).isNull();
         assertThat(result.getRelatedAccount()).isNull();
         assertThat(result.getRelatedTask()).isNull();
         assertThat(result.getTaskBoard()).isNull();
