@@ -39,6 +39,7 @@ const WorkspaceLayoutHeader: React.FC<WorkspaceLayoutHeaderProps> = ({}) => {
                     <>
                         <WorkspaceChangeButton currentWorkspace={workspace} className={styles.workspaceChangeButton}/>
                         <WorkspaceMoreActionsButton/>
+                        {_isPwa && <RefreshButton/>}
                         <InboxButton isActive={inboxPath == pathname} workspace={workspace}/>
                         <WorkspaceUpgradeButton workspace={workspace} variant={upgradeButtonVariant}
                                                 className={styles.upgradeButton}/>
@@ -47,7 +48,6 @@ const WorkspaceLayoutHeader: React.FC<WorkspaceLayoutHeaderProps> = ({}) => {
             </div>
             <div className={styles.headerRightContent}>
                 {!isMobile && <WhatsNewButton/>}
-                {_isPwa && <RefreshButton/>}
                 {!_isPwa &&
                     <InstallPwaAppButton
                         className={styles.pwiButton}
