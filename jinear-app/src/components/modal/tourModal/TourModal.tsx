@@ -5,8 +5,10 @@ import useTranslation from "@/locales/useTranslation";
 import type {TourManifest} from "@/model/app/tour/tourManifest";
 import type {AccountTourState} from "@/model/be/jinear-core";
 import {useUpdateTourStateMutation} from "@/store/api/accountFlagApi";
+import {selectCurrentAccount} from "@/store/slice/accountSlice";
 import {closeTourModal, selectTourModalManifest, selectTourModalVisible} from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
+import {tourStateOf} from "@/util/accountTourState";
 import cn from "classnames";
 import React, {useState} from "react";
 import BaseModal from "../baseModal/BaseModal";
@@ -78,11 +80,14 @@ const TourModal: React.FC<TourModalProps> = ({}) => {
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectTourModalVisible);
     const manifest = useTypedSelector(selectTourModalManifest);
+    const currentAccount = useTypedSelector(selectCurrentAccount);
     const isMobile = useWidthLimit({limit: MOBILE_LAYOUT_BREAKPOINT});
     const [updateTourState] = useUpdateTourStateMutation();
 
     const close = (tourState: AccountTourState) => {
-        updateTourState({tourState});
+        if (tourStateOf(currentAccount) == "WAITING") {
+            updateTourState({tourState});
+        }
         dispatch(closeTourModal());
     };
 

@@ -303,6 +303,7 @@ export const seedWorkspace = async (
     const admin = await logIn(apiUrl, adminEmail, adminPassword, scenario.locale);
     const context: SeedContext = {apiUrl, scenario, company, admin};
     await stopIfCompanyIsAlreadyOnInstance(context);
+    await skipTour(admin);
     const people = await createPeople(context);
     console.log(`Created ${people.length} people: ${people.map((person) => person.username).join(", ")}.`);
     const sessionsByRole = await logInAsEachPerson(context, people);

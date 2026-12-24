@@ -8013,6 +8013,22 @@ const translations = {
         en: "Start using Jinear",
         tr: "Jinear'ı kullanmaya başla"
     },
+    tourSectionTitle: {
+        en: "Jinear tour",
+        tr: "Jinear turu"
+    },
+    tourSectionText: {
+        en: "See how workspaces, teams, tasks, boards and notes work together.",
+        tr: "Çalışma alanlarının, takımların, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
+    },
+    tourSectionButtonLabel: {
+        en: "Open the tour",
+        tr: "Turu aç"
+    },
+    tourLoadFailedToast: {
+        en: "The tour could not be loaded. Please try again later.",
+        tr: "Tur yüklenemedi. Lütfen daha sonra tekrar deneyin."
+    },
 
 };
 

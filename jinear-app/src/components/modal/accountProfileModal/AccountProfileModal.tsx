@@ -4,6 +4,7 @@ import AppearanceSettingsButton from "@/components/profile-screen/appearanceSett
 import CommunicationPreferences from "@/components/profile-screen/communicationPreferences/CommunicationPreferences";
 import McpSettingsButton from "@/components/profile-screen/mcpSettingsButton/McpSettingsButton";
 import PersonalInfoTab from "@/components/profile-screen/personalInfoTab/PersonalInfoTab";
+import TourButton from "@/components/profile-screen/tourButton/TourButton";
 import useWindowSize from "@/hooks/useWindowSize";
 import { closeAccountProfileModal, selectAccountProfileModalVisible } from "@/store/slice/modalSlice";
 import { useAppDispatch, useTypedSelector } from "@/store";
@@ -36,6 +37,7 @@ const AccountProfileModal: React.FC<AccountProfileModalProps> = ({}) => {
         <PersonalInfoTab />
         <CommunicationPreferences title={t("communicationPrefrencesTitle")} />
         <AppearanceSettingsButton />
+        <TourButton />
         <McpSettingsButton />
         <AccountSessionsButton />
         <AccountDeleteButton />
