@@ -1,13 +1,12 @@
 import cn from "classnames";
 import React from "react";
-import { LuPalette } from "react-icons/lu";
+import { LuSwatchBook } from "react-icons/lu";
 import Button, { ButtonHeight, ButtonVariants } from "../button";
 
 import useTranslation from "@/locales/useTranslation";
 import { useAppDispatch } from "@/store";
 import { popThemePickerModal } from "@/store/slice/modalSlice";
 import styles from "./ThemePickerButton.module.css";
-import {RiBrushAiFill} from "react-icons/ri";
 
 interface ThemePickerButtonProps {
   variant?: keyof typeof ButtonVariants | string;
@@ -32,7 +31,7 @@ const ThemePickerButton: React.FC<ThemePickerButtonProps> = ({ variant = ButtonV
         title={t("themePickerOpenButtonTitle")}
         className={cn(styles.iconButton, buttonStyle)}
       >
-        <RiBrushAiFill size={iconSize} />
+        <LuSwatchBook size={iconSize} />
       </Button>
     </div>
   );

@@ -1,5 +1,6 @@
 import ErrorBoundary from "@/components/error-boundary/ErrorBoundary";
 import TourModal from "@/components/modal/tourModal/TourModal";
+import WhatsNewModal from "@/components/modal/whatsNewModal/WhatsNewModal";
 import MenuMoreActionModal from "@/components/modal/menuMoreActionModal/MenuMoreActionModal";
 import React from "react";
 import MaterialAccessModal from "@/components/modal/materialAccessModal/MaterialAccessModal.tsx";
@@ -109,6 +110,7 @@ const workspaceModals: any = (
         <IconAndColorPickerModal/>
 
         <PasswordChangeModal/>
+        <WhatsNewModal/>
         <TourModal/>
         <UploadStatusModal/>
         <TaskContextMenu/>

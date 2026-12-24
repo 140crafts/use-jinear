@@ -4456,56 +4456,76 @@ const translations = {
         tr: "Yükle"
     },
     headerInstallPwaButtonTooltip: {
-        en: "Learn how to install Jinear on your device",
-        tr: "Cihazınıza Jinear'ı nasıl yükleyeceğinizi görün"
+        en: "Install Jinear",
+        tr: "Jinear'ı yükle"
     },
-    installPwaInstructionsModalTitle: {
-        en: "Install Application",
-        tr: "Uygulamayı Yükle"
+    installModalTitle: {
+        en: "Install Jinear",
+        tr: "Jinear'ı yükleyin"
     },
-    installPwaInstructionsAsPWAButton: {
-        en: "Install Application As PWA",
-        tr: "Uygulamayı Web App Olarak Yükle"
+    installModalText: {
+        en: "Jinear gets its own icon and opens in its own window.",
+        tr: "Jinear kendi simgesiyle ve kendi penceresinde açılır."
     },
-    installFromAppStores: {
-        en: "Install Jinear on your device from applications store below",
-        tr: "Jinear'ı cihazınıza uygulama mağazaları aracılığı ile yükleyin"
+    installModalInstallButton: {
+        en: "Install Jinear",
+        tr: "Jinear'ı yükle"
     },
-    installPwaInstructionsModalIOSTitle: {
-        en: "Install Jinear on your iOS Device as a Web App",
-        tr: "Jinear'ı iOS cihazınıza web uygulaması şeklinde yüklemek için"
+    installModalIosStep1: {
+        en: "Open ${address} in Safari.",
+        tr: "Safari'de ${address} adresini açın."
     },
-    installPwaInstructionsModalIOS_step1: {
-        en: "Visit the <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> on Safari.",
-        tr: "Safari kullanarak <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> adresine gidin."
+    installModalIosStep2: {
+        en: "Tap the Share button.",
+        tr: "Paylaş düğmesine dokunun."
     },
-    installPwaInstructionsModalIOS_step2: {
-        en: "Tap the 'Share' button.",
-        tr: "Paylaş butonuna basın."
+    installModalIosStep3: {
+        en: "Tap 'Add to Home Screen'.",
+        tr: "'Ana Ekrana Ekle' seçeneğine dokunun."
     },
-    installPwaInstructionsModalIOS_step3: {
-        en: "Select 'Add to Home Screen' from the popup.",
-        tr: "'Ana Ekrana Ekle' seçeneğini seçin."
+    installModalIosStep4: {
+        en: "Tap 'Add'.",
+        tr: "'Ekle' düğmesine dokunun."
     },
-    installPwaInstructionsModalIOS_step4: {
-        en: "Tap 'Add' in the top right corner.",
-        tr: "Sağ üst köşedeki 'Ekle' butonuna basın."
+    installModalAndroidStep1: {
+        en: "Open ${address} in Chrome.",
+        tr: "Chrome'da ${address} adresini açın."
     },
-    installPwaInstructionsModalAndroidTitle: {
-        en: "Install Jinear on your Android Device as a Web App",
-        tr: "Jinear'ı Android cihazınıza web uygulaması şeklinde yüklemek için"
+    installModalAndroidStep2: {
+        en: "Tap the menu with the three dots.",
+        tr: "Üç noktalı menüye dokunun."
     },
-    installPwaInstructionsModalAndroid_step1: {
-        en: "Visit the <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> on Chrome.",
-        tr: "Chrome kullanarak <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> adresine gidin."
+    installModalAndroidStep3: {
+        en: "Tap 'Install app' or 'Add to Home screen'.",
+        tr: "'Uygulamayı yükle' veya 'Ana ekrana ekle' seçeneğine dokunun."
     },
-    installPwaInstructionsModalAndroid_step2: {
-        en: "On the right of the address bar, tap More (Three dots icon)",
-        tr: "Adres çubuğunun yanında, 'Daha Fazla' ya basın. (Üç noktalı ikon)"
+    installModalMacSafariStep1: {
+        en: "Open the 'File' menu at the top of the screen.",
+        tr: "Ekranın üstündeki 'Dosya' menüsünü açın."
     },
-    installPwaInstructionsModalAndroid_step3: {
-        en: "Select 'Install App' from the popup.",
-        tr: "'Uygulamayı Yükle' seçeneğini seçin."
+    installModalMacSafariStep2: {
+        en: "Click 'Add to Dock'.",
+        tr: "'Dock'a Ekle' seçeneğine tıklayın."
+    },
+    installModalMacSafariStep3: {
+        en: "Click 'Add'.",
+        tr: "'Ekle' düğmesine tıklayın."
+    },
+    installModalComputerStep1: {
+        en: "Open ${address} in Chrome or Edge.",
+        tr: "Chrome veya Edge'de ${address} adresini açın."
+    },
+    installModalComputerStep2: {
+        en: "Click the install icon at the right end of the address bar.",
+        tr: "Adres çubuğunun sağ ucundaki yükleme simgesine tıklayın."
+    },
+    installModalComputerStep3: {
+        en: "Click 'Install'.",
+        tr: "'Yükle' düğmesine tıklayın."
+    },
+    installModalPhoneText: {
+        en: "To install Jinear on your phone, open ${address} on the phone and select 'Install' there.",
+        tr: "Jinear'ı telefonunuza yüklemek için telefonunuzda ${address} adresini açın ve orada 'Yükle' seçeneğini seçin."
     },
     sideMenuProjectsTitle: {
         en: "Projects",
@@ -7350,8 +7370,16 @@ const translations = {
         tr: "Yok"
     },
     whatsNewButtonLabel: {
-        en: "What's new",
-        tr: "Yenilikler"
+        en: "News and tour",
+        tr: "Yenilikler ve tur"
+    },
+    whatsNewModalBlogButton: {
+        en: "Read the updates on the Jinear blog",
+        tr: "Yenilikleri Jinear blogunda okuyun"
+    },
+    whatsNewModalTourButton: {
+        en: "Watch the Jinear tour",
+        tr: "Jinear turunu izleyin"
     },
     textEditorInsertTaskLink: {
         en: "Link a task",

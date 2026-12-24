@@ -1,9 +1,10 @@
 import Button from "@/components/button";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
-import {CHANGELOG} from "@/util/constants";
+import {popWhatsNewModal} from "@/store/slice/modalSlice";
+import {useAppDispatch} from "@/store";
 import React from "react";
-import {LuNewspaper} from "react-icons/lu";
+import {LuCircleHelp} from "react-icons/lu";
 import styles from "./WhatsNewMoreMenuButton.module.css";
 
 interface WhatsNewMoreMenuButtonProps {
@@ -12,15 +13,21 @@ interface WhatsNewMoreMenuButtonProps {
 
 const WhatsNewMoreMenuButton: React.FC<WhatsNewMoreMenuButtonProps> = ({requestClose}) => {
     const {t} = useTranslation();
+    const dispatch = useAppDispatch();
+
+    const openWhatsNew = () => {
+        requestClose();
+        dispatch(popWhatsNewModal());
+    };
 
     return (
         <div className={styles.infoContainer}>
             <div className={cn(styles.profilePicContainer, styles["profilePicContainer-without-profile-pic"])}>
                 <div className={styles.firstLetter}>
-                    <LuNewspaper/>
+                    <LuCircleHelp/>
                 </div>
             </div>
-            <Button className={styles.nameContainer} href={CHANGELOG} target="_blank" onClick={requestClose}>
+            <Button className={styles.nameContainer} onClick={openWhatsNew}>
                 <span className={styles.title}>{t("whatsNewButtonLabel")}</span>
             </Button>
         </div>

@@ -191,6 +191,9 @@ const initialState = {
     themePickerModal: {
         visible: false
     },
+    whatsNewModal: {
+        visible: false
+    },
     workspaceSwitchModal: {
         visible: false
     },
@@ -362,6 +365,7 @@ const initialState = {
     upgradeWorkspacePlanModal: null | UpgradeWorkspacePlanModalState;
     accountProfileModal: null | ModalState;
     themePickerModal: null | ModalState;
+    whatsNewModal: null | ModalState;
     workspaceSwitchModal: null | ModalState;
     menuMoreActionModal: null | ModalState;
     deviceOfflineModal: null | ModalState;
@@ -655,6 +659,13 @@ const slice = createSlice({
         },
         closeAccountProfileModal: (state, action: PayloadAction<void>) => {
             state.accountProfileModal = initialState.accountProfileModal;
+        },
+
+        popWhatsNewModal: (state, action: PayloadAction<void>) => {
+            state.whatsNewModal = {visible: true};
+        },
+        closeWhatsNewModal: (state, action: PayloadAction<void>) => {
+            state.whatsNewModal = initialState.whatsNewModal;
         },
 
         popThemePickerModal: (state, action: PayloadAction<void>) => {
@@ -1089,6 +1100,8 @@ export const {
     closeUpgradeWorkspacePlanModal,
     popAccountProfileModal,
     closeAccountProfileModal,
+    popWhatsNewModal,
+    closeWhatsNewModal,
     popThemePickerModal,
     closeThemePickerModal,
     popWorkspaceSwitchModal,
@@ -1403,6 +1416,8 @@ export const selectUpgradeWorkspacePlanModalWorkspaceId = (state: RootState) =>
     state.modal.upgradeWorkspacePlanModal?.workspaceId;
 
 export const selectAccountProfileModalVisible = (state: RootState) => state.modal.accountProfileModal?.visible;
+
+export const selectWhatsNewModalVisible = (state: RootState) => state.modal.whatsNewModal?.visible;
 
 export const selectThemePickerModalVisible = (state: RootState) => state.modal.themePickerModal?.visible;
 

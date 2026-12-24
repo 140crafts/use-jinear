@@ -1,38 +1,66 @@
-import React, {createContext, useContext, useEffect, useState} from "react";
+import React, {createContext, useContext, useEffect, useMemo, useState} from "react";
 import Logger from "@/util/logger";
+
+interface BeforeInstallPromptEvent extends Event {
+    prompt: () => Promise<{outcome: "accepted" | "dismissed"}>;
+}
+
+interface InstallPrompt {
+    isInstallPromptAvailable: boolean;
+    showInstallPrompt: () => Promise<boolean>;
+}
 
 interface OnInstallPromptEventProviderProps {
     children: React.ReactNode | React.ReactNode[];
 }
 
-const OnInstallPromptEventContext = createContext<{
-    onInstallPromptEvent: Event | null
-}>({
-    onInstallPromptEvent: null
+const InstallPromptContext = createContext<InstallPrompt>({
+    isInstallPromptAvailable: false,
+    showInstallPrompt: async () => false
 });
 
-export function useOnInstallPromptEvent() {
-    const ctx = useContext(OnInstallPromptEventContext);
-    return ctx.onInstallPromptEvent;
-}
+export const useInstallPrompt = () => useContext(InstallPromptContext);
 
 const logger = Logger("OnInstallPromptEventProvider");
 
 const OnInstallPromptEventProvider: React.FC<OnInstallPromptEventProviderProps> = ({children}) => {
-    const [onInstallPromptEvent, setOnInstallPromptEvent] = useState<Event | null>(null);
-    logger.log({onInstallPromptEvent});
+    const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
 
     useEffect(() => {
-        window.addEventListener("beforeinstallprompt", (event) => {
+        const keepInstallPromptEvent = (event: Event) => {
             event.preventDefault();
-            setOnInstallPromptEvent(event);
-        });
+            setInstallPromptEvent(event as BeforeInstallPromptEvent);
+        };
+        const clearInstallPromptEvent = () => setInstallPromptEvent(null);
+
+        window.addEventListener("beforeinstallprompt", keepInstallPromptEvent);
+        window.addEventListener("appinstalled", clearInstallPromptEvent);
+        return () => {
+            window.removeEventListener("beforeinstallprompt", keepInstallPromptEvent);
+            window.removeEventListener("appinstalled", clearInstallPromptEvent);
+        };
     }, []);
 
-    return <OnInstallPromptEventContext.Provider
-        value={{onInstallPromptEvent}}>
-        {children}
-    </OnInstallPromptEventContext.Provider>;
+    const installPrompt = useMemo<InstallPrompt>(() => ({
+        isInstallPromptAvailable: installPromptEvent != null,
+        showInstallPrompt: async () => {
+            if (!installPromptEvent) {
+                return false;
+            }
+            try {
+                const {outcome} = await installPromptEvent.prompt();
+                return outcome == "accepted";
+            } catch (error) {
+                logger.error({message: "The install prompt could not be shown.", error});
+                return false;
+            } finally {
+                // The browser accepts only one prompt() call per event.
+                setInstallPromptEvent(null);
+            }
+        }
+    }), [installPromptEvent]);
+
+    return <InstallPromptContext.Provider value={installPrompt}>{children}</InstallPromptContext.Provider>;
 };
 
 export default OnInstallPromptEventProvider;

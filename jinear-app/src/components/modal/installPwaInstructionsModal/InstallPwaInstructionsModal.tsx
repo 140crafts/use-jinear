@@ -1,135 +1,63 @@
-import React from "react";
-import useTranslation from "@/locals/useTranslation";
-import {useAppDispatch, useTypedSelector} from "@/store";
-import {closeInstallPwaInstructionsModal, selectInstallPwaInstructionsModalVisible} from "@/slice/modalSlice";
+import Button, {ButtonVariants} from "@/components/button";
 import Modal from "@/components/modal/modal/Modal";
+import {useInstallPrompt} from "@/components/onInstallPromptEventProvider/OnInstallPromptEventProvider";
+import useTranslation, {type StringKeys} from "@/locales/useTranslation";
+import {closeInstallPwaInstructionsModal, selectInstallPwaInstructionsModalVisible} from "@/store/slice/modalSlice";
+import {useAppDispatch, useTypedSelector} from "@/store";
+import {type InstallPlatform, retrieveInstallPlatform} from "@/util/installPlatform";
+import React from "react";
 import styles from "./InstallPwaInstructionsModal.module.css";
-import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import {useOnInstallPromptEvent} from "@/components/onInstallPromptEventProvider/OnInstallPromptEventProvider";
 
-interface InstallPwaInstructionsModalProps {
+const STEPS_BY_PLATFORM: Record<InstallPlatform, StringKeys[]> = {
+    ios: ["installModalIosStep1", "installModalIosStep2", "installModalIosStep3", "installModalIosStep4"],
+    android: ["installModalAndroidStep1", "installModalAndroidStep2", "installModalAndroidStep3"],
+    macSafari: ["installModalMacSafariStep1", "installModalMacSafariStep2", "installModalMacSafariStep3"],
+    computer: ["installModalComputerStep1", "installModalComputerStep2", "installModalComputerStep3"]
+};
 
-}
+const InstallPwaInstructionsModal: React.FC = () => {
+    const {t} = useTranslation();
+    const dispatch = useAppDispatch();
+    const visible = useTypedSelector(selectInstallPwaInstructionsModalVisible);
+    const {isInstallPromptAvailable, showInstallPrompt} = useInstallPrompt();
+    const platform = retrieveInstallPlatform();
+    const isOnComputer = platform == "computer" || platform == "macSafari";
 
-const InstallPwaInstructionsModal: React.FC<InstallPwaInstructionsModalProps> = ({}) => {
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const onInstallPromptEvent = useOnInstallPromptEvent();
+    const close = () => {
+        dispatch(closeInstallPwaInstructionsModal());
+    };
 
-  const visible = useTypedSelector(selectInstallPwaInstructionsModalVisible);
-
-  const close = () => {
-    dispatch(closeInstallPwaInstructionsModal());
-  };
-
-  const onInstallAsPWA = async () => {
-    if (onInstallPromptEvent != null) {
-      // @ts-ignore
-      const result = await onInstallPromptEvent?.prompt?.();
-      if (result?.outcome == "accepted") {
-        return;
-      }
-    }
-  };
-
-  return (
-    <Modal
-      visible={visible}
-      height={"height-full"}
-      width={"large"}
-      title={t("installPwaInstructionsModalTitle")}
-      hasTitleCloseButton={true}
-      requestClose={close}
-    >
-      <div className={styles.container}>
-
-        {/*<div className={styles.appstoreContainer}>*/}
-
-        {/*  /!*<h3>{t("installFromAppStores")}</h3>*!/*/}
-
-        {/*  /!*<div className={styles.appstoreButtonsContainer}>*!/*/}
-        {/*  /!*  <Button*!/*/}
-        {/*  /!*    variant={ButtonVariants.outline}*!/*/}
-        {/*  /!*    heightVariant={ButtonHeight.short}*!/*/}
-        {/*  /!*    href={APP_STORE_URL}*!/*/}
-        {/*  /!*    target={"_blank"}*!/*/}
-        {/*  /!*    className={styles.storeButton}>*!/*/}
-        {/*  /!*    <IoLogoApple className={"icon"} />*!/*/}
-        {/*  /!*    App Store*!/*/}
-        {/*  /!*  </Button>*!/*/}
-        {/*  /!*  <Button*!/*/}
-        {/*  /!*    variant={ButtonVariants.outline}*!/*/}
-        {/*  /!*    heightVariant={ButtonHeight.short}*!/*/}
-        {/*  /!*    href={PLAY_STORE_URL}*!/*/}
-        {/*  /!*    target={"_blank"}*!/*/}
-        {/*  /!*    className={styles.storeButton}>*!/*/}
-        {/*  /!*    <IoLogoGooglePlaystore className={"icon"} />*!/*/}
-        {/*  /!*    Play Store*!/*/}
-        {/*  /!*  </Button>*!/*/}
-        {/*  /!*</div>*!/*/}
-        {/*</div>*/}
-
-        {/*<OrLine />*/}
-
-        {onInstallPromptEvent != null &&
-          <Button
-            variant={ButtonVariants.outline}
-            heightVariant={ButtonHeight.short}
-            onClick={onInstallAsPWA}
-          >
-            {t("installPwaInstructionsAsPWAButton")}
-          </Button>
+    const install = async () => {
+        const isAccepted = await showInstallPrompt();
+        if (isAccepted) {
+            close();
         }
+    };
 
-        <div className={styles.pwaContainer}>
-          <h3>{t("installPwaInstructionsModalIOSTitle")}</h3>
-          <span className={styles.instructionsContainer}>
-          <ul>
-            <li dangerouslySetInnerHTML={{ __html: t("installPwaInstructionsModalIOS_step1") }}></li>
-            <li>
-            {t("installPwaInstructionsModalIOS_step2")}
-            </li>
-            <li>
-            {t("installPwaInstructionsModalIOS_step3")}
-            </li>
-            <li>
-            {t("installPwaInstructionsModalIOS_step4")}
-            </li>
-          </ul>
-        </span>
-          <div className={styles.videoContainer}>
-            <iframe
-              src={`https://player.vimeo.com/video/987965789?badge=0&autoplay=1&loop=1&background=1&amp;autopause=0&muted=1&amp;player_id=0&amp;app_id=58479`}
-              frameBorder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
-              className={styles.vimeoIframe} title="task-create-dark"></iframe>
-          </div>
+    const withAddress = (key: StringKeys) => t(key).replace("${address}", window.location.host);
 
-          <div className={"spacer-h-2"} />
-
-          <h3>{t("installPwaInstructionsModalAndroidTitle")}</h3>
-          <span className={styles.instructionsContainer}>
-          <ul>
-            <li dangerouslySetInnerHTML={{ __html: t("installPwaInstructionsModalAndroid_step1") }}></li>
-            <li>
-            {t("installPwaInstructionsModalAndroid_step2")}
-            </li>
-            <li>
-            {t("installPwaInstructionsModalAndroid_step3")}
-            </li>
-          </ul>
-        </span>
-          <div className={styles.videoContainer}>
-            <iframe
-              src={`https://player.vimeo.com/video/1002123801?badge=0&autoplay=1&loop=1&background=1&amp;autopause=0&muted=1&amp;player_id=0&amp;app_id=58479`}
-              frameBorder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
-              className={styles.vimeoIframe} title="task-create-dark"></iframe>
-          </div>
-
-        </div>
-      </div>
-    </Modal>
-  )
-    ;
+    return (
+        <Modal
+            visible={visible}
+            width="medium-fixed"
+            title={t("installModalTitle")}
+            hasTitleCloseButton={true}
+            requestClose={close}
+            bodyClass={styles.content}
+        >
+            <span>{t("installModalText")}</span>
+            {isInstallPromptAvailable ? (
+                <Button variant={ButtonVariants.contrast} onClick={install}>
+                    {t("installModalInstallButton")}
+                </Button>
+            ) : (
+                <ol className={styles.steps}>
+                    {STEPS_BY_PLATFORM[platform].map((step) => <li key={step}>{withAddress(step)}</li>)}
+                </ol>
+            )}
+            {isOnComputer && <span className={styles.phoneText}>{withAddress("installModalPhoneText")}</span>}
+        </Modal>
+    );
 };
 
 export default InstallPwaInstructionsModal;
