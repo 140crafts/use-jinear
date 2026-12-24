@@ -5,6 +5,7 @@ import co.jinear.core.converter.account.AccountDtoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.entity.account.Account;
+import co.jinear.core.model.enumtype.account.AccountTourState;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
@@ -59,6 +60,8 @@ class AccountInitializeServiceTest extends BaseTest {
     @Mock
     private AccountCommunicationPermissionService accountCommunicationPermissionService;
     @Mock
+    private AccountFlagService accountFlagService;
+    @Mock
     private SlackService slackService;
     @Mock
     private WorkspaceInitializeService workspaceInitializeService;
@@ -76,6 +79,7 @@ class AccountInitializeServiceTest extends BaseTest {
                 accountMailConfirmationService,
                 accountDtoConverter,
                 accountCommunicationPermissionService,
+                accountFlagService,
                 slackService,
                 workspaceInitializeService
         );
@@ -94,12 +98,13 @@ class AccountInitializeServiceTest extends BaseTest {
         ArgumentCaptor<InitializeUsernameVo> usernameCaptor = ArgumentCaptor.forClass(InitializeUsernameVo.class);
         ArgumentCaptor<AccountPasswordVo> passwordCaptor = ArgumentCaptor.forClass(AccountPasswordVo.class);
         ArgumentCaptor<WorkspaceInitializeVo> workspaceCaptor = ArgumentCaptor.forClass(WorkspaceInitializeVo.class);
-        InOrder inOrder = Mockito.inOrder(accountRetrieveService, accountRepository, accountRoleService, usernameService, accountCommunicationPermissionService, accountPasswordService, workspaceInitializeService, slackService, accountDtoConverter);
+        InOrder inOrder = Mockito.inOrder(accountRetrieveService, accountRepository, accountRoleService, usernameService, accountCommunicationPermissionService, accountFlagService, accountPasswordService, workspaceInitializeService, slackService, accountDtoConverter);
         inOrder.verify(accountRetrieveService).retrieveByEmailOptional(EMAIL);
         inOrder.verify(accountRepository).save(accountCaptor.capture());
         inOrder.verify(accountRoleService).assignRoleToAccount(ACCOUNT_ID, RoleType.USER);
         inOrder.verify(usernameService).assignUsername(usernameCaptor.capture());
         inOrder.verify(accountCommunicationPermissionService).initialize(ACCOUNT_ID);
+        inOrder.verify(accountFlagService).setTourState(ACCOUNT_ID, AccountTourState.WAITING);
         inOrder.verify(accountPasswordService).createPassword(passwordCaptor.capture());
         inOrder.verify(workspaceInitializeService).initializeWorkspace(workspaceCaptor.capture());
         inOrder.verify(slackService).sendEventMessage("New Account with email: " + EMAIL);

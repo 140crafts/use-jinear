@@ -4,6 +4,7 @@ import co.jinear.core.converter.account.AccountDtoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.entity.account.Account;
+import co.jinear.core.model.enumtype.account.AccountTourState;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
@@ -41,6 +42,7 @@ public class AccountInitializeService {
     private final AccountMailConfirmationService accountMailConfirmationService;
     private final AccountDtoConverter accountDtoConverter;
     private final AccountCommunicationPermissionService accountCommunicationPermissionService;
+    private final AccountFlagService accountFlagService;
     private final SlackService slackService;
     private final WorkspaceInitializeService workspaceInitializeService;
 
@@ -53,6 +55,7 @@ public class AccountInitializeService {
         assignUserRole(account);
         initializeUsername(account);
         initializeCommunicationPermissions(account);
+        offerTour(account);
         initializeAccountPassword(account, accountInitializeVo);
         sendMailConfirmationMail(account, accountInitializeVo);
         if (!Boolean.TRUE.equals(accountInitializeVo.getInitialWorkspaceCreationSkipped())) {
@@ -145,6 +148,10 @@ public class AccountInitializeService {
 
     private void initializeCommunicationPermissions(Account account) {
         accountCommunicationPermissionService.initialize(account.getAccountId());
+    }
+
+    private void offerTour(Account account) {
+        accountFlagService.setTourState(account.getAccountId(), AccountTourState.WAITING);
     }
 
 

@@ -46,6 +46,11 @@ public class Account extends BaseEntity {
     @OrderBy("createdDate ASC")
     private Set<AccountRole> roles;
 
+    @OneToMany(mappedBy = "account")
+    @SQLRestriction("passive_id is null")
+    @OrderBy("createdDate ASC")
+    private Set<AccountFlag> accountFlags;
+
     @OneToOne(mappedBy = "account")
     private Username username;
 

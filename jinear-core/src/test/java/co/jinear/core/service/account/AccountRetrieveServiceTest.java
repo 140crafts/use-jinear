@@ -145,7 +145,7 @@ class AccountRetrieveServiceTest extends BaseTest {
         AccessibleMediaDto profilePicture = new AccessibleMediaDto();
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = new WorkspaceDisplayPreferenceDto();
         when(accountRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(account));
-        when(accountDtoConverter.map(account)).thenReturn(accountDto);
+        when(accountDtoConverter.mapWithAccountFlags(account)).thenReturn(accountDto);
         when(mediaRetrieveService.retrieveProfilePictureOptional(ACCOUNT_ID)).thenReturn(Optional.of(profilePicture));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.of(workspaceDisplayPreferenceDto));
 
@@ -160,7 +160,7 @@ class AccountRetrieveServiceTest extends BaseTest {
         Account account = new Account();
         AccountDto accountDto = new AccountDto();
         when(accountRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(account));
-        when(accountDtoConverter.map(account)).thenReturn(accountDto);
+        when(accountDtoConverter.mapWithAccountFlags(account)).thenReturn(accountDto);
         when(mediaRetrieveService.retrieveProfilePictureOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
 
@@ -168,6 +168,16 @@ class AccountRetrieveServiceTest extends BaseTest {
 
         assertThat(retrieved.getProfilePicture()).isNull();
         assertThat(retrieved.getWorkspaceDisplayPreference()).isNull();
+    }
+
+    @Test
+    void should_throw_not_found_when_account_with_basic_info_does_not_exist() {
+        when(accountRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> accountRetrieveService.retrieveWithBasicInfo(ACCOUNT_ID))
+                .isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(mediaRetrieveService, workspaceDisplayPreferenceService);
     }
 
     @Test

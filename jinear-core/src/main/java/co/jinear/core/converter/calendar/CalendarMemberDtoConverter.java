@@ -10,5 +10,6 @@ import org.mapstruct.Mapping;
 public interface CalendarMemberDtoConverter {
 
     @Mapping(source = "account.username.username", target = "account.username")
+    @Mapping(target = "account.accountFlags", ignore = true)
     CalendarMemberDto convert(CalendarMember calendarMember);
 }
