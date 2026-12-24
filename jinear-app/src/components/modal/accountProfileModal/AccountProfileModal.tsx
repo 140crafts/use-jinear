@@ -46,7 +46,7 @@ const AccountProfileModal: React.FC<AccountProfileModalProps> = ({}) => {
           <AccountDeleteButton />
         </TabView>
         <TabView name="preferences" label={t("accountProfileModalPreferencesTab")} containerClassName={styles.tab}>
-          <CommunicationPreferences title={t("communicationPrefrencesTitle")} />
+          <CommunicationPreferences title={t("communicationPreferencesTitle")} />
           <AppearanceSettingsButton />
         </TabView>
         <TabView name="sessions" label={t("accountSessionsTitle")} containerClassName={styles.tab}>

@@ -72,13 +72,13 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
   const browserPermissionText = () => {
     switch (browserPermission) {
       case "granted":
-        return t("communicationPrefrencesBrowserNotificationsEnabled");
+        return t("communicationPreferencesBrowserNotificationsEnabled");
       case "denied":
-        return t("communicationPrefrencesBrowserNotificationsBlocked");
+        return t("communicationPreferencesBrowserNotificationsBlocked");
       case "unsupported":
-        return t("communicationPrefrencesBrowserNotificationsUnsupported");
+        return t("communicationPreferencesBrowserNotificationsUnsupported");
       default:
-        return t("communicationPrefrencesBrowserNotificationsDisabled");
+        return t("communicationPreferencesBrowserNotificationsDisabled");
     }
   };
 
@@ -86,17 +86,17 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
     <div className={styles.container}>
       {title && <h2>{title}</h2>}
       <SettingsCheckbox
-        id={"communication-prefrences-email"}
-        label={t("communicationPrefrencesEmail")}
-        text={t("communicationPrefrencesEmailText")}
+        id={"communication-preferences-email"}
+        label={t("communicationPreferencesEmail")}
+        text={t("communicationPreferencesEmailText")}
         checked={permissionsResponse?.data?.email || false}
         onChange={onEmailPrefChange}
       />
 
       <SettingsCheckbox
-        id={"communication-prefrences-push-notifications"}
-        label={t("communicationPrefrencesPushNotifications")}
-        text={t("communicationPrefrencesPushNotificationsText")}
+        id={"communication-preferences-push-notifications"}
+        label={t("communicationPreferencesPushNotifications")}
+        text={t("communicationPreferencesPushNotificationsText")}
         checked={permissionsResponse?.data?.pushNotification || false}
         onChange={onPushNotifPrefChange}
       />
@@ -104,7 +104,7 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
       {browserPermission != "unknown" && (
         <div className={styles.browserNotifications}>
           <div className={styles.browserNotificationsText}>
-            <h3>{t("communicationPrefrencesBrowserNotifications")}</h3>
+            <h3>{t("communicationPreferencesBrowserNotifications")}</h3>
             <span>{browserPermissionText()}</span>
           </div>
           {browserPermission == "default" && (
@@ -113,7 +113,7 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
               variant={ButtonVariants.filled}
               onClick={onEnableBrowserNotifications}
             >
-              {t("communicationPrefrencesBrowserNotificationsEnableButton")}
+              {t("communicationPreferencesBrowserNotificationsEnableButton")}
             </Button>
           )}
         </div>

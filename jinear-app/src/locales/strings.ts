@@ -1946,47 +1946,47 @@ const translations = {
         en: "You can create more workspaces later.",
         tr: "Daha sonra başka çalışma alanları oluşturabilirsiniz."
     },
-    communicationPrefrencesTitle: {
+    communicationPreferencesTitle: {
         en: "Communication Preferences",
         tr: "İletişim Tercihleri"
     },
-    communicationPrefrencesEmail: {
+    communicationPreferencesEmail: {
         en: "Email",
         tr: "Email"
     },
-    communicationPrefrencesPushNotifications: {
+    communicationPreferencesPushNotifications: {
         en: "Push Notification",
         tr: "Anlık Bildirimler"
     },
-    communicationPrefrencesEmailText: {
+    communicationPreferencesEmailText: {
         en: "Receive emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
         tr: "Görev anımsatıcıları gibi emailler al. (Şifremi unuttum maili veya giriş kodu gibi sistem mailleri almaya devam edeceksin.)"
     },
-    communicationPrefrencesPushNotificationsText: {
+    communicationPreferencesPushNotificationsText: {
         en: "Receive push notifications from your devices related to tasks and etc.",
         tr: "Görevlerinizle ilgili cihazlarınızdan anlık bildirimler alın."
     },
-    communicationPrefrencesBrowserNotifications: {
+    communicationPreferencesBrowserNotifications: {
         en: "Browser Notifications",
         tr: "Tarayıcı Bildirimleri"
     },
-    communicationPrefrencesBrowserNotificationsEnabled: {
+    communicationPreferencesBrowserNotificationsEnabled: {
         en: "Notifications are enabled on this device.",
         tr: "Bu cihazda bildirimler etkin."
     },
-    communicationPrefrencesBrowserNotificationsBlocked: {
+    communicationPreferencesBrowserNotificationsBlocked: {
         en: "Notifications are blocked for Jinear in this browser. Allow them from your browser's site settings to receive them again.",
         tr: "Bu tarayıcıda Jinear bildirimleri engellenmiş. Tekrar bildirim almak için tarayıcının site ayarlarından izin ver."
     },
-    communicationPrefrencesBrowserNotificationsDisabled: {
+    communicationPreferencesBrowserNotificationsDisabled: {
         en: "Allow notifications in this browser to receive updates from tasks you subscribe.",
         tr: "Takip ettiğin görevlerden güncelleme almak için bu tarayıcıda bildirimlere izin ver."
     },
-    communicationPrefrencesBrowserNotificationsEnableButton: {
+    communicationPreferencesBrowserNotificationsEnableButton: {
         en: "Enable",
         tr: "Etkinleştir"
     },
-    communicationPrefrencesBrowserNotificationsUnsupported: {
+    communicationPreferencesBrowserNotificationsUnsupported: {
         en: "This browser does not support notifications.",
         tr: "Bu tarayıcı bildirimleri desteklemiyor."
     },

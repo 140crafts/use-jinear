@@ -8,7 +8,7 @@ import {useUpdateTourStateMutation} from "@/store/api/accountFlagApi";
 import {selectCurrentAccount} from "@/store/slice/accountSlice";
 import {closeTourModal, selectTourModalManifest, selectTourModalVisible} from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
-import {tourStateOf} from "@/util/accountTourState";
+import {isTourUnanswered} from "@/util/accountTourState";
 import cn from "classnames";
 import React, {useRef, useState} from "react";
 import BaseModal from "../baseModal/BaseModal";
@@ -90,7 +90,7 @@ const TourModal: React.FC<TourModalProps> = ({}) => {
     const [updateTourState] = useUpdateTourStateMutation();
 
     const close = (tourState: AccountTourState) => {
-        if (tourStateOf(currentAccount) == "WAITING") {
+        if (isTourUnanswered(currentAccount)) {
             updateTourState({tourState});
         }
         dispatch(closeTourModal());

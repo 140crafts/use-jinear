@@ -4,7 +4,7 @@ import useTranslation from "@/locales/useTranslation";
 import {useUpdateTourStateMutation} from "@/store/api/accountFlagApi";
 import {selectCurrentAccount} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
-import {tourStateOf} from "@/util/accountTourState";
+import {isTourUnanswered} from "@/util/accountTourState";
 import React, {useState} from "react";
 import {toast} from "react-hot-toast";
 import {LuX} from "react-icons/lu";
@@ -23,7 +23,7 @@ const TourOfferCard: React.FC = () => {
         toast(t("tourOfferCardDismissedToast"));
     };
 
-    if (!currentAccount || isDismissed || tourStateOf(currentAccount) != "WAITING") {
+    if (!currentAccount || isDismissed || !isTourUnanswered(currentAccount)) {
         return null;
     }
 
