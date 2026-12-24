@@ -12,6 +12,9 @@ const CACHE_CONTROL = "public, max-age=31536000, immutable";
 const OTHER_DOMAIN = "https://jinear.example";
 const VERSION_PATTERN = /^v[1-9]\d*$/;
 const BYTES_PER_MEGABYTE = 1_000_000;
+const PUBLIC_CHECK_BATCH_SIZE = 8;
+const MAX_PUBLIC_REQUEST_ATTEMPTS = 4;
+const PUBLIC_REQUEST_RETRY_WAIT_MILLIS = 1_000;
 
 const CONTENT_TYPES: Record<string, string> = {
     ".webm": "video/webm",
@@ -75,9 +78,29 @@ const uploadFiles = async (version: string, filePaths: string[]) => {
     }
 };
 
+const sleep = (millis: number) => new Promise((resolve) => setTimeout(resolve, millis));
+
+const requestPublicFile = async (publicUrl: string, requestInit: RequestInit): Promise<Response | undefined> => {
+    for (let attempt = 1; attempt <= MAX_PUBLIC_REQUEST_ATTEMPTS; attempt++) {
+        try {
+            return await fetch(publicUrl, requestInit);
+        } catch {
+            if (attempt < MAX_PUBLIC_REQUEST_ATTEMPTS) {
+                await sleep(attempt * PUBLIC_REQUEST_RETRY_WAIT_MILLIS);
+            }
+        }
+    }
+    return undefined;
+};
+
+const noAnswerProblemOf = (publicUrl: string) => `${publicUrl} did not answer after ${MAX_PUBLIC_REQUEST_ATTEMPTS} attempts, so it is not checked.`;
+
 const findPublicFileProblem = async (version: string, filePath: string): Promise<string | undefined> => {
     const publicUrl = publicUrlOf(version, filePath);
-    const response = await fetch(publicUrl, {method: "HEAD"});
+    const response = await requestPublicFile(publicUrl, {method: "HEAD"});
+    if (!response) {
+        return noAnswerProblemOf(publicUrl);
+    }
     if (!response.ok) {
         return `${publicUrl} answers with ${response.status}.`;
     }
@@ -90,15 +113,23 @@ const findPublicFileProblem = async (version: string, filePath: string): Promise
 };
 
 const findCorsProblem = async (version: string): Promise<string | undefined> => {
-    const response = await fetch(publicUrlOf(version, TOUR_MANIFEST_FILE_NAME), {headers: {Origin: OTHER_DOMAIN}});
-    await response.arrayBuffer();
+    const manifestUrl = publicUrlOf(version, TOUR_MANIFEST_FILE_NAME);
+    const response = await requestPublicFile(manifestUrl, {headers: {Origin: OTHER_DOMAIN}});
+    if (!response) {
+        return noAnswerProblemOf(manifestUrl);
+    }
+    await response.body?.cancel();
     return response.headers.get("access-control-allow-origin") === "*"
         ? undefined
         : `The bucket ${TOUR_BUCKET} has no CORS rule that allows GET from any origin, so an app on another domain cannot read the manifest and the subtitles. Add the rule from the README. An upload is not necessary again.`;
 };
 
 const findProblemsOfPublishedTour = async (version: string, filePaths: string[]) => {
-    const problems = await Promise.all([...filePaths.map((filePath) => findPublicFileProblem(version, filePath)), findCorsProblem(version)]);
+    const problems = [await findCorsProblem(version)];
+    for (let batchStart = 0; batchStart < filePaths.length; batchStart += PUBLIC_CHECK_BATCH_SIZE) {
+        const batch = filePaths.slice(batchStart, batchStart + PUBLIC_CHECK_BATCH_SIZE);
+        problems.push(...await Promise.all(batch.map((filePath) => findPublicFileProblem(version, filePath))));
+    }
     return problems.filter((problem) => problem !== undefined);
 };
 

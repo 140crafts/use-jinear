@@ -227,12 +227,29 @@ first.
 
 A page on another domain can read `manifest.json` and the subtitle files only with CORS, and
 self-hosted apps run on their own domains. So the bucket needs a rule that allows `GET` from any origin.
-The command tells you when the rule is missing. Set it once. The new rules replace all CORS rules of
-the bucket, so look at the current rules first:
+The command tells you when the rule is missing. An update replaces all CORS rules of the bucket, so
+the file must have every rule: the first one below is for `jinear.co` and local development and also
+allows `PUT`, and the second one is for the tour. Look at the current rules first, and add to the file
+any rule that is not in it:
 
 ```bash
 gcloud storage buckets describe gs://jinear-b0 --format="default(cors_config)"
-echo '[{"origin": ["*"], "method": ["GET"], "responseHeader": ["Content-Type", "Range"], "maxAgeSeconds": 3600}]' > out/cors.json
+cat > out/cors.json <<'EOF'
+[
+  {
+    "origin": ["http://localhost:3000", "http://localhost:5173", "https://*.jinear.co", "https://jinear.co"],
+    "method": ["OPTIONS", "GET", "PUT"],
+    "responseHeader": ["Content-Type", "Content-Length", "Authorization", "x-goog-resumable"],
+    "maxAgeSeconds": 3600
+  },
+  {
+    "origin": ["*"],
+    "method": ["GET"],
+    "responseHeader": ["Content-Type", "Range"],
+    "maxAgeSeconds": 3600
+  }
+]
+EOF
 gcloud storage buckets update gs://jinear-b0 --cors-file=out/cors.json
 ```
 
