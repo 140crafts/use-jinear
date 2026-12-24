@@ -1947,7 +1947,7 @@ const translations = {
         tr: "Daha sonra başka çalışma alanları oluşturabilirsiniz."
     },
     communicationPrefrencesTitle: {
-        en: "Communication Prefrences",
+        en: "Communication Preferences",
         tr: "İletişim Tercihleri"
     },
     communicationPrefrencesEmail: {
@@ -1959,7 +1959,7 @@ const translations = {
         tr: "Anlık Bildirimler"
     },
     communicationPrefrencesEmailText: {
-        en: "Recieve emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
+        en: "Receive emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
         tr: "Görev anımsatıcıları gibi emailler al. (Şifremi unuttum maili veya giriş kodu gibi sistem mailleri almaya devam edeceksin.)"
     },
     communicationPrefrencesPushNotificationsText: {
@@ -3366,6 +3366,14 @@ const translations = {
     accountProfileModalTitle: {
         en: "Profile",
         tr: "Profil"
+    },
+    accountProfileModalAccountTab: {
+        en: "Account",
+        tr: "Hesap"
+    },
+    accountProfileModalPreferencesTab: {
+        en: "Preferences",
+        tr: "Tercihler"
     },
     workspaceInfoListItemChangeWorkspace: {
         en: "Switch",
@@ -6978,7 +6986,7 @@ const translations = {
     },
     mcpConnectionsTitle: {
         en: "AI Assistants",
-        tr: "Yapay Zeka Asistanları"
+        tr: "Asistanlar"
     },
     mcpConnectionsIntro: {
         en: "Connect Claude or ChatGPT to this Jinear instance. The assistant can then read and change your work through the permissions you allow, and you can disconnect it here at any time.",
@@ -7067,14 +7075,6 @@ const translations = {
     mcpConnectionsDisconnectButton: {
         en: "Disconnect",
         tr: "Bağlantıyı kes"
-    },
-    mcpSettingsSectionText: {
-        en: "Connect Claude or ChatGPT to Jinear.",
-        tr: "Claude veya ChatGPT'yi Jinear'a bağlayın."
-    },
-    mcpSettingsButtonLabel: {
-        en: "Manage assistants",
-        tr: "Asistanları yönet"
     },
     oauthConsentTitle: {
         en: "Connect an AI assistant",
@@ -7924,14 +7924,6 @@ const translations = {
     accountSessionsTitle: {
         en: "Sessions",
         tr: "Oturumlar"
-    },
-    accountSessionsSectionText: {
-        en: "See where you are logged in, and end the sessions you do not recognize.",
-        tr: "Nerelerde giriş yaptığınızı görün ve tanımadığınız oturumları sonlandırın."
-    },
-    accountSessionsButtonLabel: {
-        en: "Manage sessions",
-        tr: "Oturumları yönet"
     },
     accountSessionsBrowserListTitle: {
         en: "Browser sessions",
