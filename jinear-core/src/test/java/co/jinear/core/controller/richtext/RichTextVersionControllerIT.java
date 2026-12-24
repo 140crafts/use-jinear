@@ -28,6 +28,7 @@ class RichTextVersionControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String ROOT_RICH_TEXT_ID = "it-rich-text-root";
     private static final String PRIVATE_RICH_TEXT_ID = "it-rich-text-private";
+    private static final String OWNER_DRAFT_RICH_TEXT_ID = "it-rich-text-draft-owner";
     private static final String FIRST_VERSION_ID = "it-rich-text-version-first";
     private static final String SECOND_VERSION_ID = "it-rich-text-version-second";
     private static final String DELETED_VERSION_ID = "it-rich-text-version-deleted";
@@ -171,5 +172,18 @@ class RichTextVersionControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_versions_of_a_draft_of_another_account() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(RICH_TEXT_VERSIONS_URL + "?page=0", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
     }
 }
