@@ -5,6 +5,7 @@ import cn from "classnames";
 import React from "react";
 import {LuChevronDown} from "react-icons/lu";
 import Button, {ButtonHeight, ButtonVariants} from "../button";
+import ProfilePhoto from "../profilePhoto";
 import styles from "./WorkspaceChangeButton.module.scss";
 
 interface WorkspaceChangeButtonProps {
@@ -25,7 +26,20 @@ const WorkspaceChangeButton: React.FC<WorkspaceChangeButtonProps> = ({currentWor
             heightVariant={ButtonHeight.short}
             onClick={popWorkspacePicker}
             shortcut="switchWorkspace"
+            aria-label={currentWorkspace.title}
         >
+            <div className={styles.workspacePictureOrFirstLetter}>
+                {currentWorkspace.profilePicture?.url ? (
+                    <ProfilePhoto
+                        boringAvatarKey={currentWorkspace.workspaceId}
+                        url={currentWorkspace.profilePicture.url}
+                        wrapperClassName={styles.workspacePicture}
+                        imgClassName={styles.workspacePictureImage}
+                    />
+                ) : (
+                    currentWorkspace.username.substring(0, 1).toLocaleUpperCase()
+                )}
+            </div>
             <div className={cn(styles.label, "single-line")}>{currentWorkspace.title}</div>
             <div className={styles.iconContainer}>
                 <LuChevronDown size={14} className={"icon"}/>

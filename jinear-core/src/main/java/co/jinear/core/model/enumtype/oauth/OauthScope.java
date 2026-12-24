@@ -19,6 +19,7 @@ public enum OauthScope {
     NOTES_READ("notes:read"),
     NOTES_WRITE("notes:write"),
     FILES_READ("files:read"),
+    FILES_WRITE("files:write"),
     OFFLINE_ACCESS("offline_access");
 
     private final String value;

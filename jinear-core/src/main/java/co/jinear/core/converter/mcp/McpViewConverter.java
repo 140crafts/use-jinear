@@ -1,6 +1,7 @@
 package co.jinear.core.converter.mcp;
 
 import co.jinear.core.model.dto.calendar.CalendarEventDto;
+import co.jinear.core.model.dto.material.MaterialAccessDto;
 import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.media.MediaDto;
 import co.jinear.core.model.dto.note.NoteContentDto;
@@ -40,6 +41,8 @@ import co.jinear.core.model.mcp.view.McpCalendarEventView;
 import co.jinear.core.model.mcp.view.McpChecklistItemView;
 import co.jinear.core.model.mcp.view.McpChecklistView;
 import co.jinear.core.model.mcp.view.McpCommentView;
+import co.jinear.core.model.mcp.view.McpFileAccessView;
+import co.jinear.core.model.mcp.view.McpFileAcknowledgementView;
 import co.jinear.core.model.mcp.view.McpFileView;
 import co.jinear.core.model.mcp.view.McpMemberView;
 import co.jinear.core.model.mcp.view.McpNoteDetailView;
@@ -306,6 +309,30 @@ public class McpViewConverter {
         view.setContentType(Optional.ofNullable(dto.getMedia()).map(MediaDto::getContentType).orElse(null));
         view.setSize(Optional.ofNullable(dto.getMedia()).map(MediaDto::getSize).orElse(null));
         view.setCreatedAt(instant(dto.getCreatedDate()));
+        return view;
+    }
+
+    public McpFileAccessView fileAccess(MaterialAccessDto dto) {
+        McpFileAccessView view = new McpFileAccessView();
+        view.setMaterialAccessId(dto.getMaterialAccessId());
+        view.setMaterialId(dto.getMaterialId());
+        view.setAccountId(dto.getAccountId());
+        view.setUsername(Optional.ofNullable(dto.getAccount()).map(PlainAccountProfileDto::getUsername).orElse(null));
+        view.setCreatedAt(instant(dto.getCreatedDate()));
+        return view;
+    }
+
+    public McpFileAcknowledgementView fileAcknowledgement(MaterialDto dto, String url) {
+        McpFileAcknowledgementView view = new McpFileAcknowledgementView();
+        view.setMaterialId(dto.getMaterialId());
+        view.setWorkspaceId(dto.getWorkspaceId());
+        view.setName(dto.getName());
+        view.setParentMaterialId(dto.getParentMaterialId());
+        view.setAccessType(name(dto.getMaterialAccessType()));
+        view.setContentType(Optional.ofNullable(dto.getMedia()).map(MediaDto::getContentType).orElse(null));
+        view.setSize(Optional.ofNullable(dto.getMedia()).map(MediaDto::getSize).orElse(null));
+        view.setUrl(url);
+        view.setOk(Boolean.TRUE);
         return view;
     }
 

@@ -258,6 +258,16 @@ class MinIOMediaFileOperationStrategyTest extends BaseTest {
     }
 
     @Test
+    void should_throw_exception_and_keep_the_source_when_copy_to_other_bucket_fails() throws Exception {
+        doThrow(new IllegalStateException("minio down")).when(minioClient).copyObject(any(CopyObjectArgs.class));
+
+        assertThatThrownBy(() -> strategy.makePrivate(PUBLIC_BUCKET, PATH))
+                .isInstanceOf(BusinessException.class);
+
+        verify(minioClient, never()).removeObject(any(RemoveObjectArgs.class));
+    }
+
+    @Test
     void should_keep_object_that_is_already_public() throws Exception {
         String result = strategy.makePublic(PUBLIC_BUCKET, PATH);
 

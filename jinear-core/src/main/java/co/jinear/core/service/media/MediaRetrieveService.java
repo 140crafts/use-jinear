@@ -105,6 +105,13 @@ public class MediaRetrieveService {
         return mediaRepository.existsByMediaIdAndRelatedObjectIdAndPassiveIdIsNull(mediaId, relatedObjectId);
     }
 
+    public boolean checkMediaFileExistsInStorage(String mediaId) {
+        log.info("Check media file exists in storage has started. mediaId: {}", mediaId);
+        Media media = mediaRepository.findByMediaIdAndPassiveIdIsNull(mediaId).orElseThrow(NotFoundException::new);
+        MediaFileOperationStrategy mediaFileOperationStrategy = mediaFileOperationServiceFactory.getStrategy(media.getProviderType());
+        return mediaFileOperationStrategy.doesObjectExists(media.getBucketName(), media.getStoragePath());
+    }
+
     public Page<Media> retrieveWaitingForUploadMedia() {
         log.info("Retrieve waiting for upload media has started.");
         return mediaRepository.findAllByUploadMethodAndUploadStatusAndPassiveIdIsNullOrderByCreatedDateDesc(MediaFileUploadMethodType.PRESIGNED_URL, MediaFileUploadStatusType.WAITING, PageRequest.of(0, 100));

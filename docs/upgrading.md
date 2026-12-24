@@ -16,6 +16,30 @@ turning a new feature on, not for keeping the server running.
 
 ---
 
+## v0.1.1692
+
+Nothing has to change before you pull.
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+### After you pull: open the app again
+
+People can now mention each other in tasks, comments and notes. The previous version of the
+app does not know mentions: when it opens a note that has a mention, it deletes the mention
+from the note.
+
+Ask your members to close every Jinear tab and the installed app, and open them again,
+before they use mentions in notes.
+
+**The database updates itself.** Liquibase adds the `mention` table, new columns and
+indexes, and the texts of the mention notifications.
+
+---
+
 ## v0.1.1691
 
 Most instances have nothing to do. This release writes every account email in lower case,

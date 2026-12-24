@@ -34,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class MediaRetrieveServiceTest extends BaseTest {
@@ -249,6 +250,38 @@ class MediaRetrieveServiceTest extends BaseTest {
     }
 
     @Test
+    void should_check_that_the_file_of_media_is_in_storage_with_the_strategy_of_its_provider() {
+        Media media = waitingMedia();
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(mediaFileOperationStrategy);
+        when(mediaFileOperationStrategy.doesObjectExists(BUCKET_NAME, STORAGE_PATH)).thenReturn(true);
+
+        boolean isInStorage = mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID);
+
+        assertThat(isInStorage).isTrue();
+    }
+
+    @Test
+    void should_report_that_the_file_of_media_is_not_in_storage() {
+        Media media = waitingMedia();
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.of(media));
+        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(mediaFileOperationStrategy);
+        when(mediaFileOperationStrategy.doesObjectExists(BUCKET_NAME, STORAGE_PATH)).thenReturn(false);
+
+        boolean isInStorage = mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID);
+
+        assertThat(isInStorage).isFalse();
+    }
+
+    @Test
+    void should_throw_not_found_when_checking_storage_for_media_that_does_not_exist() {
+        when(mediaRepository.findByMediaIdAndPassiveIdIsNull(MEDIA_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).isInstanceOf(NotFoundException.class);
+        verifyNoInteractions(mediaFileOperationServiceFactory);
+    }
+
+    @Test
     void should_retrieve_the_first_hundred_presigned_uploads_that_are_waiting() {
         Page<Media> waitingPage = new PageImpl<>(List.of(new Media()));
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
@@ -301,5 +334,15 @@ class MediaRetrieveServiceTest extends BaseTest {
         accessibleMediaDto.setOriginalName(ORIGINAL_NAME);
         accessibleMediaDto.setStoragePath(STORAGE_PATH);
         return accessibleMediaDto;
+    }
+
+    private Media waitingMedia() {
+        Media media = new Media();
+        media.setMediaId(MEDIA_ID);
+        media.setProviderType(MediaFileProviderType.MINIO);
+        media.setBucketName(BUCKET_NAME);
+        media.setStoragePath(STORAGE_PATH);
+        media.setUploadStatus(MediaFileUploadStatusType.WAITING);
+        return media;
     }
 }

@@ -208,4 +208,49 @@ class MaterialRetrieveServiceTest extends BaseTest {
         assertThat(captor.getValue().getPageNumber()).isEqualTo(3);
         assertThat(captor.getValue().getPageSize()).isEqualTo(100);
     }
+
+    @Test
+    void should_find_that_a_material_is_its_own_container() {
+        boolean result = materialRetrieveService.isMaterialOrInsideMaterial("folder-a", "folder-a");
+
+        assertThat(result).isTrue();
+        verifyNoInteractions(materialRepository);
+    }
+
+    @Test
+    void should_find_a_container_among_the_parent_folders() {
+        givenParent("folder-c", "folder-b");
+        givenParent("folder-b", "folder-a");
+
+        boolean result = materialRetrieveService.isMaterialOrInsideMaterial("folder-c", "folder-a");
+
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    void should_not_find_a_container_that_is_not_among_the_parent_folders() {
+        givenParent("folder-c", "folder-b");
+        givenParent("folder-b", null);
+
+        boolean result = materialRetrieveService.isMaterialOrInsideMaterial("folder-c", "folder-a");
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    void should_stop_when_the_parent_folders_already_form_a_loop() {
+        givenParent("folder-c", "folder-b");
+        givenParent("folder-b", "folder-c");
+
+        boolean result = materialRetrieveService.isMaterialOrInsideMaterial("folder-c", "folder-a");
+
+        assertThat(result).isFalse();
+    }
+
+    private void givenParent(String materialId, String parentMaterialId) {
+        Material material = new Material();
+        material.setMaterialId(materialId);
+        material.setParentMaterialId(parentMaterialId);
+        when(materialRepository.findByMaterialIdAndPassiveIdIsNull(materialId)).thenReturn(Optional.of(material));
+    }
 }

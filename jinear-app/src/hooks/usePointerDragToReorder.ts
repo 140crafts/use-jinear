@@ -7,7 +7,7 @@ const FINGER_MOVE_TOLERANCE_BEFORE_LIFT_IN_PIXELS = 10;
 const MOUSE_MOVE_DISTANCE_TO_LIFT_IN_PIXELS = 5;
 const SETTLE_DURATION_IN_MILLISECONDS = 180;
 const SETTLE_EASING = "cubic-bezier(0.2, 0, 0, 1)";
-const ITEM_INDEX_ATTRIBUTE = "data-pointer-drag-to-reorder-index";
+export const ITEM_INDEX_ATTRIBUTE = "data-pointer-drag-to-reorder-index";
 
 interface LiftedItem {
     itemRectsAtLift: DOMRect[];

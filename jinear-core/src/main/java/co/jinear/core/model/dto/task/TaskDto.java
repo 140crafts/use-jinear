@@ -74,4 +74,6 @@ public class TaskDto extends BaseDto {
     private Set<TaskCollaboratorDto> taskCollaborators;
     @Nullable
     private List<TaskCustomFieldWithValuesDto> customFieldsWithValues;
+    @Nullable
+    private String viaClientName;
 }

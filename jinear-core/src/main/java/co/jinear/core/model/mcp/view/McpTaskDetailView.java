@@ -1,6 +1,7 @@
 package co.jinear.core.model.mcp.view;
 
 import co.jinear.core.model.mcp.schema.McpField;
+import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,7 +13,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public class McpTaskDetailView extends McpTaskView {
 
-    @McpField("Task body as HTML, or null when the task has no body.")
+    @McpField("Task body as HTML, or null when the task has no body." + McpMentionDescriptions.READ_MENTION)
     private String description;
 
     @McpField("Accounts that collaborate on the task.")

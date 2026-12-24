@@ -7,7 +7,9 @@ import co.jinear.core.model.response.BaseResponse;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
@@ -39,6 +41,9 @@ class WorkspaceActivityControllerIT extends BaseIT {
     private static final String BOARD_TITLE_ACTIVITY_ID = "it-activity-board-title";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Test
     void should_list_workspace_activities_of_the_teams_of_the_account() {
         WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
@@ -59,6 +64,27 @@ class WorkspaceActivityControllerIT extends BaseIT {
         assertThat(activityIds).containsExactlyInAnyOrder(MEMBER_JOIN_ACTIVITY_ID, TASK_TITLE_ACTIVITY_ID);
         assertThat(teamNames).containsOnly("Jinear IT");
         assertThat(totalElements).isEqualTo(2);
+    }
+
+    @Test
+    void should_show_the_client_name_only_on_an_activity_performed_by_a_connected_client() {
+        jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-activity-session', ?, 'OAUTH_CONNECTION', 'Claude', CURRENT_TIMESTAMP)", MEMBER_ACCOUNT_ID);
+        jdbcTemplate.update("UPDATE workspace_activity SET performed_by_session_id = 'it-activity-session' WHERE workspace_activity_id = ?", TASK_TITLE_ACTIVITY_ID);
+        WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
+
+        EntityExchangeResult<JsonNode> result = restTestClient.post()
+                .uri(ACTIVITY_FILTER_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        DocumentContext body = readJson(result);
+        List<String> clientNames = body.read("$.data.content[*].viaClientName");
+        List<String> activityIdsWithClientName = body.read("$.data.content[?(@.viaClientName)].workspaceActivityId");
+        assertThat(clientNames).containsExactly("Claude");
+        assertThat(activityIdsWithClientName).containsExactly(TASK_TITLE_ACTIVITY_ID);
     }
 
     @Test

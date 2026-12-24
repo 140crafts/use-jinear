@@ -6,6 +6,11 @@ import styles from "./Tiptap.module.css";
 import ActionBar, {type TipTapActionBarMode} from "./actionBar/ActionBar";
 import {Extension} from "@tiptap/core";
 import {buildEditorExtensions} from "./editorExtensions";
+import type {MentionCandidate} from "./mention/MentionCandidate";
+import MentionPicker from "./mention/mentionPicker/MentionPicker";
+import {useCurrentUsernamesInMentions} from "./mention/useCurrentUsernamesInMentions";
+import {MentionSuggestion} from "./mention/MentionSuggestion";
+import {useMentionPickerContent} from "./mention/useMentionPickerContent";
 
 export interface ITiptapRef {
     clearContent: () => void;
@@ -31,7 +36,8 @@ interface TiptapProps {
     hideActionBarWhenEmpty?: boolean;
     extensions?: Extension[];
     onFocus?: () => void;
-    workspaceIdForImages?: string
+    workspaceIdForImages?: string;
+    mentionCandidates?: MentionCandidate[];
 }
 
 const Tiptap = (
@@ -51,7 +57,8 @@ const Tiptap = (
         hideActionBarWhenEmpty = false,
         extensions = [],
         onFocus,
-        workspaceIdForImages
+        workspaceIdForImages,
+        mentionCandidates
     }: TiptapProps,
     ref: any
 ) => {
@@ -65,7 +72,7 @@ const Tiptap = (
         extensions: buildEditorExtensions({
             placeholder,
             emptyEditorClass: styles["is-editor-empty"],
-            extra: extensions
+            extra: [...extensions, MentionSuggestion]
         }),
         content,
         editable,
@@ -73,6 +80,8 @@ const Tiptap = (
             setHtml(editor.getHTML());
         }
     });
+    useCurrentUsernamesInMentions(editor);
+    const mentionPickerContent = useMentionPickerContent(editor, mentionCandidates);
     const shouldHideActionBar = editor && editor.isEmpty && hideActionBarWhenEmpty;
 
     useImperativeHandle(ref, () => ({
@@ -98,6 +107,7 @@ const Tiptap = (
             {editor && !shouldHideActionBar && editable &&
                 <ActionBar editor={editor} mode={actionBarMode} workspaceIdForImages={workspaceIdForImages}/>}
             <EditorContent editor={editor} className={editorWrapperClassName}/>
+            {editor && mentionPickerContent && <MentionPicker editor={editor} pickerContent={mentionPickerContent}/>}
             {htmlInputId &&
                 <input id={htmlInputId} type="hidden" {...register?.(registerKey ? registerKey : htmlInputId)}
                        value={html}/>}

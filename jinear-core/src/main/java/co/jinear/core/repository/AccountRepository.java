@@ -27,6 +27,8 @@ public interface AccountRepository extends JpaRepository<Account, String> {
 
     Long countAllByGhostFalseAndPassiveIdIsNull();
 
+    boolean existsByAccountIdAndGhostFalseAndPassiveIdIsNull(String accountId);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update Account account

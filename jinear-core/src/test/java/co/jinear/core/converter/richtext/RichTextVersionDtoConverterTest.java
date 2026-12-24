@@ -4,6 +4,7 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.account.PlainAccountProfileDtoConverter;
 import co.jinear.core.model.dto.richtext.RichTextVersionDetailDto;
 import co.jinear.core.model.dto.richtext.RichTextVersionDto;
+import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.richtext.RichTextVersion;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +41,7 @@ class RichTextVersionDtoConverterTest extends BaseTest {
         assertThat(richTextVersionDto.getAccountId()).isEqualTo("account-1");
         assertThat(richTextVersionDto.getAccount().getAccountId()).isEqualTo("account-1");
         assertThat(richTextVersionDto.getCreatedDate()).isEqualTo(CREATED_DATE);
+        assertThat(richTextVersionDto.getViaClientName()).isEqualTo("Claude");
     }
 
     @Test
@@ -53,6 +55,7 @@ class RichTextVersionDtoConverterTest extends BaseTest {
         assertThat(richTextVersionDetailDto.getAccountId()).isEqualTo("account-1");
         assertThat(richTextVersionDetailDto.getAccount().getAccountId()).isEqualTo("account-1");
         assertThat(richTextVersionDetailDto.getCreatedDate()).isEqualTo(CREATED_DATE);
+        assertThat(richTextVersionDetailDto.getViaClientName()).isEqualTo("Claude");
         assertThat(richTextVersionDetailDto.getHtml()).isEqualTo("<p>Hello</p>");
         assertThat(richTextVersionDetailDto.getTitle()).isEqualTo("Roadmap");
     }
@@ -60,11 +63,14 @@ class RichTextVersionDtoConverterTest extends BaseTest {
     private RichTextVersion buildVersion() {
         Account account = new Account();
         account.setAccountId("account-1");
+        SessionInfo sessionInfo = new SessionInfo();
+        sessionInfo.setClientName("Claude");
         RichTextVersion richTextVersion = new RichTextVersion();
         richTextVersion.setRichTextVersionId("rich-text-version-1");
         richTextVersion.setRichTextId("rich-text-1");
         richTextVersion.setAccountId("account-1");
         richTextVersion.setSessionInfoId("session-1");
+        richTextVersion.setSessionInfo(sessionInfo);
         richTextVersion.setHtml("<p>Hello</p>");
         richTextVersion.setTitle("Roadmap");
         richTextVersion.setCreatedDate(CREATED_DATE);

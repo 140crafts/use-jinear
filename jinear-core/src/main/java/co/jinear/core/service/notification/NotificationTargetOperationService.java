@@ -2,7 +2,6 @@ package co.jinear.core.service.notification;
 
 import co.jinear.core.converter.notification.InitializeNotificationTargetVoConverter;
 import co.jinear.core.converter.notification.NotificationTargetDtoConverter;
-import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.notification.NotificationTargetDto;
 import co.jinear.core.model.entity.notification.NotificationTarget;
 import co.jinear.core.model.vo.notification.NotificationTargetInitializeVo;
@@ -13,6 +12,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -46,24 +47,18 @@ public class NotificationTargetOperationService {
         return notificationTargetDtoConverter.convert(notificationTarget);
     }
 
-    public String removeNotificationTarget(String sessionInfoId) {
-        log.info("Remove notification target has started. sessionInfoId: {}", sessionInfoId);
-        NotificationTarget notificationTarget = retrieveNotificationTarget(sessionInfoId);
-        String passiveId = passiveService.createUserActionPassive();
-        notificationTarget.setPassiveId(passiveId);
-        notificationTargetRepository.save(notificationTarget);
-        log.info("Remove notification target has completed. passiveId: {}", passiveId);
-        return passiveId;
+    @Transactional
+    public void removeNotificationTargetsOfSessions(String accountId, List<String> sessionInfoIds) {
+        log.info("Remove notification targets of sessions has started. accountId: {}, sessionInfoIds: {}", accountId, sessionInfoIds);
+        if (notificationTargetRepository.existsByAccountIdAndSessionInfoIdInAndPassiveIdIsNull(accountId, sessionInfoIds)) {
+            String passiveId = passiveService.createUserActionPassive(accountId);
+            notificationTargetRepository.updateAllBySessionInfoIds(accountId, sessionInfoIds, passiveId);
+        }
     }
 
     @Transactional
     public void updateAllAsPassiveWithAccountId(String accountId, String passiveId) {
         notificationTargetRepository.updateAllByAccountId(accountId, passiveId);
-    }
-
-    private NotificationTarget retrieveNotificationTarget(String sessionInfoId) {
-        return notificationTargetRetrieveService.retrieveEntityBySessionId(sessionInfoId)
-                .orElseThrow(NotFoundException::new);
     }
 
     private void updateNotificationPermissionsAsGiven(NotificationTarget notificationTarget) {

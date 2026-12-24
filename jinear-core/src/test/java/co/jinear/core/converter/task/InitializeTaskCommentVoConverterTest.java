@@ -25,9 +25,10 @@ class InitializeTaskCommentVoConverterTest extends BaseTest {
         request.setComment("Hello");
         request.setQuoteCommentId("comment-0");
 
-        InitializeTaskCommentVo result = converter.convert(request, "owner-1");
+        InitializeTaskCommentVo result = converter.convert(request, "owner-1", "session-1");
 
         assertThat(result.getOwnerId()).isEqualTo("owner-1");
+        assertThat(result.getOwnerSessionId()).isEqualTo("session-1");
         assertThat(result.getTaskId()).isEqualTo("task-1");
         assertThat(result.getComment()).isEqualTo("Hello");
         assertThat(result.getQuoteCommentId()).isEqualTo("comment-0");
@@ -39,7 +40,7 @@ class InitializeTaskCommentVoConverterTest extends BaseTest {
         request.setTaskId("task-1");
         request.setComment("Hello");
 
-        InitializeTaskCommentVo result = converter.convert(request, "owner-1");
+        InitializeTaskCommentVo result = converter.convert(request, "owner-1", "session-1");
 
         assertThat(result.getQuoteCommentId()).isNull();
     }

@@ -5,7 +5,6 @@ import {api} from "@/store/api/api";
 import {useRetrieveNotificationsQuery, useRetrieveTeamNotificationsQuery} from "@/store/api/notificationEventApi";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
-import Logger from "@/util/logger";
 import React, {useEffect, useState} from "react";
 import styles from "./index.module.css";
 import {useParams} from "react-router-dom";
@@ -13,7 +12,6 @@ import {useParams} from "react-router-dom";
 interface InboxScreenProps {
 }
 
-const logger = Logger("InboxScreen");
 const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
     const {workspaceName} = useParams();
     const dispatch = useAppDispatch();
@@ -26,7 +24,7 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
     const {
         currentData: currentWorkspaceNotificationsResponse,
         data: retainedWorkspaceNotificationsResponse,
-        isSuccess: isWorkspaceNotificationsSuccess,
+        fulfilledTimeStamp: workspaceNotificationsFulfilledTimeStamp,
         isLoading: isWorkspaceNotificationsLoading,
         isFetching: isWorkspaceNotificationsFetching,
     } = useRetrieveNotificationsQuery({workspaceId: workspace?.workspaceId || "", page}, {skip: workspace == null});
@@ -36,7 +34,7 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
     const {
         // Strict currentData: retained data could belong to another team after a filter switch.
         currentData: teamNotificationsResponse,
-        isSuccess: isTeamNotificationsSuccess,
+        fulfilledTimeStamp: teamNotificationsFulfilledTimeStamp,
         isLoading: isTeamNotificationsLoading,
         isFetching: isTeamNotificationsFetching,
     } = useRetrieveTeamNotificationsQuery(
@@ -49,19 +47,14 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
         setPage(0);
     };
 
-    const isSuccess = filterBy ? isTeamNotificationsSuccess : isWorkspaceNotificationsSuccess;
+    const fulfilledTimeStamp = filterBy ? teamNotificationsFulfilledTimeStamp : workspaceNotificationsFulfilledTimeStamp;
     const isLoading = filterBy ? isTeamNotificationsLoading : isWorkspaceNotificationsLoading;
     const isFetching = filterBy ? isTeamNotificationsFetching : isWorkspaceNotificationsFetching;
     const response = filterBy ? teamNotificationsResponse : workspaceNotificationsResponse;
 
     useEffect(() => {
-        invalidateCountQuery();
-    }, [isSuccess]);
-
-    const invalidateCountQuery = () => {
-        logger.log("invalidateCountQuery has started");
         dispatch(api.util.invalidateTags(["v1/notification/event/{workspaceId}/unread-count"]));
-    };
+    }, [fulfilledTimeStamp, dispatch]);
 
     return (
         <div className={styles.container}>

@@ -17,6 +17,7 @@ import co.jinear.core.model.vo.task.InitializeTaskRemindersVo;
 import co.jinear.core.model.vo.task.TaskInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
 import co.jinear.core.service.task.TaskRetrieveService;
@@ -67,6 +68,7 @@ public class TaskInitializeManager {
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
     private final TaskAccessValidator taskAccessValidator;
+    private final TaskMentionService taskMentionService;
 
     public TaskResponse initializeTask(TaskInitializeRequest taskInitializeRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -92,6 +94,7 @@ public class TaskInitializeManager {
         String initializedTaskId = taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo);
         TaskDto initializedTask = taskRetrieveService.retrieve(initializedTaskId);
         taskActivityService.initializeNewTaskActivity(currentAccount, currentAccountSessionId, initializedTask);
+        taskMentionService.saveAndNotifyMentionsOfNewTask(currentAccount, currentAccountSessionId, initializedTask);
         initializeTaskBoardActivity(taskInitializeRequest, currentAccount, currentAccountSessionId, initializedTask);
         initializeReminders(taskInitializeRequest, currentAccount, initializedTask);
         return mapResponseWithRelationsHiddenFromAccountMasked(currentAccount, initializedTask);

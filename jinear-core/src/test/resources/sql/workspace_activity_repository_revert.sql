@@ -1,1 +1,1 @@
-DELETE FROM workspace_activity WHERE workspace_activity_id IN ('jpa-wa-team-1-old', 'jpa-wa-team-2-latest', 'jpa-wa-team-3', 'jpa-wa-team-1-removed', 'jpa-wa-other-workspace');
+DELETE FROM workspace_activity WHERE workspace_activity_id IN ('jpa-wa-team-1-old', 'jpa-wa-team-2-latest', 'jpa-wa-team-3', 'jpa-wa-team-1-removed', 'jpa-wa-other-workspace', 'jpa-wa-task-1-removed', 'jpa-wa-task-1-created', 'jpa-wa-task-1-title', 'jpa-wa-task-2-created');

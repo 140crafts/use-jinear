@@ -2,6 +2,7 @@ package co.jinear.core.manager.material;
 
 import co.jinear.core.converter.material.MaterialInitializeFileUploadRequestToVoConverter;
 import co.jinear.core.converter.material.MaterialInitializeFolderRequestToVoConverter;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
@@ -18,6 +19,7 @@ import co.jinear.core.service.material.MaterialAccessService;
 import co.jinear.core.service.material.MaterialAccessValidationService;
 import co.jinear.core.service.material.MaterialOperationService;
 import co.jinear.core.service.material.MaterialRetrieveService;
+import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
@@ -25,6 +27,8 @@ import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -42,6 +46,7 @@ public class MaterialOperationManager {
     private final PassiveService passiveService;
     private final WorkspaceMediaLimitQueryService workspaceMediaLimitQueryService;
     private final WorkspaceTierValidator workspaceTierValidator;
+    private final MediaRetrieveService mediaRetrieveService;
 
     public BaseResponse initializeFolder(MaterialInitializeFolderRequest materialInitializeFolderRequest, String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -60,6 +65,9 @@ public class MaterialOperationManager {
         MaterialDto materialDto = materialRetrieveService.retrieve(materialMoveRequest.getMaterialId());
         workspaceValidator.validateHasAccess(currentAccountId, materialDto.getWorkspaceId());
         materialAccessValidationService.validateMaterialChangeAccess(currentAccountId, materialDto);
+        if (materialMoveRequest.getParentMaterialId() != null) {
+            materialAccessValidationService.validateMaterialReadAccess(currentAccountId, materialMoveRequest.getParentMaterialId());
+        }
         log.info("Move material has started. currentAccountId: {}", currentAccountId);
         materialOperationService.moveTo(materialMoveRequest.getMaterialId(), materialMoveRequest.getParentMaterialId(), currentAccountId, currentAccountSessionId);
         return new BaseResponse();
@@ -92,13 +100,20 @@ public class MaterialOperationManager {
     }
 
     public BaseResponse notifyFileUploadComplete(String workspaceId, String materialId) {
+        completeFileUpload(workspaceId, materialId);
+        return new BaseResponse();
+    }
+
+    public MaterialDto completeFileUpload(String workspaceId, String materialId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         materialAccessValidationService.validateOwnership(workspaceId, materialId, currentAccountId);
-        log.info("Notify file upload complete has started. currentAccountId: {}", currentAccountId);
+        MaterialDto materialDto = materialRetrieveService.retrieve(materialId);
+        validateMediaFileExistsInStorage(materialDto.getMediaId());
+        log.info("Complete file upload has started. currentAccountId: {}, materialId: {}", currentAccountId, materialId);
         materialOperationService.notifyUploadComplete(materialId, currentAccountId, currentAccountSessionId);
-        return new BaseResponse();
+        return materialRetrieveService.retrieve(materialId);
     }
 
     public BaseResponse deletePermanent(String materialId) {
@@ -124,6 +139,13 @@ public class MaterialOperationManager {
         materialOperationService.updateAccessType(materialId, materialAccessType, currentAccountId, currentAccountSessionId);
         materialAccessService.giveOwnerAccessIfGrained(materialId, materialDto.getOwnerId(), materialAccessType);
         return new BaseResponse();
+    }
+
+    private void validateMediaFileExistsInStorage(String mediaId) {
+        boolean isInStorage = Objects.nonNull(mediaId) && mediaRetrieveService.checkMediaFileExistsInStorage(mediaId);
+        if (!isInStorage) {
+            throw new BusinessException("media.upload.file-not-in-storage");
+        }
     }
 
     private MaterialInitializeFileUploadResponse mapResponse(WaitingForUploadMaterialResultDto waitingForUploadMaterialResultDto) {

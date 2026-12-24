@@ -37,6 +37,8 @@ class RichTextSyncControllerIT extends BaseIT {
     private static final String SYNCED_RICH_TEXT_ID = "it-rich-text-synced";
     private static final String LEGACY_RICH_TEXT_ID = "it-rich-text-legacy";
     private static final String PRIVATE_RICH_TEXT_ID = "it-rich-text-private";
+    private static final String OWNER_DRAFT_RICH_TEXT_ID = "it-rich-text-draft-owner";
+    private static final String MEMBER_DRAFT_RICH_TEXT_ID = "it-rich-text-draft-member";
     private static final String TASK_DETAIL_RICH_TEXT_ID = "it-rich-text-task-detail";
     private static final String EMPTY_DOC_STATE = "AAA=";
     private static final String FIRST_SEEDED_UPDATE = "AQE=";
@@ -387,6 +389,129 @@ class RichTextSyncControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(RICH_TEXT_BASE_URL + "/state", PRIVATE_RICH_TEXT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_retrieve_state_of_own_draft() {
+        EntityExchangeResult<RichTextStateResponse> result = restTestClient.get()
+                .uri(RICH_TEXT_BASE_URL + "/state", MEMBER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(RichTextStateResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getRichTextStateDto().getYjsState()).isEqualTo(EMPTY_DOC_STATE);
+    }
+
+    @Test
+    void should_append_update_to_own_draft() {
+        AppendRichTextUpdateRequest request = new AppendRichTextUpdateRequest();
+        request.setUpdate(MERGED_STATE);
+
+        EntityExchangeResult<RichTextAppendResponse> result = restTestClient.post()
+                .uri(RICH_TEXT_BASE_URL + "/updates", MEMBER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(RichTextAppendResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        assertThat(result.getResponseBody().getRichTextAppendDto().getSeq()).isEqualTo(1L);
+    }
+
+    @Test
+    void should_refuse_state_of_a_draft_of_another_account() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(RICH_TEXT_BASE_URL + "/state", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_state_of_a_member_draft_to_the_workspace_owner() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(RICH_TEXT_BASE_URL + "/state", MEMBER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_updates_of_a_draft_of_another_account() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(RICH_TEXT_BASE_URL + "/updates?since=0", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_append_to_a_draft_of_another_account() {
+        AppendRichTextUpdateRequest request = new AppendRichTextUpdateRequest();
+        request.setUpdate(MERGED_STATE);
+        request.setHtml("<p>Overwritten</p>");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(RICH_TEXT_BASE_URL + "/updates", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+        assertThat(jdbcTemplate.queryForObject(RICH_TEXT_VALUE_SQL, String.class, OWNER_DRAFT_RICH_TEXT_ID)).isEqualTo("<p>Owner draft body</p>");
+    }
+
+    @Test
+    void should_refuse_seed_of_a_draft_of_another_account() {
+        SeedRichTextRequest request = new SeedRichTextRequest();
+        request.setState(MERGED_STATE);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(RICH_TEXT_BASE_URL + "/seed", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
+    }
+
+    @Test
+    void should_refuse_snapshot_of_a_draft_of_another_account() {
+        SnapshotRichTextRequest request = new SnapshotRichTextRequest();
+        request.setState(MERGED_STATE);
+        request.setUpToSeq(1L);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(RICH_TEXT_BASE_URL + "/snapshot", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();

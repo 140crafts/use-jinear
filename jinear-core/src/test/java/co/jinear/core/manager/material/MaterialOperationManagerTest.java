@@ -21,6 +21,7 @@ import co.jinear.core.service.material.MaterialAccessService;
 import co.jinear.core.service.material.MaterialAccessValidationService;
 import co.jinear.core.service.material.MaterialOperationService;
 import co.jinear.core.service.material.MaterialRetrieveService;
+import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
@@ -32,8 +33,10 @@ import org.mockito.Mock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -48,6 +51,7 @@ class MaterialOperationManagerTest extends BaseTest {
     private static final String PARENT_MATERIAL_ID = "folder-1";
     private static final String PASSIVE_ID = "passive-1";
     private static final Long FILE_SIZE = 2048L;
+    private static final String MEDIA_ID = "media-1";
 
     @Mock
     private SessionInfoService sessionInfoService;
@@ -71,6 +75,8 @@ class MaterialOperationManagerTest extends BaseTest {
     private WorkspaceMediaLimitQueryService workspaceMediaLimitQueryService;
     @Mock
     private WorkspaceTierValidator workspaceTierValidator;
+    @Mock
+    private MediaRetrieveService mediaRetrieveService;
 
     private MaterialOperationManager materialOperationManager;
 
@@ -87,7 +93,8 @@ class MaterialOperationManagerTest extends BaseTest {
                 materialRetrieveService,
                 passiveService,
                 workspaceMediaLimitQueryService,
-                workspaceTierValidator
+                workspaceTierValidator,
+                mediaRetrieveService
         );
     }
 
@@ -160,8 +167,41 @@ class MaterialOperationManagerTest extends BaseTest {
         inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateMaterialChangeAccess(ACCOUNT_ID, materialDto);
+        inOrder.verify(materialAccessValidationService).validateMaterialReadAccess(ACCOUNT_ID, PARENT_MATERIAL_ID);
         inOrder.verify(materialOperationService).moveTo(MATERIAL_ID, PARENT_MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_move_material_to_root_without_a_target_folder_read_check() {
+        MaterialDto materialDto = buildMaterial();
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(MATERIAL_ID);
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
+
+        materialOperationManager.moveTo(request);
+
+        verify(materialAccessValidationService, never()).validateMaterialReadAccess(any(String.class), any(String.class));
+        verify(materialOperationService).moveTo(MATERIAL_ID, null, ACCOUNT_ID, SESSION_ID);
+    }
+
+    @Test
+    void should_not_move_material_into_a_folder_the_account_cannot_see() {
+        MaterialDto materialDto = buildMaterial();
+        MaterialMoveRequest request = new MaterialMoveRequest();
+        request.setMaterialId(MATERIAL_ID);
+        request.setParentMaterialId(PARENT_MATERIAL_ID);
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(materialDto);
+        doThrow(new NoAccessException()).when(materialAccessValidationService).validateMaterialReadAccess(ACCOUNT_ID, PARENT_MATERIAL_ID);
+
+        assertThatThrownBy(() -> materialOperationManager.moveTo(request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(materialOperationService);
     }
 
     @Test
@@ -302,20 +342,66 @@ class MaterialOperationManagerTest extends BaseTest {
     }
 
     @Test
-    void should_notify_upload_complete_after_ownership_check() {
+    void should_notify_upload_complete_after_ownership_and_storage_checks() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(buildFileWithMedia());
+        when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
 
         BaseResponse response = materialOperationManager.notifyFileUploadComplete(WORKSPACE_ID, MATERIAL_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, materialAccessValidationService, materialOperationService);
+        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, materialAccessValidationService, mediaRetrieveService, materialOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(materialAccessValidationService).validateOwnership(WORKSPACE_ID, MATERIAL_ID, ACCOUNT_ID);
+        inOrder.verify(mediaRetrieveService).checkMediaFileExistsInStorage(MEDIA_ID);
         inOrder.verify(materialOperationService).notifyUploadComplete(MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_complete_file_upload_and_return_the_file_read_after_completion() {
+        MaterialDto waitingFile = buildFileWithMedia();
+        MaterialDto completedFile = buildFileWithMedia();
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(waitingFile, completedFile);
+        when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(true);
+
+        MaterialDto result = materialOperationManager.completeFileUpload(WORKSPACE_ID, MATERIAL_ID);
+
+        assertThat(result).isSameAs(completedFile);
+        InOrder inOrder = inOrder(materialOperationService, materialRetrieveService);
+        inOrder.verify(materialOperationService).notifyUploadComplete(MATERIAL_ID, ACCOUNT_ID, SESSION_ID);
+        inOrder.verify(materialRetrieveService).retrieve(MATERIAL_ID);
+    }
+
+    @Test
+    void should_not_complete_file_upload_when_the_file_is_not_in_storage() {
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(buildFileWithMedia());
+        when(mediaRetrieveService.checkMediaFileExistsInStorage(MEDIA_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> materialOperationManager.completeFileUpload(WORKSPACE_ID, MATERIAL_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("media.upload.file-not-in-storage");
+
+        verifyNoInteractions(materialOperationService);
+    }
+
+    @Test
+    void should_not_complete_file_upload_for_a_folder() {
+        MaterialDto folder = buildMaterial();
+        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(materialRetrieveService.retrieve(MATERIAL_ID)).thenReturn(folder);
+
+        assertThatThrownBy(() -> materialOperationManager.completeFileUpload(WORKSPACE_ID, MATERIAL_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("media.upload.file-not-in-storage");
+
+        verifyNoInteractions(mediaRetrieveService, materialOperationService);
     }
 
     @Test
@@ -327,7 +413,7 @@ class MaterialOperationManagerTest extends BaseTest {
         assertThatThrownBy(() -> materialOperationManager.notifyFileUploadComplete(WORKSPACE_ID, MATERIAL_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(materialOperationService);
+        verifyNoInteractions(mediaRetrieveService, materialOperationService);
     }
 
     @Test
@@ -434,6 +520,12 @@ class MaterialOperationManagerTest extends BaseTest {
         materialDto.setMaterialId(MATERIAL_ID);
         materialDto.setWorkspaceId(WORKSPACE_ID);
         materialDto.setOwnerId(OWNER_ID);
+        return materialDto;
+    }
+
+    private MaterialDto buildFileWithMedia() {
+        MaterialDto materialDto = buildMaterial();
+        materialDto.setMediaId(MEDIA_ID);
         return materialDto;
     }
 

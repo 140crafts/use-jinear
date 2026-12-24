@@ -4,7 +4,7 @@ import {persistReducer, persistStore,} from 'redux-persist'
 import localforage from 'localforage'
 
 import {api} from './api/api.ts'
-import account, {isSessionEndedAction, logout} from "@/slice/accountSlice";
+import account, {isSessionEndedAction, isUnauthorizedActionOfAnotherEndpoint, logout} from "@/slice/accountSlice";
 import displayPreference, {resetDisplayPreferences} from "@/slice/displayPreferenceSlice";
 import firebase, {resetFirebaseSlice} from "@/slice/firebaseSlice";
 import modal, {resetModals} from "@/slice/modalSlice";
@@ -14,11 +14,14 @@ import sseSlice, {resetSseSlice} from "@/slice/sseSlice";
 import taskAdditionalData, {resetTaskAdditionalData} from "@/slice/taskAdditionalDataSlice";
 import {type TypedUseSelectorHook, useDispatch, useSelector} from "react-redux";
 import {makeStoreAccessibleFromWindow} from "@/util/webviewUtils.ts";
+import {accountApi} from "@/api/accountApi.ts";
 import {rtkQueryErrorLogger} from "@/api/errorMiddleware.ts";
 import {isLogoutPending, markLogoutPending} from "@/api/pendingLogout.ts";
 import {deleteAllLocalDocs} from "@/components/tiptap/crdt/deleteAllLocalDocs.ts";
 import Logger from "@/util/logger";
 import {onWindowReactivatedAfterBeingAway} from "@/util/windowReactivation.ts";
+import {getTranslatedMessage} from "@/locales/useTranslation.ts";
+import {toast} from "react-hot-toast";
 
 const logger = Logger("Store");
 
@@ -93,10 +96,18 @@ const persistConfig = {
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
 
+const checkIfSessionHasEnded = () => {
+    void store.dispatch(accountApi.endpoints.me.initiate(undefined, {forceRefetch: true, subscribe: false}));
+};
+
 const sessionEndMiddleware: Middleware = (middlewareApi) => (next) => (action) => {
     const hadAccount = (middlewareApi.getState() as RootState).account.current != null;
     const result = next(action);
+    if (hadAccount && isUnauthorizedActionOfAnotherEndpoint(action)) {
+        checkIfSessionHasEnded();
+    }
     if (hadAccount && isSessionEndedAction(action)) {
+        toast(getTranslatedMessage("sessionEndedToast"));
         void performLogoutCleanup(store.dispatch);
     }
     return result;

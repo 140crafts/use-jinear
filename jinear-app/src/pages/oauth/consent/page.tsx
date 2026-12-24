@@ -25,6 +25,7 @@ const SCOPE_LABEL_KEYS: Record<string, StringKeys> = {
     "notes:read": "oauthConsentScopeNotesRead",
     "notes:write": "oauthConsentScopeNotesWrite",
     "files:read": "oauthConsentScopeFilesRead",
+    "files:write": "oauthConsentScopeFilesWrite",
     "offline_access": "oauthConsentScopeOfflineAccess",
 };
 

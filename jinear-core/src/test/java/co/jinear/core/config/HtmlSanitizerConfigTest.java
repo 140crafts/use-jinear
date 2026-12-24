@@ -72,4 +72,25 @@ class HtmlSanitizerConfigTest extends BaseTest {
 
         assertThat(sanitized).isEqualTo("<p>text</p>");
     }
+
+    @Test
+    void should_keep_a_mention_with_its_account_id_and_username() {
+        String sanitized = policy.sanitize("<p>Hi <span data-account-id=\"01gp94s0sk9q4g8g3m9jpsvd0t\" data-type=\"mention\">ada</span></p>");
+
+        assertThat(sanitized).isEqualTo("<p>Hi <span data-account-id=\"01gp94s0sk9q4g8g3m9jpsvd0t\" data-type=\"mention\">ada</span></p>");
+    }
+
+    @Test
+    void should_drop_a_mention_account_id_that_is_not_an_account_id() {
+        String sanitized = policy.sanitize("<p><span data-account-id=\"x y\" data-type=\"mention\">ada</span></p>");
+
+        assertThat(sanitized).doesNotContain("data-account-id").contains("ada");
+    }
+
+    @Test
+    void should_drop_every_other_attribute_of_a_span() {
+        String sanitized = policy.sanitize("<p><span class=\"evil\" style=\"color:red\" onclick=\"alert(1)\" data-type=\"taskList\">text</span></p>");
+
+        assertThat(sanitized).isEqualTo("<p>text</p>");
+    }
 }

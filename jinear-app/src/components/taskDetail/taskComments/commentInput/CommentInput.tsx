@@ -7,6 +7,7 @@ import useTranslation from "@/locales/useTranslation";
 import React, {type Dispatch,type SetStateAction, useEffect, useRef } from "react";
 import { IoClose } from "react-icons/io5";
 import CommentSimple from "../commentSimple/CommentSimple";
+import { useMentionCandidatesOfTask } from "../../useMentionCandidatesOfTask";
 import styles from "./CommentInput.module.scss";
 
 interface CommentInputProps {
@@ -21,6 +22,7 @@ const CommentInput: React.FC<CommentInputProps> = ({ taskId, quotedComment, setQ
   const { t } = useTranslation();
   const tiptapRef = useRef<ITiptapRef>(null);
   const [initializeTaskComment, { isLoading, isSuccess }] = useInitializeTaskCommentMutation();
+  const mentionCandidates = useMentionCandidatesOfTask();
 
   useEffect(() => {
     setTimeout(() => {
@@ -79,6 +81,7 @@ const CommentInput: React.FC<CommentInputProps> = ({ taskId, quotedComment, setQ
                 editorClassName={styles.input}
                 placeholder={t("taskCommentsInputPlaceholder")}
                 editable={true}
+                mentionCandidates={mentionCandidates}
               />
 
               <div className={styles.actionContainer}>

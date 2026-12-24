@@ -188,6 +188,14 @@
 
 /* endregion */
 
+.tiptap span[data-type="mention"] {
+  padding: 0 0.25rem;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-1);
+  color: var(--c-text-color);
+  font-weight: 500;
+}
+
 .tiptap p.is-editor-empty:first-child::before {
   color: var(--c-secondary-shade-0-op025);
   content: attr(data-placeholder);

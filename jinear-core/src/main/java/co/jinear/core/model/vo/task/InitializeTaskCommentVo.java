@@ -11,6 +11,7 @@ public class InitializeTaskCommentVo {
 
     private String taskId;
     private String ownerId;
+    private String ownerSessionId;
     private String comment;
     private String quoteCommentId;
 }

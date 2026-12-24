@@ -25,6 +25,7 @@ import co.jinear.core.model.vo.task.TaskDescriptionUpdateVo;
 import co.jinear.core.model.vo.task.TaskTitleUpdateVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectRetrieveService;
@@ -78,6 +79,8 @@ class TaskUpdateManagerTest extends BaseTest {
     private static final String TIME_ZONE = "Europe/Istanbul";
 
     @Mock
+    private TaskMentionService taskMentionService;
+    @Mock
     private SessionInfoService sessionInfoService;
     @Mock
     private WorkspaceValidator workspaceValidator;
@@ -130,7 +133,8 @@ class TaskUpdateManagerTest extends BaseTest {
                 milestoneRetrieveService,
                 taskCollaboratorService,
                 taskTeamVisibilityMaskService,
-                teamWorkflowStatusRetrieveService
+                teamWorkflowStatusRetrieveService,
+                taskMentionService
         );
     }
 
@@ -192,6 +196,7 @@ class TaskUpdateManagerTest extends BaseTest {
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDtoBeforeUpdate);
         inOrder.verify(taskUpdateService).updateTaskDescription(taskDescriptionUpdateVoCaptor.capture());
         inOrder.verify(taskActivityService).initializeEditDescriptionActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
+        verify(taskMentionService).saveAndNotifyMentionsAddedToDescription(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
         TaskDescriptionUpdateVo taskDescriptionUpdateVo = taskDescriptionUpdateVoCaptor.getValue();
         assertThat(taskDescriptionUpdateVo.getTaskId()).isEqualTo(TASK_ID);

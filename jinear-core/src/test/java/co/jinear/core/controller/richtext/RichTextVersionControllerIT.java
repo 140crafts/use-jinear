@@ -7,8 +7,10 @@ import co.jinear.core.model.dto.richtext.RichTextVersionDto;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.richtext.RichTextVersionResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
@@ -26,6 +28,7 @@ class RichTextVersionControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String ROOT_RICH_TEXT_ID = "it-rich-text-root";
     private static final String PRIVATE_RICH_TEXT_ID = "it-rich-text-private";
+    private static final String OWNER_DRAFT_RICH_TEXT_ID = "it-rich-text-draft-owner";
     private static final String FIRST_VERSION_ID = "it-rich-text-version-first";
     private static final String SECOND_VERSION_ID = "it-rich-text-version-second";
     private static final String DELETED_VERSION_ID = "it-rich-text-version-deleted";
@@ -35,6 +38,9 @@ class RichTextVersionControllerIT extends BaseIT {
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final ParameterizedTypeReference<PageDtoResponse<RichTextVersionDto>> VERSION_PAGE = new ParameterizedTypeReference<>() {
     };
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_list_versions_of_note_body_newest_first_without_deleted_versions() {
@@ -54,6 +60,23 @@ class RichTextVersionControllerIT extends BaseIT {
         assertThat(versions.getFirst().getAccountId()).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(versions.getFirst().getAccount().getAccountId()).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(result.getResponseBody().getPageData().isHasNext()).isFalse();
+    }
+
+    @Test
+    void should_show_the_client_name_only_on_a_version_written_by_a_connected_client() {
+        jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-session-second', ?, 'OAUTH_CONNECTION', 'Claude', CURRENT_TIMESTAMP)", MEMBER_ACCOUNT_ID);
+
+        EntityExchangeResult<PageDtoResponse<RichTextVersionDto>> result = restTestClient.get()
+                .uri(RICH_TEXT_VERSIONS_URL + "?page=0", ROOT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(VERSION_PAGE)
+                .returnResult();
+
+        List<RichTextVersionDto> versions = result.getResponseBody().getPageData().getContent();
+        assertThat(versions)
+                .extracting(RichTextVersionDto::getViaClientName)
+                .containsExactly("Claude", null);
     }
 
     @Test
@@ -149,5 +172,18 @@ class RichTextVersionControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void should_refuse_versions_of_a_draft_of_another_account() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(RICH_TEXT_VERSIONS_URL + "?page=0", OWNER_DRAFT_RICH_TEXT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NO_ACCESS_ERROR_CODE);
     }
 }
