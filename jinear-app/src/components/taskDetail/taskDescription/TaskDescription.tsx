@@ -8,6 +8,7 @@ import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {useEffect, useRef, useState} from "react";
 import {LuPencil} from "react-icons/lu";
+import {useMentionCandidatesOfTask} from "../useMentionCandidatesOfTask";
 import styles from "./TaskDescription.module.css";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
 
@@ -26,6 +27,7 @@ const TaskDescription: React.FC<TaskDescriptionProps> = ({taskId, description}) 
         isSuccess: isUpdateSuccess,
         isLoading: isUpdateLoading
     }] = useUpdateTaskDescriptionMutation();
+    const mentionCandidates = useMentionCandidatesOfTask();
     const tiptapRef = useRef<ITiptapRef>(null);
 
     useEffect(() => {
@@ -73,6 +75,7 @@ const TaskDescription: React.FC<TaskDescriptionProps> = ({taskId, description}) 
                 editable={!readOnly}
                 placeholder={t("taskDetalPageTaskDescription")}
                 htmlInputId={`${description?.richTextId}`}
+                mentionCandidates={mentionCandidates}
             />
             {readOnly && (
                 <Button

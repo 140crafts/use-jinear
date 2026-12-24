@@ -1,6 +1,7 @@
 package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.mcp.schema.McpField;
+import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -23,7 +24,7 @@ public class McpCreateTaskInput extends McpWorkspaceScopedInput {
     @McpField("One line summary of the work.")
     private String title;
 
-    @McpField("Task body. Plain text or simple HTML.")
+    @McpField("Task body. Plain text or simple HTML." + McpMentionDescriptions.WRITE_MENTION_AND_NOTIFY)
     private String description;
 
     @McpField("Account id of the assignee, from list_team_members. The assignee must be a member of the task's team.")

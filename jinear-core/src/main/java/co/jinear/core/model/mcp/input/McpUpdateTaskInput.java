@@ -1,6 +1,7 @@
 package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.mcp.schema.McpField;
+import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -22,7 +23,7 @@ public class McpUpdateTaskInput {
     @McpField("New one line summary.")
     private String title;
 
-    @McpField("New task body. Plain text or simple HTML.")
+    @McpField("New task body. Plain text or simple HTML." + McpMentionDescriptions.WRITE_MENTION_AND_NOTIFY + " Keep the mentions that the body already has: they do not notify again.")
     private String description;
 
     @McpField("Account id of the new assignee, from list_team_members. The assignee must be a member of the task's team. Pass an empty string to unassign.")

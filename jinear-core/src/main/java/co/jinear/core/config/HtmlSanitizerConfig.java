@@ -19,6 +19,8 @@ public class HtmlSanitizerConfig {
     private static final Pattern TABLE_WRAPPER_CLASS = Pattern.compile("^tableWrapper$");
     private static final Pattern POSITIVE_INT = Pattern.compile("^\\d+$");
     private static final Pattern TASK_LIST_TYPE = Pattern.compile("^task(?:List|Item)$");
+    private static final Pattern MENTION_TYPE = Pattern.compile("^mention$");
+    private static final Pattern ACCOUNT_ID = Pattern.compile("^[0-9a-z]{26}$");
     private static final Pattern BOOLEAN = Pattern.compile("^(?:true|false)$");
     private static final Pattern COLWIDTH = Pattern.compile("^\\d+(?:,\\d+)*$");
     private static final Pattern CODE_LANGUAGE_CLASS = Pattern.compile("^language-[a-z0-9_+#-]+$", Pattern.CASE_INSENSITIVE);
@@ -42,7 +44,7 @@ public class HtmlSanitizerConfig {
                     }
                     return elementName;
                 }, "h1", "h2", "h3", "h4", "h5", "h6", "p", "b", "i", "em", "strong", "s", "u", "a", "br", "li", "ul", "ol", "blockquote", "hr", "pre", "code", "img")
-                .allowElements("table", "thead", "tbody", "tfoot", "tr", "td", "th", "colgroup", "col", "div")
+                .allowElements("table", "thead", "tbody", "tfoot", "tr", "td", "th", "colgroup", "col", "div", "span")
                 .allowAttributes("href", TARGET, "rel").onElements("a")
                 .allowAttributes("src").onElements("img")
                 .allowAttributes("colspan", "rowspan").matching(POSITIVE_INT).onElements("td", "th")
@@ -52,6 +54,8 @@ public class HtmlSanitizerConfig {
                 .allowAttributes("class").matching(CODE_LANGUAGE_CLASS).onElements("code")
                 .allowAttributes("data-type").matching(TASK_LIST_TYPE).onElements("ul", "li")
                 .allowAttributes("data-checked").matching(BOOLEAN).onElements("li")
+                .allowAttributes("data-type").matching(MENTION_TYPE).onElements("span")
+                .allowAttributes("data-account-id").matching(ACCOUNT_ID).onElements("span")
                 .requireRelNofollowOnLinks()
                 .toFactory();
     }

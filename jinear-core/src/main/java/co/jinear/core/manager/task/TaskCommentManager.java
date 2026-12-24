@@ -12,6 +12,7 @@ import co.jinear.core.model.response.task.PaginatedTaskCommentResponse;
 import co.jinear.core.model.response.task.TaskCommentResponse;
 import co.jinear.core.model.vo.task.InitializeTaskCommentVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
@@ -41,6 +42,7 @@ public class TaskCommentManager {
     private final TaskActivityService taskActivityService;
     private final InitializeTaskCommentVoConverter initializeTaskCommentVoConverter;
     private final PassiveService passiveService;
+    private final TaskMentionService taskMentionService;
 
     public TaskCommentResponse initializeComment(InitializeTaskCommentRequest initializeTaskCommentRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -51,6 +53,7 @@ public class TaskCommentManager {
         InitializeTaskCommentVo initializeTaskCommentVo = initializeTaskCommentVoConverter.convert(initializeTaskCommentRequest, currentAccountId, currentAccountSessionId);
         CommentDto commentDto = commentOperationService.initializeTaskComment(initializeTaskCommentVo);
         taskActivityService.initializeNewCommentActivity(currentAccountId, currentAccountSessionId, commentDto.getCommentId(), taskDto);
+        taskMentionService.saveAndNotifyMentionsOfNewComment(currentAccountId, currentAccountSessionId, commentDto, taskDto);
         return mapResponse(commentDto);
     }
 

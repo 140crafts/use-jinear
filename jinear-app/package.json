@@ -25,6 +25,7 @@
     "@tiptap/pm": "^3.23.6",
     "@tiptap/react": "^3.23.6",
     "@tiptap/starter-kit": "^3.23.6",
+    "@tiptap/suggestion": "3.23.6",
     "@tiptap/y-tiptap": "^3.0.5",
     "classnames": "^2.5.1",
     "date-fns": "^4.3.0",

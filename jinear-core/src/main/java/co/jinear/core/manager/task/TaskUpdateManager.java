@@ -19,6 +19,7 @@ import co.jinear.core.model.vo.task.TaskDescriptionUpdateVo;
 import co.jinear.core.model.vo.task.TaskTitleUpdateVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectRetrieveService;
@@ -66,6 +67,7 @@ public class TaskUpdateManager {
     private final TaskCollaboratorService taskCollaboratorService;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
     private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private final TaskMentionService taskMentionService;
 
     public BaseResponse updateTaskTitle(String taskId, TaskUpdateTitleRequest taskUpdateTitleRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -86,6 +88,7 @@ public class TaskUpdateManager {
         TaskDescriptionUpdateVo taskDescriptionUpdateVo = mapRequest(taskId, taskUpdateDescriptionRequest);
         TaskDto taskDtoAfterUpdate = taskUpdateService.updateTaskDescription(taskDescriptionUpdateVo);
         taskActivityService.initializeEditDescriptionActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDtoAfterUpdate);
+        taskMentionService.saveAndNotifyMentionsAddedToDescription(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDtoAfterUpdate);
         return new BaseResponse();
     }
 

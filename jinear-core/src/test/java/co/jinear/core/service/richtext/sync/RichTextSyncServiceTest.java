@@ -13,10 +13,12 @@ import co.jinear.core.model.entity.richtext.RichText;
 import co.jinear.core.model.entity.richtext.RichTextUpdate;
 import co.jinear.core.model.enumtype.richtext.RichTextFormat;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
+import co.jinear.core.model.vo.mention.NoteTextChangeVo;
 import co.jinear.core.model.vo.richtext.AppendRichTextUpdateVo;
 import co.jinear.core.model.vo.richtext.RecordRichTextVersionVo;
 import co.jinear.core.repository.RichTextRepository;
 import co.jinear.core.repository.richtext.RichTextUpdateRepository;
+import co.jinear.core.service.mention.NoteMentionTrackService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.richtext.HtmlSanitizeService;
 import co.jinear.core.service.richtext.version.RichTextVersionOperationService;
@@ -62,6 +64,8 @@ class RichTextSyncServiceTest extends BaseTest {
     private NoteFtsRefreshService noteFtsRefreshService;
     @Mock
     private RichTextVersionOperationService richTextVersionOperationService;
+    @Mock
+    private NoteMentionTrackService noteMentionTrackService;
 
     private RichTextSyncService richTextSyncService;
 
@@ -73,7 +77,8 @@ class RichTextSyncServiceTest extends BaseTest {
                 htmlSanitizeService,
                 richTextDocumentConverter,
                 noteFtsRefreshService,
-                richTextVersionOperationService
+                richTextVersionOperationService,
+                noteMentionTrackService
         );
     }
 
@@ -145,6 +150,8 @@ class RichTextSyncServiceTest extends BaseTest {
     void should_append_update_with_next_seq_store_sanitized_projection_and_record_a_version() {
         RichText richText = buildRichText(RichTextFormat.CRDT, 0L, 4L);
         richText.setType(RichTextType.NOTE);
+        richText.setRelatedObjectId("note-1");
+        richText.setValue("<p>Before</p>");
         AppendRichTextUpdateVo appendVo = buildAppendVo(RAW_HTML);
         when(richTextRepository.findByRichTextIdAndPassiveIdIsNull(RICH_TEXT_ID)).thenReturn(Optional.of(richText));
         when(htmlSanitizeService.sanitizeHTML(RAW_HTML)).thenReturn(SANITIZED_HTML);
@@ -171,6 +178,14 @@ class RichTextSyncServiceTest extends BaseTest {
         assertThat(recordVo.getSessionInfoId()).isEqualTo(SESSION_ID);
         assertThat(recordVo.getHtml()).isEqualTo(SANITIZED_HTML);
         assertThat(recordVo.getTitle()).isEqualTo("Roadmap");
+        ArgumentCaptor<NoteTextChangeVo> noteTextChangeVoCaptor = ArgumentCaptor.forClass(NoteTextChangeVo.class);
+        verify(noteMentionTrackService).saveChangedMentionsAsPending(noteTextChangeVoCaptor.capture());
+        NoteTextChangeVo noteTextChangeVo = noteTextChangeVoCaptor.getValue();
+        assertThat(noteTextChangeVo.getNoteId()).isEqualTo("note-1");
+        assertThat(noteTextChangeVo.getHtmlBefore()).isEqualTo("<p>Before</p>");
+        assertThat(noteTextChangeVo.getHtmlAfter()).isEqualTo(SANITIZED_HTML);
+        assertThat(noteTextChangeVo.getChangedByAccountId()).isEqualTo(ACCOUNT_ID);
+        assertThat(noteTextChangeVo.getChangedBySessionId()).isEqualTo(SESSION_ID);
     }
 
     @Test
@@ -185,7 +200,7 @@ class RichTextSyncServiceTest extends BaseTest {
         assertThat(result.getSeq()).isEqualTo(5L);
         assertThat(richText.getValue()).isEqualTo("<p>Stored</p>");
         verify(richTextUpdateRepository).save(any(RichTextUpdate.class));
-        verifyNoInteractions(htmlSanitizeService, noteFtsRefreshService, richTextVersionOperationService);
+        verifyNoInteractions(htmlSanitizeService, noteFtsRefreshService, richTextVersionOperationService, noteMentionTrackService);
     }
 
     @Test
@@ -199,7 +214,7 @@ class RichTextSyncServiceTest extends BaseTest {
         richTextSyncService.appendUpdate(appendVo);
 
         verify(richTextVersionOperationService).record(any(RecordRichTextVersionVo.class));
-        verifyNoInteractions(noteFtsRefreshService);
+        verifyNoInteractions(noteFtsRefreshService, noteMentionTrackService);
     }
 
     @Test
