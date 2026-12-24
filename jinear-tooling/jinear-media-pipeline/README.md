@@ -77,7 +77,7 @@ run, so the calendar always shows the current month.
 The company name gives the workspace title, the handle (`northwind`) and the email domain
 (`northwind.example`). The `.example` domain is reserved, so no mail goes out. Each person
 also gets email notifications off and inbox notifications on. The seed confirms the password of
-each person and marks the product tour as skipped, so no first login window covers a recording. The
+each person and marks the product tour as skipped, so no password window or tour card covers a recording. The
 instance admin also gets the tour marked as skipped, because one tutorial records with that login.
 The instance must run a jinear-core that has the `v1/account/flag/tour-state` endpoint.
 

@@ -1,33 +1,18 @@
 import Button, {ButtonVariants} from "@/components/button";
+import {useOpenTour} from "@/hooks/useOpenTour";
 import useTranslation from "@/locales/useTranslation";
-import {closeAccountProfileModal, popTourModal} from "@/store/slice/modalSlice";
+import {closeAccountProfileModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
-import Logger from "@/util/logger";
-import {fetchTourManifest} from "@/util/tourManifest";
-import React, {useState} from "react";
-import {toast} from "react-hot-toast";
+import React from "react";
 import styles from "./TourButton.module.css";
-
-const logger = Logger("TourButton");
 
 const TourButton: React.FC = () => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
-    const [isManifestLoading, setIsManifestLoading] = useState<boolean>(false);
-
-    const openTour = async () => {
-        setIsManifestLoading(true);
-        try {
-            const manifest = await fetchTourManifest();
-            dispatch(closeAccountProfileModal());
-            dispatch(popTourModal({manifest}));
-        } catch (error) {
-            logger.error({message: "The tour could not be loaded.", error});
-            toast(t("tourLoadFailedToast"));
-        } finally {
-            setIsManifestLoading(false);
-        }
+    const closeProfile = () => {
+        dispatch(closeAccountProfileModal());
     };
+    const {openTour, isTourLoading} = useOpenTour(closeProfile);
 
     return (
         <div className={styles.container}>
@@ -35,8 +20,8 @@ const TourButton: React.FC = () => {
             <span className={styles.text}>{t("tourSectionText")}</span>
             <div className={styles.contentContainer}>
                 <Button
-                    disabled={isManifestLoading}
-                    loading={isManifestLoading}
+                    disabled={isTourLoading}
+                    loading={isTourLoading}
                     variant={ButtonVariants.filled}
                     onClick={openTour}
                 >

@@ -25,24 +25,6 @@
     white-space: nowrap;
 }
 
-.progress {
-    display: flex;
-    flex: 1;
-    flex-direction: row;
-    gap: 0.25rem;
-}
-
-.progressSegment {
-    flex: 1;
-    height: 4px;
-    border-radius: 2px;
-    background-color: var(--c-primary-shade-1);
-}
-
-.progressSegmentReached {
-    background-color: var(--c-accent);
-}
-
 .text {
     display: flex;
     flex-direction: column;

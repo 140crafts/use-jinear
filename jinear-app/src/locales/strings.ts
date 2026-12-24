@@ -8019,7 +8019,7 @@ const translations = {
     },
     tourSectionText: {
         en: "See how workspaces, teams, tasks, boards and notes work together.",
-        tr: "Çalışma alanlarının, takımların, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
+        tr: "Çalışma alanlarının, ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
     },
     tourSectionButtonLabel: {
         en: "Open the tour",
@@ -8028,6 +8028,26 @@ const translations = {
     tourLoadFailedToast: {
         en: "The tour could not be loaded. Please try again later.",
         tr: "Tur yüklenemedi. Lütfen daha sonra tekrar deneyin."
+    },
+    tourOfferCardTitle: {
+        en: "New to Jinear?",
+        tr: "Jinear'da yeni misiniz?"
+    },
+    tourOfferCardText: {
+        en: "Short videos show how teams, tasks, boards and notes work together.",
+        tr: "Kısa videolar ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını gösterir."
+    },
+    tourOfferCardOpenButton: {
+        en: "Watch the tour",
+        tr: "Turu izle"
+    },
+    tourOfferCardDismissButton: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    tourOfferCardDismissedToast: {
+        en: "You can open the tour from your profile at any time.",
+        tr: "Turu istediğiniz zaman profilinizden açabilirsiniz."
     },
 
 };

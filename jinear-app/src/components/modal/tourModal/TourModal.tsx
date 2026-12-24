@@ -10,9 +10,10 @@ import {closeTourModal, selectTourModalManifest, selectTourModalVisible} from "@
 import {useAppDispatch, useTypedSelector} from "@/store";
 import {tourStateOf} from "@/util/accountTourState";
 import cn from "classnames";
-import React, {useState} from "react";
+import React, {useRef, useState} from "react";
 import BaseModal from "../baseModal/BaseModal";
 import styles from "./TourModal.module.css";
+import TourProgress from "./tourProgress/TourProgress";
 import TourStepVideo from "./tourStepVideo/TourStepVideo";
 
 interface TourModalProps {
@@ -27,22 +28,24 @@ const TourSteps: React.FC<TourStepsProps> = ({manifest: {steps}, onClose}) => {
     const {t, language} = useTranslation();
     const {theme} = useThemeSettings();
     const [stepIndex, setStepIndex] = useState<number>(0);
+    const videoRef = useRef<HTMLVideoElement>(null);
     const step = steps[stepIndex];
     const isLastStep = stepIndex == steps.length - 1;
     const stepCount = t("tourModalStepCount").replace("${step}", `${stepIndex + 1}`).replace("${total}", `${steps.length}`);
 
     const goBack = () => setStepIndex(stepIndex - 1);
     const goForward = () => isLastStep ? onClose("COMPLETED") : setStepIndex(stepIndex + 1);
+    const showNextStepAfterVideo = () => {
+        if (!isLastStep) {
+            goForward();
+        }
+    };
 
     return (
         <>
             <div className={styles.header}>
                 <span className={styles.stepCount}>{stepCount}</span>
-                <div className={styles.progress} aria-hidden={true}>
-                    {steps.map(({name}, index) => (
-                        <span key={name} className={cn(styles.progressSegment, index <= stepIndex && styles.progressSegmentReached)}/>
-                    ))}
-                </div>
+                <TourProgress steps={steps} currentStepIndex={stepIndex} currentVideoRef={videoRef}/>
                 <Button onClick={() => onClose("SKIPPED")}>{t("tourModalSkipButton")}</Button>
             </div>
             <TourStepVideo
@@ -50,6 +53,8 @@ const TourSteps: React.FC<TourStepsProps> = ({manifest: {steps}, onClose}) => {
                 title={step.title[language]}
                 media={step.media[theme.appearance]}
                 language={language}
+                videoRef={videoRef}
+                onVideoEnd={showNextStepAfterVideo}
             />
             <div className={styles.text} aria-live="polite">
                 <h2>{step.title[language]}</h2>

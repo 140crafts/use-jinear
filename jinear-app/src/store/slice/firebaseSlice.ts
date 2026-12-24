@@ -7,11 +7,9 @@ import type {RootState} from "@/store";
 const initialState = {
     firebase: undefined,
     messaging: undefined,
-    notificationPromptDecisionPending: true,
 } as {
     firebase?: FirebaseApp;
     messaging?: Messaging;
-    notificationPromptDecisionPending: boolean;
 };
 
 const logger = Logger("FirebaseSlice");
@@ -26,17 +24,12 @@ const slice = createSlice({
         setMessaging: (state, action: PayloadAction<Messaging>) => {
             state.messaging = action.payload;
         },
-        markNotificationPromptDecided: (state, action: PayloadAction<void>) => {
-            state.notificationPromptDecisionPending = false;
-        },
-        // Firebase starts only once per page load, so no prompt decision follows a reset.
-        resetFirebaseSlice: () => ({...initialState, notificationPromptDecisionPending: false}),
+        resetFirebaseSlice: () => initialState,
     },
 });
 
-export const {setFirebase, setMessaging, markNotificationPromptDecided, resetFirebaseSlice} = slice.actions;
+export const {setFirebase, setMessaging, resetFirebaseSlice} = slice.actions;
 export default slice.reducer;
 
 export const selectFirebase = (state: RootState) => state.firebase.firebase;
 export const selectMessaging = (state: RootState) => state.firebase.messaging;
-export const selectNotificationPromptDecisionPending = (state: RootState) => state.firebase.notificationPromptDecisionPending;
