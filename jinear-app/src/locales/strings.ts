@@ -7993,6 +7993,26 @@ const translations = {
         en: "Has no access",
         tr: "Erişimi yok"
     },
+    tourModalStepCount: {
+        en: "${step} of ${total}",
+        tr: "${step} / ${total}"
+    },
+    tourModalSkipButton: {
+        en: "Skip tour",
+        tr: "Turu geç"
+    },
+    tourModalBackButton: {
+        en: "Back",
+        tr: "Geri"
+    },
+    tourModalNextButton: {
+        en: "Next",
+        tr: "İleri"
+    },
+    tourModalFinishButton: {
+        en: "Start using Jinear",
+        tr: "Jinear'ı kullanmaya başla"
+    },
 
 };
 

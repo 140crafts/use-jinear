@@ -60,6 +60,7 @@ import type {
     TeamPickerModalV2State,
     TeamWorkflowStatusPickerModalState,
     TopicPickerModalState,
+    TourModalState,
     UpgradeWorkspacePlanModalState,
     UploadStatus,
     UploadStatusModalState,
@@ -265,6 +266,9 @@ const initialState = {
     passwordChangeModal: {
         visible: false
     },
+    tourModal: {
+        visible: false
+    },
     feedbackModal: {
         visible: false
     },
@@ -389,6 +393,7 @@ const initialState = {
     newMilestoneModal: null | NewMilestoneModalState,
     newCustomProjectDomainModal: null | NewCustomProjectDomainModalState,
     passwordChangeModal: null | PasswordChangeModalState,
+    tourModal: null | TourModalState,
     feedbackModal: null | ModalState,
     materialFolderPickerModal: null | MaterialFolderPickerModalState,
     notebookPickerModal: null | NotebookPickerModalState,
@@ -842,6 +847,13 @@ const slice = createSlice({
             state.passwordChangeModal = initialState.passwordChangeModal;
         },
 
+        popTourModal: (state, action: PayloadAction<Omit<TourModalState, "visible">>) => {
+            state.tourModal = {...action.payload, visible: true};
+        },
+        closeTourModal: (state, action: PayloadAction<void>) => {
+            state.tourModal = initialState.tourModal;
+        },
+
         popFeedbackModal: (state, action: PayloadAction<ModalState>) => {
             state.feedbackModal = {...action.payload, visible: true};
         },
@@ -1151,6 +1163,8 @@ export const {
     closeNewCustomProjectDomainModal,
     popPasswordChangeModal,
     closePasswordChangeModal,
+    popTourModal,
+    closeTourModal,
     popFeedbackModal,
     closeFeedbackModal,
     popMaterialFolderPickerModal,
@@ -1515,6 +1529,9 @@ export const selectNewCustomProjectDomainModalProjectId = (state: RootState) => 
 
 export const selectPasswordChangeModalVisible = (state: RootState) => state.modal.passwordChangeModal?.visible;
 export const selectPasswordChangeModalForced = (state: RootState) => state.modal.passwordChangeModal?.forced;
+
+export const selectTourModalVisible = (state: RootState) => state.modal.tourModal?.visible;
+export const selectTourModalManifest = (state: RootState) => state.modal.tourModal?.manifest;
 
 export const selectFeedbackModalVisible = (state: RootState) => state.modal.feedbackModal?.visible;
 

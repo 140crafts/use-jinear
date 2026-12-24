@@ -1,9 +1,8 @@
 import {mkdir, writeFile} from "node:fs/promises";
 import {join} from "node:path";
-import {packageFile} from "../pipelineEnvironment";
-import type {TourManifest} from "./tourManifest";
+import {TOUR_FOLDER, type TourManifest} from "./tourManifest";
 
-export const TOUR_FOLDER = packageFile("out/tour");
+export const TOUR_PREVIEW_FILE_NAME = "index.html";
 
 const PREVIEW_LABELS = {
     en: {stepCount: "{step} of {total}", skip: "Skip tour", back: "Back", next: "Next", finish: "Start using Jinear"},
@@ -131,5 +130,5 @@ show(0);
 
 export const writeTourPreview = async (manifest: TourManifest) => {
     await mkdir(TOUR_FOLDER, {recursive: true});
-    await writeFile(join(TOUR_FOLDER, "index.html"), previewHtmlOf(manifest));
+    await writeFile(join(TOUR_FOLDER, TOUR_PREVIEW_FILE_NAME), previewHtmlOf(manifest));
 };

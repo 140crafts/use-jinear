@@ -51,6 +51,7 @@ import ReloadQueryRefetchHandler from "@/components/reloadQueryRefetchHandler/Re
 import OfflinePrefetchManager from "@/components/offlinePrefetchManager/OfflinePrefetchManager.tsx";
 import WorkspaceActivityChangedDomainsPoller from "@/components/workspaceActivityChangedDomainsPoller/WorkspaceActivityChangedDomainsPoller.tsx";
 import PendingDraftSubmitter from "@/components/pendingDraftSubmitter/PendingDraftSubmitter.tsx";
+import TourOfferChecker from "@/components/tourOfferChecker/TourOfferChecker.tsx";
 import WorkspaceModalProvider from "@/components/modal-provider/WorkspaceModalProvider.tsx";
 import NotesLayout from "@/pages/workspace/notebook/notebook-layout/layout.tsx";
 import NotePage from "@/pages/workspace/notebook/note";
@@ -119,6 +120,7 @@ export default function App() {
                            <>
                                <WorkspaceAndTeamChangeListener/>
                                <WorkspaceModalProvider/>
+                               <TourOfferChecker/>
                                <WorkspaceLayout/>
                            </>}
                 >

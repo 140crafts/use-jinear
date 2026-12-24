@@ -137,7 +137,7 @@ const teams: TourStep = {
         await director.clearSpotlight();
         await performer.click(sideMenuTeam(page, OTHER_TEAM_NAME));
         director.zoomOut();
-        await page.getByRole("heading", {name: OTHER_TEAM_NAME}).first().waitFor({state: "visible"}).catch(() => undefined);
+        await page.getByRole("heading", {name: OTHER_TEAM_NAME}).first().waitFor({state: "visible"});
         await director.caption("otherTeam");
         await performer.pause(900);
         await performer.click(sideMenuTeam(page, TEAM_NAME));

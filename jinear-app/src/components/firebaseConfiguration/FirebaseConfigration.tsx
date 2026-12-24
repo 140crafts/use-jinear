@@ -1,7 +1,13 @@
 import {api} from "@/store/api/api";
 import {useInitializeNotificationTargetMutation} from "@/store/api/notificationTargetApi";
 import {selectAuthState, selectCurrentAccountId, selectCurrentSessionId} from "@/store/slice/accountSlice";
-import {selectFirebase, selectMessaging, setFirebase, setMessaging} from "@/store/slice/firebaseSlice";
+import {
+    markNotificationPromptDecided,
+    selectFirebase,
+    selectMessaging,
+    setFirebase,
+    setMessaging
+} from "@/store/slice/firebaseSlice";
 import {closeNotificationPermissionModal, popNotificationPermissionModal} from "@/store/slice/modalSlice";
 import {markHasUnreadNotification} from "@/store/slice/taskAdditionalDataSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
@@ -151,13 +157,20 @@ const FirebaseConfigration: React.FC<FirebaseConfigrationProps> = ({}) => {
 
     const initializeFirebase = async () => {
         logger.log(`initializeFirebase has started.`);
-        const isSupportedBrowser = await isSupported();
-        logger.log(`isSupportedBrowser: ${isSupportedBrowser}`);
-        if (isSupportedBrowser) {
+        try {
+            const isSupportedBrowser = await isSupported();
+            logger.log(`isSupportedBrowser: ${isSupportedBrowser}`);
+            if (!isSupportedBrowser) {
+                dispatch(markNotificationPromptDecided());
+                return;
+            }
             const app = initializeApp(firebaseConfig);
             const messaging = getMessaging(app);
             dispatch(setFirebase(app));
             dispatch(setMessaging(messaging));
+        } catch (error) {
+            logger.error({message: "Firebase initialization failed.", error});
+            dispatch(markNotificationPromptDecided());
         }
     };
 
@@ -169,6 +182,7 @@ const FirebaseConfigration: React.FC<FirebaseConfigrationProps> = ({}) => {
         } else if (notificationPermission == "default" && !doNotAskNotifications) {
             dispatch(popNotificationPermissionModal({visible: true, platform: "web"}));
         }
+        dispatch(markNotificationPromptDecided());
     };
 
     const detachAccount = async () => {

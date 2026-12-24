@@ -2,6 +2,7 @@ import {randomBytes} from "node:crypto";
 import type {
     AccountDto,
     AccountRetrieveResponse,
+    AccountTourStateUpdateRequest,
     AdminAccountCreateRequest,
     AdminAccountListingResponse,
     AdminTeamMemberAddRequest,
@@ -17,6 +18,7 @@ import type {
     TeamMemberListingResponse,
     TeamMemberRoleType,
     TeamResponse,
+    UpdatePasswordRequest,
     WorkspaceAccountRoleType,
     WorkspaceBaseResponse,
     WorkspaceDto
@@ -141,10 +143,36 @@ const logInAsEachPerson = async ({apiUrl, scenario}: SeedContext, people: Seeded
     return sessionsByRole;
 };
 
+const sessionOf = (sessionsByRole: Map<PersonRole, JinearSession>, person: SeededPerson): JinearSession => {
+    const session = sessionsByRole.get(person.role);
+    if (!session) {
+        throw new Error(`There is no session for ${person.username}.`);
+    }
+    return session;
+};
+
 const stopMailAndKeepInboxNotifications = async (sessionsByRole: Map<PersonRole, JinearSession>) => {
     const inboxOnlyPermissions: SetCommunicationPermissionsRequest = {email: false, pushNotification: true};
     for (const session of sessionsByRole.values()) {
         await session.send<BaseResponse>("POST", "v1/account/communication-permission", inboxOnlyPermissions);
+    }
+};
+
+const confirmPassword = async (session: JinearSession, person: SeededPerson) => {
+    const passwordRequest: UpdatePasswordRequest = {currentPassword: person.password, newPassword: person.password};
+    await session.send<BaseResponse>("POST", "v1/account/password/update", passwordRequest);
+};
+
+const skipTour = async (session: JinearSession) => {
+    const tourStateRequest: AccountTourStateUpdateRequest = {tourState: "SKIPPED"};
+    await session.send<BaseResponse>("PUT", "v1/account/flag/tour-state", tourStateRequest);
+};
+
+const closeFirstLoginModals = async (sessionsByRole: Map<PersonRole, JinearSession>, people: SeededPerson[]) => {
+    for (const person of people) {
+        const session = sessionOf(sessionsByRole, person);
+        await confirmPassword(session, person);
+        await skipTour(session);
     }
 };
 
@@ -162,15 +190,6 @@ const personWithRole = (people: SeededPerson[], role: PersonRole): SeededPerson 
         throw new Error(`A team in the scenario uses the role ${role}, but no person has that role.`);
     }
     return person;
-};
-
-const ownerSessionOf = (sessionsByRole: Map<PersonRole, JinearSession>, people: SeededPerson[]): JinearSession => {
-    const owner = ownerOf(people);
-    const session = sessionsByRole.get(owner.role);
-    if (!session) {
-        throw new Error(`There is no session for ${owner.username}.`);
-    }
-    return session;
 };
 
 const createWorkspace = async ({scenario, company, admin}: SeedContext, people: SeededPerson[]): Promise<WorkspaceDto> => {
@@ -288,7 +307,8 @@ export const seedWorkspace = async (
     console.log(`Created ${people.length} people: ${people.map((person) => person.username).join(", ")}.`);
     const sessionsByRole = await logInAsEachPerson(context, people);
     await stopMailAndKeepInboxNotifications(sessionsByRole);
-    const owner = ownerSessionOf(sessionsByRole, people);
+    await closeFirstLoginModals(sessionsByRole, people);
+    const owner = sessionOf(sessionsByRole, ownerOf(people));
     const workspace = await createWorkspace(context, people);
     await addPeopleToWorkspace(context, workspace, people);
     const companyTeam = await addPeopleToCompanyTeam(context, owner, workspace, people);

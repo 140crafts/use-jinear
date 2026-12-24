@@ -4,7 +4,8 @@ Makes the product screenshots, the short looping clips and the tutorial videos f
 jinear-site and social media. It uses a fictional demo workspace, so no real data shows in
 the output.
 
-The output goes to `out/`, which git ignores. Upload the files by hand.
+The output goes to `out/`, which git ignores. `yarn tour --publish` uploads the tour. Upload the other
+files by hand.
 
 ## Requirements
 
@@ -75,7 +76,9 @@ run, so the calendar always shows the current month.
 
 The company name gives the workspace title, the handle (`northwind`) and the email domain
 (`northwind.example`). The `.example` domain is reserved, so no mail goes out. Each person
-also gets email notifications off and inbox notifications on.
+also gets email notifications off and inbox notifications on. The seed confirms the password of
+each person and marks the product tour as skipped, so no first login window covers a recording.
+The instance must run a jinear-core that has the `v1/account/flag/tour-state` endpoint.
 
 People get `first.last` usernames, for example `maya.chen`, from the name pools in
 `src/seed/namePool.ts` (100 first names, 100 last names). The company name decides which
@@ -160,16 +163,33 @@ so the app can show them in the language of its UI. For each step and theme, `to
 `<theme>/<step>.en.vtt` and `<theme>/<step>.tr.vtt`. The clips are 1472 x 920 and loop.
 
 `out/tour/manifest.json` lists the steps in order, with the title and the explanation in each
-language and the relative path of each file. It is the input for the step modal in jinear-app.
+language, the relative path of each file, and the git commit and the time of each recording. It is
+the input for the step modal in jinear-app. `tour` writes the manifest only when every step has all
+of its files in both themes. If not, it lists the incomplete clips with the commands that make them,
+and exits with 1. The clips that the run made stay in `out/tour/`. A new recording or render first
+removes the old files of its step, so a clip always belongs to its last recording.
+
+The commit is the one that is checked out in this repository, with a mark when jinear-app or the
+pipeline has uncommitted changes. When you record a deployed instance, first check out the commit
+that runs there.
+
 `out/tour/index.html` shows the clips in a step modal with Back, Next and Skip, a light and dark
 switch and an EN and TR switch. Browsers do not load subtitle files from `file://` pages, so serve
 the folder to check it: `npx -y http-server out/tour -p 8090`, then open `http://localhost:8090`.
 
 ```bash
+yarn tour --check
 yarn tour --only teams,boards --appearance light
 yarn tour --render-only
 yarn tour --captions-only
 ```
+
+`--check` performs every step in the real app without a recording, and lists the steps that do not
+work any more, each with the reason and a screenshot in `out/tour-check/`. Run it after a change in
+the UI of jinear-app, then correct `tourSteps.ts` and record only the steps that changed. It uses the
+light theme unless `--appearance` selects another one, takes about 2 minutes on a local instance,
+and exits with 1 when a step is broken. It does not change `out/tour`. It finds an element that is
+gone or renamed; it does not tell that a screen only looks different.
 
 `--appearance` selects `light`, `dark` or both. `--render-only` renders the clips again from the
 last recordings, without the browser. `--captions-only` writes the subtitles, the manifest and
@@ -186,12 +206,34 @@ when the step does other actions or shows a new caption.
 
 ### Publish
 
-Upload the whole `out/tour` folder to a new versioned folder, for example
-`gs://jinear-b0/web-assets/tour/v1/`, and do not change a published version: an app release
-points to one version, and a later recording goes to `v2`. A page on another domain can read
-`manifest.json` and the subtitle files only with CORS, so the bucket needs a CORS rule that allows
-`GET` from any origin (self-hosted apps run on their own domains). The videos and posters play
-without CORS.
+```bash
+yarn tour --publish v1 --dry-run
+yarn tour --publish v1
+```
+
+`--publish` uploads the complete tour to a new folder, `gs://jinear-b0/web-assets/tour/v1/`. It needs
+the Google Cloud CLI with a login that can write to the bucket (`gcloud auth login`). It writes the
+subtitles, the manifest and the preview again, uploads the files with their content types and with
+public access, and then checks each file at its public URL. Run it on the computer that made the
+recordings, because it reads `out/recordings/`. `--dry-run` lists the files and the commit
+of each recording, and uploads nothing.
+
+An app release points to one version, so a published version does not change: the command stops when
+the folder already has files. Publish a later recording as `v2`, and change `TOUR_MANIFEST_URL` in
+`jinear-app/src/util/constants.ts`. The manifest goes last, so a folder
+without `manifest.json` is an upload that did not finish. Use the next version, or delete that folder
+first.
+
+A page on another domain can read `manifest.json` and the subtitle files only with CORS, and
+self-hosted apps run on their own domains. So the bucket needs a rule that allows `GET` from any origin.
+The command tells you when the rule is missing. Set it once. The new rules replace all CORS rules of
+the bucket, so look at the current rules first:
+
+```bash
+gcloud storage buckets describe gs://jinear-b0 --format="default(cors_config)"
+echo '[{"origin": ["*"], "method": ["GET"], "responseHeader": ["Content-Type", "Range"], "maxAgeSeconds": 3600}]' > out/cors.json
+gcloud storage buckets update gs://jinear-b0 --cors-file=out/cors.json
+```
 
 A step puts the workspace back as it was. The "Create a task" step adds a task, and the API cannot
 delete a task, so the step moves it to Cancelled. Each run leaves one cancelled task in Product.

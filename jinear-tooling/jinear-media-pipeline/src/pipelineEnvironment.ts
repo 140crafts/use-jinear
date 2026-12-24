@@ -19,7 +19,7 @@ export interface PipelineArguments {
     only: string[];
 }
 
-const VALUE_FLAGS = ["--only", "--appearance"];
+const VALUE_FLAGS = ["--only", "--appearance", "--publish"];
 
 export const parsePipelineArguments = (commandArguments: string[]): PipelineArguments => {
     const onlyFlagIndex = commandArguments.indexOf("--only");

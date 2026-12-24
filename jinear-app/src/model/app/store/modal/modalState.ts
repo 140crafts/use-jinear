@@ -21,6 +21,7 @@ import type {
     WorkspaceDto,
     WorkspaceMemberDto
 } from "@/model/be/jinear-core";
+import type {TourManifest} from "@/model/app/tour/tourManifest";
 import type {IconType} from "react-icons/lib";
 
 export interface IRelatedFeedItemData {
@@ -341,6 +342,10 @@ export interface NewCustomProjectDomainModalState extends ModalState {
 
 export interface PasswordChangeModalState extends ModalState {
     forced?: boolean,
+}
+
+export interface TourModalState extends ModalState {
+    manifest?: TourManifest;
 }
 
 export interface NotebookPickerModalState extends ModalState {
