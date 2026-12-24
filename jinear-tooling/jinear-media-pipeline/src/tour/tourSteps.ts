@@ -51,7 +51,9 @@ const mainMenuItem = (page: Page, label: string) => leftmostOf(page.getByText(la
 
 const sideMenuTeam = (page: Page, teamName: string) => page.getByText(teamName, {exact: true}).first();
 
-const taskCard = (page: Page, taskTitle: string) => page.locator("[draggable='true']").filter({hasText: taskTitle}).first();
+const taskCards = (page: Page, taskTitle: string) => page.locator("[draggable='true']").filter({hasText: taskTitle});
+
+const taskCard = (page: Page, taskTitle: string) => taskCards(page, taskTitle).first();
 
 const statusColumnTitle = (page: Page, statusName: string) => lowestOf(page.getByText(statusName, {exact: true}));
 
@@ -201,10 +203,12 @@ const newTask: TourStep = {
         await director.spotlight(await unionBoxOf(["Assign a topic", "Pick collaborators", "Pick due date"].map((label) => form.getByText(label, {exact: true}))));
         await director.finish();
         await director.clearSpotlight();
+        const cardsWithSameTitle = taskCards(page, NEW_TASK_TITLE);
+        const previousCardCount = await cardsWithSameTitle.count();
         await performer.click(form.getByRole("button", {name: "Create Task", exact: true}));
         director.zoomOut();
-        const createdCard = taskCard(page, NEW_TASK_TITLE);
-        await createdCard.waitFor({state: "visible"});
+        await cardsWithSameTitle.nth(previousCardCount).waitFor({state: "visible"});
+        const createdCard = cardsWithSameTitle.first();
         await createdCard.scrollIntoViewIfNeeded();
         await performer.moveTo(RESTING_POINT);
         const createdTaskReference = createdCard.getByText(/^[a-z]+-\d+$/i).first();
@@ -438,6 +442,7 @@ const boards: TourStep = {
 const SHOWN_NOTEBOOK_NAME = "Product";
 const SHOWN_NOTE_KEY = "releasePlan";
 const SHOWN_NOTE_TITLE = "2.4 release plan";
+const LAST_MENTIONED_TASK_KEY = "appStoreScreens";
 
 const notes: TourStep = {
     name: "notes",
@@ -453,15 +458,16 @@ const notes: TourStep = {
     },
     startPoint: RESTING_POINT,
     open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
-    perform: async ({demo}, director) => {
-        const page = demo.page;
+    perform: async (context, director) => {
+        const page = context.demo.page;
         const performer = director.performer;
         await performer.pause(OPENING_HOLD_MILLIS);
         await director.caption("hold");
         await performer.click(await mainMenuItem(page, "Notes"));
         const notebooksTitle = await leftmostOf(page.getByText("Notebooks", {exact: true}));
         await director.caption("notebooks");
-        const notebookList = await unionBoxOf([notebooksTitle, page.getByText("General", {exact: true}).last()]);
+        const notebooksTitleRow = notebooksTitle.locator("xpath=..");
+        const notebookList = await unionBoxOf([notebooksTitleRow, page.getByText("General", {exact: true}).last()]);
         await director.zoomTo(notebookList, 1.7);
         await director.spotlight(notebookList);
         await director.finish();
@@ -475,7 +481,7 @@ const notes: TourStep = {
         const mentionedTasks = page.getByText("Tasks mentioned in this note", {exact: true});
         await mentionedTasks.waitFor({state: "visible"});
         await director.caption("mention");
-        const mentionedTaskList = await unionBoxOf([mentionedTasks, page.getByText(demo.seedResult.content.tasks.find((task) => task.key === "releaseNotes")?.title ?? "", {exact: true}).first()]);
+        const mentionedTaskList = await unionBoxOf([mentionedTasks, page.getByText(seededTaskTitleOf(context, LAST_MENTIONED_TASK_KEY), {exact: true}).first()]);
         await director.zoomTo(mentionedTaskList, 1.3);
         await director.spotlight(mentionedTaskList);
         await director.finish();
