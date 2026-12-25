@@ -3119,14 +3119,6 @@ const translations = {
         en: "Priority support (Usually within 24 hours)",
         tr: "Öncelikli destek alın (Genellile 24 saat içerisinde)."
     },
-    pricesPageProFeature_ProjectBoards: {
-        en: "Unlimited project feeds that you can host under your own domain.",
-        tr: "Sınırsız proje akışı oluşturun. Proje akışlarınızı kendi alan adınız altında yayınlayın."
-    },
-    pricesPageProFeature_ProjectBoards_Example: {
-        en: "Checkout <a href='https://forum.jinear.co' target='_blank'>Jinear Updates</a> or <a href='https://cgdstnc.com' target='_blank'>an example personal blog</a> for example.",
-        tr: "Örnek olması için şu iki bağlantıyı ziyaret edebilirsiniz. <a href='https://forum.jinear.co' target='_blank'>Jinear Güncellemeleri</a> veya <a href='https://cgdstnc.com' target='_blank'>örnek bir kişisel blog</a>"
-    },
     pricesPageProFeature_1to1Onboarding: {
         en: "1:1 onboarding tour.",
         tr: "Uygulamaya dahil olma sürecinizde 1'e 1 görüşme ile destek."

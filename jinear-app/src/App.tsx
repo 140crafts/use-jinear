@@ -137,7 +137,7 @@ export default function App() {
                         <Route path="all-tasks" element={<AllTasksPage/>}/>
                         <Route path="assigned-to-me" element={<AssignedToMeRedirectPage/>}/>
                         <Route path="last-activities" element={<LastActivitiesScreen/>}/>
-                        <Route path="projects" element={<ProjectsPage/>}/>
+                        <Route path="all-projects" element={<ProjectsPage/>}/>
                         <Route path=":projectUsername" element={<><LastSelectedProjectRecorder/><Outlet/></>}>
                             <Route index element={<ProjectPage/>}/>
                             <Route path="files" element={<FilesScreen/>}/>

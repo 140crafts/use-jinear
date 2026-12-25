@@ -8,6 +8,8 @@ import co.jinear.core.model.request.project.AddProjectMemberRequest;
 import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberService;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
@@ -47,6 +52,15 @@ class ProjectMemberControllerIT extends BaseIT {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    @Autowired
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
+
+    @Autowired
+    private ProjectMemberService projectMemberService;
 
     @Test
     void should_add_project_member_when_account_is_workspace_owner() {
@@ -394,6 +408,22 @@ class ProjectMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Boolean isStarred = jdbcTemplate.queryForObject("SELECT is_starred FROM project_member WHERE account_id = ? AND project_id = ?", Boolean.class, OWNER_ACCOUNT_ID, PROJECT_ID);
         assertThat(isStarred).isFalse();
+    }
+
+    @Test
+    void should_keep_star_that_another_request_saves_at_the_same_time() {
+        TransactionTemplate requestTransaction = new TransactionTemplate(transactionManager);
+        TransactionTemplate otherRequestTransaction = new TransactionTemplate(transactionManager);
+        otherRequestTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        requestTransaction.executeWithoutResult(status -> {
+            projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(OWNER_ACCOUNT_ID, WORKSPACE_ID);
+            otherRequestTransaction.executeWithoutResult(otherStatus -> jdbcTemplate.update("UPDATE project_member SET is_starred = true WHERE account_id = ? AND project_id = ?", OWNER_ACCOUNT_ID, OPEN_PROJECT_ID));
+            projectMemberService.changeStarOfProjectMembership(OWNER_ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID, true);
+        });
+
+        List<String> starredProjectIds = jdbcTemplate.queryForList("SELECT project_id FROM project_member WHERE account_id = ? AND is_starred = true ORDER BY project_id", String.class, OWNER_ACCOUNT_ID);
+        assertThat(starredProjectIds).containsExactly(PROJECT_ID, OPEN_PROJECT_ID);
     }
 
     @Test

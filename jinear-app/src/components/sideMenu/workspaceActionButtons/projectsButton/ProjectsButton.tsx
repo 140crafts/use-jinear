@@ -13,7 +13,7 @@ interface ProjectsButtonProps {
 const ProjectsButton: React.FC<ProjectsButtonProps> = ({workspace}) => {
     const {t} = useTranslation();
     const {pathname} = useLocation();
-    const projectsPath = `/${workspace.username}/tasks/projects`;
+    const projectsPath = `/${workspace.username}/tasks/all-projects`;
 
     return (
         <Button className={styles.button}

@@ -24,7 +24,7 @@ public class SignInWithAppleProperties {
     private String keyPath;
 
     @Value("${signinwithapple.teamId}")
-    private String projectId;
+    private String teamId;
 
     @Value("${signinwithapple.clientId}")
     private String clientId;

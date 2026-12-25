@@ -23,10 +23,6 @@ const ProPlanFeatureList: React.FC<ProPlanFeatureListProps> = ({ contrast = true
           <IoInformationCircleOutline className={styles.infoIcon} />
         </div>
       </li>
-      <li>
-        {t("pricesPageProFeature_ProjectBoards")}&nbsp;
-        <span dangerouslySetInnerHTML={{ __html: t("pricesPageProFeature_ProjectBoards_Example") }}></span>
-      </li>
       <li>{t("pricesPageProFeature_file")}</li>
       <li>{t("pricesPageProFeature_unlimitedFileStorage")}</li>
       <li>{t("pricesPageProFeature_UnlimitedSupport")}</li>

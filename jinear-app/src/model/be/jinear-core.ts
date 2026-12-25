@@ -3309,7 +3309,7 @@ export type ChannelMemberRoleType = "OWNER" | "ADMIN" | "MEMBER" | "ROBOT";
 
 export type ChannelParticipationType = "EVERYONE" | "ADMINS_CAN_START_CONVERSATION_EVERYONE_CAN_REPLY" | "READ_ONLY";
 
-export type ChannelSettingType = "SYNC_MEMBERS_WITH_PROJECT";
+export type ChannelSettingType = "SYNC_MEMBERS_WITH_TEAM";
 
 export type ChannelVisibilityType = "EVERYONE" | "MEMBERS_ONLY" | "PUBLIC_WITH_GUESTS";
 
