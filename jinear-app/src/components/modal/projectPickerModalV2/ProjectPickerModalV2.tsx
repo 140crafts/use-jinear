@@ -15,6 +15,7 @@ import {useAppDispatch, useTypedSelector} from "@/store";
 import useTranslation from "@/locals/useTranslation";
 import type {ProjectDto} from "@/be/jinear-core";
 import Logger from "@/util/logger";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 
 interface ProjectPickerModalV2Props {
 
@@ -25,6 +26,7 @@ const convertProjectDtoArrToGenericPickerModalElement = (projectDtoList?: Projec
         return {
             id: projectDto.projectId,
             label: projectDto.name,
+            Icon: <ProjectIcon project={projectDto}/>,
             data: projectDto
         };
     }) || [];

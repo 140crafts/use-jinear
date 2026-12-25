@@ -2647,6 +2647,26 @@ const translations = {
         en: "Clear",
         tr: "Temizle"
     },
+    sideMenuStarredProjectsTitle: {
+        en: "Starred Projects",
+        tr: "Yıldızlı Projeler"
+    },
+    sideMenuProjectSearchPlaceholder: {
+        en: "Search projects",
+        tr: "Projelerde ara"
+    },
+    sideMenuProjectSearchEmpty: {
+        en: "No project matches your search.",
+        tr: "Aramanla eşleşen proje yok."
+    },
+    projectStarButtonStar: {
+        en: "Star project",
+        tr: "Projeyi yıldızla"
+    },
+    projectStarButtonUnstar: {
+        en: "Remove star",
+        tr: "Yıldızı kaldır"
+    },
     sideMenuYourProjectsTitle: {
         en: "Your Projects",
         tr: "Projelerin"
@@ -3490,6 +3510,30 @@ const translations = {
     projectSettingsScreenProjectNameSectionDescription: {
         en: "The name shown for this project in menus and lists. Changing it does not change task numbers or links.",
         tr: "Bu projenin menülerde ve listelerde görünen adı. Değiştirmek görev numaralarını ve bağlantıları değiştirmez."
+    },
+    projectSettingsScreenProjectIconSectionTitle: {
+        en: "Project Icon",
+        tr: "Proje Simgesi"
+    },
+    projectSettingsScreenProjectIconSectionDescription: {
+        en: "Shown next to the project name for every member. An image is shown in place of the icon.",
+        tr: "Tüm üyelere proje adının yanında gösterilir. Resim yüklenirse simgenin yerine geçer."
+    },
+    projectSettingsScreenProjectIconChooseIcon: {
+        en: "Choose icon",
+        tr: "Simge seç"
+    },
+    projectSettingsScreenProjectIconUploadImage: {
+        en: "Upload image",
+        tr: "Resim yükle"
+    },
+    projectSettingsScreenProjectIconChangeImage: {
+        en: "Change image",
+        tr: "Resmi değiştir"
+    },
+    projectSettingsScreenProjectIconRemoveImage: {
+        en: "Remove image",
+        tr: "Resmi kaldır"
     },
     projectSettingsScreenProjectNameModalTitle: {
         en: "Rename Project",

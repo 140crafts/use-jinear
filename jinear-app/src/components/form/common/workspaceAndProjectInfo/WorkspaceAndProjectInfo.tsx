@@ -3,9 +3,10 @@ import type { ProjectDto, WorkspaceDto } from "@/model/be/jinear-core";
 import { popProjectPickerModal } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import { shortenStringIfMoreThanMaxLength } from "@/util/textUtil";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 import cn from "classnames";
 import React from "react";
-import { IoHomeOutline, IoPeopleOutline } from "react-icons/io5";
+import { IoHomeOutline } from "react-icons/io5";
 import { LuChevronRight } from "react-icons/lu";
 import styles from "./WorkspaceAndProjectInfo.module.css";
 
@@ -81,7 +82,7 @@ const WorkspaceAndProjectInfo: React.FC<WorkspaceAndProjectInfoProps> = ({
             heightVariant={heightVariant}
             onClick={popChangeProjectModal}
           >
-            <IoPeopleOutline className={styles.icon} />
+            <ProjectIcon project={project} className={styles.icon} />
             <b className="single-line">{shortenStringIfMoreThanMaxLength({ text: project?.name || "", maxLength: 24 })}</b>
           </Button>
         </>}

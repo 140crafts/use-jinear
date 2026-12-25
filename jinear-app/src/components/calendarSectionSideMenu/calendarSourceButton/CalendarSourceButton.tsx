@@ -17,6 +17,7 @@ interface CalendarSourceButtonProps {
     calendarId?: string;
     calendarSourceId?: string;
     label: string;
+    icon?: React.ReactNode;
     type: "PROJECT" | "EXTERNAL-CAL";
 }
 
@@ -25,6 +26,7 @@ const CalendarSourceButton: React.FC<CalendarSourceButtonProps> = ({
                                                                        calendarId,
                                                                        calendarSourceId,
                                                                        label,
+                                                                       icon,
                                                                        type
                                                                    }) => {
     const {t} = useTranslation();
@@ -46,6 +48,7 @@ const CalendarSourceButton: React.FC<CalendarSourceButtonProps> = ({
             heightVariant={ButtonHeight.short}
             onClick={toggleHidden}
         >
+            {icon}
       <span
           className={cn(styles.calendarSourceName, "single-line", type == "PROJECT" && "bold", isHidden && styles.hidden)}>
         {shortenStringIfMoreThanMaxLength({

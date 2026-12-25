@@ -1,5 +1,5 @@
 import type React from "react";
-import {useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {flushSync} from "react-dom";
 
 const TOUCH_LONG_PRESS_DURATION_IN_MILLISECONDS = 250;
@@ -59,6 +59,17 @@ export const usePointerDragToReorder = (moveItem: (fromIndex: number, toIndex: n
             window.clearTimeout(pressedItemRef.current?.touchLiftTimeoutId);
             window.clearTimeout(settleTimeoutIdRef.current);
         };
+    }, []);
+
+    // The browser sees only a touchmove listener that exists before the touch starts, so it is added with the list and not on lift.
+    const stopScrollOfListWhileItemIsLifted = useCallback((listElement: HTMLElement | null) => {
+        const preventScrollWhileItemIsLifted = (e: TouchEvent) => {
+            if (pressedItemRef.current?.liftedItem && e.cancelable) {
+                e.preventDefault();
+            }
+        };
+        listElement?.addEventListener("touchmove", preventScrollWhileItemIsLifted, {passive: false});
+        return () => listElement?.removeEventListener("touchmove", preventScrollWhileItemIsLifted);
     }, []);
 
     const forgetPressedItemThatIsNotLifted = () => {
@@ -235,5 +246,5 @@ export const usePointerDragToReorder = (moveItem: (fromIndex: number, toIndex: n
         }
     });
 
-    return {liftedIndex: reorderInProgress?.liftedIndex ?? null, pointerDragPropsOfItemAt};
+    return {liftedIndex: reorderInProgress?.liftedIndex ?? null, pointerDragPropsOfItemAt, stopScrollOfListWhileItemIsLifted};
 };

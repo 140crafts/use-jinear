@@ -1,8 +1,44 @@
-.notebookButton {
-    text-align: start;
+.container {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.projectButton {
+    flex: 1;
+    min-width: 0;
+    gap: 0.5rem;
 }
 
 .projectName {
     flex: 1;
+    min-width: 0;
     font-size: 0.75rem;
+}
+
+.starSlot {
+    position: absolute;
+    right: 0.25rem;
+    opacity: 0;
+}
+
+.starSlot:focus-within {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .container:hover .starSlot {
+        opacity: 1;
+    }
+
+    .container:hover .projectName {
+        margin-right: 1.5rem;
+    }
+}
+
+@media (hover: none) {
+    .starSlot {
+        display: none;
+    }
 }

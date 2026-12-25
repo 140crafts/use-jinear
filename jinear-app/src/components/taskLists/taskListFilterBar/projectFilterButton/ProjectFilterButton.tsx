@@ -11,7 +11,7 @@ import {popProjectPickerModalV2} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
-import {LuUsers} from "react-icons/lu";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 import styles from "./ProjectFilterButton.module.css";
 
 interface ProjectFilterButtonProps {
@@ -67,7 +67,7 @@ const ProjectFilterButton: React.FC<ProjectFilterButtonProps> = ({workspaceId, a
             onClick={popPicker}
         >
             <div className={styles.singleItem}>
-                <LuUsers/>
+                <ProjectIcon project={selectedProjects.length == 1 ? selectedProjects[0] : undefined}/>
                 {isEmpty ? t("taskFilterProjectFilterButtonEmpty") :
                     selectedProjects.length == 1 ? <b>{selectedProjects[0].name}</b> :
                         <b>{t("taskFilterProjectFilterButtonSelected").replace("${count}", `${selectedProjects.length}`)}</b>}

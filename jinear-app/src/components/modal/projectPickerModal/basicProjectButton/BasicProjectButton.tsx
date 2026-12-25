@@ -1,4 +1,5 @@
 import Button from "@/components/button";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 import type {ProjectDto} from "@/model/be/jinear-core";
 import {selectProjectPickerModalOnPick} from "@/store/slice/modalSlice";
 import {useTypedSelector} from "@/store";
@@ -20,6 +21,7 @@ const BasicProjectButton: React.FC<BasicProjectButtonProps> = ({project, close})
 
     return (
         <Button onClick={onClick} className={styles.container}>
+            <ProjectIcon project={project}/>
             {project.name}
         </Button>
     );

@@ -23,6 +23,9 @@ export const removeUsernameNotAllowed = (str: string) =>
 
 export const normalizeStrictly = (str: string) => removeNonAlphaNumeric(removeNonAscii(removeAccent(str)));
 
+export const normalizeForSearch = (str: string) =>
+  normalize(str).replace(/\p{M}/gu, EMPTY_STRING).toLocaleLowerCase(LOCALE_EN).replaceAll("ı", "i").trim();
+
 export const normalizeUsername = (str: string) => removeUsernameNotAllowed(removeNonAscii(removeAccent(str)));
 
 export const normalizeUsernameReplaceSpaces = (str: string) => normalizeUsername(str?.split(SPACE_STRING)?.join("-"));

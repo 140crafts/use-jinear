@@ -9,6 +9,7 @@ import {IoEllipsisHorizontal, IoPeople} from "react-icons/io5";
 import Logger from "@/util/logger";
 import {useJoinProjectMutation, useLeaveProjectMutation} from "@/api/projectMemberApi";
 import cn from "classnames";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 
 interface WorkspaceProjectsListItemProps {
     workspace: WorkspaceDto;
@@ -47,6 +48,7 @@ const WorkspaceProjectsListItem: React.FC<WorkspaceProjectsListItemProps> = ({wo
                     href={`/${workspace.username}/tasks/${project.username}`}
                     className={styles.homeButtonIcon}
                 >
+                    <ProjectIcon project={project}/>
                     <b className={"line-clamp"}>{project.name}</b>
                     <div className={cn(styles.tag, "line-clamp")}>{`(${project.tag})`}</div>
                 </Button>

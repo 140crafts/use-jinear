@@ -1,5 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 import MenuGroupTitle from "@/components/sideMenu/menuGroupTitle/MenuGroupTitle";
 import { useToggle } from "@/hooks/useToggle";
 import type { WorkspaceDto } from "@/model/be/jinear-core";
@@ -61,6 +62,7 @@ const CalendarProjectsList: React.FC<CalendarProjectsListProps> = ({ workspace }
               <CalendarSourceButton
                 key={`project-cal-button-${projectMemberDto.projectId}`}
                 label={projectMemberDto.project.name}
+                icon={<ProjectIcon project={projectMemberDto.project} />}
                 projectId={projectMemberDto.projectId}
                 type={"PROJECT"}
               />
@@ -80,6 +82,7 @@ const CalendarProjectsList: React.FC<CalendarProjectsListProps> = ({ workspace }
                       <CalendarSourceButton
                         key={`project-cal-button-${projectMemberDto.projectId}`}
                         label={projectMemberDto.project.name}
+                        icon={<ProjectIcon project={projectMemberDto.project} />}
                         projectId={projectMemberDto.projectId}
                         type={"PROJECT"}
                       />

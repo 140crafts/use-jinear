@@ -2,6 +2,7 @@ import Line from "@/components/line/Line";
 import TabbedPanel from "@/components/tabbedPanel/TabbedPanel";
 import TabView from "@/components/tabbedPanel/tabView/TabView";
 import ProjectCustomFieldSettings from "@/components/projectSettingsScreen/projectCustomFieldSettings/ProjectCustomFieldSettings";
+import ProjectIconSettings from "@/components/projectSettingsScreen/projectIconSettings/ProjectIconSettings";
 import ProjectNameSettings from "@/components/projectSettingsScreen/projectNameSettings/ProjectNameSettings";
 import ProjectStateSettings from "@/components/projectSettingsScreen/projectStateSettings/ProjectStateSettings";
 import ProjectTaskVisibilityTypeSettings
@@ -48,6 +49,8 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({}) => {
                 <TabbedPanel>
                     <TabView name="general" label={t("projectSettingsPageGeneralTab")} containerClassName={styles.tabContent}>
                         <ProjectNameSettings project={project} accountHasEditRole={accountHasEditRole}/>
+                        <Line/>
+                        <ProjectIconSettings project={project} accountHasEditRole={accountHasEditRole}/>
                         <Line/>
                         <ProjectTaskVisibilityTypeSettings project={project} workspace={workspace} accountHasEditRole={accountHasEditRole}/>
                         {projectRole == "ADMIN" && (

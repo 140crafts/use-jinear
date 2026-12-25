@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
 import styles from "./ProjectTaskFiles.module.css";
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
-import { LuChevronDown, LuChevronRight, LuUsers } from "react-icons/lu";
+import { LuChevronDown, LuChevronRight } from "react-icons/lu";
+import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 import MenuGroupTitle from "@/components/sideMenu/menuGroupTitle/MenuGroupTitle";
 import useTranslation from "@/locals/useTranslation";
 import { useRetrieveMembershipsQuery } from "@/api/projectMemberApi";
@@ -45,7 +46,7 @@ const ProjectTaskFiles: React.FC<ProjectTaskFilesProps> = ({ workspaceId, onProj
               onClick={() => onProjectClick(projectMemberDto.projectId)}
               variant={projectMemberDto.projectId==taskFilesProjectId ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
             >
-              <LuUsers className={"icon"} />
+              <ProjectIcon project={projectMemberDto.project} className={"icon"} />
               <span className={"single-line"}>
                 {projectMemberDto.project.name}
               </span>
@@ -73,7 +74,7 @@ const ProjectTaskFiles: React.FC<ProjectTaskFilesProps> = ({ workspaceId, onProj
                       onClick={() => onProjectClick(projectMemberDto.projectId)}
                       variant={projectMemberDto.projectId==taskFilesProjectId ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
                     >
-                      <LuUsers className={"icon"} />
+                      <ProjectIcon project={projectMemberDto.project} className={"icon"} />
                       <span className={"single-line"}>
                         {projectMemberDto.project.name}
                       </span>

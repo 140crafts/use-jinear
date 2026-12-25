@@ -1,5 +1,7 @@
 import useWindowSize from "@/hooks/useWindowSize";
 import {useRetrieveWorkspaceProjectsQuery} from "@/store/api/projectApi";
+import {useRetrieveMembershipsQuery} from "@/store/api/projectMemberApi";
+import {sortProjectsInOrderOfMemberships} from "@/util/projectMembershipOrder";
 import {
     closeProjectPickerModal,
     selectProjectPickerModalFilterActiveProjects,
@@ -33,6 +35,9 @@ const ProjectPickerModal: React.FC<ProjectPickerModalProps> = ({}) => {
         isFetching
     } = useRetrieveWorkspaceProjectsQuery(workspaceId, {skip: workspaceId == null || workspaceId == ""});
 
+    const {currentData: membershipsResponse} = useRetrieveMembershipsQuery({workspaceId}, {skip: workspaceId == ""});
+    const projectsInOrderOfAccount = projectsResponse && sortProjectsInOrderOfMemberships(projectsResponse.data, membershipsResponse?.data ?? []);
+
     const close = () => {
         dispatch(closeProjectPickerModal());
     };
@@ -52,8 +57,8 @@ const ProjectPickerModal: React.FC<ProjectPickerModalProps> = ({}) => {
                 </div>
             )}
             {projectsResponse && <div className={styles.title}>{t("projectPickerModalPickAProject")}</div>}
-            {projectsResponse?.data
-                .filter((projectDto) => (filterActiveProjects ? projectDto.projectState == "ACTIVE" : true))
+            {projectsInOrderOfAccount
+                ?.filter((projectDto) => (filterActiveProjects ? projectDto.projectState == "ACTIVE" : true))
                 .map((projectDto) => (
                     <BasicProjectButton key={`basic-project-button-${projectDto.projectId}`} project={projectDto} close={close}/>
                 ))}
