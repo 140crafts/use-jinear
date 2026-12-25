@@ -14,8 +14,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -70,12 +73,26 @@ public class TopicRetrieveService {
                 .toList();
     }
 
+    public Map<String, List<TopicDto>> retrieveTopicsOfTeamsGroupedByTeamId(String workspaceId, List<String> teamIds) {
+        log.info("Retrieve topics of teams grouped by team id has started. workspaceId: {}, teamIds: {}", workspaceId, NormalizeHelper.listToString(teamIds));
+        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, teamIds)
+                .stream()
+                .map(topicDtoConverter::map)
+                .collect(Collectors.groupingBy(TopicDto::getTeamId, HashMap::new, Collectors.toList()));
+        teamIds.forEach(teamId -> topicDtoListGroupedByTeamId.putIfAbsent(teamId, List.of()));
+        return topicDtoListGroupedByTeamId;
+    }
+
     public List<TopicDto> searchTeamTopics(String workspaceId, String teamId, String nameOrTag) {
         log.info("Search team topics has started. workspaceId: {}, teamId: {}, nameOrTag: {}", workspaceId, teamId, nameOrTag);
         return topicSearchRepository.filterBy(workspaceId, teamId, nameOrTag)
                 .stream()
                 .map(topicDtoConverter::map)
                 .toList();
+    }
+
+    public long countActiveTopicsOfTeam(String teamId) {
+        return topicRepository.countAllByTeamIdAndPassiveIdIsNull(teamId);
     }
 
     public void validateTagNotExists(String workspaceId, String tag) {

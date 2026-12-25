@@ -14,15 +14,15 @@ interface BasicTeamButtonProps {
 const BasicTeamButton: React.FC<BasicTeamButtonProps> = ({workspace, team}) => {
     const {pathname} = useLocation()
     const homePath = `/${workspace?.username}/tasks/${team?.username}`;
-    const atPath = pathname == homePath;
+    const atTeamHomePageOrSubPage = pathname == homePath || pathname.startsWith(`${homePath}/`);
 
     return (
         <Button
             className={styles.teamButton}
-            variant={atPath ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
+            variant={atTeamHomePageOrSubPage ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
             href={homePath}
         >
-            <span className={cn(styles.teamName, atPath && 'bold', "single-line")}>
+            <span className={cn(styles.teamName, atTeamHomePageOrSubPage && 'bold', "single-line")}>
                 {shortenStringIfMoreThanMaxLength({
                     text: team.name,
                     maxLength: 29,

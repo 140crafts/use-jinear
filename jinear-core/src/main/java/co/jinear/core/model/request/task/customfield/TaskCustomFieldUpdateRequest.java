@@ -1,5 +1,6 @@
 package co.jinear.core.model.request.task.customfield;
 
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.request.BaseRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -36,4 +37,11 @@ public class TaskCustomFieldUpdateRequest extends BaseRequest {
 
     @Nullable
     private Boolean showOnCard;
+
+    @Nullable
+    private AppIconEnumType icon;
+
+    @Nullable
+    @Size(max = 6)
+    private String iconColor;
 }

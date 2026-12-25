@@ -6,6 +6,10 @@ export const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="28" he
 <path d="M5 3 L5 22 L10 17.5 L13.5 25 L17 23.5 L13.6 16.2 L20.5 16.2 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>`;
 
+export const FINGER_SVG = `<svg overflow="visible" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+<circle cx="5" cy="3" r="13" fill="#111" fill-opacity=".28" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>
+</svg>`;
+
 interface CursorSettings {
     elementId: string;
     svg: string;
@@ -86,5 +90,5 @@ const installDemoCursor = ({elementId, svg}: CursorSettings) => {
 export const pageScriptOf = <TArgument>(pageFunction: (argument: TArgument) => void, argument: TArgument) =>
     `(() => { const __name = (target) => target; (${pageFunction.toString()})(${JSON.stringify(argument)}); })();`;
 
-export const addDemoCursor = (context: BrowserContext) =>
-    context.addInitScript({content: pageScriptOf(installDemoCursor, {elementId: CURSOR_ELEMENT_ID, svg: CURSOR_SVG})});
+export const addDemoCursor = (context: BrowserContext, svg = CURSOR_SVG) =>
+    context.addInitScript({content: pageScriptOf(installDemoCursor, {elementId: CURSOR_ELEMENT_ID, svg})});

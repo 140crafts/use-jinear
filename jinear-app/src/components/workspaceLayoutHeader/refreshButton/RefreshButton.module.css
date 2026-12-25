@@ -1,0 +1,14 @@
+.button {
+    width: var(--workspace-header-button-height);
+    padding: 0;
+}
+
+.spinningIcon {
+    animation: refreshSpin 0.7s linear infinite;
+}
+
+@keyframes refreshSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

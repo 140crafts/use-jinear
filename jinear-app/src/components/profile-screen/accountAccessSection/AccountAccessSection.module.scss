@@ -1,0 +1,36 @@
+@use "../../../styles/breakpoints.scss" as *;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 0.5rem;
+  text-align: left;
+  font-weight: 500;
+  color: var(--c-secondary-shade-0-op05);
+  white-space: nowrap;
+}
+
+.table thead tr {
+  border-bottom: 1px solid var(--c-primary-shade-1);
+}
+
+// Only on small screens, because the scroll container cuts off the tooltip of the last row.
+@media (max-width: $tablet) {
+  .tableContainer {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .table {
+    min-width: max-content;
+  }
+}

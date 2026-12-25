@@ -1,6 +1,8 @@
 package co.jinear.core.model.entity.team;
 
+import co.jinear.core.converter.icon.AppIconEnumTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,6 +39,13 @@ public class TeamWorkflowStatus extends BaseEntity {
 
     @Column(name = "order", nullable = false)
     private Integer order;
+
+    @Column(name = "icon")
+    @Convert(converter = AppIconEnumTypeConverter.class)
+    private AppIconEnumType icon;
+
+    @Column(name = "icon_color")
+    private String iconColor;
 
     @ManyToOne
     @JoinColumn(name = "team_id", insertable = false, updatable = false)

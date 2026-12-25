@@ -12,6 +12,7 @@ import co.jinear.core.model.response.task.PaginatedTaskCommentResponse;
 import co.jinear.core.model.response.task.TaskCommentResponse;
 import co.jinear.core.model.vo.task.InitializeTaskCommentVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
@@ -41,6 +42,7 @@ public class TaskCommentManager {
     private final TaskActivityService taskActivityService;
     private final InitializeTaskCommentVoConverter initializeTaskCommentVoConverter;
     private final PassiveService passiveService;
+    private final TaskMentionService taskMentionService;
 
     public TaskCommentResponse initializeComment(InitializeTaskCommentRequest initializeTaskCommentRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -48,18 +50,23 @@ public class TaskCommentManager {
         TaskDto taskDto = validateAccess(initializeTaskCommentRequest.getTaskId(), currentAccountId);
         validateQuotedCommentInSameTaskIfPresent(initializeTaskCommentRequest);
         log.info("Initialize comment has started. currentAccountId: {}", currentAccountId);
-        InitializeTaskCommentVo initializeTaskCommentVo = initializeTaskCommentVoConverter.convert(initializeTaskCommentRequest, currentAccountId);
+        InitializeTaskCommentVo initializeTaskCommentVo = initializeTaskCommentVoConverter.convert(initializeTaskCommentRequest, currentAccountId, currentAccountSessionId);
         CommentDto commentDto = commentOperationService.initializeTaskComment(initializeTaskCommentVo);
         taskActivityService.initializeNewCommentActivity(currentAccountId, currentAccountSessionId, commentDto.getCommentId(), taskDto);
+        taskMentionService.saveAndNotifyMentionsOfNewComment(currentAccountId, currentAccountSessionId, commentDto, taskDto);
         return mapResponse(commentDto);
     }
 
     public BaseResponse deleteComment(String commentId) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateCommentOwnership(commentId, currentAccountId);
         log.info("Delete comment has started. currentAccountId: {}", currentAccountId);
+        CommentDto commentDto = commentRetrieveService.retrieveComment(commentId);
+        TaskDto taskDto = taskRetrieveService.retrievePlain(commentDto.getTaskId());
         String passiveId = commentOperationService.deleteComment(commentId);
         passiveService.assignOwnership(passiveId, currentAccountId);
+        taskActivityService.initializeTaskCommentDeletedActivity(currentAccountId, currentAccountSessionId, taskDto, commentId);
         return new BaseResponse();
     }
 

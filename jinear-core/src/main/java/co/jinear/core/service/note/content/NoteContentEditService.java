@@ -46,7 +46,7 @@ public class NoteContentEditService {
         }
         AppendRichTextUpdateVo appendVo = mapAppendVo(accountId, sessionInfoId, note, result);
         richTextSyncOperationService.appendUpdateAtHead(appendVo, document.getHeadSeq());
-        mirrorTitle(note, result.getTitle());
+        mirrorTitle(accountId, sessionInfoId, note, result.getTitle());
         return noteEditResultConverter.convert(note, true);
     }
 
@@ -69,11 +69,11 @@ public class NoteContentEditService {
         return vo.getBodyChange().apply(current.getHtml());
     }
 
-    private void mirrorTitle(NoteDto note, String documentTitle) {
+    private void mirrorTitle(String accountId, String sessionInfoId, NoteDto note, String documentTitle) {
         Optional.ofNullable(documentTitle)
                 .filter(StringUtils::isNotBlank)
                 .filter(title -> !title.equals(note.getTitle()))
-                .map(title -> new NoteUpdateVo(note.getNoteId(), title))
+                .map(title -> new NoteUpdateVo(note.getNoteId(), title, accountId, sessionInfoId))
                 .ifPresent(noteOperationService::update);
     }
 }

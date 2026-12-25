@@ -109,6 +109,8 @@ class NoteContentEditServiceTest extends BaseTest {
         NoteUpdateVo noteUpdateVo = noteUpdateVoCaptor.getValue();
         assertThat(noteUpdateVo.getNoteId()).isEqualTo(NOTE_ID);
         assertThat(noteUpdateVo.getTitle()).isEqualTo("New title");
+        assertThat(noteUpdateVo.getPerformedBy()).isEqualTo(ACCOUNT_ID);
+        assertThat(noteUpdateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package co.jinear.core.manager.task;
 
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
@@ -131,11 +132,14 @@ public class TaskMediaManager {
 
     public BaseResponse updateTaskMediaVisibility(String taskId, String mediaId, MediaVisibilityType mediaVisibilityType) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskId);
         taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         validateMediaRelatedWithTask(taskId, mediaId);
         log.info("Update task media visibility has started. currentAccountId: {}", currentAccountId);
+        MediaDto mediaDtoBeforeChange = mediaRetrieveService.retrieveMediaWithMediaIdAndRelatedObjectId(mediaId, taskId);
         taskMediaOperationService.updateMediaVisibility(mediaId, mediaVisibilityType);
+        taskActivityService.initializeTaskAttachmentVisibilityChangedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaDtoBeforeChange, mediaVisibilityType);
         return new BaseResponse();
     }
 
@@ -147,26 +151,42 @@ public class TaskMediaManager {
         workspaceTierValidator.validateWorkspaceTier(taskDto.getWorkspaceId(), WorkspaceTier.PRO);
         workspaceMediaLimitQueryService.validateWorkspaceStorageLimitNotExceeded(taskDto.getWorkspaceId(), mediaUploadUrlRequest.getFileSize(), WorkspaceTier.PRO);
         log.info("Retrieve task media upload url has started. currentAccountId: {}", currentAccountId);
-        WaitingMediaResultDto waitingMediaResultDto = taskMediaOperationService.retrieveUploadUrl(taskId, taskDto, mediaUploadUrlRequest.getOriginalName(), mediaUploadUrlRequest.getContentType(), mediaUploadUrlRequest.getFileSize());
+        WaitingMediaResultDto waitingMediaResultDto = taskMediaOperationService.retrieveUploadUrl(currentAccountId, taskDto, mediaUploadUrlRequest.getOriginalName(), mediaUploadUrlRequest.getContentType(), mediaUploadUrlRequest.getFileSize());
         return mapResponse(waitingMediaResultDto);
     }
 
     public BaseResponse notifyUploadCompleted(String taskId, String mediaId) {
+        completeTaskMediaUpload(taskId, mediaId);
+        return new BaseResponse();
+    }
+
+    public MediaDto completeTaskMediaUpload(String taskId, String mediaId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskId);
         taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         validateMediaRelatedWithTask(taskId, mediaId);
-        taskMediaOperationService.updateTaskMediaAsCompleted(mediaId);
-        taskActivityService.initializeTaskAttachmentAddedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaId);
+        validateMediaFileExistsInStorage(mediaId);
+        log.info("Complete task media upload has started. currentAccountId: {}, mediaId: {}", currentAccountId, mediaId);
+        boolean completedNow = taskMediaOperationService.updateTaskMediaAsCompleted(mediaId);
+        if (completedNow) {
+            taskActivityService.initializeTaskAttachmentAddedActivity(currentAccountId, currentAccountSessionId, taskDto, mediaId);
+        }
         taskFtsRefreshService.markDirty();
-        return new BaseResponse();
+        return taskMediaRetrieveService.retrieve(taskId, mediaId);
     }
 
     private void validateMediaRelatedWithTask(String taskId, String mediaId) {
         boolean isRelated = mediaRetrieveService.checkMediaRelatedWithRelatedObjectId(mediaId, taskId);
         if (!isRelated) {
             throw new NoAccessException();
+        }
+    }
+
+    private void validateMediaFileExistsInStorage(String mediaId) {
+        boolean isInStorage = mediaRetrieveService.checkMediaFileExistsInStorage(mediaId);
+        if (!isInStorage) {
+            throw new BusinessException("media.upload.file-not-in-storage");
         }
     }
 

@@ -3,7 +3,6 @@ package co.jinear.core.service.notification;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.notification.InitializeNotificationTargetVoConverter;
 import co.jinear.core.converter.notification.NotificationTargetDtoConverter;
-import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.notification.NotificationTargetDto;
 import co.jinear.core.model.entity.notification.NotificationTarget;
 import co.jinear.core.model.vo.notification.NotificationTargetInitializeVo;
@@ -15,10 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -95,27 +94,21 @@ class NotificationTargetOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_set_passive_id_on_the_target_of_the_session_and_return_it() {
-        NotificationTarget notificationTarget = new NotificationTarget();
-        when(notificationTargetRetrieveService.retrieveEntityBySessionId(SESSION_ID)).thenReturn(Optional.of(notificationTarget));
-        when(passiveService.createUserActionPassive()).thenReturn(PASSIVE_ID);
+    void should_remove_every_target_of_the_sessions() {
+        List<String> sessionInfoIds = List.of(SESSION_ID, "session-2");
+        when(notificationTargetRepository.existsByAccountIdAndSessionInfoIdInAndPassiveIdIsNull(ACCOUNT_ID, sessionInfoIds)).thenReturn(true);
+        when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
-        String result = notificationTargetOperationService.removeNotificationTarget(SESSION_ID);
+        notificationTargetOperationService.removeNotificationTargetsOfSessions(ACCOUNT_ID, sessionInfoIds);
 
-        assertThat(result).isEqualTo(PASSIVE_ID);
-        assertThat(notificationTarget.getPassiveId()).isEqualTo(PASSIVE_ID);
-        verify(notificationTargetRepository).save(notificationTarget);
+        verify(notificationTargetRepository).updateAllBySessionInfoIds(ACCOUNT_ID, sessionInfoIds, PASSIVE_ID);
     }
 
     @Test
-    void should_throw_exception_when_session_has_no_target_to_remove() {
-        when(notificationTargetRetrieveService.retrieveEntityBySessionId(SESSION_ID)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> notificationTargetOperationService.removeNotificationTarget(SESSION_ID))
-                .isInstanceOf(NotFoundException.class);
+    void should_not_create_a_passive_record_when_the_sessions_have_no_target() {
+        notificationTargetOperationService.removeNotificationTargetsOfSessions(ACCOUNT_ID, List.of(SESSION_ID));
 
         verifyNoInteractions(passiveService);
-        verify(notificationTargetRepository, never()).save(any(NotificationTarget.class));
     }
 
     @Test

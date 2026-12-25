@@ -11,7 +11,7 @@ import {
     SITE_ASSETS_FOLDER
 } from "../pipelineEnvironment";
 import {capturePageImageVariants} from "./pageCapture";
-import {productShots} from "./productShots";
+import {productShots, SHOT_DEVICE_SETTINGS} from "./productShots";
 
 runCommand(async () => {
     const pipelineArguments = parsePipelineArguments(process.argv.slice(2));
@@ -25,8 +25,10 @@ runCommand(async () => {
     try {
         for (const shot of selectedShots) {
             console.log(`Capturing ${shot.name}.`);
+            const {viewport, imageWidths} = SHOT_DEVICE_SETTINGS[shot.device ?? "computer"];
+            await demo.page.setViewportSize(viewport);
             await shot.open(demo, paths);
-            const fileNames = await capturePageImageVariants(demo.page, imagesFolder, shot.name);
+            const fileNames = await capturePageImageVariants(demo.page, imagesFolder, shot.name, {widths: imageWidths});
             console.log(`  Wrote ${fileNames.join(", ")}.`);
         }
     } finally {

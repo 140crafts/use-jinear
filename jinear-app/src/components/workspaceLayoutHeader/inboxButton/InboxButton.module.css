@@ -1,25 +1,25 @@
-.unreadWrapper {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--border-radius);
-    width: 32.5px;
-    height: 22.5px;
-    border-color: var(--c-primary-shade-0);
-    border-width: thin;
-    border-style: solid;
-    /*background-color: var(--c-primary-shade-1);*/
-    /* color: var(--c-primary); */
-    /*background-color: var(--c-ERROR_RED);*/
-    background: linear-gradient(315deg, var(--c-accent-light-x2) 0%, var(--c-accent) 35%) !important;
-    color: var(--c-on-accent);
-    font-weight: 700;
-    font-size: 0.6rem;
-    right: -2rem;
-    top: -0.75rem;
+.container {
+  position: relative;
+  width: var(--workspace-header-button-height);
+  padding: 0;
 }
 
-.iconContainer {
-    position: relative;
+.unreadBadge {
+  position: absolute;
+  top: -0.125rem;
+  left: 1.0625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 0.9375rem;
+  height: 0.9375rem;
+  padding: 0 0.2rem;
+  border-radius: 1rem;
+  background-color: var(--c-accent);
+  color: var(--c-on-accent);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
 }

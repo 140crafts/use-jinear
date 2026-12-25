@@ -73,7 +73,7 @@ class OauthAuthorizeRedirectControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FOUND);
         String scope = retrieveParkedScope(result);
-        assertThat(scope).isEqualTo("workspace:read tasks:read tasks:write calendar:read notes:read notes:write files:read offline_access");
+        assertThat(scope).isEqualTo("workspace:read tasks:read tasks:write calendar:read notes:read notes:write files:read files:write offline_access");
     }
 
     @Test

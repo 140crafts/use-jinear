@@ -6,7 +6,6 @@ import {
 } from "@/components/calendar/calendarUtils";
 import type {ExtendedTaskFilterRequest} from "@/components/taskLists/multiViewTaskList/MultiViewTaskList";
 import type {
-    TaskFilterRequest,
     WorkspacePrefetchDto,
     WorkspacePrefetchMaterialFilterRequest,
     WorkspacePrefetchRequest,
@@ -37,12 +36,12 @@ export interface PrefetchSubscription {
 
 export interface PrefetchSeed {
     entry: { endpointName: string; arg: unknown; value: unknown };
-    subscribe: (dispatch: AppDispatch) => PrefetchSubscription;
+    subscribe?: (dispatch: AppDispatch) => PrefetchSubscription;
 }
 
 interface SeedableEndpoint<TArg, TResult> {
     name: string;
-    initiate: (arg: TArg) => any;
+    initiate: (arg: TArg, options?: { subscriptionOptions?: { refetchOnFocus?: boolean } }) => any;
     Types: { QueryArg: TArg; ResultType: TResult };
 }
 
@@ -54,16 +53,22 @@ const seed = <TArg, TResult>(
     data
         ? [{
             entry: {endpointName: endpoint.name, arg, value: data},
-            subscribe: (dispatch) => dispatch(endpoint.initiate(arg))
+            subscribe: (dispatch) => dispatch(endpoint.initiate(arg, {subscriptionOptions: {refetchOnFocus: false}}))
         }]
         : [];
+
+const seedWithoutSubscription = <TArg, TResult>(
+    endpoint: SeedableEndpoint<TArg, TResult>,
+    arg: TArg,
+    data: TResult | null | undefined
+): PrefetchSeed[] => seed(endpoint, arg, data).map(({entry}) => ({entry}));
 
 // Upsert all entries in one action so seeding costs one store update and one render pass.
 // Subscribing afterwards finds fresh data and skips the network; the subscription keeps the
 // entry alive through tag invalidation, which drops unsubscribed entries.
 export const seedPrefetchCache = (dispatch: AppDispatch, seeds: PrefetchSeed[]): PrefetchSubscription[] => {
     dispatch(api.util.upsertQueryEntries(seeds.map(({entry}) => entry) as never));
-    return seeds.map(({subscribe}) => subscribe(dispatch));
+    return seeds.flatMap(({subscribe}) => subscribe ? [subscribe(dispatch)] : []);
 };
 
 // Args must serialize to the exact same cache keys as the page components' queries.
@@ -156,15 +161,26 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
         ...seed(teamMemberApi.endpoints.retrieveMemberships, {workspaceId}, prefetch.teamMemberships),
         // /tasks/last-activities (LastWorkspaceActivitiesList)
         ...seed(workspaceActivityApi.endpoints.filterWorkspaceActivities, {workspaceId, page: 0}, prefetch.workspaceActivities),
-        // /tasks/assigned-to-me (AssignedToMePage -> PrefilteredPaginatedTaskList)
-        ...seed<TaskFilterRequest, typeof prefetch.assignedTasks>(taskListingApi.endpoints.filterTasks, {
+        // /tasks/all-tasks?assigneeIds=<accountId> (Assignments -> MultiViewTaskList)
+        ...seed<ExtendedTaskFilterRequest, typeof prefetch.assignedTasks>(taskListingApi.endpoints.filterTasks, {
+            page: 0,
             workspaceId,
-            assigneeIds: [accountId],
             teamIdList: undefined,
-            page: 0
+            topicIds: null,
+            ownerIds: null,
+            assigneeIds: [accountId],
+            collaboratorIds: null,
+            workflowStatusIdList: null,
+            workflowStateGroups: null,
+            timespanStart: null,
+            timespanEnd: null,
+            hasPreciseFromDate: null,
+            hasPreciseToDate: null
         }, prefetch.assignedTasks),
+        ...seed(topicListingApi.endpoints.retrieveTopicsOfAccountActiveTeamsGroupedByTeamId, workspaceId, prefetch.topicsOfAccountActiveTeamsGroupedByTeamId),
         // /inbox + InboxButton badge
-        ...seed(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
+        // Each fetch of this list marks the notifications as read, so a subscription here would clear the badge on every refetch.
+        ...seedWithoutSubscription(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
         ...seed(notificationEventApi.endpoints.retrieveUnreadNotificationCount, {workspaceId}, prefetch.unreadNotificationCount),
         // calendar + files side menus
         ...seed(calendarMemberApi.endpoints.retrieveCalendarMemberships, {workspaceId}, prefetch.calendarMemberships),

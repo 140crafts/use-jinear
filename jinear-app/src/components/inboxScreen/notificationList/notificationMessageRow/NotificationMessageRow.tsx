@@ -7,6 +7,7 @@ import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {
   IoAlarmOutline,
+  IoAtOutline,
   IoChatboxOutline, IoDocumentAttachOutline,
   IoNotificationsOutline,
   IoReaderOutline,
@@ -47,6 +48,9 @@ const NOTIFICATION_ICON_MAP = {
   TASK_ATTACHMENT_ADDED: IoDocumentAttachOutline,
   TASK_ATTACHMENT_DELETED: IoTrashBinOutline,
   TASK_UPDATE_CUSTOM_FIELD: IoReaderOutline,
+  TASK_DESCRIPTION_MENTION: IoAtOutline,
+  TASK_COMMENT_MENTION: IoAtOutline,
+  NOTE_MENTION: IoAtOutline,
   default: IoNotificationsOutline,
 };
 

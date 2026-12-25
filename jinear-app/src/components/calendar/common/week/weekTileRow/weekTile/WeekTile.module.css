@@ -13,7 +13,10 @@
 }
 
 .todayCalendarLine {
-  background: linear-gradient(0, var(--c-primary), 10%, var(--c-primary-shade-0-op05));
+  background: var(
+    --calendar-today-highlight-background,
+    linear-gradient(0, var(--c-primary), 10%, var(--c-primary-shade-0-op05))
+  );
 }
 
 .todayCalendarLine:hover {

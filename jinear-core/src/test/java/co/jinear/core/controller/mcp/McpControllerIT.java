@@ -6,7 +6,9 @@ import co.jinear.core.manager.mcp.McpProtocolManager;
 import co.jinear.core.manager.mcp.tool.McpToolRegistry;
 import co.jinear.core.model.entity.mcp.McpToolCallLog;
 import co.jinear.core.model.enumtype.mcp.McpToolCallStatus;
+import co.jinear.core.model.enumtype.mention.MentionNotificationState;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
+import co.jinear.core.model.mcp.schema.McpMentionDescriptions;
 import co.jinear.core.repository.mcp.McpToolCallLogRepository;
 import co.jinear.core.system.oauth.OauthTokenHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -14,7 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,6 +28,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -41,6 +46,10 @@ class McpControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String OWNER_CONNECTION_ID = "it-oauth-connection-owner";
     private static final String OUTSIDER_CONNECTION_ID = "it-oauth-connection-outsider";
+    private static final String OWNER_CONNECTION_SESSION_INFO_ID = "it-oauth-session-owner";
+    private static final String TOPIC_ACTIVITY_SQL = "select performed_by, performed_by_session_id, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String MENTIONED_ACCOUNT_ID = "01mentionedteammember00000";
+    private static final String NOTIFICATION_TITLES_SQL = "select title from notification_event where account_id = ?";
     private static final String REVOKED_CONNECTION_ID = "it-oauth-connection-revoked";
     private static final String CLIENT_ID = "https://assistant.jinear.test/client.json";
     private static final String WORKSPACE_ID = "it-workspace";
@@ -74,6 +83,9 @@ class McpControllerIT extends BaseIT {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @AfterEach
     void restoreMcpSwitch() {
@@ -161,8 +173,58 @@ class McpControllerIT extends BaseIT {
         JsonNode listedTopics = listed.getResponseBody().at("/result/structuredContent/items");
         assertThat(listedTopics.valueStream().map(item -> item.path("topicId").asString()).toList())
                 .containsExactly(topic.path("topicId").asString());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, topic.path("topicId").asString(), "TOPIC_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", OWNER_CONNECTION_SESSION_INFO_ID)
+                .containsEntry("new_state", "Frontend");
         awaitCallLog("create_topic", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
         awaitCallLog("list_topics", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
+    }
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_mention_add.sql")
+    void should_write_mentions_in_the_documented_form_read_them_back_and_notify() {
+        String token = ownerToken(OWNER_SCOPES);
+        String mention = McpMentionDescriptions.MENTION_HTML.replace("ACCOUNT_ID", MENTIONED_ACCOUNT_ID);
+        String createTaskArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "teamId", TEAM_ID,
+                "title", "Review the release", "description", "<p>For " + mention + "</p>"));
+
+        JsonNode created = postWithToken(token, toolCall("create_task", createTaskArguments)).getResponseBody();
+        String taskId = created.at("/result/structuredContent/task/taskId").asString();
+        String commentArguments = jsonMapper.writeValueAsString(Map.of("taskId", taskId, "comment", "Ready, " + mention));
+        postWithToken(token, toolCall("add_task_comment", commentArguments));
+        JsonNode comments = postWithToken(token, toolCall("list_task_comments", "{\"taskId\":\"" + taskId + "\"}")).getResponseBody();
+
+        String commentBody = comments.at("/result/structuredContent/items/0/body").asString();
+        List<String> notificationTitles = jdbcTemplate.queryForList(NOTIFICATION_TITLES_SQL, String.class, MENTIONED_ACCOUNT_ID);
+        assertThat(commentBody).contains("data-type=\"mention\"", "data-account-id=\"" + MENTIONED_ACCOUNT_ID + "\"");
+        assertThat(notificationTitles).containsExactlyInAnyOrder("owner mentioned you in a task description", "owner mentioned you in a comment");
+        awaitCallLog("create_task", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
+        awaitCallLog("add_task_comment", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
+        awaitCallLog("list_task_comments", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
+    }
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_mention_add.sql")
+    void should_keep_a_mention_in_a_note_written_by_an_agent_and_save_it_as_pending() {
+        String token = ownerToken(OWNER_SCOPES);
+        String mention = McpMentionDescriptions.MENTION_HTML.replace("ACCOUNT_ID", MENTIONED_ACCOUNT_ID);
+        String createNoteArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "title", "Release plan", "body", "<p>Ask " + mention + "</p>"));
+
+        JsonNode created = postWithToken(token, toolCall("create_note", createNoteArguments)).getResponseBody();
+        String noteId = created.at("/result/structuredContent/edit/noteId").asString();
+        String getNoteArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "noteId", noteId));
+        JsonNode read = postWithToken(token, toolCall("get_note", getNoteArguments)).getResponseBody();
+
+        String noteBody = read.at("/result/structuredContent/note/body").asString();
+        List<Integer> mentionStates = jdbcTemplate.queryForList("SELECT notification_state FROM mention WHERE source_id = ?", Integer.class, noteId);
+        assertThat(noteBody).isEqualTo("<p>Ask " + mention + "</p>");
+        assertThat(mentionStates).containsExactly(MentionNotificationState.PENDING.getValue());
+        awaitCallLog("create_note", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
+        awaitCallLog("get_note", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
     }
 
     @Test

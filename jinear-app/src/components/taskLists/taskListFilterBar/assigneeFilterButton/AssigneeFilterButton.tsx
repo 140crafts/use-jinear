@@ -1,18 +1,8 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import ProfilePhoto from "@/components/profilePhoto";
-import {
-    queryStateAnyToStringConverter,
-    queryStateArrayParser,
-    useQueryState,
-    useSetQueryState
-} from "@/hooks/useQueryState";
-import type {TeamMemberDto} from "@/model/be/jinear-core";
-import {useRetrieveTeamMembersQuery} from "@/store/api/teamMemberApi";
-import {popTeamMemberPickerModal} from "@/store/slice/modalSlice";
-import {useAppDispatch} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
-import {useTeam} from "../context/TaskListFilterBarContext";
+import {useMemberFilterSelection} from "../memberFilter/useMemberFilterSelection";
 import styles from "./AssigneeFilterButton.module.css";
 import {LuUser} from "react-icons/lu";
 
@@ -21,39 +11,7 @@ interface AssigneeFilterButtonProps {
 
 const AssigneeFilterButton: React.FC<AssigneeFilterButtonProps> = ({}) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
-    const team = useTeam();
-
-    const setQueryState = useSetQueryState();
-    const selectedAssigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
-    const isEmpty = selectedAssigneeIds == null || selectedAssigneeIds.length == 0;
-
-    const {data: teamMemberListResponse} = useRetrieveTeamMembersQuery(
-        {teamId: team?.teamId || ""},
-        {
-            skip: team == null
-        }
-    );
-    const selectedAssignees = teamMemberListResponse?.data.content.filter(
-        (member) => selectedAssigneeIds && selectedAssigneeIds.indexOf(member.accountId) != -1
-    );
-
-    const onPick = (pickedList: TeamMemberDto[]) => {
-        const pickedIds = pickedList.map((teamMemberDto) => teamMemberDto.accountId);
-        setQueryState("assigneeIds", queryStateAnyToStringConverter(pickedIds));
-    };
-
-    const popPicker = () => {
-        dispatch(
-            popTeamMemberPickerModal({
-                visible: true,
-                teamId: team?.teamId,
-                multiple: true,
-                initialSelectionOnMultiple: selectedAssignees,
-                onPick
-            })
-        );
-    };
+    const {isEmpty, selectedAccounts, selectedAccountCount, popPicker} = useMemberFilterSelection("assigneeIds");
 
     return (
         <Button
@@ -68,18 +26,18 @@ const AssigneeFilterButton: React.FC<AssigneeFilterButtonProps> = ({}) => {
                 </div>
             ) : (
                 <b>
-                    {selectedAssignees?.length == 1 ? (
+                    {selectedAccountCount == 1 && selectedAccounts.length == 1 ? (
                         <div className={styles.singleItem}>
                             {t("taskFilterAssigneeFilterButtonSingleSelection")}
                             <ProfilePhoto
-                                boringAvatarKey={selectedAssignees[0]?.account.accountId || ""}
-                                url={selectedAssignees[0]?.account.profilePicture?.url}
+                                boringAvatarKey={selectedAccounts[0].accountId || ""}
+                                url={selectedAccounts[0].profilePicture?.url}
                                 wrapperClassName={styles.profilePic}
                             />
-                            {selectedAssignees[0]?.account.username}
+                            {selectedAccounts[0].username}
                         </div>
                     ) : (
-                        t("taskFilterAssigneeFilterButtonSelected")?.replace("${count}", `${selectedAssignees?.length}`)
+                        t("taskFilterAssigneeFilterButtonSelected")?.replace("${count}", `${selectedAccountCount}`)
                     )}
                 </b>
             )}

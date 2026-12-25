@@ -4,6 +4,7 @@ import type {IRelatedFeedItemData} from "@/model/app/store/modal/modalState";
 import type {TaskBoardDto, TaskInitializeRequest, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {useInitializeTaskMutation} from "@/store/api/taskApi";
 import {useAppDispatch} from "@/store";
+import {rememberLastSelectedTeam} from "@/store/slice/displayPreferenceSlice";
 import Logger from "@/util/logger";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
@@ -124,6 +125,10 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
     useEffect(() => {
         if (isInitializeTaskSuccess && initializeTaskResponse) {
             logger.log({NewTaskForm: initializeTaskResponse});
+            dispatch(rememberLastSelectedTeam({
+                workspaceId: initializeTaskResponse.data.workspaceId,
+                teamId: initializeTaskResponse.data.teamId
+            }));
             if (initializeTaskResponse.data.workspace && initializeTaskResponse.data.team) {
                 const teamTag = initializeTaskResponse.data.team?.tag;
                 const teamTagNo = initializeTaskResponse.data.teamTagNo;

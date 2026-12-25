@@ -1,6 +1,7 @@
 package co.jinear.core.controller.notification;
 
 import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.request.workspace.WorkspacePrefetchRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
 import com.jayway.jsonpath.JsonPath;
@@ -23,6 +24,7 @@ class NotificationEventControllerIT extends BaseIT {
     private static final String NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}";
     private static final String TEAM_NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}/team/{teamId}";
     private static final String UNREAD_COUNT_URL = "/v1/notification/event/{workspaceId}/unread-count";
+    private static final String PREFETCH_URL = "/v1/workspace/prefetch";
     private static final String IS_READ_SQL = "select is_read from notification_event where notification_event_id = ?";
     private static final String WORKSPACE_ID = "it-workspace";
     private static final String TEAM_ID = "it-team";
@@ -61,6 +63,33 @@ class NotificationEventControllerIT extends BaseIT {
         assertThat(countResult.getResponseBody().getUnreadNotificationCount()).isZero();
         assertThat(otherWorkspaceIsRead).isFalse();
         assertThat(memberNotificationIsRead).isFalse();
+    }
+
+    @Test
+    void should_keep_notifications_unread_when_workspace_is_prefetched() {
+        WorkspacePrefetchRequest request = new WorkspacePrefetchRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setCalendarTimespans(List.of());
+        request.setMaterialFilters(List.of());
+        Long unreadCountBeforePrefetch = retrieveUnreadCount(OWNER_ACCOUNT_ID).getResponseBody().getUnreadNotificationCount();
+
+        EntityExchangeResult<JsonNode> result = restTestClient.post()
+                .uri(PREFETCH_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(JsonNode.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        String body = result.getResponseBody().toString();
+        List<String> prefetchedNotificationIds = JsonPath.read(body, "$.data.notifications.data.content[*].notificationEventId");
+        Integer prefetchedUnreadCount = JsonPath.read(body, "$.data.unreadNotificationCount.unreadNotificationCount");
+        Long unreadCountAfterPrefetch = retrieveUnreadCount(OWNER_ACCOUNT_ID).getResponseBody().getUnreadNotificationCount();
+        assertThat(prefetchedNotificationIds).contains("it-notification-task-closed", "it-notification-task-created");
+        assertThat(unreadCountBeforePrefetch).isPositive();
+        assertThat(prefetchedUnreadCount.longValue()).isEqualTo(unreadCountBeforePrefetch);
+        assertThat(unreadCountAfterPrefetch).isEqualTo(unreadCountBeforePrefetch);
     }
 
     @Test

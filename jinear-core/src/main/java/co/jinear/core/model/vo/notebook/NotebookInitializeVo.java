@@ -12,6 +12,7 @@ public class NotebookInitializeVo {
 
     private String workspaceId;
     private String ownerId;
+    private String ownerSessionId;
     private String title;
     private String description;
     private NotebookVisibilityType visibility;

@@ -14,4 +14,5 @@ public class WorkspaceInvitationRespondVo {
     private Boolean accepted;
     private LocaleType preferredLocale;
     private String currentAccountEmail;
+    private String currentAccountSessionId;
 }

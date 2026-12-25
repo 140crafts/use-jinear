@@ -2,6 +2,7 @@ package co.jinear.core.model.entity.workspace;
 
 import co.jinear.core.converter.workspace.WorkspaceActivityTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
+import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskBoard;
@@ -39,12 +40,24 @@ public class WorkspaceActivity extends BaseEntity {
     @Column(name = "board_id")
     private String boardId;
 
+    @Column(name = "notebook_id")
+    private String notebookId;
+
+    @Column(name = "note_id")
+    private String noteId;
+
+    @Column(name = "material_id")
+    private String materialId;
+
     @Convert(converter = WorkspaceActivityTypeConverter.class)
     @Column(name = "activity_type")
     private WorkspaceActivityType type;
 
     @Column(name = "performed_by")
     private String performedBy;
+
+    @Column(name = "performed_by_session_id")
+    private String performedBySessionId;
 
     @Column(name = "related_object_id")
     private String relatedObjectId;
@@ -59,6 +72,11 @@ public class WorkspaceActivity extends BaseEntity {
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "performed_by", insertable = false, updatable = false)
     private Account performedByAccount;
+
+    @ManyToOne
+    @NotFound(action = NotFoundAction.IGNORE)
+    @JoinColumn(name = "performed_by_session_id", insertable = false, updatable = false)
+    private SessionInfo performedBySession;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)

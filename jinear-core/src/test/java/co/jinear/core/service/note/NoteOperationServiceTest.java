@@ -49,6 +49,8 @@ class NoteOperationServiceTest extends BaseTest {
     private static final String RICH_TEXT_ID = "rich-text-1";
     private static final String BODY_STATE = "AAA=";
     private static final String PASSIVE_ID = "passive-1";
+    private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String NOTE_URL = "https://app.jinear.test/acme/notebook/notebook-1/note/note-1";
 
     @Mock
@@ -71,6 +73,8 @@ class NoteOperationServiceTest extends BaseTest {
     private WorkspaceRetrieveService workspaceRetrieveService;
     @Mock
     private NoteUrlConverter noteUrlConverter;
+    @Mock
+    private NoteActivityService noteActivityService;
 
     private NoteOperationService noteOperationService;
 
@@ -86,7 +90,8 @@ class NoteOperationServiceTest extends BaseTest {
                 noteLockService,
                 noteFtsRefreshService,
                 workspaceRetrieveService,
-                noteUrlConverter
+                noteUrlConverter,
+                noteActivityService
         );
     }
 
@@ -123,6 +128,7 @@ class NoteOperationServiceTest extends BaseTest {
         assertThat(initializeRichTextVo.getType()).isEqualTo(RichTextType.NOTE);
         assertThat(initializeRichTextVo.getValue()).isEmpty();
         assertThat(initializeRichTextVo.getCrdtState()).isEqualTo(BODY_STATE);
+        verify(noteActivityService).initializeNoteInitializedActivity(ACCOUNT_ID, SESSION_ID, noteDto);
         verifyNoInteractions(noteRetrieveService);
     }
 
@@ -157,19 +163,22 @@ class NoteOperationServiceTest extends BaseTest {
         assertThatThrownBy(() -> noteOperationService.initialize(noteInitializeVo))
                 .isInstanceOf(NotValidException.class);
 
-        verifyNoInteractions(noteEntityConverter, noteRepository, richTextInitializeService, noteFtsRefreshService);
+        verifyNoInteractions(noteEntityConverter, noteRepository, richTextInitializeService, noteFtsRefreshService, noteActivityService);
     }
 
     @Test
     void should_update_title_under_note_lock_and_mark_search_index_dirty() {
-        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, "New title");
+        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, "New title", ACCOUNT_ID, SESSION_ID);
         Note note = buildNote(NOTE_ID, NOTEBOOK_ID, null);
         note.setTitle("Old title");
+        NoteDto noteDtoBeforeUpdate = buildNoteDto();
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
+        when(noteDtoConverter.convert(note)).thenReturn(noteDtoBeforeUpdate);
 
         noteOperationService.update(noteUpdateVo);
 
         assertThat(note.getTitle()).isEqualTo("New title");
+        verify(noteActivityService).initializeNoteTitleChangedActivity(ACCOUNT_ID, SESSION_ID, noteDtoBeforeUpdate, "New title");
         InOrder inOrder = Mockito.inOrder(noteLockService, noteRetrieveService, noteRepository, noteFtsRefreshService);
         inOrder.verify(noteLockService).lockForUpdate(NOTE_ID);
         inOrder.verify(noteRetrieveService).retrieveEntity(NOTE_ID);
@@ -181,7 +190,7 @@ class NoteOperationServiceTest extends BaseTest {
 
     @Test
     void should_keep_title_when_new_title_is_not_given() {
-        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, null);
+        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, null, ACCOUNT_ID, SESSION_ID);
         Note note = buildNote(NOTE_ID, NOTEBOOK_ID, null);
         note.setTitle("Old title");
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
@@ -194,14 +203,14 @@ class NoteOperationServiceTest extends BaseTest {
 
     @Test
     void should_release_note_lock_when_updated_note_is_not_found() {
-        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, "New title");
+        NoteUpdateVo noteUpdateVo = new NoteUpdateVo(NOTE_ID, "New title", ACCOUNT_ID, SESSION_ID);
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenThrow(new NotFoundException());
 
         assertThatThrownBy(() -> noteOperationService.update(noteUpdateVo))
                 .isInstanceOf(NotFoundException.class);
 
         verify(noteLockService).unLockForUpdate(NOTE_ID);
-        verifyNoInteractions(noteRepository, noteFtsRefreshService);
+        verifyNoInteractions(noteRepository, noteFtsRefreshService, noteActivityService);
     }
 
     @Test
@@ -209,10 +218,10 @@ class NoteOperationServiceTest extends BaseTest {
         Note note = buildNote(NOTE_ID, TARGET_NOTEBOOK_ID, PARENT_NOTE_ID);
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
 
-        noteOperationService.changeNotebook(NOTE_ID, TARGET_NOTEBOOK_ID);
+        noteOperationService.changeNotebook(NOTE_ID, TARGET_NOTEBOOK_ID, ACCOUNT_ID, SESSION_ID);
 
         assertThat(note.getParentNoteId()).isEqualTo(PARENT_NOTE_ID);
-        verifyNoInteractions(noteRepository);
+        verifyNoInteractions(noteRepository, noteActivityService);
     }
 
     @Test
@@ -220,7 +229,9 @@ class NoteOperationServiceTest extends BaseTest {
         Note note = buildNote(NOTE_ID, NOTEBOOK_ID, PARENT_NOTE_ID);
         Note child = buildNote(CHILD_NOTE_ID, NOTEBOOK_ID, NOTE_ID);
         Note grandchild = buildNote(GRANDCHILD_NOTE_ID, NOTEBOOK_ID, CHILD_NOTE_ID);
+        NoteDto noteDtoBeforeChange = buildNoteDto();
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
+        when(noteDtoConverter.convert(note)).thenReturn(noteDtoBeforeChange);
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(Optional.of(note));
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(CHILD_NOTE_ID)).thenReturn(Optional.of(child));
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(GRANDCHILD_NOTE_ID)).thenReturn(Optional.of(grandchild));
@@ -228,7 +239,7 @@ class NoteOperationServiceTest extends BaseTest {
         when(noteRepository.findAllByParentNoteIdAndPassiveIdIsNull(CHILD_NOTE_ID)).thenReturn(List.of(grandchild));
         when(noteRepository.findAllByParentNoteIdAndPassiveIdIsNull(GRANDCHILD_NOTE_ID)).thenReturn(List.of());
 
-        noteOperationService.changeNotebook(NOTE_ID, TARGET_NOTEBOOK_ID);
+        noteOperationService.changeNotebook(NOTE_ID, TARGET_NOTEBOOK_ID, ACCOUNT_ID, SESSION_ID);
 
         assertThat(note.getNotebookId()).isEqualTo(TARGET_NOTEBOOK_ID);
         assertThat(note.getParentNoteId()).isNull();
@@ -239,16 +250,20 @@ class NoteOperationServiceTest extends BaseTest {
         verify(noteRepository).save(note);
         verify(noteRepository).save(child);
         verify(noteRepository).save(grandchild);
+        verify(noteActivityService).initializeNoteNotebookChangedActivity(ACCOUNT_ID, SESSION_ID, noteDtoBeforeChange, TARGET_NOTEBOOK_ID);
     }
 
     @Test
     void should_move_note_to_the_root_of_its_notebook_when_parent_is_not_given() {
         Note note = buildNote(NOTE_ID, NOTEBOOK_ID, PARENT_NOTE_ID);
+        NoteDto noteDtoBeforeMove = buildNoteDto();
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
+        when(noteDtoConverter.convert(note)).thenReturn(noteDtoBeforeMove);
 
-        noteOperationService.moveTo(NOTE_ID, null);
+        noteOperationService.moveTo(NOTE_ID, null, ACCOUNT_ID, SESSION_ID);
 
         assertThat(note.getParentNoteId()).isNull();
+        verify(noteActivityService).initializeNoteParentNoteChangedActivity(ACCOUNT_ID, SESSION_ID, noteDtoBeforeMove, null);
         InOrder inOrder = Mockito.inOrder(noteLockService, noteRetrieveService, noteRepository);
         inOrder.verify(noteLockService).lockForUpdate(NOTE_ID);
         inOrder.verify(noteRetrieveService).retrieveEntity(NOTE_ID);
@@ -268,7 +283,7 @@ class NoteOperationServiceTest extends BaseTest {
         when(noteRetrieveService.existsByNoteIdAndNotebookId(PARENT_NOTE_ID, NOTEBOOK_ID)).thenReturn(true);
         when(noteRepository.findNotePath(PARENT_NOTE_ID)).thenReturn(parentPath);
 
-        noteOperationService.moveTo(NOTE_ID, PARENT_NOTE_ID);
+        noteOperationService.moveTo(NOTE_ID, PARENT_NOTE_ID, ACCOUNT_ID, SESSION_ID);
 
         assertThat(note.getParentNoteId()).isEqualTo(PARENT_NOTE_ID);
         verify(noteRepository).save(note);
@@ -281,11 +296,12 @@ class NoteOperationServiceTest extends BaseTest {
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
         when(noteRetrieveService.existsByNoteIdAndNotebookId(PARENT_NOTE_ID, NOTEBOOK_ID)).thenReturn(false);
 
-        assertThatThrownBy(() -> noteOperationService.moveTo(NOTE_ID, PARENT_NOTE_ID))
+        assertThatThrownBy(() -> noteOperationService.moveTo(NOTE_ID, PARENT_NOTE_ID, ACCOUNT_ID, SESSION_ID))
                 .isInstanceOf(NotValidException.class);
 
         assertThat(note.getParentNoteId()).isNull();
         verify(noteRepository, never()).save(any(Note.class));
+        verifyNoInteractions(noteActivityService);
         verify(noteLockService).unLockForUpdate(NOTE_ID);
     }
 
@@ -295,11 +311,12 @@ class NoteOperationServiceTest extends BaseTest {
         when(noteRetrieveService.retrieveEntity(NOTE_ID)).thenReturn(note);
         when(noteRetrieveService.existsByNoteIdAndNotebookId(NOTE_ID, NOTEBOOK_ID)).thenReturn(true);
 
-        assertThatThrownBy(() -> noteOperationService.moveTo(NOTE_ID, NOTE_ID))
+        assertThatThrownBy(() -> noteOperationService.moveTo(NOTE_ID, NOTE_ID, ACCOUNT_ID, SESSION_ID))
                 .isInstanceOf(NotValidException.class);
 
         verify(noteRepository, never()).findNotePath(NOTE_ID);
         verify(noteRepository, never()).save(any(Note.class));
+        verifyNoInteractions(noteActivityService);
         verify(noteLockService).unLockForUpdate(NOTE_ID);
     }
 
@@ -315,11 +332,12 @@ class NoteOperationServiceTest extends BaseTest {
         when(noteRetrieveService.existsByNoteIdAndNotebookId(GRANDCHILD_NOTE_ID, NOTEBOOK_ID)).thenReturn(true);
         when(noteRepository.findNotePath(GRANDCHILD_NOTE_ID)).thenReturn(grandchildPath);
 
-        assertThatThrownBy(() -> noteOperationService.moveTo(NOTE_ID, GRANDCHILD_NOTE_ID))
+        assertThatThrownBy(() -> noteOperationService.moveTo(NOTE_ID, GRANDCHILD_NOTE_ID, ACCOUNT_ID, SESSION_ID))
                 .isInstanceOf(NotValidException.class);
 
         assertThat(note.getParentNoteId()).isNull();
         verify(noteRepository, never()).save(any(Note.class));
+        verifyNoInteractions(noteActivityService);
         verify(noteLockService).unLockForUpdate(NOTE_ID);
     }
 
@@ -327,12 +345,14 @@ class NoteOperationServiceTest extends BaseTest {
     void should_passivize_note_with_its_descendants_and_their_tag_assignments() {
         Note note = buildNote(NOTE_ID, NOTEBOOK_ID, null);
         Note child = buildNote(CHILD_NOTE_ID, NOTEBOOK_ID, NOTE_ID);
+        NoteDto noteDtoBeforeDelete = buildNoteDto();
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(Optional.of(note));
+        when(noteDtoConverter.convert(note)).thenReturn(noteDtoBeforeDelete);
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(CHILD_NOTE_ID)).thenReturn(Optional.of(child));
         when(noteRepository.findAllByParentNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(List.of(child));
         when(noteRepository.findAllByParentNoteIdAndPassiveIdIsNull(CHILD_NOTE_ID)).thenReturn(List.of());
 
-        noteOperationService.delete(NOTE_ID, PASSIVE_ID);
+        noteOperationService.delete(NOTE_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
 
         assertThat(note.getPassiveId()).isEqualTo(PASSIVE_ID);
         assertThat(child.getPassiveId()).isEqualTo(PASSIVE_ID);
@@ -342,16 +362,17 @@ class NoteOperationServiceTest extends BaseTest {
         inOrder.verify(noteRepository).save(child);
         inOrder.verify(noteTagAssignmentOperationService).removeAllByNote(CHILD_NOTE_ID, PASSIVE_ID);
         inOrder.verify(noteFtsRefreshService).markDirty();
+        verify(noteActivityService).initializeNoteDeletedActivity(ACCOUNT_ID, SESSION_ID, noteDtoBeforeDelete);
     }
 
     @Test
     void should_only_mark_search_index_dirty_when_deleted_note_is_already_passive() {
         when(noteRepository.findByNoteIdAndPassiveIdIsNull(NOTE_ID)).thenReturn(Optional.empty());
 
-        noteOperationService.delete(NOTE_ID, PASSIVE_ID);
+        noteOperationService.delete(NOTE_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
 
         verify(noteRepository, never()).save(any(Note.class));
-        verifyNoInteractions(noteTagAssignmentOperationService);
+        verifyNoInteractions(noteTagAssignmentOperationService, noteActivityService);
         verify(noteFtsRefreshService).markDirty();
     }
 
@@ -370,6 +391,8 @@ class NoteOperationServiceTest extends BaseTest {
         NoteInitializeVo noteInitializeVo = new NoteInitializeVo();
         noteInitializeVo.setWorkspaceId(WORKSPACE_ID);
         noteInitializeVo.setNotebookId(NOTEBOOK_ID);
+        noteInitializeVo.setOwnerId(ACCOUNT_ID);
+        noteInitializeVo.setOwnerSessionId(SESSION_ID);
         noteInitializeVo.setParentNoteId(parentNoteId);
         noteInitializeVo.setBodyState(BODY_STATE);
         return noteInitializeVo;

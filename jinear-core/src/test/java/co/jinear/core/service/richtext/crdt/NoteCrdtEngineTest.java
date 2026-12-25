@@ -81,7 +81,8 @@ class NoteCrdtEngineTest extends BaseTest {
             "<hr>",
             "<img src=\"https://jinear.co/a.png\">",
             "<table><tbody><tr><th colspan=\"1\" rowspan=\"1\"><p>h</p></th></tr><tr><td colspan=\"1\" rowspan=\"1\"><p>c</p></td></tr></tbody></table>",
-            "<p>a &amp; b &lt; c</p>"
+            "<p>a &amp; b &lt; c</p>",
+            "<p>Hi <span data-account-id=\"01gp94s0sk9q4g8g3m9jpsvd0t\" data-type=\"mention\">@ada</span>, thanks</p>"
     })
     void should_parse_rendered_body_back_without_any_change(String html) {
         List<String> emptyStates = List.of(EMPTY_DOC);
@@ -92,6 +93,18 @@ class NoteCrdtEngineTest extends BaseTest {
         NoteCrdtResultDto roundTrip = noteCrdtEngine.edit(states, rendered, null);
 
         assertThat(roundTrip.isChanged()).isFalse();
+    }
+
+    @Test
+    void should_keep_a_mention_when_another_part_of_the_note_is_edited() {
+        List<String> emptyStates = List.of(EMPTY_DOC);
+        String mention = "<span data-type=\"mention\" data-account-id=\"01gp94s0sk9q4g8g3m9jpsvd0t\">@ada</span>";
+        List<String> states = apply(emptyStates, "<p>Hi " + mention + "</p><p>one</p>", null);
+        List<String> edited = apply(states, "<p>Hi " + mention + "</p><p>two</p>", null);
+
+        NoteContentDto content = noteCrdtEngine.read(edited);
+
+        assertThat(content.getHtml()).isEqualTo("<p>Hi " + mention + "</p><p>two</p>");
     }
 
     @Test

@@ -1,0 +1,68 @@
+.container {
+  border-bottom: 1px solid var(--c-primary-shade-0);
+}
+
+.container:hover {
+  background-color: var(--c-primary-shade-0-op05);
+}
+
+.container td {
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  vertical-align: middle;
+}
+
+.titleContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.title {
+  max-width: 16rem;
+}
+
+.detailCell,
+.lastActivityCell {
+  color: var(--c-secondary-shade-0);
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+
+.betweenWords {
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.anywhere {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.actionCell {
+  width: 0;
+  white-space: nowrap;
+}
+
+.action {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+// Touch screens have no hover, so the action stays visible there.
+@media (hover: hover) {
+  .actionShownOnHover {
+    opacity: 0;
+  }
+
+  .container:hover .actionShownOnHover,
+  .actionShownOnHover:focus-within {
+    opacity: 1;
+  }
+}

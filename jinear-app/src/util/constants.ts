@@ -3,9 +3,11 @@ export const __DEV__ = !import.meta.env.MODE || import.meta.env.MODE === "develo
 export const ROUTE_IF_LOGGED_IN = '/';
 
 export const EMAIL_NOT_CONFIRMED_ERROR_CODE = "16003";
+export const NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
 export const TERMS = "https://jinear.co/terms";
 export const CHANGELOG = "https://jinear.co/blog";
+export const TOUR_MANIFEST_URL = "https://storage.googleapis.com/jinear-b0/web-assets/tour/v2/manifest.json";
 // Runtime-configurable via env. The unplugin replaces this at build time with
 // a placeholder; `import-meta-env -x .env.production` substitutes the real value
 // at container start. Trailing slash is normalized so callers don't have to.

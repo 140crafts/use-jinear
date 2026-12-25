@@ -10,6 +10,7 @@ import co.jinear.core.model.request.team.TeamInitializeRequest;
 import co.jinear.core.model.response.team.TeamResponse;
 import co.jinear.core.model.vo.team.TeamInitializeVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.team.TeamActivityService;
 import co.jinear.core.service.team.TeamInitializeService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.when;
 class TeamInitializeManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
 
     @Mock
@@ -40,6 +42,8 @@ class TeamInitializeManagerTest extends BaseTest {
     private TeamInitializeService teamInitializeService;
     @Mock
     private TeamInitializeVoConverter teamInitializeVoConverter;
+    @Mock
+    private TeamActivityService teamActivityService;
 
     private TeamInitializeManager teamInitializeManager;
 
@@ -50,16 +54,18 @@ class TeamInitializeManagerTest extends BaseTest {
                 workspaceValidator,
                 workspaceTierValidator,
                 teamInitializeService,
-                teamInitializeVoConverter
+                teamInitializeVoConverter,
+                teamActivityService
         );
     }
 
     @Test
-    void should_initialize_team_visible_to_all_members_without_tier_check() {
+    void should_initialize_team_visible_to_all_members_without_tier_check_and_initialize_activity() {
         TeamInitializeRequest request = buildRequest(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
         TeamInitializeVo teamInitializeVo = new TeamInitializeVo();
         TeamDto teamDto = new TeamDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(teamInitializeVoConverter.map(request, ACCOUNT_ID)).thenReturn(teamInitializeVo);
         when(teamInitializeService.initializeTeam(teamInitializeVo)).thenReturn(teamDto);
 
@@ -67,6 +73,7 @@ class TeamInitializeManagerTest extends BaseTest {
 
         assertThat(response.getTeamDto()).isSameAs(teamDto);
         Mockito.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+        Mockito.verify(teamActivityService).initializeTeamInitializedActivity(ACCOUNT_ID, SESSION_ID, teamDto);
         verifyNoInteractions(workspaceTierValidator);
     }
 
@@ -97,7 +104,7 @@ class TeamInitializeManagerTest extends BaseTest {
         assertThatThrownBy(() -> teamInitializeManager.initializeTeam(request))
                 .isInstanceOf(WorkspaceExceedsTierLimitsException.class);
 
-        verifyNoInteractions(teamInitializeVoConverter, teamInitializeService);
+        verifyNoInteractions(teamInitializeVoConverter, teamInitializeService, teamActivityService);
     }
 
     @Test
@@ -109,7 +116,7 @@ class TeamInitializeManagerTest extends BaseTest {
         assertThatThrownBy(() -> teamInitializeManager.initializeTeam(request))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(workspaceTierValidator, teamInitializeVoConverter, teamInitializeService);
+        verifyNoInteractions(workspaceTierValidator, teamInitializeVoConverter, teamInitializeService, teamActivityService);
     }
 
     private TeamInitializeRequest buildRequest(TeamTaskVisibilityType taskVisibility) {

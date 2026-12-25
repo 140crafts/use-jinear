@@ -24,9 +24,11 @@ class NoteUpdateRequestToVoConverterTest extends BaseTest {
         noteUpdateRequest.setNoteId("note-1");
         noteUpdateRequest.setTitle("Roadmap");
 
-        NoteUpdateVo noteUpdateVo = noteUpdateRequestToVoConverter.convert(noteUpdateRequest);
+        NoteUpdateVo noteUpdateVo = noteUpdateRequestToVoConverter.convert(noteUpdateRequest, "account-1", "session-1");
 
         assertThat(noteUpdateVo.getNoteId()).isEqualTo("note-1");
         assertThat(noteUpdateVo.getTitle()).isEqualTo("Roadmap");
+        assertThat(noteUpdateVo.getPerformedBy()).isEqualTo("account-1");
+        assertThat(noteUpdateVo.getPerformedBySessionId()).isEqualTo("session-1");
     }
 }

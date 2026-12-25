@@ -5,14 +5,21 @@ import type {RootState} from "@/store";
 
 export type NoteTextWidth = "page" | "full";
 
+export type MainMenuItem = "calendar" | "tasks" | "notes" | "files" | "search";
+
+export const DEFAULT_MAIN_MENU_ORDER: MainMenuItem[] = ["calendar", "tasks", "notes", "files", "search"];
+
 const initialState = {
     appMenu: {
         secondLevelMenuVisible: false
     },
-    noteTextWidth: "page"
+    noteTextWidth: "page",
+    lastSelectedTeamIdByWorkspaceId: {}
 } as {
     appMenu: AppMenu;
     noteTextWidth?: NoteTextWidth;
+    lastSelectedTeamIdByWorkspaceId?: Record<string, string>;
+    mainMenuOrder?: MainMenuItem[];
 };
 
 const logger = Logger("displayPreferenceSlice");
@@ -33,6 +40,14 @@ const slice = createSlice({
         toggleNoteTextWidth: (state, action: PayloadAction<void>) => {
             state.noteTextWidth = state.noteTextWidth === "full" ? "page" : "full";
         },
+        rememberLastSelectedTeam: (state, action: PayloadAction<{ workspaceId: string; teamId: string }>) => {
+            // ??= guards state persisted before this field existed (redux-persist merges per-slice).
+            state.lastSelectedTeamIdByWorkspaceId ??= {};
+            state.lastSelectedTeamIdByWorkspaceId[action.payload.workspaceId] = action.payload.teamId;
+        },
+        changeMainMenuOrder: (state, action: PayloadAction<MainMenuItem[]>) => {
+            state.mainMenuOrder = action.payload;
+        },
         resetDisplayPreferences: () => initialState
     }
 });
@@ -42,6 +57,8 @@ export const {
     closeSecondLevelMenu,
     closeAllMenus,
     toggleNoteTextWidth,
+    rememberLastSelectedTeam,
+    changeMainMenuOrder,
     resetDisplayPreferences
 } = slice.actions;
 export default slice.reducer;
@@ -54,3 +71,9 @@ export const selectSecondLevelMenuVisible = (state: RootState) =>
 
 export const selectNoteTextWidth = (state: RootState): NoteTextWidth =>
     state.displayPreference.noteTextWidth ?? "page";
+
+export const selectLastSelectedTeamIdOfWorkspace = (workspaceId?: string) => (state: RootState) =>
+    workspaceId ? state.displayPreference.lastSelectedTeamIdByWorkspaceId?.[workspaceId] : undefined;
+
+export const selectSavedMainMenuOrder = (state: RootState) =>
+    state.displayPreference.mainMenuOrder;

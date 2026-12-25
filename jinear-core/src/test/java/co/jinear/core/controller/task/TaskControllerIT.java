@@ -298,6 +298,36 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
+    void should_return_name_of_connected_client_that_created_task() {
+        insertTaskCreatedActivityOfFirstTaskPerformedInSession("OAUTH_CONNECTION", "Claude");
+
+        EntityExchangeResult<TaskResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getTaskDto().getViaClientName()).isEqualTo("Claude");
+    }
+
+    @Test
+    void should_return_no_client_name_when_task_was_created_in_browser_session() {
+        insertTaskCreatedActivityOfFirstTaskPerformedInSession("PASSWORD_MAIL", null);
+
+        EntityExchangeResult<TaskResponse> result = restTestClient.get()
+                .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-1")
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getTaskDto().getViaClientName()).isNull();
+    }
+
+    @Test
     void should_mask_related_task_that_is_hidden_from_team_member() {
         EntityExchangeResult<TaskResponse> result = restTestClient.get()
                 .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-1")
@@ -411,5 +441,10 @@ class TaskControllerIT extends BaseIT {
 
     private Integer countTasksWithTitle(String title) {
         return jdbcTemplate.queryForObject("select count(*) from task where title = ?", Integer.class, title);
+    }
+
+    private void insertTaskCreatedActivityOfFirstTaskPerformedInSession(String provider, String clientName) {
+        jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-task-session', ?, ?, ?, CURRENT_TIMESTAMP)", OWNER_ACCOUNT_ID, provider, clientName);
+        jdbcTemplate.update("INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, task_id, activity_type, performed_by, performed_by_session_id, idate) VALUES ('it-task-activity-created', ?, ?, ?, 'TASK_INITIALIZED', ?, 'it-task-session', CURRENT_TIMESTAMP)", WORKSPACE_ID, TEAM_ID, FIRST_TASK_ID, OWNER_ACCOUNT_ID);
     }
 }

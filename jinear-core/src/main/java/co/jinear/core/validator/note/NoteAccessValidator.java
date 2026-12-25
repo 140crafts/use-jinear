@@ -41,11 +41,21 @@ public class NoteAccessValidator {
         validateNoteAccess(accountId, workspaceId, note);
     }
 
+    public boolean hasNoteAccess(String accountId, NoteDto note) {
+        return workspaceValidator.isAccountWorkspaceMember(accountId, note.getWorkspaceId())
+                && isNoteOwnerOrCanReadNotebook(accountId, note);
+    }
+
     public List<NoteDto> filterReadable(String accountId, String workspaceId, List<NoteDto> notes) {
         Set<String> readableNotebookIds = retrieveReadableNotebookIds(accountId, workspaceId, notes);
         return notes.stream()
                 .filter(note -> isReadable(accountId, workspaceId, note, readableNotebookIds))
                 .toList();
+    }
+
+    private boolean isNoteOwnerOrCanReadNotebook(String accountId, NoteDto note) {
+        return accountId.equalsIgnoreCase(note.getOwnerId())
+                || (Objects.nonNull(note.getNotebookId()) && canReadNotebook(accountId, note.getWorkspaceId(), note.getNotebookId()));
     }
 
     private Set<String> retrieveReadableNotebookIds(String accountId, String workspaceId, List<NoteDto> notes) {

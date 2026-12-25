@@ -42,7 +42,6 @@ const TaskBoardColumnView: React.FC<TaskBoardColumnViewProps> = ({
             <TeamWorkflowStatusBoard
                 teamId={teamId}
                 taskList={entriesPage.content.map((entry) => entry.task)}
-                isTaskListingLoading={isFetching}
             />
         </div>
     );

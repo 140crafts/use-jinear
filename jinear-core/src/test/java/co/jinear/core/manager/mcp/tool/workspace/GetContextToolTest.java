@@ -526,7 +526,7 @@ class GetContextToolTest extends BaseTest {
         McpProtocolManager protocolManager = new McpProtocolManager(registry, mcpToolCallLogService, McpToolFixtures.JSON_MAPPER,
                 McpToolFixtures.VALIDATOR, McpTestTools.messageSourceLocalizer());
         McpDiscoveryService discoveryService = new McpDiscoveryService(mcpProperties, oauthProperties);
-        OauthAccessTokenResolver accessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService);
+        OauthAccessTokenResolver accessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService, accountRetrieveService);
         McpToolScopeValidator scopeValidator = new McpToolScopeValidator(mcpToolCallLogService, discoveryService);
         McpEnabledValidator enabledValidator = new McpEnabledValidator(mcpProperties);
         McpManager manager = new McpManager(protocolManager, scopeValidator, registry, accessTokenResolver, enabledValidator);

@@ -12,12 +12,15 @@ import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskBoardResponse;
 import co.jinear.core.model.response.task.TaskBoardRetrieveResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +37,10 @@ class TaskBoardControllerIT extends BaseIT {
     private static final String SPRINT_BOARD_ID = "it-board-sprint";
     private static final String DELETED_BOARD_ID = "it-board-deleted";
     private static final String INVALID_COLOR_ERROR_CODE = "006";
+    private static final String TASK_BOARD_ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where board_id = ? and activity_type = ?";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_initialize_task_board_when_account_is_team_member() {
@@ -60,6 +67,15 @@ class TaskBoardControllerIT extends BaseIT {
         assertThat(persistedTaskBoardDto.getOwnerId()).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(persistedTaskBoardDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(persistedTaskBoardDto.getTeamId()).isEqualTo(TEAM_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, taskBoardId, "TASK_BOARD_INITIALIZED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("task_id", null)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("related_object_id", taskBoardId)
+                .containsEntry("new_state", "Sprint Two");
     }
 
     @Test
@@ -153,6 +169,11 @@ class TaskBoardControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
         assertThat(persistedTaskBoardDto.getTitle()).isEqualTo("Sprint One Renamed");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, SPRINT_BOARD_ID, "TASK_BOARD_TITLE_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", "Sprint One")
+                .containsEntry("new_state", "Sprint One Renamed");
     }
 
     @Test
@@ -209,6 +230,11 @@ class TaskBoardControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
         assertThat(persistedTaskBoardDto.getDueDate().toInstant()).isEqualTo(dueDate.toInstant());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, SPRINT_BOARD_ID, "TASK_BOARD_DUE_DATE_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "2026-03-15T17:00:00Z");
     }
 
     @Test
@@ -228,6 +254,11 @@ class TaskBoardControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
         assertThat(persistedTaskBoardDto.getState()).isEqualTo(TaskBoardStateType.CLOSED);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, SPRINT_BOARD_ID, "TASK_BOARD_STATE_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "OPEN")
+                .containsEntry("new_state", "CLOSED");
     }
 
     @Test
@@ -319,6 +350,11 @@ class TaskBoardControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskBoardDto persistedTaskBoardDto = retrieveTaskBoard(SPRINT_BOARD_ID);
         assertThat(persistedTaskBoardDto.getColor()).isEqualTo("37B24D");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, SPRINT_BOARD_ID, "TASK_BOARD_COLOR_CHANGED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "1C7ED6")
+                .containsEntry("new_state", "37B24D");
     }
 
     @Test

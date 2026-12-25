@@ -20,6 +20,7 @@ import {
 import {getFirebaseNotificationToken} from "@/util/attachNotificationTarget";
 import {firebaseConfig} from "@/util/firebaseConfig";
 import {useNavigate} from "react-router-dom";
+import {toAppPath} from "@/util/urlUtils";
 
 interface FirebaseConfigrationProps {
 }
@@ -46,7 +47,9 @@ const TASK_UPDATE_NOTIFICATIONS = [
     "TASK_NEW_COMMENT",
     "TASK_ATTACHMENT_ADDED",
     "TASK_ATTACHMENT_DELETED",
-    "TASK_UPDATE_CUSTOM_FIELD"
+    "TASK_UPDATE_CUSTOM_FIELD",
+    "TASK_DESCRIPTION_MENTION",
+    "TASK_COMMENT_MENTION"
 ];
 
 // getToken can fail transiently (service worker not ready yet, network). Retry a
@@ -196,7 +199,7 @@ const FirebaseConfigration: React.FC<FirebaseConfigrationProps> = ({}) => {
                 });
                 if (launchUrl) {
                     notification.addEventListener("click", () => {
-                        navigate(launchUrl);
+                        navigate(toAppPath(launchUrl));
                     });
                 }
             }

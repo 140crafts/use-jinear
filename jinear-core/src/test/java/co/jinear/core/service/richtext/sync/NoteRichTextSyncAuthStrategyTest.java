@@ -1,56 +1,41 @@
 package co.jinear.core.service.richtext.sync;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.note.NoteDto;
-import co.jinear.core.model.dto.notebook.NotebookDto;
 import co.jinear.core.model.entity.richtext.RichText;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.service.note.NoteRetrieveService;
-import co.jinear.core.service.note.notebook.NotebookRetrieveService;
-import co.jinear.core.validator.notebook.NotebookAccessValidator;
-import co.jinear.core.validator.workspace.WorkspaceValidator;
+import co.jinear.core.validator.note.NoteAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InOrder;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class NoteRichTextSyncAuthStrategyTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String NOTE_ID = "note-1";
-    private static final String NOTEBOOK_ID = "notebook-1";
     private static final String WORKSPACE_ID = "workspace-1";
 
     @Mock
     private NoteRetrieveService noteRetrieveService;
     @Mock
-    private NotebookRetrieveService notebookRetrieveService;
-    @Mock
-    private NotebookAccessValidator notebookAccessValidator;
-    @Mock
-    private WorkspaceValidator workspaceValidator;
+    private NoteAccessValidator noteAccessValidator;
 
     private NoteRichTextSyncAuthStrategy noteRichTextSyncAuthStrategy;
 
     @BeforeEach
     void setUp() {
-        noteRichTextSyncAuthStrategy = new NoteRichTextSyncAuthStrategy(
-                noteRetrieveService,
-                notebookRetrieveService,
-                notebookAccessValidator,
-                workspaceValidator
-        );
+        noteRichTextSyncAuthStrategy = new NoteRichTextSyncAuthStrategy(noteRetrieveService, noteAccessValidator);
     }
 
     @Test
@@ -61,70 +46,46 @@ class NoteRichTextSyncAuthStrategyTest extends BaseTest {
     }
 
     @Test
-    void should_allow_reading_a_note_body_with_workspace_and_notebook_access() {
+    void should_check_note_read_access_when_reading_a_note_body() {
         RichText richText = buildRichText();
-        NoteDto noteDto = buildNote(NOTEBOOK_ID);
-        NotebookDto notebookDto = new NotebookDto();
+        NoteDto noteDto = buildNote();
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
-        when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
 
         noteRichTextSyncAuthStrategy.validateCanRead(ACCOUNT_ID, richText);
 
-        InOrder inOrder = Mockito.inOrder(noteRetrieveService, workspaceValidator, notebookRetrieveService, notebookAccessValidator);
-        inOrder.verify(noteRetrieveService).retrieve(NOTE_ID);
-        inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
-        inOrder.verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
-        inOrder.verifyNoMoreInteractions();
+        verify(noteAccessValidator).validateCanRead(ACCOUNT_ID, WORKSPACE_ID, noteDto);
+        verifyNoMoreInteractions(noteAccessValidator);
     }
 
     @Test
-    void should_allow_writing_a_note_body_with_workspace_and_notebook_access() {
+    void should_check_note_edit_access_when_writing_a_note_body() {
         RichText richText = buildRichText();
-        NoteDto noteDto = buildNote(NOTEBOOK_ID);
-        NotebookDto notebookDto = new NotebookDto();
-        when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
-        when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-
-        noteRichTextSyncAuthStrategy.validateCanWrite(ACCOUNT_ID, richText);
-
-        verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        verify(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
-    }
-
-    @Test
-    void should_check_only_workspace_access_for_a_draft_body() {
-        RichText richText = buildRichText();
-        NoteDto noteDto = buildNote(null);
+        NoteDto noteDto = buildNote();
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
 
         noteRichTextSyncAuthStrategy.validateCanWrite(ACCOUNT_ID, richText);
 
-        verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+        verify(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
+        verifyNoMoreInteractions(noteAccessValidator);
     }
 
     @Test
-    void should_throw_exception_when_account_has_no_workspace_access() {
+    void should_throw_exception_when_account_can_not_read_the_note() {
         RichText richText = buildRichText();
-        NoteDto noteDto = buildNote(NOTEBOOK_ID);
+        NoteDto noteDto = buildNote();
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
-        doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+        doThrow(new NoAccessException()).when(noteAccessValidator).validateCanRead(ACCOUNT_ID, WORKSPACE_ID, noteDto);
 
         assertThatThrownBy(() -> noteRichTextSyncAuthStrategy.validateCanRead(ACCOUNT_ID, richText))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(notebookRetrieveService, notebookAccessValidator);
+                .isInstanceOf(NoAccessException.class);
     }
 
     @Test
-    void should_throw_exception_when_account_has_no_notebook_access() {
+    void should_throw_exception_when_account_can_not_edit_the_note() {
         RichText richText = buildRichText();
-        NoteDto noteDto = buildNote(NOTEBOOK_ID);
-        NotebookDto notebookDto = new NotebookDto();
+        NoteDto noteDto = buildNote();
         when(noteRetrieveService.retrieve(NOTE_ID)).thenReturn(noteDto);
-        when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
-        doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasAccess(ACCOUNT_ID, notebookDto);
+        doThrow(new NoAccessException()).when(noteAccessValidator).validateCanEdit(ACCOUNT_ID, WORKSPACE_ID, noteDto);
 
         assertThatThrownBy(() -> noteRichTextSyncAuthStrategy.validateCanWrite(ACCOUNT_ID, richText))
                 .isInstanceOf(NoAccessException.class);
@@ -138,7 +99,7 @@ class NoteRichTextSyncAuthStrategyTest extends BaseTest {
         assertThatThrownBy(() -> noteRichTextSyncAuthStrategy.validateCanRead(ACCOUNT_ID, richText))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(workspaceValidator);
+        verifyNoInteractions(noteAccessValidator);
     }
 
     private RichText buildRichText() {
@@ -149,11 +110,10 @@ class NoteRichTextSyncAuthStrategyTest extends BaseTest {
         return richText;
     }
 
-    private NoteDto buildNote(String notebookId) {
+    private NoteDto buildNote() {
         NoteDto noteDto = new NoteDto();
         noteDto.setNoteId(NOTE_ID);
         noteDto.setWorkspaceId(WORKSPACE_ID);
-        noteDto.setNotebookId(notebookId);
         return noteDto;
     }
 }

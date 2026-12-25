@@ -1,0 +1,25 @@
+.container {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    gap: 0.25rem;
+}
+
+.segment {
+    flex: 1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: var(--c-primary-shade-1);
+}
+
+.passedStepFill,
+.currentStepFill {
+    height: 100%;
+    background-color: var(--c-accent);
+}
+
+.currentStepFill {
+    transform: scaleX(0);
+    transform-origin: left;
+}

@@ -26,10 +26,10 @@ public class TaskRelationRemovalService {
     private final PassiveService passiveService;
 
     @Transactional
-    public void removeTaskRelation(String relationId, String performedByAccountId) {
+    public void removeTaskRelation(String relationId, String performedByAccountId, String performedBySessionId) {
         log.info("Remove task relation has started for relationId: {}, accountId: {}", relationId, performedByAccountId);
         TaskRelation saved = passivizeEntity(relationId, performedByAccountId);
-        initializeTaskRelationInitializedActivity(saved, performedByAccountId);
+        initializeTaskRelationRemovedActivity(saved, performedByAccountId, performedBySessionId);
         log.info("Remove task relation has finished for relationId: {}, accountId: {}, passiveId: {}", relationId, performedByAccountId, saved.getPassiveId());
     }
 
@@ -40,7 +40,7 @@ public class TaskRelationRemovalService {
         return taskRelationRepository.save(taskRelation);
     }
 
-    private void initializeTaskRelationInitializedActivity(TaskRelation relation, String performedByAccountId) {
+    private void initializeTaskRelationRemovedActivity(TaskRelation relation, String performedByAccountId, String performedBySessionId) {
         TaskDto taskDto = taskRetrieveService.retrievePlain(relation.getTaskId());
         WorkspaceActivityCreateVo vo = WorkspaceActivityCreateVo
                 .builder()
@@ -48,6 +48,7 @@ public class TaskRelationRemovalService {
                 .teamId(taskDto.getTeamId())
                 .taskId(relation.getTaskId())
                 .performedBy(performedByAccountId)
+                .performedBySessionId(performedBySessionId)
                 .relatedObjectId(relation.getTaskRelationId())
                 .type(RELATION_REMOVED)
                 .build();
@@ -57,6 +58,7 @@ public class TaskRelationRemovalService {
                 .teamId(taskDto.getTeamId())
                 .taskId(relation.getRelatedTaskId())
                 .performedBy(performedByAccountId)
+                .performedBySessionId(performedBySessionId)
                 .relatedObjectId(relation.getTaskRelationId())
                 .type(RELATION_REMOVED)
                 .build();

@@ -626,22 +626,6 @@ const translations = {
         en: "Workflows define the type and order of statuses that tasks go through from start to completion Here you can customize and re-order the workflow statuses.",
         tr: "İş akışları görevlerin başlangıçtan bitişe dek geçeceği durumları belirtir. Buradan iş akış durumlarını kişiselleştirebilirsiniz."
     },
-    teamSettingsScreenTopicSectionTitle: {
-        en: "Team Topics",
-        tr: "Takım Konuları"
-    },
-    teamSettingsScreenTopicSectionDescription: {
-        en: "Topics are labels that group this team's tasks. Create a new topic or review the existing ones.",
-        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir. Yeni bir konu oluşturabilir veya mevcut konuları inceleyebilirsiniz."
-    },
-    teamSettingsScreenTopicSectionNewTopicButton: {
-        en: "Create New Topic",
-        tr: "Yeni Konu Oluştur"
-    },
-    teamSettingsScreenTopicSectionListTopicsButton: {
-        en: "List Topics",
-        tr: "Konuları Listele"
-    },
     workflowGroupTitle_BACKLOG: {
         en: "Backlog",
         tr: "Bekleyen"
@@ -782,22 +766,6 @@ const translations = {
         en: "Are you sure you want to delete this topic?",
         tr: "Bu konuyu silmek istediğinizden emin misiniz?"
     },
-    topicListScreenTitle: {
-        en: "Topics",
-        tr: "Konular"
-    },
-    topicListScreenDescription: {
-        en: "Topics are labels that group this team's tasks. Select a topic to edit it.",
-        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir. Düzenlemek için bir konu seçin."
-    },
-    topicListScreenNoContentLabel: {
-        en: "No topic found. Create a topic and label your tasks.",
-        tr: "Hiçbir konu bulunamadı. Bir konu oluştur ve görevleri konular ile etiketle."
-    },
-    topicListScreenNoContentNewTopicLabel: {
-        en: "Create New Topic",
-        tr: "Yeni Konu Oluştur"
-    },
     sideMenuTeamThreads: {
         en: "Threads",
         tr: "Tartışmalar"
@@ -805,10 +773,6 @@ const translations = {
     sideMenuTeamTaskBoards: {
         en: "Boards",
         tr: "Panolar"
-    },
-    topicCardEditTooltip: {
-        en: "Edit Topic",
-        tr: "Konuyu Düzenle"
     },
     topicEditScreenTitle: {
         en: "Edit Topic",
@@ -1722,6 +1686,10 @@ const translations = {
         en: "Change Password",
         tr: "Şifreni Değiştir"
     },
+    sideMenuFooterSetPassword: {
+        en: "Set Password",
+        tr: "Şifreni Belirle"
+    },
     workspaceMemberInviteModalTitle: {
         en: "Invite Someone to Workspace",
         tr: "Çalışma Alanına Birini Davet Et"
@@ -1978,47 +1946,47 @@ const translations = {
         en: "You can create more workspaces later.",
         tr: "Daha sonra başka çalışma alanları oluşturabilirsiniz."
     },
-    communicationPrefrencesTitle: {
-        en: "Communication Prefrences",
+    communicationPreferencesTitle: {
+        en: "Communication Preferences",
         tr: "İletişim Tercihleri"
     },
-    communicationPrefrencesEmail: {
+    communicationPreferencesEmail: {
         en: "Email",
         tr: "Email"
     },
-    communicationPrefrencesPushNotifications: {
+    communicationPreferencesPushNotifications: {
         en: "Push Notification",
         tr: "Anlık Bildirimler"
     },
-    communicationPrefrencesEmailText: {
-        en: "Recieve emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
+    communicationPreferencesEmailText: {
+        en: "Receive emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
         tr: "Görev anımsatıcıları gibi emailler al. (Şifremi unuttum maili veya giriş kodu gibi sistem mailleri almaya devam edeceksin.)"
     },
-    communicationPrefrencesPushNotificationsText: {
+    communicationPreferencesPushNotificationsText: {
         en: "Receive push notifications from your devices related to tasks and etc.",
         tr: "Görevlerinizle ilgili cihazlarınızdan anlık bildirimler alın."
     },
-    communicationPrefrencesBrowserNotifications: {
+    communicationPreferencesBrowserNotifications: {
         en: "Browser Notifications",
         tr: "Tarayıcı Bildirimleri"
     },
-    communicationPrefrencesBrowserNotificationsEnabled: {
+    communicationPreferencesBrowserNotificationsEnabled: {
         en: "Notifications are enabled on this device.",
         tr: "Bu cihazda bildirimler etkin."
     },
-    communicationPrefrencesBrowserNotificationsBlocked: {
+    communicationPreferencesBrowserNotificationsBlocked: {
         en: "Notifications are blocked for Jinear in this browser. Allow them from your browser's site settings to receive them again.",
         tr: "Bu tarayıcıda Jinear bildirimleri engellenmiş. Tekrar bildirim almak için tarayıcının site ayarlarından izin ver."
     },
-    communicationPrefrencesBrowserNotificationsDisabled: {
+    communicationPreferencesBrowserNotificationsDisabled: {
         en: "Allow notifications in this browser to receive updates from tasks you subscribe.",
         tr: "Takip ettiğin görevlerden güncelleme almak için bu tarayıcıda bildirimlere izin ver."
     },
-    communicationPrefrencesBrowserNotificationsEnableButton: {
+    communicationPreferencesBrowserNotificationsEnableButton: {
         en: "Enable",
         tr: "Etkinleştir"
     },
-    communicationPrefrencesBrowserNotificationsUnsupported: {
+    communicationPreferencesBrowserNotificationsUnsupported: {
         en: "This browser does not support notifications.",
         tr: "Bu tarayıcı bildirimleri desteklemiyor."
     },
@@ -2138,10 +2106,6 @@ const translations = {
         en: "Listing tasks assigned to '${assigneeName}'",
         tr: "Şu kişiye atanan görevler listeleniyor. '${assigneeName}'"
     },
-    assignedToMeTaskListName: {
-        en: "Listing tasks assigned to you",
-        tr: "Sana atanan görevler listeleniyor"
-    },
     taskHasNewUpdates: {
         en: "There has been updates on this task.",
         tr: "Bu görev üzerinde güncellemeler bulunuyor."
@@ -2246,14 +2210,6 @@ const translations = {
     assignedToMeScreenBreadcrumbLabel: {
         en: "Assigned to me",
         tr: "Bana Atananlar"
-    },
-    assignedToMeScreenSubtitleAllTeams: {
-        en: "Listing tasks assigned to you from&nbsp;<b>all teams</b>",
-        tr: "<b>Tüm ekiplerdeki</b>&nbsp;sana atanan görevler listeleniyor"
-    },
-    assignedToMeScreenSubtitleTeamFiltered: {
-        en: "Listing tasks assigned to you from&nbsp;<b>${teamName}</b>",
-        tr: "<b>${teamName}</b>&nbsp;ekibindeki sana atanan görevler listeleniyor"
     },
     lastActivitiesScreenBreadcrumbLabel: {
         en: "Last Activities",
@@ -2591,6 +2547,30 @@ const translations = {
         en: "${count} statuses",
         tr: "${count} durum"
     },
+    taskFilterWorkflowStateGroupFilterButtonEmpty: {
+        en: "Status group",
+        tr: "Durum grubu"
+    },
+    taskFilterWorkflowStateGroupFilterButtonSelected: {
+        en: "${count} status groups",
+        tr: "${count} durum grubu"
+    },
+    taskFilterWorkflowStateGroupPickerTitle: {
+        en: "Status groups",
+        tr: "Durum grupları"
+    },
+    taskFilterTeamFilterButtonEmpty: {
+        en: "Team",
+        tr: "Takım"
+    },
+    taskFilterTeamFilterButtonSelected: {
+        en: "${count} teams",
+        tr: "${count} takım"
+    },
+    taskFilterMultipleTeamsTopicPickerSearchPlaceholder: {
+        en: "Filter by topic name",
+        tr: "Konu adına göre filtrele"
+    },
     taskFilterFromDateFilterButtonEmpty: {
         en: "After",
         tr: "Sonra"
@@ -2670,6 +2650,10 @@ const translations = {
     quickFilterBarBacklog: {
         en: "Backlog",
         tr: "Geri Plan"
+    },
+    quickFilterBarAssignedToMe: {
+        en: "Assigned to me",
+        tr: "Bana atanan"
     },
     quickFilterBarClearAll: {
         en: "Clear",
@@ -3331,13 +3315,41 @@ const translations = {
         en: "Assignments",
         tr: "Bana Atananlar"
     },
+    mainFeaturesMenuLabelAllTasks: {
+        en: "All Tasks",
+        tr: "Tüm Görevler"
+    },
+    allTasksScreenTitle: {
+        en: "All Tasks",
+        tr: "Tüm Görevler"
+    },
+    assignmentsScreenTitle: {
+        en: "Assignments",
+        tr: "Bana Atananlar"
+    },
+    allTasksScreenSubtitle: {
+        en: "Listing tasks from ${teamScope}",
+        tr: "${teamScope} görevler listeleniyor"
+    },
+    assignmentsScreenSubtitle: {
+        en: "Listing tasks assigned to you from ${teamScope}",
+        tr: "${teamScope} sana atanan görevler listeleniyor"
+    },
+    allTasksScreenSubtitleScopeAllTeams: {
+        en: "all your teams",
+        tr: "Tüm ekiplerindeki"
+    },
+    allTasksScreenSubtitleScopeSingleTeam: {
+        en: "${teamName}",
+        tr: "${teamName} ekibindeki"
+    },
+    allTasksScreenSubtitleScopeMultipleTeams: {
+        en: "${count} teams",
+        tr: "${count} ekipteki"
+    },
     mainFeaturesMenuLabelConversations: {
         en: "Messages",
         tr: "Sohbetler"
-    },
-    mainFeaturesMenuLabelMore: {
-        en: "More",
-        tr: "Daha Fazla"
     },
     tasksLayoutSideMenuCollapsedLabel: {
         en: "Menu",
@@ -3347,9 +3359,21 @@ const translations = {
         en: "Workspace is loading.",
         tr: "Çalışma alanı yükleniyor."
     },
+    accountMenuLabel: {
+        en: "Account menu",
+        tr: "Hesap menüsü"
+    },
     accountProfileModalTitle: {
         en: "Profile",
         tr: "Profil"
+    },
+    accountProfileModalAccountTab: {
+        en: "Account",
+        tr: "Hesap"
+    },
+    accountProfileModalPreferencesTab: {
+        en: "Preferences",
+        tr: "Tercihler"
     },
     workspaceInfoListItemChangeWorkspace: {
         en: "Switch",
@@ -3359,17 +3383,9 @@ const translations = {
         en: "Settings",
         tr: "Ayarlar"
     },
-    workspaceSwitchModalTitle: {
-        en: "Switch Workspace",
-        tr: "Çalışma Alanını Değiştir"
-    },
     workspaceSwitchedToast: {
         en: "Switched to workspace ${title}",
         tr: "${title} çalışma alanına geçildi"
-    },
-    moreMenuActionModalTitle: {
-        en: "More",
-        tr: "Daha Fazla"
     },
     workspaceMembersMoreMenuButton: {
         en: "Workspace Members",
@@ -3438,6 +3454,66 @@ const translations = {
     loginScreenLoginWithApple: {
         en: "Sign in with Apple",
         tr: "Apple ile Giriş Yap"
+    },
+    workspaceSettingsScreenWorkspaceNameSectionTitle: {
+        en: "Workspace Name",
+        tr: "Çalışma Alanı Adı"
+    },
+    workspaceSettingsScreenWorkspaceNameSectionDescription: {
+        en: "The name shown for this workspace in menus and lists. Changing it does not change the workspace address or links.",
+        tr: "Bu çalışma alanının menülerde ve listelerde görünen adı. Değiştirmek çalışma alanı adresini ve bağlantıları değiştirmez."
+    },
+    workspaceSettingsScreenWorkspaceNameModalTitle: {
+        en: "Rename Workspace",
+        tr: "Çalışma Alanını Yeniden Adlandır"
+    },
+    workspaceSettingsScreenWorkspaceNameModalInfoText: {
+        en: "Enter a new name for this workspace.",
+        tr: "Bu çalışma alanı için yeni bir isim girin."
+    },
+    workspaceSettingsScreenWorkspaceNameSectionActionButton: {
+        en: "Rename",
+        tr: "Yeniden Adlandır"
+    },
+    workspaceSettingsScreenWorkspaceAddressSectionTitle: {
+        en: "Workspace Address",
+        tr: "Çalışma Alanı Adresi"
+    },
+    workspaceSettingsScreenWorkspaceAddressSectionDescription: {
+        en: "The address of this workspace. Links to its pages and tasks start with it.",
+        tr: "Bu çalışma alanının adresi. Sayfalarının ve görevlerinin bağlantıları bununla başlar."
+    },
+    workspaceSettingsScreenWorkspaceLogoSectionTitle: {
+        en: "Workspace Logo",
+        tr: "Çalışma Alanı Logosu"
+    },
+    workspaceSettingsScreenWorkspaceLogoSectionDescription: {
+        en: "Shown in workspace lists and invitations. Click the image to upload a new one.",
+        tr: "Çalışma alanı listelerinde ve davetlerde görünür. Yenisini yüklemek için resme tıklayın."
+    },
+    workspaceSettingsScreenWorkspaceLogoSectionDescriptionReadOnly: {
+        en: "Shown in workspace lists and invitations.",
+        tr: "Çalışma alanı listelerinde ve davetlerde görünür."
+    },
+    teamSettingsScreenTeamNameSectionTitle: {
+        en: "Team Name",
+        tr: "Takım Adı"
+    },
+    teamSettingsScreenTeamNameSectionDescription: {
+        en: "The name shown for this team in menus and lists. Changing it does not change task numbers or links.",
+        tr: "Bu takımın menülerde ve listelerde görünen adı. Değiştirmek görev numaralarını ve bağlantıları değiştirmez."
+    },
+    teamSettingsScreenTeamNameModalTitle: {
+        en: "Rename Team",
+        tr: "Takımı Yeniden Adlandır"
+    },
+    teamSettingsScreenTeamNameModalInfoText: {
+        en: "Enter a new name for this team.",
+        tr: "Bu takım için yeni bir isim girin."
+    },
+    teamSettingsScreenTeamNameSectionActionButton: {
+        en: "Rename",
+        tr: "Yeniden Adlandır"
     },
     teamSettingsScreenTeamStateSectionTitle_ARCHIVED: {
         en: "Unarchive Team",
@@ -3615,9 +3691,33 @@ const translations = {
         en: "Select",
         tr: "Seç"
     },
-    calendarDayViewEmptyDayLabel: {
-        en: "There isn't any task on this day.",
-        tr: "Bugün için herhangi bir görev bulunamadı."
+    calendarDayViewNothingPlannedLabel: {
+        en: "Nothing planned for ${weekday}",
+        tr: "${weekday} için planlanmış bir şey yok"
+    },
+    calendarWeekAgendaNothingPlannedLabel: {
+        en: "Nothing planned",
+        tr: "Planlanmış bir şey yok"
+    },
+    calendarWeekAgendaPreviousWeekButton: {
+        en: "Previous Week",
+        tr: "Önceki Hafta"
+    },
+    calendarWeekAgendaNextWeekButton: {
+        en: "Next Week",
+        tr: "Sonraki Hafta"
+    },
+    calendarDayViewEventCountLabel: {
+        en: "${count} events",
+        tr: "${count} etkinlik"
+    },
+    calendarDayViewSingleEventCountLabel: {
+        en: "1 event",
+        tr: "1 etkinlik"
+    },
+    calendarDayViewScheduledSectionLabel: {
+        en: "Scheduled",
+        tr: "Saatli"
     },
     calendarDayViewNewTaskButton: {
         en: "New Task",
@@ -3806,14 +3906,6 @@ const translations = {
     calendarDatesSaving: {
         en: "Saving",
         tr: "Kayıt ediliyor"
-    },
-    assignedToMeClearFilterButton: {
-        en: "Clear Filter",
-        tr: "Filtreyi Kaldır"
-    },
-    assignedToMeFilterButton: {
-        en: "Filter",
-        tr: "Filtrele"
     },
     calendarSourceButtonHide: {
         en: "Hide",
@@ -4351,61 +4443,73 @@ const translations = {
         en: "Delete",
         tr: "Sil"
     },
-    headerInstallPwaButtonLabel: {
-        en: "Install",
-        tr: "Yükle"
+    installModalTitle: {
+        en: "Install Jinear",
+        tr: "Jinear'ı yükleyin"
     },
-    headerInstallPwaButtonTooltip: {
-        en: "Learn how to install Jinear on your device",
-        tr: "Cihazınıza Jinear'ı nasıl yükleyeceğinizi görün"
+    installModalText: {
+        en: "Jinear gets its own icon and opens in its own window.",
+        tr: "Jinear kendi simgesiyle ve kendi penceresinde açılır."
     },
-    installPwaInstructionsModalTitle: {
-        en: "Install Application",
-        tr: "Uygulamayı Yükle"
+    installModalInstallButton: {
+        en: "Install Jinear",
+        tr: "Jinear'ı yükle"
     },
-    installPwaInstructionsAsPWAButton: {
-        en: "Install Application As PWA",
-        tr: "Uygulamayı Web App Olarak Yükle"
+    installModalIosStep1: {
+        en: "Open ${address} in Safari.",
+        tr: "Safari'de ${address} adresini açın."
     },
-    installFromAppStores: {
-        en: "Install Jinear on your device from applications store below",
-        tr: "Jinear'ı cihazınıza uygulama mağazaları aracılığı ile yükleyin"
+    installModalIosStep2: {
+        en: "Tap the Share button.",
+        tr: "Paylaş düğmesine dokunun."
     },
-    installPwaInstructionsModalIOSTitle: {
-        en: "Install Jinear on your iOS Device as a Web App",
-        tr: "Jinear'ı iOS cihazınıza web uygulaması şeklinde yüklemek için"
+    installModalIosStep3: {
+        en: "Tap 'Add to Home Screen'.",
+        tr: "'Ana Ekrana Ekle' seçeneğine dokunun."
     },
-    installPwaInstructionsModalIOS_step1: {
-        en: "Visit the <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> on Safari.",
-        tr: "Safari kullanarak <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> adresine gidin."
+    installModalIosStep4: {
+        en: "Tap 'Add'.",
+        tr: "'Ekle' düğmesine dokunun."
     },
-    installPwaInstructionsModalIOS_step2: {
-        en: "Tap the 'Share' button.",
-        tr: "Paylaş butonuna basın."
+    installModalAndroidStep1: {
+        en: "Open ${address} in Chrome.",
+        tr: "Chrome'da ${address} adresini açın."
     },
-    installPwaInstructionsModalIOS_step3: {
-        en: "Select 'Add to Home Screen' from the popup.",
-        tr: "'Ana Ekrana Ekle' seçeneğini seçin."
+    installModalAndroidStep2: {
+        en: "Tap the menu with the three dots.",
+        tr: "Üç noktalı menüye dokunun."
     },
-    installPwaInstructionsModalIOS_step4: {
-        en: "Tap 'Add' in the top right corner.",
-        tr: "Sağ üst köşedeki 'Ekle' butonuna basın."
+    installModalAndroidStep3: {
+        en: "Tap 'Install app' or 'Add to Home screen'.",
+        tr: "'Uygulamayı yükle' veya 'Ana ekrana ekle' seçeneğine dokunun."
     },
-    installPwaInstructionsModalAndroidTitle: {
-        en: "Install Jinear on your Android Device as a Web App",
-        tr: "Jinear'ı Android cihazınıza web uygulaması şeklinde yüklemek için"
+    installModalMacSafariStep1: {
+        en: "Open the 'File' menu at the top of the screen.",
+        tr: "Ekranın üstündeki 'Dosya' menüsünü açın."
     },
-    installPwaInstructionsModalAndroid_step1: {
-        en: "Visit the <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> on Chrome.",
-        tr: "Chrome kullanarak <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> adresine gidin."
+    installModalMacSafariStep2: {
+        en: "Click 'Add to Dock'.",
+        tr: "'Dock'a Ekle' seçeneğine tıklayın."
     },
-    installPwaInstructionsModalAndroid_step2: {
-        en: "On the right of the address bar, tap More (Three dots icon)",
-        tr: "Adres çubuğunun yanında, 'Daha Fazla' ya basın. (Üç noktalı ikon)"
+    installModalMacSafariStep3: {
+        en: "Click 'Add'.",
+        tr: "'Ekle' düğmesine tıklayın."
     },
-    installPwaInstructionsModalAndroid_step3: {
-        en: "Select 'Install App' from the popup.",
-        tr: "'Uygulamayı Yükle' seçeneğini seçin."
+    installModalComputerStep1: {
+        en: "Open ${address} in Chrome or Edge.",
+        tr: "Chrome veya Edge'de ${address} adresini açın."
+    },
+    installModalComputerStep2: {
+        en: "Click the install icon at the right end of the address bar.",
+        tr: "Adres çubuğunun sağ ucundaki yükleme simgesine tıklayın."
+    },
+    installModalComputerStep3: {
+        en: "Click 'Install'.",
+        tr: "'Yükle' düğmesine tıklayın."
+    },
+    installModalPhoneText: {
+        en: "To install Jinear on your phone, open ${address} on the phone, tap your photo and select 'Install Jinear'.",
+        tr: "Jinear'ı telefonunuza yüklemek için telefonunuzda ${address} adresini açın, fotoğrafınıza dokunun ve 'Jinear'ı yükle' seçeneğini seçin."
     },
     sideMenuProjectsTitle: {
         en: "Projects",
@@ -4903,10 +5007,6 @@ const translations = {
         en: "No info provided.",
         tr: "Açıklama girilmedi."
     },
-    projectFeedInfoEdit: {
-        en: "Edit",
-        tr: "Düzenle"
-    },
     projectFeedInfoSave: {
         en: "Save",
         tr: "Kaydet"
@@ -5058,14 +5158,6 @@ const translations = {
     projectFeedPostsTitle: {
         en: "Posts",
         tr: "Gönderiler"
-    },
-    updateWorkspaceTitleModalTitle: {
-        en: "Update Workspace Title",
-        tr: "Çalışma Alanı Adını Güncelle"
-    },
-    updateWorkspaceTextModalText: {
-        en: "Please provide an another title for workspace.",
-        tr: "Çalışma alanı için yeni bir başlık girin."
     },
     projectPostCommentCountLabel: {
         en: "${number} Comments",
@@ -5407,7 +5499,7 @@ const translations = {
         en: "Change Password",
         tr: "Şifreni Değiştir"
     },
-    passwordChangeModalTitleForced: {
+    passwordChangeModalTitleSetPassword: {
         en: "Set Password",
         tr: "Şifreni Belirle"
     },
@@ -6898,7 +6990,7 @@ const translations = {
     },
     mcpConnectionsTitle: {
         en: "AI Assistants",
-        tr: "Yapay Zeka Asistanları"
+        tr: "Asistanlar"
     },
     mcpConnectionsIntro: {
         en: "Connect Claude or ChatGPT to this Jinear instance. The assistant can then read and change your work through the permissions you allow, and you can disconnect it here at any time.",
@@ -6968,6 +7060,14 @@ const translations = {
         en: "You have not connected an assistant yet.",
         tr: "Henüz bir asistan bağlamadınız."
     },
+    mcpConnectionsAddressColumn: {
+        en: "Address",
+        tr: "Adres"
+    },
+    mcpConnectionsNameColumn: {
+        en: "Name",
+        tr: "Ad"
+    },
     mcpConnectionsLastUsedLabel: {
         en: "Last used",
         tr: "Son kullanım"
@@ -6979,14 +7079,6 @@ const translations = {
     mcpConnectionsDisconnectButton: {
         en: "Disconnect",
         tr: "Bağlantıyı kes"
-    },
-    mcpSettingsSectionText: {
-        en: "Connect Claude or ChatGPT to Jinear.",
-        tr: "Claude veya ChatGPT'yi Jinear'a bağlayın."
-    },
-    mcpSettingsButtonLabel: {
-        en: "Manage assistants",
-        tr: "Asistanları yönet"
     },
     oauthConsentTitle: {
         en: "Connect an AI assistant",
@@ -7025,8 +7117,12 @@ const translations = {
         tr: "Notlarınızı oluşturabilir, düzenleyebilir, taşıyabilir ve silebilir"
     },
     oauthConsentScopeFilesRead: {
-        en: "Read your files and get links to them",
-        tr: "Dosyalarınızı görüntüleyebilir ve bağlantılarını alabilir"
+        en: "Read your files, get links to them and see who can reach them",
+        tr: "Dosyalarınızı görüntüleyebilir, bağlantılarını alabilir ve kimlerin erişebildiğini görebilir"
+    },
+    oauthConsentScopeFilesWrite: {
+        en: "Upload, rename, move and delete your files, and change who can reach them",
+        tr: "Dosyalarınızı yükleyebilir, yeniden adlandırabilir, taşıyabilir, silebilir ve kimlerin erişebileceğini değiştirebilir"
     },
     oauthConsentScopeOfflineAccess: {
         en: "Stay connected until you disconnect it",
@@ -7258,8 +7354,16 @@ const translations = {
         tr: "Yok"
     },
     whatsNewButtonLabel: {
-        en: "What's new",
-        tr: "Yenilikler"
+        en: "News and tour",
+        tr: "Yenilikler ve tur"
+    },
+    whatsNewModalBlogButton: {
+        en: "Read the updates on the Jinear blog",
+        tr: "Yenilikleri Jinear blogunda okuyun"
+    },
+    whatsNewModalTourButton: {
+        en: "Watch the Jinear tour",
+        tr: "Jinear turunu izleyin"
     },
     textEditorInsertTaskLink: {
         en: "Link a task",
@@ -7445,6 +7549,10 @@ const translations = {
         en: "Name",
         tr: "Ad"
     },
+    taskCustomFieldEditorChangeIconAndColorTooltip: {
+        en: "Change icon and color",
+        tr: "İkonu ve rengi değiştir"
+    },
     taskCustomFieldEditorDescriptionLabel: {
         en: "Description",
         tr: "Açıklama"
@@ -7621,6 +7729,34 @@ const translations = {
         en: "Custom fields",
         tr: "Özel alanlar"
     },
+    teamSettingsPageTopicsTab: {
+        en: "Topics",
+        tr: "Konular"
+    },
+    teamTopicSettingsDescription: {
+        en: "Topics are labels that group the tasks of this team.",
+        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir."
+    },
+    teamTopicSettingsEmpty: {
+        en: "This team has no topics yet.",
+        tr: "Bu takımın henüz konusu yok."
+    },
+    teamTopicSettingsNewTopicButton: {
+        en: "New topic",
+        tr: "Yeni konu"
+    },
+    teamTopicRowShowTasksTooltip: {
+        en: "Show tasks",
+        tr: "Görevleri göster"
+    },
+    teamTopicRowEditTooltip: {
+        en: "Edit topic",
+        tr: "Konuyu düzenle"
+    },
+    topicScreenBackToTopicsButton: {
+        en: "Topics",
+        tr: "Konular"
+    },
     teamCustomFieldSettingsDescription: {
         en: "Extra fields for the tasks of this team. Tasks show the workspace fields first.",
         tr: "Bu ekibin görevleri için ek alanlar. Görevler önce çalışma alanı alanlarını gösterir."
@@ -7744,6 +7880,178 @@ const translations = {
     taskCustomFieldOptionPickerDoneButton: {
         en: "Done",
         tr: "Tamam"
+    },
+    refreshButtonLabel: {
+        en: "Refresh",
+        tr: "Yenile"
+    },
+    refreshButtonOfflineMessage: {
+        en: "You're offline. The data on this page may be out of date.",
+        tr: "Çevrimdışısınız. Bu sayfadaki veriler güncel olmayabilir."
+    },
+    iconAndColorPickerModalTitle: {
+        en: "Icon and color",
+        tr: "İkon ve renk"
+    },
+    iconAndColorPickerSearchPlaceholder: {
+        en: "Search icons",
+        tr: "İkon ara"
+    },
+    iconAndColorPickerDefaultIconTooltip: {
+        en: "Default icon",
+        tr: "Varsayılan ikon"
+    },
+    iconAndColorPickerNoIconMatches: {
+        en: "No icon matches your search.",
+        tr: "Aramana uyan ikon yok."
+    },
+    iconAndColorPickerDefaultColorTooltip: {
+        en: "Default color",
+        tr: "Varsayılan renk"
+    },
+    iconAndColorPickerCustomColorTooltip: {
+        en: "Custom color",
+        tr: "Özel renk"
+    },
+    iconAndColorPickerCancelButton: {
+        en: "Cancel",
+        tr: "Vazgeç"
+    },
+    iconAndColorPickerDoneButton: {
+        en: "Done",
+        tr: "Tamam"
+    },
+    workflowStatusChangeIconAndColorTooltip: {
+        en: "Change icon and color",
+        tr: "İkonu ve rengi değiştir"
+    },
+    sessionEndedToast: {
+        en: "Your session has ended. Log in again.",
+        tr: "Oturumunuz sona erdi. Tekrar giriş yapın."
+    },
+    viaClientLabel: {
+        en: "via ${clientName}",
+        tr: "${clientName} aracılığıyla"
+    },
+    accountSessionsTitle: {
+        en: "Sessions",
+        tr: "Oturumlar"
+    },
+    accountSessionsBrowserListTitle: {
+        en: "Browser sessions",
+        tr: "Tarayıcı oturumları"
+    },
+    accountSessionsDeviceColumn: {
+        en: "Device",
+        tr: "Cihaz"
+    },
+    accountSessionsIpAddressColumn: {
+        en: "IP address",
+        tr: "IP adresi"
+    },
+    accountSessionsLoggedInColumn: {
+        en: "Logged in",
+        tr: "Giriş"
+    },
+    accountSessionsLastActiveColumn: {
+        en: "Last active",
+        tr: "Son etkinlik"
+    },
+    accountSessionUnknownDevice: {
+        en: "Unknown device",
+        tr: "Bilinmeyen cihaz"
+    },
+    accountSessionThisDevice: {
+        en: "This device",
+        tr: "Bu cihaz"
+    },
+    accountSessionLoginMethodPassword: {
+        en: "Password",
+        tr: "Parola"
+    },
+    accountSessionLoginMethodEmailCode: {
+        en: "Email code",
+        tr: "E-posta kodu"
+    },
+    accountSessionLastActiveUnknown: {
+        en: "Unknown",
+        tr: "Bilinmiyor"
+    },
+    accountSessionEndButton: {
+        en: "End",
+        tr: "Sonlandır"
+    },
+    accountSessionsEndOthersButton: {
+        en: "End all other sessions",
+        tr: "Diğer tüm oturumları sonlandır"
+    },
+    accountSessionsEndOthersAreYouSureTitle: {
+        en: "End all other sessions?",
+        tr: "Diğer tüm oturumlar sonlandırılsın mı?"
+    },
+    accountSessionsEndOthersAreYouSureText: {
+        en: "All other browsers and devices are logged out. You stay logged in here, and connected assistants stay connected.",
+        tr: "Diğer tüm tarayıcı ve cihazlarda oturumunuz kapatılır. Burada girişiniz açık kalır, bağlı asistanların bağlantısı kesilmez."
+    },
+    mentionPickerNoAccess: {
+        en: "Has no access",
+        tr: "Erişimi yok"
+    },
+    tourModalStepCount: {
+        en: "${step} of ${total}",
+        tr: "${step} / ${total}"
+    },
+    tourModalSkipButton: {
+        en: "Skip tour",
+        tr: "Turu geç"
+    },
+    tourModalBackButton: {
+        en: "Back",
+        tr: "Geri"
+    },
+    tourModalNextButton: {
+        en: "Next",
+        tr: "İleri"
+    },
+    tourModalFinishButton: {
+        en: "Start using Jinear",
+        tr: "Jinear'ı kullanmaya başla"
+    },
+    tourSectionTitle: {
+        en: "Jinear tour",
+        tr: "Jinear turu"
+    },
+    tourSectionText: {
+        en: "See how workspaces, teams, tasks, boards and notes work together.",
+        tr: "Çalışma alanlarının, ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
+    },
+    tourSectionButtonLabel: {
+        en: "Open the tour",
+        tr: "Turu aç"
+    },
+    tourLoadFailedToast: {
+        en: "The tour could not be loaded. Please try again later.",
+        tr: "Tur yüklenemedi. Lütfen daha sonra tekrar deneyin."
+    },
+    tourOfferCardTitle: {
+        en: "New to Jinear?",
+        tr: "Jinear'da yeni misiniz?"
+    },
+    tourOfferCardText: {
+        en: "Short videos show how teams, tasks, boards and notes work together.",
+        tr: "Kısa videolar ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını gösterir."
+    },
+    tourOfferCardOpenButton: {
+        en: "Watch the tour",
+        tr: "Turu izle"
+    },
+    tourOfferCardDismissButton: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    tourOfferCardDismissedToast: {
+        en: "You can open the tour from your profile at any time.",
+        tr: "Turu istediğiniz zaman profilinizden açabilirsiniz."
     },
 
 };

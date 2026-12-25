@@ -5,10 +5,10 @@ import SitePage from "@/components/sitePage/SitePage";
 import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
 import site from "@/components/sitePage/SitePage.module.scss";
 import { Mdx, mdxComponents } from "@/components/mdx/mdxComponents";
-import VideoEmbed from "@/components/videoEmbed/VideoEmbed";
+import GuideVideo from "@/components/guideVideo/GuideVideo";
 import { MAINTAINER_NAME, SITE_URL } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD } from "@/utils/seo";
-import { getAllGuides, getGuide, getPublishedGuideSlugs, youTubeThumbnailUrlOf } from "@/lib/guides";
+import { getAllGuides, getGuide, getPublishedGuideSlugs, guideVideoPosterUrlOf, guideVideoUrlOf } from "@/lib/guides";
 import styles from "../guides.module.scss";
 
 interface GuidePageParams {
@@ -68,16 +68,15 @@ const GuidePage = ({ params }: GuidePageParams) => {
     mainEntityOfPage: { "@type": "WebPage", "@id": guideUrl },
     url: guideUrl,
     keywords: guide.tags?.join(", "),
-    ...(guide.videoId
+    ...(guide.videoName
       ? {
           video: {
             "@type": "VideoObject",
             name: guide.title,
             description: guide.description,
-            thumbnailUrl: youTubeThumbnailUrlOf(guide.videoId),
-            uploadDate: guide.pubDate,
-            embedUrl: `https://www.youtube-nocookie.com/embed/${guide.videoId}`,
-            contentUrl: `https://www.youtube.com/watch?v=${guide.videoId}`,
+            thumbnailUrl: guideVideoPosterUrlOf(guide.videoName),
+            uploadDate: lastChangeDate,
+            contentUrl: guideVideoUrlOf(guide.videoName),
           },
         }
       : {}),
@@ -110,9 +109,9 @@ const GuidePage = ({ params }: GuidePageParams) => {
           <p className={site.articleLede}>{guide.description}</p>
         </header>
 
-        {guide.videoId && (
+        {guide.videoName && (
           <div className={styles.video}>
-            <VideoEmbed id={guide.videoId} title={guide.title} />
+            <GuideVideo videoName={guide.videoName} title={guide.title} />
           </div>
         )}
 

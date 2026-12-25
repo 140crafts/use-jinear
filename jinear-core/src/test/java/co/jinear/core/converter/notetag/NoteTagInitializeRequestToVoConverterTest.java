@@ -25,11 +25,13 @@ class NoteTagInitializeRequestToVoConverterTest extends BaseTest {
         noteTagInitializeRequest.setName("urgent");
         noteTagInitializeRequest.setColor("F76707");
 
-        NoteTagInitializeVo noteTagInitializeVo = noteTagInitializeRequestToVoConverter.convert(noteTagInitializeRequest, "workspace-1");
+        NoteTagInitializeVo noteTagInitializeVo = noteTagInitializeRequestToVoConverter.convert(noteTagInitializeRequest, "workspace-1", "account-1", "session-1");
 
         assertThat(noteTagInitializeVo.getNotebookId()).isEqualTo("notebook-1");
         assertThat(noteTagInitializeVo.getName()).isEqualTo("urgent");
         assertThat(noteTagInitializeVo.getColor()).isEqualTo("F76707");
         assertThat(noteTagInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
+        assertThat(noteTagInitializeVo.getPerformedBy()).isEqualTo("account-1");
+        assertThat(noteTagInitializeVo.getPerformedBySessionId()).isEqualTo("session-1");
     }
 }

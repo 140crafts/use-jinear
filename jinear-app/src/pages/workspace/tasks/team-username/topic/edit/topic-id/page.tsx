@@ -1,5 +1,6 @@
 import TopicForm from "@/components/form/topicForm/TopicForm";
 import SectionTitle from "@/components/sectionTitle/SectionTitle";
+import TopicScreenNavigationBar from "@/components/topicScreen/topicScreenNavigationBar/TopicScreenNavigationBar";
 import {useRetrieveWorkspaceTeamsQuery} from "@/store/api/teamApi";
 import {useRetrieveTopicQuery} from "@/store/api/topicApi";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
@@ -32,29 +33,32 @@ const EditTopicScreen: React.FC<EditTopicScreenProps> = ({}) => {
 
     return (
         <div className={styles.container}>
-            <div className="spacer-h-4"/>
-            <SectionTitle
-                title={t("topicEditScreenTitle")}
-                description={t("topicEditScreenDescription")}
-            />
-            {isTopicResponseLoading && (
-                <div className={styles.loadingContainer}>
-                    <CircularLoading size={21}/>
-                </div>
-            )}
+            <TopicScreenNavigationBar workspaceUsername={workspaceName} teamUsername={teamUsername}/>
+            <div className={styles.content}>
+                <SectionTitle
+                    title={t("topicEditScreenTitle")}
+                    description={t("topicEditScreenDescription")}
+                />
+                {isTopicResponseLoading && (
+                    <div className={styles.loadingContainer}>
+                        <CircularLoading size={21}/>
+                    </div>
+                )}
 
-            {!isTopicResponseLoading && isTopicResponseSuccess && workspace && team && (
-                <div className={styles.formContainer}>
-                    <TopicForm
-                        workspace={workspace}
-                        team={team}
-                        topicId={topicResponse?.data.topicId}
-                        color={topicResponse?.data.color}
-                        taskName={topicResponse?.data.name}
-                        taskTag={topicResponse?.data.tag}
-                    />
-                </div>
-            )}
+                {!isTopicResponseLoading && isTopicResponseSuccess && workspace && team && (
+                    <div className={styles.formContainer}>
+                        <TopicForm
+                            workspace={workspace}
+                            team={team}
+                            topicId={topicResponse?.data.topicId}
+                            color={topicResponse?.data.color}
+                            taskName={topicResponse?.data.name}
+                            taskTag={topicResponse?.data.tag}
+                            placement="page"
+                        />
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

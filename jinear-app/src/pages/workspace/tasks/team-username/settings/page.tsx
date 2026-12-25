@@ -2,6 +2,7 @@ import Line from "@/components/line/Line";
 import TabbedPanel from "@/components/tabbedPanel/TabbedPanel";
 import TabView from "@/components/tabbedPanel/tabView/TabView";
 import TeamCustomFieldSettings from "@/components/teamSettingsScreen/teamCustomFieldSettings/TeamCustomFieldSettings";
+import TeamNameSettings from "@/components/teamSettingsScreen/teamNameSettings/TeamNameSettings";
 import TeamStateSettings from "@/components/teamSettingsScreen/teamStateSettings/TeamStateSettings";
 import TeamTaskVisibilityTypeSettings
     from "@/components/teamSettingsScreen/teamTaskVisibilityTypeSettings/TeamTaskVisibilityTypeSettings";
@@ -46,15 +47,18 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({}) => {
             {team && workspace && (
                 <TabbedPanel>
                     <TabView name="general" label={t("teamSettingsPageGeneralTab")} containerClassName={styles.tabContent}>
-                        <TeamTaskVisibilityTypeSettings team={team} workspace={workspace} accountHasEditRole={accountHasEditRole}/>
+                        <TeamNameSettings team={team} accountHasEditRole={accountHasEditRole}/>
                         <Line/>
-                        <TeamTopicSettings workspace={workspace} team={team}/>
+                        <TeamTaskVisibilityTypeSettings team={team} workspace={workspace} accountHasEditRole={accountHasEditRole}/>
                         {teamRole == "ADMIN" && (
                             <>
                                 <Line/>
                                 <TeamStateSettings team={team}/>
                             </>
                         )}
+                    </TabView>
+                    <TabView name="topics" label={t("teamSettingsPageTopicsTab")} containerClassName={styles.tabContent}>
+                        <TeamTopicSettings workspace={workspace} team={team}/>
                     </TabView>
                     <TabView name="workflow" label={t("teamSettingsPageWorkflowTab")} containerClassName={styles.tabContent}>
                         <TeamWorkflowSettings teamId={team.teamId} teamRole={teamRole}/>

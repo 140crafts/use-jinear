@@ -2,7 +2,7 @@ import React from "react";
 import type {TaskDto} from "@/model/be/jinear-core";
 import Button, {ButtonVariants} from "@/components/button";
 import useTranslation from "@/locales/useTranslation";
-import {retrieveTaskStatusIcon} from "@/util/taskIconFactory";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import {getTextColor} from "@/util/colorHelper";
 import SearchHighlight from "../searchHighlight/SearchHighlight";
 import styles from "./SearchResultRow.module.css";
@@ -17,7 +17,6 @@ interface TaskSearchResultRowProps {
 
 const TaskSearchResultRow: React.FC<TaskSearchResultRowProps> = ({task, query, workspaceUsername, isMobile, onSelect}) => {
     const {t} = useTranslation();
-    const statusIcon = retrieveTaskStatusIcon(task.workflowStatus?.workflowStateGroup);
     const taskTag = `${task.team?.tag}-${task.teamTagNo}`;
     const topicColor = task.topic?.color ? `#${task.topic.color}` : undefined;
 
@@ -28,7 +27,7 @@ const TaskSearchResultRow: React.FC<TaskSearchResultRowProps> = ({task, query, w
             href={`/${workspaceUsername}/task/${taskTag}`}
             onClick={onSelect}
         >
-            {React.createElement(statusIcon, {className: styles.icon})}
+            <WorkflowStatusIcon workflowStatus={task.workflowStatus} className={styles.icon}/>
             <div className={styles.textContainer}>
                 <div className={styles.title}>
                     {!isMobile && <span className={styles.tag}>{taskTag}</span>}

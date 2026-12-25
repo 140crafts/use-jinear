@@ -73,6 +73,14 @@
   margin: 0;
 }
 
+.cell span[data-type="mention"] {
+  padding: 0 0.25rem;
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary-shade-1);
+  color: var(--c-text-color);
+  font-weight: 500;
+}
+
 .toggleButton {
   width: 7rem;
   color: var(--c-secondary-shade-0);

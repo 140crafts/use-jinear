@@ -44,6 +44,10 @@ public interface TaskDtoConverter {
     @Mapping(source = "relatedTask.owner.username.username", target = "relatedTask.owner.username")
     @Mapping(source = "relatedTask.assignedToAccount.username.username", target = "relatedTask.assignedToAccount.username")
     @Mapping(source = "relatedTask.workspace.username.username", target = "relatedTask.workspace.username")
+    @Mapping(source = "task.owner.accountProfileMedia.media", target = "task.owner.profilePicture")
+    @Mapping(source = "task.assignedToAccount.accountProfileMedia.media", target = "task.assignedToAccount.profilePicture")
+    @Mapping(source = "relatedTask.owner.accountProfileMedia.media", target = "relatedTask.owner.profilePicture")
+    @Mapping(source = "relatedTask.assignedToAccount.accountProfileMedia.media", target = "relatedTask.assignedToAccount.profilePicture")
     @Mapping(target = "task.url", ignore = true)
     @Mapping(target = "relatedTask.url", ignore = true)
     TaskRelationDto map(TaskRelation taskRelation);

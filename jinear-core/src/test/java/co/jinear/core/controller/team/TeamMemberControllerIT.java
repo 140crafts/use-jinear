@@ -40,6 +40,8 @@ class TeamMemberControllerIT extends BaseIT {
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String ACTIVE_MEMBERSHIP_QUERY = "SELECT team_member_id, workspace_id, role FROM team_member WHERE team_id = ? AND account_id = ? AND passive_id IS NULL";
     private static final String ACTIVE_MEMBERSHIP_COUNT_QUERY = "SELECT COUNT(*) FROM team_member WHERE team_id = ? AND account_id = ? AND passive_id IS NULL";
+    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -60,6 +62,15 @@ class TeamMemberControllerIT extends BaseIT {
         Map<String, Object> membership = jdbcTemplate.queryForMap(ACTIVE_MEMBERSHIP_QUERY, PRIVATE_TEAM_ID, MEMBER_ACCOUNT_ID);
         assertThat(membership.get("workspace_id")).isEqualTo(WORKSPACE_ID);
         assertThat(membership.get("role")).isEqualTo(TeamMemberRoleType.MEMBER.getValue());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_ADDED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", PRIVATE_TEAM_ID)
+                .containsEntry("task_id", null)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "MEMBER");
     }
 
     @Test
@@ -130,6 +141,14 @@ class TeamMemberControllerIT extends BaseIT {
         assertThat(passiveId).isNotNull();
         List<String> accountIds = readJson(listingResult).read("$.data.content[*].accountId");
         assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_REMOVED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("old_state", "MEMBER")
+                .containsEntry("new_state", null);
     }
 
     @Test
@@ -157,6 +176,14 @@ class TeamMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         Map<String, Object> membership = jdbcTemplate.queryForMap(ACTIVE_MEMBERSHIP_QUERY, OPEN_TEAM_ID, MEMBER_ACCOUNT_ID);
         assertThat(membership.get("role")).isEqualTo(TeamMemberRoleType.MEMBER.getValue());
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_JOINED");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", OPEN_TEAM_ID)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "MEMBER");
     }
 
     @Test
@@ -198,6 +225,14 @@ class TeamMemberControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(countActiveMemberships(TEAM_ID, MEMBER_ACCOUNT_ID)).isZero();
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_LEFT");
+        assertThat(activity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("old_state", "MEMBER")
+                .containsEntry("new_state", null);
     }
 
     @Test

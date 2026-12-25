@@ -229,6 +229,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         NotebookInitializeVo notebookInitializeVo = notebookCaptor.getValue();
         assertThat(notebookInitializeVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(notebookInitializeVo.getOwnerId()).isEqualTo(OWNER_ID);
+        assertThat(notebookInitializeVo.getOwnerSessionId()).isEqualTo("session-1");
         assertThat(notebookInitializeVo.getTitle()).isEqualTo(ASSIGNED_USERNAME);
         assertThat(notebookInitializeVo.getVisibility()).isEqualTo(NotebookVisibilityType.PUBLIC_WITHIN_WORKSPACE);
         InOrder inOrder = Mockito.inOrder(workspaceDisplayPreferenceService, slackService);
@@ -247,6 +248,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
     private WorkspaceInitializeVo buildInitializeVo(Boolean appendRandomStrOnCollision) {
         WorkspaceInitializeVo workspaceInitializeVo = new WorkspaceInitializeVo();
         workspaceInitializeVo.setOwnerId(OWNER_ID);
+        workspaceInitializeVo.setOwnerSessionId("session-1");
         workspaceInitializeVo.setTitle(TITLE);
         workspaceInitializeVo.setDescription(DESCRIPTION);
         workspaceInitializeVo.setHandle(HANDLE);

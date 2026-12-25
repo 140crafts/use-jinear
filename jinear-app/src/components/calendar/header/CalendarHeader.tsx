@@ -51,7 +51,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({}) => {
     const title =
         viewingDate == null
             ? ""
-            : format(viewingDate, "MMMM yy", {
+            : format(viewingDate, "MMMM yyyy", {
                 locale: dateFnsLocale,
             });
 

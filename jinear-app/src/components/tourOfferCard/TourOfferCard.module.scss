@@ -1,0 +1,50 @@
+@use "../../styles/breakpoints.scss" as *;
+
+.container {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 97;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 18rem;
+  padding: 1rem;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  color: var(--c-primary);
+  background-color: var(--c-secondary);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.container .dismissButton:not(:hover) {
+  color: var(--c-primary);
+}
+
+.dismissButton {
+  margin: -0.25rem -0.5rem -0.25rem 0;
+}
+
+.text {
+  line-height: 1.6;
+}
+
+.openButton {
+  align-self: flex-end;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: $tablet) {
+  .container {
+    right: 1rem;
+    bottom: calc(2rem + var(--workspace-side-menu-mobile-navigator-height) + var(--mobile-menu-action-bar-height));
+    left: 1rem;
+    width: auto;
+  }
+}

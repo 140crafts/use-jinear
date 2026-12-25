@@ -12,6 +12,7 @@ import org.mapstruct.Mapping;
 public interface TeamMemberConverter {
 
     @Mapping(source = "account.username.username",target = "account.username")
+    @Mapping(target = "account.accountFlags", ignore = true)
     TeamMemberDto map(TeamMember teamMember);
 
     TeamMember map(TeamMemberAddVo teamMemberAddVo);

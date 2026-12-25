@@ -12,6 +12,7 @@ import co.jinear.core.model.vo.topic.TopicDeleteVo;
 import co.jinear.core.model.vo.topic.TopicInitializeVo;
 import co.jinear.core.model.vo.topic.TopicUpdateVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.topic.TopicActivityService;
 import co.jinear.core.service.topic.TopicInitializeService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.topic.TopicUpdateService;
@@ -41,10 +42,11 @@ public class TopicManager {
     private final ColorValidator colorValidator;
     private final TopicInitializeVoConverter topicInitializeVoConverter;
     private final TopicUpdateVoConverter topicUpdateVoConverter;
+    private final TopicActivityService topicActivityService;
 
     public TopicResponse retrieveTopic(String topicId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        validateAccess(topicId, currentAccountId);
+        retrieveTopicAndValidateAccess(topicId, currentAccountId);
         log.info("Retrieve topic has started. currentAccountId: {}", currentAccountId);
         TopicDto topicDto = topicRetrieveService.retrieve(topicId);
         return mapResponse(topicDto);
@@ -60,35 +62,41 @@ public class TopicManager {
 
     public TopicResponse initializeTopic(TopicInitializeRequest topicInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         validateAccess(topicInitializeRequest, currentAccountId);
         validateTag(topicInitializeRequest.getTag());
         colorValidator.validateHexColorIfPresent(topicInitializeRequest.getColor());
         log.info("Initialize topic has started. currentAccountId: {}", currentAccountId);
         TopicInitializeVo topicInitializeVo = topicInitializeVoConverter.map(topicInitializeRequest, currentAccountId);
         TopicDto topicDto = topicInitializeService.initializeTopic(topicInitializeVo);
+        topicActivityService.initializeTopicInitializedActivity(currentAccountId, currentAccountSessionId, topicDto);
         return mapResponse(topicDto);
     }
 
     public TopicResponse updateTopic(TopicUpdateRequest topicUpdateRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        validateAccess(topicUpdateRequest.getTopicId(), currentAccountId);
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        TopicDto topicDtoBeforeUpdate = retrieveTopicAndValidateAccess(topicUpdateRequest.getTopicId(), currentAccountId);
         Optional.of(topicUpdateRequest).map(TopicUpdateRequest::getTag).ifPresent(this::validateTag);
         colorValidator.validateHexColorIfPresent(topicUpdateRequest.getColor());
         log.info("Update topic has started. currentAccountId: {}, topicUpdateRequest: {}", currentAccountId, topicUpdateRequest);
         TopicUpdateVo topicUpdateVo = topicUpdateVoConverter.map(topicUpdateRequest);
         TopicDto topicDto = topicUpdateService.updateTopic(topicUpdateVo);
+        topicActivityService.initializeTopicNameTagAndColorChangedActivities(currentAccountId, currentAccountSessionId, topicDtoBeforeUpdate, topicDto);
         return mapResponse(topicDto);
     }
 
     public BaseResponse deleteTopic(String topicId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        validateAccess(topicId, currentAccountId);
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        TopicDto topicDtoBeforeDelete = retrieveTopicAndValidateAccess(topicId, currentAccountId);
         log.info("Delete topic has started. currentAccountId: {}, topicId: {}", currentAccountId, topicId);
         topicUpdateService.deleteTopic(
                 TopicDeleteVo.builder()
                         .topicId(topicId)
                         .responsibleAccountId(currentAccountId)
                         .build());
+        topicActivityService.initializeTopicDeletedActivity(currentAccountId, currentAccountSessionId, topicDtoBeforeDelete);
         return new BaseResponse();
     }
 
@@ -110,9 +118,10 @@ public class TopicManager {
         teamAccessValidator.validateTeamAccess(currentAccountId, topicInitializeRequest.getTeamId());
     }
 
-    private void validateAccess(String topicId, String currentAccountId) {
+    private TopicDto retrieveTopicAndValidateAccess(String topicId, String currentAccountId) {
         TopicDto topicDto = topicRetrieveService.retrieve(topicId);
         validateAccess(topicDto, currentAccountId);
+        return topicDto;
     }
 
     private void validateAccess(TopicDto topicDto, String currentAccountId) {

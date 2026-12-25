@@ -7,24 +7,26 @@ import co.jinear.core.model.entity.SessionInfo;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.auth.ProviderType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
+import co.jinear.core.model.vo.auth.RequestClientVo;
 import co.jinear.core.model.vo.auth.SessionCarrier;
 import co.jinear.core.repository.SessionInfoRepository;
+import co.jinear.core.service.session.RequestClientRetrieveService;
 import co.jinear.core.system.JwtHelper;
+import co.jinear.core.system.util.DateHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.springframework.mock.web.MockHttpServletRequest;
+import org.mockito.invocation.InvocationOnMock;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,6 +52,8 @@ class SessionInfoServiceTest extends BaseTest {
     private SessionInfoRepository sessionInfoRepository;
     @Mock
     private JwtHelper jwtHelper;
+    @Mock
+    private RequestClientRetrieveService requestClientRetrieveService;
 
     private SessionInfoService sessionInfoService;
 
@@ -57,14 +61,14 @@ class SessionInfoServiceTest extends BaseTest {
     void setUp() {
         sessionInfoService = new SessionInfoService(
                 sessionInfoRepository,
-                jwtHelper
+                jwtHelper,
+                requestClientRetrieveService
         );
     }
 
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
-        RequestContextHolder.resetRequestAttributes();
     }
 
     @Test
@@ -97,24 +101,39 @@ class SessionInfoServiceTest extends BaseTest {
     }
 
     @Test
-    void should_save_session_info_with_provider_account_and_http_session() {
-        MockHttpServletRequest request = new MockHttpServletRequest();
-        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
-        when(sessionInfoRepository.save(any(SessionInfo.class))).thenAnswer(invocation -> {
-            SessionInfo sessionInfo = invocation.getArgument(0);
-            sessionInfo.setSessionInfoId(SESSION_INFO_ID);
-            return sessionInfo;
-        });
+    void should_save_browser_session_with_client_and_planned_end() {
+        RequestClientVo requestClientVo = new RequestClientVo();
+        requestClientVo.setRemoteAddr("203.0.113.7");
+        requestClientVo.setUserAgent("Mozilla/5.0");
+        when(requestClientRetrieveService.retrieveClientOfCurrentRequest()).thenReturn(requestClientVo);
+        when(sessionInfoRepository.save(any(SessionInfo.class))).thenAnswer(this::saveWithId);
+        Date beforeSave = new Date();
 
         String sessionInfoId = sessionInfoService.initialize(ProviderType.OTP_MAIL, ACCOUNT_ID);
 
         assertThat(sessionInfoId).isEqualTo(SESSION_INFO_ID);
-        ArgumentCaptor<SessionInfo> sessionInfoCaptor = ArgumentCaptor.forClass(SessionInfo.class);
-        verify(sessionInfoRepository).save(sessionInfoCaptor.capture());
-        SessionInfo saved = sessionInfoCaptor.getValue();
+        SessionInfo saved = retrieveSavedSessionInfo();
         assertThat(saved.getProvider()).isEqualTo(ProviderType.OTP_MAIL);
         assertThat(saved.getAccountId()).isEqualTo(ACCOUNT_ID);
-        assertThat(saved.getSessionId()).isEqualTo(request.getSession().getId());
+        assertThat(saved.getRemoteAddr()).isEqualTo("203.0.113.7");
+        assertThat(saved.getUserAgent()).isEqualTo("Mozilla/5.0");
+        assertThat(saved.getLastActiveAt()).isAfterOrEqualTo(beforeSave);
+        assertThat(saved.getExpiresAt()).isEqualTo(DateHelper.addDays(saved.getLastActiveAt(), JwtHelper.JWT_TOKEN_VALIDITY));
+        assertThat(saved.getEndedAt()).isNull();
+    }
+
+    @Test
+    void should_save_oauth_connection_session_without_browser_fields() {
+        when(sessionInfoRepository.save(any(SessionInfo.class))).thenAnswer(this::saveWithId);
+
+        sessionInfoService.initialize(ProviderType.OAUTH_CONNECTION, ACCOUNT_ID);
+
+        SessionInfo saved = retrieveSavedSessionInfo();
+        assertThat(saved.getProvider()).isEqualTo(ProviderType.OAUTH_CONNECTION);
+        assertThat(saved.getUserAgent()).isNull();
+        assertThat(saved.getLastActiveAt()).isNull();
+        assertThat(saved.getExpiresAt()).isNull();
+        verifyNoInteractions(requestClientRetrieveService);
     }
 
     @Test
@@ -188,6 +207,18 @@ class SessionInfoServiceTest extends BaseTest {
         assertThatThrownBy(() -> sessionInfoService.currentAccountSessionId())
                 .isInstanceOf(BusinessException.class);
         assertThat(sessionInfoService.currentAccountLocale()).isEqualTo(Optional.empty());
+    }
+
+    private SessionInfo saveWithId(InvocationOnMock invocation) {
+        SessionInfo sessionInfo = invocation.getArgument(0);
+        sessionInfo.setSessionInfoId(SESSION_INFO_ID);
+        return sessionInfo;
+    }
+
+    private SessionInfo retrieveSavedSessionInfo() {
+        ArgumentCaptor<SessionInfo> sessionInfoCaptor = ArgumentCaptor.forClass(SessionInfo.class);
+        verify(sessionInfoRepository).save(sessionInfoCaptor.capture());
+        return sessionInfoCaptor.getValue();
     }
 
     private UsernamePasswordAuthenticationToken authenticate(String principal, String credentials, List<GrantedAuthority> authorities) {

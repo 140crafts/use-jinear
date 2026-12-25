@@ -32,6 +32,17 @@ public class TaskAccessValidator {
         taskTeamVisibilityTypeAccessValidator.validateTaskAccess(accountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
     }
 
+    public boolean hasTaskAccess(String accountId, TaskDto taskDto) {
+        return workspaceValidator.isAccountWorkspaceMember(accountId, taskDto.getWorkspaceId())
+                && canSeeTaskAsTeamMember(accountId, taskDto);
+    }
+
+    private boolean canSeeTaskAsTeamMember(String accountId, TaskDto taskDto) {
+        return teamMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
+                .filter(teamMemberDto -> taskTeamVisibilityTypeAccessValidator.hasTaskAccess(accountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo()))
+                .isPresent();
+    }
+
     private TeamMemberDto retrieveTeamMembership(String accountId, TaskDto taskDto) {
         return teamMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
                 .orElseThrow(NoAccessException::new);

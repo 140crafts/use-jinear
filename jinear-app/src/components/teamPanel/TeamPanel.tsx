@@ -4,9 +4,7 @@ import TabbedPanel from "@/components/tabbedPanel/TabbedPanel.tsx";
 import TabView from "@/components/tabbedPanel/tabView/TabView.tsx";
 import useTranslation from "@/locals/useTranslation.ts";
 import type {TeamDto, WorkspaceDto} from "@/be/jinear-core.ts";
-import MultiViewTaskList, {
-    getTeamDefaultDisplayFormat
-} from "@/components/taskLists/multiViewTaskList/MultiViewTaskList.tsx";
+import MultiViewTaskList from "@/components/taskLists/multiViewTaskList/MultiViewTaskList.tsx";
 import TaskBoardList from "@/components/taskLists/taskBoardList/TaskBoardList.tsx";
 import TeamFileList from "@/components/teamFilesScreen/TeamFileList.tsx";
 import {LuAlignStartHorizontal, LuFolder, LuSquareCheckBig} from "react-icons/lu";
@@ -19,7 +17,6 @@ interface TeamPanelProps {
 
 const TeamPanel: React.FC<TeamPanelProps> = ({workspace, team}) => {
     const {t} = useTranslation();
-    const displayFormat = getTeamDefaultDisplayFormat(team.username);
 
     return (
         <TabbedPanel>
@@ -33,7 +30,6 @@ const TeamPanel: React.FC<TeamPanelProps> = ({workspace, team}) => {
                     key={team.teamId}
                     workspace={workspace}
                     team={team}
-                    activeDisplayFormat={displayFormat}
                     workflowStatusBoardClassName={styles.workflowStatusBoard}
                 />
             </TabView>

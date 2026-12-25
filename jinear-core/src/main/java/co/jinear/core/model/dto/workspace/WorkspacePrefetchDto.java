@@ -10,6 +10,7 @@ import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEven
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.response.team.TeamListingResponse;
 import co.jinear.core.model.response.team.TeamMembershipsResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.response.workspace.WorkspaceMediaLimitResponse;
 import lombok.Getter;
@@ -25,6 +26,7 @@ public class WorkspacePrefetchDto {
     private TeamMembershipsResponse teamMemberships;
     private WorkspaceActivityListResponse workspaceActivities;
     private TaskListingPaginatedResponse assignedTasks;
+    private TopicsGroupedByTeamIdResponse topicsOfAccountActiveTeamsGroupedByTeamId;
     private NotificationEventListingResponse notifications;
     private RetrieveUnreadNotificationEventCountResponse unreadNotificationCount;
     private CalendarMemberListingResponse calendarMemberships;

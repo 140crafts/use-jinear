@@ -10,19 +10,15 @@ import co.jinear.core.model.vo.media.MediaInitializeResultVo;
 import co.jinear.core.model.vo.media.WaitingMediaResultVo;
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
-import io.minio.errors.MinioException;
 import io.minio.http.Method;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -209,7 +205,7 @@ public class MinIOMediaFileOperationStrategy implements MediaFileOperationStrate
         }
     }
 
-    private boolean moveObject(String sourceBucket, String destBucket, String object) {
+    private void moveObject(String sourceBucket, String destBucket, String object) {
         try {
             minioClient.copyObject(
                     CopyObjectArgs.builder()
@@ -225,10 +221,9 @@ public class MinIOMediaFileOperationStrategy implements MediaFileOperationStrate
                             .bucket(sourceBucket)
                             .object(object)
                             .build());
-            return true;
-        } catch (MinioException | IOException | NoSuchAlgorithmException | InvalidKeyException e) {
-            log.error("Error moving object", e);
-            return false;
+        } catch (Exception e) {
+            log.error("Move object has failed. sourceBucket: {}, destBucket: {}, object: {}", sourceBucket, destBucket, object, e);
+            throw new BusinessException();
         }
     }
 

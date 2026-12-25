@@ -12,4 +12,6 @@ public class UpdateTaskBoardStateVo {
 
     private String taskBoardId;
     private TaskBoardStateType state;
+    private String performedBy;
+    private String performedBySessionId;
 }

@@ -11,19 +11,12 @@ import {
     popTaskOverviewModal,
 } from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
+import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {useEffect} from "react";
 
-import {
-    IoCheckmarkCircle,
-    IoClose,
-    IoCloseCircle,
-    IoContrast,
-    IoEllipseOutline,
-    IoPauseCircleOutline,
-    IoRemove,
-} from "react-icons/io5";
+import {IoClose, IoRemove} from "react-icons/io5";
 import styles from "./TaskRelationRow.module.css";
 import {Link} from "react-router-dom";
 
@@ -38,13 +31,6 @@ interface TaskRelationRowProps {
 }
 
 const ICON_SIZE = 17;
-const groupIconMap = {
-    BACKLOG: <IoPauseCircleOutline size={ICON_SIZE}/>,
-    NOT_STARTED: <IoEllipseOutline size={ICON_SIZE}/>,
-    STARTED: <IoContrast size={ICON_SIZE}/>,
-    COMPLETED: <IoCheckmarkCircle size={ICON_SIZE}/>,
-    CANCELLED: <IoCloseCircle size={ICON_SIZE}/>,
-};
 
 const TaskRelationRow: React.FC<TaskRelationRowProps> = ({
                                                              taskRelationId,
@@ -111,7 +97,7 @@ const TaskRelationRow: React.FC<TaskRelationRowProps> = ({
                 variant={ButtonVariants.outline}
                 className={styles.workflowStatusButton}
             >
-                {task ? groupIconMap?.[task?.workflowStatus.workflowStateGroup] : <IoRemove size={ICON_SIZE}/>}
+                {task ? <WorkflowStatusIcon workflowStatus={task.workflowStatus} size={ICON_SIZE}/> : <IoRemove size={ICON_SIZE}/>}
             </Button>
             <div className="spacer-w-1"/>
             {task && (

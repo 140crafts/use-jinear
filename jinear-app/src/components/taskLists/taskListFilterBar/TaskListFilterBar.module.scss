@@ -37,4 +37,10 @@
   .quickFilters {
     justify-content: flex-end;
   }
+
+  .leftAlignedOnMobile {
+    .filterContainer, .quickFilters {
+      justify-content: flex-start;
+    }
+  }
 }

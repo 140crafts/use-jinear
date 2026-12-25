@@ -1,6 +1,7 @@
 package co.jinear.core.service.material;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.material.MaterialDto;
@@ -127,6 +128,25 @@ class MaterialAccessValidationServiceTest extends BaseTest {
 
         assertThatCode(() -> materialAccessValidationService.validateAccountIsNotMaterialOwner(MEMBER_ACCOUNT_ID, materialDto))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void should_accept_an_account_that_is_a_member_of_the_material_workspace() {
+        MaterialDto materialDto = buildMaterial(MaterialAccessType.GRAINED);
+        when(workspaceValidator.isAccountWorkspaceMember(MEMBER_ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
+
+        assertThatCode(() -> materialAccessValidationService.validateAccountIsMaterialWorkspaceMember(MEMBER_ACCOUNT_ID, materialDto))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void should_throw_exception_when_account_is_not_a_member_of_the_material_workspace() {
+        MaterialDto materialDto = buildMaterial(MaterialAccessType.GRAINED);
+        when(workspaceValidator.isAccountWorkspaceMember("outsider", WORKSPACE_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> materialAccessValidationService.validateAccountIsMaterialWorkspaceMember("outsider", materialDto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("workspace.material.access-account-not-a-member");
     }
 
     @Test

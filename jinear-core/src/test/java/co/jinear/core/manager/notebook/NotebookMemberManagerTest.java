@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
 class NotebookMemberManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
+    private static final String SESSION_ID = "session-1";
     private static final String NEW_MEMBER_ACCOUNT_ID = "account-2";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String NOTEBOOK_ID = "notebook-1";
@@ -124,6 +125,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_add_workspace_member_to_shared_notebook() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.SHARED);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
 
         BaseResponse response = notebookMemberManager.addMember(NOTEBOOK_ID, NEW_MEMBER_ACCOUNT_ID);
@@ -132,6 +134,7 @@ class NotebookMemberManagerTest extends BaseTest {
         ArgumentCaptor<AddNotebookMemberVo> addNotebookMemberVoCaptor = ArgumentCaptor.forClass(AddNotebookMemberVo.class);
         InOrder inOrder = Mockito.inOrder(sessionInfoService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, notebookMemberOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
@@ -142,12 +145,15 @@ class NotebookMemberManagerTest extends BaseTest {
         assertThat(addNotebookMemberVo.getNotebookId()).isEqualTo(NOTEBOOK_ID);
         assertThat(addNotebookMemberVo.getAccountId()).isEqualTo(NEW_MEMBER_ACCOUNT_ID);
         assertThat(addNotebookMemberVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
+        assertThat(addNotebookMemberVo.getPerformedBy()).isEqualTo(ACCOUNT_ID);
+        assertThat(addNotebookMemberVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
     }
 
     @Test
     void should_throw_exception_when_account_can_not_manage_notebook_on_add() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.SHARED);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
 
@@ -161,6 +167,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_throw_exception_when_notebook_is_not_shared_on_add() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.PUBLIC_WITHIN_WORKSPACE);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
 
         assertThatThrownBy(() -> notebookMemberManager.addMember(NOTEBOOK_ID, NEW_MEMBER_ACCOUNT_ID))
@@ -173,6 +180,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_throw_exception_when_notebook_visibility_is_missing_on_add() {
         NotebookDto notebookDto = buildNotebook(null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
 
         assertThatThrownBy(() -> notebookMemberManager.addMember(NOTEBOOK_ID, NEW_MEMBER_ACCOUNT_ID))
@@ -185,6 +193,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_throw_exception_when_new_member_is_not_in_notebook_workspace() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.SHARED);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(workspaceValidator).validateAllHasAccess(List.of(NEW_MEMBER_ACCOUNT_ID), WORKSPACE_ID);
 
@@ -198,6 +207,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_remove_member_with_a_user_action_passive() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.SHARED);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
 
@@ -206,11 +216,12 @@ class NotebookMemberManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(sessionInfoService, notebookRetrieveService, workspaceValidator, notebookAccessValidator, passiveService, notebookMemberOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(notebookRetrieveService).retrieve(NOTEBOOK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
         inOrder.verify(passiveService).createUserActionPassive(ACCOUNT_ID);
-        inOrder.verify(notebookMemberOperationService).removeNotebookMember(NOTEBOOK_ID, NEW_MEMBER_ACCOUNT_ID, PASSIVE_ID);
+        inOrder.verify(notebookMemberOperationService).removeNotebookMember(NOTEBOOK_ID, NEW_MEMBER_ACCOUNT_ID, PASSIVE_ID, ACCOUNT_ID, SESSION_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -218,6 +229,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_throw_exception_when_account_can_not_manage_notebook_on_remove() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.SHARED);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new NoAccessException()).when(notebookAccessValidator).validateHasManageAccess(ACCOUNT_ID, notebookDto);
 
@@ -231,6 +243,7 @@ class NotebookMemberManagerTest extends BaseTest {
     void should_throw_exception_when_account_has_no_workspace_access_on_remove() {
         NotebookDto notebookDto = buildNotebook(NotebookVisibilityType.SHARED);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(notebookRetrieveService.retrieve(NOTEBOOK_ID)).thenReturn(notebookDto);
         doThrow(new BusinessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 

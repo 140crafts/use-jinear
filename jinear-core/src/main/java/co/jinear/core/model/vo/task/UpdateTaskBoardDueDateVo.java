@@ -13,4 +13,6 @@ public class UpdateTaskBoardDueDateVo {
 
     private String taskBoardId;
     private ZonedDateTime dueDate;
+    private String performedBy;
+    private String performedBySessionId;
 }

@@ -1,1 +1,3 @@
-DELETE FROM topic WHERE topic_id IN ('it-topic-backend', 'it-topic-frontend', 'it-topic-deleted', 'it-topic-outsider');
+DELETE FROM topic WHERE topic_id IN ('it-topic-backend', 'it-topic-frontend', 'it-topic-deleted', 'it-topic-outsider', 'it-topic-joined-team', 'it-topic-not-joined-team', 'it-topic-left-team', 'it-topic-archived-team');
+DELETE FROM team_member WHERE team_member_id IN ('it-topic-listing-team-member-joined', 'it-topic-listing-team-member-not-joined-owner', 'it-topic-listing-team-member-left', 'it-topic-listing-team-member-without-topics', 'it-topic-listing-team-member-archived');
+DELETE FROM team WHERE team_id IN ('it-topic-listing-team-joined', 'it-topic-listing-team-not-joined', 'it-topic-listing-team-left', 'it-topic-listing-team-without-topics', 'it-topic-listing-team-archived');

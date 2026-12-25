@@ -1,32 +1,31 @@
 {
   "assistantName": "Claude",
-  "recordedOn": "2026-12-05",
+  "recordedOn": "2026-12-25",
   "exchanges": [
     {
       "message": "What is still open for the 2.4 release?",
       "toolCalls": [
         { "toolName": "get_context", "summary": "The Brightwave workspace and its 3 teams" },
-        { "toolName": "list_task_boards", "summary": "Product: Sprint 24, due December 15" },
+        { "toolName": "list_task_boards", "summary": "Product: Sprint 24, due January 5" },
         { "toolName": "list_tasks", "summary": "8 tasks on Sprint 24" },
         { "toolName": "search_notes", "summary": "release plan" },
-        { "toolName": "get_note", "summary": "Brightwave 2.4 release plan" },
         { "toolName": "list_workspace_members", "summary": "8 members" },
-        { "toolName": "list_tasks", "summary": "The launch tasks of Marketing" },
-        { "toolName": "search_tasks", "summary": "release notes" }
+        { "toolName": "get_note", "summary": "Brightwave 2.4 release plan" },
+        { "toolName": "list_tasks", "summary": "The open tasks of Marketing" }
       ],
-      "reply": "Sprint 24 ends on December 15, the day of the App Store submission. Five features are in progress and the QA pass has started. Three items need attention:\n\n- PRD-11, the reminder fix, is one day overdue.\n- MKT-4, the new App Store screenshots, has not started. It is due December 14.\n- MKT-9, the release notes, has not started. It is due December 15."
+      "reply": "Sprint 24 ends on January 5, the day of the App Store submission. Five tasks are in progress and the QA pass has started. Three items need attention:\n\n- PRD-11, the reminder fix, is one day overdue.\n- MKT-4, the new App Store screenshots, has not started. It is due January 4.\n- MKT-9, the release notes, has not started. It is due January 5."
     },
     {
       "message": "Write it up as a status note in the Product notebook.",
       "toolCalls": [
         { "toolName": "list_notebooks", "summary": "4 notebooks" },
-        { "toolName": "create_note", "summary": "2.4 release status, December 5" }
+        { "toolName": "create_note", "summary": "2.4 release status, December 25" }
       ],
-      "reply": "Done. The full status is in a new note, \"2.4 release status, December 5\", in the Product notebook.",
+      "reply": "Done. The full status is in a new note, \"2.4 release status, December 25\", in the Product notebook.",
       "result": {
         "imageName": "mcp-note",
         "phoneImageName": "mcp-note-phone",
-        "alt": "The note \"2.4 release status, December 5\" in the Product notebook, with the tasks that it mentions."
+        "alt": "The note \"2.4 release status, December 25\" in the Product notebook, with the tasks that it mentions."
       }
     }
   ]

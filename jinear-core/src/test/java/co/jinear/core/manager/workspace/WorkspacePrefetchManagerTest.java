@@ -46,6 +46,7 @@ import co.jinear.core.model.response.team.TeamMemberListingResponse;
 import co.jinear.core.model.response.team.TeamMembershipsResponse;
 import co.jinear.core.model.response.team.TeamWorkflowStatusListingResponse;
 import co.jinear.core.model.response.topic.TopicSearchResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.response.workspace.WorkspaceMediaLimitResponse;
 import co.jinear.core.model.response.workspace.WorkspacePrefetchResponse;
@@ -120,6 +121,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
     private final TeamListingResponse workspaceTeams = new TeamListingResponse();
     private final WorkspaceActivityListResponse workspaceActivities = new WorkspaceActivityListResponse();
     private final TaskListingPaginatedResponse assignedTasks = new TaskListingPaginatedResponse();
+    private final TopicsGroupedByTeamIdResponse topicsOfAccountActiveTeamsGroupedByTeamId = new TopicsGroupedByTeamIdResponse();
     private final NotificationEventListingResponse notifications = new NotificationEventListingResponse();
     private final RetrieveUnreadNotificationEventCountResponse unreadNotificationCount = new RetrieveUnreadNotificationEventCountResponse();
     private final CalendarMemberListingResponse calendarMemberships = new CalendarMemberListingResponse();
@@ -190,6 +192,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         assertThat(workspacePrefetchDto.getTeamMemberships().getTeamMemberDtoList()).extracting(TeamMemberDto::getTeamId).containsExactly(FIRST_TEAM_ID);
         assertThat(workspacePrefetchDto.getWorkspaceActivities()).isSameAs(workspaceActivities);
         assertThat(workspacePrefetchDto.getAssignedTasks()).isSameAs(assignedTasks);
+        assertThat(workspacePrefetchDto.getTopicsOfAccountActiveTeamsGroupedByTeamId()).isSameAs(topicsOfAccountActiveTeamsGroupedByTeamId);
         assertThat(workspacePrefetchDto.getNotifications()).isSameAs(notifications);
         assertThat(workspacePrefetchDto.getUnreadNotificationCount()).isSameAs(unreadNotificationCount);
         assertThat(workspacePrefetchDto.getCalendarMemberships()).isSameAs(calendarMemberships);
@@ -304,7 +307,8 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         when(workspaceActivityFilterManager.filterActivities(workspaceActivityFilterRequest)).thenReturn(workspaceActivities);
         when(workspacePrefetchRequestConverter.mapAssignedTaskFilter(WORKSPACE_ID, ACCOUNT_ID)).thenReturn(assignedTaskFilterRequest);
         when(taskListingManager.filterTasks(assignedTaskFilterRequest)).thenReturn(assignedTasks);
-        when(notificationEventListingManager.retrieveNotifications(WORKSPACE_ID, 0)).thenReturn(notifications);
+        when(topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID)).thenReturn(topicsOfAccountActiveTeamsGroupedByTeamId);
+        when(notificationEventListingManager.retrieveNotificationsWithoutMarkingAsRead(WORKSPACE_ID, 0)).thenReturn(notifications);
         when(notificationEventListingManager.retrieveUnreadNotificationCount(WORKSPACE_ID)).thenReturn(unreadNotificationCount);
         when(calendarMemberManager.retrieveMemberCalendars(WORKSPACE_ID)).thenReturn(calendarMemberships);
         when(workspaceMediaManager.retrieveLimits(WORKSPACE_ID)).thenReturn(workspaceMediaLimits);

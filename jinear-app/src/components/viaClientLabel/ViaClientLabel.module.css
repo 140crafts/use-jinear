@@ -1,0 +1,9 @@
+.container {
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  display: inline-block;
+  margin-right: 0.25em;
+  vertical-align: -0.125em;
+}

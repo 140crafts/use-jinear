@@ -3,6 +3,7 @@ package co.jinear.core.service.oauth.provider;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
+import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.system.oauth.OauthTokenHelper;
 import co.jinear.core.system.util.DateHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -34,6 +35,8 @@ class OauthAccessTokenResolverTest extends BaseTest {
     private OauthTokenHelper oauthTokenHelper;
     @Mock
     private OauthConnectionService oauthConnectionService;
+    @Mock
+    private AccountRetrieveService accountRetrieveService;
 
     private OauthAccessTokenResolver oauthAccessTokenResolver;
 
@@ -41,7 +44,8 @@ class OauthAccessTokenResolverTest extends BaseTest {
     void setUp() {
         oauthAccessTokenResolver = new OauthAccessTokenResolver(
                 oauthTokenHelper,
-                oauthConnectionService
+                oauthConnectionService,
+                accountRetrieveService
         );
     }
 
@@ -79,6 +83,7 @@ class OauthAccessTokenResolverTest extends BaseTest {
         connection.setSessionInfoId(SESSION_INFO_ID);
         connection.setLastUsedAt(new Date());
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
 
         Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(TOKEN);
 
@@ -91,6 +96,19 @@ class OauthAccessTokenResolverTest extends BaseTest {
     void should_refuse_a_token_whose_connection_was_revoked() {
         when(oauthTokenHelper.parseAccessToken(TOKEN)).thenReturn(Optional.of(parsedToken()));
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.empty());
+
+        Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(TOKEN);
+
+        assertThat(resolved).isEmpty();
+        verify(oauthConnectionService, never()).touch(anyString());
+    }
+
+    @Test
+    void should_refuse_a_token_of_a_deleted_account() {
+        OauthConnectionDto connection = buildConnection();
+        when(oauthTokenHelper.parseAccessToken(TOKEN)).thenReturn(Optional.of(parsedToken()));
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(false);
 
         Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(TOKEN);
 
@@ -114,6 +132,7 @@ class OauthAccessTokenResolverTest extends BaseTest {
         OauthConnectionDto connection = buildConnection();
         connection.setLastUsedAt(new Date());
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
 
         oauthAccessTokenResolver.resolve(TOKEN);
 
@@ -126,6 +145,7 @@ class OauthAccessTokenResolverTest extends BaseTest {
         OauthConnectionDto connection = buildConnection();
         connection.setLastUsedAt(DateHelper.substractMinutes(DateHelper.now(), 6));
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
 
         oauthAccessTokenResolver.resolve(TOKEN);
 
@@ -137,6 +157,7 @@ class OauthAccessTokenResolverTest extends BaseTest {
         when(oauthTokenHelper.parseAccessToken(TOKEN)).thenReturn(Optional.of(parsedToken()));
         OauthConnectionDto connection = buildConnection();
         when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
 
         oauthAccessTokenResolver.resolve(TOKEN);
 

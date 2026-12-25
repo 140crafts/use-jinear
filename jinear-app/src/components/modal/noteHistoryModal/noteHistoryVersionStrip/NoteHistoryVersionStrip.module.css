@@ -73,6 +73,14 @@
     color: var(--c-secondary);
 }
 
+.viaClient {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--c-secondary-shade-0);
+}
+
 .times {
     display: flex;
     align-items: center;

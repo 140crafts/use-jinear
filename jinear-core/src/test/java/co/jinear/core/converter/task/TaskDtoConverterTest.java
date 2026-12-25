@@ -202,10 +202,15 @@ class TaskDtoConverterTest extends BaseTest {
 
     @Test
     void should_map_relation() {
+        Media taskOwnerMedia = new Media();
+        Media taskAssigneeMedia = new Media();
         Task task = buildTask();
+        task.setOwner(buildAccount("account-owner", "owner", taskOwnerMedia));
+        task.setAssignedToAccount(buildAccount("account-member", "member", taskAssigneeMedia));
         Task relatedTask = new Task();
         relatedTask.setTaskId(RELATED_TASK_ID);
         relatedTask.setTitle("Parent task");
+        relatedTask.setOwner(buildAccountWithoutProfilePicture("account-parent-owner", "parent-owner"));
         TaskRelation taskRelation = new TaskRelation();
         taskRelation.setTaskRelationId("relation-1");
         taskRelation.setTaskId(TASK_ID);
@@ -214,12 +219,25 @@ class TaskDtoConverterTest extends BaseTest {
         taskRelation.setTask(task);
         taskRelation.setRelatedTask(relatedTask);
 
+        AccessibleMediaDto taskOwnerPicture = new AccessibleMediaDto();
+        AccessibleMediaDto taskAssigneePicture = new AccessibleMediaDto();
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(taskOwnerMedia)).thenReturn(taskOwnerPicture);
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(taskAssigneeMedia)).thenReturn(taskAssigneePicture);
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(null)).thenReturn(null);
+
         TaskRelationDto taskRelationDto = taskDtoConverter.map(taskRelation);
 
         assertRelationToParentTask(taskRelationDto);
         assertThat(taskRelationDto.getTask().getTaskId()).isEqualTo(TASK_ID);
         assertThat(taskRelationDto.getTask().getTitle()).isEqualTo("Write release notes");
         assertThat(taskRelationDto.getTask().getTeamTagNo()).isEqualTo(12);
+        assertThat(taskRelationDto.getTask().getOwner().getUsername()).isEqualTo("owner");
+        assertThat(taskRelationDto.getTask().getOwner().getProfilePicture()).isSameAs(taskOwnerPicture);
+        assertThat(taskRelationDto.getTask().getAssignedToAccount().getUsername()).isEqualTo("member");
+        assertThat(taskRelationDto.getTask().getAssignedToAccount().getProfilePicture()).isSameAs(taskAssigneePicture);
+        assertThat(taskRelationDto.getRelatedTask().getOwner().getUsername()).isEqualTo("parent-owner");
+        assertThat(taskRelationDto.getRelatedTask().getOwner().getProfilePicture()).isNull();
+        assertThat(taskRelationDto.getRelatedTask().getAssignedToAccount()).isNull();
         verify(taskUrlConverter).fillUrl(taskRelationDto.getTask());
         verify(taskUrlConverter).fillUrl(taskRelationDto.getRelatedTask());
     }
@@ -263,6 +281,15 @@ class TaskDtoConverterTest extends BaseTest {
         account.setAccountId(accountId);
         account.setUsername(accountUsername);
         account.setAccountProfileMedia(accountProfileMedia);
+        return account;
+    }
+
+    private Account buildAccountWithoutProfilePicture(String accountId, String username) {
+        Username accountUsername = new Username();
+        accountUsername.setUsername(username);
+        Account account = new Account();
+        account.setAccountId(accountId);
+        account.setUsername(accountUsername);
         return account;
     }
 

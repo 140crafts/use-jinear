@@ -9,8 +9,10 @@ import co.jinear.core.service.material.MaterialFtsRefreshService;
 import co.jinear.core.service.material.MaterialRetrieveService;
 import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.media.MediaRetrieveService;
+import co.jinear.core.service.media.MediaUploadActivityService;
 import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
 import co.jinear.core.service.mcp.analytics.McpRetentionService;
+import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
@@ -31,6 +33,7 @@ public class ScheduledJobManager {
 
     private final MediaRetrieveService mediaRetrieveService;
     private final MediaOperationService mediaOperationService;
+    private final MediaUploadActivityService mediaUploadActivityService;
     private final ProjectDomainCnameOperatorService projectDomainCnameOperatorService;
     private final MaterialRetrieveService materialRetrieveService;
     private final ReminderProcessManager reminderProcessManager;
@@ -40,6 +43,7 @@ public class ScheduledJobManager {
     private final McpRetentionService mcpRetentionService;
     private final OauthRetentionService oauthRetentionService;
     private final InstanceReportSendManager instanceReportSendManager;
+    private final NoteMentionNotifyService noteMentionNotifyService;
 
     @Async
     @Scheduled(fixedRate = 1440, initialDelay = 10, timeUnit = TimeUnit.MINUTES)
@@ -102,7 +106,8 @@ public class ScheduledJobManager {
         log.info("Waiting for upload medias retrieved. Total waiting: {}, Currently processing size: {}", mediaPage.getTotalElements(), mediaPage.getSize());
         mediaPage.forEach(media -> {
             try {
-                mediaOperationService.checkExistenceAndUpdateStatus(media);
+                mediaOperationService.checkExistenceAndUpdateStatus(media.getMediaId())
+                        .ifPresent(mediaUploadActivityService::initializeUploadCompletedActivityOfOwner);
             } catch (Exception e) {
                 log.error("Check existence and update status has failed.", e);
             }
@@ -130,6 +135,12 @@ public class ScheduledJobManager {
     public void processUpcomingReminders() {
         log.info("Process upcoming reminders has started.");
         reminderProcessManager.remindUpcomingJobs();
+    }
+
+    @Async
+    @Scheduled(fixedRate = 15, timeUnit = TimeUnit.SECONDS)
+    public void notifyPendingNoteMentions() {
+        noteMentionNotifyService.notifyPendingMentionsOfNotesNotBeingEdited();
     }
 
     @Async

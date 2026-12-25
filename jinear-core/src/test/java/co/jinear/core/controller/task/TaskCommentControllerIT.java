@@ -8,7 +8,9 @@ import co.jinear.core.model.response.task.TaskCommentResponse;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
@@ -32,6 +34,9 @@ class TaskCommentControllerIT extends BaseIT {
     private static final String OTHER_TASK_COMMENT_ID = "it-comment-other";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String QUOTE_COMMENT_DIFFERENT_TASK_ERROR_CODE = "18401";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_add_comment_to_task() {
@@ -58,6 +63,21 @@ class TaskCommentControllerIT extends BaseIT {
         assertThat(commentIds).containsExactly(OWNER_COMMENT_ID, MEMBER_COMMENT_ID, commentDto.getCommentId());
         assertThat(lastCommentText).contains("Ship it");
         assertThat(lastCommentRelatedObjectId).isEqualTo(commentDto.getCommentId());
+        String ownerSessionId = jdbcTemplate.queryForObject("SELECT owner_session_id FROM comment WHERE comment_id = ?", String.class, commentDto.getCommentId());
+        assertThat(ownerSessionId).isEqualTo("session-of-" + MEMBER_ACCOUNT_ID);
+    }
+
+    @Test
+    void should_show_the_client_name_only_on_a_comment_written_by_a_connected_client() {
+        jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-comment-session', ?, 'OAUTH_CONNECTION', 'Claude', CURRENT_TIMESTAMP)", OWNER_ACCOUNT_ID);
+        jdbcTemplate.update("UPDATE comment SET owner_session_id = 'it-comment-session' WHERE comment_id = ?", OWNER_COMMENT_ID);
+
+        DocumentContext commentsJson = listComments();
+
+        List<String> clientNames = commentsJson.read("$.data.content[*].viaClientName");
+        List<String> commentIdsWithClientName = commentsJson.read("$.data.content[?(@.viaClientName)].commentId");
+        assertThat(clientNames).containsExactly("Claude");
+        assertThat(commentIdsWithClientName).containsExactly(OWNER_COMMENT_ID);
     }
 
     @Test
@@ -207,6 +227,13 @@ class TaskCommentControllerIT extends BaseIT {
         Map<String, Object> deletedComment = commentsJson.read("$.data.content[1]");
         assertThat(commentIds).containsExactly(OWNER_COMMENT_ID, MEMBER_COMMENT_ID);
         assertThat(deletedComment).containsKey("passiveId").doesNotContainKey("richText");
+        Map<String, Object> activity = jdbcTemplate.queryForMap("select team_id, performed_by, performed_by_session_id, related_object_id, old_state from workspace_activity where task_id = ? and activity_type = 'TASK_COMMENT_DELETED'", TASK_ID);
+        assertThat(activity)
+                .containsEntry("team_id", "it-team")
+                .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
+                .containsEntry("related_object_id", TASK_ID)
+                .containsEntry("old_state", MEMBER_COMMENT_ID);
     }
 
     @Test

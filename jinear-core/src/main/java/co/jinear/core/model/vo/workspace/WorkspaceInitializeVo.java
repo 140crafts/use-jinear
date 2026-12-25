@@ -12,6 +12,7 @@ import lombok.ToString;
 @ToString
 public class WorkspaceInitializeVo {
     private String ownerId;
+    private String ownerSessionId;
     private String title;
     private String description;
     private String handle;

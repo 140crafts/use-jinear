@@ -7,5 +7,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface InitializeTaskCommentVoConverter {
 
-    InitializeTaskCommentVo convert(InitializeTaskCommentRequest initializeTaskCommentRequest, String ownerId);
+    InitializeTaskCommentVo convert(InitializeTaskCommentRequest initializeTaskCommentRequest, String ownerId, String ownerSessionId);
 }

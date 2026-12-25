@@ -1,0 +1,38 @@
+@use "../../../styles/breakpoints.scss" as *;
+
+.container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-style: solid;
+  border-color: var(--c-primary-shade-1-op025);
+  border-radius: var(--border-radius);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+@media (max-width: $tablet) {
+  .container {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    contain: inline-size;
+  }
+
+  .container > * {
+    flex-shrink: 0;
+  }
+}
+
+.photoInput {
+  display: none;
+}
+.divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.125rem 0.25rem;
+  background-color: var(--c-primary-shade-1);
+  flex: 0 0 auto;
+}

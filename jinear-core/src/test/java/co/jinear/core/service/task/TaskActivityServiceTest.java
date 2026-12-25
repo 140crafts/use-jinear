@@ -2,11 +2,15 @@ package co.jinear.core.service.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.reminder.ReminderDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.TaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskCollaboratorDto;
 import co.jinear.core.model.dto.task.TaskDto;
+import co.jinear.core.model.dto.task.TaskReminderDto;
+import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
@@ -40,6 +44,8 @@ class TaskActivityServiceTest extends BaseTest {
     private static final String BOARD_ID = "board-1";
     private static final String MEDIA_ID = "media-1";
     private static final String COMMENT_ID = "comment-1";
+    private static final String REMINDER_ID = "reminder-1";
+    private static final String OTHER_REMINDER_ID = "reminder-2";
     private static final ZonedDateTime OLD_DATE = ZonedDateTime.parse("2026-12-08T09:30:00+03:00");
     private static final ZonedDateTime NEW_DATE = ZonedDateTime.parse("2026-12-11T18:00:00Z");
 
@@ -428,6 +434,68 @@ class TaskActivityServiceTest extends BaseTest {
         assertNotified(taskDto, WorkspaceActivityType.ATTACHMENT_DELETED);
     }
 
+    @Test
+    void should_create_comment_deleted_activity_with_comment_id_and_not_notify_subscribers() {
+        TaskDto taskDto = buildTask();
+
+        taskActivityService.initializeTaskCommentDeletedActivity(PERFORMED_BY, SESSION_ID, taskDto, COMMENT_ID);
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_COMMENT_DELETED, COMMENT_ID, null);
+        verifyNoInteractions(taskReachOutService);
+    }
+
+    @Test
+    void should_create_attachment_visibility_changed_activity_with_old_and_new_visibility_and_not_notify_subscribers() {
+        TaskDto taskDto = buildTask();
+        MediaDto mediaDtoBeforeChange = buildMedia(MediaVisibilityType.PRIVATE);
+
+        taskActivityService.initializeTaskAttachmentVisibilityChangedActivity(PERFORMED_BY, SESSION_ID, taskDto, mediaDtoBeforeChange, MediaVisibilityType.PUBLIC);
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertActivity(workspaceActivityCreateVo, MEDIA_ID, WorkspaceActivityType.ATTACHMENT_VISIBILITY_CHANGED, "PRIVATE", "PUBLIC");
+        verifyNoInteractions(taskReachOutService);
+    }
+
+    @Test
+    void should_not_create_attachment_visibility_changed_activity_when_visibility_is_the_same() {
+        TaskDto taskDto = buildTask();
+        MediaDto mediaDtoBeforeChange = buildMedia(MediaVisibilityType.PUBLIC);
+
+        taskActivityService.initializeTaskAttachmentVisibilityChangedActivity(PERFORMED_BY, SESSION_ID, taskDto, mediaDtoBeforeChange, MediaVisibilityType.PUBLIC);
+
+        verifyNoInteractions(workspaceActivityService, taskReachOutService);
+    }
+
+    @Test
+    void should_create_one_reminder_initialized_activity_for_each_reminder_and_not_notify_subscribers() {
+        TaskDto taskDto = buildTask();
+        ReminderDto reminderDto = buildReminder(REMINDER_ID);
+        ReminderDto otherReminderDto = buildReminder(OTHER_REMINDER_ID);
+        List<ReminderDto> reminderDtos = List.of(reminderDto, otherReminderDto);
+
+        taskActivityService.initializeTaskRemindersInitializedActivities(PERFORMED_BY, SESSION_ID, taskDto, reminderDtos);
+
+        verify(workspaceActivityService, times(2)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
+        List<WorkspaceActivityCreateVo> workspaceActivityCreateVos = workspaceActivityCreateVoCaptor.getAllValues();
+        assertActivity(workspaceActivityCreateVos.getFirst(), REMINDER_ID, WorkspaceActivityType.TASK_REMINDER_INITIALIZED, null, null);
+        assertActivity(workspaceActivityCreateVos.getLast(), OTHER_REMINDER_ID, WorkspaceActivityType.TASK_REMINDER_INITIALIZED, null, null);
+        verifyNoInteractions(taskReachOutService);
+    }
+
+    @Test
+    void should_create_reminder_removed_activity_related_to_reminder_and_not_notify_subscribers() {
+        TaskDto taskDto = buildTask();
+        TaskReminderDto taskReminderDto = new TaskReminderDto();
+        taskReminderDto.setReminderId(REMINDER_ID);
+
+        taskActivityService.initializeTaskReminderRemovedActivity(PERFORMED_BY, SESSION_ID, taskDto, taskReminderDto);
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertActivity(workspaceActivityCreateVo, REMINDER_ID, WorkspaceActivityType.TASK_REMINDER_REMOVED, null, null);
+        verifyNoInteractions(taskReachOutService);
+    }
+
     private WorkspaceActivityCreateVo captureActivity() {
         verify(workspaceActivityService).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
         return workspaceActivityCreateVoCaptor.getValue();
@@ -454,6 +522,7 @@ class TaskActivityServiceTest extends BaseTest {
         assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
         assertThat(workspaceActivityCreateVo.getTaskId()).isEqualTo(TASK_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
+        assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(relatedObjectId);
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(workspaceActivityType);
         assertThat(workspaceActivityCreateVo.getOldState()).isEqualTo(oldState);
@@ -466,6 +535,19 @@ class TaskActivityServiceTest extends BaseTest {
         taskDto.setWorkspaceId(WORKSPACE_ID);
         taskDto.setTeamId(TEAM_ID);
         return taskDto;
+    }
+
+    private MediaDto buildMedia(MediaVisibilityType mediaVisibilityType) {
+        MediaDto mediaDto = new MediaDto();
+        mediaDto.setMediaId(MEDIA_ID);
+        mediaDto.setVisibility(mediaVisibilityType);
+        return mediaDto;
+    }
+
+    private ReminderDto buildReminder(String reminderId) {
+        ReminderDto reminderDto = new ReminderDto();
+        reminderDto.setReminderId(reminderId);
+        return reminderDto;
     }
 
     private RichTextDto buildRichText(String richTextId) {

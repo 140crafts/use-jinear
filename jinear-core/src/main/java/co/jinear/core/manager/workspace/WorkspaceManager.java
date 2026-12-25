@@ -141,7 +141,8 @@ public class WorkspaceManager {
     }
 
     private WorkspaceDto initializeWorkspace(WorkspaceInitializeRequest workspaceInitializeRequest, String accountId) {
-        WorkspaceInitializeVo workspaceInitializeVo = workspaceInitializeVoConverter.map(workspaceInitializeRequest, accountId);
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        WorkspaceInitializeVo workspaceInitializeVo = workspaceInitializeVoConverter.map(workspaceInitializeRequest, accountId, currentAccountSessionId);
         workspaceInitializeVo.setAppendRandomStrOnCollision(Boolean.FALSE);
         setHandleIfNotProvided(workspaceInitializeVo);
         return workspaceInitializeService.initializeWorkspace(workspaceInitializeVo);

@@ -1,6 +1,7 @@
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {openDemoBrowser} from "../browser/demoBrowser";
+import {PHONE_IMAGE_VARIANT_WIDTHS} from "../capture/imageVariants";
 import {capturePageImageVariants} from "../capture/pageCapture";
 import {loadProfile, parsePipelineArguments, readSeedResult, requireEnvironment, runCommand, SITE_ASSETS_FOLDER} from "../pipelineEnvironment";
 import {mcpCallLogFileOf} from "./mcpClient";
@@ -9,7 +10,6 @@ const MCP_RESULT_IMAGE_NAME = "mcp-note";
 const MCP_RESULT_PHONE_IMAGE_NAME = "mcp-note-phone";
 const PHONE_VIEWPORT = {width: 390, height: 844};
 const PHONE_IMAGE_CLIP = {x: 0, y: 0, width: 390, height: 705};
-const PHONE_IMAGE_VARIANT_WIDTHS = [480, 780];
 const NOTE_BODY_SELECTOR = ".ProseMirror";
 const NOTE_BODY_TOP_PIXELS = 200;
 

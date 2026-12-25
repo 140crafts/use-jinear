@@ -17,4 +17,6 @@ public class RichTextVersionDto extends BaseDto {
     private String accountId;
     @Nullable
     private PlainAccountProfileDto account;
+    @Nullable
+    private String viaClientName;
 }

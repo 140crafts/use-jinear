@@ -1,11 +1,13 @@
 package co.jinear.core.manager.account;
 
 import co.jinear.core.model.dto.account.AccountDeleteEligibilityDto;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountDeletionEligibilityResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountDeleteService;
 import co.jinear.core.service.account.AccountLogoutService;
+import co.jinear.core.service.session.AccountAccessEndService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ public class AccountDeleteManager {
     private final SessionInfoService sessionInfoService;
     private final AccountDeleteService accountDeleteService;
     private final AccountLogoutService accountLogoutService;
+    private final AccountAccessEndService accountAccessEndService;
 
     public BaseResponse sendAccountDeleteEmail() {
         String accountId = sessionInfoService.currentAccountId();
@@ -40,6 +43,7 @@ public class AccountDeleteManager {
         log.info("Confirm account delete has started.");
         String currentAccountId = sessionInfoService.currentAccountId();
         accountDeleteService.confirmDelete(token, currentAccountId);
+        accountAccessEndService.endAllBrowserSessionsAndConnections(currentAccountId, SessionEndReason.ACCOUNT_DELETED);
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         accountLogoutService.logout(currentAccountId, currentAccountSessionId, request, response);
         return new BaseResponse();
@@ -49,6 +53,7 @@ public class AccountDeleteManager {
         log.info("Delete without confirmation has started.");
         String currentAccountId = sessionInfoService.currentAccountId();
         accountDeleteService.validateEligibilityAndAnonymize(currentAccountId);
+        accountAccessEndService.endAllBrowserSessionsAndConnections(currentAccountId, SessionEndReason.ACCOUNT_DELETED);
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         accountLogoutService.logout(currentAccountId, currentAccountSessionId, request, response);
         return new BaseResponse();

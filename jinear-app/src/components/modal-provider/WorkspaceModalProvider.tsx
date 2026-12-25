@@ -1,5 +1,6 @@
 import ErrorBoundary from "@/components/error-boundary/ErrorBoundary";
-import MenuMoreActionModal from "@/components/modal/menuMoreActionModal/MenuMoreActionModal";
+import TourModal from "@/components/modal/tourModal/TourModal";
+import WhatsNewModal from "@/components/modal/whatsNewModal/WhatsNewModal";
 import React from "react";
 import MaterialAccessModal from "@/components/modal/materialAccessModal/MaterialAccessModal.tsx";
 import MaterialFolderPickerModal from "@/components/modal/materialFolderPickerModal/MaterialFolderPickerModal.tsx";
@@ -7,9 +8,7 @@ import ShareWorkspaceEventsModal from "@/components/modal/shareWorkspaceEventsMo
 import CalendarExternalEventViewModal
     from "@/components/modal/calendarExternalEventViewModal/CalendarExternalEventViewModal.tsx";
 import NewMailIntegrationModal from "@/components/modal/newMailIntegrationModal/NewMailIntegrationModal.tsx";
-import WorkspaceSwitchModal from "@/components/modal/workspaceSwitchModal/WorkspaceSwitchModal.tsx";
 import AccountProfileModal from "@/components/modal/accountProfileModal/AccountProfileModal.tsx";
-import McpSettingsModal from "@/components/modal/mcpSettingsModal/McpSettingsModal.tsx";
 import TaskOverviewModal from "@/components/modal/taskOverviewModal/TaskOverviewModal.tsx";
 import NotificationPermissionModal
     from "@/components/modal/notificationPermissionModal/NotificationPermissionModal.tsx";
@@ -53,6 +52,7 @@ import NoteTagPickerModal from "@/components/modal/noteTagPickerModal/NoteTagPic
 import NoteHistoryModal from "@/components/modal/noteHistoryModal/NoteHistoryModal.tsx";
 import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditorModal/TaskCustomFieldEditorModal";
 import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
+import IconAndColorPickerModal from "@/components/modal/iconAndColorPickerModal/IconAndColorPickerModal";
 import TaskContextMenu from "@/components/taskContextMenu/TaskContextMenu.tsx";
 
 interface WorkspaceModalProviderProps {
@@ -60,16 +60,13 @@ interface WorkspaceModalProviderProps {
 
 const workspaceModals: any = (
     <>
-        <MenuMoreActionModal/>
         <MaterialAccessModal/>
         <MaterialFolderPickerModal/>
 
         <ShareWorkspaceEventsModal/>
         <CalendarExternalEventViewModal/>
         <NewMailIntegrationModal/>
-        <WorkspaceSwitchModal/>
         <AccountProfileModal/>
-        <McpSettingsModal/>
         <TaskOverviewModal/>
         <NotificationPermissionModal/>
         <AddMemberToTeamModal/>
@@ -106,8 +103,11 @@ const workspaceModals: any = (
         <NoteHistoryModal/>
         <TaskCustomFieldEditorModal/>
         <TaskCustomFieldOptionPickerModal/>
+        <IconAndColorPickerModal/>
 
         <PasswordChangeModal/>
+        <WhatsNewModal/>
+        <TourModal/>
         <UploadStatusModal/>
         <TaskContextMenu/>
 

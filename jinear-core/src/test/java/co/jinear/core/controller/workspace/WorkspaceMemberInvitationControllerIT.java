@@ -45,6 +45,8 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
     private static final String EXCEEDS_TIER_LIMITS_ERROR_CODE = "14100";
     private static final String INVITATION_TOKEN_QUERY = "SELECT t.unique_token FROM token t JOIN workspace_invitation wi ON t.related_object = wi.workspace_invitation_id WHERE wi.workspace_id = ? AND wi.email = ?";
     private static final String INVITATION_STATUS_QUERY = "SELECT status FROM workspace_invitation WHERE workspace_invitation_id = ?";
+    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -147,6 +149,54 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
         Map<String, Object> displayPreference = jdbcTemplate.queryForMap("SELECT preferred_workspace_id, preferred_team_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL", OUTSIDER_ACCOUNT_ID);
         assertThat(displayPreference.get("preferred_workspace_id")).isEqualTo(WORKSPACE_ID);
         assertThat(displayPreference.get("preferred_team_id")).isEqualTo(TEAM_ID);
+        Map<String, Object> workspaceMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "WORKSPACE_MEMBER_JOINED");
+        assertThat(workspaceMemberActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", OUTSIDER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "ADMIN");
+        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "TEAM_MEMBER_JOINED");
+        assertThat(teamMemberActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("performed_by", OUTSIDER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "MEMBER");
+    }
+
+    @Test
+    void should_accept_invitation_without_session_and_write_activities_without_session_id() {
+        WorkspaceMemberInvitationRespondRequest request = buildRespondRequest(GUEST_INVITATION_TOKEN, Boolean.TRUE);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(INVITATION_BASE_URL + "/respond")
+                .headers(headers -> headers.addAll(buildGuestHeaders()))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        String guestAccountId = jdbcTemplate.queryForObject("SELECT account_id FROM account WHERE email = ?", String.class, GUEST_EMAIL);
+        Map<String, Object> workspaceMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, guestAccountId, "WORKSPACE_MEMBER_JOINED");
+        assertThat(workspaceMemberActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", null)
+                .containsEntry("performed_by", guestAccountId)
+                .containsEntry("performed_by_session_id", null)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "MEMBER");
+        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, guestAccountId, "TEAM_MEMBER_JOINED");
+        assertThat(teamMemberActivity)
+                .containsEntry("workspace_id", WORKSPACE_ID)
+                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("performed_by", guestAccountId)
+                .containsEntry("performed_by_session_id", null)
+                .containsEntry("old_state", null)
+                .containsEntry("new_state", "MEMBER");
     }
 
     @Test
@@ -197,6 +247,8 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
         assertThat(invitationStatus).isEqualTo(WorkspaceInvitationStatusType.DECLINED.getValue());
         Integer workspaceMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM workspace_member WHERE workspace_id = ?", Integer.class, WORKSPACE_ID);
         assertThat(workspaceMemberCount).isEqualTo(2);
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
     }
 
     @Test

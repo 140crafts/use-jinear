@@ -4,12 +4,15 @@ import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.response.BaseResponse;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,6 +32,12 @@ class MaterialAccessControllerIT extends BaseIT {
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String NOT_VALID_ERROR_CODE = "003";
+    private static final String ACCESS_ACCOUNT_NOT_A_MEMBER_ERROR_CODE = "14012";
+    private static final String MATERIAL_ACTIVITY_SQL = "select performed_by, performed_by_session_id, related_object_id from workspace_activity where material_id = ? and activity_type = ?";
+    private static final String MATERIAL_ACTIVITY_TYPES_SQL = "select activity_type from workspace_activity where material_id = ?";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void should_retrieve_access_list_oldest_first() {
@@ -49,6 +58,11 @@ class MaterialAccessControllerIT extends BaseIT {
         List<String> accountIds = JsonPath.read(accessListResult.getResponseBody().toString(), ACCESS_ACCOUNT_IDS_PATH);
         assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
         assertThat(retrieveResult.getStatus()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, RESTRICTED_FOLDER_ID, "MATERIAL_ACCESS_GIVEN");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
+                .containsEntry("related_object_id", MEMBER_ACCOUNT_ID);
     }
 
     @Test
@@ -61,6 +75,19 @@ class MaterialAccessControllerIT extends BaseIT {
         assertThat(secondResult.getStatus()).isEqualTo(HttpStatus.OK);
         List<String> accountIds = JsonPath.read(accessListResult.getResponseBody().toString(), ACCESS_ACCOUNT_IDS_PATH);
         assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
+        assertThat(jdbcTemplate.queryForList(MATERIAL_ACTIVITY_TYPES_SQL, String.class, RESTRICTED_FOLDER_ID)).containsExactly("MATERIAL_ACCESS_GIVEN");
+    }
+
+    @Test
+    void should_refuse_giving_access_to_an_account_outside_the_workspace() {
+        EntityExchangeResult<BaseResponse> result = giveAccess(OWNER_ACCOUNT_ID, RESTRICTED_FOLDER_ID, OUTSIDER_ACCOUNT_ID);
+        EntityExchangeResult<JsonNode> accessListResult = retrieveAccessList(OWNER_ACCOUNT_ID, RESTRICTED_FOLDER_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(ACCESS_ACCOUNT_NOT_A_MEMBER_ERROR_CODE);
+        List<String> accountIds = JsonPath.read(accessListResult.getResponseBody().toString(), ACCESS_ACCOUNT_IDS_PATH);
+        assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID);
+        assertThat(jdbcTemplate.queryForList(MATERIAL_ACTIVITY_TYPES_SQL, String.class, RESTRICTED_FOLDER_ID)).isEmpty();
     }
 
     @Test
@@ -84,6 +111,10 @@ class MaterialAccessControllerIT extends BaseIT {
         List<String> accountIds = JsonPath.read(accessListResult.getResponseBody().toString(), ACCESS_ACCOUNT_IDS_PATH);
         assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID);
         assertThat(retrieveResult.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, SHARED_FOLDER_ID, "MATERIAL_ACCESS_REVOKED");
+        assertThat(activity)
+                .containsEntry("performed_by", OWNER_ACCOUNT_ID)
+                .containsEntry("related_object_id", MEMBER_ACCOUNT_ID);
     }
 
     @Test

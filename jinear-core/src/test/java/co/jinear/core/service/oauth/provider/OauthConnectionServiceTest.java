@@ -6,9 +6,11 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.entity.oauth.OauthConnection;
 import co.jinear.core.model.enumtype.auth.ProviderType;
+import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.repository.oauth.OauthConnectionRepository;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.session.SessionInfoUpdateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +43,8 @@ class OauthConnectionServiceTest extends BaseTest {
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
+    private SessionInfoUpdateService sessionInfoUpdateService;
+    @Mock
     private PassiveService passiveService;
     @Mock
     private OauthDtoConverter oauthDtoConverter;
@@ -53,6 +57,7 @@ class OauthConnectionServiceTest extends BaseTest {
                 oauthConnectionRepository,
                 oauthScopeService,
                 sessionInfoService,
+                sessionInfoUpdateService,
                 passiveService,
                 oauthDtoConverter
         );
@@ -97,6 +102,7 @@ class OauthConnectionServiceTest extends BaseTest {
         assertThat(existing.getClientName()).isEqualTo("Claude renamed");
         assertThat(existing.getSessionInfoId()).isEqualTo(SESSION_INFO_ID);
         verify(sessionInfoService, never()).initialize(any(ProviderType.class), any(String.class));
+        verify(sessionInfoUpdateService).updateOauthConnection(SESSION_INFO_ID, CONNECTION_ID, "Claude renamed");
     }
 
     @Test
@@ -178,6 +184,7 @@ class OauthConnectionServiceTest extends BaseTest {
     @Test
     void should_revoke_a_connection_with_a_passive_record_of_its_owner() {
         OauthConnection stored = buildConnection();
+        stored.setSessionInfoId(SESSION_INFO_ID);
         when(oauthConnectionRepository.findByOauthConnectionIdAndPassiveIdIsNull(CONNECTION_ID)).thenReturn(Optional.of(stored));
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn("passive-1");
 
@@ -186,6 +193,7 @@ class OauthConnectionServiceTest extends BaseTest {
         assertThat(passiveId).isEqualTo("passive-1");
         assertThat(stored.getPassiveId()).isEqualTo("passive-1");
         verify(oauthConnectionRepository).save(stored);
+        verify(sessionInfoUpdateService).endSessions(ACCOUNT_ID, List.of(SESSION_INFO_ID), SessionEndReason.CONNECTION_REVOKED);
     }
 
     @Test

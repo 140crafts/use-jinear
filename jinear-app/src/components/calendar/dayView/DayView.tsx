@@ -1,93 +1,128 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import CircularLoading from "@/components/circularLoading/CircularLoading";
-import {queryStateArrayParser, queryStateShortDateParser, useQueryState} from "@/hooks/useQueryState";
-import {useWorkspaceFirstTeam} from "@/hooks/useWorkspaceFirstTeam";
+import {queryStateShortDateParser, useQueryState} from "@/hooks/useQueryState";
+import useWindowSize from "@/hooks/useWindowSize";
+import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastSelectedTeamOrFirstTeam";
 import type {WorkspaceDto} from "@/model/be/jinear-core";
-import {useFilterCalendarEventsQuery} from "@/store/api/calendarEventApi";
 import {popNewTaskModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
-import {endOfDay, startOfDay} from "date-fns";
+import {format, startOfDay} from "date-fns";
 import useTranslation from "@/locales/useTranslation";
 import React, {useMemo} from "react";
-import {computeWeekViewPeriod, isTaskDatesIntersect} from "../calendarUtils";
-import styles from "./DayView.module.css";
-import TaskList from "./taskList/TaskList";
+import {IoAdd} from "react-icons/io5";
+import {computeWeekViewPeriod, filterEventsThatIntersectDay} from "../calendarUtils";
+import DayspanTimelyView from "../common/dayspanTimelyView/DayspanTimelyView";
+import {useFilteredCalendarEvents} from "../common/useFilteredCalendarEvents";
+import {useGhostEvent} from "../context/CalendarContext";
+import DayAgenda from "./dayAgenda/DayAgenda";
+import styles from "./DayView.module.scss";
+import WeekAgenda from "./weekAgenda/WeekAgenda";
 import WeekDays from "./weekDays/WeekDays";
 
 interface DayViewProps {
     workspace: WorkspaceDto;
 }
 
-const EMPTY_ARRAY: string[] = [];
-
 const DayView: React.FC<DayViewProps> = ({workspace}) => {
-    const {t} = useTranslation();
+    const {t, dateFnsLocale} = useTranslation();
     const dispatch = useAppDispatch();
+    const ghostEvent = useGhostEvent();
+    const {isTablet, width: windowWidth} = useWindowSize();
+    const isWindowWidthMeasured = windowWidth !== undefined;
     const defaultDate = useMemo(() => startOfDay(new Date()), []);
     const viewingDate = useQueryState<Date>("viewingDate", queryStateShortDateParser) || defaultDate;
-    const hiddenCalendars = useQueryState<string[]>("hiddenCalendars", queryStateArrayParser) || EMPTY_ARRAY;
-    const hiddenTeams = useQueryState<string[]>("hiddenTeams", queryStateArrayParser) || EMPTY_ARRAY;
-    const taskBoards = useQueryState<string[]>("taskBoards", queryStateArrayParser) || EMPTY_ARRAY;
-    const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser) || EMPTY_ARRAY;
-    const collaboratorIds = useQueryState<string[]>("collaboratorIds", queryStateArrayParser) || EMPTY_ARRAY;
-    const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser) || EMPTY_ARRAY;
+    const viewingDays = useMemo(() => [viewingDate], [viewingDate]);
 
-    const {periodStart, periodEnd, days} = useMemo(() => computeWeekViewPeriod(viewingDate), [viewingDate]);
+    const {periodStart, periodEnd, days: weekDays} = useMemo(() => computeWeekViewPeriod(viewingDate), [viewingDate]);
 
-    const workspacesFirstTeam = useWorkspaceFirstTeam(workspace?.workspaceId || "");
+    const lastSelectedTeamOrFirstTeam = useWorkspaceLastSelectedTeamOrFirstTeam(workspace?.workspaceId);
 
-    const {currentData: filterResponse, isFetching} = useFilterCalendarEventsQuery(
-        {
-            workspaceId: workspace?.workspaceId || "",
-            taskboardIds: taskBoards,
-            assigneeIds,
-            collaboratorIds,
-            workflowStatusIdList,
-            timespanStart: periodStart,
-            timespanEnd: periodEnd,
-        }
+    const {eventsOfVisibleTeamsAndCalendars, isFetching} = useFilteredCalendarEvents({
+        workspaceId: workspace?.workspaceId,
+        periodStart,
+        periodEnd
+    });
+
+    const viewingDayEvents = useMemo(
+        () => filterEventsThatIntersectDay(eventsOfVisibleTeamsAndCalendars, viewingDate),
+        [eventsOfVisibleTeamsAndCalendars, viewingDate]
     );
 
-    const viewingDayEvents = useMemo(() => {
-        const dateSpan = [startOfDay(viewingDate), endOfDay(viewingDate)];
-        return filterResponse?.data
-            .filter((val) => {
-                const lookUpSource = val.calendarEventSourceType == "TASK" ? hiddenTeams : hiddenCalendars;
-                const lookUpValue =
-                    val.calendarEventSourceType == "TASK"
-                        ? val.relatedTask?.teamId
-                        : val.externalCalendarSourceDto?.externalCalendarSourceId;
-                return lookUpSource.findIndex((value) => value == lookUpValue) == -1;
-            })
-            .filter((event) => isTaskDatesIntersect(event, dateSpan));
-    }, [filterResponse, viewingDate, hiddenTeams, hiddenCalendars]);
+    const eventCountsByDayTime = useMemo(
+        () => Object.fromEntries(weekDays.map((day) => [day.getTime(), filterEventsThatIntersectDay(eventsOfVisibleTeamsAndCalendars, day)?.length ?? 0])),
+        [weekDays, eventsOfVisibleTeamsAndCalendars]
+    );
 
-    const popNewTaskModalWithAssignedDatePreSelected = () => {
+    const eventCountLabel =
+        viewingDayEvents?.length == 1
+            ? t("calendarDayViewSingleEventCountLabel")
+            : t("calendarDayViewEventCountLabel").replace("${count}", `${viewingDayEvents?.length ?? 0}`);
+
+    const popNewTaskModalWithAssignedDatePreSelected = (assignedDate: Date) => {
         dispatch(popNewTaskModal({
             visible: true,
             workspace,
-            team: workspacesFirstTeam,
-            initialAssignedDate: viewingDate
+            team: lastSelectedTeamOrFirstTeam,
+            initialAssignedDate: assignedDate
         }));
     };
 
+    const popNewTaskModalWithViewingDatePreSelected = () => popNewTaskModalWithAssignedDatePreSelected(viewingDate);
+
     return (
         <div className={styles.container}>
-            <WeekDays days={days}/>
-            <div className={styles.actionContainer}>
-                <Button
-                    onClick={popNewTaskModalWithAssignedDatePreSelected}
-                    variant={ButtonVariants.filled}
-                    heightVariant={ButtonHeight.short}
-                >
-                    {t("calendarDayViewNewTaskButton")}
-                </Button>
-            </div>
-            <div className={styles.listContainer}>
-                {isFetching && filterResponse == null && <CircularLoading/>}
-                {viewingDayEvents &&
-                    <TaskList viewingDayEvents={viewingDayEvents} className={styles.taskList}/>}
-            </div>
+            <WeekDays days={weekDays} eventCountsByDayTime={eventCountsByDayTime}/>
+            {isTablet && isWindowWidthMeasured && (
+                <WeekAgenda
+                    key={periodStart.getTime()}
+                    workspace={workspace}
+                    periodStart={periodStart}
+                    periodEnd={periodEnd}
+                    days={weekDays}
+                    viewingDate={viewingDate}
+                    onNewTaskClick={popNewTaskModalWithAssignedDatePreSelected}
+                />
+            )}
+            {!isTablet && (
+                <>
+                    <div className={styles.dayTitleRow}>
+                        <div className={styles.dayTitle}>
+                            <h2 className={styles.weekday}>{format(viewingDate, "EEEE", {locale: dateFnsLocale})}</h2>
+                            <span className={styles.date}>{format(viewingDate, "d MMMM yyyy", {locale: dateFnsLocale})}</span>
+                            {!isFetching && !!viewingDayEvents?.length && <span className={styles.eventCount}>{eventCountLabel}</span>}
+                        </div>
+                        <Button
+                            onClick={popNewTaskModalWithViewingDatePreSelected}
+                            variant={ButtonVariants.filled}
+                            heightVariant={ButtonHeight.short}
+                            className={styles.newTaskButton}
+                        >
+                            <IoAdd/>
+                            {t("calendarDayViewNewTaskButton")}
+                        </Button>
+                    </div>
+                    <div className={styles.gridAndAgenda}>
+                        <div className={styles.grid}>
+                            <DayspanTimelyView
+                                workspace={workspace}
+                                ghostEvent={ghostEvent}
+                                viewingDate={viewingDate}
+                                periodStart={periodStart}
+                                periodEnd={periodEnd}
+                                days={viewingDays}
+                                withDayHeaders={false}
+                            />
+                        </div>
+                        <div className={styles.agenda}>
+                            <DayAgenda
+                                viewingDate={viewingDate}
+                                viewingDayEvents={viewingDayEvents}
+                                isFetching={isFetching}
+                                onNewTaskClick={popNewTaskModalWithViewingDatePreSelected}
+                            />
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 };

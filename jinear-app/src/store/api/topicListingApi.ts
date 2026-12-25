@@ -1,4 +1,9 @@
-import type { RetrieveTopicListRequest, TopicListingResponse, TopicSearchResponse } from "@/model/be/jinear-core";
+import type {
+  RetrieveTopicListRequest,
+  TopicListingResponse,
+  TopicSearchResponse,
+  TopicsGroupedByTeamIdResponse,
+} from "@/model/be/jinear-core";
 import { api } from "./api";
 
 interface ISearchTeamTopics {
@@ -42,11 +47,31 @@ export const topicListingApi = api.injectEndpoints({
         },
       ],
     }),
+    //
+    retrieveTopicsOfAccountActiveTeamsGroupedByTeamId: build.query<TopicsGroupedByTeamIdResponse, string>({
+      query: (workspaceId: string) => `v1/topic/list/team-memberships/${workspaceId}`,
+      providesTags: (_result, _err, workspaceId) => [
+        {
+          type: "v1/topic/list/team-memberships/{workspaceId}",
+          id: workspaceId,
+        },
+      ],
+    }),
   }),
 });
 
-export const { useRetrieveTeamTopicsQuery, useRetrieveExactTeamTopicsQuery, useSearchTeamTopicsQuery } = topicListingApi;
+export const {
+  useRetrieveTeamTopicsQuery,
+  useRetrieveExactTeamTopicsQuery,
+  useSearchTeamTopicsQuery,
+  useRetrieveTopicsOfAccountActiveTeamsGroupedByTeamIdQuery,
+} = topicListingApi;
 
 export const {
-  endpoints: { retrieveTeamTopics, retrieveExactTeamTopics, searchTeamTopics },
+  endpoints: {
+    retrieveTeamTopics,
+    retrieveExactTeamTopics,
+    searchTeamTopics,
+    retrieveTopicsOfAccountActiveTeamsGroupedByTeamId,
+  },
 } = topicListingApi;

@@ -29,12 +29,21 @@ interface StoredMcpAuthorization {
     expiresAtMillis: number;
 }
 
-const MCP_CLIENT_NAME = "Jinear media pipeline";
-const MCP_REDIRECT_URI = "http://localhost:8976/callback";
+export interface McpClientIdentity {
+    key: string;
+    name: string;
+    redirectUri: string;
+}
+
+const PIPELINE_CLIENT: McpClientIdentity = {key: "", name: "Jinear media pipeline", redirectUri: "http://localhost:8976/callback"};
+
+export const CLAUDE_CLIENT: McpClientIdentity = {key: "claude", name: "Claude", redirectUri: "https://claude.ai/api/mcp/auth_callback"};
+
 const MCP_SCOPES = ["workspace:read", "tasks:read", "tasks:write", "calendar:read", "notes:read", "notes:write", "files:read"];
 const TOKEN_EXPIRY_MARGIN_MILLIS = 60_000;
 
-const storedAuthorizationFileOf = (profile: PipelineProfile) => join(OUT_FOLDER, `mcp-authorization.${profile.name}.json`);
+const storedAuthorizationFileOf = (profile: PipelineProfile, client: McpClientIdentity) =>
+    join(OUT_FOLDER, `mcp-authorization.${[profile.name, client.key].filter((part) => part.length > 0).join(".")}.json`);
 
 export const mcpCallLogFileOf = (profile: PipelineProfile) => join(OUT_FOLDER, `mcp-calls.${profile.name}.jsonl`);
 
@@ -48,13 +57,13 @@ const readJsonOrThrow = async <TBody>(response: Response, description: string): 
     return JSON.parse(text) as TBody;
 };
 
-const registerClient = async (apiUrl: string) => {
+const registerClient = async (apiUrl: string, client: McpClientIdentity) => {
     const response = await fetch(`${apiUrl}/v1/oauth/register`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
-            client_name: MCP_CLIENT_NAME,
-            redirect_uris: [MCP_REDIRECT_URI],
+            client_name: client.name,
+            redirect_uris: [client.redirectUri],
             grant_types: ["authorization_code"],
             token_endpoint_auth_method: "none"
         })
@@ -63,12 +72,12 @@ const registerClient = async (apiUrl: string) => {
     return registration.client_id;
 };
 
-const consentRequestIdOf = async (apiUrl: string, clientId: string, codeChallenge: string) => {
+const consentRequestIdOf = async (apiUrl: string, client: McpClientIdentity, clientId: string, codeChallenge: string) => {
     const authorizeUrl = new URL(`${apiUrl}/v1/oauth/authorize`);
     authorizeUrl.search = new URLSearchParams({
         response_type: "code",
         client_id: clientId,
-        redirect_uri: MCP_REDIRECT_URI,
+        redirect_uri: client.redirectUri,
         scope: MCP_SCOPES.join(" "),
         state: base64UrlOf(randomBytes(12)),
         code_challenge: codeChallenge,
@@ -94,43 +103,43 @@ const authorizationCodeOf = async (apiUrl: string, login: DemoLogin, requestId: 
     return code;
 };
 
-const exchangeCodeForToken = async (apiUrl: string, clientId: string, code: string, codeVerifier: string) => {
+const exchangeCodeForToken = async (apiUrl: string, client: McpClientIdentity, clientId: string, code: string, codeVerifier: string) => {
     const response = await fetch(`${apiUrl}/v1/oauth/token`, {
         method: "POST",
         headers: {"Content-Type": "application/x-www-form-urlencoded"},
-        body: new URLSearchParams({grant_type: "authorization_code", code, redirect_uri: MCP_REDIRECT_URI, client_id: clientId, code_verifier: codeVerifier})
+        body: new URLSearchParams({grant_type: "authorization_code", code, redirect_uri: client.redirectUri, client_id: clientId, code_verifier: codeVerifier})
     });
     return readJsonOrThrow<{access_token: string; expires_in: number}>(response, "The token exchange");
 };
 
-const authorizeNewAccessToken = async (apiUrl: string, login: DemoLogin, reusableClientId: string | undefined): Promise<StoredMcpAuthorization> => {
-    const clientId = reusableClientId ?? await registerClient(apiUrl);
+const authorizeNewAccessToken = async (apiUrl: string, client: McpClientIdentity, login: DemoLogin, reusableClientId: string | undefined): Promise<StoredMcpAuthorization> => {
+    const clientId = reusableClientId ?? await registerClient(apiUrl, client);
     const codeVerifier = base64UrlOf(randomBytes(32));
     const codeChallenge = base64UrlOf(createHash("sha256").update(codeVerifier).digest());
-    const requestId = await consentRequestIdOf(apiUrl, clientId, codeChallenge);
+    const requestId = await consentRequestIdOf(apiUrl, client, clientId, codeChallenge);
     const code = await authorizationCodeOf(apiUrl, login, requestId);
-    const token = await exchangeCodeForToken(apiUrl, clientId, code, codeVerifier);
+    const token = await exchangeCodeForToken(apiUrl, client, clientId, code, codeVerifier);
     return {apiUrl, accountEmail: login.email, clientId, accessToken: token.access_token, expiresAtMillis: Date.now() + token.expires_in * 1000};
 };
 
-const readStoredAuthorizationOrUndefined = async (profile: PipelineProfile): Promise<StoredMcpAuthorization | undefined> => {
+const readStoredAuthorizationOrUndefined = async (profile: PipelineProfile, client: McpClientIdentity): Promise<StoredMcpAuthorization | undefined> => {
     try {
-        return JSON.parse(await readFile(storedAuthorizationFileOf(profile), "utf8")) as StoredMcpAuthorization;
+        return JSON.parse(await readFile(storedAuthorizationFileOf(profile, client), "utf8")) as StoredMcpAuthorization;
     } catch {
         return undefined;
     }
 };
 
-const accessTokenFor = async (profile: PipelineProfile, apiUrl: string, login: DemoLogin) => {
-    const storedAuthorization = await readStoredAuthorizationOrUndefined(profile);
+const accessTokenFor = async (profile: PipelineProfile, client: McpClientIdentity, apiUrl: string, login: DemoLogin) => {
+    const storedAuthorization = await readStoredAuthorizationOrUndefined(profile, client);
     const storedAuthorizationFitsThisAccount = storedAuthorization?.apiUrl === apiUrl && storedAuthorization.accountEmail === login.email;
     const storedTokenIsFresh = storedAuthorizationFitsThisAccount && storedAuthorization.expiresAtMillis - TOKEN_EXPIRY_MARGIN_MILLIS > Date.now();
     if (storedTokenIsFresh) {
         return storedAuthorization.accessToken;
     }
     const reusableClientId = storedAuthorization?.apiUrl === apiUrl ? storedAuthorization.clientId : undefined;
-    const newAuthorization = await authorizeNewAccessToken(apiUrl, login, reusableClientId);
-    await writeFile(storedAuthorizationFileOf(profile), JSON.stringify(newAuthorization, null, 2));
+    const newAuthorization = await authorizeNewAccessToken(apiUrl, client, login, reusableClientId);
+    await writeFile(storedAuthorizationFileOf(profile, client), JSON.stringify(newAuthorization, null, 2));
     return newAuthorization.accessToken;
 };
 
@@ -139,8 +148,8 @@ interface JsonRpcResponse<TResult> {
     error?: {code: number; message: string};
 }
 
-export const openMcpClient = async (profile: PipelineProfile, apiUrl: string, login: DemoLogin): Promise<McpClient> => {
-    const accessToken = await accessTokenFor(profile, apiUrl, login);
+export const openMcpClient = async (profile: PipelineProfile, apiUrl: string, login: DemoLogin, client = PIPELINE_CLIENT): Promise<McpClient> => {
+    const accessToken = await accessTokenFor(profile, client, apiUrl, login);
     let nextRequestId = 1;
     const sendJsonRpc = async <TResult>(method: string, params: Record<string, unknown>) => {
         const response = await fetch(`${apiUrl}/mcp`, {

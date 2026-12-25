@@ -2,6 +2,7 @@ package co.jinear.core.service.oauth.provider;
 
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
+import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.oauth.provider.OauthConnectionService;
 import co.jinear.core.system.oauth.OauthTokenHelper;
 import co.jinear.core.system.util.DateHelper;
@@ -25,6 +26,7 @@ public class OauthAccessTokenResolver {
 
     private final OauthTokenHelper oauthTokenHelper;
     private final OauthConnectionService oauthConnectionService;
+    private final AccountRetrieveService accountRetrieveService;
 
     public Optional<OauthAccessTokenVo> currentAccessToken() {
         return Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
@@ -57,6 +59,10 @@ public class OauthAccessTokenResolver {
         Optional<OauthConnectionDto> connection = oauthConnectionService.retrieveOptional(vo.getConnectionId());
         if (connection.isEmpty()) {
             log.info("[OAUTH] Token presented for a revoked or unknown connection: {}", vo.getConnectionId());
+            return Optional.empty();
+        }
+        if (!accountRetrieveService.isAccountActive(vo.getAccountId())) {
+            log.info("[OAUTH] Token presented for a deleted account. connectionId: {}", vo.getConnectionId());
             return Optional.empty();
         }
         vo.setSessionInfoId(connection.get().getSessionInfoId());

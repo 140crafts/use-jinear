@@ -45,4 +45,228 @@
         <rollback/>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-667-add-change_required-to-account_password">
+        <addColumn tableName="account_password">
+            <column name="change_required" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-667-require-change-of-auto_generated-passwords">
+        <update tableName="account_password">
+            <column name="change_required" valueBoolean="true"/>
+            <where>auto_generated = true</where>
+        </update>
+        <rollback/>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-671-add-icon-and-icon_color-to-team_workflow_status">
+        <addColumn tableName="team_workflow_status">
+            <column name="icon" type="int"/>
+            <column name="icon_color" type="char(6)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-671-add-icon-and-icon_color-to-task_custom_field">
+        <addColumn tableName="task_custom_field">
+            <column name="icon" type="int"/>
+            <column name="icon_color" type="char(6)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-add-session-notebook-note-and-material-columns-to-workspace_activity">
+        <addColumn tableName="workspace_activity">
+            <column name="performed_by_session_id" type="char(26)"/>
+            <column name="notebook_id" type="char(26)"/>
+            <column name="note_id" type="char(26)"/>
+            <column name="material_id" type="char(26)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-removes-not-null-team_id-from-workspace_activity">
+        <dropNotNullConstraint
+                tableName="workspace_activity"
+                columnName="team_id"
+                columnDataType="char(26)"
+        />
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-589-add-workspace_id-idate-index-to-workspace_activity">
+        <createIndex indexName="workspace_activity_ix_workspace_id_idate" tableName="workspace_activity">
+            <column name="workspace_id"/>
+            <column name="idate"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-add-end-activity-and-client-columns-to-session_info">
+        <addColumn tableName="session_info">
+            <column name="expires_at" type="datetime"/>
+            <column name="ended_at" type="datetime"/>
+            <column name="end_reason" type="int"/>
+            <column name="last_active_at" type="datetime"/>
+            <column name="user_agent" type="varchar(512)"/>
+            <column name="oauth_connection_id" type="char(26)"/>
+            <column name="client_name" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-add-account_id-ended_at-index-to-session_info">
+        <createIndex indexName="session_info_ix_account_id_ended_at" tableName="session_info">
+            <column name="account_id"/>
+            <column name="ended_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-fill-new-session_info-columns-of-existing-sessions">
+        <!-- @formatter:off-->
+        <sql><![CDATA[
+            update session_info
+            set expires_at = idate + interval '180' day
+            where provider <> 'OAUTH_CONNECTION';
+
+            update session_info
+            set oauth_connection_id = (
+                    select max(oauth_connection.oauth_connection_id)
+                    from oauth_connection
+                    where oauth_connection.session_info_id = session_info.session_info_id
+                )
+            where provider = 'OAUTH_CONNECTION';
+
+            update session_info
+            set client_name = (
+                    select oauth_connection.client_name
+                    from oauth_connection
+                    where oauth_connection.oauth_connection_id = session_info.oauth_connection_id
+                )
+            where oauth_connection_id is not null;
+
+            update session_info
+            set ended_at = current_timestamp,
+                end_reason = 6
+            where exists (
+                    select 1
+                    from oauth_connection
+                    where oauth_connection.oauth_connection_id = session_info.oauth_connection_id
+                      and oauth_connection.passive_id is not null
+                );
+        ]]></sql>
+        <!-- @formatter:on-->
+        <rollback/>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-678-add-owner_session_id-to-comment-and-note">
+        <addColumn tableName="comment">
+            <column name="owner_session_id" type="char(26)"/>
+        </addColumn>
+        <addColumn tableName="note">
+            <column name="owner_session_id" type="char(26)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-611-create-mention">
+        <createTable tableName="mention">
+            <column name="mention_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="workspace_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_type" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mentioned_account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mentioned_by_account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mentioned_by_session_id" type="char(26)"/>
+            <column name="notification_state" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="mention"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-611-task-mention-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (123, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION', 'TR', '${mentionedByUsername} bir görev açıklamasında senden bahsetti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (124, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION', 'EN', '${mentionedByUsername} mentioned you in a task description');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (125, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT', 'TR', '${mentionedByUsername} bir yorumda senden bahsetti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (126, '2026-12-23 00:00:00', null, null, 'TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT', 'EN', '${mentionedByUsername} mentioned you in a comment');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (123, 124, 125, 126);</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-611-mention-add-mention_count_before_change-and-pending-index">
+        <addColumn tableName="mention">
+            <column name="mention_count_before_change" type="bigint"/>
+        </addColumn>
+        <createIndex indexName="mention_ix_source_type_notification_state_source_id" tableName="mention">
+            <column name="source_type"/>
+            <column name="notification_state"/>
+            <column name="source_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-611-note-mention-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (127, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_TITLE', 'TR', '${mentionedByUsername} bir notta senden bahsetti');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (128, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_TITLE', 'EN', '${mentionedByUsername} mentioned you in a note');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (129, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE', 'TR', 'Başlıksız');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (130, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE', 'EN', 'Untitled');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (131, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_SUBTEXT', 'TR', 'Detaylı bilgi almak için notu ziyaret et.');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (132, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_SUBTEXT', 'EN', 'Visit the note to get more detail.');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (133, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_CTA_LABEL', 'TR', 'Nota Git');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (134, '2026-12-23 00:00:00', null, null, 'NOTE_MENTION_NOTIFICATION_CTA_LABEL', 'EN', 'Go To Note');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (127, 128, 129, 130, 131, 132, 133, 134);</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-676-initialize-account_flag">
+        <createTable tableName="account_flag">
+            <column name="account_flag_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_type" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_value" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="account_flag_ux_account_id_flag_type" tableName="account_flag" unique="true">
+            <column name="account_id"/>
+            <column name="flag_type"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

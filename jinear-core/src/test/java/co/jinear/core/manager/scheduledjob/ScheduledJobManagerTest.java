@@ -3,6 +3,7 @@ package co.jinear.core.manager.scheduledjob;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.manager.reminder.ReminderProcessManager;
 import co.jinear.core.manager.telemetry.InstanceReportSendManager;
+import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.entity.material.Material;
 import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.vo.media.RemoveMediaVo;
@@ -11,6 +12,8 @@ import co.jinear.core.service.material.MaterialRetrieveService;
 import co.jinear.core.service.mcp.analytics.McpRetentionService;
 import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.media.MediaRetrieveService;
+import co.jinear.core.service.media.MediaUploadActivityService;
+import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
 import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
@@ -25,6 +28,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,6 +37,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class ScheduledJobManagerTest extends BaseTest {
@@ -45,6 +51,8 @@ class ScheduledJobManagerTest extends BaseTest {
     private MediaRetrieveService mediaRetrieveService;
     @Mock
     private MediaOperationService mediaOperationService;
+    @Mock
+    private MediaUploadActivityService mediaUploadActivityService;
     @Mock
     private ProjectDomainCnameOperatorService projectDomainCnameOperatorService;
     @Mock
@@ -63,6 +71,8 @@ class ScheduledJobManagerTest extends BaseTest {
     private OauthRetentionService oauthRetentionService;
     @Mock
     private InstanceReportSendManager instanceReportSendManager;
+    @Mock
+    private NoteMentionNotifyService noteMentionNotifyService;
 
     private ScheduledJobManager scheduledJobManager;
 
@@ -71,6 +81,7 @@ class ScheduledJobManagerTest extends BaseTest {
         scheduledJobManager = new ScheduledJobManager(
                 mediaRetrieveService,
                 mediaOperationService,
+                mediaUploadActivityService,
                 projectDomainCnameOperatorService,
                 materialRetrieveService,
                 reminderProcessManager,
@@ -79,8 +90,16 @@ class ScheduledJobManagerTest extends BaseTest {
                 materialFtsRefreshService,
                 mcpRetentionService,
                 oauthRetentionService,
-                instanceReportSendManager
+                instanceReportSendManager,
+                noteMentionNotifyService
         );
+    }
+
+    @Test
+    void should_notify_pending_note_mentions() {
+        scheduledJobManager.notifyPendingNoteMentions();
+
+        verify(noteMentionNotifyService).notifyPendingMentionsOfNotesNotBeingEdited();
     }
 
     @Test
@@ -166,29 +185,27 @@ class ScheduledJobManagerTest extends BaseTest {
     }
 
     @Test
-    void should_check_existence_of_every_waiting_for_upload_media() {
-        Media firstMedia = new Media();
-        Media secondMedia = new Media();
-        Page<Media> mediaPage = new PageImpl<>(List.of(firstMedia, secondMedia));
-        when(mediaRetrieveService.retrieveWaitingForUploadMedia()).thenReturn(mediaPage);
+    void should_initialize_activity_only_for_waiting_media_whose_upload_is_completed_by_the_check() {
+        AccessibleMediaDto completedMedia = new AccessibleMediaDto();
+        givenWaitingMedia(FIRST_MEDIA_ID, SECOND_MEDIA_ID);
+        when(mediaOperationService.checkExistenceAndUpdateStatus(FIRST_MEDIA_ID)).thenReturn(Optional.of(completedMedia));
+        when(mediaOperationService.checkExistenceAndUpdateStatus(SECOND_MEDIA_ID)).thenReturn(Optional.empty());
 
         scheduledJobManager.checkAndUpdateWaitingForUploadMedia();
 
-        verify(mediaOperationService).checkExistenceAndUpdateStatus(firstMedia);
-        verify(mediaOperationService).checkExistenceAndUpdateStatus(secondMedia);
+        verify(mediaOperationService).checkExistenceAndUpdateStatus(SECOND_MEDIA_ID);
+        verify(mediaUploadActivityService).initializeUploadCompletedActivityOfOwner(completedMedia);
+        verifyNoMoreInteractions(mediaUploadActivityService);
     }
 
     @Test
     void should_continue_with_next_waiting_media_when_one_check_fails() {
-        Media firstMedia = new Media();
-        Media secondMedia = new Media();
-        Page<Media> mediaPage = new PageImpl<>(List.of(firstMedia, secondMedia));
-        when(mediaRetrieveService.retrieveWaitingForUploadMedia()).thenReturn(mediaPage);
-        doThrow(new IllegalStateException("storage failure")).when(mediaOperationService).checkExistenceAndUpdateStatus(firstMedia);
+        givenWaitingMedia(FIRST_MEDIA_ID, SECOND_MEDIA_ID);
+        doThrow(new IllegalStateException("storage failure")).when(mediaOperationService).checkExistenceAndUpdateStatus(FIRST_MEDIA_ID);
 
         scheduledJobManager.checkAndUpdateWaitingForUploadMedia();
 
-        verify(mediaOperationService).checkExistenceAndUpdateStatus(secondMedia);
+        verify(mediaOperationService).checkExistenceAndUpdateStatus(SECOND_MEDIA_ID);
     }
 
     @Test
@@ -244,5 +261,18 @@ class ScheduledJobManagerTest extends BaseTest {
         scheduledJobManager.refreshMaterialFtsMaterializedView();
 
         verify(materialFtsRefreshService).refreshIfDirty();
+    }
+
+    private void givenWaitingMedia(String... mediaIds) {
+        List<Media> waitingMedia = Stream.of(mediaIds)
+                .map(this::mediaWithId)
+                .toList();
+        when(mediaRetrieveService.retrieveWaitingForUploadMedia()).thenReturn(new PageImpl<>(waitingMedia));
+    }
+
+    private Media mediaWithId(String mediaId) {
+        Media media = new Media();
+        media.setMediaId(mediaId);
+        return media;
     }
 }

@@ -41,6 +41,7 @@ import type {
     NoteHistoryModalState,
     TaskCustomFieldEditorModalState,
     TaskCustomFieldOptionPickerModalState,
+    IconAndColorPickerModalState,
     NotFoundModalState,
     NotificationPermissionModalState,
     PasswordChangeModalState,
@@ -59,6 +60,7 @@ import type {
     TeamPickerModalV2State,
     TeamWorkflowStatusPickerModalState,
     TopicPickerModalState,
+    TourModalState,
     UpgradeWorkspacePlanModalState,
     UploadStatus,
     UploadStatusModalState,
@@ -186,16 +188,10 @@ const initialState = {
     accountProfileModal: {
         visible: false
     },
-    mcpSettingsModal: {
-        visible: false
-    },
     themePickerModal: {
         visible: false
     },
-    workspaceSwitchModal: {
-        visible: false
-    },
-    menuMoreActionModal: {
+    whatsNewModal: {
         visible: false
     },
     deviceOfflineModal: {
@@ -261,6 +257,9 @@ const initialState = {
     passwordChangeModal: {
         visible: false
     },
+    tourModal: {
+        visible: false
+    },
     feedbackModal: {
         visible: false
     },
@@ -280,6 +279,9 @@ const initialState = {
         visible: false
     },
     taskCustomFieldOptionPickerModal: {
+        visible: false
+    },
+    iconAndColorPickerModal: {
         visible: false
     },
     uploadStatusModal: {
@@ -356,10 +358,8 @@ const initialState = {
     taskBoardPickerModal: null | TaskBoardPickerModalState;
     upgradeWorkspacePlanModal: null | UpgradeWorkspacePlanModalState;
     accountProfileModal: null | ModalState;
-    mcpSettingsModal: null | ModalState;
     themePickerModal: null | ModalState;
-    workspaceSwitchModal: null | ModalState;
-    menuMoreActionModal: null | ModalState;
+    whatsNewModal: null | ModalState;
     deviceOfflineModal: null | ModalState;
     newMailIntegrationModal: null | NewMailIntegrationModalState;
     integrationFeedItemDetailModal: null | IntegrationFeedItemDetailModalState;
@@ -381,6 +381,7 @@ const initialState = {
     newMilestoneModal: null | NewMilestoneModalState,
     newCustomProjectDomainModal: null | NewCustomProjectDomainModalState,
     passwordChangeModal: null | PasswordChangeModalState,
+    tourModal: null | TourModalState,
     feedbackModal: null | ModalState,
     materialFolderPickerModal: null | MaterialFolderPickerModalState,
     notebookPickerModal: null | NotebookPickerModalState,
@@ -388,6 +389,7 @@ const initialState = {
     noteHistoryModal: null | NoteHistoryModalState,
     taskCustomFieldEditorModal: null | TaskCustomFieldEditorModalState,
     taskCustomFieldOptionPickerModal: null | TaskCustomFieldOptionPickerModalState,
+    iconAndColorPickerModal: null | IconAndColorPickerModalState,
     uploadStatusModal: null | UploadStatusModalState;
     materialAccessModal: null | MaterialAccessModalState;
     adminAccountPickerModal: null | AdminAccountPickerModalState;
@@ -651,11 +653,11 @@ const slice = createSlice({
             state.accountProfileModal = initialState.accountProfileModal;
         },
 
-        popMcpSettingsModal: (state, action: PayloadAction<void>) => {
-            state.mcpSettingsModal = {visible: true};
+        popWhatsNewModal: (state, action: PayloadAction<void>) => {
+            state.whatsNewModal = {visible: true};
         },
-        closeMcpSettingsModal: (state, action: PayloadAction<void>) => {
-            state.mcpSettingsModal = initialState.mcpSettingsModal;
+        closeWhatsNewModal: (state, action: PayloadAction<void>) => {
+            state.whatsNewModal = initialState.whatsNewModal;
         },
 
         popThemePickerModal: (state, action: PayloadAction<void>) => {
@@ -663,20 +665,6 @@ const slice = createSlice({
         },
         closeThemePickerModal: (state, action: PayloadAction<void>) => {
             state.themePickerModal = initialState.themePickerModal;
-        },
-
-        popWorkspaceSwitchModal: (state, action: PayloadAction<void>) => {
-            state.workspaceSwitchModal = {visible: true};
-        },
-        closeWorkspaceSwitchModal: (state, action: PayloadAction<void>) => {
-            state.workspaceSwitchModal = initialState.workspaceSwitchModal;
-        },
-
-        popMenuMoreActionModal: (state, action: PayloadAction<void>) => {
-            state.menuMoreActionModal = {visible: true};
-        },
-        closeMenuMoreActionModal: (state, action: PayloadAction<void>) => {
-            state.menuMoreActionModal = initialState.menuMoreActionModal;
         },
 
         popDeviceOfflineModal: (state, action: PayloadAction<void>) => {
@@ -826,6 +814,13 @@ const slice = createSlice({
             state.passwordChangeModal = initialState.passwordChangeModal;
         },
 
+        popTourModal: (state, action: PayloadAction<Omit<TourModalState, "visible">>) => {
+            state.tourModal = {...action.payload, visible: true};
+        },
+        closeTourModal: (state, action: PayloadAction<void>) => {
+            state.tourModal = initialState.tourModal;
+        },
+
         popFeedbackModal: (state, action: PayloadAction<ModalState>) => {
             state.feedbackModal = {...action.payload, visible: true};
         },
@@ -869,6 +864,12 @@ const slice = createSlice({
         },
         closeTaskCustomFieldOptionPickerModal: (state, action: PayloadAction<void>) => {
             state.taskCustomFieldOptionPickerModal = initialState.taskCustomFieldOptionPickerModal;
+        },
+        popIconAndColorPickerModal: (state, action: PayloadAction<IconAndColorPickerModalState>) => {
+            state.iconAndColorPickerModal = {...action.payload, visible: true};
+        },
+        closeIconAndColorPickerModal: (state, action: PayloadAction<void>) => {
+            state.iconAndColorPickerModal = initialState.iconAndColorPickerModal;
         },
 
         pushDataToUploadStatusModalQueue: (state, action: PayloadAction<IPresignedUploadData[]>) => {
@@ -1077,14 +1078,10 @@ export const {
     closeUpgradeWorkspacePlanModal,
     popAccountProfileModal,
     closeAccountProfileModal,
-    popMcpSettingsModal,
-    closeMcpSettingsModal,
+    popWhatsNewModal,
+    closeWhatsNewModal,
     popThemePickerModal,
     closeThemePickerModal,
-    popWorkspaceSwitchModal,
-    closeWorkspaceSwitchModal,
-    popMenuMoreActionModal,
-    closeMenuMoreActionModal,
     popDeviceOfflineModal,
     closeDeviceOfflineModal,
     popNewMailIntegrationModal,
@@ -1127,6 +1124,8 @@ export const {
     closeNewCustomProjectDomainModal,
     popPasswordChangeModal,
     closePasswordChangeModal,
+    popTourModal,
+    closeTourModal,
     popFeedbackModal,
     closeFeedbackModal,
     popMaterialFolderPickerModal,
@@ -1141,6 +1140,8 @@ export const {
     closeTaskCustomFieldEditorModal,
     popTaskCustomFieldOptionPickerModal,
     closeTaskCustomFieldOptionPickerModal,
+    popIconAndColorPickerModal,
+    closeIconAndColorPickerModal,
     closeUploadStatusModal,
     pushDataToUploadStatusModalQueue,
     setUploadStatusModalItemStatus,
@@ -1390,13 +1391,9 @@ export const selectUpgradeWorkspacePlanModalWorkspaceId = (state: RootState) =>
 
 export const selectAccountProfileModalVisible = (state: RootState) => state.modal.accountProfileModal?.visible;
 
-export const selectMcpSettingsModalVisible = (state: RootState) => state.modal.mcpSettingsModal?.visible;
+export const selectWhatsNewModalVisible = (state: RootState) => state.modal.whatsNewModal?.visible;
 
 export const selectThemePickerModalVisible = (state: RootState) => state.modal.themePickerModal?.visible;
-
-export const selectWorkspaceSwitchModalVisible = (state: RootState) => state.modal.workspaceSwitchModal?.visible;
-
-export const selectMenuMoreActionModalVisible = (state: RootState) => state.modal.menuMoreActionModal?.visible;
 
 export const selectDeviceOfflineModal = (state: RootState) => state.modal.deviceOfflineModal?.visible;
 
@@ -1488,6 +1485,9 @@ export const selectNewCustomProjectDomainModalProjectId = (state: RootState) => 
 export const selectPasswordChangeModalVisible = (state: RootState) => state.modal.passwordChangeModal?.visible;
 export const selectPasswordChangeModalForced = (state: RootState) => state.modal.passwordChangeModal?.forced;
 
+export const selectTourModalVisible = (state: RootState) => state.modal.tourModal?.visible;
+export const selectTourModalManifest = (state: RootState) => state.modal.tourModal?.manifest;
+
 export const selectFeedbackModalVisible = (state: RootState) => state.modal.feedbackModal?.visible;
 
 export const selectMaterialFolderPickerModalVisible = (state: RootState) => state.modal.materialFolderPickerModal?.visible;
@@ -1520,6 +1520,13 @@ export const selectTaskCustomFieldOptionPickerModalTeamIdOfTask = (state: RootSt
 export const selectTaskCustomFieldOptionPickerModalTaskCustomFieldId = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.taskCustomFieldId;
 export const selectTaskCustomFieldOptionPickerModalInitiallyPickedOptionIds = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.initiallyPickedOptionIds;
 export const selectTaskCustomFieldOptionPickerModalOnSubmitPickedOptions = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.onSubmitPickedOptions;
+
+export const selectIconAndColorPickerModalVisible = (state: RootState) => state.modal.iconAndColorPickerModal?.visible;
+export const selectIconAndColorPickerModalInitiallyPickedIcon = (state: RootState) => state.modal.iconAndColorPickerModal?.initiallyPickedIcon;
+export const selectIconAndColorPickerModalInitiallyPickedHexColorWithoutHash = (state: RootState) => state.modal.iconAndColorPickerModal?.initiallyPickedHexColorWithoutHash;
+export const selectIconAndColorPickerModalIconShownWhenNoIconIsPicked = (state: RootState) => state.modal.iconAndColorPickerModal?.iconShownWhenNoIconIsPicked;
+export const selectIconAndColorPickerModalScaleOfIconsFromIconMap = (state: RootState) => state.modal.iconAndColorPickerModal?.scaleOfIconsFromIconMap;
+export const selectIconAndColorPickerModalOnSubmitPickedIconAndColor = (state: RootState) => state.modal.iconAndColorPickerModal?.onSubmitPickedIconAndColor;
 
 export const selectUploadStatusModalVisible = (state: RootState) => state.modal.uploadStatusModal?.visible;
 export const selectUploadStatusModalPresignedUploadData = (state: RootState) => state.modal.uploadStatusModal?.presignedUploadData;

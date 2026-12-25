@@ -25,6 +25,7 @@ const recordClip = async (context: ClipContext, clip: ProductClip, videosFolder:
     console.log(`Recording ${clip.name}.`);
     await clip.resetState?.(context);
     try {
+        await context.api.markNotificationsAsRead();
         await clip.open(context);
         const scene = await recordScene(context.demo.page, clip.name, clip.startPoint, (performer) => clip.perform(context, performer));
         const clipFiles = await encodeLoopingClip(scene.masterFile, scene.durationSeconds, videosFolder, clip.name, SITE_CLIP_WIDTH, LOOP_CROSSFADE_SECONDS);

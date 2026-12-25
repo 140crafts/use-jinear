@@ -1,0 +1,40 @@
+.trigger {
+  gap: 0.5rem;
+  min-width: 0;
+  padding-left: 0.4rem;
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+}
+
+.pictureContainer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--c-primary-shade-1);
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary);
+  font-weight: 700;
+}
+
+.pictureContainer .picture {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--border-radius);
+}
+
+.pictureContainer .pictureImage {
+  border: none;
+  border-radius: var(--border-radius);
+}

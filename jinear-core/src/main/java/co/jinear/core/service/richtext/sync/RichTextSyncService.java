@@ -12,10 +12,12 @@ import co.jinear.core.model.entity.richtext.RichText;
 import co.jinear.core.model.entity.richtext.RichTextUpdate;
 import co.jinear.core.model.enumtype.richtext.RichTextFormat;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
+import co.jinear.core.model.vo.mention.NoteTextChangeVo;
 import co.jinear.core.model.vo.richtext.AppendRichTextUpdateVo;
 import co.jinear.core.model.vo.richtext.RecordRichTextVersionVo;
 import co.jinear.core.repository.RichTextRepository;
 import co.jinear.core.repository.richtext.RichTextUpdateRepository;
+import co.jinear.core.service.mention.NoteMentionTrackService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.richtext.HtmlSanitizeService;
 import co.jinear.core.service.richtext.version.RichTextVersionOperationService;
@@ -40,6 +42,7 @@ public class RichTextSyncService {
     private final RichTextDocumentConverter richTextDocumentConverter;
     private final NoteFtsRefreshService noteFtsRefreshService;
     private final RichTextVersionOperationService richTextVersionOperationService;
+    private final NoteMentionTrackService noteMentionTrackService;
 
     @Transactional(readOnly = true)
     public RichTextDocumentDto retrieveDocument(String richTextId) {
@@ -145,12 +148,25 @@ public class RichTextSyncService {
             return;
         }
         String html = htmlSanitizeService.sanitizeHTML(vo.getHtml());
+        String htmlBefore = richText.getValue();
         richText.setValue(html);
         if (RichTextType.NOTE.equals(richText.getType())) {
             noteFtsRefreshService.markDirty();
+            NoteTextChangeVo noteTextChangeVo = mapNoteTextChangeVo(richText, vo, htmlBefore, html);
+            noteMentionTrackService.saveChangedMentionsAsPending(noteTextChangeVo);
         }
         RecordRichTextVersionVo recordVo = mapRecordVersionVo(richText, vo, html);
         richTextVersionOperationService.record(recordVo);
+    }
+
+    private NoteTextChangeVo mapNoteTextChangeVo(RichText richText, AppendRichTextUpdateVo vo, String htmlBefore, String htmlAfter) {
+        NoteTextChangeVo noteTextChangeVo = new NoteTextChangeVo();
+        noteTextChangeVo.setNoteId(richText.getRelatedObjectId());
+        noteTextChangeVo.setHtmlBefore(htmlBefore);
+        noteTextChangeVo.setHtmlAfter(htmlAfter);
+        noteTextChangeVo.setChangedByAccountId(vo.getAccountId());
+        noteTextChangeVo.setChangedBySessionId(vo.getSessionInfoId());
+        return noteTextChangeVo;
     }
 
     private RecordRichTextVersionVo mapRecordVersionVo(RichText richText, AppendRichTextUpdateVo vo, String html) {

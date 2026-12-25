@@ -1,4 +1,4 @@
-import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom'
+import {BrowserRouter, Navigate, Outlet, Route, Routes} from 'react-router-dom'
 import LoginPage from '@/pages/login/LoginPage.tsx'
 import AppPage from '@/pages/app/AppPage.tsx'
 import ModalProvider from "@/components/modal-provider/ModalProvider.tsx";
@@ -8,6 +8,7 @@ import AuthCheck from "@/components/authCheck/AuthCheck.tsx";
 import ForcePasswordChangeChecker from "@/components/forcePasswordChangeChecker/ForcePasswordChangeChecker.tsx";
 import WorkspaceAndTeamChangeListener
     from "@/components/workspaceAndTeamChangeListener/WorkspaceAndTeamChangeListener.tsx";
+import LastSelectedTeamRecorder from "@/components/lastSelectedTeamRecorder/LastSelectedTeamRecorder.tsx";
 import OnboardListener from "@/components/onboardListener/OnboardListener.tsx";
 import WebViewEventListener from "@/components/webViewEventListener/WebViewEventListener.tsx";
 import ToasterProvider from "@/components/toasterProvider/ToasterProvider.tsx";
@@ -42,12 +43,15 @@ import TasksScreen from "@/pages/workspace/tasks/team-username/tasks/page.tsx";
 import EditTopicScreen from "@/pages/workspace/tasks/team-username/topic/edit/topic-id/page.tsx";
 import TeamTopicListScreen from "@/pages/workspace/tasks/team-username/topic/list/page.tsx";
 import NewTopicPage from "@/pages/workspace/tasks/team-username/topic/new/page.tsx";
-import AssignedToMePage from "@/pages/workspace/tasks/assigned-to-me/page.tsx";
+import AssignedToMeRedirectPage from "@/pages/workspace/tasks/assigned-to-me/page.tsx";
+import AllTasksPage from "@/pages/workspace/tasks/all-tasks/page.tsx";
 import LastActivitiesScreen from "@/pages/workspace/tasks/last-activities/page.tsx";
 import TeamsPage from "@/pages/workspace/tasks/teams/page.tsx";
 import ReloadQueryRefetchHandler from "@/components/reloadQueryRefetchHandler/ReloadQueryRefetchHandler.tsx";
 import OfflinePrefetchManager from "@/components/offlinePrefetchManager/OfflinePrefetchManager.tsx";
+import WorkspaceActivityChangedDomainsPoller from "@/components/workspaceActivityChangedDomainsPoller/WorkspaceActivityChangedDomainsPoller.tsx";
 import PendingDraftSubmitter from "@/components/pendingDraftSubmitter/PendingDraftSubmitter.tsx";
+import TourOfferCard from "@/components/tourOfferCard/TourOfferCard.tsx";
 import WorkspaceModalProvider from "@/components/modal-provider/WorkspaceModalProvider.tsx";
 import NotesLayout from "@/pages/workspace/notebook/notebook-layout/layout.tsx";
 import NotePage from "@/pages/workspace/notebook/note";
@@ -79,6 +83,7 @@ export default function App() {
 
             <ReloadQueryRefetchHandler/>
             <OfflinePrefetchManager/>
+            <WorkspaceActivityChangedDomainsPoller/>
             <PendingDraftSubmitter/>
             <OauthConsentReturnListener/>
             <Routes>
@@ -115,6 +120,7 @@ export default function App() {
                            <>
                                <WorkspaceAndTeamChangeListener/>
                                <WorkspaceModalProvider/>
+                               <TourOfferCard/>
                                <WorkspaceLayout/>
                            </>}
                 >
@@ -128,10 +134,11 @@ export default function App() {
 
                     <Route path="tasks" element={<TasksLayout/>}>
                         <Route index element={<WorkspaceTasksPage/>}/>
-                        <Route path="assigned-to-me" element={<AssignedToMePage/>}/>
+                        <Route path="all-tasks" element={<AllTasksPage/>}/>
+                        <Route path="assigned-to-me" element={<AssignedToMeRedirectPage/>}/>
                         <Route path="last-activities" element={<LastActivitiesScreen/>}/>
                         <Route path="teams" element={<TeamsPage/>}/>
-                        <Route path=":teamUsername">
+                        <Route path=":teamUsername" element={<><LastSelectedTeamRecorder/><Outlet/></>}>
                             <Route index element={<TeamPage/>}/>
                             <Route path="files" element={<FilesScreen/>}/>
                             <Route path="members" element={<TeamMembersScreen/>}/>

@@ -25,6 +25,15 @@ class RichTextPlainTextConverterTest extends BaseTest {
     }
 
     @Test
+    void should_keep_the_username_of_a_mention() {
+        String html = "<p>Hi <span data-account-id=\"01gp94s0sk9q4g8g3m9jpsvd0t\" data-type=\"mention\">&#64;ada</span>, thanks</p>";
+
+        String text = richTextPlainTextConverter.toPlainText(html);
+
+        assertThat(text).isEqualTo("Hi @ada, thanks");
+    }
+
+    @Test
     void should_keep_ordered_list_numbers_from_the_start_attribute() {
         String html = "<ol><li><p>first</p></li><li><p>second</p></li></ol><ol start=\"4\"><li><p>fourth</p></li></ol>";
 

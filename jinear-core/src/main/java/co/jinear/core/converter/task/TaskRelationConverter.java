@@ -1,5 +1,6 @@
 package co.jinear.core.converter.task;
 
+import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
 import co.jinear.core.converter.team.TeamDtoConverter;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.entity.task.TaskRelation;
@@ -8,7 +9,7 @@ import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {TeamDtoConverter.class})
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {TeamDtoConverter.class, AccessibleMediaDtoConverter.class})
 public interface TaskRelationConverter {
 
     @Mapping(source = "relation",target = "relationType")
@@ -20,5 +21,9 @@ public interface TaskRelationConverter {
     @Mapping(source = "relatedTask.owner.username.username",target = "relatedTask.owner.username")
     @Mapping(source = "relatedTask.assignedToAccount.username.username",target = "relatedTask.assignedToAccount.username")
     @Mapping(source = "relatedTask.workspace.username.username",target = "relatedTask.workspace.username")
+    @Mapping(source = "task.owner.accountProfileMedia.media", target = "task.owner.profilePicture")
+    @Mapping(source = "task.assignedToAccount.accountProfileMedia.media", target = "task.assignedToAccount.profilePicture")
+    @Mapping(source = "relatedTask.owner.accountProfileMedia.media", target = "relatedTask.owner.profilePicture")
+    @Mapping(source = "relatedTask.assignedToAccount.accountProfileMedia.media", target = "relatedTask.assignedToAccount.profilePicture")
     TaskRelationDto map(TaskRelation taskRelation);
 }

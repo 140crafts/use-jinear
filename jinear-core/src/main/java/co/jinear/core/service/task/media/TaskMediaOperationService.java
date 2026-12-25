@@ -43,9 +43,9 @@ public class TaskMediaOperationService {
         return mediaOperationService.initializeWaitingMediaAndGetPresignedUploadUrl(initializeWaitingMediaVo);
     }
 
-    public void updateTaskMediaAsCompleted(String mediaId){
+    public boolean updateTaskMediaAsCompleted(String mediaId) {
         log.info("Update task media as completed has started. mediaId: {}", mediaId);
-        mediaOperationService.updateAsUploadCompleted(mediaId);
+        return mediaOperationService.updateAsUploadCompleted(mediaId);
     }
 
     private AccessibleMediaDto delete(String responsibleAccountId, MediaDto mediaDto) {

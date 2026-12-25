@@ -13,6 +13,7 @@ import co.jinear.core.model.response.task.PaginatedTaskCommentResponse;
 import co.jinear.core.model.response.task.TaskCommentResponse;
 import co.jinear.core.model.vo.task.InitializeTaskCommentVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
@@ -43,6 +44,8 @@ class TaskCommentManagerTest extends BaseTest {
     private static final String OTHER_TASK_ID = "task-2";
     private static final String QUOTE_COMMENT_ID = "comment-1";
 
+    @Mock
+    private TaskMentionService taskMentionService;
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
@@ -75,7 +78,8 @@ class TaskCommentManagerTest extends BaseTest {
                 taskRetrieveService,
                 taskActivityService,
                 initializeTaskCommentVoConverter,
-                passiveService
+                passiveService,
+                taskMentionService
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
@@ -89,17 +93,18 @@ class TaskCommentManagerTest extends BaseTest {
         CommentDto commentDto = new CommentDto();
         commentDto.setCommentId("comment-new");
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDto);
-        when(initializeTaskCommentVoConverter.convert(request, ACCOUNT_ID)).thenReturn(initializeTaskCommentVo);
+        when(initializeTaskCommentVoConverter.convert(request, ACCOUNT_ID, SESSION_ID)).thenReturn(initializeTaskCommentVo);
         when(commentOperationService.initializeTaskComment(initializeTaskCommentVo)).thenReturn(commentDto);
 
         TaskCommentResponse response = taskCommentManager.initializeComment(request);
 
         assertThat(response.getCommentDto()).isSameAs(commentDto);
+        Mockito.verify(taskMentionService).saveAndNotifyMentionsOfNewComment(ACCOUNT_ID, SESSION_ID, commentDto, taskDto);
         verifyNoInteractions(commentRetrieveService);
         InOrder inOrder = Mockito.inOrder(taskRetrieveService, taskAccessValidator, initializeTaskCommentVoConverter, commentOperationService, taskActivityService);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
-        inOrder.verify(initializeTaskCommentVoConverter).convert(request, ACCOUNT_ID);
+        inOrder.verify(initializeTaskCommentVoConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(commentOperationService).initializeTaskComment(initializeTaskCommentVo);
         inOrder.verify(taskActivityService).initializeNewCommentActivity(ACCOUNT_ID, SESSION_ID, "comment-new", taskDto);
         inOrder.verifyNoMoreInteractions();
@@ -160,17 +165,28 @@ class TaskCommentManagerTest extends BaseTest {
     }
 
     @Test
-    void should_delete_comment_and_assign_ownership_when_account_owns_comment() {
+    void should_delete_comment_assign_ownership_and_initialize_activity_when_account_owns_comment() {
+        CommentDto commentDto = new CommentDto();
+        commentDto.setCommentId(QUOTE_COMMENT_ID);
+        commentDto.setTaskId(TASK_ID);
+        TaskDto taskDto = new TaskDto();
+        taskDto.setTaskId(TASK_ID);
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(commentRetrieveService.checkCommentOwnership(QUOTE_COMMENT_ID, ACCOUNT_ID)).thenReturn(true);
+        when(commentRetrieveService.retrieveComment(QUOTE_COMMENT_ID)).thenReturn(commentDto);
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(commentOperationService.deleteComment(QUOTE_COMMENT_ID)).thenReturn("passive-1");
 
         BaseResponse response = taskCommentManager.deleteComment(QUOTE_COMMENT_ID);
 
         assertThat(response).isNotNull();
-        InOrder inOrder = Mockito.inOrder(commentRetrieveService, commentOperationService, passiveService);
+        InOrder inOrder = Mockito.inOrder(commentRetrieveService, taskRetrieveService, commentOperationService, passiveService, taskActivityService);
         inOrder.verify(commentRetrieveService).checkCommentOwnership(QUOTE_COMMENT_ID, ACCOUNT_ID);
+        inOrder.verify(commentRetrieveService).retrieveComment(QUOTE_COMMENT_ID);
+        inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
         inOrder.verify(commentOperationService).deleteComment(QUOTE_COMMENT_ID);
         inOrder.verify(passiveService).assignOwnership("passive-1", ACCOUNT_ID);
+        inOrder.verify(taskActivityService).initializeTaskCommentDeletedActivity(ACCOUNT_ID, SESSION_ID, taskDto, QUOTE_COMMENT_ID);
     }
 
     @Test
@@ -180,7 +196,7 @@ class TaskCommentManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskCommentManager.deleteComment(QUOTE_COMMENT_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(commentOperationService, passiveService);
+        verifyNoInteractions(commentOperationService, passiveService, taskActivityService);
     }
 
     @Test

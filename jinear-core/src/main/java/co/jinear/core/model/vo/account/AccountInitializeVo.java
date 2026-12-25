@@ -14,6 +14,7 @@ public class AccountInitializeVo {
     private Boolean emailConfirmed = Boolean.FALSE;
     private String password;
     private Boolean initialWorkspaceCreationSkipped = Boolean.FALSE;
+    private Boolean passwordChangeRequired = Boolean.FALSE;
     @Nullable
     private LocaleType locale;
 }

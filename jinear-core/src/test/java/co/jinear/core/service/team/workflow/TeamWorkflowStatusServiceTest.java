@@ -5,6 +5,7 @@ import co.jinear.core.converter.team.TeamWorkflowStatusConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.team.TeamWorkflowStatus;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.team.workflow.InitializeTeamWorkflowStatusVo;
 import co.jinear.core.repository.TeamWorkflowStatusRepository;
@@ -37,6 +38,7 @@ class TeamWorkflowStatusServiceTest extends BaseTest {
     private static final String THIRD_STATUS_ID = "status-3";
     private static final String ACCOUNT_ID = "account-1";
     private static final String PASSIVE_ID = "passive-1";
+    private static final String ICON_COLOR = "2863d9";
 
     @Mock
     private TeamWorkflowStatusRepository teamWorkflowStatusRepository;
@@ -224,15 +226,59 @@ class TeamWorkflowStatusServiceTest extends BaseTest {
     }
 
     @Test
-    void should_save_new_status_name() {
+    void should_save_new_status_name_and_return_changed_status() {
         TeamWorkflowStatus teamWorkflowStatus = buildStatus(STATUS_ID, 0);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
         when(teamWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(teamWorkflowStatus);
+        when(teamWorkflowStatusConverter.map(teamWorkflowStatus)).thenReturn(teamWorkflowStatusDto);
 
-        teamWorkflowStatusService.changeTeamWorkflowStatusName(STATUS_ID, "In Review");
+        TeamWorkflowStatusDto result = teamWorkflowStatusService.changeTeamWorkflowStatusName(STATUS_ID, "In Review");
 
+        assertThat(result).isSameAs(teamWorkflowStatusDto);
         assertThat(teamWorkflowStatus.getName()).isEqualTo("In Review");
         verify(teamWorkflowStatusRepository).save(teamWorkflowStatus);
         verify(teamWorkflowStatusRepository, never()).saveAndFlush(any(TeamWorkflowStatus.class));
+    }
+
+    @Test
+    void should_save_new_icon_and_icon_color_and_return_changed_status() {
+        TeamWorkflowStatus teamWorkflowStatus = buildStatus(STATUS_ID, 0);
+        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
+        when(teamWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(teamWorkflowStatus);
+        when(teamWorkflowStatusConverter.map(teamWorkflowStatus)).thenReturn(teamWorkflowStatusDto);
+
+        TeamWorkflowStatusDto result = teamWorkflowStatusService.changeTeamWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, ICON_COLOR);
+
+        assertThat(result).isSameAs(teamWorkflowStatusDto);
+        assertThat(teamWorkflowStatus.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
+        assertThat(teamWorkflowStatus.getIconColor()).isEqualTo(ICON_COLOR);
+        verify(teamWorkflowStatusRepository).save(teamWorkflowStatus);
+    }
+
+    @Test
+    void should_clear_icon_and_icon_color_when_both_are_null() {
+        TeamWorkflowStatus teamWorkflowStatus = buildStatus(STATUS_ID, 0);
+        teamWorkflowStatus.setIcon(AppIconEnumType.ROCKET);
+        teamWorkflowStatus.setIconColor(ICON_COLOR);
+        when(teamWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(teamWorkflowStatus);
+
+        teamWorkflowStatusService.changeTeamWorkflowStatusIconAndIconColor(STATUS_ID, null, null);
+
+        assertThat(teamWorkflowStatus.getIcon()).isNull();
+        assertThat(teamWorkflowStatus.getIconColor()).isNull();
+        verify(teamWorkflowStatusRepository).save(teamWorkflowStatus);
+    }
+
+    @Test
+    void should_save_empty_icon_color_as_null() {
+        TeamWorkflowStatus teamWorkflowStatus = buildStatus(STATUS_ID, 0);
+        teamWorkflowStatus.setIconColor(ICON_COLOR);
+        when(teamWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(teamWorkflowStatus);
+
+        teamWorkflowStatusService.changeTeamWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, "");
+
+        assertThat(teamWorkflowStatus.getIconColor()).isNull();
+        verify(teamWorkflowStatusRepository).save(teamWorkflowStatus);
     }
 
     private InitializeTeamWorkflowStatusVo buildInitializeVo() {

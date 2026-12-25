@@ -1,6 +1,9 @@
 package co.jinear.core.service.material;
 
+import co.jinear.core.converter.material.MaterialDtoConverter;
 import co.jinear.core.converter.material.MaterialEntityConverter;
+import co.jinear.core.exception.BusinessException;
+import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.material.WaitingForUploadMaterialResultDto;
@@ -29,6 +32,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import static co.jinear.core.model.enumtype.material.MaterialAccessType.ANYONE_WITH_LINK;
 
@@ -45,6 +49,8 @@ public class MaterialOperationService {
     private final MaterialAccessService materialAccessService;
     private final PassiveService passiveService;
     private final MaterialFtsRefreshService materialFtsRefreshService;
+    private final MaterialDtoConverter materialDtoConverter;
+    private final MaterialActivityService materialActivityService;
 
     public void initialize(MaterialFolderInitializeVo materialFolderInitializeVo) {
         log.info("Initialize folder has started. materialFolderInitializeVo: {}", materialFolderInitializeVo);
@@ -53,6 +59,8 @@ public class MaterialOperationService {
         Material saved = materialRepository.save(material);
         giveOwnerAccessIfGrained(saved);
         materialFtsRefreshService.markDirty();
+        MaterialDto materialDto = materialDtoConverter.convert(saved);
+        materialActivityService.initializeMaterialFolderInitializedActivity(materialFolderInitializeVo.getOwnerId(), materialFolderInitializeVo.getOwnerSessionId(), materialDto);
     }
 
     public WaitingForUploadMaterialResultDto initialize(MaterialFileInitializeVo materialFileInitializeVo) {
@@ -68,33 +76,43 @@ public class MaterialOperationService {
         return new WaitingForUploadMaterialResultDto(saved.getMaterialId(), waitingMediaResultDto);
     }
 
-    public void notifyUploadComplete(String materialId) {
+    public void notifyUploadComplete(String materialId, String performedBy, String performedBySessionId) {
         log.info("Notify upload complete has started. materialId: {}", materialId);
         Material material = materialRetrieveService.retrieveEntity(materialId);
-        mediaOperationService.updateAsUploadCompleted(material.getMediaId());
+        MaterialDto materialDto = materialDtoConverter.convert(material);
+        boolean completedNow = mediaOperationService.updateAsUploadCompleted(material.getMediaId());
+        if (completedNow) {
+            materialActivityService.initializeMaterialFileUploadCompletedActivity(performedBy, performedBySessionId, materialDto);
+        }
     }
 
-    public void moveTo(String materialId, String parentMaterialId) {
+    public void moveTo(String materialId, String parentMaterialId, String performedBy, String performedBySessionId) {
         log.info("Move material has started. materialId: {}, parentMaterialId: {}", materialId, parentMaterialId);
-        if (Objects.nonNull(parentMaterialId)) {
-            materialRetrieveService.validateMaterialType(parentMaterialId, MaterialType.FOLDER);
-        }
         Material material = materialRetrieveService.retrieveEntity(materialId);
+        if (Objects.nonNull(parentMaterialId)) {
+            validateParentMaterialIsFolderInWorkspace(parentMaterialId, material.getWorkspaceId());
+            validateParentMaterialIsNotTheMaterialOrInsideIt(materialId, parentMaterialId);
+        }
+        MaterialDto materialDtoBeforeMove = materialDtoConverter.convert(material);
         material.setParentMaterialId(parentMaterialId);
         materialRepository.save(material);
+        materialActivityService.initializeMaterialParentMaterialChangedActivity(performedBy, performedBySessionId, materialDtoBeforeMove, parentMaterialId);
     }
 
-    public void rename(String materialId, String newName) {
+    public void rename(String materialId, String newName, String performedBy, String performedBySessionId) {
         log.info("Rename material has started. materialId: {}, newName: {}", materialId, newName);
         Material material = materialRetrieveService.retrieveEntity(materialId);
+        MaterialDto materialDtoBeforeRename = materialDtoConverter.convert(material);
         material.setName(newName);
         materialRepository.save(material);
         materialFtsRefreshService.markDirty();
+        materialActivityService.initializeMaterialNameChangedActivity(performedBy, performedBySessionId, materialDtoBeforeRename, newName);
     }
 
     @Transactional
-    public void delete(String materialId, String passiveId) {
+    public void delete(String materialId, String passiveId, String performedBy, String performedBySessionId) {
         log.info("Delete material has started. materialId: {}, passiveId: {}", materialId, passiveId);
+        Optional<MaterialDto> materialDtoBeforeDelete = materialRetrieveService.retrieveEntityOptional(materialId).map(materialDtoConverter::convert);
         Deque<String> queue = new ArrayDeque<>();
         queue.add(materialId);
         while (!queue.isEmpty()) {
@@ -109,17 +127,22 @@ public class MaterialOperationService {
                     });
         }
         materialFtsRefreshService.markDirty();
+        materialDtoBeforeDelete.ifPresent(materialDto -> materialActivityService.initializeMaterialDeletedActivity(performedBy, performedBySessionId, materialDto));
     }
 
     @Transactional
-    public void updateAccessType(String materialId, MaterialAccessType nextMaterialAccessType, String currentAccountId) {
+    public void updateAccessType(String materialId, MaterialAccessType nextMaterialAccessType, String currentAccountId, String currentAccountSessionId) {
         log.info("Update access has started. materialId: {}, nextMaterialAccessType: {}", materialId, nextMaterialAccessType);
         Material material = materialRetrieveService.retrieveEntity(materialId);
+        MaterialDto materialDtoBeforeUpdate = materialDtoConverter.convert(material);
         MaterialAccessType existingMaterialAccessType = material.getMaterialAccessType();
         compareCurrentAndNextAccessTypeAndRevokeAccess(materialId, nextMaterialAccessType, existingMaterialAccessType, currentAccountId);
-        compareCurrentAndNextAccessTypeAndRevokeMediaAccess(nextMaterialAccessType, existingMaterialAccessType, material);
+        if (Objects.nonNull(material.getMediaId())) {
+            compareCurrentAndNextAccessTypeAndRevokeMediaAccess(nextMaterialAccessType, existingMaterialAccessType, material);
+        }
         material.setMaterialAccessType(nextMaterialAccessType);
         materialRepository.save(material);
+        materialActivityService.initializeMaterialAccessTypeChangedActivity(currentAccountId, currentAccountSessionId, materialDtoBeforeUpdate, nextMaterialAccessType);
     }
 
     private void giveOwnerAccessIfGrained(Material material) {
@@ -158,6 +181,19 @@ public class MaterialOperationService {
     private void updateMediaId(Material saved, WaitingMediaResultDto waitingMediaResultDto, Material material) {
         saved.setMediaId(waitingMediaResultDto.getMediaId());
         materialRepository.save(material);
+    }
+
+    private void validateParentMaterialIsFolderInWorkspace(String parentMaterialId, String workspaceId) {
+        boolean isFolderInWorkspace = materialRepository.existsByMaterialIdAndMaterialTypeAndWorkspaceIdAndPassiveIdIsNull(parentMaterialId, MaterialType.FOLDER, workspaceId);
+        if (!isFolderInWorkspace) {
+            throw new NotFoundException();
+        }
+    }
+
+    private void validateParentMaterialIsNotTheMaterialOrInsideIt(String materialId, String parentMaterialId) {
+        if (materialRetrieveService.isMaterialOrInsideMaterial(parentMaterialId, materialId)) {
+            throw new BusinessException("workspace.material.cannot-move-into-itself");
+        }
     }
 
     private void validateParentMaterialIsFolderAndWithinSameWorkspace(MaterialInitializeVo materialInitializeVo) {

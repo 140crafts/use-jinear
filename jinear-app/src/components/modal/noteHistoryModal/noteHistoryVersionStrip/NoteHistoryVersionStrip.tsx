@@ -6,6 +6,7 @@ import type {RichTextVersionDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locals/useTranslation.ts";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
 import ProfilePhoto from "@/components/profilePhoto";
+import ViaClientLabel from "@/components/viaClientLabel/ViaClientLabel";
 
 interface NoteHistoryVersionStripProps {
     versions: RichTextVersionDto[];
@@ -50,7 +51,8 @@ const groupByDay = (versions: RichTextVersionDto[]) => versions.reduce<VersionDa
 
 const groupByEditorRun = (versions: RichTextVersionDto[]) => versions.reduce<VersionEditorRun[]>((runs, version) => {
     const last = runs[runs.length - 1];
-    if (last?.version.accountId === version.accountId) {
+    const isSameEditor = last?.version.accountId === version.accountId && last?.version.viaClientName == version.viaClientName;
+    if (isSameEditor) {
         last.versions.push(version);
         return runs;
     }
@@ -139,6 +141,11 @@ const NoteHistoryVersionStrip: React.FC<NoteHistoryVersionStripProps> = ({
                                         wrapperClassName={styles.profilePhoto}
                                     />
                                     <span className={styles.username}>{run.version.account?.username}</span>
+                                    {run.version.viaClientName && (
+                                        <span className={styles.viaClient}>
+                                            <ViaClientLabel clientName={run.version.viaClientName}/>
+                                        </span>
+                                    )}
                                     <div className={styles.times}>
                                         {run.versions.map(version => (
                                             <button

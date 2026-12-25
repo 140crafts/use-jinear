@@ -1,7 +1,7 @@
 import { GITHUB_URL, GITLAB_URL, SELF_HOSTING_DOCS_URL, SITE_URL } from "@/utils/constants";
 import { getAllPostsWithContent } from "@/lib/posts";
 import { getAllComparisonsWithContent, toPlainMarkdown } from "@/lib/comparisons";
-import { getAllGuidesWithContent } from "@/lib/guides";
+import { getAllGuidesWithContent, guideVideoUrlOf } from "@/lib/guides";
 import { mcpFullMarkdown } from "@/lib/mcp";
 
 // Emitted at /llms-full.txt during `next build`. The expanded companion to
@@ -33,7 +33,7 @@ ${post.content.trim()}`;
 
   const guides = getAllGuidesWithContent()
     .map((guide) => {
-      const video = guide.videoId ? `\nVideo: https://youtu.be/${guide.videoId}` : "";
+      const video = guide.videoName ? `\nVideo: ${guideVideoUrlOf(guide.videoName)}` : "";
       return `# ${guide.title}
 URL: ${SITE_URL}/guides/${guide.slug}/${video}
 

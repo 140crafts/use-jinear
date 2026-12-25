@@ -1,0 +1,36 @@
+.container {
+    position: fixed;
+    top: calc(var(--workspace-header-height) - 2.5rem);
+    left: 0;
+    right: 0;
+    z-index: 98;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.indicator {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--c-primary-shade-0);
+    border: 1px solid var(--c-primary-shade-1);
+    color: var(--c-secondary-shade-0);
+}
+
+.indicatorReadyToRefresh {
+    color: var(--c-accent);
+}
+
+.spinningIcon {
+    animation: pullToRefreshSpin 0.7s linear infinite;
+}
+
+@keyframes pullToRefreshSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

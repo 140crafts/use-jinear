@@ -7,24 +7,56 @@ import React, {useEffect, useState} from "react";
 import styles from "./TeamWorkflowStatusBoard.module.css";
 import WorkflowStatusColumn from "./workflowStatusColumn/WorkflowStatusColumn";
 
-export interface IWorkflowStatusUpdatePendingTask {
-    taskId: string;
+export interface PendingTaskWorkflowStatusUpdate {
     newWorkflowStatusId: string;
+    workflowStatusIdInTaskListWhenDropped: string;
 }
+
+export type PendingTaskWorkflowStatusUpdateByTaskId = Record<string, PendingTaskWorkflowStatusUpdate>;
 
 interface TeamWorkflowStatusBoardProps {
     teamId: string;
     taskList: TaskDto[];
-    isTaskListingLoading?: boolean;
     className?: string;
 }
 
 const logger = Logger("TeamWorkflowStatusBoard");
 
+const taskListStillShowsWorkflowStatusFromBeforeUpdate = (
+    taskList: TaskDto[],
+    taskId: string,
+    pendingTaskWorkflowStatusUpdate: PendingTaskWorkflowStatusUpdate
+) => {
+    const taskInTaskList = taskList.find((taskDto) => taskDto.taskId == taskId);
+    return taskInTaskList?.workflowStatusId == pendingTaskWorkflowStatusUpdate.workflowStatusIdInTaskListWhenDropped;
+};
+
+const keepPendingUpdatesThatTaskListDoesNotShowYet = (
+    pendingTaskWorkflowStatusUpdateByTaskId: PendingTaskWorkflowStatusUpdateByTaskId,
+    taskList: TaskDto[]
+) => {
+    const pendingUpdateEntries = Object.entries(pendingTaskWorkflowStatusUpdateByTaskId);
+    const pendingUpdateEntriesThatTaskListDoesNotShowYet = pendingUpdateEntries.filter(([taskId, pendingTaskWorkflowStatusUpdate]) =>
+        taskListStillShowsWorkflowStatusFromBeforeUpdate(taskList, taskId, pendingTaskWorkflowStatusUpdate)
+    );
+    if (pendingUpdateEntriesThatTaskListDoesNotShowYet.length == pendingUpdateEntries.length) {
+        return pendingTaskWorkflowStatusUpdateByTaskId;
+    }
+    return Object.fromEntries(pendingUpdateEntriesThatTaskListDoesNotShowYet);
+};
+
+const withoutPendingUpdateOfTask = (
+    pendingTaskWorkflowStatusUpdateByTaskId: PendingTaskWorkflowStatusUpdateByTaskId,
+    taskId: string
+) => {
+    const pendingUpdateEntries = Object.entries(pendingTaskWorkflowStatusUpdateByTaskId);
+    const pendingUpdateEntriesOfOtherTasks = pendingUpdateEntries.filter(([pendingTaskId]) => pendingTaskId != taskId);
+    return Object.fromEntries(pendingUpdateEntriesOfOtherTasks);
+};
+
 const TeamWorkflowStatusBoard: React.FC<TeamWorkflowStatusBoardProps> = ({
                                                                              teamId,
                                                                              taskList,
-                                                                             isTaskListingLoading = false,
                                                                              className
                                                                          }) => {
     const {currentData: teamWorkflowListData, isFetching: isTeamWorkflowListFetching} = useRetrieveAllFromTeamQuery(
@@ -32,32 +64,45 @@ const TeamWorkflowStatusBoard: React.FC<TeamWorkflowStatusBoardProps> = ({
         {skip: teamId == null}
     );
 
-    const [updateTaskWorkflowStatus, {isLoading}] = useUpdateTaskWorkflowStatusMutation();
-    const [workflowStatusUpdatePendingTask, setWorkflowStatusUpdatePendingTask] = useState<IWorkflowStatusUpdatePendingTask>();
+    const [updateTaskWorkflowStatus] = useUpdateTaskWorkflowStatusMutation();
+    const [pendingTaskWorkflowStatusUpdateByTaskId, setPendingTaskWorkflowStatusUpdateByTaskId] =
+        useState<PendingTaskWorkflowStatusUpdateByTaskId>({});
     const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!isTaskListingLoading) {
-            setWorkflowStatusUpdatePendingTask(undefined);
-        }
-    }, [isTaskListingLoading]);
+        setPendingTaskWorkflowStatusUpdateByTaskId((pendingUpdateByTaskId) =>
+            keepPendingUpdatesThatTaskListDoesNotShowYet(pendingUpdateByTaskId, taskList)
+        );
+    }, [taskList]);
+
+    const removePendingUpdateOfTask = (taskId: string) => {
+        setPendingTaskWorkflowStatusUpdateByTaskId((pendingUpdateByTaskId) =>
+            withoutPendingUpdateOfTask(pendingUpdateByTaskId, taskId)
+        );
+    };
 
     const handleTaskDrop = (taskId: string, newWorkflowStatusId: string) => {
         const task = taskList.find(t => t.taskId === taskId);
-        if (!task || task.workflowStatus.teamWorkflowStatusId === newWorkflowStatusId) {
+        const taskHasPendingUpdate = pendingTaskWorkflowStatusUpdateByTaskId[taskId] != null;
+        if (!task || taskHasPendingUpdate || task.workflowStatusId === newWorkflowStatusId) {
             return;
         }
 
         logger.log({taskId, newWorkflowStatusId});
-        setWorkflowStatusUpdatePendingTask({taskId, newWorkflowStatusId});
-        updateTaskWorkflowStatus({taskId, workflowStatusId: newWorkflowStatusId});
+        setPendingTaskWorkflowStatusUpdateByTaskId((pendingUpdateByTaskId) => ({
+            ...pendingUpdateByTaskId,
+            [taskId]: {newWorkflowStatusId, workflowStatusIdInTaskListWhenDropped: task.workflowStatusId},
+        }));
+        updateTaskWorkflowStatus({taskId, workflowStatusId: newWorkflowStatusId})
+            .unwrap()
+            .catch(() => removePendingUpdateOfTask(taskId));
     };
 
-    const _isLoading = (isTeamWorkflowListFetching && teamWorkflowListData == null) || workflowStatusUpdatePendingTask;
+    const _isLoading = isTeamWorkflowListFetching && teamWorkflowListData == null;
 
     const columnProps = {
         tasks: taskList,
-        workflowStatusUpdatePendingTask,
+        pendingTaskWorkflowStatusUpdateByTaskId,
         onTaskDrop: handleTaskDrop,
         draggingTaskId,
         onDragStart: setDraggingTaskId,

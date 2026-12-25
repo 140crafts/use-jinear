@@ -11,6 +11,7 @@ import co.jinear.core.model.request.oauth.OauthTokenRequest;
 import co.jinear.core.model.response.oauth.OauthClientRegistrationResponse;
 import co.jinear.core.model.response.oauth.OauthTokenResponse;
 import co.jinear.core.model.vo.oauth.OauthClientMetadataVo;
+import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.oauth.provider.OauthAuthorizationCodeService;
 import co.jinear.core.service.oauth.provider.OauthClientService;
 import co.jinear.core.service.oauth.provider.OauthConnectionService;
@@ -43,6 +44,7 @@ public class OauthTokenManager {
     private final OauthTokenRequestValidator oauthTokenRequestValidator;
     private final OauthEnabledValidator oauthEnabledValidator;
     private final OauthClientMetadataVoConverter oauthClientMetadataVoConverter;
+    private final AccountRetrieveService accountRetrieveService;
 
     public OauthTokenResponse token(OauthTokenRequest oauthTokenRequest) {
         oauthEnabledValidator.validateOauthIsEnabled();
@@ -84,6 +86,7 @@ public class OauthTokenManager {
         OauthConnectionDto connection = oauthConnectionService.retrieveOptional(code.getOauthConnectionId())
                 .orElseThrow(() -> new BusinessException("oauth.error.invalid-grant"));
 
+        validateAccountIsActive(connection.getAccountId());
         Set<String> scopes = oauthScopeService.parse(code.getScope());
         return oauthTokenIssueService.issue(connection, scopes);
     }
@@ -93,6 +96,7 @@ public class OauthTokenManager {
         OauthConnectionDto connection = oauthConnectionService.retrieveOptional(refreshToken.getOauthConnectionId())
                 .orElseThrow(() -> new BusinessException("oauth.error.invalid-grant"));
         validateClientIsActive(connection.getClientId());
+        validateAccountIsActive(connection.getAccountId());
         oauthTokenRequestValidator.validateRefreshTokenGrant(oauthTokenRequest, connection);
 
         Set<String> effective = oauthScopeService.negotiateRefreshScopes(
@@ -106,4 +110,10 @@ public class OauthTokenManager {
                 .orElseThrow(() -> new BusinessException("oauth.error.invalid-grant"));
     }
 
+
+    private void validateAccountIsActive(String accountId) {
+        if (!accountRetrieveService.isAccountActive(accountId)) {
+            throw new BusinessException("oauth.error.invalid-grant");
+        }
+    }
 }

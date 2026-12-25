@@ -40,6 +40,8 @@ public class WorkspaceActivityDto extends BaseDto {
     private String newState;
     private PlainAccountProfileDto performedByAccount;
     @Nullable
+    private String viaClientName;
+    @Nullable
     private WorkspaceDto workspaceDto;
     @Nullable
     private TeamDto teamDto;

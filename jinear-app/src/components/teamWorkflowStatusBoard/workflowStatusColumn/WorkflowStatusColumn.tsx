@@ -1,8 +1,7 @@
 import type {TaskDto, TeamWorkflowStatusDto} from "@/model/be/jinear-core";
-import Logger from "@/util/logger";
 import cn from "classnames";
 import React, {useState} from "react";
-import type {IWorkflowStatusUpdatePendingTask} from "../TeamWorkflowStatusBoard";
+import type {PendingTaskWorkflowStatusUpdateByTaskId} from "../TeamWorkflowStatusBoard";
 import ColumnTitle from "./columnTitle/ColumnTitle";
 import StatusBoardTaskCard from "./statusBoardTaskCard/StatusBoardTaskCard";
 import styles from "./WorkflowStatusColumn.module.css";
@@ -10,7 +9,7 @@ import styles from "./WorkflowStatusColumn.module.css";
 interface WorkflowStatusColumnProps {
   workflowStatusDto: TeamWorkflowStatusDto;
   tasks?: TaskDto[];
-  workflowStatusUpdatePendingTask?: IWorkflowStatusUpdatePendingTask;
+  pendingTaskWorkflowStatusUpdateByTaskId?: PendingTaskWorkflowStatusUpdateByTaskId;
   onTaskDrop?: (taskId: string, newWorkflowStatusId: string, dropIndex?: number) => void;
   draggingTaskId?: string | null;
   onDragStart?: (taskId: string) => void;
@@ -20,28 +19,17 @@ interface WorkflowStatusColumnProps {
 const filterByWorkflowStatus = (
   taskDto: TaskDto,
   workflowStatusDto: TeamWorkflowStatusDto,
-  workflowStatusUpdatePendingTask?: IWorkflowStatusUpdatePendingTask
+  pendingTaskWorkflowStatusUpdateByTaskId?: PendingTaskWorkflowStatusUpdateByTaskId
 ) => {
-  const isThisTaskStatusUpdatePendingTask = workflowStatusUpdatePendingTask?.taskId == taskDto.taskId;
-  const taskIsInThisStatus = taskDto.workflowStatusId == workflowStatusDto.teamWorkflowStatusId;
-  if (isThisTaskStatusUpdatePendingTask) {
-    logger.log({
-      msg: "STATUS UPDATE PENDING TASK",
-      taskDto,
-      workflowStatusDto,
-      workflowStatusUpdatePendingTask
-    });
-    return workflowStatusDto.teamWorkflowStatusId == workflowStatusUpdatePendingTask.newWorkflowStatusId;
-  }
-  return taskIsInThisStatus;
+  const pendingTaskWorkflowStatusUpdate = pendingTaskWorkflowStatusUpdateByTaskId?.[taskDto.taskId];
+  const workflowStatusIdThatBoardShowsForTask = pendingTaskWorkflowStatusUpdate?.newWorkflowStatusId ?? taskDto.workflowStatusId;
+  return workflowStatusIdThatBoardShowsForTask == workflowStatusDto.teamWorkflowStatusId;
 };
-
-const logger = Logger("WorkflowStatusColumn");
 
 const WorkflowStatusColumn: React.FC<WorkflowStatusColumnProps> = ({
                                                                      workflowStatusDto,
                                                                      tasks,
-                                                                     workflowStatusUpdatePendingTask,
+                                                                     pendingTaskWorkflowStatusUpdateByTaskId,
                                                                      onTaskDrop,
                                                                      draggingTaskId,
                                                                      onDragStart,
@@ -51,7 +39,7 @@ const WorkflowStatusColumn: React.FC<WorkflowStatusColumnProps> = ({
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const filteredTasks =
-    tasks?.filter((taskDto) => filterByWorkflowStatus(taskDto, workflowStatusDto, workflowStatusUpdatePendingTask)) || [];
+    tasks?.filter((taskDto) => filterByWorkflowStatus(taskDto, workflowStatusDto, pendingTaskWorkflowStatusUpdateByTaskId)) || [];
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -107,6 +95,7 @@ const WorkflowStatusColumn: React.FC<WorkflowStatusColumnProps> = ({
       >
         {filteredTasks.map((taskDto, index) => {
           const isDragging = draggingTaskId === taskDto.taskId;
+          const isWorkflowStatusUpdatePending = pendingTaskWorkflowStatusUpdateByTaskId?.[taskDto.taskId] != null;
           const isBeforeDropTarget = dragOverIndex !== null && index >= dragOverIndex && !isDragging;
           return (
             <div
@@ -122,6 +111,7 @@ const WorkflowStatusColumn: React.FC<WorkflowStatusColumnProps> = ({
                 task={taskDto}
                 index={index}
                 isDragging={isDragging}
+                isWorkflowStatusUpdatePending={isWorkflowStatusUpdatePending}
                 onDragStart={() => onDragStart?.(taskDto.taskId)}
                 onDragEnd={onDragEnd}
               />
