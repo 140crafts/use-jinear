@@ -5,15 +5,15 @@ import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.task.TaskSearchRequest;
 import co.jinear.core.model.response.task.TaskSearchResponse;
 import co.jinear.core.model.vo.task.TaskFtsSearchVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskSearchService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,8 +35,8 @@ public class TaskSearchManager {
     private final TaskSearchService taskSearchService;
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     public TaskSearchResponse searchTask(TaskSearchRequest taskSearchRequest, int page) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -53,7 +53,7 @@ public class TaskSearchManager {
         teamMemberDtos.forEach(teamMemberDto -> {
             TeamDto teamDto = teamMemberDto.getTeam();
             String teamId = teamDto.getTeamId();
-            if (TeamMemberRoleType.ADMIN.equals(teamMemberDto.getRole()) || TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(teamDto.getTaskVisibility())) {
+            if (ProjectMemberRoleType.ADMIN.equals(teamMemberDto.getRole()) || ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(teamDto.getTaskVisibility())) {
                 visibleToAllTeamIds.add(teamId);
             } else {
                 ownerAndAssigneeTeamIds.add(teamId);
@@ -66,11 +66,11 @@ public class TaskSearchManager {
 
     private List<TeamMemberDto> validateAccess(String currentAccountId, TaskSearchRequest taskSearchRequest) {
         workspaceValidator.validateHasAccess(currentAccountId, taskSearchRequest.getWorkspaceId());
-        validateTeamIdListHasNoBlankElement(taskSearchRequest);
+        validateProjectIdListHasNoBlankElement(taskSearchRequest);
         return retrieveMemberships(taskSearchRequest, currentAccountId);
     }
 
-    private void validateTeamIdListHasNoBlankElement(TaskSearchRequest taskSearchRequest) {
+    private void validateProjectIdListHasNoBlankElement(TaskSearchRequest taskSearchRequest) {
         Optional.of(taskSearchRequest)
                 .map(TaskSearchRequest::getTeamIdList)
                 .map(Collection::stream)
@@ -85,8 +85,8 @@ public class TaskSearchManager {
         return Optional.of(taskSearchRequest)
                 .map(TaskSearchRequest::getTeamIdList)
                 .filter(teamIds -> !teamIds.isEmpty())
-                .map(teamIds -> teamMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, teamIds))
-                .orElseGet(() -> teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(currentAccount, workspaceId));
+                .map(teamIds -> projectMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, teamIds))
+                .orElseGet(() -> projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccount, workspaceId));
 
     }
 
@@ -103,7 +103,7 @@ public class TaskSearchManager {
     }
 
     private TaskSearchResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<TaskDto> taskDtoPage) {
-        List<TaskDto> tasksWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
         Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = new PageImpl<>(tasksWithHiddenRelationsMasked, taskDtoPage.getPageable(), taskDtoPage.getTotalElements());
         PageDto<TaskDto> data = new PageDto<>(taskDtoPageWithHiddenRelationsMasked);
         TaskSearchResponse response = new TaskSearchResponse();

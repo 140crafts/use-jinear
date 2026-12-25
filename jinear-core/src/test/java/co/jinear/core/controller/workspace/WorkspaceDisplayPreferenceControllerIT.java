@@ -2,7 +2,7 @@ package co.jinear.core.controller.workspace;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.workspace.WorkspaceDisplayPreferenceResponse;
@@ -53,7 +53,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(workspaceDisplayPreferenceDto.getPreferredTeamId()).isEqualTo(OUTSIDER_TEAM_ID);
         assertThat(workspaceDisplayPreferenceDto.getWorkspace().getUsername()).isEqualTo(OUTSIDER_WORKSPACE_USERNAME);
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.MEMBER);
-        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(TeamMemberRoleType.MEMBER);
+        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(ProjectMemberRoleType.MEMBER);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, MEMBER_ACCOUNT_ID);
         assertThat(storedPreference.get("preferred_workspace_id")).isEqualTo(OUTSIDER_WORKSPACE_ID);
         assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
@@ -73,7 +73,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(workspaceDisplayPreferenceDto.getPreferredWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(workspaceDisplayPreferenceDto.getPreferredTeamId()).isEqualTo(TEAM_ID);
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.OWNER);
-        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(TeamMemberRoleType.ADMIN);
+        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(ProjectMemberRoleType.ADMIN);
     }
 
     @Test

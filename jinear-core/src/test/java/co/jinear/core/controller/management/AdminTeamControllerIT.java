@@ -1,7 +1,7 @@
 package co.jinear.core.controller.management;
 
 import co.jinear.core.configuration.BaseIT;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.request.management.AdminTeamMemberAddRequest;
 import co.jinear.core.model.request.management.AdminTeamRenameRequest;
 import co.jinear.core.model.request.team.TeamInitializeRequest;
@@ -316,7 +316,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_add_workspace_member_to_team_for_admin() {
-        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
@@ -332,7 +332,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_an_account_that_is_already_a_team_member() {
-        AdminTeamMemberAddRequest request = memberAddRequest(MEMBER_ACCOUNT_ID, TeamMemberRoleType.ADMIN);
+        AdminTeamMemberAddRequest request = memberAddRequest(MEMBER_ACCOUNT_ID, ProjectMemberRoleType.ADMIN);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
@@ -342,7 +342,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_an_account_that_is_not_a_workspace_member() {
-        AdminTeamMemberAddRequest request = memberAddRequest(OUTSIDER_ACCOUNT_ID, TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest(OUTSIDER_ACCOUNT_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
@@ -352,7 +352,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_an_account_that_does_not_exist() {
-        AdminTeamMemberAddRequest request = memberAddRequest(UNKNOWN_ID, TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest(UNKNOWN_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
@@ -362,7 +362,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_a_member_to_a_team_that_does_not_exist() {
-        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, UNKNOWN_ID);
 
@@ -381,7 +381,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_a_member_when_account_id_is_blank() {
-        AdminTeamMemberAddRequest request = memberAddRequest("", TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest("", ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
@@ -390,7 +390,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_a_member_for_non_admin() {
-        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildMemberHeaders(OWNER_ACCOUNT_ID), request, TEAM_ID);
 
@@ -401,7 +401,7 @@ class AdminTeamControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_a_member_without_session() {
-        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, TeamMemberRoleType.MEMBER);
+        AdminTeamMemberAddRequest request = memberAddRequest(EXTRA_ACCOUNT_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildGuestHeaders(), request, TEAM_ID);
 
@@ -499,7 +499,7 @@ class AdminTeamControllerIT extends BaseIT {
         return request;
     }
 
-    private AdminTeamMemberAddRequest memberAddRequest(String accountId, TeamMemberRoleType role) {
+    private AdminTeamMemberAddRequest memberAddRequest(String accountId, ProjectMemberRoleType role) {
         AdminTeamMemberAddRequest request = new AdminTeamMemberAddRequest();
         request.setAccountId(accountId);
         request.setRole(role);

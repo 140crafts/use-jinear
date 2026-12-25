@@ -22,8 +22,8 @@ import co.jinear.core.model.vo.task.UpdateTaskBoardTitleVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.board.TaskBoardOperationService;
 import co.jinear.core.validator.common.ColorValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -53,7 +53,7 @@ class TaskBoardManagerTest extends BaseTest {
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private ColorValidator colorValidator;
     @Mock
@@ -69,7 +69,7 @@ class TaskBoardManagerTest extends BaseTest {
                 taskBoardOperationService,
                 taskBoardAccessValidator,
                 sessionInfoService,
-                teamAccessValidator,
+                projectAccessValidator,
                 colorValidator,
                 taskBoardInitializeRequestConverter,
                 taskBoardUpdateRequestConverter
@@ -90,10 +90,10 @@ class TaskBoardManagerTest extends BaseTest {
         TaskBoardResponse response = taskBoardManager.initializeTaskBoard(request);
 
         assertThat(response.getTaskBoardDto()).isSameAs(taskBoardDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, teamAccessValidator, colorValidator, taskBoardInitializeRequestConverter, taskBoardOperationService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, projectAccessValidator, colorValidator, taskBoardInitializeRequestConverter, taskBoardOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
         inOrder.verify(taskBoardInitializeRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).initializeTaskBoard(initializeTaskBoardVo);
@@ -103,7 +103,7 @@ class TaskBoardManagerTest extends BaseTest {
     @Test
     void should_throw_exception_when_initializing_board_without_team_access() {
         TaskBoardInitializeRequest request = initializeRequest("FF6600");
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
 
         assertThatThrownBy(() -> taskBoardManager.initializeTaskBoard(request))
                 .isInstanceOf(NoAccessException.class);
@@ -193,7 +193,7 @@ class TaskBoardManagerTest extends BaseTest {
         taskBoardManager.updateState(request);
 
         InOrder inOrder = Mockito.inOrder(taskBoardAccessValidator, taskBoardUpdateRequestConverter, taskBoardOperationService);
-        inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
+        inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
         inOrder.verify(taskBoardUpdateRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).updateState(updateTaskBoardStateVo);
         inOrder.verifyNoMoreInteractions();
@@ -203,7 +203,7 @@ class TaskBoardManagerTest extends BaseTest {
     void should_throw_exception_when_updating_state_without_state_change_access() {
         TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
         request.setTaskBoardId(TASK_BOARD_ID);
-        doThrow(new NoAccessException()).when(taskBoardAccessValidator).validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
+        doThrow(new NoAccessException()).when(taskBoardAccessValidator).validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
 
         assertThatThrownBy(() -> taskBoardManager.updateState(request))
                 .isInstanceOf(NoAccessException.class);
@@ -220,7 +220,7 @@ class TaskBoardManagerTest extends BaseTest {
         taskBoardManager.updateColor(request);
 
         InOrder inOrder = Mockito.inOrder(taskBoardAccessValidator, colorValidator, taskBoardUpdateRequestConverter, taskBoardOperationService);
-        inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
+        inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
         inOrder.verify(taskBoardUpdateRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).updateColor(updateTaskBoardColorVo);
@@ -242,7 +242,7 @@ class TaskBoardManagerTest extends BaseTest {
     @Test
     void should_throw_exception_when_updating_color_without_state_change_access() {
         TaskBoardUpdateColorRequest request = colorRequest("FF6600");
-        doThrow(new NoAccessException()).when(taskBoardAccessValidator).validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
+        doThrow(new NoAccessException()).when(taskBoardAccessValidator).validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(TASK_BOARD_ID, ACCOUNT_ID);
 
         assertThatThrownBy(() -> taskBoardManager.updateColor(request))
                 .isInstanceOf(NoAccessException.class);

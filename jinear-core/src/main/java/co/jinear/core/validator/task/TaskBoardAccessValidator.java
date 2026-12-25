@@ -2,7 +2,7 @@ package co.jinear.core.validator.task;
 
 import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 public class TaskBoardAccessValidator {
 
     private final TaskBoardRetrieveService taskBoardRetrieveService;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
 
     public void validateHasTaskBoardAccess(String taskBoardId, String currentAccountId) {
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
@@ -21,15 +21,15 @@ public class TaskBoardAccessValidator {
     }
 
     public void validateHasTaskBoardAccess(TaskBoardDto taskBoardDto, String currentAccountId) {
-        teamAccessValidator.validateTeamAccess(currentAccountId, taskBoardDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardDto.getTeamId());
     }
 
-    public void validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(String taskBoardId, String currentAccountId) {
+    public void validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(String taskBoardId, String currentAccountId) {
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
-        validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, currentAccountId);
+        validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, currentAccountId);
     }
 
-    public void validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(TaskBoardDto taskBoardDto, String currentAccountId) {
-        teamAccessValidator.validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(currentAccountId, taskBoardDto.getWorkspaceId(), taskBoardDto.getTeamId());
+    public void validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(TaskBoardDto taskBoardDto, String currentAccountId) {
+        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(currentAccountId, taskBoardDto.getWorkspaceId(), taskBoardDto.getTeamId());
     }
 }

@@ -6,7 +6,7 @@ import co.jinear.core.model.dto.notification.NotificationEventDto;
 import co.jinear.core.model.entity.notification.NotificationEvent;
 import co.jinear.core.model.enumtype.notification.NotificationType;
 import co.jinear.core.model.vo.notification.NotificationEventListingVo;
-import co.jinear.core.model.vo.notification.TeamNotificationEventListingVo;
+import co.jinear.core.model.vo.notification.ProjectNotificationEventListingVo;
 import co.jinear.core.repository.NotificationEventRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,7 +58,7 @@ class NotificationEventListingServiceTest extends BaseTest {
 
     @Test
     void should_retrieve_team_notifications_without_messaging_types_in_pages_of_150() {
-        TeamNotificationEventListingVo listingVo = new TeamNotificationEventListingVo();
+        ProjectNotificationEventListingVo listingVo = new ProjectNotificationEventListingVo();
         listingVo.setWorkspaceId(WORKSPACE_ID);
         listingVo.setTeamId(TEAM_ID);
         listingVo.setCurrentAccountId(ACCOUNT_ID);
@@ -69,7 +69,7 @@ class NotificationEventListingServiceTest extends BaseTest {
         when(notificationEventRepository.findAllByWorkspaceIdAndTeamIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID, EXCLUDED_TYPES, PageRequest.of(0, 150))).thenReturn(eventPage);
         when(notificationEventDtoConverter.convert(notificationEvent)).thenReturn(eventDto);
 
-        Page<NotificationEventDto> result = notificationEventListingService.retrieveTeamNotificationEvents(listingVo);
+        Page<NotificationEventDto> result = notificationEventListingService.retrieveProjectNotificationEvents(listingVo);
 
         assertThat(result.getContent()).containsExactly(eventDto);
     }

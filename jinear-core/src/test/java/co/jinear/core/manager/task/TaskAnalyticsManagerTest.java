@@ -7,7 +7,7 @@ import co.jinear.core.model.dto.task.TaskAnalyticNumbersDto;
 import co.jinear.core.model.response.task.TaskNumbersResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskAnalyticsService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ class TaskAnalyticsManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
 
     private TaskAnalyticsManager taskAnalyticsManager;
 
@@ -48,7 +48,7 @@ class TaskAnalyticsManagerTest extends BaseTest {
                 taskAnalyticsService,
                 sessionInfoService,
                 workspaceValidator,
-                teamAccessValidator
+                projectAccessValidator
         );
     }
 
@@ -61,10 +61,10 @@ class TaskAnalyticsManagerTest extends BaseTest {
         TaskNumbersResponse response = taskAnalyticsManager.retrieveTaskNumbers(WORKSPACE_ID, TEAM_ID);
 
         assertThat(response.getTaskAnalyticNumbersDto()).isSameAs(taskAnalyticNumbersDto);
-        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, teamAccessValidator, taskAnalyticsService);
+        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, projectAccessValidator, taskAnalyticsService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verify(taskAnalyticsService).retrieveNumbers(eq(WORKSPACE_ID), eq(TEAM_ID), any(ZonedDateTime.class));
         inOrder.verifyNoMoreInteractions();
     }
@@ -78,13 +78,13 @@ class TaskAnalyticsManagerTest extends BaseTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("workspace.not-a-member");
 
-        verifyNoInteractions(teamAccessValidator, taskAnalyticsService);
+        verifyNoInteractions(projectAccessValidator, taskAnalyticsService);
     }
 
     @Test
     void should_refuse_task_numbers_when_account_has_no_team_access() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
 
         assertThatThrownBy(() -> taskAnalyticsManager.retrieveTaskNumbers(WORKSPACE_ID, TEAM_ID))
                 .isInstanceOf(NoAccessException.class);

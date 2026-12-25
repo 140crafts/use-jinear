@@ -5,7 +5,7 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.entity.workspace.Workspace;
 import co.jinear.core.repository.WorkspaceRepository;
 import co.jinear.core.service.passive.PassiveService;
-import co.jinear.core.service.team.TeamDeleteService;
+import co.jinear.core.service.project.ProjectDeleteService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class WorkspaceDeleteServiceTest extends BaseTest {
     @Mock
     private WorkspaceMemberService workspaceMemberService;
     @Mock
-    private TeamDeleteService teamDeleteService;
+    private ProjectDeleteService projectDeleteService;
     @Mock
     private PassiveService passiveService;
 
@@ -44,7 +44,7 @@ class WorkspaceDeleteServiceTest extends BaseTest {
                 workspaceRepository,
                 workspaceRetrieveService,
                 workspaceMemberService,
-                teamDeleteService,
+                projectDeleteService,
                 passiveService
         );
     }
@@ -60,10 +60,10 @@ class WorkspaceDeleteServiceTest extends BaseTest {
 
         assertThat(passiveId).isEqualTo(PASSIVE_ID);
         ArgumentCaptor<Workspace> workspaceCaptor = ArgumentCaptor.forClass(Workspace.class);
-        InOrder inOrder = Mockito.inOrder(workspaceRepository, workspaceMemberService, teamDeleteService);
+        InOrder inOrder = Mockito.inOrder(workspaceRepository, workspaceMemberService, projectDeleteService);
         inOrder.verify(workspaceRepository).save(workspaceCaptor.capture());
         inOrder.verify(workspaceMemberService).removeAllMembershipsOfAWorkspace(WORKSPACE_ID, PASSIVE_ID);
-        inOrder.verify(teamDeleteService).deleteAllWorkspaceTeams(WORKSPACE_ID, PASSIVE_ID);
+        inOrder.verify(projectDeleteService).deleteAllWorkspaceProjects(WORKSPACE_ID, PASSIVE_ID);
         assertThat(workspaceCaptor.getValue().getPassiveId()).isEqualTo(PASSIVE_ID);
     }
 
@@ -74,6 +74,6 @@ class WorkspaceDeleteServiceTest extends BaseTest {
         assertThatThrownBy(() -> workspaceDeleteService.deleteWorkspace(WORKSPACE_ID, ACCOUNT_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(passiveService, workspaceRepository, workspaceMemberService, teamDeleteService);
+        verifyNoInteractions(passiveService, workspaceRepository, workspaceMemberService, projectDeleteService);
     }
 }

@@ -1,6 +1,6 @@
 package co.jinear.core.controller.team;
 
-import co.jinear.core.manager.team.TeamWorkflowStatusManager;
+import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
 import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
@@ -17,42 +17,42 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(value = "v1/team/workflow-status")
 public class TeamWorkflowStatusController {
 
-    private final TeamWorkflowStatusManager teamWorkflowStatusManager;
+    private final ProjectWorkflowStatusManager projectWorkflowStatusManager;
 
     @GetMapping("/{teamId}/list")
     @ResponseStatus(HttpStatus.OK)
-    public TeamWorkflowStatusListingResponse retrieveAllFromTeam(@PathVariable String teamId) {
-        return teamWorkflowStatusManager.retrieveAllFromTeam(teamId);
+    public TeamWorkflowStatusListingResponse retrieveAllFromProject(@PathVariable String teamId) {
+        return projectWorkflowStatusManager.retrieveAllFromProject(teamId);
     }
 
     @PostMapping("/{teamId}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse initializeTeamWorkflowStatus(@PathVariable String teamId,
+    public BaseResponse initializeProjectWorkflowStatus(@PathVariable String teamId,
                                                      @Valid @RequestBody InitializeTeamWorkflowStatusRequest initializeTeamWorkflowStatusRequest) {
-        return teamWorkflowStatusManager.initializeTeamWorkflowStatus(teamId, initializeTeamWorkflowStatusRequest);
+        return projectWorkflowStatusManager.initializeProjectWorkflowStatus(teamId, initializeTeamWorkflowStatusRequest);
     }
 
     @DeleteMapping("/{teamId}/{teamWorkflowStatusId}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse removeTeamWorkflowStatus(@PathVariable String teamId,
+    public BaseResponse removeProjectWorkflowStatus(@PathVariable String teamId,
                                                  @PathVariable String teamWorkflowStatusId) {
-        return teamWorkflowStatusManager.removeTeamWorkflowStatus(teamId, teamWorkflowStatusId);
+        return projectWorkflowStatusManager.removeProjectWorkflowStatus(teamId, teamWorkflowStatusId);
     }
 
     @PutMapping("/{teamId}/{teamWorkflowStatusId}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse changeTeamWorkflowStatusName(@PathVariable String teamId,
+    public BaseResponse changeProjectWorkflowStatusName(@PathVariable String teamId,
                                                      @PathVariable String teamWorkflowStatusId,
                                                      @RequestBody TeamWorkflowStatusNameChangeRequest teamWorkflowStatusNameChangeRequest) {
-        return teamWorkflowStatusManager.changeTeamWorkflowStatusName(teamId, teamWorkflowStatusId, teamWorkflowStatusNameChangeRequest);
+        return projectWorkflowStatusManager.changeProjectWorkflowStatusName(teamId, teamWorkflowStatusId, teamWorkflowStatusNameChangeRequest);
     }
 
     @PutMapping("/{teamId}/{teamWorkflowStatusId}/icon")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse changeTeamWorkflowStatusIconAndIconColor(@PathVariable String teamId,
+    public BaseResponse changeProjectWorkflowStatusIconAndIconColor(@PathVariable String teamId,
                                                                  @PathVariable String teamWorkflowStatusId,
                                                                  @Valid @RequestBody TeamWorkflowStatusIconAndIconColorChangeRequest teamWorkflowStatusIconAndIconColorChangeRequest) {
-        return teamWorkflowStatusManager.changeTeamWorkflowStatusIconAndIconColor(teamId, teamWorkflowStatusId, teamWorkflowStatusIconAndIconColorChangeRequest);
+        return projectWorkflowStatusManager.changeProjectWorkflowStatusIconAndIconColor(teamId, teamWorkflowStatusId, teamWorkflowStatusIconAndIconColorChangeRequest);
     }
 
     @PutMapping("/{teamId}/change-order/{teamWorkflowStatusId}/with/{replaceWithTeamWorkflowStatusId}")
@@ -60,13 +60,13 @@ public class TeamWorkflowStatusController {
     public BaseResponse changeOrder(@PathVariable String teamId,
                                     @PathVariable String teamWorkflowStatusId,
                                     @PathVariable String replaceWithTeamWorkflowStatusId) {
-        return teamWorkflowStatusManager.changeOrder(teamId, teamWorkflowStatusId, replaceWithTeamWorkflowStatusId);
+        return projectWorkflowStatusManager.changeOrder(teamId, teamWorkflowStatusId, replaceWithTeamWorkflowStatusId);
     }
 
     @PutMapping("/{teamId}/reorder")
     @ResponseStatus(HttpStatus.OK)
     public BaseResponse reorder(@PathVariable String teamId,
                                 @Valid @RequestBody TeamWorkflowStatusReorderRequest teamWorkflowStatusReorderRequest) {
-        return teamWorkflowStatusManager.reorder(teamId, teamWorkflowStatusReorderRequest);
+        return projectWorkflowStatusManager.reorder(teamId, teamWorkflowStatusReorderRequest);
     }
 }

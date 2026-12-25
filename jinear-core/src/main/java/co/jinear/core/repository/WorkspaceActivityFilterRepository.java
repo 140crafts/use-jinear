@@ -3,8 +3,8 @@ package co.jinear.core.repository;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import co.jinear.core.repository.criteriabuilder.WorkspaceActivityCriteriaBuilder;
 import com.google.common.collect.Lists;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static co.jinear.core.model.enumtype.team.TeamMemberRoleType.ADMIN;
+import static co.jinear.core.model.enumtype.project.ProjectMemberRoleType.ADMIN;
 
 @Repository
 @RequiredArgsConstructor
@@ -66,29 +66,29 @@ public class WorkspaceActivityFilterRepository {
 
     @Nullable
     private Predicate retrievePredicates(WorkspaceActivityFilterVo workspaceActivityFilterVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
-        Predicate predicateForTeamsWithTaskVisibilityAllTeamMember = retrieveFilterPredicateListForTeamsWithTaskVisibilityVisibleToAllTeamMembers(workspaceActivityFilterVo, criteriaBuilder, root);
-        Predicate predicateForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins = retrieveFilterPredicateListForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins(workspaceActivityFilterVo, criteriaBuilder, root);
+        Predicate predicateForProjectsWithTaskVisibilityAllProjectMember = retrieveFilterPredicateListForProjectsWithTaskVisibilityVisibleToAllProjectMembers(workspaceActivityFilterVo, criteriaBuilder, root);
+        Predicate predicateForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins = retrieveFilterPredicateListForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins(workspaceActivityFilterVo, criteriaBuilder, root);
 
-        if (Objects.nonNull(predicateForTeamsWithTaskVisibilityAllTeamMember) && Objects.nonNull(predicateForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins)) {
-            return criteriaBuilder.or(predicateForTeamsWithTaskVisibilityAllTeamMember, predicateForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins);
-        } else if (Objects.nonNull(predicateForTeamsWithTaskVisibilityAllTeamMember)) {
-            return predicateForTeamsWithTaskVisibilityAllTeamMember;
-        } else if (Objects.nonNull(predicateForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins)) {
-            return predicateForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins;
+        if (Objects.nonNull(predicateForProjectsWithTaskVisibilityAllProjectMember) && Objects.nonNull(predicateForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins)) {
+            return criteriaBuilder.or(predicateForProjectsWithTaskVisibilityAllProjectMember, predicateForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins);
+        } else if (Objects.nonNull(predicateForProjectsWithTaskVisibilityAllProjectMember)) {
+            return predicateForProjectsWithTaskVisibilityAllProjectMember;
+        } else if (Objects.nonNull(predicateForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins)) {
+            return predicateForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins;
         }
         return null;
     }
 
-    private Predicate retrieveFilterPredicateListForTeamsWithTaskVisibilityVisibleToAllTeamMembers(WorkspaceActivityFilterVo workspaceActivityFilterVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+    private Predicate retrieveFilterPredicateListForProjectsWithTaskVisibilityVisibleToAllProjectMembers(WorkspaceActivityFilterVo workspaceActivityFilterVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
         List<Predicate> predicateList = Lists.newArrayList();
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = workspaceActivityFilterVo.getTeamMemberMap();
-        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = workspaceActivityFilterVo.getTeamMemberMap();
+        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         if (Objects.nonNull(teamMemberDtos)) {
             List<String> teamIdList = teamMemberDtos.stream().map(TeamMemberDto::getTeamId).toList();
             workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addShownTypes(root, predicateList);
             workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, predicateList);
-            workspaceActivityCriteriaBuilder.addTeamIdList(teamIdList, criteriaBuilder, root, predicateList);
+            workspaceActivityCriteriaBuilder.addProjectIdList(teamIdList, criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addOwnerIdList(workspaceActivityFilterVo.getOwnerIds(), criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addAssignedToList(workspaceActivityFilterVo.getAssigneeIds(), criteriaBuilder, root, predicateList);
             workspaceActivityCriteriaBuilder.addTaskIdList(workspaceActivityFilterVo.getTaskIds(), criteriaBuilder, root, predicateList);
@@ -97,16 +97,16 @@ public class WorkspaceActivityFilterRepository {
         return null;
     }
 
-    private Predicate retrieveFilterPredicateListForTeamsWithTaskVisibilityOwnerAssigneeAndAdmins(WorkspaceActivityFilterVo workspaceActivityFilterVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+    private Predicate retrieveFilterPredicateListForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins(WorkspaceActivityFilterVo workspaceActivityFilterVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
         List<Predicate> mainPredicateList = Lists.newArrayList();
 
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = workspaceActivityFilterVo.getTeamMemberMap();
-        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = workspaceActivityFilterVo.getTeamMemberMap();
+        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         if (Objects.nonNull(teamMemberDtos)) {
             teamMemberDtos.forEach(teamMemberDto -> {
-                List<Predicate> teamPredicateList = Lists.newArrayList();
+                List<Predicate> projectPredicateList = Lists.newArrayList();
                 String accountId = teamMemberDto.getAccountId();
-                TeamMemberRoleType memberRole = teamMemberDto.getRole();
+                ProjectMemberRoleType memberRole = teamMemberDto.getRole();
                 String teamId = teamMemberDto.getTeamId();
 
                 List<String> ownerIds = workspaceActivityFilterVo.getOwnerIds();
@@ -119,17 +119,17 @@ public class WorkspaceActivityFilterRepository {
                         Predicate ownerIdPredicate = workspaceActivityCriteriaBuilder.getOwnerIdInListPredicate(ownerIds, criteriaBuilder, root);
                         Predicate assigneeIdPredicate = workspaceActivityCriteriaBuilder.getAssignedToInListPredicate(assigneeIds, criteriaBuilder, root);
                         Predicate ownerAndAssigneePredicate = criteriaBuilder.and(ownerIdPredicate, assigneeIdPredicate);
-                        teamPredicateList.add(ownerAndAssigneePredicate);
+                        projectPredicateList.add(ownerAndAssigneePredicate);
                     } else if (Objects.nonNull(ownerIds) && !ownerIds.isEmpty()) {
                         //user trying to filter activities owned by him/her-self
                         ownerIds = List.of(accountId);
                         Predicate ownerIdPredicate = workspaceActivityCriteriaBuilder.getOwnerIdInListPredicate(ownerIds, criteriaBuilder, root);
-                        teamPredicateList.add(ownerIdPredicate);
+                        projectPredicateList.add(ownerIdPredicate);
                     } else if (Objects.nonNull(assigneeIds) && !assigneeIds.isEmpty()) {
                         //user trying to filter activities assigned to him/her-self
                         assigneeIds = List.of(accountId);
                         Predicate assigneeIdPredicate = workspaceActivityCriteriaBuilder.getAssignedToInListPredicate(assigneeIds, criteriaBuilder, root);
-                        teamPredicateList.add(assigneeIdPredicate);
+                        projectPredicateList.add(assigneeIdPredicate);
                     } else {
                         //user trying to filter activities owned OR assigned to him/her-self
                         ownerIds = List.of(accountId);
@@ -137,17 +137,17 @@ public class WorkspaceActivityFilterRepository {
                         Predicate ownerIdPredicate = workspaceActivityCriteriaBuilder.getOwnerIdInListPredicate(ownerIds, criteriaBuilder, root);
                         Predicate assigneeIdPredicate = workspaceActivityCriteriaBuilder.getAssignedToInListPredicate(assigneeIds, criteriaBuilder, root);
                         Predicate ownerOrAssigneePredicate = criteriaBuilder.or(ownerIdPredicate, assigneeIdPredicate);
-                        teamPredicateList.add(ownerOrAssigneePredicate);
+                        projectPredicateList.add(ownerOrAssigneePredicate);
                     }
                 }
 
-                workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, teamPredicateList);
-                workspaceActivityCriteriaBuilder.addShownTypes(root, teamPredicateList);
-                workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, teamPredicateList);
-                workspaceActivityCriteriaBuilder.addTeamIdList(List.of(teamId), criteriaBuilder, root, teamPredicateList);
-                workspaceActivityCriteriaBuilder.addTaskIdList(workspaceActivityFilterVo.getTaskIds(), criteriaBuilder, root, teamPredicateList);
-                Predicate teamPredicate = criteriaBuilder.and(teamPredicateList.toArray(Predicate[]::new));
-                mainPredicateList.add(teamPredicate);
+                workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, projectPredicateList);
+                workspaceActivityCriteriaBuilder.addShownTypes(root, projectPredicateList);
+                workspaceActivityCriteriaBuilder.addWorkspaceId(workspaceActivityFilterVo.getWorkspaceId(), criteriaBuilder, root, projectPredicateList);
+                workspaceActivityCriteriaBuilder.addProjectIdList(List.of(teamId), criteriaBuilder, root, projectPredicateList);
+                workspaceActivityCriteriaBuilder.addTaskIdList(workspaceActivityFilterVo.getTaskIds(), criteriaBuilder, root, projectPredicateList);
+                Predicate projectPredicate = criteriaBuilder.and(projectPredicateList.toArray(Predicate[]::new));
+                mainPredicateList.add(projectPredicate);
             });
             return criteriaBuilder.or(mainPredicateList.toArray(Predicate[]::new));
         }

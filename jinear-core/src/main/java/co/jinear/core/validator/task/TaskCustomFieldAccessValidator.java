@@ -2,7 +2,7 @@ package co.jinear.core.validator.task;
 
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +16,7 @@ import java.util.Objects;
 public class TaskCustomFieldAccessValidator {
 
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
 
     public void validateCanChangeFieldDefinition(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
         validateCanChangeFieldDefinition(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getTeamId());
@@ -27,7 +27,7 @@ public class TaskCustomFieldAccessValidator {
             workspaceValidator.validateHasAdminAccess(accountId, workspaceId);
             return;
         }
-        teamAccessValidator.validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, workspaceId, teamIdOrNullForWorkspaceFields);
+        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, workspaceId, teamIdOrNullForWorkspaceFields);
     }
 
     public void validateCanReadField(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
@@ -35,7 +35,7 @@ public class TaskCustomFieldAccessValidator {
             workspaceValidator.validateHasAccess(accountId, taskCustomFieldDto.getWorkspaceId());
             return;
         }
-        teamAccessValidator.validateTeamAccess(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getTeamId());
     }
 
     public void validateCanAddOption(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
@@ -55,6 +55,6 @@ public class TaskCustomFieldAccessValidator {
         if (Objects.isNull(teamIdOrNullForWorkspaceField)) {
             return workspaceValidator.isWorkspaceAdminOrOwner(accountId, workspaceId);
         }
-        return teamAccessValidator.checkTeamAdminAccess(accountId, workspaceId, teamIdOrNullForWorkspaceField);
+        return projectAccessValidator.checkProjectAdminAccess(accountId, workspaceId, teamIdOrNullForWorkspaceField);
     }
 }

@@ -2,7 +2,7 @@ package co.jinear.core.service.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.task.TaskAnalyticNumbersDto;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskCountByWorkflowStatusGroupVo;
 import co.jinear.core.repository.TaskAnalyticsRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,9 +22,9 @@ class TaskAnalyticsServiceTest extends BaseTest {
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String TEAM_ID = "team-1";
     private static final ZonedDateTime RELATIVE_DATE = ZonedDateTime.parse("2026-12-08T09:00:00Z");
-    private static final List<TeamWorkflowStateGroup> UNDONE_STATES = List.of(TeamWorkflowStateGroup.BACKLOG, TeamWorkflowStateGroup.NOT_STARTED, TeamWorkflowStateGroup.STARTED);
-    private static final List<TeamWorkflowStateGroup> CLOSED_STATES = List.of(TeamWorkflowStateGroup.COMPLETED, TeamWorkflowStateGroup.CANCELLED);
-    private static final List<TeamWorkflowStateGroup> ALL_STATES = List.of(TeamWorkflowStateGroup.values());
+    private static final List<ProjectWorkflowStateGroup> UNDONE_STATES = List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.NOT_STARTED, ProjectWorkflowStateGroup.STARTED);
+    private static final List<ProjectWorkflowStateGroup> CLOSED_STATES = List.of(ProjectWorkflowStateGroup.COMPLETED, ProjectWorkflowStateGroup.CANCELLED);
+    private static final List<ProjectWorkflowStateGroup> ALL_STATES = List.of(ProjectWorkflowStateGroup.values());
 
     @Mock
     private TaskAnalyticsRepository taskAnalyticsRepository;
@@ -49,7 +49,7 @@ class TaskAnalyticsServiceTest extends BaseTest {
     void should_retrieve_max_team_tag_number() {
         when(taskAnalyticsRepository.getMaxTeamTagNo(TEAM_ID)).thenReturn(Optional.of(41L));
 
-        Long maxTeamTagNo = taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID);
+        Long maxTeamTagNo = taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID);
 
         assertThat(maxTeamTagNo).isEqualTo(41L);
     }
@@ -58,7 +58,7 @@ class TaskAnalyticsServiceTest extends BaseTest {
     void should_retrieve_zero_as_max_team_tag_number_when_team_has_no_task() {
         when(taskAnalyticsRepository.getMaxTeamTagNo(TEAM_ID)).thenReturn(Optional.empty());
 
-        Long maxTeamTagNo = taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID);
+        Long maxTeamTagNo = taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID);
 
         assertThat(maxTeamTagNo).isZero();
     }
@@ -67,9 +67,9 @@ class TaskAnalyticsServiceTest extends BaseTest {
     void should_retrieve_numbers_with_three_day_sight_and_status_counts_summed_by_group() {
         ZonedDateTime sightEnd = RELATIVE_DATE.plusDays(3);
         List<TaskCountByWorkflowStatusGroupVo> statusGroupCounts = List.of(
-                new TaskCountByWorkflowStatusGroupVo(TeamWorkflowStateGroup.BACKLOG, 2L),
-                new TaskCountByWorkflowStatusGroupVo(TeamWorkflowStateGroup.STARTED, 1L),
-                new TaskCountByWorkflowStatusGroupVo(TeamWorkflowStateGroup.BACKLOG, 3L));
+                new TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup.BACKLOG, 2L),
+                new TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup.STARTED, 1L),
+                new TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup.BACKLOG, 3L));
         when(taskAnalyticsRepository.countTasksBeforeDateWithStatus(WORKSPACE_ID, TEAM_ID, UNDONE_STATES, RELATIVE_DATE)).thenReturn(1L);
         when(taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, TEAM_ID, UNDONE_STATES, RELATIVE_DATE, sightEnd)).thenReturn(2L);
         when(taskAnalyticsRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, UNDONE_STATES)).thenReturn(6L);
@@ -85,8 +85,8 @@ class TaskAnalyticsServiceTest extends BaseTest {
         assertThat(taskAnalyticNumbersDto.getTotalClosedTaskCount()).isEqualTo(4L);
         assertThat(taskAnalyticNumbersDto.getTotalTaskCount()).isEqualTo(10L);
         assertThat(taskAnalyticNumbersDto.getStatusCounts()).containsExactlyInAnyOrderEntriesOf(Map.of(
-                TeamWorkflowStateGroup.BACKLOG, 5L,
-                TeamWorkflowStateGroup.STARTED, 1L));
+                ProjectWorkflowStateGroup.BACKLOG, 5L,
+                ProjectWorkflowStateGroup.STARTED, 1L));
     }
 
     @Test

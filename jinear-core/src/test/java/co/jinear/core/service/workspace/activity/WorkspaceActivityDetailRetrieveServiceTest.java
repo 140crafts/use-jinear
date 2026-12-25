@@ -19,13 +19,13 @@ import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextRetrieveService;
 import co.jinear.core.service.task.checklist.ChecklistItemService;
 import co.jinear.core.service.task.checklist.ChecklistRetrieveService;
 import co.jinear.core.service.task.media.TaskMediaRetrieveService;
 import co.jinear.core.service.task.relation.TaskRelationRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +53,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     @Mock
     private RichTextRetrieveService richTextRetrieveService;
     @Mock
-    private TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
     @Mock
     private TopicRetrieveService topicRetrieveService;
     @Mock
@@ -73,7 +73,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     @Mock
     private WorkspaceRetrieveService workspaceRetrieveService;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private FeProperties feProperties;
 
@@ -86,7 +86,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
         workspaceActivity = new WorkspaceActivity();
         workspaceActivityDetailRetrieveService = new WorkspaceActivityDetailRetrieveService(
                 richTextRetrieveService,
-                teamWorkflowStatusRetrieveService,
+                projectWorkflowStatusRetrieveService,
                 topicRetrieveService,
                 accountRetrieveService,
                 taskRelationRetrieveService,
@@ -96,7 +96,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
                 taskTagConverter,
                 taskMediaRetrieveService,
                 workspaceRetrieveService,
-                teamRetrieveService,
+                projectRetrieveService,
                 feProperties
         );
     }
@@ -109,7 +109,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
         WorkspaceDto workspaceDto = new WorkspaceDto();
         TeamDto teamDto = new TeamDto();
         when(workspaceRetrieveService.retrieveWorkspaceWithId(WORKSPACE_ID)).thenReturn(workspaceDto);
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
 
         WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
 
@@ -118,7 +118,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
         assertThat(result.getGroupId()).isNull();
         assertThat(result.getGroupTitle()).isNull();
         assertThat(result.getGroupLink()).isNull();
-        verifyNoInteractions(richTextRetrieveService, teamWorkflowStatusRetrieveService, topicRetrieveService, accountRetrieveService, taskTagConverter);
+        verifyNoInteractions(richTextRetrieveService, projectWorkflowStatusRetrieveService, topicRetrieveService, accountRetrieveService, taskTagConverter);
     }
 
     @Test
@@ -129,7 +129,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
 
         assertThat(result.getWorkspaceDto()).isNull();
         assertThat(result.getTeamDto()).isNull();
-        verifyNoInteractions(workspaceRetrieveService, teamRetrieveService);
+        verifyNoInteractions(workspaceRetrieveService, projectRetrieveService);
     }
 
     @Test
@@ -150,8 +150,8 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     void should_attach_old_and_new_workflow_statuses_for_status_change() {
         stubConvertedActivity(WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS);
         TeamWorkflowStatusDto newStatus = new TeamWorkflowStatusDto();
-        when(teamWorkflowStatusRetrieveService.retrieveOptional(OLD_STATE)).thenReturn(Optional.empty());
-        when(teamWorkflowStatusRetrieveService.retrieveOptional(NEW_STATE)).thenReturn(Optional.of(newStatus));
+        when(projectWorkflowStatusRetrieveService.retrieveOptional(OLD_STATE)).thenReturn(Optional.empty());
+        when(projectWorkflowStatusRetrieveService.retrieveOptional(NEW_STATE)).thenReturn(Optional.of(newStatus));
 
         WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
 

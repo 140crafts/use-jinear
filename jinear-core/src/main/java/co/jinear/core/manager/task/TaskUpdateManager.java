@@ -19,16 +19,16 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.TaskUpdateService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.system.util.ZonedDateHelper;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,7 +47,7 @@ public class TaskUpdateManager {
 
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final TaskAccessValidator taskAccessValidator;
     private final TaskRetrieveService taskRetrieveService;
     private final TaskUpdateService taskUpdateService;
@@ -57,8 +57,8 @@ public class TaskUpdateManager {
     private final AccountRetrieveService accountRetrieveService;
     private final PassiveService passiveService;
     private final TaskCollaboratorService taskCollaboratorService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
-    private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
+    private final ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
     private final TaskMentionService taskMentionService;
 
     public BaseResponse updateTaskTitle(String taskId, TaskUpdateTitleRequest taskUpdateTitleRequest) {
@@ -88,7 +88,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateWorkflowStatusIsInTaskTeam(taskDtoBeforeUpdate, workflowStatusId);
+        validateWorkflowStatusIsInTaskProject(taskDtoBeforeUpdate, workflowStatusId);
         log.info("Update task workflow status has started. accountId: {}, taskId: {}, newWorkflowStatusId: {}", currentAccountId, taskId, workflowStatusId);
         UpdateTaskWorkflowDto updateTaskWorkflowDto = taskUpdateService.updateTaskWorkflow(taskId, workflowStatusId);
         TaskDto taskDto = updateTaskWorkflowDto.getTaskDto();
@@ -101,7 +101,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateTaskAndTopicIsInSameTeam(taskDtoBeforeUpdate, topicId);
+        validateTaskAndTopicIsInSameProject(taskDtoBeforeUpdate, topicId);
         log.info("Update task topic has started. accountId: {}, taskId: {}, topicId: {}", currentAccountId, taskId, topicId);
         TaskDto taskDto = taskUpdateService.updateTaskTopic(taskId, topicId);
         taskActivityService.initializeTopicUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
@@ -129,7 +129,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateNewAssigneeIsWorkspaceMemberAndTeamMember(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
+        validateNewAssigneeIsWorkspaceMemberAndProjectMember(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
         log.info("Update task assignee has started. accountId: {}, taskId: {}, taskAssigneeUpdateRequest: {}", currentAccountId, taskId, taskAssigneeUpdateRequest);
         TaskAssigneeUpdateVo taskAssigneeUpdateVo = taskDatesUpdateVoConverter.map(taskAssigneeUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskAssignee(taskAssigneeUpdateVo);
@@ -159,20 +159,20 @@ public class TaskUpdateManager {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
         if (Objects.nonNull(accountIds) && !accountIds.isEmpty()) {
             workspaceValidator.validateAllHasAccess(accountIds, taskDto.getWorkspaceId());
-            teamAccessValidator.validateAllHasTeamAccess(accountIds, taskDto.getTeamId());
+            projectAccessValidator.validateAllHasProjectAccess(accountIds, taskDto.getTeamId());
         }
         return taskDto;
     }
 
-    private void validateWorkflowStatusIsInTaskTeam(TaskDto taskDto, String workflowStatusId) {
-        TeamWorkflowStatusDto workflowStatus = teamWorkflowStatusRetrieveService.retrieve(workflowStatusId);
-        boolean isInTaskTeam = taskDto.getTeamId().equals(workflowStatus.getTeamId());
-        if (!isInTaskTeam) {
+    private void validateWorkflowStatusIsInTaskProject(TaskDto taskDto, String workflowStatusId) {
+        TeamWorkflowStatusDto workflowStatus = projectWorkflowStatusRetrieveService.retrieve(workflowStatusId);
+        boolean isInTaskProject = taskDto.getTeamId().equals(workflowStatus.getTeamId());
+        if (!isInTaskProject) {
             throw new BusinessException("task.workflow-status.not-in-task-team");
         }
     }
 
-    private void validateTaskAndTopicIsInSameTeam(TaskDto taskDto, String topicId) {
+    private void validateTaskAndTopicIsInSameProject(TaskDto taskDto, String topicId) {
         String taskTeamId = taskDto.getTeamId();
         if (Objects.nonNull(topicId)) {
             topicRetrieveService.retrieveOptional(topicId)
@@ -197,21 +197,21 @@ public class TaskUpdateManager {
     }
 
     private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
-        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
+        TaskDto taskWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
         taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;
     }
 
-    private void validateNewAssigneeIsWorkspaceMemberAndTeamMember(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
+    private void validateNewAssigneeIsWorkspaceMemberAndProjectMember(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
         Optional.of(taskAssigneeUpdateRequest)
                 .map(TaskAssigneeUpdateRequest::getAssigneeId)
-                .ifPresent(newAssignee -> validateIsWorkspaceMemberAndTeamMember(taskDto, newAssignee));
+                .ifPresent(newAssignee -> validateIsWorkspaceMemberAndProjectMember(taskDto, newAssignee));
     }
 
-    private void validateIsWorkspaceMemberAndTeamMember(TaskDto taskDto, String accountId) {
+    private void validateIsWorkspaceMemberAndProjectMember(TaskDto taskDto, String accountId) {
         workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
-        teamAccessValidator.validateTeamMember(accountId, taskDto.getTeamId());
+        projectAccessValidator.validateProjectMember(accountId, taskDto.getTeamId());
     }
 
     private void validateDueDateIsAfterAssignedDate(TaskDateUpdateRequest taskDateUpdateRequest, String timeZone) {

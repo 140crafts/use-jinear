@@ -7,13 +7,13 @@ import co.jinear.core.model.response.task.TaskAndTaskBoardRelationResponse;
 import co.jinear.core.model.response.task.TaskBoardListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskBoardRetrieveResponse;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardListingService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,26 +31,26 @@ import java.util.Optional;
 public class TaskBoardListingManager {
 
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final SessionInfoService sessionInfoService;
     private final TaskBoardListingService taskBoardListingService;
     private final TaskBoardRetrieveService taskBoardRetrieveService;
     private final TaskAccessValidator taskAccessValidator;
     private final TaskBoardEntryListingService taskBoardEntryListingService;
     private final TaskRetrieveService taskRetrieveService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     public TaskBoardRetrieveResponse retrieve(String taskBoardId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
-        teamAccessValidator.validateTeamAccess(currentAccountId, taskBoardDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardDto.getTeamId());
         log.info("Retrieve task board has started. currentAccountId: {}", currentAccountId);
         return mapResponse(taskBoardDto);
     }
 
-    public TaskBoardListingPaginatedResponse retrieveAllByTeam(String workspaceId, String teamId, Integer page) {
+    public TaskBoardListingPaginatedResponse retrieveAllByProject(String workspaceId, String teamId, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        teamAccessValidator.validateTeamAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
         log.info("Retrieve all task boards has started. currentAccountId: {}", currentAccountId);
         Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoards(workspaceId, teamId, page);
         return mapResponse(results);
@@ -64,11 +64,11 @@ public class TaskBoardListingManager {
         return mapResponse(results);
     }
 
-    public TaskBoardListingPaginatedResponse filterAllByTeamAndName(String workspaceId, String teamId, String filterRecentsByName, Integer page) {
+    public TaskBoardListingPaginatedResponse filterAllByProjectAndName(String workspaceId, String teamId, String filterRecentsByName, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        teamAccessValidator.validateTeamAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
         log.info("Retrieve all task boards has started. currentAccountId: {}", currentAccountId);
-        Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoardsFilterByTeamAndName(workspaceId, teamId, filterRecentsByName, page);
+        Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(workspaceId, teamId, filterRecentsByName, page);
         return mapResponse(results);
     }
 
@@ -89,7 +89,7 @@ public class TaskBoardListingManager {
                 .map(TaskBoardEntryDto::getTask)
                 .filter(Objects::nonNull)
                 .toList();
-        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, taskOfEachEntry);
+        taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, taskOfEachEntry);
         return tasksBoardEntries;
     }
 

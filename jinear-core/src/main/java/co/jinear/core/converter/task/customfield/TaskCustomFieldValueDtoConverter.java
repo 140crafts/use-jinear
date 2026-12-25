@@ -67,7 +67,7 @@ public interface TaskCustomFieldValueDtoConverter {
     }
 
     private Comparator<TaskCustomField> fieldDisplayOrder() {
-        return Comparator.comparing(this::isTeamOwnField)
+        return Comparator.comparing(this::isProjectOwnField)
                 .thenComparing(TaskCustomField::getOrder, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(TaskCustomField::getTaskCustomFieldId);
     }
@@ -76,7 +76,7 @@ public interface TaskCustomFieldValueDtoConverter {
         return valuesOfOneField.getFirst().getTaskCustomField();
     }
 
-    private boolean isTeamOwnField(TaskCustomField taskCustomField) {
+    private boolean isProjectOwnField(TaskCustomField taskCustomField) {
         return Objects.nonNull(taskCustomField.getTeamId());
     }
 

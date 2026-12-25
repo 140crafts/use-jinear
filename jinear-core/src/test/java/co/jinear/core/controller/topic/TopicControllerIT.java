@@ -97,7 +97,7 @@ class TopicControllerIT extends BaseIT {
 
     @Test
     void should_refuse_topic_initialization_when_team_has_max_topics() {
-        jdbcTemplate.update(FILL_TEAM_WITH_TOPICS_SQL, WORKSPACE_ID, TEAM_ID, OWNER_ACCOUNT_ID, TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM - 1);
+        jdbcTemplate.update(FILL_TEAM_WITH_TOPICS_SQL, WORKSPACE_ID, TEAM_ID, OWNER_ACCOUNT_ID, TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT - 1);
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
         request.setTeamId(TEAM_ID);
@@ -114,9 +114,9 @@ class TopicControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(MAX_TOPIC_COUNT_EXCEEDED_ERROR_CODE);
-        assertThat(result.getResponseBody().getConsumerErrorMessage()).contains(String.valueOf(TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM));
+        assertThat(result.getResponseBody().getConsumerErrorMessage()).contains(String.valueOf(TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT));
         Integer topicCountOfTeam = jdbcTemplate.queryForObject(TOPIC_COUNT_OF_TEAM_SQL, Integer.class, TEAM_ID);
-        assertThat(topicCountOfTeam).isEqualTo(TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM);
+        assertThat(topicCountOfTeam).isEqualTo(TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT);
     }
 
     @Test

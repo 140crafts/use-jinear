@@ -43,7 +43,7 @@ public class ListTopicsTool implements McpTool {
     public McpToolResult call(McpToolContext context, McpToolArguments args) {
         McpListTopicsInput input = args.bind(McpListTopicsInput.class);
         PageDto<TopicDto> page = topicListingManager
-                .retrieveTeamTopics(input.getTeamId(), args.page())
+                .retrieveProjectTopics(input.getTeamId(), args.page())
                 .getTopicDtoPage();
         return McpToolResult.of(McpPageView.of(page, mcpViewConverter::topic));
     }

@@ -28,10 +28,10 @@ import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.mcp.McpToolContext;
@@ -50,8 +50,8 @@ import co.jinear.core.service.mcp.McpDiscoveryService;
 import co.jinear.core.service.mcp.McpToolCallLogService;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
 import co.jinear.core.service.oauth.provider.OauthConnectionService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
@@ -113,7 +113,7 @@ class GetContextToolTest extends BaseTest {
     private WorkspaceMemberListingService workspaceMemberListingService;
 
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     @Mock
     private TopicRetrieveService topicRetrieveService;
@@ -138,7 +138,7 @@ class GetContextToolTest extends BaseTest {
     void setUp() {
         AccountContextManager accountContextManager = new AccountContextManager(sessionInfoService, workspaceValidator,
                 accountRetrieveService, workspaceDisplayPreferenceService, workspaceMemberListingService,
-                teamMemberRetrieveService, topicRetrieveService, taskCustomFieldRetrieveService);
+                projectMemberRetrieveService, topicRetrieveService, taskCustomFieldRetrieveService);
         getContextTool = new GetContextTool(accountContextManager, new McpContextViewConverter());
         mockMvc = mcpEndpointServing(getContextTool);
     }
@@ -200,7 +200,7 @@ class GetContextToolTest extends BaseTest {
         List<TaskCustomFieldDto> customFields = List.of(
                 customField("field-client", null, "Client", TaskCustomFieldType.SELECT, true, option("option-acme", "Acme")),
                 customField("field-points", "team-eng", "Story Point", TaskCustomFieldType.NUMBER, false));
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined("ws-1", "team-eng")).thenReturn(customFields);
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined("ws-1", "team-eng")).thenReturn(customFields);
 
         McpContextView view = call("{}");
 
@@ -232,7 +232,7 @@ class GetContextToolTest extends BaseTest {
     void should_narrow_the_result_to_the_given_workspace() {
         givenAccount("GMT+03:00", defaultPreference());
         when(workspaceMemberListingService.workspaceActiveMemberCount("ws-2")).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllTeamTopics("team-ops")).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics("team-ops")).thenReturn(List.of());
 
         McpContextView view = call("{\"workspaceId\":\"ws-2\"}");
 
@@ -241,7 +241,7 @@ class GetContextToolTest extends BaseTest {
         assertThat(view.getDefaults().getWorkspaceId()).isEqualTo("ws-1");
         verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, "ws-2");
         verify(workspaceMemberListingService, never()).workspaceActiveMemberCount("ws-1");
-        verify(topicRetrieveService, never()).retrieveAllTeamTopics("team-eng");
+        verify(topicRetrieveService, never()).retrieveAllProjectTopics("team-eng");
     }
 
     @Test
@@ -283,7 +283,7 @@ class GetContextToolTest extends BaseTest {
         McpContextView view = call("{}");
 
         assertThat(view.getWorkspaces().get(0).getTeams()).extracting(McpContextTeamView::getTeamId).containsExactly("team-eng");
-        verify(topicRetrieveService, never()).retrieveAllTeamTopics("team-old");
+        verify(topicRetrieveService, never()).retrieveAllProjectTopics("team-old");
     }
 
     @Test
@@ -380,30 +380,30 @@ class GetContextToolTest extends BaseTest {
                 workspaceMembership("ws-1", "acme", "Acme", WorkspaceTier.PRO, WorkspaceAccountRoleType.OWNER),
                 workspaceMembership("ws-2", "side", "Side Project", WorkspaceTier.BASIC, WorkspaceAccountRoleType.MEMBER));
         List<TeamWorkflowStatusDto> engineeringStatuses = List.of(
-                workflowStatus("done", TeamWorkflowStateGroup.COMPLETED, 0),
-                workflowStatus("review", TeamWorkflowStateGroup.STARTED, 1),
-                workflowStatus("backlog", TeamWorkflowStateGroup.BACKLOG, 0),
-                workflowStatus("todo", TeamWorkflowStateGroup.NOT_STARTED, 0),
-                workflowStatus("doing", TeamWorkflowStateGroup.STARTED, 0),
-                workflowStatus("cancelled", TeamWorkflowStateGroup.CANCELLED, 0));
-        List<TeamWorkflowStatusDto> operationsStatuses = List.of(workflowStatus("ops-backlog", TeamWorkflowStateGroup.BACKLOG, 0));
+                workflowStatus("done", ProjectWorkflowStateGroup.COMPLETED, 0),
+                workflowStatus("review", ProjectWorkflowStateGroup.STARTED, 1),
+                workflowStatus("backlog", ProjectWorkflowStateGroup.BACKLOG, 0),
+                workflowStatus("todo", ProjectWorkflowStateGroup.NOT_STARTED, 0),
+                workflowStatus("doing", ProjectWorkflowStateGroup.STARTED, 0),
+                workflowStatus("cancelled", ProjectWorkflowStateGroup.CANCELLED, 0));
+        List<TeamWorkflowStatusDto> operationsStatuses = List.of(workflowStatus("ops-backlog", ProjectWorkflowStateGroup.BACKLOG, 0));
         List<TeamMemberDto> teamMemberships = List.of(
-                teamMembership("team-eng", "ws-1", "Engineering", "ENG", TeamMemberRoleType.ADMIN, TeamStateType.ACTIVE, engineeringStatuses),
-                teamMembership("team-old", "ws-1", "Old", "OLD", TeamMemberRoleType.ADMIN, TeamStateType.ARCHIVED, List.of()),
-                teamMembership("team-ops", "ws-2", "Operations", "OPS", TeamMemberRoleType.MEMBER, TeamStateType.ACTIVE, operationsStatuses));
+                teamMembership("team-eng", "ws-1", "Engineering", "ENG", ProjectMemberRoleType.ADMIN, ProjectStateType.ACTIVE, engineeringStatuses),
+                teamMembership("team-old", "ws-1", "Old", "OLD", ProjectMemberRoleType.ADMIN, ProjectStateType.ARCHIVED, List.of()),
+                teamMembership("team-ops", "ws-2", "Operations", "OPS", ProjectMemberRoleType.MEMBER, ProjectStateType.ACTIVE, operationsStatuses));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(account);
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(preference);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(workspaceMemberships);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(teamMemberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(teamMemberships);
     }
 
     private void givenEveryWorkspaceIsListed() {
         List<TopicDto> engineeringTopics = List.of(topic("topic-bug", "team-eng", "Bug"));
         when(workspaceMemberListingService.workspaceActiveMemberCount("ws-1")).thenReturn(3L);
         when(workspaceMemberListingService.workspaceActiveMemberCount("ws-2")).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllTeamTopics("team-eng")).thenReturn(engineeringTopics);
-        when(topicRetrieveService.retrieveAllTeamTopics("team-ops")).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics("team-eng")).thenReturn(engineeringTopics);
+        when(topicRetrieveService.retrieveAllProjectTopics("team-ops")).thenReturn(List.of());
     }
 
     private Optional<WorkspaceDisplayPreferenceDto> defaultPreference() {
@@ -464,8 +464,8 @@ class GetContextToolTest extends BaseTest {
         return option;
     }
 
-    private TeamMemberDto teamMembership(String teamId, String workspaceId, String name, String tag, TeamMemberRoleType role,
-                                         TeamStateType state, List<TeamWorkflowStatusDto> workflowStatuses) {
+    private TeamMemberDto teamMembership(String teamId, String workspaceId, String name, String tag, ProjectMemberRoleType role,
+                                         ProjectStateType state, List<TeamWorkflowStatusDto> workflowStatuses) {
         TeamDto team = new TeamDto();
         team.setTeamId(teamId);
         team.setWorkspaceId(workspaceId);
@@ -482,7 +482,7 @@ class GetContextToolTest extends BaseTest {
         return membership;
     }
 
-    private TeamWorkflowStatusDto workflowStatus(String id, TeamWorkflowStateGroup group, int order) {
+    private TeamWorkflowStatusDto workflowStatus(String id, ProjectWorkflowStateGroup group, int order) {
         TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
         status.setTeamWorkflowStatusId(id);
         status.setName(id);

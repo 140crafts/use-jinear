@@ -1,7 +1,7 @@
 package co.jinear.core.model.dto.task;
 
 import co.jinear.core.model.dto.BaseDto;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,5 +30,5 @@ public class TaskSearchResultDto extends BaseDto {
     private String title;
     private String teamTag;
     private String workflowStateName;
-    private TeamWorkflowStateGroup workflowStateGroup;
+    private ProjectWorkflowStateGroup workflowStateGroup;
 }

@@ -50,10 +50,10 @@ public class TaskCustomFieldService {
         }
     }
 
-    public void reorderFieldsOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields, List<String> orderedTaskCustomFieldIds) {
+    public void reorderFieldsOfWorkspaceOrProjectScope(String workspaceId, String teamIdOrNullForWorkspaceFields, List<String> orderedTaskCustomFieldIds) {
         taskCustomFieldLockService.lockFieldDefinitionsOfWorkspace(workspaceId);
         try {
-            taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrTeamScope(workspaceId, teamIdOrNullForWorkspaceFields, orderedTaskCustomFieldIds);
+            taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(workspaceId, teamIdOrNullForWorkspaceFields, orderedTaskCustomFieldIds);
         } finally {
             taskCustomFieldLockService.unlockFieldDefinitionsOfWorkspace(workspaceId);
         }

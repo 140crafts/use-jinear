@@ -32,9 +32,9 @@ public class TaskMediaController {
 
     @GetMapping(value = "/from-team/{teamId}")
     @ResponseStatus(HttpStatus.OK)
-    public TaskPaginatedMediaResponse retrieveTaskMediaListFromTeam(@PathVariable String teamId,
+    public TaskPaginatedMediaResponse retrieveTaskMediaListFromProject(@PathVariable String teamId,
                                                                     @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return taskMediaManager.retrieveTaskMediaListFromTeam(teamId, page);
+        return taskMediaManager.retrieveTaskMediaListFromProject(teamId, page);
     }
 
     @PostMapping(value = "/{taskId}/upload", consumes = "multipart/form-data")

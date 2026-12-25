@@ -10,8 +10,8 @@ import java.util.concurrent.TimeUnit;
 public enum LockSourceType {
     BALANCE("balance", 1, TimeUnit.HOURS),
     TOPIC_TASK_INIT("topic-task-init", 10, TimeUnit.SECONDS),
-    TEAM_TASK_INIT("team-task-init", 10, TimeUnit.SECONDS),
-    TEAM_WORKFLOW_STATUS("team-workflow-status", 10, TimeUnit.SECONDS),
+    PROJECT_TASK_INIT("project-task-init", 10, TimeUnit.SECONDS),
+    PROJECT_WORKFLOW_STATUS("project-workflow-status", 10, TimeUnit.SECONDS),
     ACCOUNT_PASSWORD_RESET("account:password-reset", 10, TimeUnit.SECONDS),
     ACCOUNT_CONFIRM_EMAIL_MAIL("account:confirm-email-mail", 5, TimeUnit.MINUTES),
     TASK_BOARD_EDIT("task-board:edit", 5, TimeUnit.SECONDS),

@@ -9,9 +9,9 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.model.enumtype.task.TaskReminderType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.richtext.InitializeRichTextVo;
 import co.jinear.core.model.vo.richtext.UpdateRichTextVo;
 import co.jinear.core.model.vo.task.TaskAssigneeUpdateVo;
@@ -20,11 +20,11 @@ import co.jinear.core.model.vo.task.TaskDescriptionUpdateVo;
 import co.jinear.core.model.vo.task.TaskSubscriptionInitializeVo;
 import co.jinear.core.model.vo.task.TaskTitleUpdateVo;
 import co.jinear.core.repository.TaskRepository;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextInitializeService;
 import co.jinear.core.service.task.reminder.TaskReminderDateUpdateService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.task.subscription.TaskSubscriptionOperationService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicSequenceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,7 +66,7 @@ class TaskUpdateServiceTest extends BaseTest {
     @Mock
     private TaskRepository taskRepository;
     @Mock
-    private TeamWorkflowStatusRetrieveService workflowStatusRetrieveService;
+    private ProjectWorkflowStatusRetrieveService workflowStatusRetrieveService;
     @Mock
     private RichTextInitializeService richTextInitializeService;
     @Mock
@@ -194,7 +194,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_answer_with_new_workflow_status_not_the_one_loaded_before_it() {
-        TeamWorkflowStatusDto startedStatus = buildStatus("Started", TeamWorkflowStateGroup.STARTED);
+        TeamWorkflowStatusDto startedStatus = buildStatus("Started", ProjectWorkflowStateGroup.STARTED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -214,7 +214,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_passivize_reminders_when_task_is_completed() {
-        TeamWorkflowStatusDto completedStatus = buildStatus("Done", TeamWorkflowStateGroup.COMPLETED);
+        TeamWorkflowStatusDto completedStatus = buildStatus("Done", ProjectWorkflowStateGroup.COMPLETED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -237,7 +237,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_passivize_reminders_when_task_is_cancelled() {
-        TeamWorkflowStatusDto cancelledStatus = buildStatus("Cancelled", TeamWorkflowStateGroup.CANCELLED);
+        TeamWorkflowStatusDto cancelledStatus = buildStatus("Cancelled", ProjectWorkflowStateGroup.CANCELLED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -384,10 +384,10 @@ class TaskUpdateServiceTest extends BaseTest {
         return taskDescriptionUpdateVo;
     }
 
-    private TeamWorkflowStatusDto buildStatus(String name, TeamWorkflowStateGroup teamWorkflowStateGroup) {
+    private TeamWorkflowStatusDto buildStatus(String name, ProjectWorkflowStateGroup projectWorkflowStateGroup) {
         TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
         teamWorkflowStatusDto.setName(name);
-        teamWorkflowStatusDto.setWorkflowStateGroup(teamWorkflowStateGroup);
+        teamWorkflowStatusDto.setWorkflowStateGroup(projectWorkflowStateGroup);
         return teamWorkflowStatusDto;
     }
 }

@@ -44,7 +44,7 @@ public class ListTaskBoardsTool implements McpTool {
         McpListTaskBoardsInput input = args.bind(McpListTaskBoardsInput.class);
         context.setWorkspaceId(input.getWorkspaceId());
         PageDto<TaskBoardDto> page = taskBoardListingManager
-                .retrieveAllByTeam(input.getWorkspaceId(), input.getTeamId(), args.page())
+                .retrieveAllByProject(input.getWorkspaceId(), input.getTeamId(), args.page())
                 .getTaskListDetailedDtoPageDto();
         return McpToolResult.of(McpPageView.of(page, mcpViewConverter::board));
     }

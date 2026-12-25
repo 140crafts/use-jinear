@@ -1,9 +1,9 @@
 package co.jinear.core.converter.calendar;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.calendar.CalendarEventFilterRequest;
 import co.jinear.core.model.vo.calendar.CalendarEventSearchFilterVo;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,14 +25,14 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
     private static final ZonedDateTime TIMESPAN_END = ZonedDateTime.parse("2026-03-31T23:59:59Z");
 
     @Mock
-    private TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    private ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
 
     private CalendarEventFilterRequestToTaskSearchFilterVoConverter converter;
 
     @BeforeEach
     void setUp() {
         converter = new CalendarEventFilterRequestToTaskSearchFilterVoConverterImpl();
-        ReflectionTestUtils.setField(converter, "teamMembershipTeamVisibilityTypeMapConverter", teamMembershipTeamVisibilityTypeMapConverter);
+        ReflectionTestUtils.setField(converter, "projectMembershipProjectVisibilityTypeMapConverter", projectMembershipProjectVisibilityTypeMapConverter);
     }
 
     @Test
@@ -48,8 +48,8 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         request.setCollaboratorIds(List.of("collaborator-1"));
         request.setWorkflowStatusIdList(List.of("status-1"));
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         CalendarEventSearchFilterVo result = converter.convert(request, memberships);
 
@@ -86,8 +86,8 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
     @Test
     void should_map_workspace_and_timespan_with_membership_map() {
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         CalendarEventSearchFilterVo result = converter.convert(WORKSPACE_ID, TIMESPAN_START, TIMESPAN_END, memberships);
 

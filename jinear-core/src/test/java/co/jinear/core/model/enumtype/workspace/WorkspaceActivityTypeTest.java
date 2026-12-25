@@ -116,7 +116,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
     void should_put_team_types_in_team_domain() {
         assertThat(TEAM_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
-                .containsOnly(WorkspaceActivityDomain.TEAM);
+                .containsOnly(WorkspaceActivityDomain.PROJECT);
     }
 
     @Test
@@ -151,7 +151,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
     void should_put_team_workflow_status_types_in_team_workflow_status_domain() {
         assertThat(TEAM_WORKFLOW_STATUS_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
-                .containsOnly(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS);
+                .containsOnly(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS);
     }
 
     @Test

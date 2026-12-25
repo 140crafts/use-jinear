@@ -4,7 +4,7 @@ import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.manager.mcp.tool.McpTool;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolDefinitionBuilder;
-import co.jinear.core.manager.team.TeamMemberManager;
+import co.jinear.core.manager.project.ProjectMemberManager;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ListTeamMembersTool implements McpTool {
 
-    private final TeamMemberManager teamMemberManager;
+    private final ProjectMemberManager projectMemberManager;
     private final McpViewConverter mcpViewConverter;
 
     @Override
@@ -52,8 +52,8 @@ public class ListTeamMembersTool implements McpTool {
 
     private TeamMemberListingResponse retrieveMembersOfOneTeamOrOfEveryTeamOfAccount(McpListTeamMembersInput input, int page) {
         if (StringUtils.isBlank(input.getTeamId())) {
-            return teamMemberManager.retrieveMembersOfEveryTeamOfCurrentAccountInWorkspace(input.getWorkspaceId(), page);
+            return projectMemberManager.retrieveMembersOfEveryProjectOfCurrentAccountInWorkspace(input.getWorkspaceId(), page);
         }
-        return teamMemberManager.retrieveMembersOfTeamInWorkspace(input.getWorkspaceId(), input.getTeamId(), page);
+        return projectMemberManager.retrieveMembersOfProjectInWorkspace(input.getWorkspaceId(), input.getTeamId(), page);
     }
 }

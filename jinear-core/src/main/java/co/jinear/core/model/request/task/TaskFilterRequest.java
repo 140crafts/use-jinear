@@ -2,7 +2,7 @@ package co.jinear.core.model.request.task;
 
 import co.jinear.core.model.dto.calendar.TaskExternalCalendarFilterDto;
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.BaseRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -50,7 +50,7 @@ public class TaskFilterRequest extends BaseRequest {
     @Nullable
     private List<String> workflowStatusIdList;
     @Nullable
-    private List<TeamWorkflowStateGroup> workflowStateGroups;
+    private List<ProjectWorkflowStateGroup> workflowStateGroups;
     @Nullable
     private ZonedDateTime timespanStart;
     @Nullable

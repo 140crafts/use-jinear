@@ -1,10 +1,10 @@
 package co.jinear.core.controller.team;
 
-import co.jinear.core.manager.team.TeamInitializeManager;
-import co.jinear.core.manager.team.TeamRetrieveManager;
-import co.jinear.core.manager.team.TeamUpdateManager;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.manager.project.ProjectInitializeManager;
+import co.jinear.core.manager.project.ProjectRetrieveManager;
+import co.jinear.core.manager.project.ProjectUpdateManager;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.team.TeamInitializeRequest;
 import co.jinear.core.model.request.team.TeamNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -21,40 +21,40 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(value = "v1/team")
 public class TeamController {
 
-    private final TeamInitializeManager teamInitializeManager;
-    private final TeamRetrieveManager teamRetrieveManager;
-    private final TeamUpdateManager teamUpdateManager;
+    private final ProjectInitializeManager projectInitializeManager;
+    private final ProjectRetrieveManager projectRetrieveManager;
+    private final ProjectUpdateManager projectUpdateManager;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TeamResponse initializeTeam(@Valid @RequestBody TeamInitializeRequest teamInitializeRequest) {
-        return teamInitializeManager.initializeTeam(teamInitializeRequest);
+    public TeamResponse initializeProject(@Valid @RequestBody TeamInitializeRequest teamInitializeRequest) {
+        return projectInitializeManager.initializeProject(teamInitializeRequest);
     }
 
     @GetMapping("/from-workspace/{workspaceId}")
     @ResponseStatus(HttpStatus.OK)
-    public TeamListingResponse retrieveWorkspaceTeams(@PathVariable String workspaceId) {
-        return teamRetrieveManager.retrieveWorkspaceTeams(workspaceId);
+    public TeamListingResponse retrieveWorkspaceProjects(@PathVariable String workspaceId) {
+        return projectRetrieveManager.retrieveWorkspaceProjects(workspaceId);
     }
 
     @PutMapping("/{teamId}/task-visibility-type/{taskVisibilityType}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse updateTeamTaskVisibilityType(@PathVariable String teamId,
-                                                     @PathVariable TeamTaskVisibilityType taskVisibilityType) {
-        return teamUpdateManager.updateTeamTaskVisibilityType(teamId, taskVisibilityType);
+    public BaseResponse updateProjectTaskVisibilityType(@PathVariable String teamId,
+                                                     @PathVariable ProjectTaskVisibilityType taskVisibilityType) {
+        return projectUpdateManager.updateProjectTaskVisibilityType(teamId, taskVisibilityType);
     }
 
     @PutMapping("/{teamId}/name")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse updateTeamName(@PathVariable String teamId,
+    public BaseResponse updateProjectName(@PathVariable String teamId,
                                        @Valid @RequestBody TeamNameUpdateRequest teamNameUpdateRequest) {
-        return teamUpdateManager.updateTeamName(teamId, teamNameUpdateRequest);
+        return projectUpdateManager.updateProjectName(teamId, teamNameUpdateRequest);
     }
 
     @PutMapping("/{teamId}/team-state/{teamState}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse updateTeamState(@PathVariable String teamId,
-                                        @PathVariable TeamStateType teamState) {
-        return teamUpdateManager.updateTeamState(teamId, teamState);
+    public BaseResponse updateProjectState(@PathVariable String teamId,
+                                        @PathVariable ProjectStateType teamState) {
+        return projectUpdateManager.updateProjectState(teamId, teamState);
     }
 }

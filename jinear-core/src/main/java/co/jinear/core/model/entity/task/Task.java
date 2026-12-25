@@ -2,8 +2,8 @@ package co.jinear.core.model.entity.task;
 
 import co.jinear.core.model.entity.BaseEntity;
 import co.jinear.core.model.entity.account.Account;
-import co.jinear.core.model.entity.team.Team;
-import co.jinear.core.model.entity.team.TeamWorkflowStatus;
+import co.jinear.core.model.entity.project.Project;
+import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.entity.topic.Topic;
 import co.jinear.core.model.entity.workspace.Workspace;
 import jakarta.persistence.*;
@@ -72,7 +72,7 @@ public class Task extends BaseEntity {
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "workflow_status_id", insertable = false, updatable = false)
-    private TeamWorkflowStatus workflowStatus;
+    private ProjectWorkflowStatus workflowStatus;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
@@ -82,7 +82,7 @@ public class Task extends BaseEntity {
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "project_id", insertable = false, updatable = false)
-    private Team team;
+    private Project team;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)

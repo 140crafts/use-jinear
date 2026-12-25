@@ -11,7 +11,7 @@ import co.jinear.core.model.dto.task.TaskMediaDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.request.media.MediaUploadUrlRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -23,13 +23,13 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
 import co.jinear.core.service.task.media.TaskMediaOperationService;
 import co.jinear.core.service.task.media.TaskMediaRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import jakarta.servlet.http.HttpServletResponse;
@@ -56,11 +56,11 @@ public class TaskMediaManager {
     private final WorkspaceTierValidator workspaceTierValidator;
     private final WorkspaceMediaLimitQueryService workspaceMediaLimitQueryService;
     private final TaskActivityService taskActivityService;
-    private final TeamAccessValidator teamAccessValidator;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectAccessValidator projectAccessValidator;
+    private final ProjectRetrieveService projectRetrieveService;
     private final TaskFtsRefreshService taskFtsRefreshService;
     private final MediaRetrieveService mediaRetrieveService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     public TaskMediaResponse retrieveTaskMediaList(String taskId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -71,15 +71,15 @@ public class TaskMediaManager {
         return mapResponse(taskRelatedMedia);
     }
 
-    public TaskPaginatedMediaResponse retrieveTaskMediaListFromTeam(String teamId, Integer page) {
+    public TaskPaginatedMediaResponse retrieveTaskMediaListFromProject(String teamId, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
-        teamAccessValidator.validateTeamAccess(currentAccountId, teamDto);
-        log.info("Retrieve task media list from team has started. accountId: {}, page: {}", currentAccountId, page);
-        TeamTaskVisibilityType taskVisibility = teamDto.getTaskVisibility();
-        PageDto<TaskMediaDto> data = TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(taskVisibility) ?
-                taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeam(teamDto.getWorkspaceId(), teamDto.getTeamId(), MediaFileUploadStatusType.COMPLETED, page) :
-                taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(teamDto.getWorkspaceId(), teamDto.getTeamId(), currentAccountId, MediaFileUploadStatusType.COMPLETED, page);
+        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, teamDto);
+        log.info("Retrieve task media list from project has started. accountId: {}, page: {}", currentAccountId, page);
+        ProjectTaskVisibilityType taskVisibility = teamDto.getTaskVisibility();
+        PageDto<TaskMediaDto> data = ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(taskVisibility) ?
+                taskMediaRetrieveService.retrieveAllFromWorkspaceAndProject(teamDto.getWorkspaceId(), teamDto.getTeamId(), MediaFileUploadStatusType.COMPLETED, page) :
+                taskMediaRetrieveService.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(teamDto.getWorkspaceId(), teamDto.getTeamId(), currentAccountId, MediaFileUploadStatusType.COMPLETED, page);
         PageDto<TaskMediaDto> dataWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInTasksOfMedia(currentAccountId, data);
         return mapResponse(dataWithHiddenRelationsMasked);
     }
@@ -90,7 +90,7 @@ public class TaskMediaManager {
                 .map(TaskMediaDto::getTask)
                 .filter(Objects::nonNull)
                 .toList();
-        taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, tasksOfMedia);
+        taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, tasksOfMedia);
         return taskMediaDtoPage;
     }
 

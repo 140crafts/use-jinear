@@ -9,10 +9,10 @@ import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.response.note.TaskLinkingNoteListResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.note.NoteRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.note.NoteAccessValidator;
-import co.jinear.core.validator.task.TaskTeamVisibilityTypeAccessValidator;
+import co.jinear.core.validator.task.TaskProjectVisibilityTypeAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,8 +28,8 @@ public class TaskLinkingNoteManager {
     private final SessionInfoService sessionInfoService;
     private final TaskRetrieveService taskRetrieveService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
-    private final TaskTeamVisibilityTypeAccessValidator teamVisibilityTypeAccessValidator;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
+    private final TaskProjectVisibilityTypeAccessValidator projectVisibilityTypeAccessValidator;
     private final NoteRetrieveService noteRetrieveService;
     private final NoteAccessValidator noteAccessValidator;
     private final TaskLinkingNoteDtoConverter taskLinkingNoteDtoConverter;
@@ -46,9 +46,9 @@ public class TaskLinkingNoteManager {
 
     private void validateTaskAccess(String currentAccountId, TaskDto taskDto) {
         workspaceValidator.validateHasAccess(currentAccountId, taskDto.getWorkspaceId());
-        TeamMemberDto teamMemberDto = teamMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), currentAccountId)
+        TeamMemberDto teamMemberDto = projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), currentAccountId)
                 .orElseThrow(NoAccessException::new);
-        teamVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
+        projectVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
     }
 
     private TaskLinkingNoteListResponse mapResponse(List<NoteDto> noteDtos) {

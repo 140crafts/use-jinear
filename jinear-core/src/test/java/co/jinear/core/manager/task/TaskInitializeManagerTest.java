@@ -10,9 +10,9 @@ import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.topic.TopicDto;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.reminder.RepeatType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
-import co.jinear.core.model.enumtype.team.TeamStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
@@ -22,19 +22,19 @@ import co.jinear.core.model.vo.task.TaskInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.mention.TaskMentionService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -75,13 +75,13 @@ class TaskInitializeManagerTest extends BaseTest {
     @Mock
     private TaskInitializeService taskInitializeService;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private TaskInitializeVoConverter taskInitializeVoConverter;
     @Mock
@@ -103,9 +103,9 @@ class TaskInitializeManagerTest extends BaseTest {
     @Mock
     private TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     @Mock
-    private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private TaskAccessValidator taskAccessValidator;
 
@@ -115,10 +115,10 @@ class TaskInitializeManagerTest extends BaseTest {
     void setUp() {
         taskInitializeManager = new TaskInitializeManager(
                 taskInitializeService,
-                teamRetrieveService,
+                projectRetrieveService,
                 sessionInfoService,
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 taskInitializeVoConverter,
                 taskActivityService,
                 taskBoardAccessValidator,
@@ -129,7 +129,7 @@ class TaskInitializeManagerTest extends BaseTest {
                 taskCustomFieldRetrieveService,
                 taskCustomFieldValueValidator,
                 taskCustomFieldVoConverter,
-                taskTeamVisibilityMaskService,
+                taskProjectVisibilityMaskService,
                 taskAccessValidator,
                 taskMentionService
         );
@@ -145,29 +145,29 @@ class TaskInitializeManagerTest extends BaseTest {
         when(taskInitializeVoConverter.map(request)).thenReturn(taskInitializeVo);
         when(taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo)).thenReturn(TASK_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(initializedTaskDto);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, initializedTaskDto)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, initializedTaskDto)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskInitializeManager.initializeTask(request);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
         assertThat(taskInitializeVo.getOwnerId()).isEqualTo(ACCOUNT_ID);
         assertThat(taskInitializeVo.getOwnerSessionId()).isEqualTo(SESSION_ID);
-        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, teamRetrieveService, teamAccessValidator, taskCustomFieldVoConverter,
+        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, projectRetrieveService, projectAccessValidator, taskCustomFieldVoConverter,
                 taskCustomFieldRetrieveService, taskCustomFieldValueValidator, taskInitializeVoConverter, taskInitializeService, taskRetrieveService,
-                taskActivityService, taskTeamVisibilityMaskService);
+                taskActivityService, taskProjectVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamRetrieveService).checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(projectRetrieveService).checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
         inOrder.verify(taskCustomFieldVoConverter).mapAll(List.of());
-        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
         inOrder.verify(taskCustomFieldValueValidator).validateValuesAndRequiredFieldsOfNewTask(List.of(), List.of(), TEAM_ID);
         inOrder.verify(taskInitializeVoConverter).map(request);
         inOrder.verify(taskInitializeService).initializeTaskAndReturnTaskId(taskInitializeVo);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskActivityService).initializeNewTaskActivity(ACCOUNT_ID, SESSION_ID, initializedTaskDto);
-        inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, initializedTaskDto);
+        inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, initializedTaskDto);
         inOrder.verifyNoMoreInteractions();
         verify(taskMentionService).saveAndNotifyMentionsOfNewTask(ACCOUNT_ID, SESSION_ID, initializedTaskDto);
         verifyNoInteractions(taskBoardAccessValidator, topicRetrieveService, taskAccessValidator,
@@ -205,19 +205,19 @@ class TaskInitializeManagerTest extends BaseTest {
 
         taskInitializeManager.initializeTask(request);
 
-        InOrder inOrder = inOrder(workspaceValidator, teamAccessValidator, taskBoardAccessValidator, taskRetrieveService, taskAccessValidator,
+        InOrder inOrder = inOrder(workspaceValidator, projectAccessValidator, taskBoardAccessValidator, taskRetrieveService, taskAccessValidator,
                 topicRetrieveService, taskCustomFieldValueValidator, taskInitializeService,
                 taskActivityService, reminderConverter, taskReminderOperationService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
         inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardAccess(BOARD_ID, ACCOUNT_ID);
         inOrder.verify(taskRetrieveService).retrievePlain(PARENT_TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, parentTaskDto);
         inOrder.verify(topicRetrieveService).retrieve(TOPIC_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ASSIGNEE_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamMember(ASSIGNEE_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, TEAM_ID);
         inOrder.verify(workspaceValidator).validateAllHasAccess(List.of(COLLABORATOR_ID), WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateAllHasTeamAccess(List.of(COLLABORATOR_ID), TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), TEAM_ID);
         inOrder.verify(taskCustomFieldValueValidator).validateValuesAndRequiredFieldsOfNewTask(List.of(), List.of(), TEAM_ID);
         inOrder.verify(taskInitializeService).initializeTaskAndReturnTaskId(taskInitializeVo);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
@@ -226,7 +226,7 @@ class TaskInitializeManagerTest extends BaseTest {
         inOrder.verify(reminderConverter).map(reminder, TASK_ID, ACCOUNT_ID);
         inOrder.verify(taskReminderOperationService).initializeTaskReminders(initializeTaskRemindersVo);
         inOrder.verifyNoMoreInteractions();
-        verify(teamAccessValidator, never()).validateTeamAccess(ASSIGNEE_ID, TEAM_ID);
+        verify(projectAccessValidator, never()).validateProjectAccess(ASSIGNEE_ID, TEAM_ID);
     }
 
     @Test
@@ -239,26 +239,26 @@ class TaskInitializeManagerTest extends BaseTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("workspace.not-a-member");
 
-        verifyNoInteractions(teamRetrieveService, teamAccessValidator, taskInitializeVoConverter, taskInitializeService, taskActivityService);
+        verifyNoInteractions(projectRetrieveService, projectAccessValidator, taskInitializeVoConverter, taskInitializeService, taskActivityService);
     }
 
     @Test
     void should_refuse_initialization_when_team_is_not_active() {
         TaskInitializeRequest request = buildRequest();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(false);
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(false);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(teamAccessValidator, taskInitializeVoConverter, taskInitializeService, taskActivityService);
+        verifyNoInteractions(projectAccessValidator, taskInitializeVoConverter, taskInitializeService, taskActivityService);
     }
 
     @Test
     void should_refuse_initialization_when_account_has_no_team_access() {
         TaskInitializeRequest request = buildRequest();
         givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(NoAccessException.class);
@@ -386,7 +386,7 @@ class TaskInitializeManagerTest extends BaseTest {
         TaskInitializeRequest request = buildRequest();
         request.setAssignedTo(ASSIGNEE_ID);
         givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamMember(ASSIGNEE_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, TEAM_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(NoAccessException.class);
@@ -404,8 +404,8 @@ class TaskInitializeManagerTest extends BaseTest {
         taskInitializeManager.initializeTask(request);
 
         verify(workspaceValidator).validateHasAccess(ASSIGNEE_ID, WORKSPACE_ID);
-        verify(teamAccessValidator).validateTeamMember(ASSIGNEE_ID, TEAM_ID);
-        verify(teamAccessValidator, never()).validateTeamAccess(ASSIGNEE_ID, TEAM_ID);
+        verify(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, TEAM_ID);
+        verify(projectAccessValidator, never()).validateProjectAccess(ASSIGNEE_ID, TEAM_ID);
     }
 
     @Test
@@ -418,7 +418,7 @@ class TaskInitializeManagerTest extends BaseTest {
         taskInitializeManager.initializeTask(request);
 
         verify(workspaceValidator, never()).validateHasAccess(" ", WORKSPACE_ID);
-        verify(teamAccessValidator, never()).validateTeamMember(any(), any());
+        verify(projectAccessValidator, never()).validateProjectMember(any(), any());
     }
 
     @Test
@@ -426,7 +426,7 @@ class TaskInitializeManagerTest extends BaseTest {
         TaskInitializeRequest request = buildRequest();
         request.setCollaboratorIds(List.of(COLLABORATOR_ID));
         givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateAllHasTeamAccess(List.of(COLLABORATOR_ID), TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), TEAM_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(NoAccessException.class);
@@ -444,7 +444,7 @@ class TaskInitializeManagerTest extends BaseTest {
         taskInitializeManager.initializeTask(request);
 
         verify(workspaceValidator, never()).validateAllHasAccess(any(), any());
-        verify(teamAccessValidator, never()).validateAllHasTeamAccess(any(), any());
+        verify(projectAccessValidator, never()).validateAllHasProjectAccess(any(), any());
     }
 
     @Test
@@ -531,7 +531,7 @@ class TaskInitializeManagerTest extends BaseTest {
     private void givenSessionAndActiveTeam() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(true);
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(true);
     }
 
     private void givenTaskIsInitialized(TaskInitializeRequest request, TaskInitializeVo taskInitializeVo) {
@@ -569,8 +569,8 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_throw_exception_when_new_task_lacks_value_of_required_custom_field() {
         TaskInitializeManager managerWithRealCustomFieldCollaborators = managerWithRealCustomFieldCollaborators();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(true);
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(true);
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
                 customField("client", "Client", true),
                 customField("notes", "Notes", false)));
         TaskInitializeRequest request = requestWithCustomFieldValues(customFieldText("notes", "later"));
@@ -586,10 +586,10 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_give_custom_field_values_to_new_task() {
         TaskInitializeManager managerWithRealCustomFieldCollaborators = managerWithRealCustomFieldCollaborators();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(true);
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(true);
         when(taskInitializeService.initializeTaskAndReturnTaskId(any(TaskInitializeVo.class))).thenReturn(TASK_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(buildTaskDto(TASK_ID, TEAM_ID));
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
                 customField("client", "Client", true),
                 customField("notes", "Notes", false)));
         TaskInitializeRequest request = requestWithCustomFieldValues(customFieldText("client", "Acme"), customFieldText("notes", "later"));
@@ -608,10 +608,10 @@ class TaskInitializeManagerTest extends BaseTest {
     private TaskInitializeManager managerWithRealCustomFieldCollaborators() {
         return new TaskInitializeManager(
                 taskInitializeService,
-                teamRetrieveService,
+                projectRetrieveService,
                 sessionInfoService,
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 Mappers.getMapper(TaskInitializeVoConverter.class),
                 taskActivityService,
                 taskBoardAccessValidator,
@@ -620,9 +620,9 @@ class TaskInitializeManagerTest extends BaseTest {
                 taskReminderOperationService,
                 reminderConverter,
                 taskCustomFieldRetrieveService,
-                new TaskCustomFieldValueValidator(teamMemberRetrieveService),
+                new TaskCustomFieldValueValidator(projectMemberRetrieveService),
                 Mappers.getMapper(TaskCustomFieldVoConverter.class),
-                taskTeamVisibilityMaskService,
+                taskProjectVisibilityMaskService,
                 taskAccessValidator,
                 taskMentionService
         );

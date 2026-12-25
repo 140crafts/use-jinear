@@ -5,7 +5,7 @@ import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -27,13 +27,13 @@ class TaskBoardAccessValidatorTest extends BaseTest {
     @Mock
     private TaskBoardRetrieveService taskBoardRetrieveService;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
 
     private TaskBoardAccessValidator taskBoardAccessValidator;
 
     @BeforeEach
     void setUp() {
-        taskBoardAccessValidator = new TaskBoardAccessValidator(taskBoardRetrieveService, teamAccessValidator);
+        taskBoardAccessValidator = new TaskBoardAccessValidator(taskBoardRetrieveService, projectAccessValidator);
     }
 
     @Test
@@ -43,9 +43,9 @@ class TaskBoardAccessValidatorTest extends BaseTest {
 
         taskBoardAccessValidator.validateHasTaskBoardAccess(BOARD_ID, ACCOUNT_ID);
 
-        InOrder inOrder = Mockito.inOrder(taskBoardRetrieveService, teamAccessValidator);
+        InOrder inOrder = Mockito.inOrder(taskBoardRetrieveService, projectAccessValidator);
         inOrder.verify(taskBoardRetrieveService).retrieve(BOARD_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -56,7 +56,7 @@ class TaskBoardAccessValidatorTest extends BaseTest {
         assertThatThrownBy(() -> taskBoardAccessValidator.validateHasTaskBoardAccess(BOARD_ID, ACCOUNT_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(teamAccessValidator);
+        verifyNoInteractions(projectAccessValidator);
     }
 
     @Test
@@ -65,14 +65,14 @@ class TaskBoardAccessValidatorTest extends BaseTest {
 
         taskBoardAccessValidator.validateHasTaskBoardAccess(taskBoardDto, ACCOUNT_ID);
 
-        Mockito.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
         verifyNoInteractions(taskBoardRetrieveService);
     }
 
     @Test
     void should_throw_exception_when_account_has_no_team_access_of_board() {
         TaskBoardDto taskBoardDto = board();
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
 
         assertThatThrownBy(() -> taskBoardAccessValidator.validateHasTaskBoardAccess(taskBoardDto, ACCOUNT_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -82,18 +82,18 @@ class TaskBoardAccessValidatorTest extends BaseTest {
     void should_validate_admin_access_when_board_dto_is_given_for_admin_check() {
         TaskBoardDto taskBoardDto = board();
 
-        taskBoardAccessValidator.validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, ACCOUNT_ID);
+        taskBoardAccessValidator.validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, ACCOUNT_ID);
 
-        Mockito.verify(teamAccessValidator).validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
         verifyNoInteractions(taskBoardRetrieveService);
     }
 
     @Test
     void should_throw_exception_when_account_is_not_admin_for_board_dto_admin_check() {
         TaskBoardDto taskBoardDto = board();
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
 
-        assertThatThrownBy(() -> taskBoardAccessValidator.validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, ACCOUNT_ID))
+        assertThatThrownBy(() -> taskBoardAccessValidator.validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(taskBoardDto, ACCOUNT_ID))
                 .isInstanceOf(NoAccessException.class);
     }
 
@@ -102,19 +102,19 @@ class TaskBoardAccessValidatorTest extends BaseTest {
         TaskBoardDto taskBoardDto = board();
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(taskBoardDto);
 
-        taskBoardAccessValidator.validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(BOARD_ID, ACCOUNT_ID);
+        taskBoardAccessValidator.validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(BOARD_ID, ACCOUNT_ID);
 
-        Mockito.verify(teamAccessValidator).validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
     }
 
     @Test
     void should_throw_exception_when_board_is_not_found_for_admin_check_by_id() {
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenThrow(new NotFoundException());
 
-        assertThatThrownBy(() -> taskBoardAccessValidator.validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(BOARD_ID, ACCOUNT_ID))
+        assertThatThrownBy(() -> taskBoardAccessValidator.validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(BOARD_ID, ACCOUNT_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(teamAccessValidator);
+        verifyNoInteractions(projectAccessValidator);
     }
 
     private TaskBoardDto board() {

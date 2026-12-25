@@ -23,15 +23,15 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.TaskUpdateService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,7 +75,7 @@ class TaskUpdateManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private TaskAccessValidator taskAccessValidator;
     @Mock
@@ -95,9 +95,9 @@ class TaskUpdateManagerTest extends BaseTest {
     @Mock
     private TaskCollaboratorService taskCollaboratorService;
     @Mock
-    private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
     @Mock
-    private TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
 
     private TaskUpdateManager taskUpdateManager;
 
@@ -106,7 +106,7 @@ class TaskUpdateManagerTest extends BaseTest {
         taskUpdateManager = new TaskUpdateManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 taskAccessValidator,
                 taskRetrieveService,
                 taskUpdateService,
@@ -116,8 +116,8 @@ class TaskUpdateManagerTest extends BaseTest {
                 accountRetrieveService,
                 passiveService,
                 taskCollaboratorService,
-                taskTeamVisibilityMaskService,
-                teamWorkflowStatusRetrieveService,
+                taskProjectVisibilityMaskService,
+                projectWorkflowStatusRetrieveService,
                 taskMentionService
         );
     }
@@ -212,22 +212,22 @@ class TaskUpdateManagerTest extends BaseTest {
         givenSessionAndTask(taskDtoBeforeUpdate);
         givenWorkflowStatusOfTeam(TEAM_ID);
         when(taskUpdateService.updateTaskWorkflow(TASK_ID, WORKFLOW_STATUS_ID)).thenReturn(updateTaskWorkflowDto);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskUpdateManager.updateTaskWorkflowStatus(TASK_ID, WORKFLOW_STATUS_ID);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
-        InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, teamWorkflowStatusRetrieveService, taskUpdateService, taskActivityService,
-                passiveService, taskTeamVisibilityMaskService);
+        InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, projectWorkflowStatusRetrieveService, taskUpdateService, taskActivityService,
+                passiveService, taskProjectVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDtoBeforeUpdate);
-        inOrder.verify(teamWorkflowStatusRetrieveService).retrieve(WORKFLOW_STATUS_ID);
+        inOrder.verify(projectWorkflowStatusRetrieveService).retrieve(WORKFLOW_STATUS_ID);
         inOrder.verify(taskUpdateService).updateTaskWorkflow(TASK_ID, WORKFLOW_STATUS_ID);
         inOrder.verify(taskActivityService).initializeStatusUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
         inOrder.verify(passiveService).assignOwnership(REMINDERS_PASSIVE_ID, ACCOUNT_ID);
-        inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
+        inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -241,7 +241,7 @@ class TaskUpdateManagerTest extends BaseTest {
         givenSessionAndTask(taskDtoBeforeUpdate);
         givenWorkflowStatusOfTeam(TEAM_ID);
         when(taskUpdateService.updateTaskWorkflow(TASK_ID, WORKFLOW_STATUS_ID)).thenReturn(updateTaskWorkflowDto);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskUpdateManager.updateTaskWorkflowStatus(TASK_ID, WORKFLOW_STATUS_ID);
 
@@ -271,7 +271,7 @@ class TaskUpdateManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskUpdateManager.updateTaskWorkflowStatus(TASK_ID, WORKFLOW_STATUS_ID))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(teamWorkflowStatusRetrieveService, taskUpdateService, taskActivityService, passiveService);
+        verifyNoInteractions(projectWorkflowStatusRetrieveService, taskUpdateService, taskActivityService, passiveService);
     }
 
     @Test
@@ -283,13 +283,13 @@ class TaskUpdateManagerTest extends BaseTest {
         givenSessionAndTask(taskDtoBeforeUpdate);
         when(topicRetrieveService.retrieveOptional(TOPIC_ID)).thenReturn(Optional.of(topicDto));
         when(taskUpdateService.updateTaskTopic(TASK_ID, TOPIC_ID)).thenReturn(taskDtoAfterUpdate);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskUpdateManager.updateTaskTopic(TASK_ID, TOPIC_ID);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
         InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, topicRetrieveService, taskUpdateService, taskActivityService,
-                taskTeamVisibilityMaskService);
+                taskProjectVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
@@ -297,7 +297,7 @@ class TaskUpdateManagerTest extends BaseTest {
         inOrder.verify(topicRetrieveService).retrieveOptional(TOPIC_ID);
         inOrder.verify(taskUpdateService).updateTaskTopic(TASK_ID, TOPIC_ID);
         inOrder.verify(taskActivityService).initializeTopicUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
+        inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -365,13 +365,13 @@ class TaskUpdateManagerTest extends BaseTest {
         when(accountRetrieveService.retrievePlainAccountProfile(ACCOUNT_ID)).thenReturn(accountProfileDto);
         when(taskDatesUpdateVoConverter.map(request, TASK_ID)).thenReturn(taskDatesUpdateVo);
         when(taskUpdateService.updateTaskDates(taskDatesUpdateVo)).thenReturn(taskDtoAfterUpdate);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskUpdateManager.updateTaskDates(TASK_ID, request);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
         InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, accountRetrieveService, taskDatesUpdateVoConverter,
-                taskUpdateService, taskActivityService, taskTeamVisibilityMaskService);
+                taskUpdateService, taskActivityService, taskProjectVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
@@ -380,7 +380,7 @@ class TaskUpdateManagerTest extends BaseTest {
         inOrder.verify(taskDatesUpdateVoConverter).map(request, TASK_ID);
         inOrder.verify(taskUpdateService).updateTaskDates(taskDatesUpdateVo);
         inOrder.verify(taskActivityService).initializeDatesUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
+        inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -456,23 +456,23 @@ class TaskUpdateManagerTest extends BaseTest {
         givenSessionAndTask(taskDtoBeforeUpdate);
         when(taskDatesUpdateVoConverter.map(request, TASK_ID)).thenReturn(taskAssigneeUpdateVo);
         when(taskUpdateService.updateTaskAssignee(taskAssigneeUpdateVo)).thenReturn(taskDtoAfterUpdate);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskUpdateManager.updateTaskAssignee(TASK_ID, request);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
-        InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, workspaceValidator, teamAccessValidator,
-                taskDatesUpdateVoConverter, taskUpdateService, taskActivityService, taskTeamVisibilityMaskService);
+        InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, workspaceValidator, projectAccessValidator,
+                taskDatesUpdateVoConverter, taskUpdateService, taskActivityService, taskProjectVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDtoBeforeUpdate);
         inOrder.verify(workspaceValidator).validateHasAccess(NEW_ASSIGNEE_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamMember(NEW_ASSIGNEE_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectMember(NEW_ASSIGNEE_ID, TEAM_ID);
         inOrder.verify(taskDatesUpdateVoConverter).map(request, TASK_ID);
         inOrder.verify(taskUpdateService).updateTaskAssignee(taskAssigneeUpdateVo);
         inOrder.verify(taskActivityService).initializeAssigneeUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
+        inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
         verify(taskAccessValidator, never()).validateTaskAccess(eq(NEW_ASSIGNEE_ID), any(TaskDto.class));
     }
@@ -483,7 +483,7 @@ class TaskUpdateManagerTest extends BaseTest {
         request.setAssigneeId(NEW_ASSIGNEE_ID);
         TaskDto taskDto = buildTaskDto();
         givenSessionAndTask(taskDto);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamMember(NEW_ASSIGNEE_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectMember(NEW_ASSIGNEE_ID, TEAM_ID);
 
         assertThatThrownBy(() -> taskUpdateManager.updateTaskAssignee(TASK_ID, request))
                 .isInstanceOf(NoAccessException.class);
@@ -502,7 +502,7 @@ class TaskUpdateManagerTest extends BaseTest {
         taskUpdateManager.updateTaskAssignee(TASK_ID, request);
 
         verify(taskUpdateService).updateTaskAssignee(taskAssigneeUpdateVo);
-        verifyNoInteractions(workspaceValidator, teamAccessValidator);
+        verifyNoInteractions(workspaceValidator, projectAccessValidator);
     }
 
     @Test
@@ -516,24 +516,24 @@ class TaskUpdateManagerTest extends BaseTest {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDtoForAccessCheck, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
         TaskResponse response = taskUpdateManager.updateTaskCollaborators(TASK_ID, request);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
-        InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, workspaceValidator, teamAccessValidator,
-                taskCollaboratorService, taskActivityService, taskTeamVisibilityMaskService);
+        InOrder inOrder = inOrder(sessionInfoService, taskRetrieveService, taskAccessValidator, workspaceValidator, projectAccessValidator,
+                taskCollaboratorService, taskActivityService, taskProjectVisibilityMaskService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDtoForAccessCheck);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(workspaceValidator).validateAllHasAccess(List.of(COLLABORATOR_ID), WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateAllHasTeamAccess(List.of(COLLABORATOR_ID), TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), TEAM_ID);
         inOrder.verify(taskCollaboratorService).upsertTaskCollaborators(TASK_ID, List.of(COLLABORATOR_ID));
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskActivityService).initializeCollaboratorUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
-        inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
+        inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -561,7 +561,7 @@ class TaskUpdateManagerTest extends BaseTest {
         taskUpdateManager.updateTaskCollaborators(TASK_ID, request);
 
         verify(taskCollaboratorService).upsertTaskCollaborators(TASK_ID, List.of());
-        verifyNoInteractions(workspaceValidator, teamAccessValidator);
+        verifyNoInteractions(workspaceValidator, projectAccessValidator);
     }
 
     private void givenSessionAndTask(TaskDto taskDto) {
@@ -574,7 +574,7 @@ class TaskUpdateManagerTest extends BaseTest {
         TeamWorkflowStatusDto workflowStatus = new TeamWorkflowStatusDto();
         workflowStatus.setTeamWorkflowStatusId(WORKFLOW_STATUS_ID);
         workflowStatus.setTeamId(teamId);
-        when(teamWorkflowStatusRetrieveService.retrieve(WORKFLOW_STATUS_ID)).thenReturn(workflowStatus);
+        when(projectWorkflowStatusRetrieveService.retrieve(WORKFLOW_STATUS_ID)).thenReturn(workflowStatus);
     }
 
     private TaskDto buildTaskDto() {

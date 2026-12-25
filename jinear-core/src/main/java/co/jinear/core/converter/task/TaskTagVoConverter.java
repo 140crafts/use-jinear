@@ -25,7 +25,7 @@ public class TaskTagVoConverter {
     }
 
     private List<TaskTagVo> mapTaskTags(List<String> taskTags, List<TeamMemberDto> memberships) {
-        Map<String, String> teamIdsByTag = mapTeamIdsByTag(memberships);
+        Map<String, String> teamIdsByTag = mapProjectIdsByTag(memberships);
         return taskTags.stream()
                 .map(this::normalize)
                 .distinct()
@@ -34,7 +34,7 @@ public class TaskTagVoConverter {
                 .toList();
     }
 
-    private Map<String, String> mapTeamIdsByTag(List<TeamMemberDto> memberships) {
+    private Map<String, String> mapProjectIdsByTag(List<TeamMemberDto> memberships) {
         return memberships.stream()
                 .map(TeamMemberDto::getTeam)
                 .collect(Collectors.toMap(TeamDto::getTag, TeamDto::getTeamId, this::keepFirst));

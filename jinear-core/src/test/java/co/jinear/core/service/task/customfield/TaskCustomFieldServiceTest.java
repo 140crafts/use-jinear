@@ -153,11 +153,11 @@ class TaskCustomFieldServiceTest extends BaseTest {
     void should_reorder_fields_inside_workspace_lock() {
         List<String> orderedIds = List.of("b", "a");
 
-        taskCustomFieldService.reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, "team-1", orderedIds);
+        taskCustomFieldService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, "team-1", orderedIds);
 
         InOrder inOrder = Mockito.inOrder(taskCustomFieldLockService, taskCustomFieldOperationService);
         inOrder.verify(taskCustomFieldLockService).lockFieldDefinitionsOfWorkspace(WORKSPACE_ID);
-        inOrder.verify(taskCustomFieldOperationService).reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, "team-1", orderedIds);
+        inOrder.verify(taskCustomFieldOperationService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, "team-1", orderedIds);
         inOrder.verify(taskCustomFieldLockService).unlockFieldDefinitionsOfWorkspace(WORKSPACE_ID);
         inOrder.verifyNoMoreInteractions();
     }
@@ -165,9 +165,9 @@ class TaskCustomFieldServiceTest extends BaseTest {
     @Test
     void should_unlock_workspace_when_reordering_fields_fails() {
         List<String> orderedIds = List.of("a");
-        doThrow(new BusinessException("task.custom-field.reorder-list-mismatch")).when(taskCustomFieldOperationService).reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, null, orderedIds);
+        doThrow(new BusinessException("task.custom-field.reorder-list-mismatch")).when(taskCustomFieldOperationService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, null, orderedIds);
 
-        assertThatThrownBy(() -> taskCustomFieldService.reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, null, orderedIds)).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> taskCustomFieldService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, null, orderedIds)).isInstanceOf(BusinessException.class);
 
         Mockito.verify(taskCustomFieldLockService).unlockFieldDefinitionsOfWorkspace(WORKSPACE_ID);
     }

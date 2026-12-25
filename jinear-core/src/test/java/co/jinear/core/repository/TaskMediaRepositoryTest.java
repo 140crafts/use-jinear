@@ -37,7 +37,7 @@ class TaskMediaRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_completed_media_of_team_oldest_first_without_deleted_media_or_tasks() {
-        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndTeam(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
+        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(vo -> vo.getMedia().getMediaId()).containsExactly("jpa-tmr-spec", "jpa-tmr-design");
         assertThat(page.getContent()).extracting(vo -> vo.getTask().getTaskId()).containsExactly("jpa-tmr-task", "jpa-tmr-assigned-task");
@@ -45,14 +45,14 @@ class TaskMediaRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_media_by_upload_status() {
-        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndTeam(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.WAITING, PageRequest.of(0, 10));
+        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.WAITING, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(vo -> vo.getMedia().getMediaId()).containsExactly("jpa-tmr-waiting");
     }
 
     @Test
     void should_apply_page_size_and_offset_to_team_media() {
-        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndTeam(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, PageRequest.of(1, 1));
+        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, PageRequest.of(1, 1));
 
         assertThat(page.getContent()).extracting(vo -> vo.getMedia().getMediaId()).containsExactly("jpa-tmr-design");
         assertThat(page.getTotalElements()).isEqualTo(2);
@@ -60,21 +60,21 @@ class TaskMediaRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_media_of_tasks_owned_by_requesting_account() {
-        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "jpa-tmr-owner", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
+        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "jpa-tmr-owner", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(vo -> vo.getMedia().getMediaId()).containsExactly("jpa-tmr-spec");
     }
 
     @Test
     void should_retrieve_media_of_tasks_assigned_to_requesting_account() {
-        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "jpa-tmr-assignee", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
+        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "jpa-tmr-assignee", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(vo -> vo.getMedia().getMediaId()).containsExactly("jpa-tmr-design");
     }
 
     @Test
     void should_retrieve_no_media_when_account_neither_owns_nor_is_assigned() {
-        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "jpa-tmr-stranger", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
+        Page<TaskMediaVo> page = taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "jpa-tmr-stranger", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).isEmpty();
     }

@@ -6,15 +6,15 @@ import co.jinear.core.model.dto.username.UsernameDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceSettingDto;
 import co.jinear.core.model.entity.workspace.Workspace;
-import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectVisibilityType;
 import co.jinear.core.model.enumtype.notebook.NotebookVisibilityType;
 import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.vo.notebook.NotebookInitializeVo;
-import co.jinear.core.model.vo.team.TeamInitializeVo;
+import co.jinear.core.model.vo.project.ProjectInitializeVo;
 import co.jinear.core.model.vo.username.InitializeUsernameVo;
 import co.jinear.core.model.vo.workspace.InitializeWorkspaceMemberVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInitializeVo;
@@ -22,7 +22,7 @@ import co.jinear.core.model.vo.workspace.WorkspaceSettingsInitializeVo;
 import co.jinear.core.repository.WorkspaceRepository;
 import co.jinear.core.service.note.notebook.NotebookOperationService;
 import co.jinear.core.service.slack.SlackService;
-import co.jinear.core.service.team.TeamInitializeService;
+import co.jinear.core.service.project.ProjectInitializeService;
 import co.jinear.core.service.username.UsernameService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberService;
 import co.jinear.core.system.NormalizeHelper;
@@ -43,7 +43,7 @@ public class WorkspaceInitializeService {
     private final WorkspaceSettingService workspaceSettingService;
     private final WorkspaceMemberService workspaceMemberService;
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
-    private final TeamInitializeService teamInitializeService;
+    private final ProjectInitializeService projectInitializeService;
     private final NotebookOperationService notebookOperationService;
     private final SlackService slackService;
     private final GenericJinearProperties genericJinearProperties;
@@ -55,7 +55,7 @@ public class WorkspaceInitializeService {
         UsernameDto usernameDto = assignUsername(workspaceInitializeVo, workspace);
         WorkspaceSettingDto workspaceSettingDto = initializeSettings(workspaceInitializeVo, workspace);
         assignOwner(workspaceInitializeVo, workspace);
-        TeamDto initialTeamDto = createInitialTeam(workspace, workspaceInitializeVo);
+        TeamDto initialTeamDto = createInitialProject(workspace, workspaceInitializeVo);
         createInitialNotebook(workspace, usernameDto, workspaceInitializeVo);
         setAsDefaultWorkspace(workspaceInitializeVo.getOwnerId(), initialTeamDto);
         slackService.sendEventMessage(String.format("New Workspace with username: %s", usernameDto.getUsername()));
@@ -64,11 +64,11 @@ public class WorkspaceInitializeService {
 
     private void setAsDefaultWorkspace(String ownerId, TeamDto initialTeamDto) {
         workspaceDisplayPreferenceService.setAccountPreferredWorkspace(ownerId, initialTeamDto.getWorkspaceId());
-        workspaceDisplayPreferenceService.setAccountPreferredTeamId(ownerId, initialTeamDto.getTeamId());
+        workspaceDisplayPreferenceService.setAccountPreferredProjectId(ownerId, initialTeamDto.getTeamId());
     }
 
-    private TeamDto createInitialTeam(Workspace workspace, WorkspaceInitializeVo workspaceInitializeVo) {
-        log.info("Create initial team has started for workspaceId: {}", workspace.getWorkspaceId());
+    private TeamDto createInitialProject(Workspace workspace, WorkspaceInitializeVo workspaceInitializeVo) {
+        log.info("Create initial project has started for workspaceId: {}", workspace.getWorkspaceId());
 
         String teamTag = NormalizeHelper.normalizeStrictly(workspace.getTitle());
         teamTag = teamTag.substring(0, Math.min(teamTag.length(), 3));
@@ -76,17 +76,17 @@ public class WorkspaceInitializeService {
         String teamUsername = NormalizeHelper.normalizeStrictly(workspace.getTitle());
         teamUsername = teamUsername.substring(0, Math.min(teamTag.length(), 3));
 
-        TeamInitializeVo teamInitializeVo = new TeamInitializeVo();
-        teamInitializeVo.setWorkspaceId(workspace.getWorkspaceId());
-        teamInitializeVo.setName(workspace.getTitle());
-        teamInitializeVo.setTag(teamTag);
-        teamInitializeVo.setUsername(teamUsername);
-        teamInitializeVo.setVisibility(TeamVisibilityType.VISIBLE);
-        teamInitializeVo.setJoinMethod(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
-        teamInitializeVo.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        teamInitializeVo.setLocale(workspaceInitializeVo.getLocale());
-        teamInitializeVo.setInitializedBy(workspaceInitializeVo.getOwnerId());
-        return teamInitializeService.initializeTeam(teamInitializeVo);
+        ProjectInitializeVo projectInitializeVo = new ProjectInitializeVo();
+        projectInitializeVo.setWorkspaceId(workspace.getWorkspaceId());
+        projectInitializeVo.setName(workspace.getTitle());
+        projectInitializeVo.setTag(teamTag);
+        projectInitializeVo.setUsername(teamUsername);
+        projectInitializeVo.setVisibility(ProjectVisibilityType.VISIBLE);
+        projectInitializeVo.setJoinMethod(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
+        projectInitializeVo.setTaskVisibility(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        projectInitializeVo.setLocale(workspaceInitializeVo.getLocale());
+        projectInitializeVo.setInitializedBy(workspaceInitializeVo.getOwnerId());
+        return projectInitializeService.initializeProject(projectInitializeVo);
     }
 
     private void createInitialNotebook(Workspace workspace, UsernameDto usernameDto, WorkspaceInitializeVo workspaceInitializeVo) {

@@ -3,7 +3,7 @@ package co.jinear.core.model.entity.workspace;
 import co.jinear.core.converter.workspace.WorkspaceTierTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
 import co.jinear.core.model.entity.feed.Feed;
-import co.jinear.core.model.entity.team.Team;
+import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.entity.username.Username;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import jakarta.persistence.*;
@@ -49,7 +49,7 @@ public class Workspace extends BaseEntity {
     @OneToMany(mappedBy = "workspace")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
-    private Set<Team> teams;
+    private Set<Project> teams;
 
     @OneToMany(mappedBy = "workspace")
     @SQLRestriction("passive_id is null")

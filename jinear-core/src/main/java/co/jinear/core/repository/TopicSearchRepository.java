@@ -43,7 +43,7 @@ public class TopicSearchRepository {
         List<Predicate> predicateList = new ArrayList<>();
         topicSearchCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, topicRoot, predicateList);
         topicSearchCriteriaBuilder.addWorkspaceId(workspaceId, criteriaBuilder, topicRoot, predicateList);
-        topicSearchCriteriaBuilder.addTeamId(teamId, criteriaBuilder, topicRoot, predicateList);
+        topicSearchCriteriaBuilder.addProjectId(teamId, criteriaBuilder, topicRoot, predicateList);
         topicSearchCriteriaBuilder.addNameOrTag(nameOrTag, criteriaBuilder, topicRoot, predicateList);
         return predicateList;
     }

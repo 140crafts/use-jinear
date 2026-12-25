@@ -1,6 +1,6 @@
 package co.jinear.core.controller.management;
 
-import co.jinear.core.manager.management.AdminTeamManager;
+import co.jinear.core.manager.management.AdminProjectManager;
 import co.jinear.core.model.request.management.AdminTeamMemberAddRequest;
 import co.jinear.core.model.request.management.AdminTeamRenameRequest;
 import co.jinear.core.model.request.team.TeamInitializeRequest;
@@ -18,50 +18,50 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(value = "v1/admin/team")
 public class AdminTeamController {
 
-    private final AdminTeamManager adminTeamManager;
+    private final AdminProjectManager adminProjectManager;
 
     @GetMapping("/list/{workspaceId}")
     @ResponseStatus(HttpStatus.OK)
-    public TeamListingResponse retrieveWorkspaceTeams(@PathVariable String workspaceId) {
-        return adminTeamManager.retrieveWorkspaceTeams(workspaceId);
+    public TeamListingResponse retrieveWorkspaceProjects(@PathVariable String workspaceId) {
+        return adminProjectManager.retrieveWorkspaceProjects(workspaceId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TeamResponse initializeTeam(@Valid @RequestBody TeamInitializeRequest teamInitializeRequest) {
-        return adminTeamManager.initializeTeam(teamInitializeRequest);
+    public TeamResponse initializeProject(@Valid @RequestBody TeamInitializeRequest teamInitializeRequest) {
+        return adminProjectManager.initializeProject(teamInitializeRequest);
     }
 
     @PutMapping("/{teamId}/name")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse renameTeam(@PathVariable String teamId,
+    public BaseResponse renameProject(@PathVariable String teamId,
                                    @Valid @RequestBody AdminTeamRenameRequest adminTeamRenameRequest) {
-        return adminTeamManager.renameTeam(teamId, adminTeamRenameRequest);
+        return adminProjectManager.renameProject(teamId, adminTeamRenameRequest);
     }
 
     @DeleteMapping("/{teamId}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse deleteTeam(@PathVariable String teamId) {
-        return adminTeamManager.deleteTeam(teamId);
+    public BaseResponse deleteProject(@PathVariable String teamId) {
+        return adminProjectManager.deleteProject(teamId);
     }
 
     @GetMapping("/{teamId}/member/list")
     @ResponseStatus(HttpStatus.OK)
-    public TeamMemberListingResponse retrieveTeamMembers(@PathVariable String teamId,
+    public TeamMemberListingResponse retrieveProjectMembers(@PathVariable String teamId,
                                                          @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return adminTeamManager.retrieveTeamMembers(teamId, page);
+        return adminProjectManager.retrieveProjectMembers(teamId, page);
     }
 
     @PostMapping("/{teamId}/member")
     @ResponseStatus(HttpStatus.CREATED)
-    public BaseResponse addTeamMember(@PathVariable String teamId,
+    public BaseResponse addProjectMember(@PathVariable String teamId,
                                       @Valid @RequestBody AdminTeamMemberAddRequest adminTeamMemberAddRequest) {
-        return adminTeamManager.addTeamMember(teamId, adminTeamMemberAddRequest);
+        return adminProjectManager.addProjectMember(teamId, adminTeamMemberAddRequest);
     }
 
     @DeleteMapping("/member/{teamMemberId}")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse removeTeamMember(@PathVariable String teamMemberId) {
-        return adminTeamManager.removeTeamMember(teamMemberId);
+    public BaseResponse removeProjectMember(@PathVariable String teamMemberId) {
+        return adminProjectManager.removeProjectMember(teamMemberId);
     }
 }

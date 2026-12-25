@@ -178,7 +178,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_throw_exception_when_scope_has_max_field_count() {
-        for (int index = 0; index < TaskCustomFieldOperationService.MAX_FIELD_COUNT_OF_WORKSPACE_OR_TEAM_SCOPE; index++) {
+        for (int index = 0; index < TaskCustomFieldOperationService.MAX_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE; index++) {
             field(TEAM_ID, "Field " + index, TaskCustomFieldType.TEXT);
         }
 
@@ -194,11 +194,11 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
         field(null, "Client", TaskCustomFieldType.TEXT);
         field(OTHER_TEAM_ID, "Other team field", TaskCustomFieldType.TEXT);
 
-        List<TaskCustomFieldDto> workspaceAndTeamFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
 
-        assertThat(workspaceAndTeamFieldsCombined).extracting(TaskCustomFieldDto::getName).containsExactly("Client", "Size");
-        assertThat(workspaceAndTeamFieldsCombined.get(1).getActiveOptions()).extracting(TaskCustomFieldOptionDto::getLabel).containsExactly("S", "M", "L");
-        assertThat(workspaceAndTeamFieldsCombined.get(1).getActiveOptions()).extracting(TaskCustomFieldOptionDto::getOrder).containsExactly(0, 1, 2);
+        assertThat(workspaceAndProjectFieldsCombined).extracting(TaskCustomFieldDto::getName).containsExactly("Client", "Size");
+        assertThat(workspaceAndProjectFieldsCombined.get(1).getActiveOptions()).extracting(TaskCustomFieldOptionDto::getLabel).containsExactly("S", "M", "L");
+        assertThat(workspaceAndProjectFieldsCombined.get(1).getActiveOptions()).extracting(TaskCustomFieldOptionDto::getOrder).containsExactly(0, 1, 2);
     }
 
     @Test
@@ -210,9 +210,9 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
                 .setParameter(2, TEAM_ID)
                 .executeUpdate();
 
-        List<TaskCustomFieldDto> workspaceAndTeamFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
 
-        assertThat(workspaceAndTeamFieldsCombined).extracting(TaskCustomFieldDto::getName).containsExactly("Known");
+        assertThat(workspaceAndProjectFieldsCombined).extracting(TaskCustomFieldDto::getName).containsExactly("Known");
     }
 
     @Test
@@ -223,9 +223,9 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
         taskCustomFieldOperationService.removeFieldAndItsValues(first.getTaskCustomFieldId(), ACCOUNT_ID);
 
-        List<TaskCustomFieldDto> workspaceAndTeamFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID);
-        assertThat(workspaceAndTeamFieldsCombined).extracting(TaskCustomFieldDto::getTaskCustomFieldId).containsExactly(second.getTaskCustomFieldId());
-        assertThat(workspaceAndTeamFieldsCombined.getFirst().getOrder()).isZero();
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        assertThat(workspaceAndProjectFieldsCombined).extracting(TaskCustomFieldDto::getTaskCustomFieldId).containsExactly(second.getTaskCustomFieldId());
+        assertThat(workspaceAndProjectFieldsCombined.getFirst().getOrder()).isZero();
         assertThat(customFieldsWithValuesReadThroughTheTask()).isEmpty();
     }
 
@@ -360,13 +360,13 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
         TaskCustomFieldDto first = field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
         TaskCustomFieldDto second = field(TEAM_ID, "Second", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, TEAM_ID, List.of(second.getTaskCustomFieldId())))
+        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(second.getTaskCustomFieldId())))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.reorder-list-mismatch");
 
-        taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, TEAM_ID, List.of(second.getTaskCustomFieldId(), first.getTaskCustomFieldId()));
+        taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(second.getTaskCustomFieldId(), first.getTaskCustomFieldId()));
 
-        assertThat(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID))
+        assertThat(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID))
                 .extracting(TaskCustomFieldDto::getName)
                 .containsExactly("Second", "First");
     }
@@ -619,7 +619,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
         TaskCustomFieldDto first = field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
         field(TEAM_ID, "Second", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, TEAM_ID, List.of(first.getTaskCustomFieldId(), first.getTaskCustomFieldId())))
+        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(first.getTaskCustomFieldId(), first.getTaskCustomFieldId())))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.reorder-list-mismatch");
     }
@@ -629,7 +629,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
         field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
         TaskCustomFieldDto otherScope = field(OTHER_TEAM_ID, "Other", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, TEAM_ID, List.of(otherScope.getTaskCustomFieldId())))
+        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(otherScope.getTaskCustomFieldId())))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.reorder-list-mismatch");
     }

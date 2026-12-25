@@ -1,10 +1,10 @@
 package co.jinear.core.converter.workspace;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.team.TeamDtoConverter;
+import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
-import co.jinear.core.model.entity.team.Team;
+import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.entity.username.Username;
 import co.jinear.core.model.entity.workspace.Workspace;
 import co.jinear.core.model.entity.workspace.WorkspaceDisplayPreference;
@@ -28,13 +28,13 @@ class WorkspaceDisplayPreferenceConverterTest extends BaseTest {
     private static final String WORKSPACE_USERNAME = "jinear";
 
     @Mock
-    private TeamDtoConverter teamDtoConverter;
+    private ProjectDtoConverter projectDtoConverter;
 
     private WorkspaceDisplayPreferenceConverter converter;
 
     @BeforeEach
     void setUp() {
-        converter = new WorkspaceDisplayPreferenceConverterImpl(teamDtoConverter);
+        converter = new WorkspaceDisplayPreferenceConverterImpl(projectDtoConverter);
     }
 
     @Test
@@ -50,16 +50,16 @@ class WorkspaceDisplayPreferenceConverterTest extends BaseTest {
         workspace.setTier(WorkspaceTier.PRO);
         workspace.setUsername(username);
         workspace.setSettings(workspaceSetting);
-        Team team = new Team();
-        team.setTeamId(TEAM_ID);
+        Project project = new Project();
+        project.setTeamId(TEAM_ID);
         TeamDto teamDto = new TeamDto();
         WorkspaceDisplayPreference workspaceDisplayPreference = new WorkspaceDisplayPreference();
         workspaceDisplayPreference.setAccountId(ACCOUNT_ID);
         workspaceDisplayPreference.setPreferredWorkspaceId(WORKSPACE_ID);
         workspaceDisplayPreference.setPreferredTeamId(TEAM_ID);
         workspaceDisplayPreference.setWorkspace(workspace);
-        workspaceDisplayPreference.setTeam(team);
-        when(teamDtoConverter.map(team)).thenReturn(teamDto);
+        workspaceDisplayPreference.setTeam(project);
+        when(projectDtoConverter.map(project)).thenReturn(teamDto);
 
         WorkspaceDisplayPreferenceDto result = converter.map(workspaceDisplayPreference);
 

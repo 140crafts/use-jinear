@@ -12,12 +12,12 @@ import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
@@ -45,7 +45,7 @@ public class AccountContextManager {
     private final AccountRetrieveService accountRetrieveService;
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
     private final WorkspaceMemberListingService workspaceMemberListingService;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final TopicRetrieveService topicRetrieveService;
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
 
@@ -56,8 +56,8 @@ public class AccountContextManager {
         }
         log.info("Retrieve account context has started. accountId: {}, workspaceId: {}, includeMembers: {}", currentAccountId, workspaceId, includeMembers);
         List<DetailedWorkspaceMemberDto> workspaceMemberships = workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(currentAccountId);
-        List<TeamMemberDto> allTeamMemberships = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(currentAccountId);
-        List<TeamMemberDto> teamMemberships = activeTeamMemberships(allTeamMemberships);
+        List<TeamMemberDto> allProjectMemberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccountId);
+        List<TeamMemberDto> teamMemberships = activeProjectMemberships(allProjectMemberships);
 
         AccountContextDto accountContextDto = new AccountContextDto();
         populateAccount(accountContextDto, currentAccountId);
@@ -67,10 +67,10 @@ public class AccountContextManager {
         return accountContextDto;
     }
 
-    private List<TeamMemberDto> activeTeamMemberships(List<TeamMemberDto> teamMemberships) {
+    private List<TeamMemberDto> activeProjectMemberships(List<TeamMemberDto> teamMemberships) {
         List<TeamMemberDto> active = new ArrayList<>();
         for (TeamMemberDto teamMembership : teamMemberships) {
-            if (TeamStateType.ACTIVE.equals(teamMembership.getTeam().getTeamState())) {
+            if (ProjectStateType.ACTIVE.equals(teamMembership.getTeam().getTeamState())) {
                 active.add(teamMembership);
             }
         }
@@ -101,7 +101,7 @@ public class AccountContextManager {
         if (isWorkspaceMember(workspaceMemberships, preferredWorkspaceId)) {
             accountContextDto.setPreferredWorkspaceId(preferredWorkspaceId);
         }
-        if (isTeamMemberWithinWorkspace(teamMemberships, preferredTeamId, accountContextDto.getPreferredWorkspaceId())) {
+        if (isProjectMemberWithinWorkspace(teamMemberships, preferredTeamId, accountContextDto.getPreferredWorkspaceId())) {
             accountContextDto.setPreferredTeamId(preferredTeamId);
         }
     }
@@ -115,7 +115,7 @@ public class AccountContextManager {
         return false;
     }
 
-    private boolean isTeamMemberWithinWorkspace(List<TeamMemberDto> teamMemberships, String teamId, String workspaceId) {
+    private boolean isProjectMemberWithinWorkspace(List<TeamMemberDto> teamMemberships, String teamId, String workspaceId) {
         for (TeamMemberDto teamMembership : teamMemberships) {
             if (teamMembership.getTeamId().equals(teamId) && teamMembership.getWorkspaceId().equals(workspaceId)) {
                 return true;
@@ -135,7 +135,7 @@ public class AccountContextManager {
             }
             AccountContextWorkspaceDto accountContextWorkspaceDto = new AccountContextWorkspaceDto();
             populateWorkspace(accountContextWorkspaceDto, membership, includeMembers);
-            populateTeams(accountContextWorkspaceDto, teamMemberships);
+            populateProjects(accountContextWorkspaceDto, teamMemberships);
             workspaces.add(accountContextWorkspaceDto);
         }
         accountContextDto.setWorkspaces(workspaces);
@@ -151,7 +151,7 @@ public class AccountContextManager {
         }
     }
 
-    private void populateTeams(AccountContextWorkspaceDto accountContextWorkspaceDto, List<TeamMemberDto> teamMemberships) {
+    private void populateProjects(AccountContextWorkspaceDto accountContextWorkspaceDto, List<TeamMemberDto> teamMemberships) {
         String workspaceId = accountContextWorkspaceDto.getMembership().getWorkspaceId();
         List<AccountContextTeamDto> teams = new ArrayList<>();
         for (TeamMemberDto teamMembership : teamMemberships) {
@@ -159,17 +159,17 @@ public class AccountContextManager {
                 continue;
             }
             AccountContextTeamDto accountContextTeamDto = new AccountContextTeamDto();
-            populateTeam(accountContextTeamDto, teamMembership);
+            populateProject(accountContextTeamDto, teamMembership);
             teams.add(accountContextTeamDto);
         }
         accountContextWorkspaceDto.setTeams(teams);
     }
 
-    private void populateTeam(AccountContextTeamDto accountContextTeamDto, TeamMemberDto teamMembership) {
+    private void populateProject(AccountContextTeamDto accountContextTeamDto, TeamMemberDto teamMembership) {
         TeamDto team = teamMembership.getTeam();
         List<TeamWorkflowStatusDto> workflowStatuses = workflowStatusesInBoardOrder(team.getWorkflowStatuses());
-        List<TopicDto> topics = topicRetrieveService.retrieveAllTeamTopics(team.getTeamId());
-        List<TaskCustomFieldDto> workspaceAndTeamCustomFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(team.getWorkspaceId(), team.getTeamId());
+        List<TopicDto> topics = topicRetrieveService.retrieveAllProjectTopics(team.getTeamId());
+        List<TaskCustomFieldDto> workspaceAndTeamCustomFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(team.getWorkspaceId(), team.getTeamId());
         accountContextTeamDto.setMembership(teamMembership);
         accountContextTeamDto.setWorkflowStatuses(workflowStatuses);
         accountContextTeamDto.setTopics(topics);
@@ -181,14 +181,14 @@ public class AccountContextManager {
         if (Objects.isNull(workflowStatuses)) {
             return ordered;
         }
-        for (TeamWorkflowStateGroup workflowStateGroup : TeamWorkflowStateGroup.values()) {
+        for (ProjectWorkflowStateGroup workflowStateGroup : ProjectWorkflowStateGroup.values()) {
             List<TeamWorkflowStatusDto> groupStatuses = statusesOfGroupByOrder(workflowStatuses, workflowStateGroup);
             ordered.addAll(groupStatuses);
         }
         return ordered;
     }
 
-    private List<TeamWorkflowStatusDto> statusesOfGroupByOrder(Set<TeamWorkflowStatusDto> workflowStatuses, TeamWorkflowStateGroup workflowStateGroup) {
+    private List<TeamWorkflowStatusDto> statusesOfGroupByOrder(Set<TeamWorkflowStatusDto> workflowStatuses, ProjectWorkflowStateGroup workflowStateGroup) {
         List<TeamWorkflowStatusDto> groupStatuses = new ArrayList<>();
         for (TeamWorkflowStatusDto workflowStatus : workflowStatuses) {
             if (workflowStateGroup.equals(workflowStatus.getWorkflowStateGroup())) {

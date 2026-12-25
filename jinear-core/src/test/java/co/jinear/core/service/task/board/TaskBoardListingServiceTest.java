@@ -80,7 +80,7 @@ class TaskBoardListingServiceTest extends BaseTest {
         when(taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, "%sprint%", PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
         when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(taskBoardDto);
 
-        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsFilterByTeamAndName(WORKSPACE_ID, TEAM_ID, "sprint", 0);
+        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(WORKSPACE_ID, TEAM_ID, "sprint", 0);
 
         assertThat(result.getContent()).containsExactly(taskBoardDto);
     }

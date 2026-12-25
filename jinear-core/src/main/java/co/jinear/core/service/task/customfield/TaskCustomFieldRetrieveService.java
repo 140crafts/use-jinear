@@ -44,21 +44,21 @@ public class TaskCustomFieldRetrieveService {
         return mapKnownTypeFieldsWithActiveOptions(workspaceFields);
     }
 
-    public List<TaskCustomFieldDto> retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(String workspaceId, String teamId) {
-        log.info("Retrieve task custom fields, workspace and team fields combined, has started. workspaceId: {}, teamId: {}", workspaceId, teamId);
+    public List<TaskCustomFieldDto> retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(String workspaceId, String teamId) {
+        log.info("Retrieve task custom fields, workspace and project fields combined, has started. workspaceId: {}, teamId: {}", workspaceId, teamId);
         List<TaskCustomField> workspaceFields = taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(workspaceId);
-        List<TaskCustomField> teamOwnFields = taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(workspaceId, teamId);
-        List<TaskCustomField> workspaceAndTeamFieldsCombined = Stream.concat(workspaceFields.stream(), teamOwnFields.stream()).toList();
-        return mapKnownTypeFieldsWithActiveOptions(workspaceAndTeamFieldsCombined);
+        List<TaskCustomField> projectOwnFields = taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(workspaceId, teamId);
+        List<TaskCustomField> workspaceAndProjectFieldsCombined = Stream.concat(workspaceFields.stream(), projectOwnFields.stream()).toList();
+        return mapKnownTypeFieldsWithActiveOptions(workspaceAndProjectFieldsCombined);
     }
 
-    public long countActiveFieldsOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
+    public long countActiveFieldsOfWorkspaceOrProjectScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
         return Objects.isNull(teamIdOrNullForWorkspaceFields)
                 ? taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNull(workspaceId)
                 : taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdAndPassiveIdIsNull(workspaceId, teamIdOrNullForWorkspaceFields);
     }
 
-    public int retrieveNextAvailableOrderNoOfWorkspaceOrTeamScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
+    public int retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
         Optional<TaskCustomField> lastFieldOfScope = Objects.isNull(teamIdOrNullForWorkspaceFields)
                 ? taskCustomFieldRepository.findFirstByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderDesc(workspaceId)
                 : taskCustomFieldRepository.findFirstByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderDesc(workspaceId, teamIdOrNullForWorkspaceFields);
@@ -68,7 +68,7 @@ public class TaskCustomFieldRetrieveService {
                 .orElse(0);
     }
 
-    public boolean isNameTakenIgnoringCaseByAnotherFieldInTheSameTeamList(String workspaceId, String teamIdOrNullForWorkspaceFields, String name, String excludedTaskCustomFieldId) {
+    public boolean isNameTakenIgnoringCaseByAnotherFieldInTheSameProjectList(String workspaceId, String teamIdOrNullForWorkspaceFields, String name, String excludedTaskCustomFieldId) {
         List<String> idsOfFieldsWithTheSameName = Objects.isNull(teamIdOrNullForWorkspaceFields)
                 ? taskCustomFieldRepository.findAllActiveIdsWithNameIgnoringCaseInWholeWorkspace(workspaceId, name)
                 : taskCustomFieldRepository.findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrTeamOwnFields(workspaceId, teamIdOrNullForWorkspaceFields, name);

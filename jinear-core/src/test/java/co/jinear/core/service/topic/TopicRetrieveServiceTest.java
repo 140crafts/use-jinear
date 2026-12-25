@@ -97,7 +97,7 @@ class TopicRetrieveServiceTest extends BaseTest {
         when(topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(TEAM_ID, PageRequest.of(2, 250))).thenReturn(topicPage);
         when(topicDtoConverter.map(topic)).thenReturn(topicDto);
 
-        Page<TopicDto> retrieved = topicRetrieveService.retrieveTeamTopics(TEAM_ID, 2);
+        Page<TopicDto> retrieved = topicRetrieveService.retrieveProjectTopics(TEAM_ID, 2);
 
         assertThat(retrieved.getContent()).containsExactly(topicDto);
     }
@@ -117,7 +117,7 @@ class TopicRetrieveServiceTest extends BaseTest {
         when(topicDtoConverter.map(topicOfOtherTeam)).thenReturn(topicDtoOfOtherTeam);
         when(topicDtoConverter.map(oldestTopicOfTeam)).thenReturn(oldestTopicDtoOfTeam);
 
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, teamIds);
+        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, teamIds);
 
         assertThat(topicDtoListGroupedByTeamId).containsOnlyKeys(TEAM_ID, OTHER_TEAM_ID);
         assertThat(topicDtoListGroupedByTeamId.get(TEAM_ID)).containsExactly(newestTopicDtoOfTeam, oldestTopicDtoOfTeam);
@@ -132,7 +132,7 @@ class TopicRetrieveServiceTest extends BaseTest {
         when(topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, teamIds)).thenReturn(List.of(topicOfTeam));
         when(topicDtoConverter.map(topicOfTeam)).thenReturn(topicDtoOfTeam);
 
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, teamIds);
+        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, teamIds);
 
         assertThat(topicDtoListGroupedByTeamId).containsOnlyKeys(TEAM_ID, OTHER_TEAM_ID);
         assertThat(topicDtoListGroupedByTeamId.get(TEAM_ID)).containsExactly(topicDtoOfTeam);
@@ -144,7 +144,7 @@ class TopicRetrieveServiceTest extends BaseTest {
         List<String> teamIds = List.of();
         when(topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, teamIds)).thenReturn(List.of());
 
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, teamIds);
+        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, teamIds);
 
         assertThat(topicDtoListGroupedByTeamId).isEmpty();
     }
@@ -153,7 +153,7 @@ class TopicRetrieveServiceTest extends BaseTest {
     void should_count_active_topics_of_team() {
         when(topicRepository.countAllByTeamIdAndPassiveIdIsNull(TEAM_ID)).thenReturn(3L);
 
-        long activeTopicCount = topicRetrieveService.countActiveTopicsOfTeam(TEAM_ID);
+        long activeTopicCount = topicRetrieveService.countActiveTopicsOfProject(TEAM_ID);
 
         assertThat(activeTopicCount).isEqualTo(3L);
     }

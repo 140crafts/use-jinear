@@ -1,8 +1,8 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
+import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldValueDtoConverter;
-import co.jinear.core.converter.team.TeamDtoConverter;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
@@ -15,7 +15,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring",
         injectionStrategy = InjectionStrategy.CONSTRUCTOR,
         uses = {
-                TeamDtoConverter.class,
+                ProjectDtoConverter.class,
                 AccessibleMediaDtoConverter.class,
                 PlainTaskBoardEntryDtoConverter.class,
                 TaskCollaboratorDtoConverter.class,

@@ -15,12 +15,12 @@ import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
@@ -67,7 +67,7 @@ class AccountContextManagerTest extends BaseTest {
     @Mock
     private WorkspaceMemberListingService workspaceMemberListingService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private TopicRetrieveService topicRetrieveService;
     @Mock
@@ -83,7 +83,7 @@ class AccountContextManagerTest extends BaseTest {
                 accountRetrieveService,
                 workspaceDisplayPreferenceService,
                 workspaceMemberListingService,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 topicRetrieveService,
                 taskCustomFieldRetrieveService
         );
@@ -93,22 +93,22 @@ class AccountContextManagerTest extends BaseTest {
     void should_retrieve_account_context_of_all_workspaces_with_active_teams_only() {
         DetailedWorkspaceMemberDto firstWorkspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
         DetailedWorkspaceMemberDto secondWorkspaceMembership = buildWorkspaceMembership(SECOND_WORKSPACE_ID);
-        TeamMemberDto firstTeamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ACTIVE, Set.of());
-        TeamMemberDto secondTeamMembership = buildTeamMembership(SECOND_TEAM_ID, SECOND_WORKSPACE_ID, TeamStateType.ACTIVE, Set.of());
-        TeamMemberDto archivedTeamMembership = buildTeamMembership(ARCHIVED_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ARCHIVED, Set.of());
+        TeamMemberDto firstTeamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        TeamMemberDto secondTeamMembership = buildTeamMembership(SECOND_TEAM_ID, SECOND_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        TeamMemberDto archivedTeamMembership = buildTeamMembership(ARCHIVED_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ARCHIVED, Set.of());
         TopicDto topicDto = new TopicDto();
         TaskCustomFieldDto taskCustomFieldDto = new TaskCustomFieldDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(firstWorkspaceMembership, secondWorkspaceMembership));
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(firstTeamMembership, archivedTeamMembership, secondTeamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(firstTeamMembership, archivedTeamMembership, secondTeamMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(3L);
         when(workspaceMemberListingService.workspaceActiveMemberCount(SECOND_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllTeamTopics(FIRST_TEAM_ID)).thenReturn(List.of(topicDto));
-        when(topicRetrieveService.retrieveAllTeamTopics(SECOND_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of(taskCustomFieldDto));
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(SECOND_WORKSPACE_ID, SECOND_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of(topicDto));
+        when(topicRetrieveService.retrieveAllProjectTopics(SECOND_TEAM_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of(taskCustomFieldDto));
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(SECOND_WORKSPACE_ID, SECOND_TEAM_ID)).thenReturn(List.of());
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
@@ -130,7 +130,7 @@ class AccountContextManagerTest extends BaseTest {
         assertThat(firstTeam.getWorkspaceAndTeamCustomFieldsCombined()).containsExactly(taskCustomFieldDto);
         verifyNoInteractions(workspaceValidator);
         verify(workspaceMemberListingService, never()).listAllWorkspaceMembers(anyString());
-        verify(topicRetrieveService, never()).retrieveAllTeamTopics(ARCHIVED_TEAM_ID);
+        verify(topicRetrieveService, never()).retrieveAllProjectTopics(ARCHIVED_TEAM_ID);
     }
 
     @Test
@@ -140,7 +140,7 @@ class AccountContextManagerTest extends BaseTest {
         WorkspaceMemberDto workspaceMemberDto = new WorkspaceMemberDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(firstWorkspaceMembership, secondWorkspaceMembership));
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of());
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of());
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(SECOND_WORKSPACE_ID)).thenReturn(2L);
@@ -166,27 +166,27 @@ class AccountContextManagerTest extends BaseTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("workspace.not-a-member");
 
-        verifyNoInteractions(workspaceMemberListingService, teamMemberRetrieveService, accountRetrieveService, topicRetrieveService, taskCustomFieldRetrieveService);
+        verifyNoInteractions(workspaceMemberListingService, projectMemberRetrieveService, accountRetrieveService, topicRetrieveService, taskCustomFieldRetrieveService);
     }
 
     @Test
     void should_order_workflow_statuses_by_group_then_order_with_missing_order_last() {
-        TeamWorkflowStatusDto startedSecond = buildWorkflowStatus("started-second", TeamWorkflowStateGroup.STARTED, 2);
-        TeamWorkflowStatusDto backlogWithoutOrder = buildWorkflowStatus("backlog-without-order", TeamWorkflowStateGroup.BACKLOG, null);
-        TeamWorkflowStatusDto cancelled = buildWorkflowStatus("cancelled", TeamWorkflowStateGroup.CANCELLED, 0);
-        TeamWorkflowStatusDto startedFirst = buildWorkflowStatus("started-first", TeamWorkflowStateGroup.STARTED, 1);
-        TeamWorkflowStatusDto backlogFirst = buildWorkflowStatus("backlog-first", TeamWorkflowStateGroup.BACKLOG, 0);
+        TeamWorkflowStatusDto startedSecond = buildWorkflowStatus("started-second", ProjectWorkflowStateGroup.STARTED, 2);
+        TeamWorkflowStatusDto backlogWithoutOrder = buildWorkflowStatus("backlog-without-order", ProjectWorkflowStateGroup.BACKLOG, null);
+        TeamWorkflowStatusDto cancelled = buildWorkflowStatus("cancelled", ProjectWorkflowStateGroup.CANCELLED, 0);
+        TeamWorkflowStatusDto startedFirst = buildWorkflowStatus("started-first", ProjectWorkflowStateGroup.STARTED, 1);
+        TeamWorkflowStatusDto backlogFirst = buildWorkflowStatus("backlog-first", ProjectWorkflowStateGroup.BACKLOG, 0);
         Set<TeamWorkflowStatusDto> workflowStatuses = new LinkedHashSet<>(List.of(startedSecond, backlogWithoutOrder, cancelled, startedFirst, backlogFirst));
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ACTIVE, workflowStatuses);
+        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, workflowStatuses);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(workspaceMembership));
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllTeamTopics(FIRST_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
@@ -197,15 +197,15 @@ class AccountContextManagerTest extends BaseTest {
     @Test
     void should_return_empty_workflow_statuses_when_team_has_none() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ACTIVE, null);
+        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(workspaceMembership));
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllTeamTopics(FIRST_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
@@ -215,7 +215,7 @@ class AccountContextManagerTest extends BaseTest {
     @Test
     void should_set_preferred_workspace_and_team_when_account_is_member_of_both() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ACTIVE, Set.of());
+        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
         WorkspaceDisplayPreferenceDto preference = buildPreference(FIRST_WORKSPACE_ID, FIRST_TEAM_ID);
         stubSingleWorkspaceAndTeam(workspaceMembership, teamMembership, preference);
 
@@ -228,7 +228,7 @@ class AccountContextManagerTest extends BaseTest {
     @Test
     void should_not_set_preferred_workspace_and_team_when_account_left_the_workspace() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ACTIVE, Set.of());
+        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
         WorkspaceDisplayPreferenceDto preference = buildPreference(SECOND_WORKSPACE_ID, FIRST_TEAM_ID);
         stubSingleWorkspaceAndTeam(workspaceMembership, teamMembership, preference);
 
@@ -241,7 +241,7 @@ class AccountContextManagerTest extends BaseTest {
     @Test
     void should_set_only_preferred_workspace_when_account_is_not_member_of_preferred_team() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, TeamStateType.ACTIVE, Set.of());
+        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
         WorkspaceDisplayPreferenceDto preference = buildPreference(FIRST_WORKSPACE_ID, SECOND_TEAM_ID);
         stubSingleWorkspaceAndTeam(workspaceMembership, teamMembership, preference);
 
@@ -255,7 +255,7 @@ class AccountContextManagerTest extends BaseTest {
     void should_use_utc_when_account_has_no_time_zone() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of());
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of());
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of());
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(null));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
 
@@ -269,12 +269,12 @@ class AccountContextManagerTest extends BaseTest {
     private void stubSingleWorkspaceAndTeam(DetailedWorkspaceMemberDto workspaceMembership, TeamMemberDto teamMembership, WorkspaceDisplayPreferenceDto preference) {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(workspaceMembership));
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.of(preference));
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllTeamTopics(FIRST_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
     }
 
     private AccountDto buildAccountDto(String timeZone) {
@@ -293,7 +293,7 @@ class AccountContextManagerTest extends BaseTest {
         return detailedWorkspaceMemberDto;
     }
 
-    private TeamMemberDto buildTeamMembership(String teamId, String workspaceId, TeamStateType teamState, Set<TeamWorkflowStatusDto> workflowStatuses) {
+    private TeamMemberDto buildTeamMembership(String teamId, String workspaceId, ProjectStateType teamState, Set<TeamWorkflowStatusDto> workflowStatuses) {
         TeamDto teamDto = new TeamDto();
         teamDto.setTeamId(teamId);
         teamDto.setWorkspaceId(workspaceId);
@@ -307,7 +307,7 @@ class AccountContextManagerTest extends BaseTest {
         return teamMemberDto;
     }
 
-    private TeamWorkflowStatusDto buildWorkflowStatus(String statusId, TeamWorkflowStateGroup workflowStateGroup, Integer order) {
+    private TeamWorkflowStatusDto buildWorkflowStatus(String statusId, ProjectWorkflowStateGroup workflowStateGroup, Integer order) {
         TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
         teamWorkflowStatusDto.setTeamWorkflowStatusId(statusId);
         teamWorkflowStatusDto.setWorkflowStateGroup(workflowStateGroup);

@@ -4,12 +4,12 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolFixtures;
-import co.jinear.core.manager.team.TeamMemberManager;
+import co.jinear.core.manager.project.ProjectMemberManager;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolException;
@@ -39,13 +39,13 @@ class ListTeamMembersToolTest extends BaseTest {
     private static final String WORKSPACE_ID = "ws-1";
 
     @Mock
-    private TeamMemberManager teamMemberManager;
+    private ProjectMemberManager projectMemberManager;
 
     private ListTeamMembersTool listTeamMembersTool;
 
     @BeforeEach
     void setUp() {
-        listTeamMembersTool = new ListTeamMembersTool(teamMemberManager, new McpViewConverter());
+        listTeamMembersTool = new ListTeamMembersTool(projectMemberManager, new McpViewConverter());
     }
 
     @Test
@@ -60,7 +60,7 @@ class ListTeamMembersToolTest extends BaseTest {
     @Test
     void should_list_the_members_of_that_team_only_with_a_team_id() {
         TeamMemberListingResponse response = responseWithOneMemberOf("team-1");
-        when(teamMemberManager.retrieveMembersOfTeamInWorkspace(WORKSPACE_ID, "team-1", 0)).thenReturn(response);
+        when(projectMemberManager.retrieveMembersOfProjectInWorkspace(WORKSPACE_ID, "team-1", 0)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"ws-1","teamId":"team-1"}
@@ -71,14 +71,14 @@ class ListTeamMembersToolTest extends BaseTest {
         assertThat(itemsOf(result))
                 .extracting(McpTeamMemberView::getTeamId, McpTeamMemberView::getAccountId, McpTeamMemberView::getUsername, McpTeamMemberView::getRole)
                 .containsExactly(tuple("team-1", "account-1", "ali", "MEMBER"));
-        verify(teamMemberManager, never()).retrieveMembersOfEveryTeamOfCurrentAccountInWorkspace(any(), anyInt());
+        verify(projectMemberManager, never()).retrieveMembersOfEveryProjectOfCurrentAccountInWorkspace(any(), anyInt());
         assertThat(context.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
     }
 
     @Test
     void should_list_the_members_of_every_team_of_the_account_without_a_team_id() {
         TeamMemberListingResponse response = responseWithOneMemberOf("team-2");
-        when(teamMemberManager.retrieveMembersOfEveryTeamOfCurrentAccountInWorkspace(WORKSPACE_ID, 2)).thenReturn(response);
+        when(projectMemberManager.retrieveMembersOfEveryProjectOfCurrentAccountInWorkspace(WORKSPACE_ID, 2)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"ws-1","page":2}
@@ -87,7 +87,7 @@ class ListTeamMembersToolTest extends BaseTest {
         McpToolResult result = listTeamMembersTool.call(context, arguments);
 
         assertThat(itemsOf(result)).extracting(McpTeamMemberView::getTeamId).containsExactly("team-2");
-        verify(teamMemberManager, never()).retrieveMembersOfTeamInWorkspace(any(), any(), anyInt());
+        verify(projectMemberManager, never()).retrieveMembersOfProjectInWorkspace(any(), any(), anyInt());
     }
 
     @Test
@@ -103,7 +103,7 @@ class ListTeamMembersToolTest extends BaseTest {
                     assertThat(exception.getArguments()[0]).isEqualTo("workspaceId");
                 });
 
-        verifyNoInteractions(teamMemberManager);
+        verifyNoInteractions(projectMemberManager);
     }
 
     private TeamMemberListingResponse responseWithOneMemberOf(String teamId) {
@@ -114,7 +114,7 @@ class ListTeamMembersToolTest extends BaseTest {
         membership.setTeamMemberId("membership-1");
         membership.setTeamId(teamId);
         membership.setAccountId("account-1");
-        membership.setRole(TeamMemberRoleType.MEMBER);
+        membership.setRole(ProjectMemberRoleType.MEMBER);
         membership.setAccount(account);
         TeamMemberListingResponse response = new TeamMemberListingResponse();
         response.setTeamMemberDtoList(new PageDto<>(new PageImpl<>(List.of(membership))));

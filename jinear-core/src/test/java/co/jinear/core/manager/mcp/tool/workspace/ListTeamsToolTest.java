@@ -4,11 +4,11 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolFixtures;
-import co.jinear.core.manager.team.TeamRetrieveManager;
+import co.jinear.core.manager.project.ProjectRetrieveManager;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolException;
@@ -32,13 +32,13 @@ class ListTeamsToolTest extends BaseTest {
     private static final String WORKSPACE_ID = "workspace-1";
 
     @Mock
-    private TeamRetrieveManager teamRetrieveManager;
+    private ProjectRetrieveManager projectRetrieveManager;
 
     private ListTeamsTool listTeamsTool;
 
     @BeforeEach
     void setUp() {
-        listTeamsTool = new ListTeamsTool(teamRetrieveManager, new McpViewConverter());
+        listTeamsTool = new ListTeamsTool(projectRetrieveManager, new McpViewConverter());
     }
 
     @Test
@@ -59,11 +59,11 @@ class ListTeamsToolTest extends BaseTest {
         team.setName("Engineering");
         team.setUsername("engineering");
         team.setTag("ENG");
-        team.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        team.setTeamState(TeamStateType.ACTIVE);
+        team.setTaskVisibility(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        team.setTeamState(ProjectStateType.ACTIVE);
         TeamListingResponse response = new TeamListingResponse();
         response.setTeamDtoList(List.of(team));
-        when(teamRetrieveManager.retrieveWorkspaceTeams(WORKSPACE_ID)).thenReturn(response);
+        when(projectRetrieveManager.retrieveWorkspaceProjects(WORKSPACE_ID)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"workspace-1"}
@@ -93,6 +93,6 @@ class ListTeamsToolTest extends BaseTest {
                     assertThat(exception.getArguments()[0]).isEqualTo("workspaceId");
                 });
 
-        verifyNoInteractions(teamRetrieveManager);
+        verifyNoInteractions(projectRetrieveManager);
     }
 }

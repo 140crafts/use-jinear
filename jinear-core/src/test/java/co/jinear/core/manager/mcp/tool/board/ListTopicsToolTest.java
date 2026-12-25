@@ -61,7 +61,7 @@ class ListTopicsToolTest extends BaseTest {
         topicDto.setTag("bug");
         TopicListingResponse response = new TopicListingResponse();
         response.setTopicDtoPage(new PageDto<>(new PageImpl<>(List.of(topicDto))));
-        when(topicListingManager.retrieveTeamTopics(TEAM_ID, 0)).thenReturn(response);
+        when(topicListingManager.retrieveProjectTopics(TEAM_ID, 0)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"teamId":"team-1"}

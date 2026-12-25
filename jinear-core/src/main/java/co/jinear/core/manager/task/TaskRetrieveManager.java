@@ -7,13 +7,13 @@ import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.response.task.TaskResponse;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityRetrieveService;
-import co.jinear.core.validator.task.TaskTeamVisibilityTypeAccessValidator;
+import co.jinear.core.validator.task.TaskProjectVisibilityTypeAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,25 +25,25 @@ import org.springframework.stereotype.Service;
 public class TaskRetrieveManager {
 
     private final WorkspaceRetrieveService workspaceRetrieveService;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final WorkspaceValidator workspaceValidator;
     private final TaskRetrieveService taskRetrieveService;
     private final SessionInfoService sessionInfoService;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
-    private final TaskTeamVisibilityTypeAccessValidator teamVisibilityTypeAccessValidator;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
+    private final TaskProjectVisibilityTypeAccessValidator projectVisibilityTypeAccessValidator;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
     private final WorkspaceActivityRetrieveService workspaceActivityRetrieveService;
 
-    public TaskResponse retrieveWithWorkspaceNameAndTeamTagNo(String workspaceName,
+    public TaskResponse retrieveWithWorkspaceNameAndProjectTagNo(String workspaceName,
                                                               String teamTag,
                                                               Integer tagNo) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        log.info("Retrieve task with workspace name and team tag no has started. workspaceName: {}, teamTag: {}, tagNo: {}, currentAccountId:{}", workspaceName, teamTag, tagNo, currentAccountId);
+        log.info("Retrieve task with workspace name and project tag no has started. workspaceName: {}, teamTag: {}, tagNo: {}, currentAccountId:{}", workspaceName, teamTag, tagNo, currentAccountId);
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithUsername(workspaceName);
-        TeamDto teamDto = teamRetrieveService.retrieveTeamByTag(teamTag, workspaceDto.getWorkspaceId());
+        TeamDto teamDto = projectRetrieveService.retrieveProjectByTag(teamTag, workspaceDto.getWorkspaceId());
         TeamMemberDto teamMemberDto = validateAccess(currentAccountId, workspaceDto, teamDto.getTeamId());
         TaskDto taskDto = taskRetrieveService.retrieve(workspaceDto.getWorkspaceId(), teamDto.getTeamId(), tagNo);
-        teamVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
+        projectVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
         return mapResponseWithClientNameAndRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
@@ -53,18 +53,18 @@ public class TaskRetrieveManager {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithId(taskDto.getWorkspaceId());
         TeamMemberDto teamMemberDto = validateAccess(currentAccountId, workspaceDto, taskDto.getTeamId());
-        teamVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
+        projectVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
         return mapResponseWithClientNameAndRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
     }
 
     private TeamMemberDto validateAccess(String currentAccountId, WorkspaceDto workspaceDto, String teamId) {
         workspaceValidator.validateHasAccess(currentAccountId, workspaceDto);
-        return teamMemberRetrieveService.retrieveMembership(workspaceDto.getWorkspaceId(), teamId, currentAccountId)
+        return projectMemberRetrieveService.retrieveMembership(workspaceDto.getWorkspaceId(), teamId, currentAccountId)
                 .orElseThrow(NoAccessException::new);
     }
 
     private TaskResponse mapResponseWithClientNameAndRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
-        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
+        TaskDto taskWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         String taskId = taskWithHiddenRelationsMasked.getTaskId();
         workspaceActivityRetrieveService.retrieveNameOfClientThatCreatedTask(taskId)
                 .ifPresent(taskWithHiddenRelationsMasked::setViaClientName);

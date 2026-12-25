@@ -15,12 +15,12 @@ import co.jinear.core.model.request.task.customfield.TaskCustomFieldValueRequest
 import co.jinear.core.model.response.task.TaskResponse;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldValueService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,9 +59,9 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
     @Mock
     private TaskActivityService taskActivityService;
     @Mock
-    private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     private TaskCustomFieldValueManager manager;
 
@@ -74,12 +74,12 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
                 taskRetrieveService,
                 taskAccessValidator,
                 taskCustomFieldRetrieveService,
-                new TaskCustomFieldValueValidator(teamMemberRetrieveService),
+                new TaskCustomFieldValueValidator(projectMemberRetrieveService),
                 taskCustomFieldValueService,
                 Mappers.getMapper(TaskCustomFieldVoConverter.class),
                 new TaskCustomFieldActivityStateConverter(JsonMapper.builder().build()),
                 taskActivityService,
-                taskTeamVisibilityMaskService
+                taskProjectVisibilityMaskService
         );
         size = size();
     }
@@ -173,7 +173,7 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
         TaskDto taskAfterUpdate = task(selected("size-m", "M"));
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(task(), taskAfterUpdate);
         TaskDto taskWithHiddenRelationsMasked = task(selected("size-m", "M"));
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(taskWithHiddenRelationsMasked);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(taskWithHiddenRelationsMasked);
 
         TaskResponse response = manager.replaceFieldValuesOfTask(TASK_ID, FIELD_ID, pick("size-m"));
 
@@ -187,7 +187,7 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
         TaskDto taskAfterUpdate = task();
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(task(selected("size-m", "M")), taskAfterUpdate);
         TaskDto masked = task();
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(masked);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(masked);
 
         TaskResponse response = manager.clearFieldValuesOfTask(TASK_ID, FIELD_ID);
 
@@ -209,7 +209,7 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
         stubField();
         TaskDto taskAfterUpdate = task();
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(task(), taskAfterUpdate);
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(taskAfterUpdate);
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(CALLER, taskAfterUpdate)).thenReturn(taskAfterUpdate);
 
         manager.clearFieldValuesOfTask(TASK_ID, FIELD_ID);
 

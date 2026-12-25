@@ -55,7 +55,7 @@ public class AdminAccountController {
 
     @GetMapping("/{accountId}/teams")
     @ResponseStatus(HttpStatus.OK)
-    public TeamMembershipsResponse retrieveTeamMemberships(@PathVariable String accountId) {
-        return adminAccountManager.retrieveTeamMemberships(accountId);
+    public TeamMembershipsResponse retrieveProjectMemberships(@PathVariable String accountId) {
+        return adminAccountManager.retrieveProjectMemberships(accountId);
     }
 }

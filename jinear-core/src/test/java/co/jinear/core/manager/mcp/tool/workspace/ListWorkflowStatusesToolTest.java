@@ -4,11 +4,11 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolFixtures;
-import co.jinear.core.manager.team.TeamWorkflowStatusManager;
+import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
 import co.jinear.core.model.dto.team.workflow.GroupedTeamWorkflowStatusListDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolException;
@@ -34,13 +34,13 @@ class ListWorkflowStatusesToolTest extends BaseTest {
     private static final String TEAM_ID = "team-1";
 
     @Mock
-    private TeamWorkflowStatusManager teamWorkflowStatusManager;
+    private ProjectWorkflowStatusManager projectWorkflowStatusManager;
 
     private ListWorkflowStatusesTool listWorkflowStatusesTool;
 
     @BeforeEach
     void setUp() {
-        listWorkflowStatusesTool = new ListWorkflowStatusesTool(teamWorkflowStatusManager, new McpViewConverter());
+        listWorkflowStatusesTool = new ListWorkflowStatusesTool(projectWorkflowStatusManager, new McpViewConverter());
     }
 
     @Test
@@ -55,19 +55,19 @@ class ListWorkflowStatusesToolTest extends BaseTest {
     @Test
     @SuppressWarnings("unchecked")
     void should_flatten_the_groups_in_board_order_with_unordered_statuses_last() {
-        TeamWorkflowStatusDto done = status("status-done", TeamWorkflowStateGroup.COMPLETED, 3);
-        TeamWorkflowStatusDto backlog = status("status-backlog", TeamWorkflowStateGroup.BACKLOG, 1);
-        TeamWorkflowStatusDto unordered = status("status-unordered", TeamWorkflowStateGroup.STARTED, null);
-        TeamWorkflowStatusDto started = status("status-started", TeamWorkflowStateGroup.STARTED, 2);
-        HashMap<TeamWorkflowStateGroup, List<TeamWorkflowStatusDto>> grouped = new HashMap<>();
-        grouped.put(TeamWorkflowStateGroup.COMPLETED, List.of(done));
-        grouped.put(TeamWorkflowStateGroup.STARTED, List.of(unordered, started));
-        grouped.put(TeamWorkflowStateGroup.BACKLOG, List.of(backlog));
+        TeamWorkflowStatusDto done = status("status-done", ProjectWorkflowStateGroup.COMPLETED, 3);
+        TeamWorkflowStatusDto backlog = status("status-backlog", ProjectWorkflowStateGroup.BACKLOG, 1);
+        TeamWorkflowStatusDto unordered = status("status-unordered", ProjectWorkflowStateGroup.STARTED, null);
+        TeamWorkflowStatusDto started = status("status-started", ProjectWorkflowStateGroup.STARTED, 2);
+        HashMap<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> grouped = new HashMap<>();
+        grouped.put(ProjectWorkflowStateGroup.COMPLETED, List.of(done));
+        grouped.put(ProjectWorkflowStateGroup.STARTED, List.of(unordered, started));
+        grouped.put(ProjectWorkflowStateGroup.BACKLOG, List.of(backlog));
         GroupedTeamWorkflowStatusListDto groupedDto = new GroupedTeamWorkflowStatusListDto();
         groupedDto.setGroupedTeamWorkflowStatuses(grouped);
         TeamWorkflowStatusListingResponse response = new TeamWorkflowStatusListingResponse();
         response.setGroupedTeamWorkflowStatusListDto(groupedDto);
-        when(teamWorkflowStatusManager.retrieveAllFromTeam(TEAM_ID)).thenReturn(response);
+        when(projectWorkflowStatusManager.retrieveAllFromProject(TEAM_ID)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"teamId":"team-1"}
@@ -96,10 +96,10 @@ class ListWorkflowStatusesToolTest extends BaseTest {
                     assertThat(exception.getArguments()[0]).isEqualTo("teamId");
                 });
 
-        verifyNoInteractions(teamWorkflowStatusManager);
+        verifyNoInteractions(projectWorkflowStatusManager);
     }
 
-    private TeamWorkflowStatusDto status(String statusId, TeamWorkflowStateGroup group, Integer order) {
+    private TeamWorkflowStatusDto status(String statusId, ProjectWorkflowStateGroup group, Integer order) {
         TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
         status.setTeamWorkflowStatusId(statusId);
         status.setTeamId(TEAM_ID);

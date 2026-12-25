@@ -3,7 +3,7 @@ package co.jinear.core.controller.team;
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.enumtype.icon.AppIconEnumType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
@@ -62,9 +62,9 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        Map<TeamWorkflowStateGroup, List<TeamWorkflowStatusDto>> groupedStatuses = result.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses();
-        assertThat(groupedStatuses).containsOnlyKeys(TeamWorkflowStateGroup.values());
-        List<String> startedStatusIds = groupedStatuses.get(TeamWorkflowStateGroup.STARTED).stream()
+        Map<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> groupedStatuses = result.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses();
+        assertThat(groupedStatuses).containsOnlyKeys(ProjectWorkflowStateGroup.values());
+        List<String> startedStatusIds = groupedStatuses.get(ProjectWorkflowStateGroup.STARTED).stream()
                 .map(TeamWorkflowStatusDto::getTeamWorkflowStatusId)
                 .toList();
         assertThat(startedStatusIds).containsExactly(STARTED_STATUS_ID, IN_REVIEW_STATUS_ID);
@@ -96,7 +96,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
 
     @Test
     void should_add_workflow_status_at_the_end_of_its_group() {
-        InitializeTeamWorkflowStatusRequest request = buildInitializeRequest(TeamWorkflowStateGroup.STARTED, "QA");
+        InitializeTeamWorkflowStatusRequest request = buildInitializeRequest(ProjectWorkflowStateGroup.STARTED, "QA");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}", TEAM_ID)
@@ -109,7 +109,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Map<String, Object> storedStatus = jdbcTemplate.queryForMap("SELECT workspace_id, workflow_state_group, \"order\" FROM project_workflow_status WHERE project_id = ? AND name = ?", TEAM_ID, "QA");
         assertThat(storedStatus.get("workspace_id")).isEqualTo("it-workspace");
-        assertThat(storedStatus.get("workflow_state_group")).isEqualTo(TeamWorkflowStateGroup.STARTED.name());
+        assertThat(storedStatus.get("workflow_state_group")).isEqualTo(ProjectWorkflowStateGroup.STARTED.name());
         assertThat(storedStatus.get("order")).isEqualTo(2);
         String storedStatusId = jdbcTemplate.queryForObject(STATUS_ID_BY_NAME_QUERY, String.class, TEAM_ID, "QA");
         Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, storedStatusId, "PROJECT_WORKFLOW_STATUS_INITIALIZED");
@@ -125,7 +125,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_workflow_status_when_account_is_not_team_admin() {
-        InitializeTeamWorkflowStatusRequest request = buildInitializeRequest(TeamWorkflowStateGroup.STARTED, "QA");
+        InitializeTeamWorkflowStatusRequest request = buildInitializeRequest(ProjectWorkflowStateGroup.STARTED, "QA");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}", TEAM_ID)
@@ -142,7 +142,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_workflow_status_when_name_is_blank() {
-        InitializeTeamWorkflowStatusRequest request = buildInitializeRequest(TeamWorkflowStateGroup.STARTED, " ");
+        InitializeTeamWorkflowStatusRequest request = buildInitializeRequest(ProjectWorkflowStateGroup.STARTED, " ");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(WORKFLOW_STATUS_BASE_URL + "/{teamId}", TEAM_ID)
@@ -257,7 +257,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TeamWorkflowStatusDto> startedStatuses = result.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses().get(TeamWorkflowStateGroup.STARTED);
+        List<TeamWorkflowStatusDto> startedStatuses = result.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses().get(ProjectWorkflowStateGroup.STARTED);
         TeamWorkflowStatusDto statusWithoutIcon = startedStatuses.get(0);
         TeamWorkflowStatusDto statusWithIcon = startedStatuses.get(1);
         assertThat(statusWithoutIcon.getIcon()).isNull();
@@ -461,7 +461,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(passiveId).isNull();
     }
 
-    private InitializeTeamWorkflowStatusRequest buildInitializeRequest(TeamWorkflowStateGroup workflowStateGroup, String name) {
+    private InitializeTeamWorkflowStatusRequest buildInitializeRequest(ProjectWorkflowStateGroup workflowStateGroup, String name) {
         InitializeTeamWorkflowStatusRequest request = new InitializeTeamWorkflowStatusRequest();
         request.setWorkflowStateGroup(workflowStateGroup);
         request.setName(name);
@@ -470,7 +470,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
 
     private TeamWorkflowStatusReorderRequest buildReorderRequest(List<String> orderedTeamWorkflowStatusIds) {
         TeamWorkflowStatusReorderRequest request = new TeamWorkflowStatusReorderRequest();
-        request.setWorkflowStateGroup(TeamWorkflowStateGroup.STARTED);
+        request.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
         request.setOrderedTeamWorkflowStatusIds(orderedTeamWorkflowStatusIds);
         return request;
     }

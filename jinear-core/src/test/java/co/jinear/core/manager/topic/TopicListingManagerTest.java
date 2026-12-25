@@ -10,10 +10,10 @@ import co.jinear.core.model.response.topic.TopicListingResponse;
 import co.jinear.core.model.response.topic.TopicSearchResponse;
 import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,13 +44,13 @@ class TopicListingManagerTest extends BaseTest {
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     private TopicListingManager topicListingManager;
 
@@ -59,10 +59,10 @@ class TopicListingManagerTest extends BaseTest {
         topicListingManager = new TopicListingManager(
                 topicRetrieveService,
                 sessionInfoService,
-                teamAccessValidator,
-                teamRetrieveService,
+                projectAccessValidator,
+                projectRetrieveService,
                 workspaceValidator,
-                teamMemberRetrieveService
+                projectMemberRetrieveService
         );
     }
 
@@ -72,24 +72,24 @@ class TopicListingManagerTest extends BaseTest {
         topicDto.setTopicId("topic-1");
         Page<TopicDto> topicDtoPage = new PageImpl<>(List.of(topicDto));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(topicRetrieveService.retrieveTeamTopics(TEAM_ID, 0)).thenReturn(topicDtoPage);
+        when(topicRetrieveService.retrieveProjectTopics(TEAM_ID, 0)).thenReturn(topicDtoPage);
 
-        TopicListingResponse response = topicListingManager.retrieveTeamTopics(TEAM_ID, 0);
+        TopicListingResponse response = topicListingManager.retrieveProjectTopics(TEAM_ID, 0);
 
         assertThat(response.getTopicDtoPage().getContent()).containsExactly(topicDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, teamAccessValidator, topicRetrieveService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, projectAccessValidator, topicRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(topicRetrieveService).retrieveTeamTopics(TEAM_ID, 0);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(topicRetrieveService).retrieveProjectTopics(TEAM_ID, 0);
         inOrder.verifyNoMoreInteractions();
     }
 
     @Test
     void should_throw_exception_when_account_has_no_team_access() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
 
-        assertThatThrownBy(() -> topicListingManager.retrieveTeamTopics(TEAM_ID, 0))
+        assertThatThrownBy(() -> topicListingManager.retrieveProjectTopics(TEAM_ID, 0))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(topicRetrieveService);
@@ -102,15 +102,15 @@ class TopicListingManagerTest extends BaseTest {
         TopicDto firstTopicDto = new TopicDto();
         TopicDto secondTopicDto = new TopicDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(topicRetrieveService.retrieveTeamTopics(TEAM_ID, List.of("topic-1", "topic-2"))).thenReturn(List.of(firstTopicDto, secondTopicDto));
+        when(topicRetrieveService.retrieveProjectTopics(TEAM_ID, List.of("topic-1", "topic-2"))).thenReturn(List.of(firstTopicDto, secondTopicDto));
 
-        TopicSearchResponse response = topicListingManager.retrieveTeamExactTopics(TEAM_ID, request);
+        TopicSearchResponse response = topicListingManager.retrieveProjectExactTopics(TEAM_ID, request);
 
         assertThat(response.getTopicDtoList()).containsExactly(firstTopicDto, secondTopicDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, teamAccessValidator, topicRetrieveService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, projectAccessValidator, topicRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(topicRetrieveService).retrieveTeamTopics(TEAM_ID, List.of("topic-1", "topic-2"));
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(topicRetrieveService).retrieveProjectTopics(TEAM_ID, List.of("topic-1", "topic-2"));
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -121,17 +121,17 @@ class TopicListingManagerTest extends BaseTest {
         teamDto.setWorkspaceId(WORKSPACE_ID);
         TopicDto topicDto = new TopicDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
-        when(topicRetrieveService.searchTeamTopics(WORKSPACE_ID, TEAM_ID, "back")).thenReturn(List.of(topicDto));
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
+        when(topicRetrieveService.searchProjectTopics(WORKSPACE_ID, TEAM_ID, "back")).thenReturn(List.of(topicDto));
 
-        TopicSearchResponse response = topicListingManager.searchTeamTopics(TEAM_ID, "back");
+        TopicSearchResponse response = topicListingManager.searchProjectTopics(TEAM_ID, "back");
 
         assertThat(response.getTopicDtoList()).containsExactly(topicDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, teamRetrieveService, teamAccessValidator, topicRetrieveService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, projectRetrieveService, projectAccessValidator, topicRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
-        inOrder.verify(teamRetrieveService).retrieveTeam(TEAM_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, teamDto);
-        inOrder.verify(topicRetrieveService).searchTeamTopics(WORKSPACE_ID, TEAM_ID, "back");
+        inOrder.verify(projectRetrieveService).retrieveProject(TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, teamDto);
+        inOrder.verify(topicRetrieveService).searchProjectTopics(WORKSPACE_ID, TEAM_ID, "back");
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -145,17 +145,17 @@ class TopicListingManagerTest extends BaseTest {
                 OTHER_TEAM_ID, List.of(topicDtoOfOtherTeam)
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamIdsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(activeTeamIdsOfAccount);
-        when(topicRetrieveService.retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, activeTeamIdsOfAccount)).thenReturn(topicDtoListGroupedByTeamId);
+        when(projectMemberRetrieveService.retrieveAllProjectIdsOfAnAccountInActiveProjects(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(activeTeamIdsOfAccount);
+        when(topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, activeTeamIdsOfAccount)).thenReturn(topicDtoListGroupedByTeamId);
 
-        TopicsGroupedByTeamIdResponse response = topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID);
+        TopicsGroupedByTeamIdResponse response = topicListingManager.retrieveTopicsOfAccountActiveProjectsInWorkspaceGroupedByProjectId(WORKSPACE_ID);
 
         assertThat(response.getTopicDtoListGroupedByTeamId()).isSameAs(topicDtoListGroupedByTeamId);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, workspaceValidator, teamMemberRetrieveService, topicRetrieveService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, workspaceValidator, projectMemberRetrieveService, topicRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamIdsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(topicRetrieveService).retrieveTopicsOfTeamsGroupedByTeamId(WORKSPACE_ID, activeTeamIdsOfAccount);
+        inOrder.verify(projectMemberRetrieveService).retrieveAllProjectIdsOfAnAccountInActiveProjects(ACCOUNT_ID, WORKSPACE_ID);
+        inOrder.verify(topicRetrieveService).retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, activeTeamIdsOfAccount);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -164,9 +164,9 @@ class TopicListingManagerTest extends BaseTest {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         doThrow(new BusinessException("workspace.not-a-member")).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThatThrownBy(() -> topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID))
+        assertThatThrownBy(() -> topicListingManager.retrieveTopicsOfAccountActiveProjectsInWorkspaceGroupedByProjectId(WORKSPACE_ID))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService, topicRetrieveService);
+        verifyNoInteractions(projectMemberRetrieveService, topicRetrieveService);
     }
 }

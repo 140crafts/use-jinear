@@ -25,10 +25,10 @@ public class NotificationEventController {
 
     @GetMapping("/{workspaceId}/team/{teamId}")
     @ResponseStatus(HttpStatus.OK)
-    public NotificationEventListingResponse retrieveTeamNotifications(@PathVariable String workspaceId,
+    public NotificationEventListingResponse retrieveProjectNotifications(@PathVariable String workspaceId,
                                                                       @PathVariable String teamId,
                                                                       @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return notificationEventListingManager.retrieveTeamNotifications(workspaceId, teamId, page);
+        return notificationEventListingManager.retrieveProjectNotifications(workspaceId, teamId, page);
     }
 
     @GetMapping("/{workspaceId}/unread-count")

@@ -3,7 +3,7 @@ package co.jinear.core.service.notification;
 import co.jinear.core.converter.notification.NotificationEventDtoConverter;
 import co.jinear.core.model.dto.notification.NotificationEventDto;
 import co.jinear.core.model.vo.notification.NotificationEventListingVo;
-import co.jinear.core.model.vo.notification.TeamNotificationEventListingVo;
+import co.jinear.core.model.vo.notification.ProjectNotificationEventListingVo;
 import co.jinear.core.repository.NotificationEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,15 +37,15 @@ public class NotificationEventListingService {
                 .map(notificationEventDtoConverter::convert);
     }
 
-    public Page<NotificationEventDto> retrieveTeamNotificationEvents(TeamNotificationEventListingVo teamNotificationEventListingVo) {
-        log.info("Retrieve team notification events has started. teamNotificationEventListingVo: {}", teamNotificationEventListingVo);
+    public Page<NotificationEventDto> retrieveProjectNotificationEvents(ProjectNotificationEventListingVo projectNotificationEventListingVo) {
+        log.info("Retrieve project notification events has started. projectNotificationEventListingVo: {}", projectNotificationEventListingVo);
         return notificationEventRepository
                 .findAllByWorkspaceIdAndTeamIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(
-                        teamNotificationEventListingVo.getWorkspaceId(),
-                        teamNotificationEventListingVo.getTeamId(),
-                        teamNotificationEventListingVo.getCurrentAccountId(),
+                        projectNotificationEventListingVo.getWorkspaceId(),
+                        projectNotificationEventListingVo.getTeamId(),
+                        projectNotificationEventListingVo.getCurrentAccountId(),
                         List.of(MESSAGING_NEW_MESSAGE_THREAD, MESSAGING_NEW_MESSAGE_CONVERSATION),
-                        PageRequest.of(teamNotificationEventListingVo.getPage(), PAGE_SIZE))
+                        PageRequest.of(projectNotificationEventListingVo.getPage(), PAGE_SIZE))
                 .map(notificationEventDtoConverter::convert);
     }
 

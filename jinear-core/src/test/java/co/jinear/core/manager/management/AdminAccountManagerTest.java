@@ -22,8 +22,8 @@ import co.jinear.core.service.account.AccountEmailUpdateService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.session.AccountAccessEndService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,7 +61,7 @@ class AdminAccountManagerTest extends BaseTest {
     @Mock
     private WorkspaceMemberListingService workspaceMemberListingService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private AccountAccessEndService accountAccessEndService;
 
@@ -76,7 +76,7 @@ class AdminAccountManagerTest extends BaseTest {
                 accountPasswordService,
                 accountEmailUpdateService,
                 workspaceMemberListingService,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 accountAccessEndService
         );
     }
@@ -202,15 +202,15 @@ class AdminAccountManagerTest extends BaseTest {
     void should_retrieve_team_memberships_after_the_account_is_checked() {
         TeamMemberDto teamMemberDto = new TeamMemberDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(TARGET_ACCOUNT_ID)).thenReturn(List.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(TARGET_ACCOUNT_ID)).thenReturn(List.of(teamMemberDto));
 
-        TeamMembershipsResponse response = adminAccountManager.retrieveTeamMemberships(TARGET_ACCOUNT_ID);
+        TeamMembershipsResponse response = adminAccountManager.retrieveProjectMemberships(TARGET_ACCOUNT_ID);
 
         assertThat(response.getTeamMemberDtoList()).containsExactly(teamMemberDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, teamMemberRetrieveService);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, projectMemberRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
-        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamMembershipsOfAnAccount(TARGET_ACCOUNT_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveAllProjectMembershipsOfAnAccount(TARGET_ACCOUNT_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -219,9 +219,9 @@ class AdminAccountManagerTest extends BaseTest {
         when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
         doThrow(new NotFoundException()).when(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
 
-        assertThatThrownBy(() -> adminAccountManager.retrieveTeamMemberships(TARGET_ACCOUNT_ID))
+        assertThatThrownBy(() -> adminAccountManager.retrieveProjectMemberships(TARGET_ACCOUNT_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService);
+        verifyNoInteractions(projectMemberRetrieveService);
     }
 }

@@ -1,7 +1,7 @@
 package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.schema.McpField;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
 import lombok.Getter;
@@ -40,7 +40,7 @@ public class McpListTasksInput extends McpWorkspaceScopedInput {
     private List<String> workflowStatusIds;
 
     @McpField("Restrict by state group.")
-    private List<TeamWorkflowStateGroup> stateGroups;
+    private List<ProjectWorkflowStateGroup> stateGroups;
 
     @JsonDeserialize(using = McpZonedDateTimeDeserializer.class)
     @McpField("Only tasks whose dates fall on or after this instant.")

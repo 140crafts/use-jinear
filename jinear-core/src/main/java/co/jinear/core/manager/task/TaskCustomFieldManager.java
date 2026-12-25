@@ -18,15 +18,15 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldOptionVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldUpdateVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldActivityService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldService;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldDefinitionValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,10 +41,10 @@ public class TaskCustomFieldManager {
 
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final TaskCustomFieldAccessValidator taskCustomFieldAccessValidator;
     private final TaskCustomFieldDefinitionValidator taskCustomFieldDefinitionValidator;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
     private final TaskCustomFieldService taskCustomFieldService;
     private final TaskCustomFieldOptionRetrieveService taskCustomFieldOptionRetrieveService;
@@ -52,13 +52,13 @@ public class TaskCustomFieldManager {
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     private final TaskCustomFieldActivityService taskCustomFieldActivityService;
 
-    public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(String teamId) {
+    public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(String teamId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
-        teamAccessValidator.validateTeamAccess(currentAccountId, teamDto);
-        log.info("Retrieve task custom fields, workspace and team fields combined, has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
-        List<TaskCustomFieldDto> workspaceAndTeamFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(teamDto.getWorkspaceId(), teamId);
-        return mapResponse(workspaceAndTeamFieldsCombined);
+        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, teamDto);
+        log.info("Retrieve task custom fields, workspace and project fields combined, has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(teamDto.getWorkspaceId(), teamId);
+        return mapResponse(workspaceAndProjectFieldsCombined);
     }
 
     public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceFieldsOnly(String workspaceId) {
@@ -78,12 +78,12 @@ public class TaskCustomFieldManager {
         return validateAndInitializeFieldWithOptions(currentAccountId, currentAccountSessionId, taskCustomFieldInitializeVo);
     }
 
-    public TaskCustomFieldResponse initializeTeamOwnField(String teamId, TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
+    public TaskCustomFieldResponse initializeProjectOwnField(String teamId, TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
+        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, teamDto.getWorkspaceId(), teamId);
-        log.info("Initialize team own task custom field has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
+        log.info("Initialize project own task custom field has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
         TaskCustomFieldInitializeVo taskCustomFieldInitializeVo = taskCustomFieldVoConverter.map(taskCustomFieldInitializeRequest, teamDto.getWorkspaceId(), teamId);
         return validateAndInitializeFieldWithOptions(currentAccountId, currentAccountSessionId, taskCustomFieldInitializeVo);
     }
@@ -117,18 +117,18 @@ public class TaskCustomFieldManager {
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, workspaceId, null);
         log.info("Reorder workspace task custom fields has started. currentAccountId: {}, workspaceId: {}", currentAccountId, workspaceId);
-        taskCustomFieldService.reorderFieldsOfWorkspaceOrTeamScope(workspaceId, null, taskCustomFieldReorderRequest.getOrderedTaskCustomFieldIds());
+        taskCustomFieldService.reorderFieldsOfWorkspaceOrProjectScope(workspaceId, null, taskCustomFieldReorderRequest.getOrderedTaskCustomFieldIds());
         taskCustomFieldActivityService.initializeTaskCustomFieldOrderChangedActivity(currentAccountId, currentAccountSessionId, workspaceId, null);
         return new BaseResponse();
     }
 
-    public BaseResponse reorderTeamOwnFields(String teamId, TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
+    public BaseResponse reorderProjectOwnFields(String teamId, TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
+        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
         taskCustomFieldAccessValidator.validateCanChangeFieldDefinition(currentAccountId, teamDto.getWorkspaceId(), teamId);
-        log.info("Reorder team own task custom fields has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
-        taskCustomFieldService.reorderFieldsOfWorkspaceOrTeamScope(teamDto.getWorkspaceId(), teamId, taskCustomFieldReorderRequest.getOrderedTaskCustomFieldIds());
+        log.info("Reorder project own task custom fields has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
+        taskCustomFieldService.reorderFieldsOfWorkspaceOrProjectScope(teamDto.getWorkspaceId(), teamId, taskCustomFieldReorderRequest.getOrderedTaskCustomFieldIds());
         taskCustomFieldActivityService.initializeTaskCustomFieldOrderChangedActivity(currentAccountId, currentAccountSessionId, teamDto.getWorkspaceId(), teamId);
         return new BaseResponse();
     }

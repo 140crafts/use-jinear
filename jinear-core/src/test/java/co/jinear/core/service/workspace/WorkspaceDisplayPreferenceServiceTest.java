@@ -9,12 +9,12 @@ import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceDisplayPreference;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.repository.WorkspaceDisplayPreferenceRepository;
 import co.jinear.core.service.media.MediaRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberRetrieveService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,13 +43,13 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
     @Mock
     private WorkspaceDisplayPreferenceRepository workspaceDisplayPreferenceRepository;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private WorkspaceDisplayPreferenceConverter workspaceDisplayPreferenceConverter;
     @Mock
     private WorkspaceMemberRetrieveService workspaceMemberRetrieveService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private MediaRetrieveService mediaRetrieveService;
 
@@ -59,10 +59,10 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
     void setUp() {
         workspaceDisplayPreferenceService = new WorkspaceDisplayPreferenceService(
                 workspaceDisplayPreferenceRepository,
-                teamRetrieveService,
+                projectRetrieveService,
                 workspaceDisplayPreferenceConverter,
                 workspaceMemberRetrieveService,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 mediaRetrieveService
         );
     }
@@ -72,17 +72,17 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
         WorkspaceDisplayPreference workspaceDisplayPreference = buildPreference(WORKSPACE_ID, TEAM_ID);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = buildPreferenceDto();
         AccessibleMediaDto profilePicture = new AccessibleMediaDto();
-        TeamMemberDto teamMemberDto = buildMembership(TEAM_ID, TeamMemberRoleType.MEMBER);
+        TeamMemberDto teamMemberDto = buildMembership(TEAM_ID, ProjectMemberRoleType.MEMBER);
         when(workspaceDisplayPreferenceRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(workspaceDisplayPreference));
         when(workspaceDisplayPreferenceConverter.map(workspaceDisplayPreference)).thenReturn(workspaceDisplayPreferenceDto);
         when(workspaceMemberRetrieveService.retrieveAccountWorkspaceRole(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(WorkspaceAccountRoleType.ADMIN);
-        when(teamMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.of(teamMemberDto));
         when(mediaRetrieveService.retrieveProfilePictureOptional(WORKSPACE_ID)).thenReturn(Optional.of(profilePicture));
 
         WorkspaceDisplayPreferenceDto result = workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspace(ACCOUNT_ID);
 
         assertThat(result.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.ADMIN);
-        assertThat(result.getTeamRole()).isEqualTo(TeamMemberRoleType.MEMBER);
+        assertThat(result.getTeamRole()).isEqualTo(ProjectMemberRoleType.MEMBER);
         assertThat(result.getWorkspace().getProfilePicture()).isSameAs(profilePicture);
     }
 
@@ -93,7 +93,7 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
         when(workspaceDisplayPreferenceRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(workspaceDisplayPreference));
         when(workspaceDisplayPreferenceConverter.map(workspaceDisplayPreference)).thenReturn(workspaceDisplayPreferenceDto);
         when(workspaceMemberRetrieveService.retrieveAccountWorkspaceRole(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(WorkspaceAccountRoleType.MEMBER);
-        when(teamMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.empty());
         when(mediaRetrieveService.retrieveProfilePictureOptional(WORKSPACE_ID)).thenReturn(Optional.empty());
 
         WorkspaceDisplayPreferenceDto result = workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspace(ACCOUNT_ID);
@@ -125,18 +125,18 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
     void should_return_preference_with_roles_as_optional() {
         WorkspaceDisplayPreference workspaceDisplayPreference = buildPreference(WORKSPACE_ID, TEAM_ID);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = buildPreferenceDto();
-        TeamMemberDto teamMemberDto = buildMembership(TEAM_ID, TeamMemberRoleType.ADMIN);
+        TeamMemberDto teamMemberDto = buildMembership(TEAM_ID, ProjectMemberRoleType.ADMIN);
         when(workspaceDisplayPreferenceRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(workspaceDisplayPreference));
         when(workspaceDisplayPreferenceConverter.map(workspaceDisplayPreference)).thenReturn(workspaceDisplayPreferenceDto);
         when(workspaceMemberRetrieveService.retrieveAccountWorkspaceRole(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(WorkspaceAccountRoleType.OWNER);
-        when(teamMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.of(teamMemberDto));
         when(mediaRetrieveService.retrieveProfilePictureOptional(WORKSPACE_ID)).thenReturn(Optional.empty());
 
         Optional<WorkspaceDisplayPreferenceDto> result = workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID);
 
         assertThat(result).containsSame(workspaceDisplayPreferenceDto);
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.OWNER);
-        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(TeamMemberRoleType.ADMIN);
+        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(ProjectMemberRoleType.ADMIN);
     }
 
     @Test
@@ -151,7 +151,7 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
         assertThat(savedPreference.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(savedPreference.getPreferredWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(savedPreference.getPreferredTeamId()).isNull();
-        verifyNoInteractions(teamMemberRetrieveService);
+        verifyNoInteractions(projectMemberRetrieveService);
     }
 
     @Test
@@ -164,15 +164,15 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
         ArgumentCaptor<WorkspaceDisplayPreference> preferenceCaptor = ArgumentCaptor.forClass(WorkspaceDisplayPreference.class);
         verify(workspaceDisplayPreferenceRepository).saveAndFlush(preferenceCaptor.capture());
         assertThat(preferenceCaptor.getValue().getPreferredTeamId()).isEqualTo(TEAM_ID);
-        verifyNoInteractions(teamMemberRetrieveService);
+        verifyNoInteractions(projectMemberRetrieveService);
     }
 
     @Test
     void should_switch_to_first_team_of_account_in_new_workspace() {
         WorkspaceDisplayPreference workspaceDisplayPreference = buildPreference(WORKSPACE_ID, TEAM_ID);
-        List<TeamMemberDto> membershipsInNewWorkspace = List.of(buildMembership(OTHER_TEAM_ID, TeamMemberRoleType.MEMBER), buildMembership("team-3", TeamMemberRoleType.ADMIN));
+        List<TeamMemberDto> membershipsInNewWorkspace = List.of(buildMembership(OTHER_TEAM_ID, ProjectMemberRoleType.MEMBER), buildMembership("team-3", ProjectMemberRoleType.ADMIN));
         when(workspaceDisplayPreferenceRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(workspaceDisplayPreference));
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, OTHER_WORKSPACE_ID)).thenReturn(membershipsInNewWorkspace);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, OTHER_WORKSPACE_ID)).thenReturn(membershipsInNewWorkspace);
 
         workspaceDisplayPreferenceService.setAccountPreferredWorkspace(ACCOUNT_ID, OTHER_WORKSPACE_ID);
 
@@ -194,12 +194,12 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
         workspaceDisplayPreferenceDto.setAccountId(ACCOUNT_ID);
         workspaceDisplayPreferenceDto.setPreferredWorkspaceId(OTHER_WORKSPACE_ID);
         when(workspaceDisplayPreferenceRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.of(workspaceDisplayPreference));
-        when(teamRetrieveService.retrieveTeam(OTHER_TEAM_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveProject(OTHER_TEAM_ID)).thenReturn(teamDto);
         when(workspaceDisplayPreferenceRepository.save(workspaceDisplayPreference)).thenReturn(savedPreference);
         when(workspaceDisplayPreferenceConverter.map(savedPreference)).thenReturn(workspaceDisplayPreferenceDto);
         when(workspaceMemberRetrieveService.retrieveAccountWorkspaceRole(ACCOUNT_ID, OTHER_WORKSPACE_ID)).thenReturn(WorkspaceAccountRoleType.MEMBER);
 
-        WorkspaceDisplayPreferenceDto result = workspaceDisplayPreferenceService.setAccountPreferredTeamId(ACCOUNT_ID, OTHER_TEAM_ID);
+        WorkspaceDisplayPreferenceDto result = workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, OTHER_TEAM_ID);
 
         assertThat(result.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.MEMBER);
         assertThat(workspaceDisplayPreference.getPreferredWorkspaceId()).isEqualTo(OTHER_WORKSPACE_ID);
@@ -210,10 +210,10 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
     void should_throw_exception_when_setting_team_without_preference() {
         when(workspaceDisplayPreferenceRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> workspaceDisplayPreferenceService.setAccountPreferredTeamId(ACCOUNT_ID, TEAM_ID))
+        assertThatThrownBy(() -> workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, TEAM_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(teamRetrieveService);
+        verifyNoInteractions(projectRetrieveService);
         verify(workspaceDisplayPreferenceRepository, never()).save(any(WorkspaceDisplayPreference.class));
     }
 
@@ -236,7 +236,7 @@ class WorkspaceDisplayPreferenceServiceTest extends BaseTest {
         return workspaceDisplayPreferenceDto;
     }
 
-    private TeamMemberDto buildMembership(String teamId, TeamMemberRoleType role) {
+    private TeamMemberDto buildMembership(String teamId, ProjectMemberRoleType role) {
         TeamMemberDto teamMemberDto = new TeamMemberDto();
         teamMemberDto.setAccountId(ACCOUNT_ID);
         teamMemberDto.setTeamId(teamId);

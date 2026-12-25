@@ -82,7 +82,7 @@ class TopicInitializeServiceTest extends BaseTest {
         TopicInitializeVo topicInitializeVo = buildInitializeVo("qa1");
         Topic savedTopic = new Topic();
         TopicDto topicDto = new TopicDto();
-        when(topicRetrieveService.countActiveTopicsOfTeam(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM - 1);
+        when(topicRetrieveService.countActiveTopicsOfProject(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT - 1);
         when(topicRepository.save(any(Topic.class))).thenReturn(savedTopic);
         when(topicDtoConverter.map(savedTopic)).thenReturn(topicDto);
 
@@ -94,7 +94,7 @@ class TopicInitializeServiceTest extends BaseTest {
     @Test
     void should_not_save_when_team_has_max_topics() {
         TopicInitializeVo topicInitializeVo = buildInitializeVo("qa1");
-        when(topicRetrieveService.countActiveTopicsOfTeam(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_TEAM);
+        when(topicRetrieveService.countActiveTopicsOfProject(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT);
 
         assertThatThrownBy(() -> topicInitializeService.initializeTopic(topicInitializeVo))
                 .isInstanceOf(BusinessException.class)

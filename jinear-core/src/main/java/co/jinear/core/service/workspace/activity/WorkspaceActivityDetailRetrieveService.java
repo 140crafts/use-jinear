@@ -14,13 +14,13 @@ import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextRetrieveService;
 import co.jinear.core.service.task.checklist.ChecklistItemService;
 import co.jinear.core.service.task.checklist.ChecklistRetrieveService;
 import co.jinear.core.service.task.media.TaskMediaRetrieveService;
 import co.jinear.core.service.task.relation.TaskRelationRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.system.NormalizeHelper;
@@ -90,7 +90,7 @@ public class WorkspaceActivityDetailRetrieveService {
     );
 
     private final RichTextRetrieveService richTextRetrieveService;
-    private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private final ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
     private final TopicRetrieveService topicRetrieveService;
     private final AccountRetrieveService accountRetrieveService;
     private final TaskRelationRetrieveService taskRelationRetrieveService;
@@ -100,14 +100,14 @@ public class WorkspaceActivityDetailRetrieveService {
     private final TaskTagConverter taskTagConverter;
     private final TaskMediaRetrieveService taskMediaRetrieveService;
     private final WorkspaceRetrieveService workspaceRetrieveService;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final FeProperties feProperties;
 
     public WorkspaceActivityDto retrieveDetailsAndMap(WorkspaceActivity workspaceActivity) {
         return Optional.of(workspaceActivity)
                 .map(workspaceActivityConverter::map)
                 .map(this::retrieveWorkspace)
-                .map(this::retrieveTeam)
+                .map(this::retrieveProject)
                 .map(this::retrieveTaskDescriptionChanges)
                 .map(this::retrieveWorkflowStatusChanges)
                 .map(this::retrieveTopicChanges)
@@ -131,10 +131,10 @@ public class WorkspaceActivityDetailRetrieveService {
         return workspaceActivityDto;
     }
 
-    private WorkspaceActivityDto retrieveTeam(WorkspaceActivityDto workspaceActivityDto) {
+    private WorkspaceActivityDto retrieveProject(WorkspaceActivityDto workspaceActivityDto) {
         String teamId = workspaceActivityDto.getTeamId();
         if (Objects.nonNull(teamId)) {
-            TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
+            TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
             workspaceActivityDto.setTeamDto(teamDto);
         }
         return workspaceActivityDto;
@@ -154,8 +154,8 @@ public class WorkspaceActivityDetailRetrieveService {
         if (TASK_UPDATE_WORKFLOW_STATUS.equals(workspaceActivityDto.getType())) {
             String oldWorkflowStatusId = workspaceActivityDto.getOldState();
             String newWorkflowStatusId = workspaceActivityDto.getNewState();
-            teamWorkflowStatusRetrieveService.retrieveOptional(oldWorkflowStatusId).ifPresent(workspaceActivityDto::setOldWorkflowStatusDto);
-            teamWorkflowStatusRetrieveService.retrieveOptional(newWorkflowStatusId).ifPresent(workspaceActivityDto::setNewWorkflowStatusDto);
+            projectWorkflowStatusRetrieveService.retrieveOptional(oldWorkflowStatusId).ifPresent(workspaceActivityDto::setOldWorkflowStatusDto);
+            projectWorkflowStatusRetrieveService.retrieveOptional(newWorkflowStatusId).ifPresent(workspaceActivityDto::setNewWorkflowStatusDto);
         }
         return workspaceActivityDto;
     }

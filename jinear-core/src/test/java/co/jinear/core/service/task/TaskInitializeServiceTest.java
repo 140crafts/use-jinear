@@ -4,9 +4,9 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.richtext.InitializeRichTextVo;
 import co.jinear.core.model.vo.task.InitializeTaskBoardEntryVo;
 import co.jinear.core.model.vo.task.InitializeTaskFeedItemVo;
@@ -15,6 +15,8 @@ import co.jinear.core.model.vo.task.TaskRelationInitializeVo;
 import co.jinear.core.model.vo.task.TaskSubscriptionInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.repository.TaskRepository;
+import co.jinear.core.service.project.ProjectLockService;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextInitializeService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
@@ -22,8 +24,6 @@ import co.jinear.core.service.task.customfield.TaskCustomFieldValueOperationServ
 import co.jinear.core.service.task.feed.TaskFeedItemOperationService;
 import co.jinear.core.service.task.relation.TaskRelationInitializeService;
 import co.jinear.core.service.task.subscription.TaskSubscriptionOperationService;
-import co.jinear.core.service.team.TeamLockService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicSequenceService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -74,9 +74,9 @@ class TaskInitializeServiceTest extends BaseTest {
     @Mock
     private TaskLockService taskLockService;
     @Mock
-    private TeamLockService teamLockService;
+    private ProjectLockService projectLockService;
     @Mock
-    private TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
     @Mock
     private TopicSequenceService topicSequenceService;
     @Mock
@@ -119,8 +119,8 @@ class TaskInitializeServiceTest extends BaseTest {
         taskInitializeService = new TaskInitializeService(
                 taskRepository,
                 taskLockService,
-                teamLockService,
-                teamWorkflowStatusRetrieveService,
+                projectLockService,
+                projectWorkflowStatusRetrieveService,
                 topicSequenceService,
                 richTextInitializeService,
                 taskRelationInitializeService,
@@ -141,25 +141,25 @@ class TaskInitializeServiceTest extends BaseTest {
         TaskInitializeVo taskInitializeVo = buildMinimalInitializeVo();
         TeamWorkflowStatusDto backlogStatus = buildBacklogStatus();
         TaskSubscriptionInitializeVo ownerSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
         when(taskSubscriptionConverter.map(OWNER_ID, TASK_ID)).thenReturn(ownerSubscriptionInitializeVo);
 
         String taskId = taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo);
 
         assertThat(taskId).isEqualTo(TASK_ID);
-        InOrder inOrder = inOrder(teamLockService, taskAnalyticsService, teamWorkflowStatusRetrieveService, taskRepository, taskSubscriptionConverter, taskSubscriptionOperationService, taskFtsRefreshService, entityManager);
-        inOrder.verify(teamLockService).lockTeamForTaskInitialization(TEAM_ID);
-        inOrder.verify(taskAnalyticsService).retrieveMaxTeamTagNo(TEAM_ID);
-        inOrder.verify(teamWorkflowStatusRetrieveService).retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG);
+        InOrder inOrder = inOrder(projectLockService, taskAnalyticsService, projectWorkflowStatusRetrieveService, taskRepository, taskSubscriptionConverter, taskSubscriptionOperationService, taskFtsRefreshService, entityManager);
+        inOrder.verify(projectLockService).lockProjectForTaskInitialization(TEAM_ID);
+        inOrder.verify(taskAnalyticsService).retrieveMaxProjectTagNo(TEAM_ID);
+        inOrder.verify(projectWorkflowStatusRetrieveService).retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG);
         inOrder.verify(taskRepository).saveAndFlush(taskCaptor.capture());
         inOrder.verify(taskSubscriptionConverter).map(OWNER_ID, TASK_ID);
         inOrder.verify(taskSubscriptionOperationService).initializeTaskSubscription(ownerSubscriptionInitializeVo);
         inOrder.verify(taskFtsRefreshService).markDirty();
         inOrder.verify(entityManager).flush();
         inOrder.verify(entityManager).clear();
-        inOrder.verify(teamLockService).unlockTeamForTaskInitialization(TEAM_ID);
+        inOrder.verify(projectLockService).unlockProjectForTaskInitialization(TEAM_ID);
         inOrder.verifyNoMoreInteractions();
         Task savedTask = taskCaptor.getValue();
         assertThat(savedTask.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
@@ -180,9 +180,9 @@ class TaskInitializeServiceTest extends BaseTest {
         TaskSubscriptionInitializeVo ownerSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
         TaskSubscriptionInitializeVo assigneeSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
         List<TaskCustomFieldValueVo> customFieldValues = taskInitializeVo.getCustomFieldValues();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
         when(topicSequenceService.incrementTopicSequence(TOPIC_ID)).thenReturn(NEXT_TOPIC_TAG_NO);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
         when(taskSubscriptionConverter.map(OWNER_ID, TASK_ID)).thenReturn(ownerSubscriptionInitializeVo);
         when(taskSubscriptionConverter.map(ASSIGNEE_ID, TASK_ID)).thenReturn(assigneeSubscriptionInitializeVo);
@@ -190,8 +190,8 @@ class TaskInitializeServiceTest extends BaseTest {
         String taskId = taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo);
 
         assertThat(taskId).isEqualTo(TASK_ID);
-        InOrder inOrder = inOrder(teamLockService, taskLockService, taskRepository, richTextInitializeService, taskRelationInitializeService, taskSubscriptionOperationService, taskBoardEntryOperationService, taskFeedItemOperationService, taskCollaboratorService, taskCustomFieldValueOperationService, taskFtsRefreshService, entityManager);
-        inOrder.verify(teamLockService).lockTeamForTaskInitialization(TEAM_ID);
+        InOrder inOrder = inOrder(projectLockService, taskLockService, taskRepository, richTextInitializeService, taskRelationInitializeService, taskSubscriptionOperationService, taskBoardEntryOperationService, taskFeedItemOperationService, taskCollaboratorService, taskCustomFieldValueOperationService, taskFtsRefreshService, entityManager);
+        inOrder.verify(projectLockService).lockProjectForTaskInitialization(TEAM_ID);
         inOrder.verify(taskLockService).lockTopicForTaskInitialization(TOPIC_ID);
         inOrder.verify(taskRepository).saveAndFlush(taskCaptor.capture());
         inOrder.verify(richTextInitializeService).initializeRichText(initializeRichTextVoCaptor.capture());
@@ -205,7 +205,7 @@ class TaskInitializeServiceTest extends BaseTest {
         inOrder.verify(taskFtsRefreshService).markDirty();
         inOrder.verify(entityManager).flush();
         inOrder.verify(entityManager).clear();
-        inOrder.verify(teamLockService).unlockTeamForTaskInitialization(TEAM_ID);
+        inOrder.verify(projectLockService).unlockProjectForTaskInitialization(TEAM_ID);
         inOrder.verify(taskLockService).unlockTopicForTaskInitialization(TOPIC_ID);
         inOrder.verifyNoMoreInteractions();
         Task savedTask = taskCaptor.getValue();
@@ -244,8 +244,8 @@ class TaskInitializeServiceTest extends BaseTest {
         taskInitializeVo.setAssignedTo(OWNER_ID);
         TeamWorkflowStatusDto backlogStatus = buildBacklogStatus();
         TaskSubscriptionInitializeVo ownerSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
         when(taskSubscriptionConverter.map(OWNER_ID, TASK_ID)).thenReturn(ownerSubscriptionInitializeVo);
 
@@ -261,8 +261,8 @@ class TaskInitializeServiceTest extends BaseTest {
         taskInitializeVo.setFeedId(FEED_ID);
         TeamWorkflowStatusDto backlogStatus = buildBacklogStatus();
         TaskSubscriptionInitializeVo ownerSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
         when(taskSubscriptionConverter.map(OWNER_ID, TASK_ID)).thenReturn(ownerSubscriptionInitializeVo);
 
@@ -278,8 +278,8 @@ class TaskInitializeServiceTest extends BaseTest {
         taskInitializeVo.setCustomFieldValues(List.of());
         TeamWorkflowStatusDto backlogStatus = buildBacklogStatus();
         TaskSubscriptionInitializeVo ownerSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
         when(taskSubscriptionConverter.map(OWNER_ID, TASK_ID)).thenReturn(ownerSubscriptionInitializeVo);
 
@@ -293,8 +293,8 @@ class TaskInitializeServiceTest extends BaseTest {
         TaskInitializeVo taskInitializeVo = buildMinimalInitializeVo();
         TeamWorkflowStatusDto backlogStatus = buildBacklogStatus();
         TaskSubscriptionInitializeVo ownerSubscriptionInitializeVo = new TaskSubscriptionInitializeVo();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(0L);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(0L);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
         when(taskSubscriptionConverter.map(OWNER_ID, TASK_ID)).thenReturn(ownerSubscriptionInitializeVo);
 
@@ -310,15 +310,15 @@ class TaskInitializeServiceTest extends BaseTest {
         TaskInitializeVo taskInitializeVo = buildMinimalInitializeVo();
         taskInitializeVo.setTopicId(TOPIC_ID);
         TeamWorkflowStatusDto backlogStatus = buildBacklogStatus();
-        when(taskAnalyticsService.retrieveMaxTeamTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
+        when(taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID)).thenReturn(MAX_TEAM_TAG_NO);
         when(topicSequenceService.incrementTopicSequence(TOPIC_ID)).thenReturn(NEXT_TOPIC_TAG_NO);
-        when(teamWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, TeamWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(TEAM_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(backlogStatus);
         when(taskRepository.saveAndFlush(any(Task.class))).thenThrow(new DataIntegrityViolationException("duplicate team tag"));
 
         assertThatThrownBy(() -> taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo))
                 .isInstanceOf(DataIntegrityViolationException.class);
 
-        verify(teamLockService).unlockTeamForTaskInitialization(TEAM_ID);
+        verify(projectLockService).unlockProjectForTaskInitialization(TEAM_ID);
         verify(taskLockService).unlockTopicForTaskInitialization(TOPIC_ID);
         verifyNoInteractions(taskSubscriptionOperationService, taskFtsRefreshService);
     }

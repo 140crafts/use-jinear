@@ -1,7 +1,7 @@
 package co.jinear.core.model.dto.team.workflow;
 
 import co.jinear.core.model.enumtype.icon.AppIconEnumType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import lombok.Getter;
 import lombok.Setter;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -13,7 +13,7 @@ public class TeamWorkflowStatusDto {
     private String teamWorkflowStatusId;
     private String teamId;
     private String workspaceId;
-    private TeamWorkflowStateGroup workflowStateGroup;
+    private ProjectWorkflowStateGroup workflowStateGroup;
     private String name;
     private Integer order;
     @Nullable

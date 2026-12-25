@@ -9,12 +9,12 @@ import co.jinear.core.manager.material.MaterialListingManager;
 import co.jinear.core.manager.note.NoteFilterManager;
 import co.jinear.core.manager.notebook.NotebookListingManager;
 import co.jinear.core.manager.notification.NotificationEventListingManager;
+import co.jinear.core.manager.project.ProjectMemberManager;
+import co.jinear.core.manager.project.ProjectRetrieveManager;
+import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
 import co.jinear.core.manager.task.TaskCustomFieldManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskMediaManager;
-import co.jinear.core.manager.team.TeamMemberManager;
-import co.jinear.core.manager.team.TeamRetrieveManager;
-import co.jinear.core.manager.team.TeamWorkflowStatusManager;
 import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.note.NoteDto;
@@ -86,9 +86,9 @@ class WorkspacePrefetchManagerTest extends BaseTest {
     @Mock
     private WorkspacePrefetchRequestConverter workspacePrefetchRequestConverter;
     @Mock
-    private TeamRetrieveManager teamRetrieveManager;
+    private ProjectRetrieveManager projectRetrieveManager;
     @Mock
-    private TeamMemberManager teamMemberManager;
+    private ProjectMemberManager projectMemberManager;
     @Mock
     private WorkspaceActivityFilterManager workspaceActivityFilterManager;
     @Mock
@@ -104,7 +104,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
     @Mock
     private MaterialListingManager materialListingManager;
     @Mock
-    private TeamWorkflowStatusManager teamWorkflowStatusManager;
+    private ProjectWorkflowStatusManager projectWorkflowStatusManager;
     @Mock
     private TaskMediaManager taskMediaManager;
     @Mock
@@ -134,8 +134,8 @@ class WorkspacePrefetchManagerTest extends BaseTest {
                 sessionInfoService,
                 workspaceValidator,
                 workspacePrefetchRequestConverter,
-                teamRetrieveManager,
-                teamMemberManager,
+                projectRetrieveManager,
+                projectMemberManager,
                 workspaceActivityFilterManager,
                 taskListingManager,
                 notificationEventListingManager,
@@ -143,7 +143,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
                 workspaceMediaManager,
                 calendarEventManager,
                 materialListingManager,
-                teamWorkflowStatusManager,
+                projectWorkflowStatusManager,
                 taskMediaManager,
                 topicListingManager,
                 notebookListingManager,
@@ -175,13 +175,13 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         when(calendarEventManager.filterCalendarEvents(calendarEventFilterRequest)).thenReturn(calendarEvents);
         when(workspacePrefetchRequestConverter.mapMaterialSearch(WORKSPACE_ID, materialFilter)).thenReturn(materialSearchRequest);
         when(materialListingManager.search(materialSearchRequest)).thenReturn(materials);
-        when(workspacePrefetchRequestConverter.mapTeamTaskFilter(WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(teamTaskFilterRequest);
+        when(workspacePrefetchRequestConverter.mapProjectTaskFilter(WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(teamTaskFilterRequest);
         when(taskListingManager.filterTasks(teamTaskFilterRequest)).thenReturn(teamTasks);
-        when(teamWorkflowStatusManager.retrieveAllFromTeam(FIRST_TEAM_ID)).thenReturn(workflowStatuses);
-        when(teamMemberManager.retrieveTeamMembers(FIRST_TEAM_ID, 0)).thenReturn(members);
-        when(topicListingManager.searchTeamTopics(FIRST_TEAM_ID, "")).thenReturn(topics);
-        when(taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(FIRST_TEAM_ID)).thenReturn(customFields);
-        when(taskMediaManager.retrieveTaskMediaListFromTeam(FIRST_TEAM_ID, 0)).thenReturn(taskMedia);
+        when(projectWorkflowStatusManager.retrieveAllFromProject(FIRST_TEAM_ID)).thenReturn(workflowStatuses);
+        when(projectMemberManager.retrieveProjectMembers(FIRST_TEAM_ID, 0)).thenReturn(members);
+        when(topicListingManager.searchProjectTopics(FIRST_TEAM_ID, "")).thenReturn(topics);
+        when(taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_TEAM_ID)).thenReturn(customFields);
+        when(taskMediaManager.retrieveTaskMediaListFromProject(FIRST_TEAM_ID, 0)).thenReturn(taskMedia);
         when(workspacePrefetchRequestConverter.mapNoteFilter(WORKSPACE_ID, FIRST_NOTEBOOK_ID)).thenReturn(notebookNoteFilterRequest);
         when(noteFilterManager.filter(notebookNoteFilterRequest)).thenReturn(notebookNotes);
 
@@ -227,8 +227,8 @@ class WorkspacePrefetchManagerTest extends BaseTest {
 
         List<WorkspacePrefetchTeamDto> teams = response.getWorkspacePrefetchDto().getTeams();
         assertThat(teams).extracting(WorkspacePrefetchTeamDto::getTeamId).containsExactly(FIRST_TEAM_ID);
-        verify(teamWorkflowStatusManager, never()).retrieveAllFromTeam(SECOND_TEAM_ID);
-        verify(teamMemberManager, never()).retrieveTeamMembers(SECOND_TEAM_ID, 0);
+        verify(projectWorkflowStatusManager, never()).retrieveAllFromProject(SECOND_TEAM_ID);
+        verify(projectMemberManager, never()).retrieveProjectMembers(SECOND_TEAM_ID, 0);
     }
 
     @Test
@@ -291,7 +291,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         assertThatThrownBy(() -> workspacePrefetchManager.prefetch(request))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(teamRetrieveManager, teamMemberManager, workspaceActivityFilterManager, taskListingManager, notificationEventListingManager, calendarMemberManager, workspaceMediaManager, notebookListingManager);
+        verifyNoInteractions(projectRetrieveManager, projectMemberManager, workspaceActivityFilterManager, taskListingManager, notificationEventListingManager, calendarMemberManager, workspaceMediaManager, notebookListingManager);
     }
 
     private void stubWorkspaceWideSections(List<String> teamIds, List<String> notebookIds) {
@@ -301,13 +301,13 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         TeamMembershipsResponse teamMemberships = buildMemberships(teamIds);
         NotebookListingResponse notebooks = buildNotebookPage(notebookIds);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamRetrieveManager.retrieveWorkspaceTeams(WORKSPACE_ID)).thenReturn(workspaceTeams);
-        when(teamMemberManager.retrieveMemberships(WORKSPACE_ID)).thenReturn(teamMemberships);
+        when(projectRetrieveManager.retrieveWorkspaceProjects(WORKSPACE_ID)).thenReturn(workspaceTeams);
+        when(projectMemberManager.retrieveMemberships(WORKSPACE_ID)).thenReturn(teamMemberships);
         when(workspacePrefetchRequestConverter.mapActivityFilter(WORKSPACE_ID)).thenReturn(workspaceActivityFilterRequest);
         when(workspaceActivityFilterManager.filterActivities(workspaceActivityFilterRequest)).thenReturn(workspaceActivities);
         when(workspacePrefetchRequestConverter.mapAssignedTaskFilter(WORKSPACE_ID, ACCOUNT_ID)).thenReturn(assignedTaskFilterRequest);
         when(taskListingManager.filterTasks(assignedTaskFilterRequest)).thenReturn(assignedTasks);
-        when(topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID)).thenReturn(topicsOfAccountActiveTeamsGroupedByTeamId);
+        when(topicListingManager.retrieveTopicsOfAccountActiveProjectsInWorkspaceGroupedByProjectId(WORKSPACE_ID)).thenReturn(topicsOfAccountActiveTeamsGroupedByTeamId);
         when(notificationEventListingManager.retrieveNotificationsWithoutMarkingAsRead(WORKSPACE_ID, 0)).thenReturn(notifications);
         when(notificationEventListingManager.retrieveUnreadNotificationCount(WORKSPACE_ID)).thenReturn(unreadNotificationCount);
         when(calendarMemberManager.retrieveMemberCalendars(WORKSPACE_ID)).thenReturn(calendarMemberships);
@@ -319,12 +319,12 @@ class WorkspacePrefetchManagerTest extends BaseTest {
 
     private void stubTeamSections(String teamId) {
         TaskFilterRequest teamTaskFilterRequest = new TaskFilterRequest();
-        when(workspacePrefetchRequestConverter.mapTeamTaskFilter(WORKSPACE_ID, teamId)).thenReturn(teamTaskFilterRequest);
+        when(workspacePrefetchRequestConverter.mapProjectTaskFilter(WORKSPACE_ID, teamId)).thenReturn(teamTaskFilterRequest);
         when(taskListingManager.filterTasks(teamTaskFilterRequest)).thenReturn(new TaskListingPaginatedResponse());
-        when(teamWorkflowStatusManager.retrieveAllFromTeam(teamId)).thenReturn(new TeamWorkflowStatusListingResponse());
-        when(teamMemberManager.retrieveTeamMembers(teamId, 0)).thenReturn(new TeamMemberListingResponse());
-        when(topicListingManager.searchTeamTopics(teamId, "")).thenReturn(new TopicSearchResponse());
-        when(taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(teamId)).thenReturn(new TaskCustomFieldListingResponse());
+        when(projectWorkflowStatusManager.retrieveAllFromProject(teamId)).thenReturn(new TeamWorkflowStatusListingResponse());
+        when(projectMemberManager.retrieveProjectMembers(teamId, 0)).thenReturn(new TeamMemberListingResponse());
+        when(topicListingManager.searchProjectTopics(teamId, "")).thenReturn(new TopicSearchResponse());
+        when(taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(teamId)).thenReturn(new TaskCustomFieldListingResponse());
     }
 
     private WorkspacePrefetchRequest buildRequest(List<WorkspacePrefetchTimespanRequest> timespans, List<WorkspacePrefetchMaterialFilterRequest> materialFilters, Integer teamLimit, boolean includeTeamTaskMedia) {

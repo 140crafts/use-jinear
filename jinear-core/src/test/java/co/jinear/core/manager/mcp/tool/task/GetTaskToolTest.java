@@ -10,7 +10,7 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolException;
@@ -56,7 +56,7 @@ class GetTaskToolTest extends BaseTest {
         team.setTag("ENG");
         TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
         status.setName("In progress");
-        status.setWorkflowStateGroup(TeamWorkflowStateGroup.STARTED);
+        status.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
         RichTextDto description = new RichTextDto();
         description.setValue("<p>Body</p>");
         TaskDto task = new TaskDto();
@@ -70,7 +70,7 @@ class GetTaskToolTest extends BaseTest {
         task.setDescription(description);
         TaskResponse response = new TaskResponse();
         response.setTaskDto(task);
-        when(taskRetrieveManager.retrieveWithWorkspaceNameAndTeamTagNo("jinear-it", "ENG", 12)).thenReturn(response);
+        when(taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo("jinear-it", "ENG", 12)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceUsername":"jinear-it","teamTag":"ENG","taskNumber":12}

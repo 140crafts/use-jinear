@@ -18,25 +18,25 @@ public class TopicListingController {
 
     @GetMapping("/{teamId}")
     @ResponseStatus(HttpStatus.OK)
-    public TopicListingResponse retrieveTeamTopics(@PathVariable String teamId, @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return topicListingManager.retrieveTeamTopics(teamId, page);
+    public TopicListingResponse retrieveProjectTopics(@PathVariable String teamId, @RequestParam(required = false, defaultValue = "0") Integer page) {
+        return topicListingManager.retrieveProjectTopics(teamId, page);
     }
 
     @PostMapping("/{teamId}/retrieve-exact")
     @ResponseStatus(HttpStatus.OK)
     public TopicSearchResponse retrieveExactTeamTopics(@PathVariable String teamId, @RequestBody RetrieveTopicListRequest retrieveTopicListRequest) {
-        return topicListingManager.retrieveTeamExactTopics(teamId, retrieveTopicListRequest);
+        return topicListingManager.retrieveProjectExactTopics(teamId, retrieveTopicListRequest);
     }
 
     @GetMapping("/{teamId}/search")
     @ResponseStatus(HttpStatus.OK)
-    public TopicSearchResponse searchTeamTopics(@PathVariable String teamId, @RequestParam(required = false, defaultValue = "") String nameOrTag) {
-        return topicListingManager.searchTeamTopics(teamId, nameOrTag);
+    public TopicSearchResponse searchProjectTopics(@PathVariable String teamId, @RequestParam(required = false, defaultValue = "") String nameOrTag) {
+        return topicListingManager.searchProjectTopics(teamId, nameOrTag);
     }
 
     @GetMapping("/team-memberships/{workspaceId}")
     @ResponseStatus(HttpStatus.OK)
-    public TopicsGroupedByTeamIdResponse retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(@PathVariable String workspaceId) {
-        return topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(workspaceId);
+    public TopicsGroupedByTeamIdResponse retrieveTopicsOfAccountActiveProjectsInWorkspaceGroupedByProjectId(@PathVariable String workspaceId) {
+        return topicListingManager.retrieveTopicsOfAccountActiveProjectsInWorkspaceGroupedByProjectId(workspaceId);
     }
 }

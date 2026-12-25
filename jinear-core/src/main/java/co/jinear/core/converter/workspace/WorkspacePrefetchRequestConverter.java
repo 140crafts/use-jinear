@@ -28,7 +28,7 @@ public class WorkspacePrefetchRequestConverter {
         return taskFilterRequest;
     }
 
-    public TaskFilterRequest mapTeamTaskFilter(String workspaceId, String teamId) {
+    public TaskFilterRequest mapProjectTaskFilter(String workspaceId, String teamId) {
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setWorkspaceId(workspaceId);
         taskFilterRequest.setTeamIdList(List.of(teamId));

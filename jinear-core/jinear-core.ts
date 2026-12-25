@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-25 21:46:46.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-25 22:04:19.
 
 export interface BaseDto {
     createdDate: Date;
@@ -199,9 +199,9 @@ export interface GmailMessageDto extends BaseDto {
     to: string;
     subject: string;
     body: string;
-    gid: string;
     gthreadId: string;
     ghistoryId: string;
+    gid: string;
     ginternalDate: string;
 }
 
@@ -995,7 +995,7 @@ export interface TaskAnalyticNumbersDto {
     totalOpenTaskCount: number;
     totalClosedTaskCount: number;
     totalTaskCount: number;
-    statusCounts: { [P in TeamWorkflowStateGroup]?: number };
+    statusCounts: { [P in ProjectWorkflowStateGroup]?: number };
 }
 
 export interface TaskAndTaskBoardRelationDto extends BaseDto {
@@ -1127,7 +1127,7 @@ export interface TaskSearchResultDto extends BaseDto {
     title: string;
     teamTag: string;
     workflowStateName: string;
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
 }
 
 export interface TaskSearchResultDtoBuilder {
@@ -1206,10 +1206,10 @@ export interface TeamDto extends BaseDto {
     name: string;
     username: string;
     tag: string;
-    visibility: TeamVisibilityType;
-    joinMethod: TeamJoinMethodType;
-    taskVisibility: TeamTaskVisibilityType;
-    teamState: TeamStateType;
+    visibility: ProjectVisibilityType;
+    joinMethod: ProjectJoinMethodType;
+    taskVisibility: ProjectTaskVisibilityType;
+    teamState: ProjectStateType;
     workflowStatuses: TeamWorkflowStatusDto[];
 }
 
@@ -1218,20 +1218,20 @@ export interface TeamMemberDto extends BaseDto {
     accountId: string;
     workspaceId: string;
     teamId: string;
-    role: TeamMemberRoleType;
+    role: ProjectMemberRoleType;
     team: TeamDto;
     account: AccountDto;
 }
 
 export interface GroupedTeamWorkflowStatusListDto {
-    groupedTeamWorkflowStatuses: { [P in TeamWorkflowStateGroup]?: TeamWorkflowStatusDto[] };
+    groupedTeamWorkflowStatuses: { [P in ProjectWorkflowStateGroup]?: TeamWorkflowStatusDto[] };
 }
 
 export interface TeamWorkflowStatusDto {
     teamWorkflowStatusId: string;
     teamId: string;
     workspaceId: string;
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
     name: string;
     order: number;
     icon?: AppIconEnumType | null;
@@ -1328,7 +1328,7 @@ export interface WorkspaceDisplayPreferenceDto {
     workspace?: WorkspaceDto | null;
     team?: TeamDto | null;
     workspaceRole?: WorkspaceAccountRoleType | null;
-    teamRole?: TeamMemberRoleType | null;
+    teamRole?: ProjectMemberRoleType | null;
 }
 
 export interface WorkspaceDto extends BaseDto {
@@ -1550,7 +1550,7 @@ export interface AdminAccountPasswordUpdateRequest extends BaseRequest {
 
 export interface AdminTeamMemberAddRequest extends BaseRequest {
     accountId: string;
-    role: TeamMemberRoleType;
+    role: ProjectMemberRoleType;
 }
 
 export interface AdminTeamRenameRequest extends BaseRequest {
@@ -1876,7 +1876,7 @@ export interface TaskBoardEntryFilterRequest extends BaseRequest {
     assigneeIds?: string[] | null;
     collaboratorIds?: string[] | null;
     workflowStatusIdList?: string[] | null;
-    workflowStateGroups?: TeamWorkflowStateGroup[] | null;
+    workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
     timespanStart?: Date | null;
     timespanEnd?: Date | null;
 }
@@ -1936,7 +1936,7 @@ export interface TaskFilterRequest extends BaseRequest {
     assigneeIds?: string[] | null;
     collaboratorIds?: string[] | null;
     workflowStatusIdList?: string[] | null;
-    workflowStateGroups?: TeamWorkflowStateGroup[] | null;
+    workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
     timespanStart?: Date | null;
     timespanEnd?: Date | null;
     sort?: FilterSort | null;
@@ -2067,11 +2067,11 @@ export interface TaskInitializeCustomFieldValueRequest extends TaskCustomFieldVa
 export interface AddTeamMemberRequest extends BaseRequest {
     accountId: string;
     teamId: string;
-    role: TeamMemberRoleType;
+    role: ProjectMemberRoleType;
 }
 
 export interface InitializeTeamWorkflowStatusRequest extends BaseRequest {
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
     name: string;
 }
 
@@ -2080,9 +2080,9 @@ export interface TeamInitializeRequest extends BaseRequest {
     name: string;
     username: string;
     tag: string;
-    visibility: TeamVisibilityType;
-    joinMethod: TeamJoinMethodType;
-    taskVisibility: TeamTaskVisibilityType;
+    visibility: ProjectVisibilityType;
+    joinMethod: ProjectJoinMethodType;
+    taskVisibility: ProjectTaskVisibilityType;
 }
 
 export interface TeamNameUpdateRequest extends BaseRequest {
@@ -2099,7 +2099,7 @@ export interface TeamWorkflowStatusNameChangeRequest extends BaseRequest {
 }
 
 export interface TeamWorkflowStatusReorderRequest extends BaseRequest {
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
     orderedTeamWorkflowStatusIds: string[];
 }
 
@@ -3004,7 +3004,7 @@ export interface Workspace extends BaseEntity {
     tier: WorkspaceTier;
     username: Username;
     settings: WorkspaceSetting;
-    teams: Team[];
+    teams: Project[];
     feeds: Feed[];
     workspaceMembers: WorkspaceMember[];
 }
@@ -3049,20 +3049,20 @@ export interface WorkspaceSetting extends BaseEntity {
     workspace: Workspace;
 }
 
-export interface Team extends BaseEntity {
+export interface Project extends BaseEntity {
     teamId: string;
     workspaceId: string;
     initializedBy: string;
     name: string;
     tag: string;
     username: string;
-    visibility: TeamVisibilityType;
-    joinMethod: TeamJoinMethodType;
-    taskVisibility: TeamTaskVisibilityType;
-    teamState: TeamStateType;
+    visibility: ProjectVisibilityType;
+    joinMethod: ProjectJoinMethodType;
+    taskVisibility: ProjectTaskVisibilityType;
+    teamState: ProjectStateType;
     workspace: Workspace;
-    teamMembers: TeamMember[];
-    workflowStatuses: TeamWorkflowStatus[];
+    teamMembers: ProjectMember[];
+    workflowStatuses: ProjectWorkflowStatus[];
 }
 
 export interface Feed extends BaseEntity {
@@ -3113,27 +3113,27 @@ export interface AccountProfileMedia {
     media: Media;
 }
 
-export interface TeamMember extends BaseEntity {
+export interface ProjectMember extends BaseEntity {
     teamMemberId: string;
     accountId: string;
     workspaceId: string;
     teamId: string;
-    role: TeamMemberRoleType;
+    role: ProjectMemberRoleType;
     account: Account;
     workspace: Workspace;
-    team: Team;
+    team: Project;
 }
 
-export interface TeamWorkflowStatus extends BaseEntity {
+export interface ProjectWorkflowStatus extends BaseEntity {
     teamWorkflowStatusId: string;
     teamId: string;
     workspaceId: string;
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
     name: string;
     order: number;
     icon: AppIconEnumType;
     iconColor: string;
-    team: Team;
+    team: Project;
 }
 
 export interface IntegrationInfo extends BaseEntity {
@@ -3230,7 +3230,7 @@ export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MA
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "PROJECT_TASK_INIT" | "PROJECT_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 
@@ -3294,6 +3294,18 @@ export type OauthScope = "WORKSPACE_READ" | "TASKS_READ" | "TASKS_WRITE" | "CALE
 
 export type PassiveReason = "SYSTEM" | "USER_ACTION" | "FREEZE_ACCOUNT" | "DELETE_ACCOUNT" | "BANNED_ACCOUNT" | "SUSPENDED_ACCOUNT" | "REQUEST_RESPONSE" | "SMS_LOGIN_TOKEN_USED" | "PHONE_CHANGED" | "EMAIL_LOGIN_TOKEN_EXPIRED" | "EMAIL_LOGIN_TOKEN_USED" | "EMAIL_ATTACH_TOKEN_USED" | "REMOVE_FEATURE" | "REPORT_RESOLVE_GUILTY" | "REPORT_RESOLVE_NOT_GUILTY" | "UNFOLLOW" | "SINGLE_LOGIN_TOKEN_USED" | "TICKET_RESOLVE" | "WAIT_LIST_PASSCODE_USED" | "PROFILE_PIC_UPDATE" | "PAYMENT_ISSUE";
 
+export type ProjectJoinMethodType = "SYNC_MEMBERS_WITH_WORKSPACE" | "ON_DEMAND" | "FROM_TEAM_ADMIN";
+
+export type ProjectMemberRoleType = "ADMIN" | "MEMBER" | "GUEST";
+
+export type ProjectStateType = "ARCHIVED" | "ACTIVE";
+
+export type ProjectTaskVisibilityType = "VISIBLE_TO_ALL_TEAM_MEMBERS" | "OWNER_ASSIGNEE_AND_ADMINS";
+
+export type ProjectVisibilityType = "VISIBLE" | "HIDDEN";
+
+export type ProjectWorkflowStateGroup = "BACKLOG" | "NOT_STARTED" | "STARTED" | "COMPLETED" | "CANCELLED";
+
 export type ReminderJobStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "FAILED";
 
 export type ReminderType = "TASK";
@@ -3319,18 +3331,6 @@ export type TaskReminderType = "ASSIGNED_DATE" | "DUE_DATE" | "SPECIFIC_DATE";
 export type TaskSource = "GOOGLE_CALENDAR";
 
 export type TaskState = "TO_DO" | "IN_PROGRESS" | "IN_TEST" | "WONT_DO" | "DONE";
-
-export type TeamJoinMethodType = "SYNC_MEMBERS_WITH_WORKSPACE" | "ON_DEMAND" | "FROM_TEAM_ADMIN";
-
-export type TeamMemberRoleType = "ADMIN" | "MEMBER" | "GUEST";
-
-export type TeamStateType = "ARCHIVED" | "ACTIVE";
-
-export type TeamTaskVisibilityType = "VISIBLE_TO_ALL_TEAM_MEMBERS" | "OWNER_ASSIGNEE_AND_ADMINS";
-
-export type TeamVisibilityType = "VISIBLE" | "HIDDEN";
-
-export type TeamWorkflowStateGroup = "BACKLOG" | "NOT_STARTED" | "STARTED" | "COMPLETED" | "CANCELLED";
 
 export type SizeBucket = "ZERO" | "ONE" | "TWO_TO_FIVE" | "SIX_TO_TWENTY_FIVE" | "TWENTY_SIX_TO_HUNDRED" | "HUNDRED_ONE_TO_FIVE_HUNDRED" | "OVER_FIVE_HUNDRED";
 

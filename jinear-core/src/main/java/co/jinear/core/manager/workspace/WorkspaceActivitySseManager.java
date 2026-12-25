@@ -1,16 +1,16 @@
 package co.jinear.core.manager.workspace;
 
 import co.jinear.core.config.properties.SseProperties;
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityFilterService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
@@ -32,11 +32,11 @@ public class WorkspaceActivitySseManager {
 
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final SseProperties sseProperties;
-    private final TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    private final ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
     private final WorkspaceActivityFilterService workspaceActivityFilterService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     public Flux<ServerSentEvent<WorkspaceActivityListResponse>> retrieveWorkspaceLatestActivity(String workspaceId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -59,8 +59,8 @@ public class WorkspaceActivitySseManager {
 
     private WorkspaceActivityListResponse retrieveWorkspaceLatestActivity(String workspaceId, String accountId) {
         log.info("Retrieve workspace latest activity has started. accountId: {}", accountId);
-        List<TeamMemberDto> memberships = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(accountId, workspaceId);
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = teamMembershipTeamVisibilityTypeMapConverter.convert(memberships);
+        List<TeamMemberDto> memberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = projectMembershipProjectVisibilityTypeMapConverter.convert(memberships);
         WorkspaceActivityFilterVo workspaceActivityFilterVo = mapVo(workspaceId, teamMemberMap);
         Page<WorkspaceActivityDto> workspaceActivityDtoPage = workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo);
         Page<WorkspaceActivityDto> workspaceActivityDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInActivities(accountId, memberships, workspaceActivityDtoPage);
@@ -68,11 +68,11 @@ public class WorkspaceActivitySseManager {
     }
 
     private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInActivities(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
-        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, teamMembershipsOfAccount, workspaceActivityDtoPage.getContent());
+        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, teamMembershipsOfAccount, workspaceActivityDtoPage.getContent());
         return new PageImpl<>(activitiesWithHiddenRelationsMasked, workspaceActivityDtoPage.getPageable(), workspaceActivityDtoPage.getTotalElements());
     }
 
-    private WorkspaceActivityFilterVo mapVo(String workspaceId, Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap) {
+    private WorkspaceActivityFilterVo mapVo(String workspaceId, Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap) {
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         workspaceActivityFilterVo.setWorkspaceId(workspaceId);
         workspaceActivityFilterVo.setTeamMemberMap(teamMemberMap);

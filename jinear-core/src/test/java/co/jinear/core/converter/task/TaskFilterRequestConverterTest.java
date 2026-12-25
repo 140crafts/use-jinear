@@ -1,11 +1,11 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.model.vo.task.TaskTagVo;
@@ -28,7 +28,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
     private static final ZonedDateTime TIMESPAN_END = ZonedDateTime.parse("2026-12-31T23:59:59Z");
 
     @Mock
-    private TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    private ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
     @Mock
     private TaskTagVoConverter taskTagVoConverter;
 
@@ -37,7 +37,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
     @BeforeEach
     void setUp() {
         taskFilterRequestConverter = Mappers.getMapper(TaskFilterRequestConverter.class);
-        ReflectionTestUtils.setField(taskFilterRequestConverter, "teamMembershipTeamVisibilityTypeMapConverter", teamMembershipTeamVisibilityTypeMapConverter);
+        ReflectionTestUtils.setField(taskFilterRequestConverter, "projectMembershipProjectVisibilityTypeMapConverter", projectMembershipProjectVisibilityTypeMapConverter);
         ReflectionTestUtils.setField(taskFilterRequestConverter, "taskTagVoConverter", taskTagVoConverter);
     }
 
@@ -47,7 +47,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
         List<TeamMemberDto> memberships = List.of(membership);
         List<String> taskTags = List.of("jit-1");
         TaskTagVo taskTagVo = new TaskTagVo("team-1", 1);
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setPage(2);
         taskFilterRequest.setSize(25);
@@ -59,13 +59,13 @@ class TaskFilterRequestConverterTest extends BaseTest {
         taskFilterRequest.setAssigneeIds(List.of("account-member"));
         taskFilterRequest.setCollaboratorIds(List.of("account-collaborator"));
         taskFilterRequest.setWorkflowStatusIdList(List.of("status-started"));
-        taskFilterRequest.setWorkflowStateGroups(List.of(TeamWorkflowStateGroup.STARTED));
+        taskFilterRequest.setWorkflowStateGroups(List.of(ProjectWorkflowStateGroup.STARTED));
         taskFilterRequest.setTimespanStart(TIMESPAN_START);
         taskFilterRequest.setTimespanEnd(TIMESPAN_END);
         taskFilterRequest.setSort(FilterSort.IDATE_ASC);
         taskFilterRequest.setTaskboardIds(List.of("board-1"));
         taskFilterRequest.setTaskTags(taskTags);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
         when(taskTagVoConverter.convert(taskTags, memberships)).thenReturn(List.of(taskTagVo));
 
         TaskSearchFilterVo taskSearchFilterVo = taskFilterRequestConverter.convert(taskFilterRequest, memberships);
@@ -79,7 +79,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
         assertThat(taskSearchFilterVo.getAssigneeIds()).containsExactly("account-member");
         assertThat(taskSearchFilterVo.getCollaboratorIds()).containsExactly("account-collaborator");
         assertThat(taskSearchFilterVo.getWorkflowStatusIdList()).containsExactly("status-started");
-        assertThat(taskSearchFilterVo.getWorkflowStateGroups()).containsExactly(TeamWorkflowStateGroup.STARTED);
+        assertThat(taskSearchFilterVo.getWorkflowStateGroups()).containsExactly(ProjectWorkflowStateGroup.STARTED);
         assertThat(taskSearchFilterVo.getTimespanStart()).isEqualTo(TIMESPAN_START);
         assertThat(taskSearchFilterVo.getTimespanEnd()).isEqualTo(TIMESPAN_END);
         assertThat(taskSearchFilterVo.getSort()).isEqualTo(FilterSort.IDATE_ASC);
@@ -94,7 +94,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setPage(null);
         taskFilterRequest.setSize(null);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(Map.of());
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(Map.of());
 
         TaskSearchFilterVo taskSearchFilterVo = taskFilterRequestConverter.convert(taskFilterRequest, memberships);
 

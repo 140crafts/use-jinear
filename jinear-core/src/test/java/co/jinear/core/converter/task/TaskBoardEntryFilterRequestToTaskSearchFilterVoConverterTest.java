@@ -1,10 +1,10 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.task.TaskBoardEntryFilterRequest;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.model.enumtype.FilterSort;
@@ -24,14 +24,14 @@ import static org.mockito.Mockito.when;
 class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseTest {
 
     @Mock
-    private TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    private ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
 
     private TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter converter;
 
     @BeforeEach
     void setUp() {
         converter = Mappers.getMapper(TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter.class);
-        ReflectionTestUtils.setField(converter, "teamMembershipTeamVisibilityTypeMapConverter", teamMembershipTeamVisibilityTypeMapConverter);
+        ReflectionTestUtils.setField(converter, "projectMembershipProjectVisibilityTypeMapConverter", projectMembershipProjectVisibilityTypeMapConverter);
     }
 
     @Test
@@ -44,12 +44,12 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
         request.setAssigneeIds(List.of("assignee-1"));
         request.setCollaboratorIds(List.of("collaborator-1"));
         request.setWorkflowStatusIdList(List.of("status-1"));
-        request.setWorkflowStateGroups(List.of(TeamWorkflowStateGroup.STARTED));
+        request.setWorkflowStateGroups(List.of(ProjectWorkflowStateGroup.STARTED));
         request.setTimespanStart(start);
         request.setTimespanEnd(end);
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
 
         TaskSearchFilterVo result = converter.convert("board-1", request, 3, memberships);
 
@@ -58,7 +58,7 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
         assertThat(result.getAssigneeIds()).containsExactly("assignee-1");
         assertThat(result.getCollaboratorIds()).containsExactly("collaborator-1");
         assertThat(result.getWorkflowStatusIdList()).containsExactly("status-1");
-        assertThat(result.getWorkflowStateGroups()).containsExactly(TeamWorkflowStateGroup.STARTED);
+        assertThat(result.getWorkflowStateGroups()).containsExactly(ProjectWorkflowStateGroup.STARTED);
         assertThat(result.getTimespanStart()).isEqualTo(start);
         assertThat(result.getTimespanEnd()).isEqualTo(end);
         assertThat(result.getPage()).isEqualTo(3);
@@ -71,7 +71,7 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
     void should_keep_default_page_when_page_is_null() {
         TaskBoardEntryFilterRequest request = new TaskBoardEntryFilterRequest();
         List<TeamMemberDto> memberships = List.of();
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(Map.of());
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(Map.of());
 
         TaskSearchFilterVo result = converter.convert("board-1", request, null, memberships);
 

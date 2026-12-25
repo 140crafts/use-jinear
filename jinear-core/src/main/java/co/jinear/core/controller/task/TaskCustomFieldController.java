@@ -24,8 +24,8 @@ public class TaskCustomFieldController {
 
     @GetMapping("/team/{teamId}/workspace-and-team-fields")
     @ResponseStatus(HttpStatus.OK)
-    public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(@PathVariable String teamId) {
-        return taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(teamId);
+    public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(@PathVariable String teamId) {
+        return taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(teamId);
     }
 
     @GetMapping("/workspace/{workspaceId}/workspace-fields-only")
@@ -36,9 +36,9 @@ public class TaskCustomFieldController {
 
     @PostMapping("/team/{teamId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public TaskCustomFieldResponse initializeTeamOwnField(@PathVariable String teamId,
+    public TaskCustomFieldResponse initializeProjectOwnField(@PathVariable String teamId,
                                                           @Valid @RequestBody TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
-        return taskCustomFieldManager.initializeTeamOwnField(teamId, taskCustomFieldInitializeRequest);
+        return taskCustomFieldManager.initializeProjectOwnField(teamId, taskCustomFieldInitializeRequest);
     }
 
     @PostMapping("/workspace/{workspaceId}")
@@ -50,9 +50,9 @@ public class TaskCustomFieldController {
 
     @PutMapping("/team/{teamId}/reorder-team-own-fields")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse reorderTeamOwnFields(@PathVariable String teamId,
+    public BaseResponse reorderProjectOwnFields(@PathVariable String teamId,
                                              @Valid @RequestBody TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
-        return taskCustomFieldManager.reorderTeamOwnFields(teamId, taskCustomFieldReorderRequest);
+        return taskCustomFieldManager.reorderProjectOwnFields(teamId, taskCustomFieldReorderRequest);
     }
 
     @PutMapping("/workspace/{workspaceId}/reorder-workspace-fields")

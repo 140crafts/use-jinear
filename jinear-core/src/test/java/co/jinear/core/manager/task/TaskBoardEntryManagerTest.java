@@ -20,13 +20,13 @@ import co.jinear.core.model.vo.task.InitializeTaskBoardEntryVo;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,7 +88,7 @@ class TaskBoardEntryManagerTest extends BaseTest {
     @Mock
     private TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter taskBoardEntryFilterRequestToTaskSearchFilterVoConverter;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private TaskListingService taskListingService;
 
@@ -108,10 +108,10 @@ class TaskBoardEntryManagerTest extends BaseTest {
                 taskActivityService,
                 taskRetrieveService,
                 taskBoardEntryFilterRequestToTaskSearchFilterVoConverter,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 taskListingService,
                 new TaskDtoToTaskBoardEntryDtoConverter(),
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
         );
     }
 
@@ -313,14 +313,14 @@ class TaskBoardEntryManagerTest extends BaseTest {
         taskOnBoard.setTaskBoardEntries(Set.of(entryOnBoard));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
-        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
         when(taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(Mockito.eq(BOARD_ID), Mockito.any(), Mockito.eq(0), Mockito.anyList())).thenReturn(taskSearchFilterVo);
         when(taskListingService.filterTasks(taskSearchFilterVo)).thenReturn(new PageImpl<>(List.of(taskOnBoard)));
 
         TaskBoardEntryPaginatedResponse response = taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0);
 
         assertTheSubtaskOfSomeoneElseIsMasked(response.getTaskListEntryDtoPageDto().getContent().getFirst().getTask());
-        Mockito.verify(teamMemberRetrieveService, never()).retrieveMemberships(Mockito.any(), Mockito.any(), Mockito.any());
+        Mockito.verify(projectMemberRetrieveService, never()).retrieveMemberships(Mockito.any(), Mockito.any(), Mockito.any());
     }
 
     @Test
@@ -333,7 +333,7 @@ class TaskBoardEntryManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskListingService, teamMemberRetrieveService);
+        verifyNoInteractions(taskListingService, projectMemberRetrieveService);
     }
 
     @Test
@@ -344,7 +344,7 @@ class TaskBoardEntryManagerTest extends BaseTest {
         board.setWorkspaceId(WORKSPACE_ID);
         board.setTeamId(TEAM_ID);
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
-        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
                 .isInstanceOf(NoSuchElementException.class);

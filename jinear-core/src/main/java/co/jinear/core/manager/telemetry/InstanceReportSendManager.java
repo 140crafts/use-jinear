@@ -8,8 +8,8 @@ import co.jinear.core.model.request.telemetry.InstanceUsageReportRequest;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.management.InstanceInfoService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.telemetry.TelemetryApiClient;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.system.util.DateHelper;
@@ -39,7 +39,7 @@ public class InstanceReportSendManager {
     private final InstanceFlagService instanceFlagService;
     private final AccountRetrieveService accountRetrieveService;
     private final WorkspaceRetrieveService workspaceRetrieveService;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final TaskRetrieveService taskRetrieveService;
     private final TelemetryApiClient telemetryApiClient;
 
@@ -88,7 +88,7 @@ public class InstanceReportSendManager {
         usage.setManagementEnabled(Boolean.TRUE.equals(genericJinearProperties.getManagementEnabled()));
         usage.setAccounts(accountRetrieveService.approximateActiveAccounts());
         usage.setWorkspaces(workspaceRetrieveService.approximateActiveWorkspaces());
-        usage.setTeams(teamRetrieveService.approximateActiveTeams());
+        usage.setTeams(projectRetrieveService.approximateActiveProjects());
         usage.setTasksCreatedLast30Days(taskRetrieveService.approximateTasksCreatedAfter(DateHelper.substractDays(DateHelper.now(), ACTIVITY_WINDOW_DAYS)));
         usage.setJavaVersion(String.valueOf(Runtime.version().feature()));
         usage.setPostgresVersion(instanceInfoService.retrieveDatabaseMajorVersion());

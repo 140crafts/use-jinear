@@ -44,7 +44,7 @@ class WorkspacePrefetchRequestConverterTest extends BaseTest {
 
     @Test
     void should_map_team_task_filter() {
-        TaskFilterRequest result = converter.mapTeamTaskFilter(WORKSPACE_ID, TEAM_ID);
+        TaskFilterRequest result = converter.mapProjectTaskFilter(WORKSPACE_ID, TEAM_ID);
 
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(result.getTeamIdList()).containsExactly(TEAM_ID);

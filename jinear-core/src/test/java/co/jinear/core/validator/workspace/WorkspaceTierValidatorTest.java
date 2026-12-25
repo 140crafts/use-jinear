@@ -7,7 +7,7 @@ import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceInvitationListingService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
@@ -29,7 +29,7 @@ class WorkspaceTierValidatorTest extends BaseTest {
     private static final String EXCEEDS_LIMITS_MESSAGE = "workspace.tier.exceeds-limits";
 
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private WorkspaceRetrieveService workspaceRetrieveService;
     @Mock
@@ -42,7 +42,7 @@ class WorkspaceTierValidatorTest extends BaseTest {
     @BeforeEach
     void setUp() {
         workspaceTierValidator = new WorkspaceTierValidator(
-                teamRetrieveService,
+                projectRetrieveService,
                 workspaceRetrieveService,
                 workspaceMemberListingService,
                 workspaceInvitationListingService
@@ -147,7 +147,7 @@ class WorkspaceTierValidatorTest extends BaseTest {
     void should_refuse_advanced_task_visibility_for_basic_workspace() {
         stubWorkspaceWithTier(WorkspaceTier.BASIC);
 
-        assertThatThrownBy(() -> workspaceTierValidator.validateWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(WORKSPACE_ID))
+        assertThatThrownBy(() -> workspaceTierValidator.validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(WORKSPACE_ID))
                 .isInstanceOf(WorkspaceExceedsTierLimitsException.class)
                 .hasMessage(EXCEEDS_LIMITS_MESSAGE);
     }
@@ -156,7 +156,7 @@ class WorkspaceTierValidatorTest extends BaseTest {
     void should_allow_advanced_task_visibility_for_pro_workspace() {
         stubWorkspaceWithTier(WorkspaceTier.PRO);
 
-        workspaceTierValidator.validateWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(WORKSPACE_ID);
+        workspaceTierValidator.validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(WORKSPACE_ID);
     }
 
     @Test
@@ -164,10 +164,10 @@ class WorkspaceTierValidatorTest extends BaseTest {
         TeamDto teamDto = new TeamDto();
         teamDto.setTeamId(TEAM_ID);
         teamDto.setWorkspaceId(WORKSPACE_ID);
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
         stubWorkspaceWithTier(WorkspaceTier.BASIC);
 
-        assertThatThrownBy(() -> workspaceTierValidator.validateTeamsWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(TEAM_ID))
+        assertThatThrownBy(() -> workspaceTierValidator.validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(TEAM_ID))
                 .isInstanceOf(WorkspaceExceedsTierLimitsException.class);
     }
 

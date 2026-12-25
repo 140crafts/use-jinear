@@ -4,8 +4,8 @@ import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
-import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.workspace.WorkspaceJoinType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.enumtype.workspace.WorkspaceVisibilityType;
@@ -85,7 +85,7 @@ class WorkspaceControllerIT extends BaseIT {
         assertThat(teamDtoList).hasSize(1);
         TeamDto initialTeamDto = teamDtoList.getFirst();
         assertThat(initialTeamDto.getName()).isEqualTo(NEW_WORKSPACE_TITLE);
-        assertThat(initialTeamDto.getJoinMethod()).isEqualTo(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
+        assertThat(initialTeamDto.getJoinMethod()).isEqualTo(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
 
         EntityExchangeResult<TeamWorkflowStatusListingResponse> workflowStatusResult = restTestClient.get()
                 .uri(WORKFLOW_STATUS_LISTING_URL, initialTeamDto.getTeamId())
@@ -93,8 +93,8 @@ class WorkspaceControllerIT extends BaseIT {
                 .exchange()
                 .expectBody(TeamWorkflowStatusListingResponse.class)
                 .returnResult();
-        Map<TeamWorkflowStateGroup, List<TeamWorkflowStatusDto>> groupedStatuses = workflowStatusResult.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses();
-        assertThat(groupedStatuses).containsOnlyKeys(TeamWorkflowStateGroup.values());
+        Map<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> groupedStatuses = workflowStatusResult.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses();
+        assertThat(groupedStatuses).containsOnlyKeys(ProjectWorkflowStateGroup.values());
         assertThat(groupedStatuses.values()).allSatisfy(statuses -> assertThat(statuses).hasSize(1));
 
         Integer notebookCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM notebook WHERE workspace_id = ? AND owner_id = ? AND title = ?", Integer.class, newWorkspaceId, OUTSIDER_ACCOUNT_ID, NEW_WORKSPACE_HANDLE);

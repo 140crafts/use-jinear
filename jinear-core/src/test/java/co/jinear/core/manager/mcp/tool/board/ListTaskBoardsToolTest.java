@@ -64,7 +64,7 @@ class ListTaskBoardsToolTest extends BaseTest {
         PageImpl<TaskBoardDto> taskBoardPage = new PageImpl<>(List.of(taskBoardDto), PageRequest.of(2, 20), 41);
         TaskBoardListingPaginatedResponse response = new TaskBoardListingPaginatedResponse();
         response.setTaskListDetailedDtoPageDto(new PageDto<>(taskBoardPage));
-        when(taskBoardListingManager.retrieveAllByTeam(WORKSPACE_ID, TEAM_ID, 2)).thenReturn(response);
+        when(taskBoardListingManager.retrieveAllByProject(WORKSPACE_ID, TEAM_ID, 2)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"workspace-1","teamId":"team-1","page":2}

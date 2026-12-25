@@ -87,9 +87,9 @@ import co.jinear.core.manager.task.TaskMediaManager;
 import co.jinear.core.manager.task.TaskRetrieveManager;
 import co.jinear.core.manager.task.TaskSearchManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
-import co.jinear.core.manager.team.TeamMemberManager;
-import co.jinear.core.manager.team.TeamRetrieveManager;
-import co.jinear.core.manager.team.TeamWorkflowStatusManager;
+import co.jinear.core.manager.project.ProjectMemberManager;
+import co.jinear.core.manager.project.ProjectRetrieveManager;
+import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
 import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.manager.workspace.WorkspaceManager;
 import co.jinear.core.manager.workspace.WorkspaceMemberRetrieveManager;
@@ -151,10 +151,10 @@ public final class McpRealCatalog {
                 new GetContextTool(mock(AccountContextManager.class), new McpContextViewConverter()),
                 new ListWorkspacesTool(mock(WorkspaceManager.class), viewConverter),
                 new GetWorkspaceTool(mock(WorkspaceManager.class), viewConverter),
-                new ListTeamsTool(mock(TeamRetrieveManager.class), viewConverter),
-                new ListWorkflowStatusesTool(mock(TeamWorkflowStatusManager.class), viewConverter),
+                new ListTeamsTool(mock(ProjectRetrieveManager.class), viewConverter),
+                new ListWorkflowStatusesTool(mock(ProjectWorkflowStatusManager.class), viewConverter),
                 new ListWorkspaceMembersTool(mock(WorkspaceMemberRetrieveManager.class), viewConverter),
-                new ListTeamMembersTool(mock(TeamMemberManager.class), viewConverter),
+                new ListTeamMembersTool(mock(ProjectMemberManager.class), viewConverter),
 
                 new SearchTasksTool(mock(TaskSearchManager.class), viewConverter),
                 new ListTasksTool(mock(TaskListingManager.class), properties(), viewConverter),

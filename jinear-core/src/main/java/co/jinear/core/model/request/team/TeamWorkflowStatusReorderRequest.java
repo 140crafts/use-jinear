@@ -1,6 +1,6 @@
 package co.jinear.core.model.request.team;
 
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.BaseRequest;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 public class TeamWorkflowStatusReorderRequest extends BaseRequest {
     @NotNull
-    private TeamWorkflowStateGroup workflowStateGroup;
+    private ProjectWorkflowStateGroup workflowStateGroup;
     @NotEmpty
     private List<String> orderedTeamWorkflowStatusIds;
 }

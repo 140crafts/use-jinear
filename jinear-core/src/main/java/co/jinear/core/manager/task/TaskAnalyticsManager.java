@@ -4,7 +4,7 @@ import co.jinear.core.model.dto.task.TaskAnalyticNumbersDto;
 import co.jinear.core.model.response.task.TaskNumbersResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskAnalyticsService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class TaskAnalyticsManager {
     private final TaskAnalyticsService taskAnalyticsService;
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
 
     public TaskNumbersResponse retrieveTaskNumbers(String workspaceId, String teamId) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -32,7 +32,7 @@ public class TaskAnalyticsManager {
 
     private void validateAccess(String workspaceId, String teamId, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
-        teamAccessValidator.validateTeamAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
     }
 
     private TaskNumbersResponse mapResponse(TaskAnalyticNumbersDto taskAnalyticNumbersDto) {

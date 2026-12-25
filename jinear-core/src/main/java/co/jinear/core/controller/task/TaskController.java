@@ -25,9 +25,9 @@ public class TaskController {
 
     @GetMapping("/from-workspace/{workspaceName}/{teamTag}-{tagNo}")
     @ResponseStatus(HttpStatus.OK)
-    public TaskResponse retrieveWithWorkspaceNameAndTeamTagNo(@PathVariable String workspaceName,
+    public TaskResponse retrieveWithWorkspaceNameAndProjectTagNo(@PathVariable String workspaceName,
                                                               @PathVariable String teamTag,
                                                               @PathVariable Integer tagNo) {
-        return taskRetrieveManager.retrieveWithWorkspaceNameAndTeamTagNo(workspaceName, teamTag, tagNo);
+        return taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(workspaceName, teamTag, tagNo);
     }
 }

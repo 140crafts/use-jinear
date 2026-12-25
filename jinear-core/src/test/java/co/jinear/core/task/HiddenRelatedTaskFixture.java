@@ -5,12 +5,12 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
-import co.jinear.core.validator.task.TaskTeamVisibilityTypeAccessValidator;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
+import co.jinear.core.validator.task.TaskProjectVisibilityTypeAccessValidator;
 import org.mockito.Mockito;
 
 import java.util.LinkedHashSet;
@@ -27,26 +27,26 @@ public final class HiddenRelatedTaskFixture {
     private HiddenRelatedTaskFixture() {
     }
 
-    public static TaskTeamVisibilityMaskService maskServiceThatRetrievesMembershipsFrom(TeamMemberRetrieveService teamMemberRetrieveService) {
-        return new TaskTeamVisibilityMaskService(teamMemberRetrieveService, new TaskTeamVisibilityTypeAccessValidator());
+    public static TaskProjectVisibilityMaskService maskServiceThatRetrievesMembershipsFrom(ProjectMemberRetrieveService projectMemberRetrieveService) {
+        return new TaskProjectVisibilityMaskService(projectMemberRetrieveService, new TaskProjectVisibilityTypeAccessValidator());
     }
 
     public static TeamMemberDto membershipOfViewerWhoSeesOnlyTheirOwnTasks() {
         TeamDto team = new TeamDto();
         team.setTeamId(TEAM_ID);
         team.setWorkspaceId(WORKSPACE_ID);
-        team.setTaskVisibility(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        team.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         TeamMemberDto membership = new TeamMemberDto();
         membership.setAccountId(VIEWER);
         membership.setWorkspaceId(WORKSPACE_ID);
         membership.setTeamId(TEAM_ID);
         membership.setTeam(team);
-        membership.setRole(TeamMemberRoleType.MEMBER);
+        membership.setRole(ProjectMemberRoleType.MEMBER);
         return membership;
     }
 
-    public static void viewerSeesOnlyTheirOwnTasksInTheTeam(TeamMemberRetrieveService teamMemberRetrieveService) {
-        Mockito.when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, List.of(TEAM_ID))).thenReturn(List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+    public static void viewerSeesOnlyTheirOwnTasksInTheTeam(ProjectMemberRetrieveService projectMemberRetrieveService) {
+        Mockito.when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, List.of(TEAM_ID))).thenReturn(List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
     }
 
     public static TaskDto taskOfViewerWithASubtaskOfSomeoneElse() {

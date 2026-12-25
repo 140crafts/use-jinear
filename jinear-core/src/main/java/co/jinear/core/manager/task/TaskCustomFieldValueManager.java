@@ -10,8 +10,8 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldActivityStateVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskActivityService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldValueService;
 import co.jinear.core.validator.task.TaskAccessValidator;
@@ -34,13 +34,13 @@ public class TaskCustomFieldValueManager {
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
     private final TaskCustomFieldActivityStateConverter taskCustomFieldActivityStateConverter;
     private final TaskActivityService taskActivityService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     public TaskResponse replaceFieldValuesOfTask(String taskId, String taskCustomFieldId, TaskCustomFieldValueRequest taskCustomFieldValueRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = retrieveTaskAndValidateAccess(currentAccountId, taskId);
-        TaskCustomFieldDto taskCustomFieldDto = retrieveFieldAndValidateItIsAvailableInTaskTeam(taskCustomFieldId, taskDtoBeforeUpdate);
+        TaskCustomFieldDto taskCustomFieldDto = retrieveFieldAndValidateItIsAvailableInTaskProject(taskCustomFieldId, taskDtoBeforeUpdate);
         TaskCustomFieldValueVo taskCustomFieldValueVo = taskCustomFieldVoConverter.map(taskCustomFieldValueRequest, taskCustomFieldId);
         taskCustomFieldValueValidator.validateValueAgainstFieldTypeAndSettings(taskCustomFieldDto, taskCustomFieldValueVo, taskDtoBeforeUpdate.getTeamId());
         log.info("Update task custom field value has started. currentAccountId: {}, taskId: {}, taskCustomFieldId: {}", currentAccountId, taskId, taskCustomFieldId);
@@ -54,7 +54,7 @@ public class TaskCustomFieldValueManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = retrieveTaskAndValidateAccess(currentAccountId, taskId);
-        TaskCustomFieldDto taskCustomFieldDto = retrieveFieldAndValidateItIsAvailableInTaskTeam(taskCustomFieldId, taskDtoBeforeUpdate);
+        TaskCustomFieldDto taskCustomFieldDto = retrieveFieldAndValidateItIsAvailableInTaskProject(taskCustomFieldId, taskDtoBeforeUpdate);
         taskCustomFieldValueValidator.validateFieldIsNotRequiredBeforeClear(taskCustomFieldDto);
         log.info("Clear task custom field value has started. currentAccountId: {}, taskId: {}, taskCustomFieldId: {}", currentAccountId, taskId, taskCustomFieldId);
         taskCustomFieldValueService.clearValuesOfTaskField(taskId, taskCustomFieldId, currentAccountId);
@@ -69,9 +69,9 @@ public class TaskCustomFieldValueManager {
         return taskDto;
     }
 
-    private TaskCustomFieldDto retrieveFieldAndValidateItIsAvailableInTaskTeam(String taskCustomFieldId, TaskDto taskDto) {
+    private TaskCustomFieldDto retrieveFieldAndValidateItIsAvailableInTaskProject(String taskCustomFieldId, TaskDto taskDto) {
         TaskCustomFieldDto taskCustomFieldDto = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(taskCustomFieldId);
-        taskCustomFieldValueValidator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskTeam(taskCustomFieldDto, taskDto);
+        taskCustomFieldValueValidator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(taskCustomFieldDto, taskDto);
         return taskCustomFieldDto;
     }
 
@@ -88,7 +88,7 @@ public class TaskCustomFieldValueManager {
     }
 
     private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
-        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
+        TaskDto taskWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
         taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;

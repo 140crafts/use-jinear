@@ -17,7 +17,7 @@ import co.jinear.core.service.topic.TopicInitializeService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.topic.TopicUpdateService;
 import co.jinear.core.validator.common.ColorValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class TopicManager {
     private final TopicUpdateService topicUpdateService;
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final ColorValidator colorValidator;
     private final TopicInitializeVoConverter topicInitializeVoConverter;
     private final TopicUpdateVoConverter topicUpdateVoConverter;
@@ -115,7 +115,7 @@ public class TopicManager {
 
     private void validateAccess(TopicInitializeRequest topicInitializeRequest, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, topicInitializeRequest.getWorkspaceId());
-        teamAccessValidator.validateTeamAccess(currentAccountId, topicInitializeRequest.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, topicInitializeRequest.getTeamId());
     }
 
     private TopicDto retrieveTopicAndValidateAccess(String topicId, String currentAccountId) {
@@ -126,6 +126,6 @@ public class TopicManager {
 
     private void validateAccess(TopicDto topicDto, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, topicDto.getWorkspaceId());
-        teamAccessValidator.validateTeamAccess(currentAccountId, topicDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, topicDto.getTeamId());
     }
 }

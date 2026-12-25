@@ -1,7 +1,7 @@
 package co.jinear.core.repository;
 
 import co.jinear.core.model.entity.task.Task;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskCountByWorkflowStatusGroupVo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,7 +31,7 @@ public interface TaskAnalyticsRepository extends JpaRepository<Task, String> {
             """)
     Long countTasksBeforeDateWithStatus(@Param("workspaceId") String workspaceId,
                                         @Param("teamId") String teamId,
-                                        @Param("workflowStatuses") List<TeamWorkflowStateGroup> teamWorkflowStateGroup,
+                                        @Param("workflowStatuses") List<ProjectWorkflowStateGroup> projectWorkflowStateGroup,
                                         @Param("beforeDate") ZonedDateTime beforeDate);
 
     @Query("""
@@ -46,11 +46,11 @@ public interface TaskAnalyticsRepository extends JpaRepository<Task, String> {
             """)
     Long countTasksWithinDateWithStatus(@Param("workspaceId") String workspaceId,
                                         @Param("teamId") String teamId,
-                                        @Param("workflowStatuses") List<TeamWorkflowStateGroup> teamWorkflowStateGroup,
+                                        @Param("workflowStatuses") List<ProjectWorkflowStateGroup> projectWorkflowStateGroup,
                                         @Param("relativeDateStart") ZonedDateTime relativeDateStart,
                                         @Param("relativeDateEnd") ZonedDateTime relativeDateEnd);
 
-    Long countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(String workspaceId, String teamId, List<TeamWorkflowStateGroup> workflowStateGroups);
+    Long countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(String workspaceId, String teamId, List<ProjectWorkflowStateGroup> workflowStateGroups);
 
     @Query("""
             select new co.jinear.core.model.vo.task.TaskCountByWorkflowStatusGroupVo(t.workflowStatus.workflowStateGroup, count(t))

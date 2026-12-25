@@ -5,9 +5,9 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.model.vo.task.TaskTagVo;
 import co.jinear.core.repository.criteriabuilder.TaskSearchCriteriaBuilder;
@@ -56,7 +56,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_only_own_and_assigned_tasks_of_closed_team_for_member() {
-        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.MEMBER);
+        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.MEMBER);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedTeamMembership);
         taskSearchFilterVo.setSort(FilterSort.IDATE_ASC);
 
@@ -69,7 +69,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_only_own_tasks_of_closed_team_when_member_filters_by_other_owner() {
-        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.MEMBER);
+        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.MEMBER);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedTeamMembership);
         taskSearchFilterVo.setOwnerIds(List.of(OWNER_ID));
 
@@ -82,7 +82,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_all_tasks_of_closed_team_for_admin() {
-        TeamMemberDto closedTeamMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.ADMIN);
+        TeamMemberDto closedTeamMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.ADMIN);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedTeamMembership);
 
         Page<Task> taskPage = taskSearchRepository.filterBy(taskSearchFilterVo);
@@ -94,7 +94,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_combine_open_and_closed_teams_and_count_all_pages() {
-        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.MEMBER);
+        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.MEMBER);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(openTeamMembership(), closedTeamMembership);
         taskSearchFilterVo.setSize(4);
 
@@ -138,7 +138,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
     @Test
     void should_filter_by_workflow_state_group() {
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(openTeamMembership(), null);
-        taskSearchFilterVo.setWorkflowStateGroups(List.of(TeamWorkflowStateGroup.STARTED, TeamWorkflowStateGroup.COMPLETED));
+        taskSearchFilterVo.setWorkflowStateGroups(List.of(ProjectWorkflowStateGroup.STARTED, ProjectWorkflowStateGroup.COMPLETED));
 
         Page<Task> taskPage = taskSearchRepository.filterBy(taskSearchFilterVo);
 
@@ -195,7 +195,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_excluded_teams() {
-        TeamMemberDto closedAdminMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.ADMIN);
+        TeamMemberDto closedAdminMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.ADMIN);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(openTeamMembership(), closedAdminMembership);
         taskSearchFilterVo.setExcludingTeamIdList(List.of(OPEN_TEAM_ID));
 
@@ -315,7 +315,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_only_tasks_assigned_to_the_member_in_closed_team_when_member_filters_by_assignee() {
-        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.MEMBER);
+        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.MEMBER);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedTeamMembership);
         taskSearchFilterVo.setAssigneeIds(List.of(OWNER_ID));
 
@@ -328,7 +328,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_only_tasks_owned_by_and_assigned_to_the_member_in_closed_team_when_member_filters_by_both() {
-        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.MEMBER);
+        TeamMemberDto closedTeamMembership = buildMembership(MEMBER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.MEMBER);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedTeamMembership);
         taskSearchFilterVo.setOwnerIds(List.of(OWNER_ID));
         taskSearchFilterVo.setAssigneeIds(List.of(OWNER_ID));
@@ -340,7 +340,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_requested_owner_tasks_of_closed_team_for_admin() {
-        TeamMemberDto closedAdminMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.ADMIN);
+        TeamMemberDto closedAdminMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.ADMIN);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedAdminMembership);
         taskSearchFilterVo.setOwnerIds(List.of(MEMBER_ID));
 
@@ -353,7 +353,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_requested_assignee_tasks_of_closed_team_for_admin() {
-        TeamMemberDto closedAdminMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, TeamMemberRoleType.ADMIN);
+        TeamMemberDto closedAdminMembership = buildMembership(OWNER_ID, CLOSED_TEAM_ID, ProjectMemberRoleType.ADMIN);
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedAdminMembership);
         taskSearchFilterVo.setAssigneeIds(List.of(OWNER_ID));
 
@@ -375,12 +375,12 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
     }
 
     private TaskSearchFilterVo buildFilter(TeamMemberDto visibleToAllMembership, TeamMemberDto ownerAssigneeAndAdminsMembership) {
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = new EnumMap<>(TeamTaskVisibilityType.class);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = new EnumMap<>(ProjectTaskVisibilityType.class);
         if (Objects.nonNull(visibleToAllMembership)) {
-            teamMemberMap.put(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, List.of(visibleToAllMembership));
+            teamMemberMap.put(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, List.of(visibleToAllMembership));
         }
         if (Objects.nonNull(ownerAssigneeAndAdminsMembership)) {
-            teamMemberMap.put(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, List.of(ownerAssigneeAndAdminsMembership));
+            teamMemberMap.put(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, List.of(ownerAssigneeAndAdminsMembership));
         }
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         taskSearchFilterVo.setWorkspaceId(WORKSPACE_ID);
@@ -389,10 +389,10 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
     }
 
     private TeamMemberDto openTeamMembership() {
-        return buildMembership(MEMBER_ID, OPEN_TEAM_ID, TeamMemberRoleType.MEMBER);
+        return buildMembership(MEMBER_ID, OPEN_TEAM_ID, ProjectMemberRoleType.MEMBER);
     }
 
-    private TeamMemberDto buildMembership(String accountId, String teamId, TeamMemberRoleType role) {
+    private TeamMemberDto buildMembership(String accountId, String teamId, ProjectMemberRoleType role) {
         TeamMemberDto teamMemberDto = new TeamMemberDto();
         teamMemberDto.setAccountId(accountId);
         teamMemberDto.setTeamId(teamId);

@@ -2,9 +2,9 @@ package co.jinear.core.controller.team;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.team.TeamInitializeRequest;
 import co.jinear.core.model.request.team.TeamNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -70,9 +70,9 @@ class TeamControllerIT extends BaseIT {
         assertThat(teamDto.getName()).isEqualTo("Design Ops");
         assertThat(teamDto.getTag()).isEqualTo("dsg");
         assertThat(teamDto.getUsername()).isEqualTo("design-ops");
-        assertThat(teamDto.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_PROJECT_ADMIN);
-        assertThat(teamDto.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        assertThat(teamDto.getTeamState()).isEqualTo(TeamStateType.ACTIVE);
+        assertThat(teamDto.getJoinMethod()).isEqualTo(ProjectJoinMethodType.FROM_PROJECT_ADMIN);
+        assertThat(teamDto.getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        assertThat(teamDto.getTeamState()).isEqualTo(ProjectStateType.ACTIVE);
         String teamId = teamDto.getTeamId();
         Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, WORKSPACE_ID, "Design Ops");
         assertThat(storedTeam.get("project_id")).isEqualTo(teamId);
@@ -99,7 +99,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_initialize_team_that_syncs_members_with_workspace() {
         TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Everyone", "everyone", "EVR");
-        request.setJoinMethod(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
+        request.setJoinMethod(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
 
         EntityExchangeResult<TeamResponse> result = restTestClient.post()
                 .uri(TEAM_BASE_URL)
@@ -125,7 +125,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_initialize_team_with_restricted_task_visibility_on_pro_workspace() {
         TeamInitializeRequest request = buildInitializeRequest(OUTSIDER_WORKSPACE_ID, "Secret", "secret", "SCR");
-        request.setTaskVisibility(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        request.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         EntityExchangeResult<TeamResponse> result = restTestClient.post()
                 .uri(TEAM_BASE_URL)
@@ -136,7 +136,7 @@ class TeamControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
-        assertThat(result.getResponseBody().getTeamDto().getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        assertThat(result.getResponseBody().getTeamDto().getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, OUTSIDER_WORKSPACE_ID, "Secret");
         assertThat(storedTeam.get("task_visibility")).isEqualTo(1);
     }
@@ -144,7 +144,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_refuse_restricted_task_visibility_on_basic_workspace() {
         TeamInitializeRequest request = buildInitializeRequest(WORKSPACE_ID, "Secret", "secret", "SCR");
-        request.setTaskVisibility(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        request.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TEAM_BASE_URL)
@@ -303,7 +303,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_update_task_visibility_of_team_on_pro_workspace() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", OUTSIDER_TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", OUTSIDER_TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -365,7 +365,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_refuse_task_visibility_update_on_basic_workspace() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -382,7 +382,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_refuse_task_visibility_update_when_account_is_not_team_admin() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -394,7 +394,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_archive_team_when_account_is_workspace_owner() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", PRIVATE_TEAM_ID, TeamStateType.ARCHIVED)
+                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", PRIVATE_TEAM_ID, ProjectStateType.ARCHIVED)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -402,7 +402,7 @@ class TeamControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer teamState = jdbcTemplate.queryForObject("SELECT project_state FROM project WHERE project_id = ?", Integer.class, PRIVATE_TEAM_ID);
-        assertThat(teamState).isEqualTo(TeamStateType.ARCHIVED.getValue());
+        assertThat(teamState).isEqualTo(ProjectStateType.ARCHIVED.getValue());
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_TEAM_ID, "PROJECT_STATE_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
@@ -416,7 +416,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_not_write_activity_when_team_state_is_already_the_requested_state() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", ARCHIVED_TEAM_ID, TeamStateType.ARCHIVED)
+                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", ARCHIVED_TEAM_ID, ProjectStateType.ARCHIVED)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -430,7 +430,7 @@ class TeamControllerIT extends BaseIT {
     @Test
     void should_refuse_team_state_update_when_account_is_not_team_admin() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", TEAM_ID, TeamStateType.ARCHIVED)
+                .uri(TEAM_BASE_URL + "/{teamId}/team-state/{teamState}", TEAM_ID, ProjectStateType.ARCHIVED)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -438,12 +438,12 @@ class TeamControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         Integer teamState = jdbcTemplate.queryForObject("SELECT project_state FROM project WHERE project_id = ?", Integer.class, TEAM_ID);
-        assertThat(teamState).isEqualTo(TeamStateType.ACTIVE.getValue());
+        assertThat(teamState).isEqualTo(ProjectStateType.ACTIVE.getValue());
     }
 
     @Test
     void should_rename_team_when_account_is_workspace_owner() {
-        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
+        EntityExchangeResult<BaseResponse> result = updateProjectName(OWNER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(retrieveTeamName(TEAM_ID)).isEqualTo("Renamed IT");
@@ -454,7 +454,7 @@ class TeamControllerIT extends BaseIT {
         String nameOfAnotherTeam = retrieveTeamName(PRIVATE_TEAM_ID);
         String currentName = retrieveTeamName(TEAM_ID);
 
-        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, nameOfAnotherTeam);
+        EntityExchangeResult<BaseResponse> result = updateProjectName(OWNER_ACCOUNT_ID, TEAM_ID, nameOfAnotherTeam);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(TEAM_NAME_TAKEN_ERROR_CODE);
@@ -465,7 +465,7 @@ class TeamControllerIT extends BaseIT {
     void should_refuse_team_rename_when_account_is_not_team_admin() {
         String currentName = retrieveTeamName(TEAM_ID);
 
-        EntityExchangeResult<BaseResponse> result = updateTeamName(MEMBER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
+        EntityExchangeResult<BaseResponse> result = updateProjectName(MEMBER_ACCOUNT_ID, TEAM_ID, "Renamed IT");
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
@@ -475,13 +475,13 @@ class TeamControllerIT extends BaseIT {
     void should_refuse_team_rename_when_name_is_blank() {
         String currentName = retrieveTeamName(TEAM_ID);
 
-        EntityExchangeResult<BaseResponse> result = updateTeamName(OWNER_ACCOUNT_ID, TEAM_ID, " ");
+        EntityExchangeResult<BaseResponse> result = updateProjectName(OWNER_ACCOUNT_ID, TEAM_ID, " ");
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(retrieveTeamName(TEAM_ID)).isEqualTo(currentName);
     }
 
-    private EntityExchangeResult<BaseResponse> updateTeamName(String accountId, String teamId, String name) {
+    private EntityExchangeResult<BaseResponse> updateProjectName(String accountId, String teamId, String name) {
         TeamNameUpdateRequest request = new TeamNameUpdateRequest();
         request.setName(name);
         return restTestClient.put()

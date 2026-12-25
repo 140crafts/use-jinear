@@ -9,11 +9,11 @@ import co.jinear.core.model.dto.workspace.WorkspaceInvitationDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationInfoDto;
 import co.jinear.core.model.entity.workspace.WorkspaceInvitation;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceInvitationStatusType;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
 import co.jinear.core.model.vo.mail.WorkspaceInvitationMailVo;
-import co.jinear.core.model.vo.team.member.TeamMemberAddVo;
+import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
 import co.jinear.core.model.vo.workspace.InitializeWorkspaceMemberVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInvitationInitializeVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInvitationRespondVo;
@@ -23,8 +23,8 @@ import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mail.MailService;
 import co.jinear.core.service.passive.PassiveService;
-import co.jinear.core.service.team.member.TeamMemberActivityService;
-import co.jinear.core.service.team.member.TeamMemberService;
+import co.jinear.core.service.project.member.ProjectMemberActivityService;
+import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.service.token.TokenService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import co.jinear.core.system.NormalizeHelper;
@@ -54,7 +54,7 @@ public class WorkspaceInvitationOperationService {
     private final TokenService tokenService;
     private final WorkspaceInvitationRetrieveService workspaceInvitationRetrieveService;
     private final WorkspaceMemberService workspaceMemberService;
-    private final TeamMemberService teamMemberService;
+    private final ProjectMemberService projectMemberService;
     private final AccountInitializeService accountInitializeService;
     private final AccountEmailOwnershipService accountEmailOwnershipService;
     private final InitializeWorkspaceMemberVoConverter initializeWorkspaceMemberVoConverter;
@@ -62,7 +62,7 @@ public class WorkspaceInvitationOperationService {
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
     private final PassiveService passiveService;
     private final WorkspaceMemberActivityService workspaceMemberActivityService;
-    private final TeamMemberActivityService teamMemberActivityService;
+    private final ProjectMemberActivityService projectMemberActivityService;
 
     @Transactional
     public WorkspaceInvitationDto initializeInvitation(WorkspaceInvitationInitializeVo vo) {
@@ -115,9 +115,9 @@ public class WorkspaceInvitationOperationService {
         InitializeWorkspaceMemberVo initializeWorkspaceMemberVo = initializeWorkspaceMemberVoConverter.convert(invitation, accountId);
         workspaceMemberService.initializeWorkspaceMember(initializeWorkspaceMemberVo);
         workspaceMemberActivityService.initializeWorkspaceMemberJoinedActivity(accountId, sessionId, invitation.getWorkspaceId(), accountId, invitation.getForRole());
-        TeamMemberDto teamMemberDto = assignTeam(invitation, accountId);
-        teamMemberActivityService.initializeTeamMemberJoinedActivity(accountId, sessionId, teamMemberDto);
-        setPreferredTeam(invitation, accountId);
+        TeamMemberDto teamMemberDto = assignProject(invitation, accountId);
+        projectMemberActivityService.initializeProjectMemberJoinedActivity(accountId, sessionId, teamMemberDto);
+        setPreferredProject(invitation, accountId);
     }
 
     private void declineInvitation(WorkspaceInvitation invitation) {
@@ -194,17 +194,17 @@ public class WorkspaceInvitationOperationService {
         }
     }
 
-    private TeamMemberDto assignTeam(WorkspaceInvitation invitation, String accountId) {
-        TeamMemberAddVo teamMemberAddVo = new TeamMemberAddVo();
-        teamMemberAddVo.setAccountId(accountId);
-        teamMemberAddVo.setTeamId(invitation.getInitialTeamId());
-        teamMemberAddVo.setRole(TeamMemberRoleType.MEMBER);
-        return teamMemberService.addTeamMember(teamMemberAddVo);
+    private TeamMemberDto assignProject(WorkspaceInvitation invitation, String accountId) {
+        ProjectMemberAddVo projectMemberAddVo = new ProjectMemberAddVo();
+        projectMemberAddVo.setAccountId(accountId);
+        projectMemberAddVo.setTeamId(invitation.getInitialTeamId());
+        projectMemberAddVo.setRole(ProjectMemberRoleType.MEMBER);
+        return projectMemberService.addProjectMember(projectMemberAddVo);
     }
 
-    private void setPreferredTeam(WorkspaceInvitation invitation, String accountId) {
+    private void setPreferredProject(WorkspaceInvitation invitation, String accountId) {
         workspaceDisplayPreferenceService.setAccountPreferredWorkspace(accountId, invitation.getWorkspaceId());
-        workspaceDisplayPreferenceService.setAccountPreferredTeamId(accountId, invitation.getInitialTeamId());
+        workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, invitation.getInitialTeamId());
     }
 
     private void passivizeInvitation(String passiveId, WorkspaceInvitation workspaceInvitation) {

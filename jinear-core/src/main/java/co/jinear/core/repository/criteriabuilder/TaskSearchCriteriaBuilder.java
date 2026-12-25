@@ -4,7 +4,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskBoardEntry;
 import co.jinear.core.model.entity.task.TaskCollaborator;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.model.vo.task.TaskTagVo;
 import jakarta.persistence.criteria.AbstractQuery;
@@ -38,14 +38,14 @@ public class TaskSearchCriteriaBuilder {
         }
     }
 
-    public void addTeamId(String teamId, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+    public void addProjectId(String teamId, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(teamId)) {
             Predicate predicate = criteriaBuilder.equal(root.<String>get("teamId"), teamId);
             predicateList.add(predicate);
         }
     }
 
-    public void addTeamIdList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+    public void addProjectIdList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(teamIdList) && !teamIdList.isEmpty()) {
             CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("teamId"));
             teamIdList.forEach(in::value);
@@ -53,7 +53,7 @@ public class TaskSearchCriteriaBuilder {
         }
     }
 
-    public void addTeamIdNotInList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+    public void addProjectIdNotInList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(teamIdList) && !teamIdList.isEmpty()) {
             CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("teamId"));
             teamIdList.forEach(in::value);
@@ -111,10 +111,10 @@ public class TaskSearchCriteriaBuilder {
         }
     }
 
-    public void addWorkflowStateGroupList(List<TeamWorkflowStateGroup> workflowStateGroups, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+    public void addWorkflowStateGroupList(List<ProjectWorkflowStateGroup> workflowStateGroups, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(workflowStateGroups) && !workflowStateGroups.isEmpty()) {
             CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("workflowStatus").get("workflowStateGroup").as(String.class));
-            workflowStateGroups.forEach(teamWorkflowStateGroup -> in.value(teamWorkflowStateGroup.toString()));
+            workflowStateGroups.forEach(projectWorkflowStateGroup -> in.value(projectWorkflowStateGroup.toString()));
             predicateList.add(in);
         }
     }

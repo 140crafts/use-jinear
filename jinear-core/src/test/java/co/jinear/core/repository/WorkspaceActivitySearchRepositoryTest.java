@@ -4,8 +4,8 @@ import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.workspace.WorkspaceActivitySearchVo;
 import co.jinear.core.repository.criteriabuilder.WorkspaceActivityCriteriaBuilder;
@@ -111,8 +111,8 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_return_types_of_team_activities_without_task_only_for_teams_of_account() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        TeamMemberDto restrictedTeamMembership = buildMembership(RESTRICTED_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        TeamMemberDto restrictedTeamMembership = buildMembership(RESTRICTED_TEAM_ID, ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership, restrictedTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -124,7 +124,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_return_types_of_every_task_activity_of_team_where_tasks_are_visible_to_all_team_members() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -136,7 +136,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_return_types_of_only_owned_or_assigned_task_activities_to_member_of_team_with_restricted_task_visibility() {
-        TeamMemberDto restrictedTeamMembership = buildMembership(RESTRICTED_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TeamMemberDto restrictedTeamMembership = buildMembership(RESTRICTED_TEAM_ID, ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(restrictedTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -148,7 +148,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_return_types_of_every_task_activity_to_admin_of_team_with_restricted_task_visibility() {
-        TeamMemberDto restrictedTeamAdminMembership = buildMembership(RESTRICTED_TEAM_ID, TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TeamMemberDto restrictedTeamAdminMembership = buildMembership(RESTRICTED_TEAM_ID, ProjectMemberRoleType.ADMIN, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(restrictedTeamAdminMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -224,7 +224,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_row_made_passive_for_a_rollback_and_row_of_another_workspace() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -234,7 +234,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_type_from_a_later_release_and_return_each_type_one_time() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -305,7 +305,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
         return searchVo;
     }
 
-    private TeamMemberDto buildMembership(String teamId, TeamMemberRoleType role, TeamTaskVisibilityType taskVisibility) {
+    private TeamMemberDto buildMembership(String teamId, ProjectMemberRoleType role, ProjectTaskVisibilityType taskVisibility) {
         TeamDto team = new TeamDto();
         team.setTeamId(teamId);
         team.setTaskVisibility(taskVisibility);

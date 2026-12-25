@@ -7,7 +7,7 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -26,13 +26,13 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
     private static final String TEAM_ID = "team-1";
 
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     private TaskCustomFieldValueValidator validator;
 
     @BeforeEach
     void setUp() {
-        validator = new TaskCustomFieldValueValidator(teamMemberRetrieveService);
+        validator = new TaskCustomFieldValueValidator(projectMemberRetrieveService);
     }
 
     private TaskCustomFieldDto field(String fieldId, TaskCustomFieldType type) {
@@ -209,7 +209,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         people.setAllowMultipleValues(true);
         TaskCustomFieldValueVo value = value("people");
         value.setAccountIds(List.of("account-1", "outsider"));
-        Mockito.when(teamMemberRetrieveService.isAllTeamMember(List.of("account-1", "outsider"), TEAM_ID)).thenReturn(false);
+        Mockito.when(projectMemberRetrieveService.isAllProjectMember(List.of("account-1", "outsider"), TEAM_ID)).thenReturn(false);
 
         assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(people, value, TEAM_ID), "task.custom-field.value.not-team-member");
     }
@@ -230,14 +230,14 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldDto otherTeamField = field("other", TaskCustomFieldType.TEXT);
         otherTeamField.setTeamId("team-2");
 
-        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskTeam(otherTeamField, task(TEAM_ID)), "task.custom-field.not-available-in-task-team");
+        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(otherTeamField, task(TEAM_ID)), "task.custom-field.not-available-in-task-team");
     }
 
     @Test
     void should_accept_workspace_field_on_every_team_of_workspace() {
         TaskCustomFieldDto workspaceField = field("client", TaskCustomFieldType.TEXT);
 
-        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskTeam(workspaceField, task("team-2"))).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(workspaceField, task("team-2"))).doesNotThrowAnyException();
     }
 
     @Test
@@ -289,7 +289,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         people.setAllowMultipleValues(true);
         TaskCustomFieldValueVo value = value("people");
         value.setAccountIds(List.of("account-1", "account-2"));
-        Mockito.when(teamMemberRetrieveService.isAllTeamMember(List.of("account-1", "account-2"), TEAM_ID)).thenReturn(true);
+        Mockito.when(projectMemberRetrieveService.isAllProjectMember(List.of("account-1", "account-2"), TEAM_ID)).thenReturn(true);
 
         assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(people, value, TEAM_ID)).doesNotThrowAnyException();
     }
@@ -306,7 +306,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldDto otherWorkspaceField = field("other", TaskCustomFieldType.TEXT);
         otherWorkspaceField.setWorkspaceId("workspace-2");
 
-        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskTeam(otherWorkspaceField, task(TEAM_ID)), "task.custom-field.not-available-in-task-team");
+        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(otherWorkspaceField, task(TEAM_ID)), "task.custom-field.not-available-in-task-team");
     }
 
     @Test
@@ -314,7 +314,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldDto teamField = field("own", TaskCustomFieldType.TEXT);
         teamField.setTeamId(TEAM_ID);
 
-        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskTeam(teamField, task(TEAM_ID))).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(teamField, task(TEAM_ID))).doesNotThrowAnyException();
     }
 
     @Test

@@ -20,8 +20,8 @@ import co.jinear.core.service.account.AccountEmailUpdateService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.session.AccountAccessEndService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +41,7 @@ public class AdminAccountManager {
     private final AccountPasswordService accountPasswordService;
     private final AccountEmailUpdateService accountEmailUpdateService;
     private final WorkspaceMemberListingService workspaceMemberListingService;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final AccountAccessEndService accountAccessEndService;
 
     public AdminAccountListingResponse retrieveAllAccounts(Integer page) {
@@ -101,11 +101,11 @@ public class AdminAccountManager {
         return accountWorkspacesResponse;
     }
 
-    public TeamMembershipsResponse retrieveTeamMemberships(String targetAccountId) {
+    public TeamMembershipsResponse retrieveProjectMemberships(String targetAccountId) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin retrieve account team memberships has started. accountId: {}, targetAccountId: {}", accountId, targetAccountId);
+        log.info("Admin retrieve account project memberships has started. accountId: {}, targetAccountId: {}", accountId, targetAccountId);
         accountRetrieveService.retrieve(targetAccountId);
-        List<TeamMemberDto> teamMemberDtoList = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(targetAccountId);
+        List<TeamMemberDto> teamMemberDtoList = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(targetAccountId);
         TeamMembershipsResponse teamMembershipsResponse = new TeamMembershipsResponse();
         teamMembershipsResponse.setTeamMemberDtoList(teamMemberDtoList);
         return teamMembershipsResponse;

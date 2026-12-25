@@ -2,7 +2,7 @@ package co.jinear.core.controller.task;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskResponse;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
         TaskDto taskDto = result.getResponseBody().getTaskDto();
         assertThat(taskDto.getWorkflowStatusId()).isEqualTo(STARTED_STATUS_ID);
         assertThat(taskDto.getWorkflowStatus().getName()).isEqualTo("Started");
-        assertThat(taskDto.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.STARTED);
+        assertThat(taskDto.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.STARTED);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(STARTED_STATUS_ID);
         Map<String, Object> activity = jdbcTemplate.queryForMap("select old_state, new_state, performed_by from workspace_activity where task_id = ? and activity_type = 'TASK_UPDATE_WORKFLOW_STATUS'", FIRST_TASK_ID);
         assertThat(activity).containsEntry("old_state", BACKLOG_STATUS_ID);
@@ -70,7 +70,7 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(result.getResponseBody().getTaskDto().getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.COMPLETED);
+        assertThat(result.getResponseBody().getTaskDto().getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.COMPLETED);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(COMPLETED_STATUS_ID);
     }
 

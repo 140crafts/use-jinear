@@ -1,7 +1,7 @@
 package co.jinear.core.repository;
 
 import co.jinear.core.configuration.BaseJpaTest;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskCountByWorkflowStatusGroupVo;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +22,7 @@ class TaskAnalyticsRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-task-workspace";
     private static final String TEAM_ID = "jpa-task-team-open";
-    private static final List<TeamWorkflowStateGroup> OPEN_STATE_GROUPS = List.of(TeamWorkflowStateGroup.BACKLOG, TeamWorkflowStateGroup.STARTED);
+    private static final List<ProjectWorkflowStateGroup> OPEN_STATE_GROUPS = List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.STARTED);
 
     @Autowired
     private TaskAnalyticsRepository taskAnalyticsRepository;
@@ -61,7 +61,7 @@ class TaskAnalyticsRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_count_active_tasks_of_state_groups() {
-        List<TeamWorkflowStateGroup> backlogOnly = List.of(TeamWorkflowStateGroup.BACKLOG);
+        List<ProjectWorkflowStateGroup> backlogOnly = List.of(ProjectWorkflowStateGroup.BACKLOG);
 
         Long count = taskAnalyticsRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, backlogOnly);
 
@@ -75,9 +75,9 @@ class TaskAnalyticsRepositoryTest extends BaseJpaTest {
         assertThat(counts)
                 .extracting(TaskCountByWorkflowStatusGroupVo::getWorkflowStateGroup, TaskCountByWorkflowStatusGroupVo::getTaskCount)
                 .containsExactlyInAnyOrder(
-                        tuple(TeamWorkflowStateGroup.BACKLOG, 2L),
-                        tuple(TeamWorkflowStateGroup.STARTED, 1L),
-                        tuple(TeamWorkflowStateGroup.COMPLETED, 1L));
+                        tuple(ProjectWorkflowStateGroup.BACKLOG, 2L),
+                        tuple(ProjectWorkflowStateGroup.STARTED, 1L),
+                        tuple(ProjectWorkflowStateGroup.COMPLETED, 1L));
     }
 
     private ZonedDateTime atLocalTime(int year, int month, int day) {

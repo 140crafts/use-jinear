@@ -10,8 +10,8 @@ import co.jinear.core.model.vo.task.*;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.board.TaskBoardOperationService;
 import co.jinear.core.validator.common.ColorValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public class TaskBoardManager {
     private final TaskBoardOperationService taskBoardOperationService;
     private final TaskBoardAccessValidator taskBoardAccessValidator;
     private final SessionInfoService sessionInfoService;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final ColorValidator colorValidator;
     private final TaskBoardInitializeRequestConverter taskBoardInitializeRequestConverter;
     private final TaskBoardUpdateRequestConverter taskBoardUpdateRequestConverter;
@@ -33,7 +33,7 @@ public class TaskBoardManager {
     public TaskBoardResponse initializeTaskBoard(TaskBoardInitializeRequest taskBoardInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        teamAccessValidator.validateTeamAccess(currentAccountId, taskBoardInitializeRequest.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardInitializeRequest.getTeamId());
         colorValidator.validateHexColorIfPresent(taskBoardInitializeRequest.getColor());
         log.info("Initialize task board has started. currentAccountId: {}", currentAccountId);
         InitializeTaskBoardVo initializeTaskBoardVo = taskBoardInitializeRequestConverter.convert(taskBoardInitializeRequest, currentAccountId, currentAccountSessionId);
@@ -87,7 +87,7 @@ public class TaskBoardManager {
     }
 
     private void validateHasTaskBoardStateChangeAccess(TaskBoardUpdateRequest request, String currentAccountId) {
-        taskBoardAccessValidator.validateHasTaskBoardTeamAdminOrTaskBoardWorkspaceAdmin(request.getTaskBoardId(), currentAccountId);
+        taskBoardAccessValidator.validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(request.getTaskBoardId(), currentAccountId);
     }
 
     private TaskBoardResponse mapResponse(TaskBoardDto taskBoardDto) {

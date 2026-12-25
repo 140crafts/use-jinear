@@ -60,6 +60,6 @@ public class ListNotificationsTool implements McpTool {
         if (Objects.isNull(input.getTeamId())) {
             return notificationEventListingManager.retrieveNotifications(input.getWorkspaceId(), page);
         }
-        return notificationEventListingManager.retrieveTeamNotifications(input.getWorkspaceId(), input.getTeamId(), page);
+        return notificationEventListingManager.retrieveProjectNotifications(input.getWorkspaceId(), input.getTeamId(), page);
     }
 }

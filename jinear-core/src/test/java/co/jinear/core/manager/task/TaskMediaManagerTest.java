@@ -12,7 +12,7 @@ import co.jinear.core.model.dto.task.TaskMediaDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.request.media.MediaUploadUrlRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -22,15 +22,15 @@ import co.jinear.core.model.response.task.TaskMediaUploadResponse;
 import co.jinear.core.model.response.task.TaskPaginatedMediaResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.media.MediaRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.media.TaskMediaOperationService;
 import co.jinear.core.service.task.media.TaskMediaRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,15 +82,15 @@ class TaskMediaManagerTest extends BaseTest {
     @Mock
     private TaskActivityService taskActivityService;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private TaskFtsRefreshService taskFtsRefreshService;
     @Mock
     private MediaRetrieveService mediaRetrieveService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     private TaskMediaManager taskMediaManager;
 
@@ -105,11 +105,11 @@ class TaskMediaManagerTest extends BaseTest {
                 workspaceTierValidator,
                 workspaceMediaLimitQueryService,
                 taskActivityService,
-                teamAccessValidator,
-                teamRetrieveService,
+                projectAccessValidator,
+                projectRetrieveService,
                 taskFtsRefreshService,
                 mediaRetrieveService,
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
         );
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
     }
@@ -144,41 +144,41 @@ class TaskMediaManagerTest extends BaseTest {
 
     @Test
     void should_mask_related_tasks_hidden_from_viewer_in_media_of_team() {
-        TeamDto team = team(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TeamDto team = team(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         TaskMediaDto mediaOfTask = new TaskMediaDto();
         mediaOfTask.setTask(taskOfViewerWithASubtaskOfSomeoneElse());
         PageDto<TaskMediaDto> mediaPage = new PageDto<>(new PageImpl<>(List.of(mediaOfTask)));
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team);
-        when(taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, VIEWER, MediaFileUploadStatusType.COMPLETED, 0)).thenReturn(mediaPage);
-        viewerSeesOnlyTheirOwnTasksInTheTeam(teamMemberRetrieveService);
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team);
+        when(taskMediaRetrieveService.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, VIEWER, MediaFileUploadStatusType.COMPLETED, 0)).thenReturn(mediaPage);
+        viewerSeesOnlyTheirOwnTasksInTheTeam(projectMemberRetrieveService);
 
-        TaskPaginatedMediaResponse response = taskMediaManager.retrieveTaskMediaListFromTeam(TEAM_ID, 0);
+        TaskPaginatedMediaResponse response = taskMediaManager.retrieveTaskMediaListFromProject(TEAM_ID, 0);
 
         assertTheSubtaskOfSomeoneElseIsMasked(response.getData().getContent().getFirst().getTask());
-        Mockito.verify(teamAccessValidator).validateTeamAccess(VIEWER, team);
+        Mockito.verify(projectAccessValidator).validateProjectAccess(VIEWER, team);
     }
 
     @Test
     void should_list_all_media_of_team_when_tasks_are_visible_to_all_team_members() {
-        TeamDto team = team(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        TeamDto team = team(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TaskMediaDto mediaOfTask = new TaskMediaDto();
         PageDto<TaskMediaDto> mediaPage = new PageDto<>(new PageImpl<>(List.of(mediaOfTask)));
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team);
-        when(taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeam(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, 3)).thenReturn(mediaPage);
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team);
+        when(taskMediaRetrieveService.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, 3)).thenReturn(mediaPage);
 
-        TaskPaginatedMediaResponse response = taskMediaManager.retrieveTaskMediaListFromTeam(TEAM_ID, 3);
+        TaskPaginatedMediaResponse response = taskMediaManager.retrieveTaskMediaListFromProject(TEAM_ID, 3);
 
         assertThat(response.getData().getContent()).containsExactly(mediaOfTask);
-        Mockito.verify(taskMediaRetrieveService, Mockito.never()).retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt());
+        Mockito.verify(taskMediaRetrieveService, Mockito.never()).retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt());
     }
 
     @Test
     void should_throw_exception_when_listing_media_of_team_without_team_access() {
-        TeamDto team = team(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(VIEWER, team);
+        TeamDto team = team(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(VIEWER, team);
 
-        assertThatThrownBy(() -> taskMediaManager.retrieveTaskMediaListFromTeam(TEAM_ID, 0))
+        assertThatThrownBy(() -> taskMediaManager.retrieveTaskMediaListFromProject(TEAM_ID, 0))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskMediaRetrieveService);
@@ -476,7 +476,7 @@ class TaskMediaManagerTest extends BaseTest {
         return taskDto;
     }
 
-    private TeamDto team(TeamTaskVisibilityType visibility) {
+    private TeamDto team(ProjectTaskVisibilityType visibility) {
         TeamDto team = new TeamDto();
         team.setTeamId(TEAM_ID);
         team.setWorkspaceId(WORKSPACE_ID);

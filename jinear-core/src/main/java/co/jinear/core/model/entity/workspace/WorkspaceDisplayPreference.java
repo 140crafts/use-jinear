@@ -1,7 +1,7 @@
 package co.jinear.core.model.entity.workspace;
 
 import co.jinear.core.model.entity.BaseEntity;
-import co.jinear.core.model.entity.team.Team;
+import co.jinear.core.model.entity.project.Project;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,5 +40,5 @@ public class WorkspaceDisplayPreference extends BaseEntity {
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "preferred_project_id", insertable = false, updatable = false)
-    private Team team;
+    private Project team;
 }

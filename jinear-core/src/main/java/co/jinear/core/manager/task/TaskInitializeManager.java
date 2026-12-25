@@ -8,7 +8,7 @@ import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.topic.TopicDto;
-import co.jinear.core.model.enumtype.team.TeamStateType;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.request.task.TaskInitializeReminderRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
@@ -18,18 +18,18 @@ import co.jinear.core.model.vo.task.TaskInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.mention.TaskMentionService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskInitializeService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
-import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,10 +47,10 @@ import java.util.Optional;
 public class TaskInitializeManager {
 
     private final TaskInitializeService taskInitializeService;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final TaskInitializeVoConverter taskInitializeVoConverter;
     private final TaskActivityService taskActivityService;
     private final TaskBoardAccessValidator taskBoardAccessValidator;
@@ -61,7 +61,7 @@ public class TaskInitializeManager {
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
     private final TaskCustomFieldValueValidator taskCustomFieldValueValidator;
     private final TaskCustomFieldVoConverter taskCustomFieldVoConverter;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
     private final TaskAccessValidator taskAccessValidator;
     private final TaskMentionService taskMentionService;
 
@@ -70,14 +70,14 @@ public class TaskInitializeManager {
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
 
         validateWorkspaceAccess(currentAccount, taskInitializeRequest);
-        validateTeamExistenceAndState(taskInitializeRequest);
-        validateTeamAccess(currentAccount, taskInitializeRequest);
+        validateProjectExistenceAndState(taskInitializeRequest);
+        validateProjectAccess(currentAccount, taskInitializeRequest);
         validateDueDateIsAfterAssignedDate(taskInitializeRequest.getAssignedDate(), taskInitializeRequest.getDueDate());
         validateTaskBoardAccess(taskInitializeRequest, currentAccount);
-        validateParentOfSubtaskIsInSameTeamAndWorkspaceAndVisibleToCaller(taskInitializeRequest, currentAccount);
-        validateTopicAndNewTaskIsInSameTeamAndWorkspace(taskInitializeRequest);
-        validateAssigneeIsWorkspaceMemberAndTeamMember(taskInitializeRequest);
-        validateAllCollaboratorsHasTeamAndWorkspaceAccess(taskInitializeRequest);
+        validateParentOfSubtaskIsInSameProjectAndWorkspaceAndVisibleToCaller(taskInitializeRequest, currentAccount);
+        validateTopicAndNewTaskIsInSameProjectAndWorkspace(taskInitializeRequest);
+        validateAssigneeIsWorkspaceMemberAndProjectMember(taskInitializeRequest);
+        validateAllCollaboratorsHasProjectAndWorkspaceAccess(taskInitializeRequest);
         validateReminderHasItsTaskDates(taskInitializeRequest);
         validateCustomFieldValuesAndRequiredFields(taskInitializeRequest);
 
@@ -97,8 +97,8 @@ public class TaskInitializeManager {
     private void validateCustomFieldValuesAndRequiredFields(TaskInitializeRequest taskInitializeRequest) {
         List<TaskInitializeCustomFieldValueRequest> customFieldValueRequests = Optional.ofNullable(taskInitializeRequest.getCustomFieldValues()).orElseGet(List::of);
         List<TaskCustomFieldValueVo> customFieldValues = taskCustomFieldVoConverter.mapAll(customFieldValueRequests);
-        List<TaskCustomFieldDto> workspaceAndTeamFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
-        taskCustomFieldValueValidator.validateValuesAndRequiredFieldsOfNewTask(workspaceAndTeamFieldsCombined, customFieldValues, taskInitializeRequest.getTeamId());
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
+        taskCustomFieldValueValidator.validateValuesAndRequiredFieldsOfNewTask(workspaceAndProjectFieldsCombined, customFieldValues, taskInitializeRequest.getTeamId());
     }
 
     private void validateReminderHasItsTaskDates(TaskInitializeRequest taskInitializeRequest) {
@@ -114,27 +114,27 @@ public class TaskInitializeManager {
         }
     }
 
-    private void validateAllCollaboratorsHasTeamAndWorkspaceAccess(TaskInitializeRequest taskInitializeRequest) {
+    private void validateAllCollaboratorsHasProjectAndWorkspaceAccess(TaskInitializeRequest taskInitializeRequest) {
         String workspaceId = taskInitializeRequest.getWorkspaceId();
         String teamId = taskInitializeRequest.getTeamId();
         List<String> collaboratorIds = taskInitializeRequest.getCollaboratorIds();
         if (Objects.nonNull(collaboratorIds) && !collaboratorIds.isEmpty()) {
             workspaceValidator.validateAllHasAccess(collaboratorIds, workspaceId);
-            teamAccessValidator.validateAllHasTeamAccess(collaboratorIds, teamId);
+            projectAccessValidator.validateAllHasProjectAccess(collaboratorIds, teamId);
         }
     }
 
-    private void validateAssigneeIsWorkspaceMemberAndTeamMember(TaskInitializeRequest taskInitializeRequest) {
+    private void validateAssigneeIsWorkspaceMemberAndProjectMember(TaskInitializeRequest taskInitializeRequest) {
         String workspaceId = taskInitializeRequest.getWorkspaceId();
         String teamId = taskInitializeRequest.getTeamId();
         String assignedTo = taskInitializeRequest.getAssignedTo();
         if (StringUtils.isNotBlank(assignedTo)) {
             workspaceValidator.validateHasAccess(assignedTo, workspaceId);
-            teamAccessValidator.validateTeamMember(assignedTo, teamId);
+            projectAccessValidator.validateProjectMember(assignedTo, teamId);
         }
     }
 
-    private void validateTopicAndNewTaskIsInSameTeamAndWorkspace(TaskInitializeRequest taskInitializeRequest) {
+    private void validateTopicAndNewTaskIsInSameProjectAndWorkspace(TaskInitializeRequest taskInitializeRequest) {
         String topicId = taskInitializeRequest.getTopicId();
         if (Objects.nonNull(topicId)) {
             TopicDto topicDto = topicRetrieveService.retrieve(topicId);
@@ -144,7 +144,7 @@ public class TaskInitializeManager {
         }
     }
 
-    private void validateParentOfSubtaskIsInSameTeamAndWorkspaceAndVisibleToCaller(TaskInitializeRequest taskInitializeRequest, String currentAccount) {
+    private void validateParentOfSubtaskIsInSameProjectAndWorkspaceAndVisibleToCaller(TaskInitializeRequest taskInitializeRequest, String currentAccount) {
         String subTaskOf = taskInitializeRequest.getSubTaskOf();
         if (Objects.nonNull(subTaskOf)) {
             TaskDto parentTaskDto = taskRetrieveService.retrievePlain(subTaskOf);
@@ -171,12 +171,12 @@ public class TaskInitializeManager {
         workspaceValidator.validateHasAccess(accountId, taskInitializeRequest.getWorkspaceId());
     }
 
-    private void validateTeamAccess(String currentAccount, TaskInitializeRequest taskInitializeRequest) {
-        teamAccessValidator.validateTeamAccess(currentAccount, taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
+    private void validateProjectAccess(String currentAccount, TaskInitializeRequest taskInitializeRequest) {
+        projectAccessValidator.validateProjectAccess(currentAccount, taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
     }
 
-    private void validateTeamExistenceAndState(TaskInitializeRequest taskInitializeRequest) {
-        boolean existsAndActive = teamRetrieveService.checkTeamExistenceWithState(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId(), TeamStateType.ACTIVE);
+    private void validateProjectExistenceAndState(TaskInitializeRequest taskInitializeRequest) {
+        boolean existsAndActive = projectRetrieveService.checkProjectExistenceWithState(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId(), ProjectStateType.ACTIVE);
         if (Boolean.FALSE.equals(existsAndActive)) {
             throw new BusinessException();
         }
@@ -206,7 +206,7 @@ public class TaskInitializeManager {
     }
 
     private TaskResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, TaskDto taskDto) {
-        TaskDto taskWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
+        TaskDto taskWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(accountId, taskDto);
         TaskResponse taskResponse = new TaskResponse();
         taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;

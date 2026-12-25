@@ -31,12 +31,12 @@ import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.enumtype.calendar.CalendarEventSourceType;
 import co.jinear.core.model.enumtype.material.MaterialType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.reminder.RepeatType;
 import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
 import co.jinear.core.model.enumtype.task.TaskReminderType;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.mcp.view.McpCalendarEventView;
 import co.jinear.core.model.mcp.view.McpChecklistView;
@@ -185,7 +185,7 @@ class McpViewConverterTest extends BaseTest {
         team.setTag("ENG");
         TeamWorkflowStatusDto workflowStatus = new TeamWorkflowStatusDto();
         workflowStatus.setName("In progress");
-        workflowStatus.setWorkflowStateGroup(TeamWorkflowStateGroup.STARTED);
+        workflowStatus.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
         TaskDto task = new TaskDto();
         task.setTeam(team);
         task.setTeamTagNo(42);
@@ -220,7 +220,7 @@ class McpViewConverterTest extends BaseTest {
         membership.setTeamMemberId("membership-1");
         membership.setTeamId("team-1");
         membership.setAccountId("account-1");
-        membership.setRole(TeamMemberRoleType.MEMBER);
+        membership.setRole(ProjectMemberRoleType.MEMBER);
         membership.setAccount(account);
 
         McpTeamMemberView view = mcpViewConverter.teamMember(membership);

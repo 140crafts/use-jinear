@@ -2,15 +2,15 @@ package co.jinear.core.manager.workspace;
 
 import co.jinear.core.config.properties.SseProperties;
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityFilterService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,11 +46,11 @@ class WorkspaceActivitySseManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private SseProperties sseProperties;
     @Mock
-    private TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    private ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
     @Mock
     private WorkspaceActivityFilterService workspaceActivityFilterService;
 
@@ -61,11 +61,11 @@ class WorkspaceActivitySseManagerTest extends BaseTest {
         workspaceActivitySseManager = new WorkspaceActivitySseManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 sseProperties,
-                teamMembershipTeamVisibilityTypeMapConverter,
+                projectMembershipProjectVisibilityTypeMapConverter,
                 workspaceActivityFilterService,
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
         );
     }
 
@@ -77,7 +77,7 @@ class WorkspaceActivitySseManagerTest extends BaseTest {
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of(activityOnTask));
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
         when(sseProperties.getLatestActivityInterval()).thenReturn(0);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
         when(workspaceActivityFilterService.filterActivities(any(WorkspaceActivityFilterVo.class))).thenReturn(activityPage);
 
         ServerSentEvent<WorkspaceActivityListResponse> firstEvent = workspaceActivitySseManager.retrieveWorkspaceLatestActivity(WORKSPACE_ID).blockFirst(Duration.ofSeconds(5));
@@ -85,18 +85,18 @@ class WorkspaceActivitySseManagerTest extends BaseTest {
         assertThat(firstEvent).isNotNull();
         WorkspaceActivityDto latestActivity = firstEvent.data().getWorkspaceActivityDtoPageDto().getContent().getFirst();
         assertTheSubtaskOfSomeoneElseIsMasked(latestActivity.getRelatedTask());
-        verify(teamMemberRetrieveService, never()).retrieveMemberships(any(), any(), any());
+        verify(projectMemberRetrieveService, never()).retrieveMemberships(any(), any(), any());
     }
 
     @Test
     void should_emit_latest_activity_event_filtered_by_team_visibility_map() {
         List<TeamMemberDto> memberships = List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, memberships);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, memberships);
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
         when(sseProperties.getLatestActivityInterval()).thenReturn(0);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
         when(workspaceActivityFilterService.filterActivities(any(WorkspaceActivityFilterVo.class))).thenReturn(activityPage);
 
         ServerSentEvent<WorkspaceActivityListResponse> firstEvent = workspaceActivitySseManager.retrieveWorkspaceLatestActivity(WORKSPACE_ID).blockFirst(Duration.ofSeconds(5));
@@ -120,6 +120,6 @@ class WorkspaceActivitySseManagerTest extends BaseTest {
         assertThatThrownBy(() -> workspaceActivitySseManager.retrieveWorkspaceLatestActivity(WORKSPACE_ID))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(sseProperties, teamMemberRetrieveService, workspaceActivityFilterService);
+        verifyNoInteractions(sseProperties, projectMemberRetrieveService, workspaceActivityFilterService);
     }
 }

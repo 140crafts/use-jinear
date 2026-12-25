@@ -8,13 +8,13 @@ import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.workspace.WorkspaceActivityFilterRequest;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityFilterService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,7 +54,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private WorkspaceActivityFilterRequestConverter workspaceActivityFilterRequestConverter;
     @Mock
@@ -67,10 +67,10 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
         workspaceActivityFilterManager = new WorkspaceActivityFilterManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 workspaceActivityFilterRequestConverter,
                 workspaceActivityFilterService,
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
         );
     }
 
@@ -87,7 +87,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
         activityOfANewRelationToAHiddenTask.setNewTaskRelationDto(relationFromTaskOfViewerToTaskOfSomeoneElse());
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of(activityOnTask, activityWithoutTask, activityOfANewRelationToAHiddenTask));
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(membershipsOfViewer);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(membershipsOfViewer);
         when(workspaceActivityFilterRequestConverter.convert(request, membershipsOfViewer)).thenReturn(workspaceActivityFilterVo);
         when(workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo)).thenReturn(activityPage);
 
@@ -97,18 +97,18 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
         assertTheSubtaskOfSomeoneElseIsMasked(activities.getFirst().getRelatedTask());
         assertThat(activities.get(1).getRelatedTask()).isNull();
         assertOnlyTheTaskOfSomeoneElseIsMasked(activities.get(2).getNewTaskRelationDto());
-        verify(teamMemberRetrieveService, never()).retrieveMemberships(any(), any(), any());
+        verify(projectMemberRetrieveService, never()).retrieveMemberships(any(), any(), any());
     }
 
     @Test
     void should_keep_paging_information_of_filtered_activities() {
         WorkspaceActivityFilterRequest request = buildRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.GUEST));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.GUEST));
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         WorkspaceActivityDto activity = new WorkspaceActivityDto();
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of(activity), PageRequest.of(1, 1), 3);
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
         when(workspaceActivityFilterRequestConverter.convert(request, memberships)).thenReturn(workspaceActivityFilterVo);
         when(workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo)).thenReturn(activityPage);
 
@@ -123,18 +123,18 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     void should_retrieve_only_memberships_of_requested_teams() {
         List<String> teamIdList = List.of(TEAM_ID);
         WorkspaceActivityFilterRequest request = buildRequest(teamIdList);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER));
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, teamIdList)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, teamIdList)).thenReturn(memberships);
         when(workspaceActivityFilterRequestConverter.convert(request, memberships)).thenReturn(workspaceActivityFilterVo);
         when(workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo)).thenReturn(activityPage);
 
         WorkspaceActivityListResponse response = workspaceActivityFilterManager.filterActivities(request);
 
         assertThat(response.getWorkspaceActivityDtoPageDto().getContent()).isEmpty();
-        verify(teamMemberRetrieveService, never()).retrieveAllTeamMembershipsOfAnAccount(any(), any());
+        verify(projectMemberRetrieveService, never()).retrieveAllProjectMembershipsOfAnAccount(any(), any());
         verify(workspaceValidator).validateHasAccess(VIEWER, WORKSPACE_ID);
     }
 
@@ -142,9 +142,9 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     void should_throw_exception_when_account_is_not_member_of_every_requested_team() {
         List<String> teamIdList = List.of(TEAM_ID, OTHER_TEAM_ID);
         WorkspaceActivityFilterRequest request = buildRequest(teamIdList);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER));
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, teamIdList)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, teamIdList)).thenReturn(memberships);
 
         assertThatThrownBy(() -> workspaceActivityFilterManager.filterActivities(request))
                 .isInstanceOf(NoAccessException.class);
@@ -160,7 +160,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
         assertThatThrownBy(() -> workspaceActivityFilterManager.filterActivities(request))
                 .isInstanceOf(NotValidException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService, workspaceActivityFilterService);
+        verifyNoInteractions(projectMemberRetrieveService, workspaceActivityFilterService);
     }
 
     @Test
@@ -172,15 +172,15 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
         assertThatThrownBy(() -> workspaceActivityFilterManager.filterActivities(request))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService, workspaceActivityFilterService);
+        verifyNoInteractions(projectMemberRetrieveService, workspaceActivityFilterService);
     }
 
     @Test
     void should_throw_exception_when_guest_is_in_team_with_restricted_task_visibility() {
         WorkspaceActivityFilterRequest request = buildRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, TeamMemberRoleType.GUEST));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.GUEST));
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
 
         assertThatThrownBy(() -> workspaceActivityFilterManager.filterActivities(request))
                 .isInstanceOf(NoAccessException.class);
@@ -189,14 +189,14 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = TeamMemberRoleType.class, names = {"ADMIN", "MEMBER"})
-    void should_filter_activities_when_admin_or_member_is_in_team_with_restricted_task_visibility(TeamMemberRoleType role) {
+    @EnumSource(value = ProjectMemberRoleType.class, names = {"ADMIN", "MEMBER"})
+    void should_filter_activities_when_admin_or_member_is_in_team_with_restricted_task_visibility(ProjectMemberRoleType role) {
         WorkspaceActivityFilterRequest request = buildRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, role));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, role));
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(memberships);
         when(workspaceActivityFilterRequestConverter.convert(request, memberships)).thenReturn(workspaceActivityFilterVo);
         when(workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo)).thenReturn(activityPage);
 
@@ -212,7 +212,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
         return request;
     }
 
-    private TeamMemberDto buildMembership(String teamId, TeamTaskVisibilityType taskVisibility, TeamMemberRoleType role) {
+    private TeamMemberDto buildMembership(String teamId, ProjectTaskVisibilityType taskVisibility, ProjectMemberRoleType role) {
         TeamDto teamDto = new TeamDto();
         teamDto.setTeamId(teamId);
         teamDto.setTaskVisibility(taskVisibility);

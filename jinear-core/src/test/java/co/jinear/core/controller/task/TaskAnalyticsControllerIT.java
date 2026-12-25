@@ -2,7 +2,7 @@ package co.jinear.core.controller.task;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.task.TaskAnalyticNumbersDto;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskNumbersResponse;
 import org.junit.jupiter.api.Test;
@@ -45,9 +45,9 @@ class TaskAnalyticsControllerIT extends BaseIT {
         assertThat(taskAnalyticNumbersDto.getTotalClosedTaskCount()).isEqualTo(1L);
         assertThat(taskAnalyticNumbersDto.getTotalTaskCount()).isEqualTo(4L);
         assertThat(taskAnalyticNumbersDto.getStatusCounts()).containsExactlyInAnyOrderEntriesOf(Map.of(
-                TeamWorkflowStateGroup.BACKLOG, 2L,
-                TeamWorkflowStateGroup.STARTED, 1L,
-                TeamWorkflowStateGroup.COMPLETED, 1L));
+                ProjectWorkflowStateGroup.BACKLOG, 2L,
+                ProjectWorkflowStateGroup.STARTED, 1L,
+                ProjectWorkflowStateGroup.COMPLETED, 1L));
     }
 
     @Test
@@ -62,7 +62,7 @@ class TaskAnalyticsControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskAnalyticNumbersDto taskAnalyticNumbersDto = result.getResponseBody().getTaskAnalyticNumbersDto();
         assertThat(taskAnalyticNumbersDto.getTotalTaskCount()).isEqualTo(1L);
-        assertThat(taskAnalyticNumbersDto.getStatusCounts()).containsExactlyInAnyOrderEntriesOf(Map.of(TeamWorkflowStateGroup.BACKLOG, 1L));
+        assertThat(taskAnalyticNumbersDto.getStatusCounts()).containsExactlyInAnyOrderEntriesOf(Map.of(ProjectWorkflowStateGroup.BACKLOG, 1L));
     }
 
     @Test

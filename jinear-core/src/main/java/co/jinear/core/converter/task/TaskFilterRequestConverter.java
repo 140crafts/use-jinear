@@ -1,6 +1,6 @@
 package co.jinear.core.converter.task;
 
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
@@ -14,12 +14,12 @@ import java.util.List;
 public abstract class TaskFilterRequestConverter {
 
     @Autowired
-    protected TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    protected ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
 
     @Autowired
     protected TaskTagVoConverter taskTagVoConverter;
 
-    @Mapping(target = "teamMemberMap", expression = "java(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships))")
+    @Mapping(target = "teamMemberMap", expression = "java(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships))")
     @Mapping(target = "taskTags", expression = "java(taskTagVoConverter.convert(taskFilterRequest.getTaskTags(), memberships))")
     public abstract TaskSearchFilterVo convert(TaskFilterRequest taskFilterRequest, List<TeamMemberDto> memberships);
 }

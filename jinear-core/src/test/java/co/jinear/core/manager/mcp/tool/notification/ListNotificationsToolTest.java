@@ -64,7 +64,7 @@ class ListNotificationsToolTest extends BaseTest {
     void should_use_the_team_listing_when_a_team_is_given() {
         NotificationEventListingResponse response = new NotificationEventListingResponse();
         response.setEventDtoPage(new PageDto<>(Page.empty()));
-        when(notificationEventListingManager.retrieveTeamNotifications(WORKSPACE_ID, TEAM_ID, 0)).thenReturn(response);
+        when(notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, TEAM_ID, 0)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"workspace-1","teamId":"team-1"}
@@ -72,7 +72,7 @@ class ListNotificationsToolTest extends BaseTest {
 
         listNotificationsTool.call(context, arguments);
 
-        verify(notificationEventListingManager).retrieveTeamNotifications(WORKSPACE_ID, TEAM_ID, 0);
+        verify(notificationEventListingManager).retrieveProjectNotifications(WORKSPACE_ID, TEAM_ID, 0);
         verify(notificationEventListingManager, never()).retrieveNotifications(anyString(), anyInt());
         assertThat(context.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
     }
@@ -98,7 +98,7 @@ class ListNotificationsToolTest extends BaseTest {
 
         McpToolResult result = listNotificationsTool.call(context, arguments);
 
-        verify(notificationEventListingManager, never()).retrieveTeamNotifications(anyString(), anyString(), anyInt());
+        verify(notificationEventListingManager, never()).retrieveProjectNotifications(anyString(), anyString(), anyInt());
         McpPageView<McpNotificationView> view = (McpPageView<McpNotificationView>) result.getStructuredContent();
         McpNotificationView notification = view.getItems().getFirst();
         assertThat(notification.getNotificationId()).isEqualTo("notification-1");

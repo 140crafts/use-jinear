@@ -1,7 +1,7 @@
 package co.jinear.core.model.dto.workspace;
 
 import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,5 +23,5 @@ public class WorkspaceDisplayPreferenceDto {
     @Nullable
     private WorkspaceAccountRoleType workspaceRole;
     @Nullable
-    private TeamMemberRoleType teamRole;
+    private ProjectMemberRoleType teamRole;
 }

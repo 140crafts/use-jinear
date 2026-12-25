@@ -6,7 +6,7 @@ import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceInvitationListingService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
@@ -25,7 +25,7 @@ public class WorkspaceTierValidator {
 
     private static final Long BASIC_TIER_MAX_MEMBER_COUNT = 2L;
 
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final WorkspaceRetrieveService workspaceRetrieveService;
     private final WorkspaceMemberListingService workspaceMemberListingService;
     private final WorkspaceInvitationListingService workspaceInvitationListingService;
@@ -81,19 +81,19 @@ public class WorkspaceTierValidator {
         }
     }
 
-    public void validateTeamsWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(String teamId) {
-        log.info("Validate team's workspace has advanced team task visibility access has started. teamId: {}", teamId);
-        TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
-        validateWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(teamDto.getWorkspaceId());
+    public void validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(String teamId) {
+        log.info("Validate project's workspace has advanced project task visibility access has started. teamId: {}", teamId);
+        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
+        validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(teamDto.getWorkspaceId());
     }
 
-    public void validateWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(String workspaceId) {
-        log.info("Validate workspace has advanced team task visibility access has started. workspaceId: {}", workspaceId);
+    public void validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(String workspaceId) {
+        log.info("Validate workspace has advanced project task visibility access has started. workspaceId: {}", workspaceId);
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithId(workspaceId);
-        validateWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(workspaceDto);
+        validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(workspaceDto);
     }
 
-    public void validateWorkspaceHasAdvancedTeamTaskVisibilityTypesAccess(WorkspaceDto workspaceDto) {
+    public void validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(WorkspaceDto workspaceDto) {
         if (WorkspaceTier.BASIC.equals(workspaceDto.getTier())) {
             throw new WorkspaceExceedsTierLimitsException();
         }

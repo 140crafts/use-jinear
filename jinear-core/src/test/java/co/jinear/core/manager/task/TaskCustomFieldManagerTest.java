@@ -20,15 +20,15 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldOptionVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldUpdateVo;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldActivityService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldOptionService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldService;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldDefinitionValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,13 +58,13 @@ class TaskCustomFieldManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private TaskCustomFieldAccessValidator taskCustomFieldAccessValidator;
     @Mock
     private TaskCustomFieldDefinitionValidator taskCustomFieldDefinitionValidator;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
     @Mock
@@ -85,10 +85,10 @@ class TaskCustomFieldManagerTest extends BaseTest {
         manager = new TaskCustomFieldManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 taskCustomFieldAccessValidator,
                 taskCustomFieldDefinitionValidator,
-                teamRetrieveService,
+                projectRetrieveService,
                 taskCustomFieldRetrieveService,
                 taskCustomFieldService,
                 taskCustomFieldOptionRetrieveService,
@@ -103,25 +103,25 @@ class TaskCustomFieldManagerTest extends BaseTest {
     void should_list_workspace_and_team_fields_combined_after_team_access_is_validated() {
         TeamDto teamDto = team();
         TaskCustomFieldDto fieldDto = field();
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(fieldDto));
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(fieldDto));
 
-        TaskCustomFieldListingResponse response = manager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(TEAM_ID);
+        TaskCustomFieldListingResponse response = manager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(TEAM_ID);
 
         assertThat(response.getTaskCustomFieldDtoList()).containsExactly(fieldDto);
-        InOrder inOrder = Mockito.inOrder(teamRetrieveService, teamAccessValidator, taskCustomFieldRetrieveService);
-        inOrder.verify(teamRetrieveService).retrieveTeam(TEAM_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, teamDto);
-        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        InOrder inOrder = Mockito.inOrder(projectRetrieveService, projectAccessValidator, taskCustomFieldRetrieveService);
+        inOrder.verify(projectRetrieveService).retrieveProject(TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, teamDto);
+        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
     }
 
     @Test
     void should_throw_exception_when_listing_combined_fields_without_team_access() {
         TeamDto teamDto = team();
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, teamDto);
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, teamDto);
 
-        assertThatThrownBy(() -> manager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(TEAM_ID))
+        assertThatThrownBy(() -> manager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(TEAM_ID))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskCustomFieldRetrieveService);
@@ -200,11 +200,11 @@ class TaskCustomFieldManagerTest extends BaseTest {
         TaskCustomFieldInitializeVo vo = new TaskCustomFieldInitializeVo();
         TaskCustomFieldDto fieldDto = field();
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team());
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
         when(taskCustomFieldVoConverter.map(request, WORKSPACE_ID, TEAM_ID)).thenReturn(vo);
         when(taskCustomFieldService.initializeFieldWithOptions(vo)).thenReturn(fieldDto);
 
-        TaskCustomFieldResponse response = manager.initializeTeamOwnField(TEAM_ID, request);
+        TaskCustomFieldResponse response = manager.initializeProjectOwnField(TEAM_ID, request);
 
         assertThat(response.getTaskCustomFieldDto()).isSameAs(fieldDto);
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
@@ -215,10 +215,10 @@ class TaskCustomFieldManagerTest extends BaseTest {
     @Test
     void should_throw_exception_when_initializing_team_own_field_without_definition_access() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team());
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
         doThrow(new NoAccessException()).when(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
 
-        assertThatThrownBy(() -> manager.initializeTeamOwnField(TEAM_ID, request))
+        assertThatThrownBy(() -> manager.initializeProjectOwnField(TEAM_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskCustomFieldService);
@@ -295,7 +295,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(taskCustomFieldAccessValidator, taskCustomFieldService, taskCustomFieldActivityService);
         inOrder.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, null);
-        inOrder.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, null, List.of("b", "a"));
+        inOrder.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, null, List.of("b", "a"));
         inOrder.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOrderChangedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, null);
     }
 
@@ -315,23 +315,23 @@ class TaskCustomFieldManagerTest extends BaseTest {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
         request.setOrderedTaskCustomFieldIds(List.of("b", "a"));
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team());
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
 
-        BaseResponse response = manager.reorderTeamOwnFields(TEAM_ID, request);
+        BaseResponse response = manager.reorderProjectOwnFields(TEAM_ID, request);
 
         assertThat(response).isNotNull();
         Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
-        Mockito.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrTeamScope(WORKSPACE_ID, TEAM_ID, List.of("b", "a"));
+        Mockito.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of("b", "a"));
         Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOrderChangedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, TEAM_ID);
     }
 
     @Test
     void should_throw_exception_when_reordering_team_own_fields_without_definition_access() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
-        when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team());
+        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
         doThrow(new NoAccessException()).when(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
 
-        assertThatThrownBy(() -> manager.reorderTeamOwnFields(TEAM_ID, request))
+        assertThatThrownBy(() -> manager.reorderProjectOwnFields(TEAM_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskCustomFieldService);

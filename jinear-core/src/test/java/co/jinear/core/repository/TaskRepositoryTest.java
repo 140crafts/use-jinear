@@ -3,7 +3,7 @@ package co.jinear.core.repository;
 import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskRelation;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.AfterEach;
@@ -49,7 +49,7 @@ class TaskRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_team_tasks_of_state_groups_oldest_first_page_by_page() {
-        List<TeamWorkflowStateGroup> workflowStateGroups = List.of(TeamWorkflowStateGroup.BACKLOG, TeamWorkflowStateGroup.STARTED);
+        List<ProjectWorkflowStateGroup> workflowStateGroups = List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.STARTED);
         PageRequest firstPageRequest = PageRequest.of(0, 2);
 
         Page<Task> firstPage = taskRepository.findAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(

@@ -44,7 +44,7 @@ public interface TaskMediaRepository extends JpaRepository<Media, String> {
              media.uploadStatus = :uploadStatus
              order by media.createdDate
             """)
-    Page<TaskMediaVo> retrieveAllFromWorkspaceAndTeam(@Param("workspaceId") String workspaceId,
+    Page<TaskMediaVo> retrieveAllFromWorkspaceAndProject(@Param("workspaceId") String workspaceId,
                                                       @Param("teamId") String teamId,
                                                       @Param("uploadStatus") MediaFileUploadStatusType uploadStatus,
                                                       Pageable pageable);
@@ -62,7 +62,7 @@ public interface TaskMediaRepository extends JpaRepository<Media, String> {
              (task.ownerId = :requestingAccountId or task.assignedTo = :requestingAccountId)
              order by media.createdDate
             """)
-    Page<TaskMediaVo> retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(@Param("workspaceId") String workspaceId,
+    Page<TaskMediaVo> retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(@Param("workspaceId") String workspaceId,
                                                                         @Param("teamId") String teamId,
                                                                         @Param("requestingAccountId") String requestingAccountId,
                                                                         @Param("uploadStatus") MediaFileUploadStatusType uploadStatus,

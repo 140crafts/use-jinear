@@ -83,10 +83,10 @@ class TaskCustomFieldRepositoryTest extends BaseJpaTest {
     @Test
     void should_count_active_fields_of_workspace_and_team_scope() {
         long workspaceCount = taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNull(WORKSPACE_ID);
-        long teamCount = taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID);
+        long projectCount = taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID);
 
         assertThat(workspaceCount).isEqualTo(2L);
-        assertThat(teamCount).isEqualTo(2L);
+        assertThat(projectCount).isEqualTo(2L);
     }
 
     @Test

@@ -18,8 +18,8 @@ import co.jinear.core.model.request.telemetry.InstanceUsageReportRequest;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.management.InstanceInfoService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.TaskRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.telemetry.TelemetryApiClient;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,7 +54,7 @@ class InstanceReportSendManagerTest extends BaseTest {
     @Mock
     private WorkspaceRetrieveService workspaceRetrieveService;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private TaskRetrieveService taskRetrieveService;
     @Mock
@@ -96,7 +96,7 @@ class InstanceReportSendManagerTest extends BaseTest {
                 instanceFlagService,
                 accountRetrieveService,
                 workspaceRetrieveService,
-                teamRetrieveService,
+                projectRetrieveService,
                 taskRetrieveService,
                 telemetryApiClient
         );
@@ -150,7 +150,7 @@ class InstanceReportSendManagerTest extends BaseTest {
         assertThat(sent.getVersion()).isEqualTo(RELEASE_VERSION);
         assertThat(sent.getUsage()).isNull();
         verify(instanceInfoService).recordCheck(LATEST_VERSION);
-        verifyNoInteractions(instanceFlagService, accountRetrieveService, workspaceRetrieveService, teamRetrieveService, taskRetrieveService);
+        verifyNoInteractions(instanceFlagService, accountRetrieveService, workspaceRetrieveService, projectRetrieveService, taskRetrieveService);
     }
 
     @Test
@@ -247,7 +247,7 @@ class InstanceReportSendManagerTest extends BaseTest {
         when(instanceFlagService.retrieveAll()).thenReturn(flags);
         when(accountRetrieveService.approximateActiveAccounts()).thenReturn(SizeBucket.TWO_TO_FIVE);
         when(workspaceRetrieveService.approximateActiveWorkspaces()).thenReturn(SizeBucket.ONE);
-        when(teamRetrieveService.approximateActiveTeams()).thenReturn(SizeBucket.TWENTY_SIX_TO_HUNDRED);
+        when(projectRetrieveService.approximateActiveProjects()).thenReturn(SizeBucket.TWENTY_SIX_TO_HUNDRED);
         when(taskRetrieveService.approximateTasksCreatedAfter(any(Date.class))).thenReturn(SizeBucket.ZERO);
         when(instanceInfoService.retrieveDatabaseMajorVersion()).thenReturn("16");
     }

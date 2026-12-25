@@ -1,7 +1,7 @@
 package co.jinear.core.repository;
 
 import co.jinear.core.model.entity.task.Task;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,7 +16,7 @@ public interface TaskRepository extends JpaRepository<Task, String> {
 
     Optional<Task> findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(String workspaceId, String teamId, Integer teamTagNo);
 
-    Page<Task> findAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(String workspaceId, String teamId, List<TeamWorkflowStateGroup> workflowStateGroups, Pageable pageable);
+    Page<Task> findAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(String workspaceId, String teamId, List<ProjectWorkflowStateGroup> workflowStateGroups, Pageable pageable);
 
     Long countAllByCreatedDateAfterAndPassiveIdIsNull(Date createdDate);
 }

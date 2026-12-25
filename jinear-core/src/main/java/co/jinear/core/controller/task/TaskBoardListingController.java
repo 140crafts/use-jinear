@@ -16,10 +16,10 @@ public class TaskBoardListingController {
 
     @GetMapping("/{workspaceId}/team/{teamId}")
     @ResponseStatus(HttpStatus.OK)
-    public TaskBoardListingPaginatedResponse retrieveAllByTeam(@PathVariable String workspaceId,
+    public TaskBoardListingPaginatedResponse retrieveAllByProject(@PathVariable String workspaceId,
                                                                @PathVariable String teamId,
                                                                @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return taskBoardListingManager.retrieveAllByTeam(workspaceId, teamId, page);
+        return taskBoardListingManager.retrieveAllByProject(workspaceId, teamId, page);
     }
 
     @GetMapping("/{workspaceId}/filter")
@@ -32,11 +32,11 @@ public class TaskBoardListingController {
 
     @GetMapping("/{workspaceId}/team/{teamId}/filter")
     @ResponseStatus(HttpStatus.OK)
-    public TaskBoardListingPaginatedResponse filterAllByTeamAndName(@PathVariable String workspaceId,
+    public TaskBoardListingPaginatedResponse filterAllByProjectAndName(@PathVariable String workspaceId,
                                                                     @PathVariable String teamId,
                                                                     @RequestParam(required = false, defaultValue = "") String name,
                                                                     @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return taskBoardListingManager.filterAllByTeamAndName(workspaceId, teamId, name, page);
+        return taskBoardListingManager.filterAllByProjectAndName(workspaceId, teamId, name, page);
     }
 
     @GetMapping("/related-with-task/{taskId}")

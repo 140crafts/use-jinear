@@ -9,24 +9,24 @@ import co.jinear.core.model.dto.workspace.WorkspaceSettingDto;
 import co.jinear.core.model.entity.workspace.Workspace;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.notebook.NotebookVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamJoinMethodType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
-import co.jinear.core.model.enumtype.team.TeamVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectVisibilityType;
 import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceJoinType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.enumtype.workspace.WorkspaceVisibilityType;
 import co.jinear.core.model.vo.notebook.NotebookInitializeVo;
-import co.jinear.core.model.vo.team.TeamInitializeVo;
+import co.jinear.core.model.vo.project.ProjectInitializeVo;
 import co.jinear.core.model.vo.username.InitializeUsernameVo;
 import co.jinear.core.model.vo.workspace.InitializeWorkspaceMemberVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInitializeVo;
 import co.jinear.core.model.vo.workspace.WorkspaceSettingsInitializeVo;
 import co.jinear.core.repository.WorkspaceRepository;
 import co.jinear.core.service.note.notebook.NotebookOperationService;
+import co.jinear.core.service.project.ProjectInitializeService;
 import co.jinear.core.service.slack.SlackService;
-import co.jinear.core.service.team.TeamInitializeService;
 import co.jinear.core.service.username.UsernameService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberService;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +62,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
     @Mock
     private WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
     @Mock
-    private TeamInitializeService teamInitializeService;
+    private ProjectInitializeService projectInitializeService;
     @Mock
     private NotebookOperationService notebookOperationService;
     @Mock
@@ -80,7 +80,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
                 workspaceSettingService,
                 workspaceMemberService,
                 workspaceDisplayPreferenceService,
-                teamInitializeService,
+                projectInitializeService,
                 notebookOperationService,
                 slackService,
                 genericJinearProperties
@@ -95,7 +95,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         when(workspaceRepository.saveAndFlush(any(Workspace.class))).thenReturn(buildSavedWorkspace(WorkspaceTier.BASIC));
         when(usernameService.assignUsername(any(InitializeUsernameVo.class))).thenReturn(buildUsername());
         when(workspaceSettingService.initializeWorkspaceSettings(any(WorkspaceSettingsInitializeVo.class))).thenReturn(workspaceSettingDto);
-        when(teamInitializeService.initializeTeam(any(TeamInitializeVo.class))).thenReturn(buildInitialTeam());
+        when(projectInitializeService.initializeProject(any(ProjectInitializeVo.class))).thenReturn(buildInitialTeam());
 
         WorkspaceDto workspaceDto = workspaceInitializeService.initializeWorkspace(workspaceInitializeVo);
 
@@ -119,7 +119,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         when(genericJinearProperties.getRemovePricing()).thenReturn(Boolean.TRUE);
         when(workspaceRepository.saveAndFlush(any(Workspace.class))).thenReturn(buildSavedWorkspace(WorkspaceTier.PRO));
         when(usernameService.assignUsername(any(InitializeUsernameVo.class))).thenReturn(buildUsername());
-        when(teamInitializeService.initializeTeam(any(TeamInitializeVo.class))).thenReturn(buildInitialTeam());
+        when(projectInitializeService.initializeProject(any(ProjectInitializeVo.class))).thenReturn(buildInitialTeam());
 
         WorkspaceDto workspaceDto = workspaceInitializeService.initializeWorkspace(workspaceInitializeVo);
 
@@ -185,18 +185,18 @@ class WorkspaceInitializeServiceTest extends BaseTest {
 
         workspaceInitializeService.initializeWorkspace(workspaceInitializeVo);
 
-        ArgumentCaptor<TeamInitializeVo> teamCaptor = ArgumentCaptor.forClass(TeamInitializeVo.class);
-        verify(teamInitializeService).initializeTeam(teamCaptor.capture());
-        TeamInitializeVo teamInitializeVo = teamCaptor.getValue();
-        assertThat(teamInitializeVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(teamInitializeVo.getName()).isEqualTo(TITLE);
-        assertThat(teamInitializeVo.getTag()).isEqualTo("acm");
-        assertThat(teamInitializeVo.getUsername()).isEqualTo("acm");
-        assertThat(teamInitializeVo.getVisibility()).isEqualTo(TeamVisibilityType.VISIBLE);
-        assertThat(teamInitializeVo.getJoinMethod()).isEqualTo(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
-        assertThat(teamInitializeVo.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        assertThat(teamInitializeVo.getLocale()).isEqualTo(LocaleType.TR);
-        assertThat(teamInitializeVo.getInitializedBy()).isEqualTo(OWNER_ID);
+        ArgumentCaptor<ProjectInitializeVo> teamCaptor = ArgumentCaptor.forClass(ProjectInitializeVo.class);
+        verify(projectInitializeService).initializeProject(teamCaptor.capture());
+        ProjectInitializeVo projectInitializeVo = teamCaptor.getValue();
+        assertThat(projectInitializeVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
+        assertThat(projectInitializeVo.getName()).isEqualTo(TITLE);
+        assertThat(projectInitializeVo.getTag()).isEqualTo("acm");
+        assertThat(projectInitializeVo.getUsername()).isEqualTo("acm");
+        assertThat(projectInitializeVo.getVisibility()).isEqualTo(ProjectVisibilityType.VISIBLE);
+        assertThat(projectInitializeVo.getJoinMethod()).isEqualTo(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
+        assertThat(projectInitializeVo.getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        assertThat(projectInitializeVo.getLocale()).isEqualTo(LocaleType.TR);
+        assertThat(projectInitializeVo.getInitializedBy()).isEqualTo(OWNER_ID);
     }
 
     @Test
@@ -207,12 +207,12 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         when(genericJinearProperties.getRemovePricing()).thenReturn(Boolean.FALSE);
         when(workspaceRepository.saveAndFlush(any(Workspace.class))).thenReturn(savedWorkspace);
         when(usernameService.assignUsername(any(InitializeUsernameVo.class))).thenReturn(buildUsername());
-        when(teamInitializeService.initializeTeam(any(TeamInitializeVo.class))).thenReturn(buildInitialTeam());
+        when(projectInitializeService.initializeProject(any(ProjectInitializeVo.class))).thenReturn(buildInitialTeam());
 
         workspaceInitializeService.initializeWorkspace(workspaceInitializeVo);
 
-        ArgumentCaptor<TeamInitializeVo> teamCaptor = ArgumentCaptor.forClass(TeamInitializeVo.class);
-        verify(teamInitializeService).initializeTeam(teamCaptor.capture());
+        ArgumentCaptor<ProjectInitializeVo> teamCaptor = ArgumentCaptor.forClass(ProjectInitializeVo.class);
+        verify(projectInitializeService).initializeProject(teamCaptor.capture());
         assertThat(teamCaptor.getValue().getTag()).isEqualTo("ab");
         assertThat(teamCaptor.getValue().getUsername()).isEqualTo("ab");
     }
@@ -234,7 +234,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         assertThat(notebookInitializeVo.getVisibility()).isEqualTo(NotebookVisibilityType.PUBLIC_WITHIN_WORKSPACE);
         InOrder inOrder = Mockito.inOrder(workspaceDisplayPreferenceService, slackService);
         inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredWorkspace(OWNER_ID, WORKSPACE_ID);
-        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredTeamId(OWNER_ID, TEAM_ID);
+        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(OWNER_ID, TEAM_ID);
         inOrder.verify(slackService).sendEventMessage("New Workspace with username: " + ASSIGNED_USERNAME);
     }
 
@@ -242,7 +242,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         when(genericJinearProperties.getRemovePricing()).thenReturn(Boolean.FALSE);
         when(workspaceRepository.saveAndFlush(any(Workspace.class))).thenReturn(buildSavedWorkspace(WorkspaceTier.BASIC));
         when(usernameService.assignUsername(any(InitializeUsernameVo.class))).thenReturn(buildUsername());
-        when(teamInitializeService.initializeTeam(any(TeamInitializeVo.class))).thenReturn(buildInitialTeam());
+        when(projectInitializeService.initializeProject(any(ProjectInitializeVo.class))).thenReturn(buildInitialTeam());
     }
 
     private WorkspaceInitializeVo buildInitializeVo(Boolean appendRandomStrOnCollision) {

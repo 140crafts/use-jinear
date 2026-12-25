@@ -17,9 +17,9 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.media.MediaValidator;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.workspace.*;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -38,12 +38,12 @@ public class WorkspaceManager {
 
     private final WorkspaceInitializeService workspaceInitializeService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final WorkspaceRetrieveService workspaceRetrieveService;
     private final SessionInfoService sessionInfoService;
     private final MediaRetrieveService mediaRetrieveService;
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final WorkspaceInitializeVoConverter workspaceInitializeVoConverter;
     private final MediaValidator mediaValidator;
     private final WorkspaceMediaService workspaceMediaService;
@@ -111,11 +111,11 @@ public class WorkspaceManager {
         return mapResponse(workspaceDisplayPreferenceDto);
     }
 
-    public WorkspaceDisplayPreferenceResponse updatePreferredTeam(String teamId) {
+    public WorkspaceDisplayPreferenceResponse updatePreferredProject(String teamId) {
         String accountId = sessionInfoService.currentAccountId();
-        teamAccessValidator.validateTeamAccess(accountId, teamId);
-        log.info("Update preferred team has started. teamId: {}, accountId: {}", teamId, accountId);
-        WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceService.setAccountPreferredTeamId(accountId, teamId);
+        projectAccessValidator.validateProjectAccess(accountId, teamId);
+        log.info("Update preferred project has started. teamId: {}, accountId: {}", teamId, accountId);
+        WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, teamId);
         return mapResponse(workspaceDisplayPreferenceDto);
     }
 
@@ -125,11 +125,11 @@ public class WorkspaceManager {
         return updatePreferredWorkspace(workspaceDto.getWorkspaceId());
     }
 
-    public WorkspaceDisplayPreferenceResponse updatePreferredTeamWithUsername(String workspaceUsername, String teamUsername) {
-        log.info("Update preferred team with username has started. workspaceUsername: {}, teamUsername: {}", workspaceUsername, teamUsername);
+    public WorkspaceDisplayPreferenceResponse updatePreferredProjectWithUsername(String workspaceUsername, String teamUsername) {
+        log.info("Update preferred project with username has started. workspaceUsername: {}, teamUsername: {}", workspaceUsername, teamUsername);
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithUsername(workspaceUsername);
-        TeamDto teamDto = teamRetrieveService.retrieveActiveTeamByUsername(teamUsername, workspaceDto.getWorkspaceId());
-        return updatePreferredTeam(teamDto.getTeamId());
+        TeamDto teamDto = projectRetrieveService.retrieveActiveProjectByUsername(teamUsername, workspaceDto.getWorkspaceId());
+        return updatePreferredProject(teamDto.getTeamId());
     }
 
     public BaseResponse updateTitle(String workspaceId, WorkspaceTitleUpdateRequest workspaceTitleUpdateRequest) {

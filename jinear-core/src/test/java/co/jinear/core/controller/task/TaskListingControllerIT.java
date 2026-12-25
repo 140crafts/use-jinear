@@ -3,7 +3,7 @@ package co.jinear.core.controller.task;
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.response.BaseResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -118,7 +118,7 @@ class TaskListingControllerIT extends BaseIT {
     void should_filter_tasks_by_team_and_workflow_state_group() {
         TaskFilterRequest request = buildRequest();
         request.setTeamIdList(List.of(TEAM_ID));
-        request.setWorkflowStateGroups(List.of(TeamWorkflowStateGroup.BACKLOG));
+        request.setWorkflowStateGroups(List.of(ProjectWorkflowStateGroup.BACKLOG));
 
         EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
 

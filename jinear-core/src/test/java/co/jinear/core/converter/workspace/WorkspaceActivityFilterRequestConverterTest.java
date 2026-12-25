@@ -1,9 +1,9 @@
 package co.jinear.core.converter.workspace;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.converter.team.TeamMembershipTeamVisibilityTypeMapConverter;
+import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.workspace.WorkspaceActivityFilterRequest;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,14 +24,14 @@ class WorkspaceActivityFilterRequestConverterTest extends BaseTest {
     private static final int SIZE = 10;
 
     @Mock
-    private TeamMembershipTeamVisibilityTypeMapConverter teamMembershipTeamVisibilityTypeMapConverter;
+    private ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
 
     private WorkspaceActivityFilterRequestConverter converter;
 
     @BeforeEach
     void setUp() {
         converter = new WorkspaceActivityFilterRequestConverterImpl();
-        ReflectionTestUtils.setField(converter, "teamMembershipTeamVisibilityTypeMapConverter", teamMembershipTeamVisibilityTypeMapConverter);
+        ReflectionTestUtils.setField(converter, "projectMembershipProjectVisibilityTypeMapConverter", projectMembershipProjectVisibilityTypeMapConverter);
     }
 
     @Test
@@ -42,8 +42,8 @@ class WorkspaceActivityFilterRequestConverterTest extends BaseTest {
         request.setWorkspaceId(WORKSPACE_ID);
         request.setTaskIds(List.of("task-1", "task-2"));
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
-        when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
+        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         WorkspaceActivityFilterVo result = converter.convert(request, memberships);
 

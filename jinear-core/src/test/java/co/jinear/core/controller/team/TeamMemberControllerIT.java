@@ -2,7 +2,7 @@ package co.jinear.core.controller.team;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.request.team.AddTeamMemberRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.team.TeamMembershipsResponse;
@@ -48,7 +48,7 @@ class TeamMemberControllerIT extends BaseIT {
 
     @Test
     void should_add_team_member_when_account_is_workspace_owner() {
-        AddTeamMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, PRIVATE_TEAM_ID, TeamMemberRoleType.MEMBER);
+        AddTeamMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, PRIVATE_TEAM_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TEAM_MEMBER_BASE_URL)
@@ -61,7 +61,7 @@ class TeamMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Map<String, Object> membership = jdbcTemplate.queryForMap(ACTIVE_MEMBERSHIP_QUERY, PRIVATE_TEAM_ID, MEMBER_ACCOUNT_ID);
         assertThat(membership.get("workspace_id")).isEqualTo(WORKSPACE_ID);
-        assertThat(membership.get("role")).isEqualTo(TeamMemberRoleType.MEMBER.getValue());
+        assertThat(membership.get("role")).isEqualTo(ProjectMemberRoleType.MEMBER.getValue());
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "PROJECT_MEMBER_ADDED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
@@ -75,7 +75,7 @@ class TeamMemberControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_team_member_when_account_is_not_team_admin() {
-        AddTeamMemberRequest request = buildAddRequest(OUTSIDER_ACCOUNT_ID, TEAM_ID, TeamMemberRoleType.MEMBER);
+        AddTeamMemberRequest request = buildAddRequest(OUTSIDER_ACCOUNT_ID, TEAM_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TEAM_MEMBER_BASE_URL)
@@ -91,7 +91,7 @@ class TeamMemberControllerIT extends BaseIT {
 
     @Test
     void should_refuse_adding_team_member_to_archived_team() {
-        AddTeamMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, ARCHIVED_TEAM_ID, TeamMemberRoleType.MEMBER);
+        AddTeamMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, ARCHIVED_TEAM_ID, ProjectMemberRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TEAM_MEMBER_BASE_URL)
@@ -175,7 +175,7 @@ class TeamMemberControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         Map<String, Object> membership = jdbcTemplate.queryForMap(ACTIVE_MEMBERSHIP_QUERY, OPEN_TEAM_ID, MEMBER_ACCOUNT_ID);
-        assertThat(membership.get("role")).isEqualTo(TeamMemberRoleType.MEMBER.getValue());
+        assertThat(membership.get("role")).isEqualTo(ProjectMemberRoleType.MEMBER.getValue());
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "PROJECT_MEMBER_JOINED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
@@ -263,12 +263,12 @@ class TeamMemberControllerIT extends BaseIT {
         List<String> roles = body.read("$.data.content[*].role");
         assertThat(accountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
         assertThat(emails).containsExactlyInAnyOrder("owner@jinear.test", "member@jinear.test");
-        assertThat(roles).containsExactlyInAnyOrder(TeamMemberRoleType.ADMIN.name(), TeamMemberRoleType.MEMBER.name());
+        assertThat(roles).containsExactlyInAnyOrder(ProjectMemberRoleType.ADMIN.name(), ProjectMemberRoleType.MEMBER.name());
     }
 
     @Test
     void should_list_members_of_admin_managed_team_for_workspace_owner_outside_the_team() {
-        AddTeamMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, PRIVATE_TEAM_ID, TeamMemberRoleType.ADMIN);
+        AddTeamMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, PRIVATE_TEAM_ID, ProjectMemberRoleType.ADMIN);
         restTestClient.post()
                 .uri(TEAM_MEMBER_BASE_URL)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
@@ -348,7 +348,7 @@ class TeamMemberControllerIT extends BaseIT {
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
     }
 
-    private AddTeamMemberRequest buildAddRequest(String accountId, String teamId, TeamMemberRoleType role) {
+    private AddTeamMemberRequest buildAddRequest(String accountId, String teamId, ProjectMemberRoleType role) {
         AddTeamMemberRequest request = new AddTeamMemberRequest();
         request.setAccountId(accountId);
         request.setTeamId(teamId);

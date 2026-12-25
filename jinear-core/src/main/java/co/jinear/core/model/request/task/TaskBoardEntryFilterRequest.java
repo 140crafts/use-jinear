@@ -1,6 +1,6 @@
 package co.jinear.core.model.request.task;
 
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.BaseRequest;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +26,7 @@ public class TaskBoardEntryFilterRequest extends BaseRequest {
     @Nullable
     private List<String> workflowStatusIdList;
     @Nullable
-    private List<TeamWorkflowStateGroup> workflowStateGroups;
+    private List<ProjectWorkflowStateGroup> workflowStateGroups;
     @Nullable
     private ZonedDateTime timespanStart;
     @Nullable

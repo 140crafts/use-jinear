@@ -41,7 +41,7 @@ public class TaskRelationManager {
         validateTaskAccess.validateTaskAccess(currentAccountId, taskDto);
         TaskDto relatedTaskDto = taskRetrieveService.retrievePlain(taskRelationInitializeRequest.getRelatedTaskId());
         validateTaskAccess.validateTaskAccess(currentAccountId, relatedTaskDto);
-        validateTasksSameTeamAndWorkspace(relatedTaskDto, taskDto);
+        validateTasksSameProjectAndWorkspace(relatedTaskDto, taskDto);
 
         TaskRelationInitializeVo taskRelationInitializeVo = taskRelationInitializeVoConverter.map(taskRelationInitializeRequest, currentAccountId, currentAccountSessionId, taskDto);
         TaskRelationDto taskRelationDto = taskRelationInitializeService.initializeTaskRelation(taskRelationInitializeVo);
@@ -58,7 +58,7 @@ public class TaskRelationManager {
         return new BaseResponse();
     }
 
-    private void validateTasksSameTeamAndWorkspace(TaskDto relatedTaskDto, TaskDto taskDto) {
+    private void validateTasksSameProjectAndWorkspace(TaskDto relatedTaskDto, TaskDto taskDto) {
         if (!Objects.equals(relatedTaskDto.getTeamId(), taskDto.getTeamId()) || !Objects.equals(relatedTaskDto.getWorkspaceId(), taskDto.getWorkspaceId())) {
             throw new BusinessException();
         }
