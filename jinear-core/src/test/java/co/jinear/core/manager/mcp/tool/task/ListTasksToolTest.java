@@ -23,8 +23,6 @@ import co.jinear.core.model.mcp.view.McpTaskView;
 import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
-import co.jinear.core.service.project.ProjectTeamListingService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -71,12 +69,6 @@ class ListTasksToolTest extends BaseTest {
     private TaskFilterRequestConverter taskFilterRequestConverter;
 
     @Mock
-    private ProjectTeamListingService projectTeamListingService;
-
-    @Mock
-    private MilestoneRetrieveService milestoneRetrieveService;
-
-    @Mock
     private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     private McpProperties mcpProperties;
@@ -92,8 +84,8 @@ class ListTasksToolTest extends BaseTest {
         McpViewConverter mcpViewConverter = new McpViewConverter();
         listTasksTool = new ListTasksTool(taskListingManager, mcpProperties, mcpViewConverter);
         TaskListingManager realTaskListingManager = new TaskListingManager(sessionInfoService, workspaceValidator,
-                taskListingService, teamMemberRetrieveService, taskFilterRequestConverter, projectTeamListingService,
-                milestoneRetrieveService, taskTeamVisibilityMaskService);
+                taskListingService, teamMemberRetrieveService, taskFilterRequestConverter,
+                taskTeamVisibilityMaskService);
         listTasksToolOverRealManager = new ListTasksTool(realTaskListingManager, mcpProperties, mcpViewConverter);
     }
 

@@ -5,8 +5,6 @@ import co.jinear.core.converter.task.TaskFilterRequestConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
-import co.jinear.core.model.dto.project.MilestoneDto;
-import co.jinear.core.model.dto.project.ProjectTeamDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
@@ -17,8 +15,6 @@ import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
-import co.jinear.core.service.project.ProjectTeamListingService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -48,8 +44,6 @@ class TaskListingManagerTest extends BaseTest {
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String TEAM_ID = "team-1";
     private static final String OTHER_TEAM_ID = "team-2";
-    private static final String PROJECT_ID = "project-1";
-    private static final String MILESTONE_ID = "milestone-1";
     private static final String BOARD_ID = "board-1";
 
     @Mock
@@ -63,10 +57,6 @@ class TaskListingManagerTest extends BaseTest {
     @Mock
     private TaskFilterRequestConverter taskFilterRequestConverter;
     @Mock
-    private ProjectTeamListingService projectTeamListingService;
-    @Mock
-    private MilestoneRetrieveService milestoneRetrieveService;
-    @Mock
     private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     private TaskListingManager taskListingManager;
@@ -79,8 +69,6 @@ class TaskListingManagerTest extends BaseTest {
                 taskListingService,
                 teamMemberRetrieveService,
                 taskFilterRequestConverter,
-                projectTeamListingService,
-                milestoneRetrieveService,
                 taskTeamVisibilityMaskService
         );
     }
@@ -113,7 +101,6 @@ class TaskListingManagerTest extends BaseTest {
         inOrder.verify(taskListingService).filterTasks(taskSearchFilterVo);
         inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, listedTasks);
         inOrder.verifyNoMoreInteractions();
-        verifyNoInteractions(projectTeamListingService, milestoneRetrieveService);
     }
 
     @Test
@@ -266,57 +253,6 @@ class TaskListingManagerTest extends BaseTest {
         verify(taskListingService).filterTasks(taskSearchFilterVo);
     }
 
-    @Test
-    void should_refuse_project_filter_when_project_is_not_in_any_team_of_account() {
-        TaskFilterRequest request = buildRequest();
-        request.setProjectIds(List.of(PROJECT_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
-        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
-        when(projectTeamListingService.retrieveAllByTeamId(List.of(TEAM_ID))).thenReturn(List.of());
-
-        assertThatThrownBy(() -> taskListingManager.filterTasks(request))
-                .isInstanceOf(NoAccessException.class);
-
-        verifyNoInteractions(taskFilterRequestConverter, taskListingService);
-    }
-
-    @Test
-    void should_filter_tasks_by_milestone_of_a_project_of_account_team() {
-        TaskFilterRequest request = buildRequest();
-        request.setMilestoneIds(List.of(MILESTONE_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
-        ProjectTeamDto projectTeamDto = buildProjectTeamDto();
-        MilestoneDto milestoneDto = buildMilestoneDto(MILESTONE_ID);
-        TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
-        givenAccountAndListing(memberships, request, taskSearchFilterVo);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
-        when(projectTeamListingService.retrieveAllByTeamId(List.of(TEAM_ID))).thenReturn(List.of(projectTeamDto));
-        when(milestoneRetrieveService.retrieveAllByProjectIds(List.of(PROJECT_ID))).thenReturn(List.of(milestoneDto));
-
-        taskListingManager.filterTasks(request);
-
-        verify(taskListingService).filterTasks(taskSearchFilterVo);
-    }
-
-    @Test
-    void should_refuse_milestone_filter_when_milestone_is_not_in_projects_of_account_teams() {
-        TaskFilterRequest request = buildRequest();
-        request.setMilestoneIds(List.of(MILESTONE_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
-        ProjectTeamDto projectTeamDto = buildProjectTeamDto();
-        MilestoneDto milestoneDto = buildMilestoneDto("milestone-2");
-        when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
-        when(projectTeamListingService.retrieveAllByTeamId(List.of(TEAM_ID))).thenReturn(List.of(projectTeamDto));
-        when(milestoneRetrieveService.retrieveAllByProjectIds(List.of(PROJECT_ID))).thenReturn(List.of(milestoneDto));
-
-        assertThatThrownBy(() -> taskListingManager.filterTasks(request))
-                .isInstanceOf(NoAccessException.class);
-
-        verifyNoInteractions(taskFilterRequestConverter, taskListingService);
-    }
-
     private void givenAccountAndListing(List<TeamMemberDto> memberships, TaskFilterRequest request, TaskSearchFilterVo taskSearchFilterVo) {
         Page<TaskDto> taskDtoPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
@@ -340,19 +276,5 @@ class TaskListingManagerTest extends BaseTest {
         teamMemberDto.setTeam(teamDto);
         teamMemberDto.setRole(role);
         return teamMemberDto;
-    }
-
-    private ProjectTeamDto buildProjectTeamDto() {
-        ProjectTeamDto projectTeamDto = new ProjectTeamDto();
-        projectTeamDto.setProjectId(PROJECT_ID);
-        projectTeamDto.setTeamId(TEAM_ID);
-        return projectTeamDto;
-    }
-
-    private MilestoneDto buildMilestoneDto(String milestoneId) {
-        MilestoneDto milestoneDto = new MilestoneDto();
-        milestoneDto.setMilestoneId(milestoneId);
-        milestoneDto.setProjectId(PROJECT_ID);
-        return milestoneDto;
     }
 }

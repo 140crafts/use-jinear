@@ -4,8 +4,6 @@ import co.jinear.core.converter.task.TaskFilterRequestConverter;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.PageDto;
-import co.jinear.core.model.dto.project.MilestoneDto;
-import co.jinear.core.model.dto.project.ProjectTeamDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.team.member.TeamMemberDto;
@@ -16,8 +14,6 @@ import co.jinear.core.model.response.task.TaskListingListedResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
-import co.jinear.core.service.project.ProjectTeamListingService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
@@ -47,8 +43,6 @@ public class TaskListingManager {
     private final TaskListingService taskListingService;
     private final TeamMemberRetrieveService teamMemberRetrieveService;
     private final TaskFilterRequestConverter taskFilterRequestConverter;
-    private final ProjectTeamListingService projectTeamListingService;
-    private final MilestoneRetrieveService milestoneRetrieveService;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
 
     public TaskListingPaginatedResponse filterTasks(TaskFilterRequest taskFilterRequest) {
@@ -59,7 +53,6 @@ public class TaskListingManager {
         List<TeamMemberDto> memberships = retrieveMemberships(taskFilterRequest, currentAccount);
         validateAccountMembershipsInRequestedTeams(taskFilterRequest, memberships);
         validateTeamTaskVisibilityAndMemberRoleForAll(memberships);
-        validateProjectAndMilestoneAccess(taskFilterRequest, memberships);
 
         TaskSearchFilterVo taskSearchFilterVo = taskFilterRequestConverter.convert(taskFilterRequest, memberships);
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
@@ -69,42 +62,6 @@ public class TaskListingManager {
     private void validateTaskBoardOrder(TaskFilterRequest taskFilterRequest) {
         if (FilterSort.TASK_BOARD_ORDER.equals(taskFilterRequest.getSort()) && (CollectionUtils.isEmpty(taskFilterRequest.getTaskboardIds()) || taskFilterRequest.getTaskboardIds().size() != 1)) {
             throw new NotValidException("task.filter.task-board-order-single-board");
-        }
-    }
-
-    private void validateProjectAndMilestoneAccess(TaskFilterRequest taskFilterRequest, List<TeamMemberDto> memberships) {
-        List<String> requestedProjectIds = taskFilterRequest.getProjectIds();
-        List<String> requestedMilestoneIds = taskFilterRequest.getMilestoneIds();
-
-        if (Objects.nonNull(requestedProjectIds) || Objects.nonNull(requestedMilestoneIds)) {
-            List<String> membershipTeamIds = memberships.stream()
-                    .map(TeamMemberDto::getTeamId)
-                    .toList();
-            List<ProjectTeamDto> teamMembershipsProjects = projectTeamListingService.retrieveAllByTeamId(membershipTeamIds);
-
-            if (Objects.nonNull(requestedProjectIds)) {
-                List<String> teamMembershipsProjectsTeamIds = teamMembershipsProjects.stream()
-                        .map(ProjectTeamDto::getTeamId)
-                        .toList();
-                requestedProjectIds.forEach(requestedProjectId -> {
-                    if (!teamMembershipsProjectsTeamIds.contains(requestedProjectId)) {
-                        throw new NoAccessException();
-                    }
-                });
-            }
-
-            if (Objects.nonNull(requestedMilestoneIds)) {
-                List<String> participatedProjectIds = teamMembershipsProjects.stream().map(ProjectTeamDto::getProjectId).toList();
-                List<MilestoneDto> participatedMilestones = milestoneRetrieveService.retrieveAllByProjectIds(participatedProjectIds);
-                List<String> participatedMilestoneIds = participatedMilestones.stream()
-                        .map(MilestoneDto::getMilestoneId)
-                        .toList();
-                requestedMilestoneIds.forEach(requestedMilestoneId -> {
-                    if (!participatedMilestoneIds.contains(requestedMilestoneId)) {
-                        throw new NoAccessException();
-                    }
-                });
-            }
         }
     }
 

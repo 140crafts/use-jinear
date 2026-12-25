@@ -5,7 +5,6 @@ import co.jinear.core.converter.task.TaskDtoDetailedConverter;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
-import co.jinear.core.repository.TaskRepository;
 import co.jinear.core.repository.TaskSearchRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,16 +20,10 @@ import static org.mockito.Mockito.when;
 
 class TaskListingServiceTest extends BaseTest {
 
-    private static final String PROJECT_ID = "project-1";
-    private static final String MILESTONE_ID = "milestone-1";
-    private static final List<String> TEAM_IDS = List.of("team-1", "team-2");
-
     @Mock
     private TaskSearchRepository taskSearchRepository;
     @Mock
     private TaskDtoDetailedConverter taskDtoDetailedConverter;
-    @Mock
-    private TaskRepository taskRepository;
 
     private TaskListingService taskListingService;
 
@@ -38,8 +31,7 @@ class TaskListingServiceTest extends BaseTest {
     void setUp() {
         taskListingService = new TaskListingService(
                 taskSearchRepository,
-                taskDtoDetailedConverter,
-                taskRepository
+                taskDtoDetailedConverter
         );
     }
 
@@ -57,41 +49,5 @@ class TaskListingServiceTest extends BaseTest {
         assertThat(result.getContent()).containsExactly(taskDto);
         assertThat(result.getNumber()).isEqualTo(1);
         assertThat(result.getTotalElements()).isEqualTo(5);
-    }
-
-    @Test
-    void should_return_true_when_active_task_exists_in_teams_and_project() {
-        when(taskRepository.existsByTeamIdIsInAndProjectIdAndPassiveIdIsNull(TEAM_IDS, PROJECT_ID)).thenReturn(true);
-
-        boolean exists = taskListingService.checkAnyActiveTaskExistsWithGivenTeamsAndProject(TEAM_IDS, PROJECT_ID);
-
-        assertThat(exists).isTrue();
-    }
-
-    @Test
-    void should_return_false_when_no_active_task_exists_in_teams_and_project() {
-        when(taskRepository.existsByTeamIdIsInAndProjectIdAndPassiveIdIsNull(TEAM_IDS, PROJECT_ID)).thenReturn(false);
-
-        boolean exists = taskListingService.checkAnyActiveTaskExistsWithGivenTeamsAndProject(TEAM_IDS, PROJECT_ID);
-
-        assertThat(exists).isFalse();
-    }
-
-    @Test
-    void should_return_true_when_milestone_has_active_task() {
-        when(taskRepository.existsByMilestoneIdAndPassiveIdIsNull(MILESTONE_ID)).thenReturn(true);
-
-        boolean exists = taskListingService.milestoneHasAnyTask(MILESTONE_ID);
-
-        assertThat(exists).isTrue();
-    }
-
-    @Test
-    void should_return_false_when_milestone_has_no_active_task() {
-        when(taskRepository.existsByMilestoneIdAndPassiveIdIsNull(MILESTONE_ID)).thenReturn(false);
-
-        boolean exists = taskListingService.milestoneHasAnyTask(MILESTONE_ID);
-
-        assertThat(exists).isFalse();
     }
 }

@@ -50,11 +50,4 @@ public class TaskUpdateController {
                                                 @Valid @RequestBody TaskCollaboratorUpdateRequest taskCollaboratorUpdateRequest) {
         return taskUpdateManager.updateTaskCollaborators(taskId, taskCollaboratorUpdateRequest);
     }
-
-    @PutMapping("/{taskId}/project-milestone")
-    @ResponseStatus(HttpStatus.OK)
-    public TaskResponse updateTaskProjectAndMilestone(@PathVariable("taskId") String taskId,
-                                                      @Valid @RequestBody TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest) {
-        return taskUpdateManager.updateTaskProjectAndMilestone(taskId, taskProjectAndMilestoneUpdateRequest);
-    }
 }

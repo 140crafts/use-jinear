@@ -2,11 +2,9 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
-import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldValueDtoConverter;
 import co.jinear.core.converter.team.TeamDtoConverter;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
-import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.PlainTaskBoardEntryDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskCollaboratorDto;
@@ -18,8 +16,6 @@ import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.account.AccountProfileMedia;
 import co.jinear.core.model.entity.media.Media;
-import co.jinear.core.model.entity.project.Milestone;
-import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskBoardEntry;
 import co.jinear.core.model.entity.task.TaskCollaborator;
@@ -59,8 +55,6 @@ class TaskDtoConverterTest extends BaseTest {
     @Mock
     private AccessibleMediaDtoConverter accessibleMediaDtoConverter;
     @Mock
-    private ProjectDtoConverter projectDtoConverter;
-    @Mock
     private PlainTaskBoardEntryDtoConverter plainTaskBoardEntryDtoConverter;
     @Mock
     private TaskCollaboratorDtoConverter taskCollaboratorDtoConverter;
@@ -76,7 +70,6 @@ class TaskDtoConverterTest extends BaseTest {
         taskDtoConverter = new TaskDtoConverterImpl(
                 teamDtoConverter,
                 accessibleMediaDtoConverter,
-                projectDtoConverter,
                 plainTaskBoardEntryDtoConverter,
                 taskCollaboratorDtoConverter,
                 taskCustomFieldValueDtoConverter,
@@ -110,10 +103,6 @@ class TaskDtoConverterTest extends BaseTest {
         workflowStatus.setTeamWorkflowStatusId("status-started");
         workflowStatus.setName("Started");
         workflowStatus.setWorkflowStateGroup(TeamWorkflowStateGroup.STARTED);
-        Project project = new Project();
-        Milestone milestone = new Milestone();
-        milestone.setMilestoneId("milestone-1");
-        milestone.setTitle("Beta");
         TaskCollaborator taskCollaborator = new TaskCollaborator();
         TaskBoardEntry taskBoardEntry = new TaskBoardEntry();
         TaskCustomFieldValue taskCustomFieldValue = new TaskCustomFieldValue();
@@ -136,22 +125,18 @@ class TaskDtoConverterTest extends BaseTest {
         task.setTeam(team);
         task.setTopic(topic);
         task.setWorkflowStatus(workflowStatus);
-        task.setProject(project);
-        task.setMilestone(milestone);
         task.setRelations(Set.of(taskRelation));
         task.setTaskCollaborators(Set.of(taskCollaborator));
         task.setTaskBoardEntries(Set.of(taskBoardEntry));
         task.setActiveCustomFieldValues(activeCustomFieldValues);
         AccessibleMediaDto ownerPicture = new AccessibleMediaDto();
         AccessibleMediaDto assigneePicture = new AccessibleMediaDto();
-        ProjectDto projectDto = new ProjectDto();
         TaskCollaboratorDto taskCollaboratorDto = new TaskCollaboratorDto();
         PlainTaskBoardEntryDto plainTaskBoardEntryDto = new PlainTaskBoardEntryDto();
         TaskCustomFieldWithValuesDto taskCustomFieldWithValuesDto = new TaskCustomFieldWithValuesDto();
         TeamDto relatedTeamDto = new TeamDto();
         when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(ownerMedia)).thenReturn(ownerPicture);
         when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(assigneeMedia)).thenReturn(assigneePicture);
-        when(projectDtoConverter.convert(project)).thenReturn(projectDto);
         when(taskCollaboratorDtoConverter.convert(taskCollaborator)).thenReturn(taskCollaboratorDto);
         when(plainTaskBoardEntryDtoConverter.mapPlain(taskBoardEntry)).thenReturn(plainTaskBoardEntryDto);
         when(taskCustomFieldValueDtoConverter.groupActiveValuesByFieldInDisplayOrder(activeCustomFieldValues)).thenReturn(List.of(taskCustomFieldWithValuesDto));
@@ -173,8 +158,6 @@ class TaskDtoConverterTest extends BaseTest {
         assertThat(taskDto.getTeamTagNo()).isEqualTo(12);
         assertThat(taskDto.getTopicTagNo()).isEqualTo(3);
         assertThat(taskDto.getTitle()).isEqualTo("Write release notes");
-        assertThat(taskDto.getProjectId()).isEqualTo("project-1");
-        assertThat(taskDto.getMilestoneId()).isEqualTo("milestone-1");
         assertThat(taskDto.getOwner().getAccountId()).isEqualTo("account-owner");
         assertThat(taskDto.getOwner().getUsername()).isEqualTo("owner");
         assertThat(taskDto.getOwner().getProfilePicture()).isSameAs(ownerPicture);
@@ -189,8 +172,6 @@ class TaskDtoConverterTest extends BaseTest {
         assertThat(taskDto.getTopic().getTag()).isEqualTo("API");
         assertThat(taskDto.getWorkflowStatus().getName()).isEqualTo("Started");
         assertThat(taskDto.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.STARTED);
-        assertThat(taskDto.getProject()).isSameAs(projectDto);
-        assertThat(taskDto.getMilestone().getTitle()).isEqualTo("Beta");
         assertThat(taskDto.getTaskCollaborators()).containsExactly(taskCollaboratorDto);
         assertThat(taskDto.getTaskBoardEntries()).containsExactly(plainTaskBoardEntryDto);
         assertThat(taskDto.getCustomFieldsWithValues()).containsExactly(taskCustomFieldWithValuesDto);
@@ -267,8 +248,6 @@ class TaskDtoConverterTest extends BaseTest {
         task.setTeamTagNo(12);
         task.setTopicTagNo(3);
         task.setTitle("Write release notes");
-        task.setProjectId("project-1");
-        task.setMilestoneId("milestone-1");
         return task;
     }
 

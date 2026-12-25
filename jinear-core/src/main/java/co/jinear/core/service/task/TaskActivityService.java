@@ -238,26 +238,6 @@ public class TaskActivityService {
         notifyTaskSubscribers(before, type, performingAccountSessionId);
     }
 
-    public void initializeTaskProjectAssignmentUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
-        WorkspaceActivityType type = WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
-        Optional.of(before).map(TaskDto::getProjectId).ifPresent(vo::setOldState);
-        Optional.of(after).map(TaskDto::getProjectId).ifPresent(vo::setNewState);
-        vo.setType(type);
-        workspaceActivityService.createWorkspaceActivity(vo);
-        notifyTaskSubscribers(after, type, performingAccountSessionId);
-    }
-
-    public void initializeTaskMilestoneAssignmentUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
-        WorkspaceActivityType type = WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE;
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
-        Optional.of(before).map(TaskDto::getMilestoneId).ifPresent(vo::setOldState);
-        Optional.of(after).map(TaskDto::getMilestoneId).ifPresent(vo::setNewState);
-        vo.setType(type);
-        workspaceActivityService.createWorkspaceActivity(vo);
-        notifyTaskSubscribers(after, type, performingAccountSessionId);
-    }
-
     public void initializeCustomFieldUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto after, String taskCustomFieldId,
                                                     String customFieldName, String oldState, String newState) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD;

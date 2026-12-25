@@ -258,30 +258,6 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_filter_by_project() {
-        TaskSearchFilterVo taskSearchFilterVo = buildFilter(openTeamMembership(), null);
-        taskSearchFilterVo.setProjectIds(List.of("jpa-task-project"));
-
-        Page<Task> taskPage = taskSearchRepository.filterBy(taskSearchFilterVo);
-
-        assertThat(taskPage.getContent())
-                .extracting(Task::getTaskId)
-                .containsExactly("jpa-task-open-2", "jpa-task-open-1");
-    }
-
-    @Test
-    void should_filter_by_milestone() {
-        TaskSearchFilterVo taskSearchFilterVo = buildFilter(openTeamMembership(), null);
-        taskSearchFilterVo.setMilestoneIds(List.of("jpa-task-milestone"));
-
-        Page<Task> taskPage = taskSearchRepository.filterBy(taskSearchFilterVo);
-
-        assertThat(taskPage.getContent())
-                .extracting(Task::getTaskId)
-                .containsExactly("jpa-task-open-2", "jpa-task-open-1");
-    }
-
-    @Test
     void should_return_tasks_of_any_given_task_tag() {
         TaskSearchFilterVo taskSearchFilterVo = buildFilter(openTeamMembership(), null);
         TaskTagVo firstTag = new TaskTagVo(OPEN_TEAM_ID, 3);

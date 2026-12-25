@@ -10,7 +10,6 @@ import co.jinear.core.service.material.MaterialRetrieveService;
 import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.media.MediaUploadActivityService;
-import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
 import co.jinear.core.service.mcp.analytics.McpRetentionService;
 import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
@@ -34,7 +33,6 @@ public class ScheduledJobManager {
     private final MediaRetrieveService mediaRetrieveService;
     private final MediaOperationService mediaOperationService;
     private final MediaUploadActivityService mediaUploadActivityService;
-    private final ProjectDomainCnameOperatorService projectDomainCnameOperatorService;
     private final MaterialRetrieveService materialRetrieveService;
     private final ReminderProcessManager reminderProcessManager;
     private final TaskFtsRefreshService taskFtsRefreshService;
@@ -85,17 +83,6 @@ public class ScheduledJobManager {
         log.info("Update all temporary public media has started.");
         List<String> expiredMedias = mediaRetrieveService.retrieveAllTemporaryPublicAndExpired();
         expiredMedias.forEach(this::updateMediaAsPrivate);
-    }
-
-    //    @Async
-//    @Scheduled(fixedRate = 5, timeUnit = TimeUnit.MINUTES)
-    public void checkAndSyncCustomDomains() {
-        log.info("Check and sync custom domains has started.");
-        try {
-            projectDomainCnameOperatorService.reCheckFailedDomains();
-        } catch (Exception e) {
-            log.error("Check and sync custom domains has failed.", e);
-        }
     }
 
     @Async

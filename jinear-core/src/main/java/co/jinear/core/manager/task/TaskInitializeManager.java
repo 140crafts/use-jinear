@@ -26,8 +26,6 @@ import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.validator.project.MilestoneValidator;
-import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
@@ -36,7 +34,6 @@ import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.internal.util.StringHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
@@ -59,8 +56,6 @@ public class TaskInitializeManager {
     private final TaskBoardAccessValidator taskBoardAccessValidator;
     private final TaskRetrieveService taskRetrieveService;
     private final TopicRetrieveService topicRetrieveService;
-    private final ProjectAccessValidator projectAccessValidator;
-    private final MilestoneValidator milestoneValidator;
     private final TaskReminderOperationService taskReminderOperationService;
     private final ReminderConverter reminderConverter;
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
@@ -81,7 +76,6 @@ public class TaskInitializeManager {
         validateTaskBoardAccess(taskInitializeRequest, currentAccount);
         validateParentOfSubtaskIsInSameTeamAndWorkspaceAndVisibleToCaller(taskInitializeRequest, currentAccount);
         validateTopicAndNewTaskIsInSameTeamAndWorkspace(taskInitializeRequest);
-        validateProjectAndMilestoneId(taskInitializeRequest, currentAccount);
         validateAssigneeIsWorkspaceMemberAndTeamMember(taskInitializeRequest);
         validateAllCollaboratorsHasTeamAndWorkspaceAccess(taskInitializeRequest);
         validateReminderHasItsTaskDates(taskInitializeRequest);
@@ -137,16 +131,6 @@ public class TaskInitializeManager {
         if (StringUtils.isNotBlank(assignedTo)) {
             workspaceValidator.validateHasAccess(assignedTo, workspaceId);
             teamAccessValidator.validateTeamMember(assignedTo, teamId);
-        }
-    }
-
-    private void validateProjectAndMilestoneId(TaskInitializeRequest taskInitializeRequest, String currentAccount) {
-        if (StringHelper.isNotEmpty(taskInitializeRequest.getProjectId())) {
-            projectAccessValidator.validateHasExplicitAccess(taskInitializeRequest.getProjectId(), currentAccount);
-            projectAccessValidator.validateProjectAndWorkspaceIsInSameWorkspace(taskInitializeRequest.getProjectId(), taskInitializeRequest.getWorkspaceId());
-            if (StringHelper.isNotEmpty(taskInitializeRequest.getMilestoneId())) {
-                milestoneValidator.validateMilestoneIsInProject(taskInitializeRequest.getProjectId(), taskInitializeRequest.getMilestoneId());
-            }
         }
     }
 

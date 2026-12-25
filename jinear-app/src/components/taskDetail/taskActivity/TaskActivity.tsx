@@ -48,8 +48,6 @@ const TASK_RELATED_ACTIONS_WITH_DIFF = [
     "TASK_BOARD_ENTRY_INIT",
     "TASK_BOARD_ENTRY_REMOVED",
     "TASK_BOARD_ENTRY_ORDER_CHANGE",
-    "TASK_PROJECT_ASSIGNMENT_UPDATE",
-    "TASK_MILESTONE_ASSIGNMENT_UPDATE",
     "TASK_UPDATE_CUSTOM_FIELD"
 ];
 
@@ -201,15 +199,7 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
                                     {activity.taskBoard?.title}
                                 </Button>
                             )}
-                        {activity.type == "TASK_PROJECT_ASSIGNMENT_UPDATE" && (
-                            <BasicTextDiff oldState={activity.oldProject?.title || "-"}
-                                           newState={activity.newProject?.title || "-"}/>
-                        )}
                         {activity.type == "TASK_UPDATE_CUSTOM_FIELD" && <TaskCustomFieldValueDiffInfo activity={activity}/>}
-                        {activity.type == "TASK_MILESTONE_ASSIGNMENT_UPDATE" && (
-                            <BasicTextDiff oldState={activity.oldMilestoneDto?.title || "-"}
-                                           newState={activity.newMilestoneDto?.title || "-"}/>
-                        )}
                     </>
                 )}
             </div>

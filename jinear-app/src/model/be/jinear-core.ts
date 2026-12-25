@@ -824,114 +824,6 @@ export interface SubscriptionPaymentInfoDto extends BaseDto {
     parsedNextBillDate: Date;
 }
 
-export interface AccountProjectPermissionFlags {
-    canInitializePost: boolean;
-    canComment: boolean;
-    accountWorkspaceAdminOrOwner: boolean;
-    accountIsProjectTeamsMember: boolean;
-    accountIsProjectTeamsAdmin: boolean;
-}
-
-export interface AccountProjectPermissionFlagsBuilder {
-}
-
-export interface MilestoneDto extends BaseDto {
-    milestoneId: string;
-    projectId: string;
-    title: string;
-    descriptionRichTextId: string;
-    milestoneOrder: number;
-    targetDate: Date;
-    description: RichTextDto;
-    milestoneState: MilestoneStateType;
-}
-
-export interface MilestoneInitializeDto {
-    title: string;
-    targetDate?: Date | null;
-}
-
-export interface ProjectDomainDto extends BaseDto {
-    projectDomainId: string;
-    projectId: string;
-    domain: string;
-    domainType: ProjectDomainType;
-    cnameCheckResult: ProjectDomainCnameCheckResultType;
-}
-
-export interface ProjectDto extends BaseDto {
-    projectId: string;
-    workspaceId: string;
-    title: string;
-    descriptionRichTextId: string;
-    projectState: ProjectStateType;
-    projectPriority: ProjectPriorityType;
-    leadWorkspaceMemberId: string;
-    startDate: Date;
-    targetDate: Date;
-    archived: boolean;
-    leadWorkspaceMember: WorkspaceMemberDto;
-    description: RichTextDto;
-    projectTeams: ProjectTeamDto[];
-    milestones: MilestoneDto[];
-    workspace: WorkspaceDto;
-    projectFeedSettings: ProjectFeedSettingsDto;
-    domains: ProjectDomainDto[];
-    logo?: AccessibleMediaDto | null;
-}
-
-export interface ProjectFeedSettingsDto extends BaseDto {
-    projectFeedSettingsId: string;
-    projectId: string;
-    projectFeedAccessType: ProjectFeedAccessType;
-    projectPostInitializeAccessType: ProjectPostInitializeAccessType;
-    projectPostCommentPolicyType: ProjectPostCommentPolicyType;
-    infoRichTextId: string;
-    infoWebsiteUrl: string;
-    accessKey: string;
-    info: RichTextDto;
-}
-
-export interface ProjectPostCommentDto extends BaseDto {
-    projectPostCommentId: string;
-    projectPostId: string;
-    accountId: string;
-    commentBodyRichTextId: string;
-    account: PlainAccountProfileDto;
-    commentBody: RichTextDto;
-    quote: ProjectPostCommentDto;
-}
-
-export interface ProjectPostDto extends BaseDto {
-    projectPostId: string;
-    projectId: string;
-    accountId: string;
-    feedAccessKey: string;
-    account: PlainAccountProfileDto;
-    postBody: RichTextDto;
-    files: AccessibleMediaDto[];
-    commentCount: number;
-    slug: string;
-}
-
-export interface ProjectTeamDto extends BaseDto {
-    projectTeamId: string;
-    projectId: string;
-    teamId: string;
-    team: TeamDto;
-}
-
-export interface PublicProjectDto extends BaseDto {
-    projectId: string;
-    workspaceId: string;
-    workspaceUsername: string;
-    title: string;
-    archived: boolean;
-    info?: RichTextDto | null;
-    accountProjectPermissionFlags: AccountProjectPermissionFlags;
-    logo?: AccessibleMediaDto | null;
-}
-
 export interface ReminderDto extends BaseDto {
     reminderId: string;
     ownerId: string;
@@ -1077,8 +969,6 @@ export interface RelatedTaskDto extends BaseDto {
     topicTagNo: number;
     title: string;
     url: string;
-    projectId?: string | null;
-    milestoneId?: string | null;
     topic?: TopicDto | null;
     owner?: PlainAccountProfileDto | null;
     assignedToAccount?: PlainAccountProfileDto | null;
@@ -1151,8 +1041,6 @@ export interface TaskDto extends BaseDto {
     topicTagNo: number;
     title: string;
     url: string;
-    projectId?: string | null;
-    milestoneId?: string | null;
     description?: RichTextDto | null;
     topic?: TopicDto | null;
     owner?: PlainAccountProfileDto | null;
@@ -1165,8 +1053,6 @@ export interface TaskDto extends BaseDto {
     taskReminders?: TaskReminderDto[] | null;
     checklists?: ChecklistDto[] | null;
     taskBoardEntries?: PlainTaskBoardEntryDto[] | null;
-    project?: ProjectDto | null;
-    milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
     customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
     viaClientName?: string | null;
@@ -1419,10 +1305,6 @@ export interface WorkspaceActivityDto extends BaseDto {
     relatedTask?: TaskDto | null;
     taskBoard?: TaskBoardDto | null;
     relatedTaskMedia?: MediaDto | null;
-    oldProject?: ProjectDto | null;
-    newProject?: ProjectDto | null;
-    oldMilestoneDto?: MilestoneDto | null;
-    newMilestoneDto?: MilestoneDto | null;
     oldCollaborators?: PlainAccountProfileDto[] | null;
     newCollaborators?: PlainAccountProfileDto[] | null;
 }
@@ -1934,100 +1816,6 @@ export interface RetrieveMobileLoginRedirectInfoRequest extends BaseRequest {
     csrf: string;
 }
 
-export interface InitializeMilestoneRequest extends BaseRequest {
-    projectId: string;
-    title: string;
-    description?: string | null;
-    targetDate?: Date | null;
-}
-
-export interface MilestoneUpdateRequest extends BaseRequest {
-    milestoneId: string;
-    title?: string | null;
-    description?: string | null;
-    targetDate?: Date | null;
-    order?: number | null;
-    milestoneState?: MilestoneStateType | null;
-}
-
-export interface ProjectDatesUpdateRequest extends BaseRequest {
-    startDate?: Date | null;
-    updateStartDate?: boolean | null;
-    targetDate?: Date | null;
-    updateTargetDate?: boolean | null;
-}
-
-export interface ProjectDescriptionUpdateRequest extends BaseRequest {
-    description?: string | null;
-}
-
-export interface ProjectDomainInitializeRequest extends BaseRequest {
-    projectId: string;
-    domain: string;
-}
-
-export interface ProjectFeedSettingsOperationRequest extends BaseRequest {
-    projectId: string;
-    projectTitle?: string | null;
-    projectFeedAccessType?: ProjectFeedAccessType | null;
-    projectPostInitializeAccessType?: ProjectPostInitializeAccessType | null;
-    projectPostCommentPolicyType?: ProjectPostCommentPolicyType | null;
-    info?: string | null;
-    infoWebsiteUrl?: string | null;
-}
-
-export interface ProjectInitializeRequest extends BaseRequest {
-    workspaceId: string;
-    title: string;
-    description?: string | null;
-    projectState?: ProjectStateType | null;
-    projectPriority?: ProjectPriorityType | null;
-    leadWorkspaceMemberId?: string | null;
-    startDate?: Date | null;
-    targetDate?: Date | null;
-    teamIds: string[];
-    milestones?: MilestoneInitializeDto[] | null;
-}
-
-export interface ProjectPostAddCommentRequest extends BaseRequest {
-    projectId: string;
-    postId: string;
-    body: string;
-    quoteId?: string | null;
-}
-
-export interface ProjectPostInitializeRequest extends BaseRequest {
-    projectId: string;
-    body: string;
-    slug: string;
-    files?: MultipartFile[] | null;
-}
-
-export interface ProjectPriorityUpdateRequest extends BaseRequest {
-    projectPriority: ProjectPriorityType;
-}
-
-export interface ProjectStateUpdateRequest extends BaseRequest {
-    projectState: ProjectStateType;
-}
-
-export interface ProjectTeamOperationRequest extends BaseRequest {
-    projectId: string;
-    teamIds: string[];
-}
-
-export interface ProjectTitleUpdateRequest extends BaseRequest {
-    title: string;
-}
-
-export interface ProjectUpdateArchivedRequest extends BaseRequest {
-    archived: boolean;
-}
-
-export interface ProjectUpdateLeadRequest extends BaseRequest {
-    workspaceMemberId?: string | null;
-}
-
 export interface TaskReminderInitializeRequest extends BaseRequest {
     taskId: string;
     beforeAssignedDate?: boolean | null;
@@ -2162,11 +1950,9 @@ export interface TaskFilterRequest extends BaseRequest {
     /**
      * @deprecated
      */
-    projectIds?: string[] | null;
     /**
      * @deprecated
      */
-    milestoneIds?: string[] | null;
     taskboardIds?: string[] | null;
     taskTags?: string[] | null;
 }
@@ -2186,16 +1972,9 @@ export interface TaskInitializeRequest extends BaseRequest {
     boardId?: string | null;
     feedId?: string | null;
     feedItemId?: string | null;
-    projectId?: string | null;
-    milestoneId?: string | null;
     collaboratorIds?: string[] | null;
     reminder?: TaskInitializeReminderRequest | null;
     customFieldValues?: TaskInitializeCustomFieldValueRequest[] | null;
-}
-
-export interface TaskProjectAndMilestoneUpdateRequest {
-    projectId?: string | null;
-    milestoneId?: string | null;
 }
 
 export interface TaskRelationInitializeRequest extends BaseRequest {
@@ -2721,34 +2500,6 @@ export interface OauthTokenResponse {
 
 export interface RetrieveSubscriptionInfoResponse extends BaseResponse {
     data: SubscriptionInfoDto;
-}
-
-export interface AccountProjectPermissionFlagsResponse extends BaseResponse {
-    data: AccountProjectPermissionFlags;
-}
-
-export interface ProjectFeedPaginatedResponse extends BaseResponse {
-    data: PageDto<ProjectPostDto>;
-}
-
-export interface ProjectFeedPostResponse extends BaseResponse {
-    data: ProjectPostDto;
-}
-
-export interface ProjectListingPaginatedResponse extends BaseResponse {
-    data: PageDto<ProjectDto>;
-}
-
-export interface ProjectPostPaginatedCommentResponse extends BaseResponse {
-    data: PageDto<ProjectPostCommentDto>;
-}
-
-export interface ProjectRetrieveResponse extends BaseResponse {
-    data: ProjectDto;
-}
-
-export interface PublicProjectRetrieveResponse extends BaseResponse {
-    data: PublicProjectDto;
 }
 
 export interface ReminderJobResponse extends BaseResponse {
@@ -3505,7 +3256,7 @@ export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MA
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "PROJECT_MILESTONE" | "PROJECT_DOMAIN" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 
@@ -3564,22 +3315,6 @@ export type OauthClientRegistrationType = "DCR" | "CIMD" | "STATIC";
 export type OauthScope = "WORKSPACE_READ" | "TASKS_READ" | "TASKS_WRITE" | "CALENDAR_READ" | "NOTES_READ" | "NOTES_WRITE" | "FILES_READ" | "OFFLINE_ACCESS";
 
 export type PassiveReason = "SYSTEM" | "USER_ACTION" | "FREEZE_ACCOUNT" | "DELETE_ACCOUNT" | "BANNED_ACCOUNT" | "SUSPENDED_ACCOUNT" | "REQUEST_RESPONSE" | "SMS_LOGIN_TOKEN_USED" | "PHONE_CHANGED" | "EMAIL_LOGIN_TOKEN_EXPIRED" | "EMAIL_LOGIN_TOKEN_USED" | "EMAIL_ATTACH_TOKEN_USED" | "REMOVE_FEATURE" | "REPORT_RESOLVE_GUILTY" | "REPORT_RESOLVE_NOT_GUILTY" | "UNFOLLOW" | "SINGLE_LOGIN_TOKEN_USED" | "TICKET_RESOLVE" | "WAIT_LIST_PASSCODE_USED" | "PROFILE_PIC_UPDATE" | "PAYMENT_ISSUE";
-
-export type MilestoneStateType = "IN_PROGRESS" | "COMPLETED";
-
-export type ProjectDomainCnameCheckResultType = "CNAME_CHECK_OK_READY_FOR_MANAGER" | "CNAME_CHECK_FAILED" | "SETUP_COMPLETED" | "CANCELLED_CNAME_NOT_SETUP_IN_TIME";
-
-export type ProjectDomainType = "AUTO_GENERATED" | "CUSTOM";
-
-export type ProjectFeedAccessType = "PRIVATE" | "PUBLIC" | "GUESTS_ONLY";
-
-export type ProjectPostCommentPolicyType = "WORKSPACE_ADMINS" | "PROJECT_LEAD" | "PROJECT_TEAM_ADMINS" | "PROJECT_TEAM_MEMBERS" | "WORKSPACE_MEMBERS" | "ANY_LOGGED_IN_USER";
-
-export type ProjectPostInitializeAccessType = "WORKSPACE_ADMINS" | "PROJECT_LEAD" | "PROJECT_TEAM_ADMINS" | "PROJECT_TEAM_MEMBERS" | "WORKSPACE_MEMBERS";
-
-export type ProjectPriorityType = "NONE" | "URGENT" | "HIGH" | "MEDIUM" | "LOW";
-
-export type ProjectStateType = "BACKLOG" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
 export type ReminderJobStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "FAILED";
 

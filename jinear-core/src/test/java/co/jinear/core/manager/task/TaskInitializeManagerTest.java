@@ -31,8 +31,6 @@ import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.team.TeamRetrieveService;
 import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.validator.project.MilestoneValidator;
-import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
 import co.jinear.core.validator.task.TaskCustomFieldValueValidator;
@@ -69,8 +67,6 @@ class TaskInitializeManagerTest extends BaseTest {
     private static final String PARENT_TASK_ID = "parent-task-1";
     private static final String TOPIC_ID = "topic-1";
     private static final String BOARD_ID = "board-1";
-    private static final String PROJECT_ID = "project-1";
-    private static final String MILESTONE_ID = "milestone-1";
     private static final String ASSIGNEE_ID = "assignee-1";
     private static final String COLLABORATOR_ID = "collaborator-1";
 
@@ -96,10 +92,6 @@ class TaskInitializeManagerTest extends BaseTest {
     private TaskRetrieveService taskRetrieveService;
     @Mock
     private TopicRetrieveService topicRetrieveService;
-    @Mock
-    private ProjectAccessValidator projectAccessValidator;
-    @Mock
-    private MilestoneValidator milestoneValidator;
     @Mock
     private TaskReminderOperationService taskReminderOperationService;
     @Mock
@@ -132,8 +124,6 @@ class TaskInitializeManagerTest extends BaseTest {
                 taskBoardAccessValidator,
                 taskRetrieveService,
                 topicRetrieveService,
-                projectAccessValidator,
-                milestoneValidator,
                 taskReminderOperationService,
                 reminderConverter,
                 taskCustomFieldRetrieveService,
@@ -180,7 +170,7 @@ class TaskInitializeManagerTest extends BaseTest {
         inOrder.verify(taskTeamVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, initializedTaskDto);
         inOrder.verifyNoMoreInteractions();
         verify(taskMentionService).saveAndNotifyMentionsOfNewTask(ACCOUNT_ID, SESSION_ID, initializedTaskDto);
-        verifyNoInteractions(taskBoardAccessValidator, topicRetrieveService, projectAccessValidator, milestoneValidator, taskAccessValidator,
+        verifyNoInteractions(taskBoardAccessValidator, topicRetrieveService, taskAccessValidator,
                 reminderConverter, taskReminderOperationService);
     }
 
@@ -197,8 +187,6 @@ class TaskInitializeManagerTest extends BaseTest {
         request.setBoardId(BOARD_ID);
         request.setSubTaskOf(PARENT_TASK_ID);
         request.setTopicId(TOPIC_ID);
-        request.setProjectId(PROJECT_ID);
-        request.setMilestoneId(MILESTONE_ID);
         request.setAssignedTo(ASSIGNEE_ID);
         request.setCollaboratorIds(List.of(COLLABORATOR_ID));
         request.setReminder(reminder);
@@ -218,7 +206,7 @@ class TaskInitializeManagerTest extends BaseTest {
         taskInitializeManager.initializeTask(request);
 
         InOrder inOrder = inOrder(workspaceValidator, teamAccessValidator, taskBoardAccessValidator, taskRetrieveService, taskAccessValidator,
-                topicRetrieveService, projectAccessValidator, milestoneValidator, taskCustomFieldValueValidator, taskInitializeService,
+                topicRetrieveService, taskCustomFieldValueValidator, taskInitializeService,
                 taskActivityService, reminderConverter, taskReminderOperationService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
@@ -226,9 +214,6 @@ class TaskInitializeManagerTest extends BaseTest {
         inOrder.verify(taskRetrieveService).retrievePlain(PARENT_TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, parentTaskDto);
         inOrder.verify(topicRetrieveService).retrieve(TOPIC_ID);
-        inOrder.verify(projectAccessValidator).validateHasExplicitAccess(PROJECT_ID, ACCOUNT_ID);
-        inOrder.verify(projectAccessValidator).validateProjectAndWorkspaceIsInSameWorkspace(PROJECT_ID, WORKSPACE_ID);
-        inOrder.verify(milestoneValidator).validateMilestoneIsInProject(PROJECT_ID, MILESTONE_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ASSIGNEE_ID, WORKSPACE_ID);
         inOrder.verify(teamAccessValidator).validateTeamMember(ASSIGNEE_ID, TEAM_ID);
         inOrder.verify(workspaceValidator).validateAllHasAccess(List.of(COLLABORATOR_ID), WORKSPACE_ID);
@@ -394,31 +379,6 @@ class TaskInitializeManagerTest extends BaseTest {
                 .isInstanceOf(NotValidException.class);
 
         verifyNoInteractions(taskInitializeVoConverter, taskInitializeService);
-    }
-
-    @Test
-    void should_skip_milestone_validation_when_project_is_missing() {
-        TaskInitializeRequest request = buildRequest();
-        request.setMilestoneId(MILESTONE_ID);
-        givenSessionAndActiveTeam();
-        givenTaskIsInitialized(request, new TaskInitializeVo());
-
-        taskInitializeManager.initializeTask(request);
-
-        verifyNoInteractions(projectAccessValidator, milestoneValidator);
-    }
-
-    @Test
-    void should_refuse_initialization_when_project_is_in_another_workspace() {
-        TaskInitializeRequest request = buildRequest();
-        request.setProjectId(PROJECT_ID);
-        givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAndWorkspaceIsInSameWorkspace(PROJECT_ID, WORKSPACE_ID);
-
-        assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
-                .isInstanceOf(NoAccessException.class);
-
-        verifyNoInteractions(milestoneValidator, taskInitializeVoConverter, taskInitializeService);
     }
 
     @Test
@@ -657,8 +617,6 @@ class TaskInitializeManagerTest extends BaseTest {
                 taskBoardAccessValidator,
                 taskRetrieveService,
                 topicRetrieveService,
-                projectAccessValidator,
-                milestoneValidator,
                 taskReminderOperationService,
                 reminderConverter,
                 taskCustomFieldRetrieveService,

@@ -55,8 +55,6 @@ public class WorkspaceActivityCriteriaBuilder {
             WorkspaceActivityType.CHECKLIST_ITEM_INITIALIZED,
             WorkspaceActivityType.ATTACHMENT_ADDED,
             WorkspaceActivityType.ATTACHMENT_DELETED,
-            WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE,
-            WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE,
             WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,
             WorkspaceActivityType.TASK_BOARD_ENTRY_REMOVED,
             WorkspaceActivityType.TASK_BOARD_ENTRY_ORDER_CHANGE,

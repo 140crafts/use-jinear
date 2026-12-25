@@ -25,7 +25,6 @@ class TaskRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-task-workspace";
     private static final String TEAM_ID = "jpa-task-team-open";
-    private static final String MILESTONE_ID = "jpa-task-milestone";
     private static final int TASK_COUNT_ON_PAGE = 50;
 
     @Autowired
@@ -60,44 +59,6 @@ class TaskRepositoryTest extends BaseJpaTest {
                 .extracting(Task::getTaskId)
                 .containsExactly("jpa-task-open-1", "jpa-task-open-2");
         assertThat(firstPage.getTotalElements()).isEqualTo(3L);
-    }
-
-    @Test
-    void should_tell_if_an_active_task_of_the_teams_is_in_the_project() {
-        List<String> teamIds = List.of(TEAM_ID);
-        List<String> otherTeamIds = List.of("jpa-task-team-closed");
-
-        boolean existsInProject = taskRepository.existsByTeamIdIsInAndProjectIdAndPassiveIdIsNull(teamIds, "jpa-task-project");
-        boolean existsOnlyAsDeleted = taskRepository.existsByTeamIdIsInAndProjectIdAndPassiveIdIsNull(teamIds, "jpa-task-project-deleted");
-        boolean existsInOtherTeam = taskRepository.existsByTeamIdIsInAndProjectIdAndPassiveIdIsNull(otherTeamIds, "jpa-task-project");
-
-        assertThat(existsInProject).isTrue();
-        assertThat(existsOnlyAsDeleted).isFalse();
-        assertThat(existsInOtherTeam).isFalse();
-    }
-
-    @Test
-    void should_clear_milestone_and_project_of_active_tasks_of_the_milestone() {
-        boolean existsBefore = taskRepository.existsByMilestoneIdAndPassiveIdIsNull(MILESTONE_ID);
-
-        taskRepository.updateAllMilestoneIdsAndProjectIdsAsNullWithMilestoneId(MILESTONE_ID);
-
-        Task firstTask = testEntityManager.find(Task.class, "jpa-task-open-1");
-        Task secondTask = testEntityManager.find(Task.class, "jpa-task-open-2");
-        Task deletedTask = testEntityManager.find(Task.class, "jpa-task-open-deleted");
-        Task taskWithoutMilestone = testEntityManager.find(Task.class, "jpa-task-open-3");
-        boolean existsAfter = taskRepository.existsByMilestoneIdAndPassiveIdIsNull(MILESTONE_ID);
-        assertThat(existsBefore).isTrue();
-        assertThat(existsAfter).isFalse();
-        assertThat(firstTask.getMilestoneId()).isNull();
-        assertThat(firstTask.getProjectId()).isNull();
-        assertThat(firstTask.getLastUpdatedDate()).isNotNull();
-        assertThat(secondTask.getMilestoneId()).isNull();
-        assertThat(secondTask.getProjectId()).isNull();
-        assertThat(deletedTask.getMilestoneId()).isEqualTo(MILESTONE_ID);
-        assertThat(deletedTask.getProjectId()).isEqualTo("jpa-task-project-deleted");
-        assertThat(deletedTask.getLastUpdatedDate()).isNull();
-        assertThat(taskWithoutMilestone.getLastUpdatedDate()).isNull();
     }
 
     @Test

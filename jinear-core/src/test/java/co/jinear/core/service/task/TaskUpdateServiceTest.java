@@ -3,7 +3,6 @@ package co.jinear.core.service.task;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.TaskDtoConverter;
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
-import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.TaskDto;
@@ -59,8 +58,6 @@ class TaskUpdateServiceTest extends BaseTest {
     private static final String TOPIC_ID = "topic-1";
     private static final Integer NEXT_TOPIC_TAG_NO = 8;
     private static final String ASSIGNEE_ID = "account-member";
-    private static final String PROJECT_ID = "project-1";
-    private static final String MILESTONE_ID = "milestone-1";
     private static final ZonedDateTime ASSIGNED_DATE = ZonedDateTime.parse("2026-12-08T09:00:00Z");
     private static final ZonedDateTime DUE_DATE = ZonedDateTime.parse("2026-12-10T17:00:00Z");
 
@@ -378,60 +375,6 @@ class TaskUpdateServiceTest extends BaseTest {
         assertThat(task.getAssignedTo()).isNull();
         verifyNoInteractions(taskSubscriptionConverter, taskSubscriptionOperationService);
         verify(taskFtsRefreshService).markDirty();
-    }
-
-    @Test
-    void should_save_project_and_milestone_when_both_are_given() {
-        Task task = new Task();
-        TaskDto taskDto = new TaskDto();
-        when(taskRetrieveService.retrieveEntity(TASK_ID)).thenReturn(task);
-        when(taskRepository.save(task)).thenReturn(task);
-        when(taskDtoConverter.map(task)).thenReturn(taskDto);
-
-        TaskDto result = taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, PROJECT_ID, MILESTONE_ID);
-
-        assertThat(result).isSameAs(taskDto);
-        assertThat(task.getProjectId()).isEqualTo(PROJECT_ID);
-        assertThat(task.getMilestoneId()).isEqualTo(MILESTONE_ID);
-    }
-
-    @Test
-    void should_clear_project_and_milestone_when_both_are_missing() {
-        Task task = new Task();
-        task.setProjectId(PROJECT_ID);
-        task.setMilestoneId(MILESTONE_ID);
-        TaskDto taskDto = new TaskDto();
-        when(taskRetrieveService.retrieveEntity(TASK_ID)).thenReturn(task);
-        when(taskRepository.save(task)).thenReturn(task);
-        when(taskDtoConverter.map(task)).thenReturn(taskDto);
-
-        taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, null, null);
-
-        assertThat(task.getProjectId()).isNull();
-        assertThat(task.getMilestoneId()).isNull();
-    }
-
-    @Test
-    void should_throw_exception_when_project_is_given_without_milestone() {
-        assertThatThrownBy(() -> taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, PROJECT_ID, " "))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(taskRetrieveService, taskRepository);
-    }
-
-    @Test
-    void should_throw_exception_when_milestone_is_given_without_project() {
-        assertThatThrownBy(() -> taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, null, MILESTONE_ID))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(taskRetrieveService, taskRepository);
-    }
-
-    @Test
-    void should_detach_all_tasks_from_milestone_and_its_project() {
-        taskUpdateService.updateAllMilestoneIdsAndProjectIdsAsNullWithMilestoneId(MILESTONE_ID);
-
-        verify(taskRepository).updateAllMilestoneIdsAndProjectIdsAsNullWithMilestoneId(MILESTONE_ID);
     }
 
     private TaskDescriptionUpdateVo buildDescriptionUpdateVo() {

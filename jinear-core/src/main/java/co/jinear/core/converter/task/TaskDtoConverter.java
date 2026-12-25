@@ -1,7 +1,6 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
-import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldValueDtoConverter;
 import co.jinear.core.converter.team.TeamDtoConverter;
 import co.jinear.core.model.dto.task.TaskDto;
@@ -18,7 +17,6 @@ import org.mapstruct.Mapping;
         uses = {
                 TeamDtoConverter.class,
                 AccessibleMediaDtoConverter.class,
-                ProjectDtoConverter.class,
                 PlainTaskBoardEntryDtoConverter.class,
                 TaskCollaboratorDtoConverter.class,
                 TaskCustomFieldValueDtoConverter.class,

@@ -63,8 +63,6 @@ class TaskFilterRequestConverterTest extends BaseTest {
         taskFilterRequest.setTimespanStart(TIMESPAN_START);
         taskFilterRequest.setTimespanEnd(TIMESPAN_END);
         taskFilterRequest.setSort(FilterSort.IDATE_ASC);
-        taskFilterRequest.setProjectIds(List.of("project-1"));
-        taskFilterRequest.setMilestoneIds(List.of("milestone-1"));
         taskFilterRequest.setTaskboardIds(List.of("board-1"));
         taskFilterRequest.setTaskTags(taskTags);
         when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
@@ -85,8 +83,6 @@ class TaskFilterRequestConverterTest extends BaseTest {
         assertThat(taskSearchFilterVo.getTimespanStart()).isEqualTo(TIMESPAN_START);
         assertThat(taskSearchFilterVo.getTimespanEnd()).isEqualTo(TIMESPAN_END);
         assertThat(taskSearchFilterVo.getSort()).isEqualTo(FilterSort.IDATE_ASC);
-        assertThat(taskSearchFilterVo.getProjectIds()).containsExactly("project-1");
-        assertThat(taskSearchFilterVo.getMilestoneIds()).containsExactly("milestone-1");
         assertThat(taskSearchFilterVo.getTaskboardIds()).containsExactly("board-1");
         assertThat(taskSearchFilterVo.getTeamMemberMap()).isSameAs(teamMemberMap);
         assertThat(taskSearchFilterVo.getTaskTags()).containsExactly(taskTagVo);

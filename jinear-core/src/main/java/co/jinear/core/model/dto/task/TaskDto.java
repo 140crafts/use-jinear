@@ -2,8 +2,6 @@ package co.jinear.core.model.dto.task;
 
 import co.jinear.core.model.dto.BaseDto;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
-import co.jinear.core.model.dto.project.MilestoneDto;
-import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.dto.team.TeamDto;
@@ -40,10 +38,6 @@ public class TaskDto extends BaseDto {
     private String title;
     private String url;
     @Nullable
-    private String projectId;
-    @Nullable
-    private String milestoneId;
-    @Nullable
     private RichTextDto description;
     @Nullable
     private TopicDto topic;
@@ -66,10 +60,6 @@ public class TaskDto extends BaseDto {
     private Set<ChecklistDto> checklists;
     @Nullable
     private Set<PlainTaskBoardEntryDto> taskBoardEntries;
-    @Nullable
-    private ProjectDto project;
-    @Nullable
-    private MilestoneDto milestone;
     @Nullable
     private Set<TaskCollaboratorDto> taskCollaborators;
     @Nullable

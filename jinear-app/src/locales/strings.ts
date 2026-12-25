@@ -1042,14 +1042,6 @@ const translations = {
         en: "added new comment.",
         tr: " yeni bir yorum ekledi."
     },
-    taskWorkflowActivityInfoLabel_TASK_PROJECT_ASSIGNMENT_UPDATE: {
-        en: "has updated project assignment.",
-        tr: "proje atamasını güncelledi."
-    },
-    taskWorkflowActivityInfoLabel_TASK_MILESTONE_ASSIGNMENT_UPDATE: {
-        en: "has updated project milestone assignment.",
-        tr: "proje hedef noktası atamasını güncelledi."
-    },
     taskWorkflowActivityInfoLabel_TASK_UPDATE_CUSTOM_FIELD: {
         en: "has changed a custom field.",
         tr: "bir özel alanı değiştirdi."

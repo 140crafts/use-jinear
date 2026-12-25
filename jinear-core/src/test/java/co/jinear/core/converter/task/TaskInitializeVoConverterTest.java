@@ -55,8 +55,6 @@ class TaskInitializeVoConverterTest extends BaseTest {
         taskInitializeRequest.setBoardId("board-1");
         taskInitializeRequest.setFeedId("feed-1");
         taskInitializeRequest.setFeedItemId("feed-item-1");
-        taskInitializeRequest.setProjectId("project-1");
-        taskInitializeRequest.setMilestoneId("milestone-1");
         taskInitializeRequest.setCollaboratorIds(List.of("account-collaborator"));
         taskInitializeRequest.setCustomFieldValues(List.of(customFieldValueRequest));
 
@@ -77,8 +75,6 @@ class TaskInitializeVoConverterTest extends BaseTest {
         assertThat(taskInitializeVo.getBoardId()).isEqualTo("board-1");
         assertThat(taskInitializeVo.getFeedId()).isEqualTo("feed-1");
         assertThat(taskInitializeVo.getFeedItemId()).isEqualTo("feed-item-1");
-        assertThat(taskInitializeVo.getProjectId()).isEqualTo("project-1");
-        assertThat(taskInitializeVo.getMilestoneId()).isEqualTo("milestone-1");
         assertThat(taskInitializeVo.getCollaboratorIds()).containsExactly("account-collaborator");
         assertThat(taskInitializeVo.getCustomFieldValues()).hasSize(1);
         TaskCustomFieldValueVo taskCustomFieldValueVo = taskInitializeVo.getCustomFieldValues().getFirst();

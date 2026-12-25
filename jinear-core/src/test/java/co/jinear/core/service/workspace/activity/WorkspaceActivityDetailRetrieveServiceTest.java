@@ -6,8 +6,6 @@ import co.jinear.core.converter.task.TaskTagConverter;
 import co.jinear.core.converter.workspace.WorkspaceActivityConverter;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.media.MediaDto;
-import co.jinear.core.model.dto.project.MilestoneDto;
-import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
@@ -21,8 +19,6 @@ import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.service.account.AccountRetrieveService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
-import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.richtext.RichTextRetrieveService;
 import co.jinear.core.service.task.checklist.ChecklistItemService;
 import co.jinear.core.service.task.checklist.ChecklistRetrieveService;
@@ -80,10 +76,6 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     private TeamRetrieveService teamRetrieveService;
     @Mock
     private FeProperties feProperties;
-    @Mock
-    private ProjectRetrieveService projectRetrieveService;
-    @Mock
-    private MilestoneRetrieveService milestoneRetrieveService;
 
     private WorkspaceActivityDetailRetrieveService workspaceActivityDetailRetrieveService;
 
@@ -105,9 +97,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
                 taskMediaRetrieveService,
                 workspaceRetrieveService,
                 teamRetrieveService,
-                feProperties,
-                projectRetrieveService,
-                milestoneRetrieveService
+                feProperties
         );
     }
 
@@ -256,33 +246,6 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
         WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
 
         assertThat(result.getRelatedTaskMedia()).isSameAs(mediaDto);
-    }
-
-    @Test
-    void should_attach_found_projects_for_project_assignment_update() {
-        stubConvertedActivity(WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE);
-        ProjectDto newProject = new ProjectDto();
-        when(projectRetrieveService.retrieveOptional(OLD_STATE)).thenReturn(Optional.empty());
-        when(projectRetrieveService.retrieveOptional(NEW_STATE)).thenReturn(Optional.of(newProject));
-
-        WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
-
-        assertThat(result.getOldProject()).isNull();
-        assertThat(result.getNewProject()).isSameAs(newProject);
-    }
-
-    @Test
-    void should_attach_found_milestones_for_milestone_assignment_update() {
-        stubConvertedActivity(WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE);
-        MilestoneDto oldMilestone = new MilestoneDto();
-        MilestoneDto newMilestone = new MilestoneDto();
-        when(milestoneRetrieveService.retrieveOptional(OLD_STATE)).thenReturn(Optional.of(oldMilestone));
-        when(milestoneRetrieveService.retrieveOptional(NEW_STATE)).thenReturn(Optional.of(newMilestone));
-
-        WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
-
-        assertThat(result.getOldMilestoneDto()).isSameAs(oldMilestone);
-        assertThat(result.getNewMilestoneDto()).isSameAs(newMilestone);
     }
 
     @Test

@@ -254,33 +254,6 @@ class TaskActivityServiceTest extends BaseTest {
     }
 
     @Test
-    void should_create_project_assignment_activity_with_old_and_new_project() {
-        TaskDto before = buildTask();
-        before.setProjectId("project-old");
-        TaskDto after = buildTask();
-        after.setProjectId("project-new");
-
-        taskActivityService.initializeTaskProjectAssignmentUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
-
-        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE, "project-old", "project-new");
-        assertNotified(after, WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE);
-    }
-
-    @Test
-    void should_create_milestone_assignment_activity_with_old_and_new_milestone() {
-        TaskDto before = buildTask();
-        before.setMilestoneId("milestone-old");
-        TaskDto after = buildTask();
-
-        taskActivityService.initializeTaskMilestoneAssignmentUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
-
-        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE, "milestone-old", null);
-        assertNotified(after, WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE);
-    }
-
-    @Test
     void should_create_new_comment_activity_with_comment_id() {
         TaskDto taskDto = buildTask();
 

@@ -170,22 +170,6 @@ public class TaskSearchCriteriaBuilder {
         }
     }
 
-    public void addProjectIdList(List<String> projectIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(projectIdList) && !projectIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("projectId"));
-            projectIdList.forEach(in::value);
-            predicateList.add(in);
-        }
-    }
-
-    public void addMilestoneIdList(List<String> milestoneIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(milestoneIdList) && !milestoneIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("milestoneId"));
-            milestoneIdList.forEach(in::value);
-            predicateList.add(in);
-        }
-    }
-
     public Join<Task, TaskBoardEntry> addTaskBoardIdList(List<String> taskBoardIds, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(taskBoardIds) && !taskBoardIds.isEmpty()) {
             Join<Task, TaskBoardEntry> boardEntryJoin = root.join("taskBoardEntries");

@@ -32,10 +32,6 @@ public class RelatedTaskDto extends BaseDto {
     private String title;
     private String url;
     @Nullable
-    private String projectId;
-    @Nullable
-    private String milestoneId;
-    @Nullable
     private TopicDto topic;
     @Nullable
     private PlainAccountProfileDto owner;

@@ -63,8 +63,6 @@ class TaskInitializeServiceTest extends BaseTest {
     private static final String BOARD_ID = "board-1";
     private static final String FEED_ID = "feed-1";
     private static final String FEED_ITEM_ID = "feed-item-1";
-    private static final String PROJECT_ID = "project-1";
-    private static final String MILESTONE_ID = "milestone-1";
     private static final String BACKLOG_STATUS_ID = "status-backlog";
     private static final Long MAX_TEAM_TAG_NO = 41L;
     private static final Integer NEXT_TOPIC_TAG_NO = 7;
@@ -219,8 +217,6 @@ class TaskInitializeServiceTest extends BaseTest {
         assertThat(savedTask.getDueDate()).isEqualTo(DUE_DATE);
         assertThat(savedTask.getHasPreciseAssignedDate()).isTrue();
         assertThat(savedTask.getHasPreciseDueDate()).isFalse();
-        assertThat(savedTask.getProjectId()).isEqualTo(PROJECT_ID);
-        assertThat(savedTask.getMilestoneId()).isEqualTo(MILESTONE_ID);
         InitializeRichTextVo initializeRichTextVo = initializeRichTextVoCaptor.getValue();
         assertThat(initializeRichTextVo.getRelatedObjectId()).isEqualTo(TASK_ID);
         assertThat(initializeRichTextVo.getValue()).isEqualTo(DESCRIPTION);
@@ -364,8 +360,6 @@ class TaskInitializeServiceTest extends BaseTest {
         taskInitializeVo.setBoardId(BOARD_ID);
         taskInitializeVo.setFeedId(FEED_ID);
         taskInitializeVo.setFeedItemId(FEED_ITEM_ID);
-        taskInitializeVo.setProjectId(PROJECT_ID);
-        taskInitializeVo.setMilestoneId(MILESTONE_ID);
         taskInitializeVo.setCollaboratorIds(List.of(COLLABORATOR_ID));
         taskInitializeVo.setCustomFieldValues(List.of(taskCustomFieldValueVo));
         return taskInitializeVo;

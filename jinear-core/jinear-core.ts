@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-06 18:35:15.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-25 21:11:39.
 
 export interface BaseDto {
     createdDate: Date;
@@ -18,8 +18,8 @@ export interface PageDto<T> {
     hasContent: boolean;
     hasNext: boolean;
     hasPrevious: boolean;
-    first: boolean;
     last: boolean;
+    first: boolean;
 }
 
 export interface AccountCommunicationPermissionDto extends BaseDto {
@@ -199,10 +199,10 @@ export interface GmailMessageDto extends BaseDto {
     to: string;
     subject: string;
     body: string;
-    gid: string;
     gthreadId: string;
     ghistoryId: string;
     ginternalDate: string;
+    gid: string;
 }
 
 export interface GoogleHandleTokenDto {
@@ -438,6 +438,18 @@ export interface WaitingMediaResultDto {
 }
 
 export interface WaitingMediaResultDtoBuilder {
+}
+
+export interface MentionDto extends BaseDto {
+    mentionId: string;
+    workspaceId: string;
+    sourceType: MentionSourceType;
+    sourceId: string;
+    mentionedAccountId: string;
+    mentionedByAccountId: string;
+    mentionedBySessionId?: string | null;
+    notificationState: MentionNotificationState;
+    mentionCountBeforeChange?: number | null;
 }
 
 export interface ChannelDto extends PlainChannelDto {
@@ -824,114 +836,6 @@ export interface SubscriptionPaymentInfoDto extends BaseDto {
     parsedNextBillDate: Date;
 }
 
-export interface AccountProjectPermissionFlags {
-    canInitializePost: boolean;
-    canComment: boolean;
-    accountWorkspaceAdminOrOwner: boolean;
-    accountIsProjectTeamsMember: boolean;
-    accountIsProjectTeamsAdmin: boolean;
-}
-
-export interface AccountProjectPermissionFlagsBuilder {
-}
-
-export interface MilestoneDto extends BaseDto {
-    milestoneId: string;
-    projectId: string;
-    title: string;
-    descriptionRichTextId: string;
-    milestoneOrder: number;
-    targetDate: Date;
-    description: RichTextDto;
-    milestoneState: MilestoneStateType;
-}
-
-export interface MilestoneInitializeDto {
-    title: string;
-    targetDate?: Date | null;
-}
-
-export interface ProjectDomainDto extends BaseDto {
-    projectDomainId: string;
-    projectId: string;
-    domain: string;
-    domainType: ProjectDomainType;
-    cnameCheckResult: ProjectDomainCnameCheckResultType;
-}
-
-export interface ProjectDto extends BaseDto {
-    projectId: string;
-    workspaceId: string;
-    title: string;
-    descriptionRichTextId: string;
-    projectState: ProjectStateType;
-    projectPriority: ProjectPriorityType;
-    leadWorkspaceMemberId: string;
-    startDate: Date;
-    targetDate: Date;
-    archived: boolean;
-    leadWorkspaceMember: WorkspaceMemberDto;
-    description: RichTextDto;
-    projectTeams: ProjectTeamDto[];
-    milestones: MilestoneDto[];
-    workspace: WorkspaceDto;
-    projectFeedSettings: ProjectFeedSettingsDto;
-    domains: ProjectDomainDto[];
-    logo?: AccessibleMediaDto | null;
-}
-
-export interface ProjectFeedSettingsDto extends BaseDto {
-    projectFeedSettingsId: string;
-    projectId: string;
-    projectFeedAccessType: ProjectFeedAccessType;
-    projectPostInitializeAccessType: ProjectPostInitializeAccessType;
-    projectPostCommentPolicyType: ProjectPostCommentPolicyType;
-    infoRichTextId: string;
-    infoWebsiteUrl: string;
-    accessKey: string;
-    info: RichTextDto;
-}
-
-export interface ProjectPostCommentDto extends BaseDto {
-    projectPostCommentId: string;
-    projectPostId: string;
-    accountId: string;
-    commentBodyRichTextId: string;
-    account: PlainAccountProfileDto;
-    commentBody: RichTextDto;
-    quote: ProjectPostCommentDto;
-}
-
-export interface ProjectPostDto extends BaseDto {
-    projectPostId: string;
-    projectId: string;
-    accountId: string;
-    feedAccessKey: string;
-    account: PlainAccountProfileDto;
-    postBody: RichTextDto;
-    files: AccessibleMediaDto[];
-    commentCount: number;
-    slug: string;
-}
-
-export interface ProjectTeamDto extends BaseDto {
-    projectTeamId: string;
-    projectId: string;
-    teamId: string;
-    team: TeamDto;
-}
-
-export interface PublicProjectDto extends BaseDto {
-    projectId: string;
-    workspaceId: string;
-    workspaceUsername: string;
-    title: string;
-    archived: boolean;
-    info?: RichTextDto | null;
-    accountProjectPermissionFlags: AccountProjectPermissionFlags;
-    logo?: AccessibleMediaDto | null;
-}
-
 export interface ReminderDto extends BaseDto {
     reminderId: string;
     ownerId: string;
@@ -1077,8 +981,6 @@ export interface RelatedTaskDto extends BaseDto {
     topicTagNo: number;
     title: string;
     url: string;
-    projectId?: string | null;
-    milestoneId?: string | null;
     topic?: TopicDto | null;
     owner?: PlainAccountProfileDto | null;
     assignedToAccount?: PlainAccountProfileDto | null;
@@ -1151,8 +1053,6 @@ export interface TaskDto extends BaseDto {
     topicTagNo: number;
     title: string;
     url: string;
-    projectId?: string | null;
-    milestoneId?: string | null;
     description?: RichTextDto | null;
     topic?: TopicDto | null;
     owner?: PlainAccountProfileDto | null;
@@ -1165,8 +1065,6 @@ export interface TaskDto extends BaseDto {
     taskReminders?: TaskReminderDto[] | null;
     checklists?: ChecklistDto[] | null;
     taskBoardEntries?: PlainTaskBoardEntryDto[] | null;
-    project?: ProjectDto | null;
-    milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
     customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
     viaClientName?: string | null;
@@ -1419,10 +1317,6 @@ export interface WorkspaceActivityDto extends BaseDto {
     relatedTask?: TaskDto | null;
     taskBoard?: TaskBoardDto | null;
     relatedTaskMedia?: MediaDto | null;
-    oldProject?: ProjectDto | null;
-    newProject?: ProjectDto | null;
-    oldMilestoneDto?: MilestoneDto | null;
-    newMilestoneDto?: MilestoneDto | null;
     oldCollaborators?: PlainAccountProfileDto[] | null;
     newCollaborators?: PlainAccountProfileDto[] | null;
 }
@@ -1588,12 +1482,6 @@ export interface LoginWithAppleRequest extends BaseRequest {
 export interface LoginWithPasswordRequest extends BaseRequest {
     email: string;
     password: string;
-    timeZone?: string | null;
-}
-
-export interface SingleUseTokenLoginRequest extends BaseRequest {
-    uniqueToken: string;
-    commonToken: string;
     timeZone?: string | null;
 }
 
@@ -1882,11 +1770,11 @@ export interface OauthAuthorizeRequest {
     codeChallenge: string;
     codeChallengeMethod: string;
     resource: string;
+    code_challenge_method: string;
+    response_type: string;
     client_id: string;
     redirect_uri: string;
     code_challenge: string;
-    response_type: string;
-    code_challenge_method: string;
 }
 
 export interface OauthClientRegistrationRequest {
@@ -1925,107 +1813,9 @@ export interface OauthTokenRequest {
     resource: string;
     client_id: string;
     redirect_uri: string;
-    refresh_token: string;
-    code_verifier: string;
     grant_type: string;
-}
-
-export interface RetrieveMobileLoginRedirectInfoRequest extends BaseRequest {
-    csrf: string;
-}
-
-export interface InitializeMilestoneRequest extends BaseRequest {
-    projectId: string;
-    title: string;
-    description?: string | null;
-    targetDate?: Date | null;
-}
-
-export interface MilestoneUpdateRequest extends BaseRequest {
-    milestoneId: string;
-    title?: string | null;
-    description?: string | null;
-    targetDate?: Date | null;
-    order?: number | null;
-    milestoneState?: MilestoneStateType | null;
-}
-
-export interface ProjectDatesUpdateRequest extends BaseRequest {
-    startDate?: Date | null;
-    updateStartDate?: boolean | null;
-    targetDate?: Date | null;
-    updateTargetDate?: boolean | null;
-}
-
-export interface ProjectDescriptionUpdateRequest extends BaseRequest {
-    description?: string | null;
-}
-
-export interface ProjectDomainInitializeRequest extends BaseRequest {
-    projectId: string;
-    domain: string;
-}
-
-export interface ProjectFeedSettingsOperationRequest extends BaseRequest {
-    projectId: string;
-    projectTitle?: string | null;
-    projectFeedAccessType?: ProjectFeedAccessType | null;
-    projectPostInitializeAccessType?: ProjectPostInitializeAccessType | null;
-    projectPostCommentPolicyType?: ProjectPostCommentPolicyType | null;
-    info?: string | null;
-    infoWebsiteUrl?: string | null;
-}
-
-export interface ProjectInitializeRequest extends BaseRequest {
-    workspaceId: string;
-    title: string;
-    description?: string | null;
-    projectState?: ProjectStateType | null;
-    projectPriority?: ProjectPriorityType | null;
-    leadWorkspaceMemberId?: string | null;
-    startDate?: Date | null;
-    targetDate?: Date | null;
-    teamIds: string[];
-    milestones?: MilestoneInitializeDto[] | null;
-}
-
-export interface ProjectPostAddCommentRequest extends BaseRequest {
-    projectId: string;
-    postId: string;
-    body: string;
-    quoteId?: string | null;
-}
-
-export interface ProjectPostInitializeRequest extends BaseRequest {
-    projectId: string;
-    body: string;
-    slug: string;
-    files?: MultipartFile[] | null;
-}
-
-export interface ProjectPriorityUpdateRequest extends BaseRequest {
-    projectPriority: ProjectPriorityType;
-}
-
-export interface ProjectStateUpdateRequest extends BaseRequest {
-    projectState: ProjectStateType;
-}
-
-export interface ProjectTeamOperationRequest extends BaseRequest {
-    projectId: string;
-    teamIds: string[];
-}
-
-export interface ProjectTitleUpdateRequest extends BaseRequest {
-    title: string;
-}
-
-export interface ProjectUpdateArchivedRequest extends BaseRequest {
-    archived: boolean;
-}
-
-export interface ProjectUpdateLeadRequest extends BaseRequest {
-    workspaceMemberId?: string | null;
+    code_verifier: string;
+    refresh_token: string;
 }
 
 export interface TaskReminderInitializeRequest extends BaseRequest {
@@ -2151,14 +1941,6 @@ export interface TaskFilterRequest extends BaseRequest {
     timespanEnd?: Date | null;
     sort?: FilterSort | null;
     externalCalendarList?: TaskExternalCalendarFilterDto[] | null;
-    /**
-     * @deprecated
-     */
-    projectIds?: string[] | null;
-    /**
-     * @deprecated
-     */
-    milestoneIds?: string[] | null;
     taskboardIds?: string[] | null;
     taskTags?: string[] | null;
 }
@@ -2186,16 +1968,9 @@ export interface TaskInitializeRequest extends BaseRequest {
     boardId?: string | null;
     feedId?: string | null;
     feedItemId?: string | null;
-    projectId?: string | null;
-    milestoneId?: string | null;
     collaboratorIds?: string[] | null;
     reminder?: TaskInitializeReminderRequest | null;
     customFieldValues?: TaskInitializeCustomFieldValueRequest[] | null;
-}
-
-export interface TaskProjectAndMilestoneUpdateRequest {
-    projectId?: string | null;
-    milestoneId?: string | null;
 }
 
 export interface TaskRelationInitializeRequest extends BaseRequest {
@@ -2723,34 +2498,6 @@ export interface RetrieveSubscriptionInfoResponse extends BaseResponse {
     data: SubscriptionInfoDto;
 }
 
-export interface AccountProjectPermissionFlagsResponse extends BaseResponse {
-    data: AccountProjectPermissionFlags;
-}
-
-export interface ProjectFeedPaginatedResponse extends BaseResponse {
-    data: PageDto<ProjectPostDto>;
-}
-
-export interface ProjectFeedPostResponse extends BaseResponse {
-    data: ProjectPostDto;
-}
-
-export interface ProjectListingPaginatedResponse extends BaseResponse {
-    data: PageDto<ProjectDto>;
-}
-
-export interface ProjectPostPaginatedCommentResponse extends BaseResponse {
-    data: PageDto<ProjectPostCommentDto>;
-}
-
-export interface ProjectRetrieveResponse extends BaseResponse {
-    data: ProjectDto;
-}
-
-export interface PublicProjectRetrieveResponse extends BaseResponse {
-    data: PublicProjectDto;
-}
-
 export interface ReminderJobResponse extends BaseResponse {
     data: ReminderJobDto;
 }
@@ -3046,16 +2793,6 @@ export interface CaptchaResolveVo {
     nonce: number;
 }
 
-export interface MultipartFile extends InputStreamSource {
-    contentType: string;
-    originalFilename: string;
-    name: string;
-    bytes: any;
-    empty: boolean;
-    resource: Resource;
-    size: number;
-}
-
 export interface McpToolDescriptor {
     name: string;
     title: string;
@@ -3157,6 +2894,7 @@ export interface Note extends BaseEntity {
     notebookId: string;
     workspaceId: string;
     ownerId: string;
+    ownerSessionId: string;
     parentNoteId: string;
     title: string;
     richTextId: string;
@@ -3172,22 +2910,6 @@ export interface BaseEntity {
     createdDate: Date;
     lastUpdatedDate: Date;
     passiveId: string;
-}
-
-export interface Resource extends InputStreamSource {
-    description: string;
-    uri: URI;
-    contentAsByteArray: any;
-    filename: string;
-    filePath: Path;
-    open: boolean;
-    file: any;
-    readable: boolean;
-    url: URL;
-}
-
-export interface InputStreamSource {
-    inputStream: any;
 }
 
 export interface McpSchemaNode {
@@ -3295,18 +3017,10 @@ export interface Account extends BaseEntity {
     timeZone: string;
     ghost: boolean;
     roles: AccountRole[];
+    accountFlags: AccountFlag[];
     username: Username;
     accountPassword: AccountPassword;
     accountProfileMedia: AccountProfileMedia;
-}
-
-export interface URI extends Comparable<URI>, Serializable {
-}
-
-export interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
-}
-
-export interface URL extends Serializable {
 }
 
 export interface GoogleCalendarConferenceSolutionKey {
@@ -3377,11 +3091,19 @@ export interface AccountRole extends BaseEntity {
     role: RoleType;
 }
 
+export interface AccountFlag extends BaseEntity {
+    accountFlagId: string;
+    accountId: string;
+    flagType: AccountFlagType;
+    flagValue: number;
+}
+
 export interface AccountPassword extends BaseEntity {
     accountPasswordId: string;
     accountId: string;
     password: string;
     autoGenerated: boolean;
+    changeRequired: boolean;
 }
 
 export interface AccountProfileMedia {
@@ -3389,12 +3111,6 @@ export interface AccountProfileMedia {
     mediaId: string;
     account: Account;
     media: Media;
-}
-
-export interface Serializable {
-}
-
-export interface Watchable {
 }
 
 export interface TeamMember extends BaseEntity {
@@ -3415,6 +3131,8 @@ export interface TeamWorkflowStatus extends BaseEntity {
     workflowStateGroup: TeamWorkflowStateGroup;
     name: string;
     order: number;
+    icon: AppIconEnumType;
+    iconColor: string;
     team: Team;
 }
 
@@ -3457,12 +3175,6 @@ export interface Media extends BaseEntity {
     uploadMethod: MediaFileUploadMethodType;
     uploadStatus: MediaFileUploadStatusType;
     uploadWindowExpiresAt: Date;
-}
-
-export interface Comparable<T> {
-}
-
-export interface Iterable<T> {
 }
 
 export interface IntegrationScope extends BaseEntity {
@@ -3514,11 +3226,11 @@ export type IntegrationProvider = "GOOGLE";
 
 export type IntegrationScopeType = "LOGIN" | "EMAIL" | "CALENDAR";
 
-export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MAIL_TEXT" | "MAIL_CONFIRMATION_TITLE" | "MAIL_CONFIRMATION_TEXT" | "MAIL_CONFIRMATION_CTA_LABEL" | "PASSWORD_RESET_TITLE" | "PASSWORD_RESET_TEXT" | "PASSWORD_RESET_CTA_LABEL" | "NEW_PASSWORD_TITLE" | "NEW_PASSWORD_TEXT" | "TEAM_WORKFLOW_STATUS_BACKLOG" | "TEAM_WORKFLOW_STATUS_NOT_STARTED" | "TEAM_WORKFLOW_STATUS_STARTED" | "TEAM_WORKFLOW_STATUS_COMPLETED" | "TEAM_WORKFLOW_STATUS_CANCELLED" | "TASK_REMINDER_TITLE" | "TASK_REMINDER_TEXT" | "TASK_REMINDER_TYPE_ASSIGNED_DATE" | "TASK_REMINDER_TYPE_DUE_DATE" | "TASK_REMINDER_TYPE_SPECIFIC_DATE" | "TASK_REMINDER_GO_TO_TASK" | "WORKSPACE_INVITATION_TITLE_MAIL" | "WORKSPACE_INVITATION_TITLE_BODY" | "WORKSPACE_INVITATION_TEXT" | "WORKSPACE_INVITATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CLOSED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_TITLE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_DESC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_TOPIC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_WORKFLOW_STATUS" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNEE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNED_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_DUE_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_SUBTEXT_VISIT_TASK_PAGE_TO_GET_MORE_DETAIL" | "WORKSPACE_ACTIVITY_NOTIFICATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_GENERIC_ACTIVITY" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_TITLE_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_LABEL_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_ADDED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_DELETED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD" | "ACCOUNT_DELETION_MAIL_TITLE" | "ACCOUNT_DELETION_MAIL_TEXT" | "ACCOUNT_DELETION_MAIL_SUBTEXT" | "ACCOUNT_DELETION_MAIL_CTA_LABEL";
+export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MAIL_TEXT" | "MAIL_CONFIRMATION_TITLE" | "MAIL_CONFIRMATION_TEXT" | "MAIL_CONFIRMATION_CTA_LABEL" | "PASSWORD_RESET_TITLE" | "PASSWORD_RESET_TEXT" | "PASSWORD_RESET_CTA_LABEL" | "NEW_PASSWORD_TITLE" | "NEW_PASSWORD_TEXT" | "TEAM_WORKFLOW_STATUS_BACKLOG" | "TEAM_WORKFLOW_STATUS_NOT_STARTED" | "TEAM_WORKFLOW_STATUS_STARTED" | "TEAM_WORKFLOW_STATUS_COMPLETED" | "TEAM_WORKFLOW_STATUS_CANCELLED" | "TASK_REMINDER_TITLE" | "TASK_REMINDER_TEXT" | "TASK_REMINDER_TYPE_ASSIGNED_DATE" | "TASK_REMINDER_TYPE_DUE_DATE" | "TASK_REMINDER_TYPE_SPECIFIC_DATE" | "TASK_REMINDER_GO_TO_TASK" | "WORKSPACE_INVITATION_TITLE_MAIL" | "WORKSPACE_INVITATION_TITLE_BODY" | "WORKSPACE_INVITATION_TEXT" | "WORKSPACE_INVITATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CLOSED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_TITLE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_DESC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_TOPIC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_WORKFLOW_STATUS" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNEE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNED_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_DUE_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_SUBTEXT_VISIT_TASK_PAGE_TO_GET_MORE_DETAIL" | "WORKSPACE_ACTIVITY_NOTIFICATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_GENERIC_ACTIVITY" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_TITLE_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_LABEL_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_ADDED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_DELETED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD" | "TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION" | "TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT" | "NOTE_MENTION_NOTIFICATION_TITLE" | "NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE" | "NOTE_MENTION_NOTIFICATION_SUBTEXT" | "NOTE_MENTION_NOTIFICATION_CTA_LABEL" | "ACCOUNT_DELETION_MAIL_TITLE" | "ACCOUNT_DELETION_MAIL_TEXT" | "ACCOUNT_DELETION_MAIL_SUBTEXT" | "ACCOUNT_DELETION_MAIL_CTA_LABEL";
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "PROJECT_MILESTONE" | "PROJECT_DOMAIN" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 
@@ -3546,6 +3258,10 @@ export type MediaOwnerType = "USER" | "WORKSPACE" | "TASK" | "PROJECT_POST" | "P
 
 export type MediaVisibilityType = "PUBLIC" | "PRIVATE" | "TEMP_PUBLIC";
 
+export type MentionNotificationState = "NOTIFIED" | "NO_ACCESS" | "PENDING" | "NO_NEW_MENTION";
+
+export type MentionSourceType = "TASK_DESCRIPTION" | "TASK_COMMENT" | "NOTE";
+
 export type ChannelMemberRoleType = "OWNER" | "ADMIN" | "MEMBER" | "ROBOT";
 
 export type ChannelParticipationType = "EVERYONE" | "ADMINS_CAN_START_CONVERSATION_EVERYONE_CAN_REPLY" | "READ_ONLY";
@@ -3570,29 +3286,13 @@ export type NotificationProviderType = "ONE_SIGNAL" | "FIREBASE" | "EXPO";
 
 export type NotificationTargetType = "WEB" | "WEBVIEW";
 
-export type NotificationType = "TASK_REMINDER" | "WORKSPACE_ACTIVITY" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "TASK_NEW_COMMENT" | "TASK_ATTACHMENT_ADDED" | "TASK_ATTACHMENT_DELETED" | "TASK_UPDATE_CUSTOM_FIELD" | "MESSAGING_NEW_MESSAGE_THREAD" | "MESSAGING_NEW_MESSAGE_CONVERSATION";
+export type NotificationType = "TASK_REMINDER" | "WORKSPACE_ACTIVITY" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "TASK_NEW_COMMENT" | "TASK_ATTACHMENT_ADDED" | "TASK_ATTACHMENT_DELETED" | "TASK_UPDATE_CUSTOM_FIELD" | "TASK_DESCRIPTION_MENTION" | "TASK_COMMENT_MENTION" | "NOTE_MENTION" | "MESSAGING_NEW_MESSAGE_THREAD" | "MESSAGING_NEW_MESSAGE_CONVERSATION";
 
 export type OauthClientRegistrationType = "DCR" | "CIMD" | "STATIC";
 
-export type OauthScope = "WORKSPACE_READ" | "TASKS_READ" | "TASKS_WRITE" | "CALENDAR_READ" | "NOTES_READ" | "NOTES_WRITE" | "FILES_READ" | "OFFLINE_ACCESS";
+export type OauthScope = "WORKSPACE_READ" | "TASKS_READ" | "TASKS_WRITE" | "CALENDAR_READ" | "NOTES_READ" | "NOTES_WRITE" | "FILES_READ" | "FILES_WRITE" | "OFFLINE_ACCESS";
 
 export type PassiveReason = "SYSTEM" | "USER_ACTION" | "FREEZE_ACCOUNT" | "DELETE_ACCOUNT" | "BANNED_ACCOUNT" | "SUSPENDED_ACCOUNT" | "REQUEST_RESPONSE" | "SMS_LOGIN_TOKEN_USED" | "PHONE_CHANGED" | "EMAIL_LOGIN_TOKEN_EXPIRED" | "EMAIL_LOGIN_TOKEN_USED" | "EMAIL_ATTACH_TOKEN_USED" | "REMOVE_FEATURE" | "REPORT_RESOLVE_GUILTY" | "REPORT_RESOLVE_NOT_GUILTY" | "UNFOLLOW" | "SINGLE_LOGIN_TOKEN_USED" | "TICKET_RESOLVE" | "WAIT_LIST_PASSCODE_USED" | "PROFILE_PIC_UPDATE" | "PAYMENT_ISSUE";
-
-export type MilestoneStateType = "IN_PROGRESS" | "COMPLETED";
-
-export type ProjectDomainCnameCheckResultType = "CNAME_CHECK_OK_READY_FOR_MANAGER" | "CNAME_CHECK_FAILED" | "SETUP_COMPLETED" | "CANCELLED_CNAME_NOT_SETUP_IN_TIME";
-
-export type ProjectDomainType = "AUTO_GENERATED" | "CUSTOM";
-
-export type ProjectFeedAccessType = "PRIVATE" | "PUBLIC" | "GUESTS_ONLY";
-
-export type ProjectPostCommentPolicyType = "WORKSPACE_ADMINS" | "PROJECT_LEAD" | "PROJECT_TEAM_ADMINS" | "PROJECT_TEAM_MEMBERS" | "WORKSPACE_MEMBERS" | "ANY_LOGGED_IN_USER";
-
-export type ProjectPostInitializeAccessType = "WORKSPACE_ADMINS" | "PROJECT_LEAD" | "PROJECT_TEAM_ADMINS" | "PROJECT_TEAM_MEMBERS" | "WORKSPACE_MEMBERS";
-
-export type ProjectPriorityType = "NONE" | "URGENT" | "HIGH" | "MEDIUM" | "LOW";
-
-export type ProjectStateType = "BACKLOG" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
 export type ReminderJobStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "FAILED";
 

@@ -4,8 +4,6 @@ import co.jinear.core.converter.task.TaskDatesUpdateVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
-import co.jinear.core.model.dto.project.MilestoneDto;
-import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
 import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
@@ -21,8 +19,6 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
-import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
@@ -36,8 +32,6 @@ import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.hibernate.internal.util.StringHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
@@ -62,8 +56,6 @@ public class TaskUpdateManager {
     private final TaskDatesUpdateVoConverter taskDatesUpdateVoConverter;
     private final AccountRetrieveService accountRetrieveService;
     private final PassiveService passiveService;
-    private final ProjectRetrieveService projectRetrieveService;
-    private final MilestoneRetrieveService milestoneRetrieveService;
     private final TaskCollaboratorService taskCollaboratorService;
     private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
     private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
@@ -155,33 +147,6 @@ public class TaskUpdateManager {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
         taskActivityService.initializeCollaboratorUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
         return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
-    }
-
-    public TaskResponse updateTaskProjectAndMilestone(String taskId, TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest) {
-        String currentAccountId = sessionInfoService.currentAccountId();
-        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-
-        validateAtLeastProjectOrMilestoneChanged(taskProjectAndMilestoneUpdateRequest, taskDtoBeforeUpdate);
-        validateProjectIdAndMilestoneIdRelation(taskProjectAndMilestoneUpdateRequest);
-        validateProjectAndTaskWorkspaceAndTeams(taskProjectAndMilestoneUpdateRequest, taskDtoBeforeUpdate);
-
-        log.info("Update task project has started. accountId: {}, taskId: {}, taskProjectAndMilestoneUpdateRequest: {}", currentAccountId, taskId, taskProjectAndMilestoneUpdateRequest);
-        TaskDto taskDto = taskUpdateService.updateTaskProjectAndMilestone(taskId, taskProjectAndMilestoneUpdateRequest.getProjectId(), taskProjectAndMilestoneUpdateRequest.getMilestoneId());
-
-        if (!StringUtils.equalsIgnoreCase(taskDtoBeforeUpdate.getProjectId(), taskDto.getProjectId())) {
-            taskActivityService.initializeTaskProjectAssignmentUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
-        }
-        if (!StringUtils.equalsIgnoreCase(taskDtoBeforeUpdate.getMilestoneId(), taskDto.getMilestoneId())) {
-            taskActivityService.initializeTaskMilestoneAssignmentUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
-        }
-        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, taskDto);
-    }
-
-    private void validateAtLeastProjectOrMilestoneChanged(TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest, TaskDto taskDtoBeforeUpdate) {
-        if (StringUtils.equalsIgnoreCase(taskDtoBeforeUpdate.getProjectId(), taskProjectAndMilestoneUpdateRequest.getProjectId()) && StringUtils.equalsIgnoreCase(taskDtoBeforeUpdate.getMilestoneId(), taskProjectAndMilestoneUpdateRequest.getMilestoneId())) {
-            throw new BusinessException();
-        }
     }
 
     private TaskDto validateAccess(String taskId, String currentAccountId) {
@@ -284,46 +249,4 @@ public class TaskUpdateManager {
         }
     }
 
-    private void validateProjectIdAndMilestoneIdRelation(TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest) {
-        if (StringHelper.isEmpty(taskProjectAndMilestoneUpdateRequest.getProjectId()) && StringHelper.isNotEmpty(taskProjectAndMilestoneUpdateRequest.getMilestoneId())) {
-            throw new BusinessException();
-        }
-        Optional.of(taskProjectAndMilestoneUpdateRequest)
-                .map(TaskProjectAndMilestoneUpdateRequest::getMilestoneId)
-                .map(milestoneRetrieveService::retrieve)
-                .map(MilestoneDto::getProjectId)
-                .ifPresent(milestonesProjectId -> {
-                    if (!milestonesProjectId.equals(taskProjectAndMilestoneUpdateRequest.getProjectId())) {
-                        throw new BusinessException();
-                    }
-                });
-    }
-
-    private void validateProjectAndTaskWorkspaceAndTeams(TaskProjectAndMilestoneUpdateRequest taskProjectAndMilestoneUpdateRequest, TaskDto taskDtoBeforeUpdate) {
-        Optional.of(taskProjectAndMilestoneUpdateRequest)
-                .map(TaskProjectAndMilestoneUpdateRequest::getProjectId)
-                .filter(StringUtils::isNotBlank)
-                .map(projectRetrieveService::retrieve)
-                .ifPresent(projectDto -> {
-                    validateTaskAndProjectWorkspaceIdsAreSame(taskDtoBeforeUpdate.getWorkspaceId(), projectDto);
-                    validateTaskTeamWithinProjectTeams(taskDtoBeforeUpdate.getTeamId(), projectDto);
-                });
-    }
-
-    private void validateTaskAndProjectWorkspaceIdsAreSame(String taskWorkspaceId, ProjectDto projectDto) {
-        if (!taskWorkspaceId.equalsIgnoreCase(projectDto.getWorkspaceId())) {
-            throw new NoAccessException();
-        }
-    }
-
-    private void validateTaskTeamWithinProjectTeams(String taskTeamId, ProjectDto projectDto) {
-        boolean hasTaskTeamIsInProjectTeams = projectDto
-                .getProjectTeams()
-                .stream()
-                .anyMatch(projectTeamDto -> projectTeamDto.getTeamId().equals(taskTeamId));
-        log.info("Validate task team within project teams: {}, taskTeamId: {}", hasTaskTeamIsInProjectTeams, taskTeamId);
-        if (!hasTaskTeamIsInProjectTeams) {
-            throw new BusinessException("project.assign-task.task-team-not-in-project-teams");
-        }
-    }
 }
