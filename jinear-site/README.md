@@ -105,10 +105,19 @@ Keep these pages honest: say where the other tool is the better choice, and upda
 - `/blog/rss.xml`: RSS feed.
 - Each comparison has its own social card at `/compare/<slug>/og.png`, drawn at
   build time by `app/compare/[slug]/og.png/route.tsx` from the page title. It uses
-  the Hanken Grotesk TTFs in `assets/fonts/` (SIL Open Font License, see
-  `assets/fonts/OFL.txt`), so the build needs no network.
+  the Inter TTFs in `assets/fonts/` (SIL Open Font License, see
+  `assets/fonts/OFL.txt`) and the screenshot `assets/og-product.png`, so the build
+  needs no network. After you change `PRODUCT_MEDIA_URL`, make the screenshot again:
+
+  ```bash
+  ffmpeg -y -i "<PRODUCT_MEDIA_URL>/images/tasks-2880.webp" \
+    -vf "scale=1080:-1:flags=lanczos,crop=1080:380:0:0" -pix_fmt rgb24 assets/og-product.png
+  ```
+
 - `public/og.png`: the site-wide social card, used by every other route.
-  Regenerate it from its source after editing the copy:
+  Its source is `scripts/og-image.html`, which shows the tasks screenshot of the
+  product media. Regenerate it on a Mac (it uses the system font) after you edit the
+  copy or change `PRODUCT_MEDIA_URL`, and use the same folder in the source:
 
   ```bash
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
