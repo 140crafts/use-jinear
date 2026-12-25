@@ -7,8 +7,8 @@ import co.jinear.core.model.response.note.NotePaginatedResponse;
 import co.jinear.core.model.response.notebook.NotebookListingResponse;
 import co.jinear.core.model.response.notification.NotificationEventListingResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectListingResponse;
-import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.response.topic.TopicsGroupedByProjectIdResponse;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
@@ -23,7 +23,7 @@ import java.util.List;
 public class WorkspacePrefetchDto {
 
     private ProjectListingResponse workspaceProjects;
-    private ProjectMembershipsResponse projectMemberships;
+    private CurrentAccountProjectMembershipsResponse projectMemberships;
     private WorkspaceActivityListResponse workspaceActivities;
     private TaskListingPaginatedResponse assignedTasks;
     private TopicsGroupedByProjectIdResponse topicsOfAccountActiveProjectsGroupedByProjectId;

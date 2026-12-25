@@ -8,6 +8,7 @@ import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.GenericGenerator;
 
 @Getter
@@ -36,6 +37,13 @@ public class ProjectMember extends BaseEntity {
     @Convert(converter = ProjectMemberRoleTypeConverter.class)
     @Column(name = "role")
     private ProjectMemberRoleType role;
+
+    @ColumnDefault("false")
+    @Column(name = "is_starred", nullable = false)
+    private Boolean isStarred = Boolean.FALSE;
+
+    @Column(name = "order")
+    private Integer order;
 
     @ManyToOne
     @JoinColumn(name = "account_id", insertable = false, updatable = false)

@@ -1,7 +1,9 @@
 package co.jinear.core.model.dto.project;
 
 import co.jinear.core.model.dto.BaseDto;
+import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
@@ -26,5 +28,8 @@ public class ProjectDto extends BaseDto {
     private ProjectJoinMethodType joinMethod;
     private ProjectTaskVisibilityType taskVisibility;
     private ProjectStateType projectState;
+    private AppIconEnumType icon;
+    private String iconColor;
+    private AccessibleMediaDto profilePicture;
     private Set<ProjectWorkflowStatusDto> workflowStatuses;
 }

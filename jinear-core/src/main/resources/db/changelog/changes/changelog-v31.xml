@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="cagdas.tunca" id="jin-688-add-is_starred-and-order-to-project_member">
+        <addColumn tableName="project_member">
+            <column name="is_starred" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order" type="int"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-689-add-icon-and-icon_color-to-project">
+        <addColumn tableName="project">
+            <column name="icon" type="int"/>
+            <column name="icon_color" type="char(6)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

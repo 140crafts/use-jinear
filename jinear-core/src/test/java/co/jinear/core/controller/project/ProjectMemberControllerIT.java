@@ -1,11 +1,13 @@
 package co.jinear.core.controller.project;
 
 import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDto;
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
+import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
-import co.jinear.core.model.response.project.ProjectMembershipsResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -321,15 +323,10 @@ class ProjectMemberControllerIT extends BaseIT {
 
     @Test
     void should_list_project_memberships_of_account_in_workspace() {
-        EntityExchangeResult<ProjectMembershipsResponse> result = restTestClient.get()
-                .uri(PROJECT_MEMBER_BASE_URL + "/memberships/{workspaceId}", WORKSPACE_ID)
-                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
-                .exchange()
-                .expectBody(ProjectMembershipsResponse.class)
-                .returnResult();
+        EntityExchangeResult<CurrentAccountProjectMembershipsResponse> result = retrieveMembershipsOfOwner();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<String> projectIds = result.getResponseBody().getProjectMemberDtoList().stream()
+        List<String> projectIds = result.getResponseBody().getCurrentAccountProjectMembershipDtoList().stream()
                 .map(ProjectMemberDto::getProjectId)
                 .toList();
         assertThat(projectIds).containsExactlyInAnyOrder(PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, ARCHIVED_PROJECT_ID);
@@ -346,6 +343,93 @@ class ProjectMemberControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_A_WORKSPACE_MEMBER_ERROR_CODE);
+    }
+
+    @Test
+    void should_reorder_and_star_projects_only_for_current_account() {
+        ProjectMembershipReorderRequest request = new ProjectMembershipReorderRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setOrderedProjectIds(List.of(OPEN_PROJECT_ID, PROJECT_ID, PRIVATE_PROJECT_ID, ARCHIVED_PROJECT_ID));
+
+        EntityExchangeResult<BaseResponse> reorderResult = restTestClient.put()
+                .uri(PROJECT_MEMBER_BASE_URL + "/memberships/reorder")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+        EntityExchangeResult<BaseResponse> starResult = restTestClient.put()
+                .uri(PROJECT_MEMBER_BASE_URL + "/star/{projectId}", PRIVATE_PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(reorderResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(starResult.getStatus()).isEqualTo(HttpStatus.OK);
+        List<CurrentAccountProjectMembershipDto> memberships = retrieveMembershipsOfOwner().getResponseBody().getCurrentAccountProjectMembershipDtoList();
+        assertThat(memberships)
+                .extracting(ProjectMemberDto::getProjectId)
+                .containsExactly(PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, PROJECT_ID, ARCHIVED_PROJECT_ID);
+        assertThat(memberships)
+                .extracting(CurrentAccountProjectMembershipDto::getIsStarred)
+                .containsExactly(true, false, false, false);
+        Integer changedRowsOfOtherMember = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE account_id = ? AND (is_starred = true OR \"order\" IS NOT NULL)", Integer.class, MEMBER_ACCOUNT_ID);
+        assertThat(changedRowsOfOtherMember).isZero();
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
+    }
+
+    @Test
+    void should_unstar_project() {
+        jdbcTemplate.update("UPDATE project_member SET is_starred = true WHERE account_id = ? AND project_id = ?", OWNER_ACCOUNT_ID, PROJECT_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.delete()
+                .uri(PROJECT_MEMBER_BASE_URL + "/star/{projectId}", PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Boolean isStarred = jdbcTemplate.queryForObject("SELECT is_starred FROM project_member WHERE account_id = ? AND project_id = ?", Boolean.class, OWNER_ACCOUNT_ID, PROJECT_ID);
+        assertThat(isStarred).isFalse();
+    }
+
+    @Test
+    void should_refuse_star_when_account_is_not_project_member() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(PROJECT_MEMBER_BASE_URL + "/star/{projectId}", PRIVATE_PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus().is4xxClientError()).isTrue();
+    }
+
+    @Test
+    void should_not_show_star_to_other_members_of_project() {
+        jdbcTemplate.update("UPDATE project_member SET is_starred = true WHERE account_id = ? AND project_id = ?", OWNER_ACCOUNT_ID, PROJECT_ID);
+
+        EntityExchangeResult<String> result = restTestClient.get()
+                .uri(PROJECT_MEMBER_BASE_URL + "/list/{projectId}", PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(String.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody()).contains(OWNER_ACCOUNT_ID).doesNotContain("isStarred");
+    }
+
+    private EntityExchangeResult<CurrentAccountProjectMembershipsResponse> retrieveMembershipsOfOwner() {
+        return restTestClient.get()
+                .uri(PROJECT_MEMBER_BASE_URL + "/memberships/{workspaceId}", WORKSPACE_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(CurrentAccountProjectMembershipsResponse.class)
+                .returnResult();
     }
 
     private AddProjectMemberRequest buildAddRequest(String accountId, String projectId, ProjectMemberRoleType role) {

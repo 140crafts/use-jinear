@@ -1,8 +1,11 @@
 package co.jinear.core.service.project;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.exception.BusinessException;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.entity.project.Project;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.repository.ProjectRepository;
@@ -38,6 +41,8 @@ class ProjectUpdateServiceTest extends BaseTest {
     private TaskFtsRefreshService taskFtsRefreshService;
     @Mock
     private ProjectValidator projectValidator;
+    @Mock
+    private ProjectDtoConverter projectDtoConverter;
 
     private ProjectUpdateService projectUpdateService;
 
@@ -45,7 +50,7 @@ class ProjectUpdateServiceTest extends BaseTest {
 
     @BeforeEach
     void setUp() {
-        projectUpdateService = new ProjectUpdateService(projectRetrieveService, projectRepository, taskFtsRefreshService, projectValidator);
+        projectUpdateService = new ProjectUpdateService(projectRetrieveService, projectRepository, taskFtsRefreshService, projectValidator, projectDtoConverter);
         project = new Project();
         project.setProjectId(PROJECT_ID);
         project.setWorkspaceId(WORKSPACE_ID);
@@ -100,6 +105,34 @@ class ProjectUpdateServiceTest extends BaseTest {
         assertThat(project.getName()).isEqualTo(CURRENT_NAME);
         verify(projectRepository, never()).save(any(Project.class));
         verifyNoInteractions(taskFtsRefreshService);
+    }
+
+    @Test
+    void should_save_icon_and_icon_color() {
+        ProjectDto projectDto = new ProjectDto();
+        AppIconEnumType icon = AppIconEnumType.values()[0];
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
+        when(projectRepository.save(project)).thenReturn(project);
+        when(projectDtoConverter.map(project)).thenReturn(projectDto);
+
+        ProjectDto result = projectUpdateService.changeProjectIconAndIconColor(PROJECT_ID, icon, "ff8800");
+
+        assertThat(result).isSameAs(projectDto);
+        assertThat(project.getIcon()).isEqualTo(icon);
+        assertThat(project.getIconColor()).isEqualTo("ff8800");
+    }
+
+    @Test
+    void should_clear_icon_and_store_null_when_icon_color_is_empty() {
+        project.setIcon(AppIconEnumType.values()[0]);
+        project.setIconColor("ff8800");
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
+
+        projectUpdateService.changeProjectIconAndIconColor(PROJECT_ID, null, "");
+
+        assertThat(project.getIcon()).isNull();
+        assertThat(project.getIconColor()).isNull();
+        verify(projectRepository).save(project);
     }
 
     @Test

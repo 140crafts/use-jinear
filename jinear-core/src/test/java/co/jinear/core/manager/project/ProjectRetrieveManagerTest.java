@@ -5,6 +5,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.response.project.ProjectListingResponse;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.ProjectMediaService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,12 +32,14 @@ class ProjectRetrieveManagerTest extends BaseTest {
     private ProjectRetrieveService projectRetrieveService;
     @Mock
     private WorkspaceValidator workspaceValidator;
+    @Mock
+    private ProjectMediaService projectMediaService;
 
     private ProjectRetrieveManager projectRetrieveManager;
 
     @BeforeEach
     void setUp() {
-        projectRetrieveManager = new ProjectRetrieveManager(sessionInfoService, projectRetrieveService, workspaceValidator);
+        projectRetrieveManager = new ProjectRetrieveManager(sessionInfoService, projectRetrieveService, workspaceValidator, projectMediaService);
     }
 
     @Test
@@ -50,6 +53,7 @@ class ProjectRetrieveManagerTest extends BaseTest {
 
         assertThat(response.getProjectDtoList()).containsExactly(projectDto);
         verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+        verify(projectMediaService).fillProfilePictures(projectDtoList);
     }
 
     @Test
@@ -60,6 +64,6 @@ class ProjectRetrieveManagerTest extends BaseTest {
         assertThatThrownBy(() -> projectRetrieveManager.retrieveWorkspaceProjects(WORKSPACE_ID))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(projectRetrieveService);
+        verifyNoInteractions(projectRetrieveService, projectMediaService);
     }
 }

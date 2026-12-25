@@ -1,6 +1,8 @@
 package co.jinear.core.service.project;
 
+import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
@@ -40,6 +42,35 @@ public class ProjectActivityService {
         vo.setType(WorkspaceActivityType.PROJECT_STATE_CHANGED);
         Optional.of(projectDtoBeforeUpdate).map(ProjectDto::getProjectState).map(ProjectStateType::name).ifPresent(vo::setOldState);
         Optional.ofNullable(projectStateAfterUpdate).map(ProjectStateType::name).ifPresent(vo::setNewState);
+        createWorkspaceActivityIfStateChanged(vo);
+    }
+
+    public void initializeProjectIconAndIconColorChangedActivities(String performedBy, String performedBySessionId, ProjectDto projectDtoBeforeChange, ProjectDto projectDtoAfterChange) {
+        initializeProjectIconChangedActivity(performedBy, performedBySessionId, projectDtoBeforeChange, projectDtoAfterChange);
+        initializeProjectIconColorChangedActivity(performedBy, performedBySessionId, projectDtoBeforeChange, projectDtoAfterChange);
+    }
+
+    public void initializeProjectProfilePictureChangedActivity(String performedBy, String performedBySessionId, ProjectDto projectDto, AccessibleMediaDto profilePictureBeforeChange, AccessibleMediaDto profilePictureAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectDto);
+        vo.setType(WorkspaceActivityType.PROJECT_PROFILE_PICTURE_CHANGED);
+        Optional.ofNullable(profilePictureBeforeChange).map(AccessibleMediaDto::getMediaId).ifPresent(vo::setOldState);
+        Optional.ofNullable(profilePictureAfterChange).map(AccessibleMediaDto::getMediaId).ifPresent(vo::setNewState);
+        createWorkspaceActivityIfStateChanged(vo);
+    }
+
+    private void initializeProjectIconChangedActivity(String performedBy, String performedBySessionId, ProjectDto projectDtoBeforeChange, ProjectDto projectDtoAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectDtoAfterChange);
+        vo.setType(WorkspaceActivityType.PROJECT_ICON_CHANGED);
+        Optional.of(projectDtoBeforeChange).map(ProjectDto::getIcon).map(AppIconEnumType::name).ifPresent(vo::setOldState);
+        Optional.of(projectDtoAfterChange).map(ProjectDto::getIcon).map(AppIconEnumType::name).ifPresent(vo::setNewState);
+        createWorkspaceActivityIfStateChanged(vo);
+    }
+
+    private void initializeProjectIconColorChangedActivity(String performedBy, String performedBySessionId, ProjectDto projectDtoBeforeChange, ProjectDto projectDtoAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectDtoAfterChange);
+        vo.setType(WorkspaceActivityType.PROJECT_ICON_COLOR_CHANGED);
+        vo.setOldState(projectDtoBeforeChange.getIconColor());
+        vo.setNewState(projectDtoAfterChange.getIconColor());
         createWorkspaceActivityIfStateChanged(vo);
     }
 

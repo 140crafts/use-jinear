@@ -1,7 +1,9 @@
 package co.jinear.core.service.project;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
@@ -13,7 +15,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -23,6 +28,7 @@ class ProjectActivityServiceTest extends BaseTest {
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String PROJECT_ID = "project-1";
+    private static final AppIconEnumType ICON = AppIconEnumType.values()[0];
 
     @Mock
     private WorkspaceActivityService workspaceActivityService;
@@ -82,6 +88,62 @@ class ProjectActivityServiceTest extends BaseTest {
         projectActivityService.initializeProjectStateChangedActivity(PERFORMED_BY, SESSION_ID, projectDtoBeforeUpdate, ProjectStateType.ARCHIVED);
 
         verifyNoInteractions(workspaceActivityService);
+    }
+
+    @Test
+    void should_create_icon_and_icon_color_changed_activities_when_both_are_different() {
+        ProjectDto projectDtoBeforeChange = buildProjectWithIcon(null, null);
+        ProjectDto projectDtoAfterChange = buildProjectWithIcon(ICON, "ff8800");
+
+        projectActivityService.initializeProjectIconAndIconColorChangedActivities(PERFORMED_BY, SESSION_ID, projectDtoBeforeChange, projectDtoAfterChange);
+
+        verify(workspaceActivityService, times(2)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
+        List<WorkspaceActivityCreateVo> activities = workspaceActivityCreateVoCaptor.getAllValues();
+        assertProjectActivity(activities.get(0), WorkspaceActivityType.PROJECT_ICON_CHANGED, null, ICON.name());
+        assertProjectActivity(activities.get(1), WorkspaceActivityType.PROJECT_ICON_COLOR_CHANGED, null, "ff8800");
+    }
+
+    @Test
+    void should_create_only_icon_color_changed_activity_when_icon_is_the_same() {
+        ProjectDto projectDtoBeforeChange = buildProjectWithIcon(ICON, "ff8800");
+        ProjectDto projectDtoAfterChange = buildProjectWithIcon(ICON, "0088ff");
+
+        projectActivityService.initializeProjectIconAndIconColorChangedActivities(PERFORMED_BY, SESSION_ID, projectDtoBeforeChange, projectDtoAfterChange);
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertProjectActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_ICON_COLOR_CHANGED, "ff8800", "0088ff");
+    }
+
+    @Test
+    void should_create_profile_picture_changed_activity_with_media_ids() {
+        ProjectDto projectDto = buildProjectWithIcon(null, null);
+
+        projectActivityService.initializeProjectProfilePictureChangedActivity(PERFORMED_BY, SESSION_ID, projectDto, buildMedia("media-1"), buildMedia("media-2"));
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertProjectActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_PROFILE_PICTURE_CHANGED, "media-1", "media-2");
+    }
+
+    @Test
+    void should_not_create_activity_when_project_had_and_has_no_profile_picture() {
+        ProjectDto projectDto = buildProjectWithIcon(null, null);
+
+        projectActivityService.initializeProjectProfilePictureChangedActivity(PERFORMED_BY, SESSION_ID, projectDto, null, null);
+
+        verifyNoInteractions(workspaceActivityService);
+    }
+
+    private AccessibleMediaDto buildMedia(String mediaId) {
+        AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
+        accessibleMediaDto.setMediaId(mediaId);
+        return accessibleMediaDto;
+    }
+
+    private ProjectDto buildProjectWithIcon(AppIconEnumType icon, String iconColor) {
+        ProjectDto projectDto = buildProject(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
+        projectDto.setIcon(icon);
+        projectDto.setIconColor(iconColor);
+        return projectDto;
     }
 
     private WorkspaceActivityCreateVo captureActivity() {

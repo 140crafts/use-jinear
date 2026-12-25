@@ -228,6 +228,28 @@ class ProjectMemberRetrieveServiceTest extends BaseTest {
     }
 
     @Test
+    void should_order_memberships_by_star_then_order_and_put_memberships_without_order_last() {
+        ProjectMember withoutOrder = buildMembership(false, null);
+        ProjectMember second = buildMembership(false, 2);
+        ProjectMember first = buildMembership(false, 1);
+        ProjectMember starredWithoutOrder = buildMembership(true, null);
+        ProjectMember starred = buildMembership(true, 3);
+        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID))
+                .thenReturn(List.of(withoutOrder, second, first, starredWithoutOrder, starred));
+
+        List<ProjectMember> result = projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID);
+
+        assertThat(result).containsExactly(starred, starredWithoutOrder, first, second, withoutOrder);
+    }
+
+    private ProjectMember buildMembership(boolean isStarred, Integer order) {
+        ProjectMember projectMember = new ProjectMember();
+        projectMember.setIsStarred(isStarred);
+        projectMember.setOrder(order);
+        return projectMember;
+    }
+
+    @Test
     void should_list_memberships_of_account_in_given_projects() {
         ProjectMember projectMember = new ProjectMember();
         ProjectMemberDto projectMemberDto = new ProjectMemberDto();

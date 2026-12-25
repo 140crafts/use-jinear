@@ -4,17 +4,20 @@ import co.jinear.core.converter.project.ProjectMemberConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDto;
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
+import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
-import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.ProjectMediaService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberActivityService;
 import co.jinear.core.service.project.member.ProjectMemberListingService;
@@ -46,6 +49,7 @@ public class ProjectMemberManager {
     private final WorkspaceValidator workspaceValidator;
     private final PassiveService passiveService;
     private final ProjectMemberActivityService projectMemberActivityService;
+    private final ProjectMediaService projectMediaService;
 
     public BaseResponse addProjectMember(AddProjectMemberRequest addProjectMemberRequest) {
         String accountId = sessionInfoService.currentAccountId();
@@ -122,12 +126,41 @@ public class ProjectMemberManager {
         return mapToResponse(membersOfProjects);
     }
 
-    public ProjectMembershipsResponse retrieveMemberships(String workspaceId) {
+    public BaseResponse starProject(String projectId) {
+        return changeStarOfProject(projectId, true);
+    }
+
+    public BaseResponse unstarProject(String projectId) {
+        return changeStarOfProject(projectId, false);
+    }
+
+    public BaseResponse reorderMemberships(ProjectMembershipReorderRequest projectMembershipReorderRequest) {
+        String accountId = sessionInfoService.currentAccountId();
+        String workspaceId = projectMembershipReorderRequest.getWorkspaceId();
+        workspaceValidator.validateHasAccess(accountId, workspaceId);
+        log.info("Reorder memberships has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
+        projectMemberService.reorderProjectMemberships(accountId, workspaceId, projectMembershipReorderRequest.getOrderedProjectIds());
+        return new BaseResponse();
+    }
+
+    public CurrentAccountProjectMembershipsResponse retrieveMemberships(String workspaceId) {
         String accountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(accountId, workspaceId);
         log.info("Retrieve memberships has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
-        List<ProjectMemberDto> projectMemberDtos = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId);
-        return mapResponse(projectMemberDtos);
+        List<CurrentAccountProjectMembershipDto> memberships = projectMemberRetrieveService.retrieveCurrentAccountProjectMembershipsInOrderOfAccount(accountId, workspaceId);
+        List<ProjectDto> projectsOfMemberships = memberships.stream()
+                .map(ProjectMemberDto::getProject)
+                .toList();
+        projectMediaService.fillProfilePictures(projectsOfMemberships);
+        return mapResponse(memberships);
+    }
+
+    private BaseResponse changeStarOfProject(String projectId, boolean isStarred) {
+        String accountId = sessionInfoService.currentAccountId();
+        ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieve(accountId, projectId);
+        log.info("Change star of project has started. accountId: {}, projectId: {}, isStarred: {}", accountId, projectId, isStarred);
+        projectMemberService.changeStarOfProjectMembership(accountId, projectMemberDto.getWorkspaceId(), projectId, isStarred);
+        return new BaseResponse();
     }
 
     private void validateProjectExistenceAndState(String workspaceId, AddProjectMemberRequest addProjectMemberRequest) {
@@ -137,10 +170,10 @@ public class ProjectMemberManager {
         }
     }
 
-    private ProjectMembershipsResponse mapResponse(List<ProjectMemberDto> projectMemberDtos) {
-        ProjectMembershipsResponse projectMembershipsResponse = new ProjectMembershipsResponse();
-        projectMembershipsResponse.setProjectMemberDtoList(projectMemberDtos);
-        return projectMembershipsResponse;
+    private CurrentAccountProjectMembershipsResponse mapResponse(List<CurrentAccountProjectMembershipDto> memberships) {
+        CurrentAccountProjectMembershipsResponse currentAccountProjectMembershipsResponse = new CurrentAccountProjectMembershipsResponse();
+        currentAccountProjectMembershipsResponse.setCurrentAccountProjectMembershipDtoList(memberships);
+        return currentAccountProjectMembershipsResponse;
     }
 
     private ProjectMemberListingResponse mapToResponse(Page<ProjectMemberDto> projectMemberDtoPage) {

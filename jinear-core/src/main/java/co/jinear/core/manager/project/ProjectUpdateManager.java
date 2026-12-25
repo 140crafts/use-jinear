@@ -3,12 +3,14 @@ package co.jinear.core.manager.project;
 import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.request.project.ProjectIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.project.ProjectNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectActivityService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.project.ProjectUpdateService;
+import co.jinear.core.validator.common.ColorValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,7 @@ public class ProjectUpdateManager {
     private final ProjectUpdateService projectUpdateService;
     private final ProjectRetrieveService projectRetrieveService;
     private final ProjectActivityService projectActivityService;
+    private final ColorValidator colorValidator;
 
     public BaseResponse updateProjectTaskVisibilityType(String projectId, ProjectTaskVisibilityType taskVisibilityType) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -44,6 +47,18 @@ public class ProjectUpdateManager {
         projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
         log.info("Update project name has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
         projectUpdateService.updateProjectName(projectId, projectNameUpdateRequest.getName());
+        return new BaseResponse();
+    }
+
+    public BaseResponse changeProjectIconAndIconColor(String projectId, ProjectIconAndIconColorChangeRequest projectIconAndIconColorChangeRequest) {
+        String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        colorValidator.validateHexColorIfPresent(projectIconAndIconColorChangeRequest.getIconColor());
+        log.info("Change project icon and icon color has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
+        ProjectDto projectDtoBeforeChange = projectRetrieveService.retrieveProject(projectId);
+        ProjectDto projectDtoAfterChange = projectUpdateService.changeProjectIconAndIconColor(projectId, projectIconAndIconColorChangeRequest.getIcon(), projectIconAndIconColorChangeRequest.getIconColor());
+        projectActivityService.initializeProjectIconAndIconColorChangedActivities(currentAccountId, currentAccountSessionId, projectDtoBeforeChange, projectDtoAfterChange);
         return new BaseResponse();
     }
 

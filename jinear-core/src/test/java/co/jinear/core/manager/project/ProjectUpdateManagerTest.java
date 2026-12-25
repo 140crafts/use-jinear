@@ -1,17 +1,21 @@
 package co.jinear.core.manager.project;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.workspace.WorkspaceExceedsTierLimitsException;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.request.project.ProjectIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.project.ProjectNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectActivityService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.project.ProjectUpdateService;
+import co.jinear.core.validator.common.ColorValidator;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +35,8 @@ class ProjectUpdateManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String PROJECT_ID = "project-1";
+    private static final String ICON_COLOR = "ff8800";
+    private static final AppIconEnumType ICON = AppIconEnumType.values()[0];
 
     @Mock
     private SessionInfoService sessionInfoService;
@@ -44,12 +50,14 @@ class ProjectUpdateManagerTest extends BaseTest {
     private ProjectRetrieveService projectRetrieveService;
     @Mock
     private ProjectActivityService projectActivityService;
+    @Mock
+    private ColorValidator colorValidator;
 
     private ProjectUpdateManager projectUpdateManager;
 
     @BeforeEach
     void setUp() {
-        projectUpdateManager = new ProjectUpdateManager(sessionInfoService, projectAccessValidator, workspaceTierValidator, projectUpdateService, projectRetrieveService, projectActivityService);
+        projectUpdateManager = new ProjectUpdateManager(sessionInfoService, projectAccessValidator, workspaceTierValidator, projectUpdateService, projectRetrieveService, projectActivityService, colorValidator);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
 
@@ -68,6 +76,48 @@ class ProjectUpdateManagerTest extends BaseTest {
         inOrder.verify(projectRetrieveService).retrieveProject(PROJECT_ID);
         inOrder.verify(projectUpdateService).updateProjectTaskVisibilityType(PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         inOrder.verify(projectActivityService).initializeProjectTaskVisibilityTypeChangedActivity(ACCOUNT_ID, SESSION_ID, projectDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+    }
+
+    @Test
+    void should_change_icon_and_icon_color_after_admin_and_color_checks_and_initialize_activities() {
+        ProjectDto projectDtoBeforeChange = new ProjectDto();
+        ProjectDto projectDtoAfterChange = new ProjectDto();
+        ProjectIconAndIconColorChangeRequest request = buildIconRequest();
+        when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDtoBeforeChange);
+        when(projectUpdateService.changeProjectIconAndIconColor(PROJECT_ID, ICON, ICON_COLOR)).thenReturn(projectDtoAfterChange);
+
+        BaseResponse response = projectUpdateManager.changeProjectIconAndIconColor(PROJECT_ID, request);
+
+        assertThat(response).isNotNull();
+        InOrder inOrder = Mockito.inOrder(projectAccessValidator, colorValidator, projectRetrieveService, projectUpdateService, projectActivityService);
+        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(colorValidator).validateHexColorIfPresent(ICON_COLOR);
+        inOrder.verify(projectRetrieveService).retrieveProject(PROJECT_ID);
+        inOrder.verify(projectUpdateService).changeProjectIconAndIconColor(PROJECT_ID, ICON, ICON_COLOR);
+        inOrder.verify(projectActivityService).initializeProjectIconAndIconColorChangedActivities(ACCOUNT_ID, SESSION_ID, projectDtoBeforeChange, projectDtoAfterChange);
+    }
+
+    @Test
+    void should_throw_exception_when_changing_icon_without_project_admin_access() {
+        ProjectIconAndIconColorChangeRequest request = buildIconRequest();
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+
+        assertThatThrownBy(() -> projectUpdateManager.changeProjectIconAndIconColor(PROJECT_ID, request))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(colorValidator, projectUpdateService, projectActivityService);
+    }
+
+    @Test
+    void should_throw_exception_when_icon_color_is_not_a_hex_color() {
+        ProjectIconAndIconColorChangeRequest request = buildIconRequest();
+        doThrow(new BusinessException()).when(colorValidator).validateHexColorIfPresent(ICON_COLOR);
+
+        assertThatThrownBy(() -> projectUpdateManager.changeProjectIconAndIconColor(PROJECT_ID, request))
+                .isInstanceOf(BusinessException.class);
+
+        verifyNoInteractions(projectUpdateService, projectActivityService);
     }
 
     @Test
@@ -141,5 +191,12 @@ class ProjectUpdateManagerTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(projectUpdateService);
+    }
+
+    private ProjectIconAndIconColorChangeRequest buildIconRequest() {
+        ProjectIconAndIconColorChangeRequest request = new ProjectIconAndIconColorChangeRequest();
+        request.setIcon(ICON);
+        request.setIconColor(ICON_COLOR);
+        return request;
     }
 }

@@ -2,9 +2,10 @@ package co.jinear.core.controller.project;
 
 import co.jinear.core.manager.project.ProjectMemberManager;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
+import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
-import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -48,9 +49,27 @@ public class ProjectMemberController {
         return projectMemberManager.retrieveProjectMembers(projectId, page);
     }
 
+    @PutMapping("/star/{projectId}")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse starProject(@PathVariable String projectId) {
+        return projectMemberManager.starProject(projectId);
+    }
+
+    @DeleteMapping("/star/{projectId}")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse unstarProject(@PathVariable String projectId) {
+        return projectMemberManager.unstarProject(projectId);
+    }
+
+    @PutMapping("/memberships/reorder")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse reorderMemberships(@Valid @RequestBody ProjectMembershipReorderRequest projectMembershipReorderRequest) {
+        return projectMemberManager.reorderMemberships(projectMembershipReorderRequest);
+    }
+
     @GetMapping("/memberships/{workspaceId}")
     @ResponseStatus(HttpStatus.OK)
-    public ProjectMembershipsResponse retrieveMemberships(@PathVariable String workspaceId) {
+    public CurrentAccountProjectMembershipsResponse retrieveMemberships(@PathVariable String workspaceId) {
         return projectMemberManager.retrieveMemberships(workspaceId);
     }
 }

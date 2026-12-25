@@ -5,6 +5,7 @@ import co.jinear.core.manager.project.ProjectRetrieveManager;
 import co.jinear.core.manager.project.ProjectUpdateManager;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.request.project.ProjectIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.project.ProjectInitializeRequest;
 import co.jinear.core.model.request.project.ProjectNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -49,6 +50,13 @@ public class ProjectController {
     public BaseResponse updateProjectName(@PathVariable String projectId,
                                           @Valid @RequestBody ProjectNameUpdateRequest projectNameUpdateRequest) {
         return projectUpdateManager.updateProjectName(projectId, projectNameUpdateRequest);
+    }
+
+    @PutMapping("/{projectId}/icon")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse changeProjectIconAndIconColor(@PathVariable String projectId,
+                                                      @Valid @RequestBody ProjectIconAndIconColorChangeRequest projectIconAndIconColorChangeRequest) {
+        return projectUpdateManager.changeProjectIconAndIconColor(projectId, projectIconAndIconColorChangeRequest);
     }
 
     @PutMapping("/{projectId}/project-state/{projectState}")

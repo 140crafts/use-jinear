@@ -1,9 +1,11 @@
 package co.jinear.core.model.entity.project;
 
+import co.jinear.core.converter.icon.AppIconEnumTypeConverter;
 import co.jinear.core.converter.workspace.ProjectStateTypeConverter;
 import co.jinear.core.converter.workspace.ProjectTaskVisibilityTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
 import co.jinear.core.model.entity.workspace.Workspace;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
@@ -62,6 +64,13 @@ public class Project extends BaseEntity {
     @Convert(converter = ProjectStateTypeConverter.class)
     @Column(name = "project_state")
     private ProjectStateType projectState;
+
+    @Column(name = "icon")
+    @Convert(converter = AppIconEnumTypeConverter.class)
+    private AppIconEnumType icon;
+
+    @Column(name = "icon_color")
+    private String iconColor;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)

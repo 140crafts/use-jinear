@@ -16,7 +16,7 @@ import co.jinear.core.manager.task.TaskMediaManager;
 import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.model.dto.note.NoteDto;
 import co.jinear.core.model.dto.notebook.NotebookDto;
-import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchNotebookDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchProjectDto;
@@ -35,9 +35,9 @@ import co.jinear.core.model.response.note.NotePaginatedResponse;
 import co.jinear.core.model.response.notebook.NotebookListingResponse;
 import co.jinear.core.model.response.notification.NotificationEventListingResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectListingResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
-import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectWorkflowStatusListingResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskPaginatedMediaResponse;
@@ -103,7 +103,7 @@ public class WorkspacePrefetchManager {
 
     private void populateWorkspaceProjects(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
         ProjectListingResponse workspaceProjects = projectRetrieveManager.retrieveWorkspaceProjects(workspaceId);
-        ProjectMembershipsResponse projectMemberships = projectMemberManager.retrieveMemberships(workspaceId);
+        CurrentAccountProjectMembershipsResponse projectMemberships = projectMemberManager.retrieveMemberships(workspaceId);
         workspacePrefetchDto.setWorkspaceProjects(workspaceProjects);
         workspacePrefetchDto.setProjectMemberships(projectMemberships);
     }
@@ -168,9 +168,9 @@ public class WorkspacePrefetchManager {
     }
 
     private void populateProjects(WorkspacePrefetchDto workspacePrefetchDto, WorkspacePrefetchRequest request) {
-        List<ProjectMemberDto> memberships = workspacePrefetchDto.getProjectMemberships().getProjectMemberDtoList();
+        List<CurrentAccountProjectMembershipDto> memberships = workspacePrefetchDto.getProjectMemberships().getCurrentAccountProjectMembershipDtoList();
         List<WorkspacePrefetchProjectDto> projects = new ArrayList<>();
-        for (ProjectMemberDto membership : memberships) {
+        for (CurrentAccountProjectMembershipDto membership : memberships) {
             if (isProjectLimitReached(request, projects)) {
                 break;
             }

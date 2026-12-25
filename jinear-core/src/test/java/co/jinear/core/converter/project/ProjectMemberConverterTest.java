@@ -3,6 +3,7 @@ package co.jinear.core.converter.project;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDto;
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.project.Project;
@@ -77,6 +78,18 @@ class ProjectMemberConverterTest extends BaseTest {
     }
 
     @Test
+    void should_map_star_only_to_membership_dto_of_current_account() {
+        ProjectMember projectMember = new ProjectMember();
+        projectMember.setProjectId(PROJECT_ID);
+        projectMember.setIsStarred(true);
+
+        CurrentAccountProjectMembershipDto result = converter.mapToCurrentAccountProjectMembershipDto(projectMember);
+
+        assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
+        assertThat(result.getIsStarred()).isTrue();
+    }
+
+    @Test
     void should_map_project_member_to_null_dto_when_project_member_is_null() {
         ProjectMember projectMember = null;
 
@@ -98,6 +111,7 @@ class ProjectMemberConverterTest extends BaseTest {
         assertThat(result.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(result.getRole()).isEqualTo(ProjectMemberRoleType.ADMIN);
+        assertThat(result.getIsStarred()).isFalse();
     }
 
     @Test

@@ -19,7 +19,7 @@ import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.note.NoteDto;
 import co.jinear.core.model.dto.notebook.NotebookDto;
-import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchNotebookDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchProjectDto;
@@ -38,9 +38,9 @@ import co.jinear.core.model.response.note.NotePaginatedResponse;
 import co.jinear.core.model.response.notebook.NotebookListingResponse;
 import co.jinear.core.model.response.notification.NotificationEventListingResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectListingResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
-import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectWorkflowStatusListingResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskPaginatedMediaResponse;
@@ -189,7 +189,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
 
         WorkspacePrefetchDto workspacePrefetchDto = response.getWorkspacePrefetchDto();
         assertThat(workspacePrefetchDto.getWorkspaceProjects()).isSameAs(workspaceProjects);
-        assertThat(workspacePrefetchDto.getProjectMemberships().getProjectMemberDtoList()).extracting(ProjectMemberDto::getProjectId).containsExactly(FIRST_PROJECT_ID);
+        assertThat(workspacePrefetchDto.getProjectMemberships().getCurrentAccountProjectMembershipDtoList()).extracting(CurrentAccountProjectMembershipDto::getProjectId).containsExactly(FIRST_PROJECT_ID);
         assertThat(workspacePrefetchDto.getWorkspaceActivities()).isSameAs(workspaceActivities);
         assertThat(workspacePrefetchDto.getAssignedTasks()).isSameAs(assignedTasks);
         assertThat(workspacePrefetchDto.getTopicsOfAccountActiveProjectsGroupedByProjectId()).isSameAs(topicsOfAccountActiveProjectsGroupedByProjectId);
@@ -298,7 +298,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         WorkspaceActivityFilterRequest workspaceActivityFilterRequest = new WorkspaceActivityFilterRequest();
         TaskFilterRequest assignedTaskFilterRequest = new TaskFilterRequest();
         NoteFilterRequest draftNoteFilterRequest = new NoteFilterRequest();
-        ProjectMembershipsResponse projectMemberships = buildMemberships(projectIds);
+        CurrentAccountProjectMembershipsResponse projectMemberships = buildMemberships(projectIds);
         NotebookListingResponse notebooks = buildNotebookPage(notebookIds);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(projectRetrieveManager.retrieveWorkspaceProjects(WORKSPACE_ID)).thenReturn(workspaceProjects);
@@ -337,19 +337,19 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         return request;
     }
 
-    private ProjectMembershipsResponse buildMemberships(List<String> projectIds) {
-        List<ProjectMemberDto> memberships = projectIds.stream()
+    private CurrentAccountProjectMembershipsResponse buildMemberships(List<String> projectIds) {
+        List<CurrentAccountProjectMembershipDto> memberships = projectIds.stream()
                 .map(this::buildMembership)
                 .toList();
-        ProjectMembershipsResponse projectMembershipsResponse = new ProjectMembershipsResponse();
-        projectMembershipsResponse.setProjectMemberDtoList(memberships);
+        CurrentAccountProjectMembershipsResponse projectMembershipsResponse = new CurrentAccountProjectMembershipsResponse();
+        projectMembershipsResponse.setCurrentAccountProjectMembershipDtoList(memberships);
         return projectMembershipsResponse;
     }
 
-    private ProjectMemberDto buildMembership(String projectId) {
-        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
-        projectMemberDto.setProjectId(projectId);
-        return projectMemberDto;
+    private CurrentAccountProjectMembershipDto buildMembership(String projectId) {
+        CurrentAccountProjectMembershipDto membership = new CurrentAccountProjectMembershipDto();
+        membership.setProjectId(projectId);
+        return membership;
     }
 
     private NotebookListingResponse buildNotebookPage(List<String> notebookIds) {

@@ -2,9 +2,11 @@ package co.jinear.core.controller.project;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.request.project.ProjectIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.project.ProjectInitializeRequest;
 import co.jinear.core.model.request.project.ProjectNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -384,6 +386,43 @@ class ProjectControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
                 .uri(PROJECT_BASE_URL + "/{projectId}/task-visibility-type/{taskVisibilityType}", PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_change_icon_and_icon_color_when_account_is_project_admin() {
+        ProjectIconAndIconColorChangeRequest request = new ProjectIconAndIconColorChangeRequest();
+        AppIconEnumType icon = AppIconEnumType.values()[0];
+        request.setIcon(icon);
+        request.setIconColor("ff8800");
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(PROJECT_BASE_URL + "/{projectId}/icon", PRIVATE_PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        String iconColor = jdbcTemplate.queryForObject("SELECT icon_color FROM project WHERE project_id = ?", String.class, PRIVATE_PROJECT_ID);
+        assertThat(iconColor).isEqualTo("ff8800");
+        Map<String, Object> iconActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_PROJECT_ID, "PROJECT_ICON_CHANGED");
+        assertThat(iconActivity).containsEntry("old_state", null).containsEntry("new_state", icon.name());
+        Map<String, Object> iconColorActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_PROJECT_ID, "PROJECT_ICON_COLOR_CHANGED");
+        assertThat(iconColorActivity).containsEntry("old_state", null).containsEntry("new_state", "ff8800");
+    }
+
+    @Test
+    void should_refuse_icon_change_when_account_is_not_project_admin() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(PROJECT_BASE_URL + "/{projectId}/icon", PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(new ProjectIconAndIconColorChangeRequest())
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
