@@ -38,6 +38,27 @@ before they use mentions in notes.
 **The database updates itself.** Liquibase adds the `mention` and `account_flag` tables, new
 columns and indexes, and the texts of the mention notifications.
 
+### Rolling back
+
+Pin the previous images of `jinear-core` and `jinear-app`, then restart:
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-core:v0.1.1691
+```
+
+```yaml
+image: registry.gitlab.com/140crafts/use-jinear/jinear-app:v0.1.1691
+```
+
+There is no need to restore the database. The older version ignores the new tables,
+columns and activity rows. Two things change:
+
+- The older version deletes the mentions from a note when someone opens the note. The other
+  text of the note stays.
+- The older version does not know which sessions were ended, so a device that was signed out
+  from another device can be signed in again. To sign out everyone, change `JWT_SECRET` in
+  `.env` before you restart.
+
 ---
 
 ## v0.1.1691
