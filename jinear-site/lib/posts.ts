@@ -5,6 +5,8 @@ import { createCollection, type Entry, type EntryFrontmatter, type EntryMeta } f
 export interface PostFrontmatter extends EntryFrontmatter {
   /** Absolute URL of a 1200x630 image (or 2x): shown above the post title and used as the social card. */
   cover?: string;
+  /** Absolute URL of an mp4 that plays once above the post title. It starts and ends on the picture in `cover`. */
+  coverVideo?: string;
 }
 export type PostMeta = EntryMeta<PostFrontmatter>;
 export type Post = Entry<PostFrontmatter>;

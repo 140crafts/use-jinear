@@ -1,13 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import CoverVideo from "@/components/coverVideo/CoverVideo";
 import SitePage from "@/components/sitePage/SitePage";
 import { BackChevron, ForwardChevron } from "@/components/sitePage/Chevrons";
 import site from "@/components/sitePage/SitePage.module.scss";
 import { Mdx, mdxComponents } from "@/components/mdx/mdxComponents";
 import { MAINTAINER_NAME, SITE_URL } from "@/utils/constants";
 import { buildMetadata, MAINTAINER_JSON_LD, OG_IMAGE } from "@/utils/seo";
-import { getAllPosts, getPost, getPublishedSlugs } from "@/lib/posts";
+import { getAllPosts, getPost, getPublishedSlugs, type PostMeta } from "@/lib/posts";
 import styles from "../blog.module.scss";
 
 const AVATAR = "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v3/ben.jpg";
@@ -48,6 +49,13 @@ function formatDate(iso: string): string {
     day: "numeric",
   });
 }
+
+const PostCover = ({ post }: { post: PostMeta }) => {
+  if (post.coverVideo) {
+    return <CoverVideo className={styles.cover} videoUrl={post.coverVideo} posterUrl={post.cover} />;
+  }
+  return post.cover ? <img className={styles.cover} src={post.cover} alt="" /> : null;
+};
 
 export default function BlogPostPage({ params }: Params) {
   const post = getPost(params.slug);
@@ -108,7 +116,7 @@ export default function BlogPostPage({ params }: Params) {
         </Link>
 
         <header className={site.articleHeader}>
-          {post.cover ? <img className={styles.cover} src={post.cover} alt="" /> : null}
+          <PostCover post={post} />
           <p className={site.meta}>
             {firstTag && `${firstTag.charAt(0).toUpperCase()}${firstTag.slice(1)} · `}
             <time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>
