@@ -1,7 +1,7 @@
 package co.jinear.core.service.workspace;
 
 import co.jinear.core.config.properties.GenericJinearProperties;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.username.UsernameDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceSettingDto;
@@ -55,32 +55,32 @@ public class WorkspaceInitializeService {
         UsernameDto usernameDto = assignUsername(workspaceInitializeVo, workspace);
         WorkspaceSettingDto workspaceSettingDto = initializeSettings(workspaceInitializeVo, workspace);
         assignOwner(workspaceInitializeVo, workspace);
-        TeamDto initialTeamDto = createInitialProject(workspace, workspaceInitializeVo);
+        ProjectDto initialProjectDto = createInitialProject(workspace, workspaceInitializeVo);
         createInitialNotebook(workspace, usernameDto, workspaceInitializeVo);
-        setAsDefaultWorkspace(workspaceInitializeVo.getOwnerId(), initialTeamDto);
+        setAsDefaultWorkspace(workspaceInitializeVo.getOwnerId(), initialProjectDto);
         slackService.sendEventMessage(String.format("New Workspace with username: %s", usernameDto.getUsername()));
         return mapValues(workspace, usernameDto, workspaceSettingDto);
     }
 
-    private void setAsDefaultWorkspace(String ownerId, TeamDto initialTeamDto) {
-        workspaceDisplayPreferenceService.setAccountPreferredWorkspace(ownerId, initialTeamDto.getWorkspaceId());
-        workspaceDisplayPreferenceService.setAccountPreferredProjectId(ownerId, initialTeamDto.getTeamId());
+    private void setAsDefaultWorkspace(String ownerId, ProjectDto initialProjectDto) {
+        workspaceDisplayPreferenceService.setAccountPreferredWorkspace(ownerId, initialProjectDto.getWorkspaceId());
+        workspaceDisplayPreferenceService.setAccountPreferredProjectId(ownerId, initialProjectDto.getProjectId());
     }
 
-    private TeamDto createInitialProject(Workspace workspace, WorkspaceInitializeVo workspaceInitializeVo) {
+    private ProjectDto createInitialProject(Workspace workspace, WorkspaceInitializeVo workspaceInitializeVo) {
         log.info("Create initial project has started for workspaceId: {}", workspace.getWorkspaceId());
 
-        String teamTag = NormalizeHelper.normalizeStrictly(workspace.getTitle());
-        teamTag = teamTag.substring(0, Math.min(teamTag.length(), 3));
+        String projectTag = NormalizeHelper.normalizeStrictly(workspace.getTitle());
+        projectTag = projectTag.substring(0, Math.min(projectTag.length(), 3));
 
-        String teamUsername = NormalizeHelper.normalizeStrictly(workspace.getTitle());
-        teamUsername = teamUsername.substring(0, Math.min(teamTag.length(), 3));
+        String projectUsername = NormalizeHelper.normalizeStrictly(workspace.getTitle());
+        projectUsername = projectUsername.substring(0, Math.min(projectTag.length(), 3));
 
         ProjectInitializeVo projectInitializeVo = new ProjectInitializeVo();
         projectInitializeVo.setWorkspaceId(workspace.getWorkspaceId());
         projectInitializeVo.setName(workspace.getTitle());
-        projectInitializeVo.setTag(teamTag);
-        projectInitializeVo.setUsername(teamUsername);
+        projectInitializeVo.setTag(projectTag);
+        projectInitializeVo.setUsername(projectUsername);
         projectInitializeVo.setVisibility(ProjectVisibilityType.VISIBLE);
         projectInitializeVo.setJoinMethod(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
         projectInitializeVo.setTaskVisibility(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);

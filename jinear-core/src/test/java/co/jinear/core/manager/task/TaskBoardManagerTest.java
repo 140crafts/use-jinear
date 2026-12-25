@@ -42,7 +42,7 @@ class TaskBoardManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_BOARD_ID = "board-1";
     private static final String INVALID_COLOR_MESSAGE = "common.error.invalid-color";
 
@@ -79,7 +79,7 @@ class TaskBoardManagerTest extends BaseTest {
     }
 
     @Test
-    void should_initialize_task_board_after_team_access_and_color_are_validated() {
+    void should_initialize_task_board_after_project_access_and_color_are_validated() {
         TaskBoardInitializeRequest request = initializeRequest("FF6600");
         InitializeTaskBoardVo initializeTaskBoardVo = new InitializeTaskBoardVo();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
@@ -93,7 +93,7 @@ class TaskBoardManagerTest extends BaseTest {
         InOrder inOrder = Mockito.inOrder(sessionInfoService, projectAccessValidator, colorValidator, taskBoardInitializeRequestConverter, taskBoardOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
-        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
         inOrder.verify(taskBoardInitializeRequestConverter).convert(request, ACCOUNT_ID, SESSION_ID);
         inOrder.verify(taskBoardOperationService).initializeTaskBoard(initializeTaskBoardVo);
@@ -101,9 +101,9 @@ class TaskBoardManagerTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_when_initializing_board_without_team_access() {
+    void should_throw_exception_when_initializing_board_without_project_access() {
         TaskBoardInitializeRequest request = initializeRequest("FF6600");
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> taskBoardManager.initializeTaskBoard(request))
                 .isInstanceOf(NoAccessException.class);
@@ -253,7 +253,7 @@ class TaskBoardManagerTest extends BaseTest {
     private TaskBoardInitializeRequest initializeRequest(String color) {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId("workspace-1");
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Sprint");
         request.setColor(color);
         return request;

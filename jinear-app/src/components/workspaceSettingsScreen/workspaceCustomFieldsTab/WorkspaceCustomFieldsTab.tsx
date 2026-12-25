@@ -13,7 +13,7 @@ import {
     useRetrieveCustomFieldsWorkspaceFieldsOnlyQuery
 } from "@/store/api/taskCustomFieldApi";
 import {popTaskCustomFieldEditorModal} from "@/store/slice/modalSlice";
-import {MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_TEAM_SCOPE} from "@/util/taskCustomFieldTypeRules";
+import {MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE} from "@/util/taskCustomFieldTypeRules";
 import React from "react";
 import {LuPlus} from "react-icons/lu";
 import styles from "./WorkspaceCustomFieldsTab.module.css";
@@ -34,10 +34,10 @@ const WorkspaceCustomFieldsTab: React.FC<WorkspaceCustomFieldsTabProps> = ({work
 
     const workspaceCustomFields = workspaceCustomFieldsResponse?.data;
     const workspaceCustomFieldCount = workspaceCustomFields?.length ?? 0;
-    const fieldLimitReached = workspaceCustomFieldCount >= MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_TEAM_SCOPE;
+    const fieldLimitReached = workspaceCustomFieldCount >= MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE;
     const workspaceCustomFieldCountLabel = t("workspaceCustomFieldsTabFieldCount")
         .replace("${count}", `${workspaceCustomFieldCount}`)
-        .replace("${limit}", `${MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_TEAM_SCOPE}`);
+        .replace("${limit}", `${MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE}`);
 
     const submitOrderedTaskCustomFieldIds = (orderedTaskCustomFieldIds: string[]) => {
         reorderWorkspaceCustomFields({

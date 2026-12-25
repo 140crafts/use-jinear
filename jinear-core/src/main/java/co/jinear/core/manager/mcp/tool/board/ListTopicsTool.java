@@ -29,11 +29,11 @@ public class ListTopicsTool implements McpTool {
     public McpToolDefinition definition() {
         return McpToolDefinitionBuilder
                 .named("list_topics")
-                .title("List a team's topics")
-                .description("Lists the topics a team uses to label its tasks. "
+                .title("List a project's topics")
+                .description("Lists the topics a project uses to label its tasks. "
                              + "Read this to turn a label a person named into the topicId create_task takes.")
                 .input(McpSchemaGenerator.forInput(McpListTopicsInput.class))
-                .output(McpSchemaGenerator.page(McpTopicView.class, "Topics in this team."))
+                .output(McpSchemaGenerator.page(McpTopicView.class, "Topics in this project."))
                 .readOnly()
                 .scopes(OauthScope.WORKSPACE_READ)
                 .build();
@@ -43,7 +43,7 @@ public class ListTopicsTool implements McpTool {
     public McpToolResult call(McpToolContext context, McpToolArguments args) {
         McpListTopicsInput input = args.bind(McpListTopicsInput.class);
         PageDto<TopicDto> page = topicListingManager
-                .retrieveProjectTopics(input.getTeamId(), args.page())
+                .retrieveProjectTopics(input.getProjectId(), args.page())
                 .getTopicDtoPage();
         return McpToolResult.of(McpPageView.of(page, mcpViewConverter::topic));
     }

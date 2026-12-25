@@ -1,10 +1,10 @@
 package co.jinear.core.task;
 
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
@@ -22,7 +22,7 @@ public final class HiddenRelatedTaskFixture {
 
     public static final String VIEWER = "viewer";
     public static final String WORKSPACE_ID = "ws-1";
-    public static final String TEAM_ID = "team-1";
+    public static final String PROJECT_ID = "project-1";
 
     private HiddenRelatedTaskFixture() {
     }
@@ -31,22 +31,22 @@ public final class HiddenRelatedTaskFixture {
         return new TaskProjectVisibilityMaskService(projectMemberRetrieveService, new TaskProjectVisibilityTypeAccessValidator());
     }
 
-    public static TeamMemberDto membershipOfViewerWhoSeesOnlyTheirOwnTasks() {
-        TeamDto team = new TeamDto();
-        team.setTeamId(TEAM_ID);
-        team.setWorkspaceId(WORKSPACE_ID);
-        team.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        TeamMemberDto membership = new TeamMemberDto();
+    public static ProjectMemberDto membershipOfViewerWhoSeesOnlyTheirOwnTasks() {
+        ProjectDto project = new ProjectDto();
+        project.setProjectId(PROJECT_ID);
+        project.setWorkspaceId(WORKSPACE_ID);
+        project.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        ProjectMemberDto membership = new ProjectMemberDto();
         membership.setAccountId(VIEWER);
         membership.setWorkspaceId(WORKSPACE_ID);
-        membership.setTeamId(TEAM_ID);
-        membership.setTeam(team);
+        membership.setProjectId(PROJECT_ID);
+        membership.setProject(project);
         membership.setRole(ProjectMemberRoleType.MEMBER);
         return membership;
     }
 
-    public static void viewerSeesOnlyTheirOwnTasksInTheTeam(ProjectMemberRetrieveService projectMemberRetrieveService) {
-        Mockito.when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, List.of(TEAM_ID))).thenReturn(List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+    public static void viewerSeesOnlyTheirOwnTasksInTheProject(ProjectMemberRetrieveService projectMemberRetrieveService) {
+        Mockito.when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, List.of(PROJECT_ID))).thenReturn(List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
     }
 
     public static TaskDto taskOfViewerWithASubtaskOfSomeoneElse() {
@@ -62,7 +62,7 @@ public final class HiddenRelatedTaskFixture {
         task.setTaskId("task-of-viewer");
         task.setOwnerId(VIEWER);
         task.setWorkspaceId(WORKSPACE_ID);
-        task.setTeamId(TEAM_ID);
+        task.setProjectId(PROJECT_ID);
         task.setRelatedIn(new LinkedHashSet<>(List.of(subtaskRelation)));
         return task;
     }
@@ -71,11 +71,11 @@ public final class HiddenRelatedTaskFixture {
         RelatedTaskDto taskOfViewer = new RelatedTaskDto();
         taskOfViewer.setTaskId("task-of-viewer");
         taskOfViewer.setOwnerId(VIEWER);
-        taskOfViewer.setTeamId(TEAM_ID);
+        taskOfViewer.setProjectId(PROJECT_ID);
         RelatedTaskDto taskOfSomeoneElse = new RelatedTaskDto();
         taskOfSomeoneElse.setTaskId("task-of-someone-else");
         taskOfSomeoneElse.setOwnerId("someone-else");
-        taskOfSomeoneElse.setTeamId(TEAM_ID);
+        taskOfSomeoneElse.setProjectId(PROJECT_ID);
         taskOfSomeoneElse.setTitle("Hidden title");
         TaskRelationDto relation = new TaskRelationDto();
         relation.setTaskRelationId("relation-to-a-hidden-task");

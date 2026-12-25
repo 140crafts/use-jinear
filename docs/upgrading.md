@@ -27,6 +27,8 @@ docker exec jinear-db-backup /backup.sh
 docker compose pull && docker compose up -d
 ```
 
+After the upgrade, do a hard refresh of open Jinear tabs and connect your MCP clients again.
+
 ---
 
 ## v0.1.1692

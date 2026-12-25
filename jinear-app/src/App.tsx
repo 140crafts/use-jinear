@@ -6,9 +6,9 @@ import FirebaseProvider from "@/components/firebaseProvider/FirebaseProvider.tsx
 import DateFnsConfigration from "@/components/dateFnsConfigration/DateFnsConfigration.tsx";
 import AuthCheck from "@/components/authCheck/AuthCheck.tsx";
 import ForcePasswordChangeChecker from "@/components/forcePasswordChangeChecker/ForcePasswordChangeChecker.tsx";
-import WorkspaceAndTeamChangeListener
-    from "@/components/workspaceAndTeamChangeListener/WorkspaceAndTeamChangeListener.tsx";
-import LastSelectedTeamRecorder from "@/components/lastSelectedTeamRecorder/LastSelectedTeamRecorder.tsx";
+import WorkspaceAndProjectChangeListener
+    from "@/components/workspaceAndProjectChangeListener/WorkspaceAndProjectChangeListener.tsx";
+import LastSelectedProjectRecorder from "@/components/lastSelectedProjectRecorder/LastSelectedProjectRecorder.tsx";
 import OnboardListener from "@/components/onboardListener/OnboardListener.tsx";
 import WebViewEventListener from "@/components/webViewEventListener/WebViewEventListener.tsx";
 import ToasterProvider from "@/components/toasterProvider/ToasterProvider.tsx";
@@ -33,20 +33,20 @@ import WorkspaceSettingsScreen from "@/pages/workspace/settings/page.tsx";
 import TaskDetailPage from "@/pages/workspace/task/task-detail/page.tsx";
 import TasksLayout from "@/pages/workspace/tasks/tasks-layout/layout.tsx";
 import WorkspaceTasksPage from "@/pages/workspace/tasks/tasks-page/page.tsx";
-import TeamPage from "@/pages/workspace/tasks/team-username/team-directory-page/page.tsx";
-import FilesScreen from "@/pages/workspace/tasks/team-username/files/page.tsx";
-import TeamMembersScreen from "@/pages/workspace/tasks/team-username/members/page.tsx";
-import SettingsScreen from "@/pages/workspace/tasks/team-username/settings/page.tsx";
-import TaskBoardListScreen from "@/pages/workspace/tasks/team-username/task-boards/page.tsx";
-import TaskBoardDetailScreen from "@/pages/workspace/tasks/team-username/task-boards/taskBoard-id/page.tsx";
-import TasksScreen from "@/pages/workspace/tasks/team-username/tasks/page.tsx";
-import EditTopicScreen from "@/pages/workspace/tasks/team-username/topic/edit/topic-id/page.tsx";
-import TeamTopicListScreen from "@/pages/workspace/tasks/team-username/topic/list/page.tsx";
-import NewTopicPage from "@/pages/workspace/tasks/team-username/topic/new/page.tsx";
+import ProjectPage from "@/pages/workspace/tasks/project-username/project-directory-page/page.tsx";
+import FilesScreen from "@/pages/workspace/tasks/project-username/files/page.tsx";
+import ProjectMembersScreen from "@/pages/workspace/tasks/project-username/members/page.tsx";
+import SettingsScreen from "@/pages/workspace/tasks/project-username/settings/page.tsx";
+import TaskBoardListScreen from "@/pages/workspace/tasks/project-username/task-boards/page.tsx";
+import TaskBoardDetailScreen from "@/pages/workspace/tasks/project-username/task-boards/taskBoard-id/page.tsx";
+import TasksScreen from "@/pages/workspace/tasks/project-username/tasks/page.tsx";
+import EditTopicScreen from "@/pages/workspace/tasks/project-username/topic/edit/topic-id/page.tsx";
+import ProjectTopicListScreen from "@/pages/workspace/tasks/project-username/topic/list/page.tsx";
+import NewTopicPage from "@/pages/workspace/tasks/project-username/topic/new/page.tsx";
 import AssignedToMeRedirectPage from "@/pages/workspace/tasks/assigned-to-me/page.tsx";
 import AllTasksPage from "@/pages/workspace/tasks/all-tasks/page.tsx";
 import LastActivitiesScreen from "@/pages/workspace/tasks/last-activities/page.tsx";
-import TeamsPage from "@/pages/workspace/tasks/teams/page.tsx";
+import ProjectsPage from "@/pages/workspace/tasks/projects/page.tsx";
 import ReloadQueryRefetchHandler from "@/components/reloadQueryRefetchHandler/ReloadQueryRefetchHandler.tsx";
 import OfflinePrefetchManager from "@/components/offlinePrefetchManager/OfflinePrefetchManager.tsx";
 import WorkspaceActivityChangedDomainsPoller from "@/components/workspaceActivityChangedDomainsPoller/WorkspaceActivityChangedDomainsPoller.tsx";
@@ -60,7 +60,7 @@ import NotebookFirstNoteNavigator from "@/pages/workspace/notebook/page.tsx";
 import AdminLayout from "@/pages/admin/admin-layout/layout.tsx";
 import InstanceGeneralSettingsPage from "@/pages/admin/instance-settings/general/page.tsx";
 import AdminWorkspacesPage from "@/pages/admin/workspaces/page.tsx";
-import AdminTeamsPage from "@/pages/admin/teams/page.tsx";
+import AdminProjectsPage from "@/pages/admin/projects/page.tsx";
 import AdminAccountsPage from "@/pages/admin/accounts/page.tsx";
 import AdminMcpPage from "@/pages/admin/mcp/page.tsx";
 import OauthConsentPage from "@/pages/oauth/consent/page.tsx";
@@ -110,7 +110,7 @@ export default function App() {
                         <Route path="general" element={<InstanceGeneralSettingsPage/>}/>
                     </Route>
                     <Route path="workspaces" element={<AdminWorkspacesPage/>}/>
-                    <Route path="teams" element={<AdminTeamsPage/>}/>
+                    <Route path="projects" element={<AdminProjectsPage/>}/>
                     <Route path="accounts" element={<AdminAccountsPage/>}/>
                     <Route path="mcp" element={<AdminMcpPage/>}/>
                 </Route>
@@ -118,7 +118,7 @@ export default function App() {
                 <Route path="/:workspaceName"
                        element={
                            <>
-                               <WorkspaceAndTeamChangeListener/>
+                               <WorkspaceAndProjectChangeListener/>
                                <WorkspaceModalProvider/>
                                <TourOfferCard/>
                                <WorkspaceLayout/>
@@ -137,11 +137,11 @@ export default function App() {
                         <Route path="all-tasks" element={<AllTasksPage/>}/>
                         <Route path="assigned-to-me" element={<AssignedToMeRedirectPage/>}/>
                         <Route path="last-activities" element={<LastActivitiesScreen/>}/>
-                        <Route path="teams" element={<TeamsPage/>}/>
-                        <Route path=":teamUsername" element={<><LastSelectedTeamRecorder/><Outlet/></>}>
-                            <Route index element={<TeamPage/>}/>
+                        <Route path="projects" element={<ProjectsPage/>}/>
+                        <Route path=":projectUsername" element={<><LastSelectedProjectRecorder/><Outlet/></>}>
+                            <Route index element={<ProjectPage/>}/>
                             <Route path="files" element={<FilesScreen/>}/>
-                            <Route path="members" element={<TeamMembersScreen/>}/>
+                            <Route path="members" element={<ProjectMembersScreen/>}/>
                             <Route path="settings" element={<SettingsScreen/>}/>
                             <Route path="task-boards">
                                 <Route index element={<TaskBoardListScreen/>}/>
@@ -150,7 +150,7 @@ export default function App() {
                             <Route path="tasks" element={<TasksScreen/>}/>
                             <Route path="topic">
                                 <Route index element={<Navigate to="list" replace/>}/>
-                                <Route path="list" element={<TeamTopicListScreen/>}/>
+                                <Route path="list" element={<ProjectTopicListScreen/>}/>
                                 <Route index path="new" element={<NewTopicPage/>}/>
                                 <Route path="edit/:topicId" element={<EditTopicScreen/>}/>
                             </Route>

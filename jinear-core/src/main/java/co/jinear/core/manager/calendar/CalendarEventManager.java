@@ -7,9 +7,9 @@ import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.calendar.CalendarEventDto;
 import co.jinear.core.model.dto.calendar.CalendarShareKeyDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.request.calendar.CalendarEventFilterRequest;
 import co.jinear.core.model.response.BaseResponse;
@@ -58,7 +58,7 @@ public class CalendarEventManager {
         validateWorkspaceAccess(currentAccount, calendarEventFilterRequest.getWorkspaceId());
         validateProjectIdListHasNoBlankElement(calendarEventFilterRequest);
 
-        List<TeamMemberDto> memberships = retrieveMemberships(calendarEventFilterRequest, currentAccount);
+        List<ProjectMemberDto> memberships = retrieveMemberships(calendarEventFilterRequest, currentAccount);
         validateAccountMembershipsInRequestedProjects(calendarEventFilterRequest, memberships);
         validateProjectTaskVisibilityAndMemberRoleForAll(memberships);
         validateAccountMembershipsInRequestedBoardIds(calendarEventFilterRequest, memberships);
@@ -94,7 +94,7 @@ public class CalendarEventManager {
         ZonedDateTime start = ZonedDateTime.now().minusYears(1);
         ZonedDateTime end = ZonedDateTime.now().plusYears(1);
 
-        List<TeamMemberDto> memberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccount, workspaceId);
+        List<ProjectMemberDto> memberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccount, workspaceId);
         validateProjectTaskVisibilityAndMemberRoleForAll(memberships);
         CalendarEventSearchFilterVo calendarEventSearchFilterVo = calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(workspaceId, start, end, memberships);
         List<CalendarEventDto> taskCalendarEventDtos = retrieveTaskCalendarEventsWithRelationsHiddenFromAccountMasked(currentAccount, memberships, calendarEventSearchFilterVo);
@@ -110,9 +110,9 @@ public class CalendarEventManager {
         return new BaseResponse();
     }
 
-    private List<CalendarEventDto> retrieveTaskCalendarEventsWithRelationsHiddenFromAccountMasked(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, TaskSearchFilterVo taskSearchFilterVo) {
+    private List<CalendarEventDto> retrieveTaskCalendarEventsWithRelationsHiddenFromAccountMasked(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, TaskSearchFilterVo taskSearchFilterVo) {
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
-        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, projectMembershipsOfAccount, taskDtoPage.getContent());
         return tasksWithHiddenRelationsMasked.stream()
                 .map(taskDtoToCalendarEventDtoMapper::map)
                 .toList();
@@ -124,50 +124,50 @@ public class CalendarEventManager {
 
     private void validateProjectIdListHasNoBlankElement(CalendarEventFilterRequest calendarEventFilterRequest) {
         Optional.of(calendarEventFilterRequest)
-                .map(CalendarEventFilterRequest::getTeamIdList)
+                .map(CalendarEventFilterRequest::getProjectIdList)
                 .map(Collection::stream)
-                .filter(teamIdStream -> teamIdStream.anyMatch(StringUtils::isBlank))
-                .ifPresent(teamIdStream -> {
+                .filter(projectIdStream -> projectIdStream.anyMatch(StringUtils::isBlank))
+                .ifPresent(projectIdStream -> {
                     throw new NotValidException();
                 });
     }
 
-    private List<TeamMemberDto> retrieveMemberships(CalendarEventFilterRequest calendarEventFilterRequest, String currentAccount) {
+    private List<ProjectMemberDto> retrieveMemberships(CalendarEventFilterRequest calendarEventFilterRequest, String currentAccount) {
         String workspaceId = calendarEventFilterRequest.getWorkspaceId();
         return Optional.of(calendarEventFilterRequest)
-                .map(CalendarEventFilterRequest::getTeamIdList)
-                .filter(teamIds -> !teamIds.isEmpty())
-                .map(teamIds -> projectMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, teamIds))
+                .map(CalendarEventFilterRequest::getProjectIdList)
+                .filter(projectIds -> !projectIds.isEmpty())
+                .map(projectIds -> projectMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, projectIds))
                 .orElseGet(() -> projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccount, workspaceId));
 
     }
 
-    private void validateAccountMembershipsInRequestedProjects(CalendarEventFilterRequest calendarEventFilterRequest, List<TeamMemberDto> memberships) {
-        List<String> teamIdList = calendarEventFilterRequest.getTeamIdList();
-        if (Objects.nonNull(teamIdList) && memberships.size() != teamIdList.size()) {
+    private void validateAccountMembershipsInRequestedProjects(CalendarEventFilterRequest calendarEventFilterRequest, List<ProjectMemberDto> memberships) {
+        List<String> projectIdList = calendarEventFilterRequest.getProjectIdList();
+        if (Objects.nonNull(projectIdList) && memberships.size() != projectIdList.size()) {
             throw new NoAccessException();
         }
     }
 
-    private void validateProjectTaskVisibilityAndMemberRoleForAll(List<TeamMemberDto> memberships) {
+    private void validateProjectTaskVisibilityAndMemberRoleForAll(List<ProjectMemberDto> memberships) {
         memberships.forEach(this::validateProjectTaskVisibilityAndMemberRole);
     }
 
-    private void validateProjectTaskVisibilityAndMemberRole(TeamMemberDto teamMemberDto) {
-        TeamDto teamDto = teamMemberDto.getTeam();
-        ProjectMemberRoleType role = teamMemberDto.getRole();
+    private void validateProjectTaskVisibilityAndMemberRole(ProjectMemberDto projectMemberDto) {
+        ProjectDto projectDto = projectMemberDto.getProject();
+        ProjectMemberRoleType role = projectMemberDto.getRole();
 
-        if (OWNER_ASSIGNEE_AND_ADMINS.equals(teamDto.getTaskVisibility()) && !List.of(ProjectMemberRoleType.ADMIN, ProjectMemberRoleType.MEMBER).contains(role)) {
+        if (OWNER_ASSIGNEE_AND_ADMINS.equals(projectDto.getTaskVisibility()) && !List.of(ProjectMemberRoleType.ADMIN, ProjectMemberRoleType.MEMBER).contains(role)) {
             throw new NoAccessException();
         }
     }
 
-    private void validateAccountMembershipsInRequestedBoardIds(CalendarEventFilterRequest calendarEventFilterRequest, List<TeamMemberDto> memberships) {
+    private void validateAccountMembershipsInRequestedBoardIds(CalendarEventFilterRequest calendarEventFilterRequest, List<ProjectMemberDto> memberships) {
         List<String> taskboardIds = calendarEventFilterRequest.getTaskboardIds();
         if (Objects.nonNull(taskboardIds) && !taskboardIds.isEmpty()){
-            List<String> accountsTeamIds = memberships.stream().map(TeamMemberDto::getTeamId).toList();
-            long taskBoardsMatchesWithWorkspaceIdAndTeamIdCount = taskBoardListingService.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(calendarEventFilterRequest.getWorkspaceId(), accountsTeamIds, taskboardIds);
-            if (taskBoardsMatchesWithWorkspaceIdAndTeamIdCount != Long.valueOf(taskboardIds.size())) {
+            List<String> accountsProjectIds = memberships.stream().map(ProjectMemberDto::getProjectId).toList();
+            long taskBoardsMatchesWithWorkspaceIdAndProjectIdCount = taskBoardListingService.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(calendarEventFilterRequest.getWorkspaceId(), accountsProjectIds, taskboardIds);
+            if (taskBoardsMatchesWithWorkspaceIdAndProjectIdCount != Long.valueOf(taskboardIds.size())) {
                 throw new NoAccessException();
             }
         }

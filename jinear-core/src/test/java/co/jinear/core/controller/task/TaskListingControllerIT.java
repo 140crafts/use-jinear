@@ -29,16 +29,16 @@ class TaskListingControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
-    private static final String PRIVATE_TEAM_ID = "it-task-team-private";
-    private static final String ARCHIVED_TEAM_ID = "it-task-team-archived";
+    private static final String PROJECT_ID = "it-project";
+    private static final String PRIVATE_PROJECT_ID = "it-task-project-private";
+    private static final String ARCHIVED_PROJECT_ID = "it-task-project-archived";
     private static final String TOPIC_ID = "it-task-topic";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String TASK_BOARD_ORDER_SINGLE_BOARD_ERROR_CODE = "18301";
 
     @Test
-    void should_list_tasks_of_all_teams_of_member_without_tasks_hidden_from_member() {
+    void should_list_tasks_of_all_projects_of_member_without_tasks_hidden_from_member() {
         TaskFilterRequest request = buildRequest();
 
         EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
@@ -52,9 +52,9 @@ class TaskListingControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_listing_archived_team_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_listing_archived_project_add.sql")
     @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-    void should_list_tasks_of_all_teams_of_member_without_tasks_of_archived_teams_when_no_team_is_requested() {
+    void should_list_tasks_of_all_projects_of_member_without_tasks_of_archived_projects_when_no_project_is_requested() {
         TaskFilterRequest request = buildRequest();
 
         EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
@@ -66,11 +66,11 @@ class TaskListingControllerIT extends BaseIT {
     }
 
     @Test
-    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_listing_archived_team_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_listing_archived_project_add.sql")
     @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
-    void should_list_tasks_of_archived_team_when_archived_team_is_requested() {
+    void should_list_tasks_of_archived_project_when_archived_project_is_requested() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of(ARCHIVED_TEAM_ID));
+        request.setProjectIdList(List.of(ARCHIVED_PROJECT_ID));
 
         EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
 
@@ -81,7 +81,7 @@ class TaskListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_list_all_tasks_of_workspace_teams_for_team_admin() {
+    void should_list_all_tasks_of_workspace_projects_for_project_admin() {
         TaskFilterRequest request = buildRequest();
 
         EntityExchangeResult<TaskPageResponse> result = filter(OWNER_ACCOUNT_ID, request);
@@ -95,7 +95,7 @@ class TaskListingControllerIT extends BaseIT {
     @Test
     void should_mask_related_task_hidden_from_member_in_listed_task() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of("it-task-team-hidden"));
+        request.setProjectIdList(List.of("it-task-project-hidden"));
 
         EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
 
@@ -115,9 +115,9 @@ class TaskListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_filter_tasks_by_team_and_workflow_state_group() {
+    void should_filter_tasks_by_project_and_workflow_state_group() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of(TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID));
         request.setWorkflowStateGroups(List.of(ProjectWorkflowStateGroup.BACKLOG));
 
         EntityExchangeResult<TaskPageResponse> result = filter(MEMBER_ACCOUNT_ID, request);
@@ -157,7 +157,7 @@ class TaskListingControllerIT extends BaseIT {
     @Test
     void should_filter_tasks_by_owner() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of(TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID));
         request.setOwnerIds(List.of(MEMBER_ACCOUNT_ID));
 
         EntityExchangeResult<TaskPageResponse> result = filter(OWNER_ACCOUNT_ID, request);
@@ -197,7 +197,7 @@ class TaskListingControllerIT extends BaseIT {
     @Test
     void should_filter_tasks_with_dates_in_timespan() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of(TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID));
         request.setTimespanStart(ZonedDateTime.now().minusDays(3));
         request.setTimespanEnd(ZonedDateTime.now().plusDays(3));
 
@@ -212,7 +212,7 @@ class TaskListingControllerIT extends BaseIT {
     @Test
     void should_list_requested_page_of_tasks_oldest_first() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of(TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID));
         request.setSort(FilterSort.IDATE_ASC);
         request.setPage(1);
         request.setSize(2);
@@ -231,9 +231,9 @@ class TaskListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_listing_when_account_is_not_in_requested_team() {
+    void should_refuse_task_listing_when_account_is_not_in_requested_project() {
         TaskFilterRequest request = buildRequest();
-        request.setTeamIdList(List.of(TEAM_ID, PRIVATE_TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID, PRIVATE_PROJECT_ID));
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TASK_FILTER_URL)

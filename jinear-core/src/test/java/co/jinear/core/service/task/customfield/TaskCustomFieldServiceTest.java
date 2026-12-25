@@ -153,11 +153,11 @@ class TaskCustomFieldServiceTest extends BaseTest {
     void should_reorder_fields_inside_workspace_lock() {
         List<String> orderedIds = List.of("b", "a");
 
-        taskCustomFieldService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, "team-1", orderedIds);
+        taskCustomFieldService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, "project-1", orderedIds);
 
         InOrder inOrder = Mockito.inOrder(taskCustomFieldLockService, taskCustomFieldOperationService);
         inOrder.verify(taskCustomFieldLockService).lockFieldDefinitionsOfWorkspace(WORKSPACE_ID);
-        inOrder.verify(taskCustomFieldOperationService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, "team-1", orderedIds);
+        inOrder.verify(taskCustomFieldOperationService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, "project-1", orderedIds);
         inOrder.verify(taskCustomFieldLockService).unlockFieldDefinitionsOfWorkspace(WORKSPACE_ID);
         inOrder.verifyNoMoreInteractions();
     }

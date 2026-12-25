@@ -23,15 +23,15 @@ public class TaskBoardListingService {
     private final TaskBoardRepository taskBoardRepository;
     private final TaskBoardDtoConverter taskBoardDtoConverter;
 
-    public Page<TaskBoardDto> retrieveTaskBoards(String workspaceId, String teamId, int page) {
-        log.info("Retrieve all task boards from workspace and project has started. workspaceId: {}, teamId: {}, page: {}", workspaceId, teamId, page);
-        return taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, teamId, PageRequest.of(page, PAGE_SIZE))
+    public Page<TaskBoardDto> retrieveTaskBoards(String workspaceId, String projectId, int page) {
+        log.info("Retrieve all task boards from workspace and project has started. workspaceId: {}, projectId: {}, page: {}", workspaceId, projectId, page);
+        return taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, projectId, PageRequest.of(page, PAGE_SIZE))
                 .map(taskBoardDtoConverter::convert);
     }
 
-    public Page<TaskBoardDto> retrieveTaskBoardsExcludingSome(List<String> excludingBoardIds, String workspaceId, String teamId, int page) {
-        log.info("Retrieve all task boards with some exclusion from workspace and project has started. workspaceId: {}, teamId: {}, page: {}, excludingBoardIds: [{}]", workspaceId, teamId, page, NormalizeHelper.listToString(excludingBoardIds));
-        return taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(excludingBoardIds, workspaceId, teamId, PageRequest.of(page, SEARCH_PAGE_SIZE))
+    public Page<TaskBoardDto> retrieveTaskBoardsExcludingSome(List<String> excludingBoardIds, String workspaceId, String projectId, int page) {
+        log.info("Retrieve all task boards with some exclusion from workspace and project has started. workspaceId: {}, projectId: {}, page: {}, excludingBoardIds: [{}]", workspaceId, projectId, page, NormalizeHelper.listToString(excludingBoardIds));
+        return taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(excludingBoardIds, workspaceId, projectId, PageRequest.of(page, SEARCH_PAGE_SIZE))
                 .map(taskBoardDtoConverter::convert);
     }
 
@@ -42,22 +42,22 @@ public class TaskBoardListingService {
                 .map(taskBoardDtoConverter::convert);
     }
 
-    public Page<TaskBoardDto> retrieveTaskBoardsFilterByProjectAndName(String workspaceId, String teamId, String filterRecentsByName, int page) {
-        log.info("Retrieve filtered task boards from workspace and project has started. workspaceId: {}, teamId: {}, filterRecentsByName: {}, page: {}", workspaceId, teamId, filterRecentsByName, page);
+    public Page<TaskBoardDto> retrieveTaskBoardsFilterByProjectAndName(String workspaceId, String projectId, String filterRecentsByName, int page) {
+        log.info("Retrieve filtered task boards from workspace and project has started. workspaceId: {}, projectId: {}, filterRecentsByName: {}, page: {}", workspaceId, projectId, filterRecentsByName, page);
         String filterLike = "%" + filterRecentsByName + "%";
-        return taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, teamId, filterLike, PageRequest.of(page, SEARCH_PAGE_SIZE))
+        return taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, projectId, filterLike, PageRequest.of(page, SEARCH_PAGE_SIZE))
                 .map(taskBoardDtoConverter::convert);
     }
 
-    public Page<TaskBoardDto> retrieveTaskBoardsExcludingSomeAndFilterByName(List<String> excludingBoardIds, String workspaceId, String teamId, String filterRecentsByName, int page) {
-        log.info("Retrieve all task boards with some exclusion from workspace and project has started. workspaceId: {}, teamId: {}, filterRecentsByName: {}, page: {}, excludingBoardIds: [{}]", workspaceId, teamId, filterRecentsByName, page, NormalizeHelper.listToString(excludingBoardIds));
+    public Page<TaskBoardDto> retrieveTaskBoardsExcludingSomeAndFilterByName(List<String> excludingBoardIds, String workspaceId, String projectId, String filterRecentsByName, int page) {
+        log.info("Retrieve all task boards with some exclusion from workspace and project has started. workspaceId: {}, projectId: {}, filterRecentsByName: {}, page: {}, excludingBoardIds: [{}]", workspaceId, projectId, filterRecentsByName, page, NormalizeHelper.listToString(excludingBoardIds));
         String filterLike = "%" + filterRecentsByName + "%";
-        return taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(excludingBoardIds, workspaceId, teamId, filterLike, PageRequest.of(page, SEARCH_PAGE_SIZE))
+        return taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndProjectIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(excludingBoardIds, workspaceId, projectId, filterLike, PageRequest.of(page, SEARCH_PAGE_SIZE))
                 .map(taskBoardDtoConverter::convert);
     }
 
-    public long countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(String workspaceId, List<String> teamIds, List<String> taskBoardId) {
-        log.info("Count all by workspace id and project id in and task board id in and passive id is null has started. workspaceId: {}, teamIds: [{}], taskBoardId: [{}]", workspaceId, NormalizeHelper.listToString(teamIds), NormalizeHelper.listToString(taskBoardId));
-        return taskBoardRepository.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(workspaceId, teamIds, taskBoardId);
+    public long countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(String workspaceId, List<String> projectIds, List<String> taskBoardId) {
+        log.info("Count all by workspace id and project id in and task board id in and passive id is null has started. workspaceId: {}, projectIds: [{}], taskBoardId: [{}]", workspaceId, NormalizeHelper.listToString(projectIds), NormalizeHelper.listToString(taskBoardId));
+        return taskBoardRepository.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(workspaceId, projectIds, taskBoardId);
     }
 }

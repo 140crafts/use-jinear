@@ -50,10 +50,10 @@ class TaskCustomFieldVoConverterTest extends BaseTest {
         request.setIconColor("2863d9");
         request.setInitialOptions(List.of(optionRequest));
 
-        TaskCustomFieldInitializeVo vo = converter.map(request, "workspace-1", "team-1");
+        TaskCustomFieldInitializeVo vo = converter.map(request, "workspace-1", "project-1");
 
         assertThat(vo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(vo.getTeamId()).isEqualTo("team-1");
+        assertThat(vo.getProjectId()).isEqualTo("project-1");
         assertThat(vo.getName()).isEqualTo("Size");
         assertThat(vo.getDescription()).isEqualTo("T-shirt size");
         assertThat(vo.getFieldType()).isEqualTo(TaskCustomFieldType.SELECT);
@@ -68,14 +68,14 @@ class TaskCustomFieldVoConverterTest extends BaseTest {
     }
 
     @Test
-    void should_map_initialize_request_with_workspace_scope_when_team_is_null() {
+    void should_map_initialize_request_with_workspace_scope_when_project_is_null() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
         request.setName("Client");
         request.setFieldType(TaskCustomFieldType.TEXT);
 
         TaskCustomFieldInitializeVo vo = converter.map(request, "workspace-1", null);
 
-        assertThat(vo.getTeamId()).isNull();
+        assertThat(vo.getProjectId()).isNull();
         assertThat(vo.getInitialOptions()).isNull();
     }
 

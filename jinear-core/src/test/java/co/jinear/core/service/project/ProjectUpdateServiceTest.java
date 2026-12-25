@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 
 class ProjectUpdateServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String CURRENT_NAME = "Core";
     private static final String NEW_NAME = "Platform";
@@ -47,18 +47,18 @@ class ProjectUpdateServiceTest extends BaseTest {
     void setUp() {
         projectUpdateService = new ProjectUpdateService(projectRetrieveService, projectRepository, taskFtsRefreshService, projectValidator);
         project = new Project();
-        project.setTeamId(TEAM_ID);
+        project.setProjectId(PROJECT_ID);
         project.setWorkspaceId(WORKSPACE_ID);
         project.setName(CURRENT_NAME);
         project.setTaskVisibility(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        project.setTeamState(ProjectStateType.ACTIVE);
+        project.setProjectState(ProjectStateType.ACTIVE);
     }
 
     @Test
     void should_save_task_visibility_and_mark_search_index_dirty() {
-        when(projectRetrieveService.retrieveEntity(TEAM_ID)).thenReturn(project);
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
 
-        projectUpdateService.updateProjectTaskVisibilityType(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        projectUpdateService.updateProjectTaskVisibilityType(PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         assertThat(project.getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         InOrder inOrder = Mockito.inOrder(projectRepository, taskFtsRefreshService);
@@ -68,9 +68,9 @@ class ProjectUpdateServiceTest extends BaseTest {
 
     @Test
     void should_validate_and_save_new_name_and_mark_search_index_dirty() {
-        when(projectRetrieveService.retrieveEntity(TEAM_ID)).thenReturn(project);
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
 
-        projectUpdateService.updateProjectName(TEAM_ID, NEW_NAME);
+        projectUpdateService.updateProjectName(PROJECT_ID, NEW_NAME);
 
         assertThat(project.getName()).isEqualTo(NEW_NAME);
         InOrder inOrder = Mockito.inOrder(projectValidator, projectRepository, taskFtsRefreshService);
@@ -81,21 +81,21 @@ class ProjectUpdateServiceTest extends BaseTest {
 
     @Test
     void should_do_nothing_when_name_is_not_changed() {
-        when(projectRetrieveService.retrieveEntity(TEAM_ID)).thenReturn(project);
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
 
-        projectUpdateService.updateProjectName(TEAM_ID, CURRENT_NAME);
+        projectUpdateService.updateProjectName(PROJECT_ID, CURRENT_NAME);
 
         verifyNoInteractions(projectValidator, projectRepository, taskFtsRefreshService);
     }
 
     @Test
     void should_keep_old_name_when_new_name_is_taken() {
-        when(projectRetrieveService.retrieveEntity(TEAM_ID)).thenReturn(project);
-        doThrow(new BusinessException("workspace.team.team-name-is-taken")).when(projectValidator).validateProjectNameIsNotUsedInWorkspace(NEW_NAME, WORKSPACE_ID);
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
+        doThrow(new BusinessException("workspace.project.project-name-is-taken")).when(projectValidator).validateProjectNameIsNotUsedInWorkspace(NEW_NAME, WORKSPACE_ID);
 
-        assertThatThrownBy(() -> projectUpdateService.updateProjectName(TEAM_ID, NEW_NAME))
+        assertThatThrownBy(() -> projectUpdateService.updateProjectName(PROJECT_ID, NEW_NAME))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.team-name-is-taken");
+                .hasMessage("workspace.project.project-name-is-taken");
 
         assertThat(project.getName()).isEqualTo(CURRENT_NAME);
         verify(projectRepository, never()).save(any(Project.class));
@@ -103,12 +103,12 @@ class ProjectUpdateServiceTest extends BaseTest {
     }
 
     @Test
-    void should_save_team_state_without_marking_search_index_dirty() {
-        when(projectRetrieveService.retrieveEntity(TEAM_ID)).thenReturn(project);
+    void should_save_project_state_without_marking_search_index_dirty() {
+        when(projectRetrieveService.retrieveEntity(PROJECT_ID)).thenReturn(project);
 
-        projectUpdateService.updateProjectState(TEAM_ID, ProjectStateType.ARCHIVED);
+        projectUpdateService.updateProjectState(PROJECT_ID, ProjectStateType.ARCHIVED);
 
-        assertThat(project.getTeamState()).isEqualTo(ProjectStateType.ARCHIVED);
+        assertThat(project.getProjectState()).isEqualTo(ProjectStateType.ARCHIVED);
         verify(projectRepository).save(project);
         verifyNoInteractions(taskFtsRefreshService);
     }

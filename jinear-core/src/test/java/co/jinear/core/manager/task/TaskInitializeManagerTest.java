@@ -61,8 +61,8 @@ class TaskInitializeManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
-    private static final String OTHER_TEAM_ID = "team-2";
+    private static final String PROJECT_ID = "project-1";
+    private static final String OTHER_PROJECT_ID = "project-2";
     private static final String TASK_ID = "task-1";
     private static final String PARENT_TASK_ID = "parent-task-1";
     private static final String TOPIC_ID = "topic-1";
@@ -139,9 +139,9 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_initialize_task_and_return_the_task_read_again_with_hidden_relations_masked() {
         TaskInitializeRequest request = buildRequest();
         TaskInitializeVo taskInitializeVo = new TaskInitializeVo();
-        TaskDto initializedTaskDto = buildTaskDto(TASK_ID, TEAM_ID);
-        TaskDto maskedTaskDto = buildTaskDto(TASK_ID, TEAM_ID);
-        givenSessionAndActiveTeam();
+        TaskDto initializedTaskDto = buildTaskDto(TASK_ID, PROJECT_ID);
+        TaskDto maskedTaskDto = buildTaskDto(TASK_ID, PROJECT_ID);
+        givenSessionAndActiveProject();
         when(taskInitializeVoConverter.map(request)).thenReturn(taskInitializeVo);
         when(taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo)).thenReturn(TASK_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(initializedTaskDto);
@@ -158,11 +158,11 @@ class TaskInitializeManagerTest extends BaseTest {
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(sessionInfoService).currentAccountSessionId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(projectRetrieveService).checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE);
-        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(projectRetrieveService).checkProjectExistenceWithState(WORKSPACE_ID, PROJECT_ID, ProjectStateType.ACTIVE);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
         inOrder.verify(taskCustomFieldVoConverter).mapAll(List.of());
-        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
-        inOrder.verify(taskCustomFieldValueValidator).validateValuesAndRequiredFieldsOfNewTask(List.of(), List.of(), TEAM_ID);
+        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID);
+        inOrder.verify(taskCustomFieldValueValidator).validateValuesAndRequiredFieldsOfNewTask(List.of(), List.of(), PROJECT_ID);
         inOrder.verify(taskInitializeVoConverter).map(request);
         inOrder.verify(taskInitializeService).initializeTaskAndReturnTaskId(taskInitializeVo);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
@@ -190,12 +190,12 @@ class TaskInitializeManagerTest extends BaseTest {
         request.setAssignedTo(ASSIGNEE_ID);
         request.setCollaboratorIds(List.of(COLLABORATOR_ID));
         request.setReminder(reminder);
-        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, TEAM_ID);
-        TopicDto topicDto = buildTopicDto(TEAM_ID, WORKSPACE_ID);
+        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, PROJECT_ID);
+        TopicDto topicDto = buildTopicDto(PROJECT_ID, WORKSPACE_ID);
         TaskInitializeVo taskInitializeVo = new TaskInitializeVo();
-        TaskDto initializedTaskDto = buildTaskDto(TASK_ID, TEAM_ID);
+        TaskDto initializedTaskDto = buildTaskDto(TASK_ID, PROJECT_ID);
         InitializeTaskRemindersVo initializeTaskRemindersVo = new InitializeTaskRemindersVo();
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         when(taskRetrieveService.retrievePlain(PARENT_TASK_ID)).thenReturn(parentTaskDto);
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
         when(taskInitializeVoConverter.map(request)).thenReturn(taskInitializeVo);
@@ -209,16 +209,16 @@ class TaskInitializeManagerTest extends BaseTest {
                 topicRetrieveService, taskCustomFieldValueValidator, taskInitializeService,
                 taskActivityService, reminderConverter, taskReminderOperationService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
         inOrder.verify(taskBoardAccessValidator).validateHasTaskBoardAccess(BOARD_ID, ACCOUNT_ID);
         inOrder.verify(taskRetrieveService).retrievePlain(PARENT_TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, parentTaskDto);
         inOrder.verify(topicRetrieveService).retrieve(TOPIC_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ASSIGNEE_ID, WORKSPACE_ID);
-        inOrder.verify(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, PROJECT_ID);
         inOrder.verify(workspaceValidator).validateAllHasAccess(List.of(COLLABORATOR_ID), WORKSPACE_ID);
-        inOrder.verify(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), TEAM_ID);
-        inOrder.verify(taskCustomFieldValueValidator).validateValuesAndRequiredFieldsOfNewTask(List.of(), List.of(), TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), PROJECT_ID);
+        inOrder.verify(taskCustomFieldValueValidator).validateValuesAndRequiredFieldsOfNewTask(List.of(), List.of(), PROJECT_ID);
         inOrder.verify(taskInitializeService).initializeTaskAndReturnTaskId(taskInitializeVo);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskActivityService).initializeNewTaskActivity(ACCOUNT_ID, SESSION_ID, initializedTaskDto);
@@ -226,7 +226,7 @@ class TaskInitializeManagerTest extends BaseTest {
         inOrder.verify(reminderConverter).map(reminder, TASK_ID, ACCOUNT_ID);
         inOrder.verify(taskReminderOperationService).initializeTaskReminders(initializeTaskRemindersVo);
         inOrder.verifyNoMoreInteractions();
-        verify(projectAccessValidator, never()).validateProjectAccess(ASSIGNEE_ID, TEAM_ID);
+        verify(projectAccessValidator, never()).validateProjectAccess(ASSIGNEE_ID, PROJECT_ID);
     }
 
     @Test
@@ -243,10 +243,10 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_initialization_when_team_is_not_active() {
+    void should_refuse_initialization_when_project_is_not_active() {
         TaskInitializeRequest request = buildRequest();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(false);
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, PROJECT_ID, ProjectStateType.ACTIVE)).thenReturn(false);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(BusinessException.class);
@@ -255,10 +255,10 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_initialization_when_account_has_no_team_access() {
+    void should_refuse_initialization_when_account_has_no_project_access() {
         TaskInitializeRequest request = buildRequest();
-        givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        givenSessionAndActiveProject();
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(NoAccessException.class);
@@ -271,7 +271,7 @@ class TaskInitializeManagerTest extends BaseTest {
         TaskInitializeRequest request = buildRequest();
         request.setAssignedDate(ZonedDateTime.parse("2026-12-12T09:00:00Z"));
         request.setDueDate(ZonedDateTime.parse("2026-12-10T09:00:00Z"));
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(BusinessException.class)
@@ -284,7 +284,7 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_refuse_initialization_when_account_has_no_board_access() {
         TaskInitializeRequest request = buildRequest();
         request.setBoardId(BOARD_ID);
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         doThrow(new NoAccessException()).when(taskBoardAccessValidator).validateHasTaskBoardAccess(BOARD_ID, ACCOUNT_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
@@ -294,11 +294,11 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_subtask_initialization_when_parent_task_is_in_another_team() {
+    void should_refuse_subtask_initialization_when_parent_task_is_in_another_project() {
         TaskInitializeRequest request = buildRequest();
         request.setSubTaskOf(PARENT_TASK_ID);
-        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, OTHER_TEAM_ID);
-        givenSessionAndActiveTeam();
+        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, OTHER_PROJECT_ID);
+        givenSessionAndActiveProject();
         when(taskRetrieveService.retrievePlain(PARENT_TASK_ID)).thenReturn(parentTaskDto);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
@@ -311,9 +311,9 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_refuse_subtask_initialization_when_parent_task_is_in_another_workspace() {
         TaskInitializeRequest request = buildRequest();
         request.setSubTaskOf(PARENT_TASK_ID);
-        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, TEAM_ID);
+        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, PROJECT_ID);
         parentTaskDto.setWorkspaceId("workspace-2");
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         when(taskRetrieveService.retrievePlain(PARENT_TASK_ID)).thenReturn(parentTaskDto);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
@@ -326,8 +326,8 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_refuse_subtask_initialization_before_anything_is_written_when_parent_task_is_hidden_from_account() {
         TaskInitializeRequest request = buildRequest();
         request.setSubTaskOf(PARENT_TASK_ID);
-        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, TEAM_ID);
-        givenSessionAndActiveTeam();
+        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, PROJECT_ID);
+        givenSessionAndActiveProject();
         when(taskRetrieveService.retrievePlain(PARENT_TASK_ID)).thenReturn(parentTaskDto);
         doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, parentTaskDto);
 
@@ -341,9 +341,9 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_initialize_subtask_when_parent_task_is_visible_to_account() {
         TaskInitializeRequest request = buildRequest();
         request.setSubTaskOf(PARENT_TASK_ID);
-        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, TEAM_ID);
+        TaskDto parentTaskDto = buildTaskDto(PARENT_TASK_ID, PROJECT_ID);
         TaskInitializeVo taskInitializeVo = new TaskInitializeVo();
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, taskInitializeVo);
         when(taskRetrieveService.retrievePlain(PARENT_TASK_ID)).thenReturn(parentTaskDto);
 
@@ -354,11 +354,11 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_initialization_when_topic_is_in_another_team() {
+    void should_refuse_initialization_when_topic_is_in_another_project() {
         TaskInitializeRequest request = buildRequest();
         request.setTopicId(TOPIC_ID);
-        TopicDto topicDto = buildTopicDto(OTHER_TEAM_ID, WORKSPACE_ID);
-        givenSessionAndActiveTeam();
+        TopicDto topicDto = buildTopicDto(OTHER_PROJECT_ID, WORKSPACE_ID);
+        givenSessionAndActiveProject();
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
@@ -371,8 +371,8 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_refuse_initialization_when_topic_is_in_another_workspace() {
         TaskInitializeRequest request = buildRequest();
         request.setTopicId(TOPIC_ID);
-        TopicDto topicDto = buildTopicDto(TEAM_ID, "workspace-2");
-        givenSessionAndActiveTeam();
+        TopicDto topicDto = buildTopicDto(PROJECT_ID, "workspace-2");
+        givenSessionAndActiveProject();
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
@@ -382,11 +382,11 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_initialization_before_anything_is_written_when_assignee_is_not_team_member() {
+    void should_refuse_initialization_before_anything_is_written_when_assignee_is_not_project_member() {
         TaskInitializeRequest request = buildRequest();
         request.setAssignedTo(ASSIGNEE_ID);
-        givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, TEAM_ID);
+        givenSessionAndActiveProject();
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(NoAccessException.class);
@@ -395,24 +395,24 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_validate_assignee_as_workspace_member_and_team_member_without_team_access_check() {
+    void should_validate_assignee_as_workspace_member_and_project_member_without_project_access_check() {
         TaskInitializeRequest request = buildRequest();
         request.setAssignedTo(ASSIGNEE_ID);
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, new TaskInitializeVo());
 
         taskInitializeManager.initializeTask(request);
 
         verify(workspaceValidator).validateHasAccess(ASSIGNEE_ID, WORKSPACE_ID);
-        verify(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, TEAM_ID);
-        verify(projectAccessValidator, never()).validateProjectAccess(ASSIGNEE_ID, TEAM_ID);
+        verify(projectAccessValidator).validateProjectMember(ASSIGNEE_ID, PROJECT_ID);
+        verify(projectAccessValidator, never()).validateProjectAccess(ASSIGNEE_ID, PROJECT_ID);
     }
 
     @Test
     void should_skip_assignee_validation_when_assignee_is_blank() {
         TaskInitializeRequest request = buildRequest();
         request.setAssignedTo(" ");
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, new TaskInitializeVo());
 
         taskInitializeManager.initializeTask(request);
@@ -422,11 +422,11 @@ class TaskInitializeManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_initialization_when_a_collaborator_has_no_team_access() {
+    void should_refuse_initialization_when_a_collaborator_has_no_project_access() {
         TaskInitializeRequest request = buildRequest();
         request.setCollaboratorIds(List.of(COLLABORATOR_ID));
-        givenSessionAndActiveTeam();
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), TEAM_ID);
+        givenSessionAndActiveProject();
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), PROJECT_ID);
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(NoAccessException.class);
@@ -438,7 +438,7 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_skip_collaborator_validation_when_collaborator_list_is_empty() {
         TaskInitializeRequest request = buildRequest();
         request.setCollaboratorIds(List.of());
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, new TaskInitializeVo());
 
         taskInitializeManager.initializeTask(request);
@@ -453,7 +453,7 @@ class TaskInitializeManagerTest extends BaseTest {
         reminder.setBeforeAssignedDate(true);
         TaskInitializeRequest request = buildRequest();
         request.setReminder(reminder);
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(BusinessException.class)
@@ -468,7 +468,7 @@ class TaskInitializeManagerTest extends BaseTest {
         reminder.setBeforeDueDate(true);
         TaskInitializeRequest request = buildRequest();
         request.setReminder(reminder);
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
 
         assertThatThrownBy(() -> taskInitializeManager.initializeTask(request))
                 .isInstanceOf(BusinessException.class)
@@ -484,7 +484,7 @@ class TaskInitializeManagerTest extends BaseTest {
         reminder.setSpecificRemindDateRepeatType(RepeatType.NONE);
         TaskInitializeRequest request = buildRequest();
         request.setReminder(reminder);
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, new TaskInitializeVo());
 
         taskInitializeManager.initializeTask(request);
@@ -503,7 +503,7 @@ class TaskInitializeManagerTest extends BaseTest {
         request.setDueDate(ZonedDateTime.now().plusDays(2));
         request.setReminder(reminder);
         InitializeTaskRemindersVo initializeTaskRemindersVo = new InitializeTaskRemindersVo();
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, new TaskInitializeVo());
         when(reminderConverter.map(reminder, TASK_ID, ACCOUNT_ID)).thenReturn(initializeTaskRemindersVo);
 
@@ -519,7 +519,7 @@ class TaskInitializeManagerTest extends BaseTest {
         TaskInitializeRequest request = buildRequest();
         request.setReminder(reminder);
         InitializeTaskRemindersVo initializeTaskRemindersVo = new InitializeTaskRemindersVo();
-        givenSessionAndActiveTeam();
+        givenSessionAndActiveProject();
         givenTaskIsInitialized(request, new TaskInitializeVo());
         when(reminderConverter.map(reminder, TASK_ID, ACCOUNT_ID)).thenReturn(initializeTaskRemindersVo);
 
@@ -528,14 +528,14 @@ class TaskInitializeManagerTest extends BaseTest {
         verify(taskReminderOperationService).initializeTaskReminders(initializeTaskRemindersVo);
     }
 
-    private void givenSessionAndActiveTeam() {
+    private void givenSessionAndActiveProject() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(true);
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, PROJECT_ID, ProjectStateType.ACTIVE)).thenReturn(true);
     }
 
     private void givenTaskIsInitialized(TaskInitializeRequest request, TaskInitializeVo taskInitializeVo) {
-        TaskDto initializedTaskDto = buildTaskDto(TASK_ID, TEAM_ID);
+        TaskDto initializedTaskDto = buildTaskDto(TASK_ID, PROJECT_ID);
         when(taskInitializeVoConverter.map(request)).thenReturn(taskInitializeVo);
         when(taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo)).thenReturn(TASK_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(initializedTaskDto);
@@ -544,23 +544,23 @@ class TaskInitializeManagerTest extends BaseTest {
     private TaskInitializeRequest buildRequest() {
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Release");
         return request;
     }
 
-    private TaskDto buildTaskDto(String taskId, String teamId) {
+    private TaskDto buildTaskDto(String taskId, String projectId) {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(taskId);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(teamId);
+        taskDto.setProjectId(projectId);
         return taskDto;
     }
 
-    private TopicDto buildTopicDto(String teamId, String workspaceId) {
+    private TopicDto buildTopicDto(String projectId, String workspaceId) {
         TopicDto topicDto = new TopicDto();
         topicDto.setTopicId(TOPIC_ID);
-        topicDto.setTeamId(teamId);
+        topicDto.setProjectId(projectId);
         topicDto.setWorkspaceId(workspaceId);
         return topicDto;
     }
@@ -569,8 +569,8 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_throw_exception_when_new_task_lacks_value_of_required_custom_field() {
         TaskInitializeManager managerWithRealCustomFieldCollaborators = managerWithRealCustomFieldCollaborators();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(true);
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, PROJECT_ID, ProjectStateType.ACTIVE)).thenReturn(true);
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID)).thenReturn(List.of(
                 customField("client", "Client", true),
                 customField("notes", "Notes", false)));
         TaskInitializeRequest request = requestWithCustomFieldValues(customFieldText("notes", "later"));
@@ -586,10 +586,10 @@ class TaskInitializeManagerTest extends BaseTest {
     void should_give_custom_field_values_to_new_task() {
         TaskInitializeManager managerWithRealCustomFieldCollaborators = managerWithRealCustomFieldCollaborators();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, TEAM_ID, ProjectStateType.ACTIVE)).thenReturn(true);
+        when(projectRetrieveService.checkProjectExistenceWithState(WORKSPACE_ID, PROJECT_ID, ProjectStateType.ACTIVE)).thenReturn(true);
         when(taskInitializeService.initializeTaskAndReturnTaskId(any(TaskInitializeVo.class))).thenReturn(TASK_ID);
-        when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(buildTaskDto(TASK_ID, TEAM_ID));
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(
+        when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(buildTaskDto(TASK_ID, PROJECT_ID));
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID)).thenReturn(List.of(
                 customField("client", "Client", true),
                 customField("notes", "Notes", false)));
         TaskInitializeRequest request = requestWithCustomFieldValues(customFieldText("client", "Acme"), customFieldText("notes", "later"));

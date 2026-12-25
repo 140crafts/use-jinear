@@ -24,7 +24,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.WORKSPACE_MEMBER_REMOVED,
             WorkspaceActivityType.WORKSPACE_OWNERSHIP_TRANSFERRED
     );
-    private static final List<WorkspaceActivityType> TEAM_TYPES = List.of(
+    private static final List<WorkspaceActivityType> PROJECT_TYPES = List.of(
             WorkspaceActivityType.PROJECT_INITIALIZED,
             WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED,
             WorkspaceActivityType.PROJECT_STATE_CHANGED
@@ -68,7 +68,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.TOPIC_COLOR_CHANGED,
             WorkspaceActivityType.TOPIC_DELETED
     );
-    private static final List<WorkspaceActivityType> TEAM_WORKFLOW_STATUS_TYPES = List.of(
+    private static final List<WorkspaceActivityType> PROJECT_WORKFLOW_STATUS_TYPES = List.of(
             WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED,
             WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_NAME_CHANGED,
             WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_CHANGED,
@@ -106,15 +106,15 @@ class WorkspaceActivityTypeTest extends BaseTest {
     );
 
     @Test
-    void should_put_member_team_member_and_workspace_member_types_in_member_domain() {
+    void should_put_member_project_member_and_workspace_member_types_in_member_domain() {
         assertThat(MEMBER_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.MEMBER);
     }
 
     @Test
-    void should_put_team_types_in_team_domain() {
-        assertThat(TEAM_TYPES)
+    void should_put_project_types_in_project_domain() {
+        assertThat(PROJECT_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.PROJECT);
     }
@@ -148,8 +148,8 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
-    void should_put_team_workflow_status_types_in_team_workflow_status_domain() {
-        assertThat(TEAM_WORKFLOW_STATUS_TYPES)
+    void should_put_project_workflow_status_types_in_project_workflow_status_domain() {
+        assertThat(PROJECT_WORKFLOW_STATUS_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS);
     }
@@ -172,13 +172,13 @@ class WorkspaceActivityTypeTest extends BaseTest {
     void should_put_every_other_type_in_task_domain() {
         List<WorkspaceActivityType> typesOutsideOtherDomains = Arrays.stream(WorkspaceActivityType.values())
                 .filter(type -> !MEMBER_TYPES.contains(type))
-                .filter(type -> !TEAM_TYPES.contains(type))
+                .filter(type -> !PROJECT_TYPES.contains(type))
                 .filter(type -> !TASK_BOARD_TYPES.contains(type))
                 .filter(type -> !NOTE_TYPES.contains(type))
                 .filter(type -> !NOTEBOOK_TYPES.contains(type))
                 .filter(type -> !MATERIAL_TYPES.contains(type))
                 .filter(type -> !TOPIC_TYPES.contains(type))
-                .filter(type -> !TEAM_WORKFLOW_STATUS_TYPES.contains(type))
+                .filter(type -> !PROJECT_WORKFLOW_STATUS_TYPES.contains(type))
                 .filter(type -> !TASK_CUSTOM_FIELD_TYPES.contains(type))
                 .toList();
 

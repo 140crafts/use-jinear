@@ -3,10 +3,10 @@ package co.jinear.core.manager.project;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.workspace.WorkspaceExceedsTierLimitsException;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
-import co.jinear.core.model.request.team.TeamNameUpdateRequest;
+import co.jinear.core.model.request.project.ProjectNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectActivityService;
@@ -30,7 +30,7 @@ class ProjectUpdateManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private SessionInfoService sessionInfoService;
@@ -54,27 +54,27 @@ class ProjectUpdateManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_task_visibility_after_admin_and_tier_checks_and_initialize_activity_with_team_before_update() {
-        TeamDto teamDtoBeforeUpdate = new TeamDto();
+    void should_update_task_visibility_after_admin_and_tier_checks_and_initialize_activity_with_project_before_update() {
+        ProjectDto projectDtoBeforeUpdate = new ProjectDto();
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDtoBeforeUpdate);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDtoBeforeUpdate);
 
-        BaseResponse response = projectUpdateManager.updateProjectTaskVisibilityType(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        BaseResponse response = projectUpdateManager.updateProjectTaskVisibilityType(PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(projectAccessValidator, workspaceTierValidator, projectRetrieveService, projectUpdateService, projectActivityService);
-        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(workspaceTierValidator).validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(TEAM_ID);
-        inOrder.verify(projectRetrieveService).retrieveProject(TEAM_ID);
-        inOrder.verify(projectUpdateService).updateProjectTaskVisibilityType(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        inOrder.verify(projectActivityService).initializeProjectTaskVisibilityTypeChangedActivity(ACCOUNT_ID, SESSION_ID, teamDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(workspaceTierValidator).validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(PROJECT_ID);
+        inOrder.verify(projectRetrieveService).retrieveProject(PROJECT_ID);
+        inOrder.verify(projectUpdateService).updateProjectTaskVisibilityType(PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        inOrder.verify(projectActivityService).initializeProjectTaskVisibilityTypeChangedActivity(ACCOUNT_ID, SESSION_ID, projectDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
     }
 
     @Test
-    void should_throw_exception_when_updating_task_visibility_without_team_admin_access() {
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, TEAM_ID);
+    void should_throw_exception_when_updating_task_visibility_without_project_admin_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> projectUpdateManager.updateProjectTaskVisibilityType(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS))
+        assertThatThrownBy(() -> projectUpdateManager.updateProjectTaskVisibilityType(PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(workspaceTierValidator, projectUpdateService, projectActivityService);
@@ -82,62 +82,62 @@ class ProjectUpdateManagerTest extends BaseTest {
 
     @Test
     void should_throw_exception_when_workspace_tier_has_no_restricted_task_visibility() {
-        doThrow(new WorkspaceExceedsTierLimitsException()).when(workspaceTierValidator).validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(TEAM_ID);
+        doThrow(new WorkspaceExceedsTierLimitsException()).when(workspaceTierValidator).validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(PROJECT_ID);
 
-        assertThatThrownBy(() -> projectUpdateManager.updateProjectTaskVisibilityType(TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS))
+        assertThatThrownBy(() -> projectUpdateManager.updateProjectTaskVisibilityType(PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS))
                 .isInstanceOf(WorkspaceExceedsTierLimitsException.class);
 
         verifyNoInteractions(projectUpdateService, projectActivityService);
     }
 
     @Test
-    void should_update_team_state_after_admin_check_and_initialize_activity_with_team_before_update() {
-        TeamDto teamDtoBeforeUpdate = new TeamDto();
+    void should_update_project_state_after_admin_check_and_initialize_activity_with_project_before_update() {
+        ProjectDto projectDtoBeforeUpdate = new ProjectDto();
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDtoBeforeUpdate);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDtoBeforeUpdate);
 
-        BaseResponse response = projectUpdateManager.updateProjectState(TEAM_ID, ProjectStateType.ARCHIVED);
+        BaseResponse response = projectUpdateManager.updateProjectState(PROJECT_ID, ProjectStateType.ARCHIVED);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(projectAccessValidator, projectRetrieveService, projectUpdateService, projectActivityService);
-        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(projectRetrieveService).retrieveProject(TEAM_ID);
-        inOrder.verify(projectUpdateService).updateProjectState(TEAM_ID, ProjectStateType.ARCHIVED);
-        inOrder.verify(projectActivityService).initializeProjectStateChangedActivity(ACCOUNT_ID, SESSION_ID, teamDtoBeforeUpdate, ProjectStateType.ARCHIVED);
+        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(projectRetrieveService).retrieveProject(PROJECT_ID);
+        inOrder.verify(projectUpdateService).updateProjectState(PROJECT_ID, ProjectStateType.ARCHIVED);
+        inOrder.verify(projectActivityService).initializeProjectStateChangedActivity(ACCOUNT_ID, SESSION_ID, projectDtoBeforeUpdate, ProjectStateType.ARCHIVED);
         verifyNoInteractions(workspaceTierValidator);
     }
 
     @Test
-    void should_throw_exception_when_updating_team_state_without_team_admin_access() {
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, TEAM_ID);
+    void should_throw_exception_when_updating_project_state_without_project_admin_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> projectUpdateManager.updateProjectState(TEAM_ID, ProjectStateType.ACTIVE))
+        assertThatThrownBy(() -> projectUpdateManager.updateProjectState(PROJECT_ID, ProjectStateType.ACTIVE))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(projectUpdateService, projectActivityService);
     }
 
     @Test
-    void should_update_team_name_after_admin_check() {
-        TeamNameUpdateRequest request = new TeamNameUpdateRequest();
-        request.setName("Renamed Team");
+    void should_update_project_name_after_admin_check() {
+        ProjectNameUpdateRequest request = new ProjectNameUpdateRequest();
+        request.setName("Renamed Project");
 
-        BaseResponse response = projectUpdateManager.updateProjectName(TEAM_ID, request);
+        BaseResponse response = projectUpdateManager.updateProjectName(PROJECT_ID, request);
 
         assertThat(response).isNotNull();
         InOrder inOrder = Mockito.inOrder(projectAccessValidator, projectUpdateService);
-        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(projectUpdateService).updateProjectName(TEAM_ID, "Renamed Team");
+        inOrder.verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(projectUpdateService).updateProjectName(PROJECT_ID, "Renamed Project");
         verifyNoInteractions(workspaceTierValidator);
     }
 
     @Test
-    void should_throw_exception_when_updating_team_name_without_team_admin_access() {
-        TeamNameUpdateRequest request = new TeamNameUpdateRequest();
-        request.setName("Renamed Team");
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, TEAM_ID);
+    void should_throw_exception_when_updating_project_name_without_project_admin_access() {
+        ProjectNameUpdateRequest request = new ProjectNameUpdateRequest();
+        request.setName("Renamed Project");
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> projectUpdateManager.updateProjectName(TEAM_ID, request))
+        assertThatThrownBy(() -> projectUpdateManager.updateProjectName(PROJECT_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(projectUpdateService);

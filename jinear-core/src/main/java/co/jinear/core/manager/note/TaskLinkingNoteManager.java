@@ -4,8 +4,8 @@ import co.jinear.core.converter.note.TaskLinkingNoteDtoConverter;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.note.NoteDto;
 import co.jinear.core.model.dto.note.TaskLinkingNoteDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.response.note.TaskLinkingNoteListResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.note.NoteRetrieveService;
@@ -46,9 +46,9 @@ public class TaskLinkingNoteManager {
 
     private void validateTaskAccess(String currentAccountId, TaskDto taskDto) {
         workspaceValidator.validateHasAccess(currentAccountId, taskDto.getWorkspaceId());
-        TeamMemberDto teamMemberDto = projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), currentAccountId)
+        ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getProjectId(), currentAccountId)
                 .orElseThrow(NoAccessException::new);
-        projectVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
+        projectVisibilityTypeAccessValidator.validateTaskAccess(currentAccountId, projectMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
     }
 
     private TaskLinkingNoteListResponse mapResponse(List<NoteDto> noteDtos) {

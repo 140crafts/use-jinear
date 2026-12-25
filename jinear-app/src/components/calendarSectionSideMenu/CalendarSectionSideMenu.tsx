@@ -11,7 +11,7 @@ import React from "react";
 import MiniMonthCalendar from "../miniMonthCalendar/MiniMonthCalendar";
 import OrLine from "../or-line/or-line";
 import styles from "./CalendarSectionSideMenu.module.css";
-import CalendarTeamsList from "./calendarTeamsList/CalendarTeamsList";
+import CalendarProjectsList from "./calendarProjectsList/CalendarProjectsList";
 import ExternalCalendarsList from "./externalCalendarsList/ExternalCalendarsList";
 import CalendarGenericTaskFilters
     from "@/components/calendarSectionSideMenu/calendarGenericTaskFilters/CalendarGenericTaskFilters";
@@ -50,7 +50,7 @@ const CalendarSectionSideMenu: React.FC<CalendarSectionSideMenuProps> = ({}) => 
                         showLabel={true}
                         headerContainerClassName={styles.miniMonthCalendarHeader}
                     />
-                    <CalendarTeamsList workspace={workspace}/>
+                    <CalendarProjectsList workspace={workspace}/>
                     <CalendarGenericTaskFilters workspace={workspace}/>
                     {!_isWebView && showExternalCalendars && (
                         <>

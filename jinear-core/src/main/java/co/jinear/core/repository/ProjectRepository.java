@@ -11,7 +11,7 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
     List<Project> findAllByWorkspaceIdAndPassiveIdIsNullOrderByCreatedDateAsc(String workspaceId);
 
-    Optional<Project> findByTeamIdAndPassiveIdIsNull(String teamId);
+    Optional<Project> findByProjectIdAndPassiveIdIsNull(String projectId);
 
     Optional<Project> findByNameAndWorkspaceId(String name, String workspaceId);
 
@@ -19,9 +19,9 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
     Optional<Project> findByUsernameAndWorkspaceIdAndPassiveIdIsNull(String username, String workspaceId);
 
-    boolean existsByWorkspaceIdAndTeamIdAndTeamStateAndPassiveIdIsNull(String workspaceId, String teamId, ProjectStateType projectStateType);
+    boolean existsByWorkspaceIdAndProjectIdAndProjectStateAndPassiveIdIsNull(String workspaceId, String projectId, ProjectStateType projectStateType);
 
-    Long countAllByWorkspaceIdAndTeamIdIsInAndTeamStateAndPassiveIdIsNull(String workspaceId, List<String> teamId, ProjectStateType projectStateType);
+    Long countAllByWorkspaceIdAndProjectIdIsInAndProjectStateAndPassiveIdIsNull(String workspaceId, List<String> projectId, ProjectStateType projectStateType);
 
     Long countAllByPassiveIdIsNull();
 }

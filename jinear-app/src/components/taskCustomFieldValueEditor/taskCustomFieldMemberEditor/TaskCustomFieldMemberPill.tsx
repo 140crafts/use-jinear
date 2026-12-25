@@ -4,20 +4,20 @@ import TaskCustomFieldPill from "../taskCustomFieldPill/TaskCustomFieldPill";
 import {type MemberShownInField, useTaskCustomFieldMemberPicker} from "./useTaskCustomFieldMemberPicker";
 
 interface TaskCustomFieldMemberPillProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     pickedMembers: MemberShownInField[];
     onPickedMembersChange: (nextPickedMembers: MemberShownInField[]) => void;
 }
 
 const TaskCustomFieldMemberPill: React.FC<TaskCustomFieldMemberPillProps> = ({
-                                                                                 teamIdOfTask,
+                                                                                 projectIdOfTask,
                                                                                  taskCustomField,
                                                                                  pickedMembers,
                                                                                  onPickedMembersChange
                                                                              }) => {
-    const {popMemberPicker, teamMembersAreLoaded} = useTaskCustomFieldMemberPicker({
-        teamIdOfTask,
+    const {popMemberPicker, projectMembersAreLoaded} = useTaskCustomFieldMemberPicker({
+        projectIdOfTask,
         taskCustomField,
         pickedMembers,
         onPickedMembersChange
@@ -28,7 +28,7 @@ const TaskCustomFieldMemberPill: React.FC<TaskCustomFieldMemberPillProps> = ({
         <TaskCustomFieldPill
             taskCustomField={taskCustomField}
             shownValueOrNullWhenEmpty={pickedMembers.length == 0 ? null : usernamesOfPickedMembers}
-            disabled={!teamMembersAreLoaded}
+            disabled={!projectMembersAreLoaded}
             onClick={popMemberPicker}
             onClear={() => onPickedMembersChange([])}
         />

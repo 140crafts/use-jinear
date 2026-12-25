@@ -191,8 +191,8 @@ const TaskActivity: React.FC<TaskActivityProps> = ({activity}) => {
                                     heightVariant={ButtonHeight.short}
                                     variant={ButtonVariants.filled}
                                     href={
-                                        activity.workspaceDto && activity.teamDto
-                                            ? `/${activity.workspaceDto?.username}/tasks/${activity.teamDto?.username}/task-boards/${activity.taskBoard?.taskBoardId}`
+                                        activity.workspaceDto && activity.projectDto
+                                            ? `/${activity.workspaceDto?.username}/tasks/${activity.projectDto?.username}/task-boards/${activity.taskBoard?.taskBoardId}`
                                             : undefined
                                     }
                                 >

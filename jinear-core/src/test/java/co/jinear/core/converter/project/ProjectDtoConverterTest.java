@@ -1,8 +1,8 @@
 package co.jinear.core.converter.project;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ProjectDtoConverterTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String NAME = "Engineering";
     private static final String USERNAME = "engineering";
@@ -35,14 +35,14 @@ class ProjectDtoConverterTest extends BaseTest {
     void should_map() {
         Date createdDate = new Date(1_000L);
         ProjectWorkflowStatus status = new ProjectWorkflowStatus();
-        status.setTeamWorkflowStatusId(STATUS_ID);
-        status.setTeamId(TEAM_ID);
+        status.setProjectWorkflowStatusId(STATUS_ID);
+        status.setProjectId(PROJECT_ID);
         status.setWorkspaceId(WORKSPACE_ID);
         status.setWorkflowStateGroup(ProjectWorkflowStateGroup.BACKLOG);
         status.setName(STATUS_NAME);
         status.setOrder(STATUS_ORDER);
         Project project = new Project();
-        project.setTeamId(TEAM_ID);
+        project.setProjectId(PROJECT_ID);
         project.setWorkspaceId(WORKSPACE_ID);
         project.setName(NAME);
         project.setUsername(USERNAME);
@@ -50,13 +50,13 @@ class ProjectDtoConverterTest extends BaseTest {
         project.setVisibility(ProjectVisibilityType.HIDDEN);
         project.setJoinMethod(ProjectJoinMethodType.ON_DEMAND);
         project.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        project.setTeamState(ProjectStateType.ARCHIVED);
+        project.setProjectState(ProjectStateType.ARCHIVED);
         project.setCreatedDate(createdDate);
         project.setWorkflowStatuses(Set.of(status));
 
-        TeamDto result = converter.map(project);
+        ProjectDto result = converter.map(project);
 
-        assertThat(result.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(result.getName()).isEqualTo(NAME);
         assertThat(result.getUsername()).isEqualTo(USERNAME);
@@ -64,12 +64,12 @@ class ProjectDtoConverterTest extends BaseTest {
         assertThat(result.getVisibility()).isEqualTo(ProjectVisibilityType.HIDDEN);
         assertThat(result.getJoinMethod()).isEqualTo(ProjectJoinMethodType.ON_DEMAND);
         assertThat(result.getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        assertThat(result.getTeamState()).isEqualTo(ProjectStateType.ARCHIVED);
+        assertThat(result.getProjectState()).isEqualTo(ProjectStateType.ARCHIVED);
         assertThat(result.getCreatedDate()).isEqualTo(createdDate);
         assertThat(result.getWorkflowStatuses()).hasSize(1);
-        TeamWorkflowStatusDto statusDto = result.getWorkflowStatuses().iterator().next();
-        assertThat(statusDto.getTeamWorkflowStatusId()).isEqualTo(STATUS_ID);
-        assertThat(statusDto.getTeamId()).isEqualTo(TEAM_ID);
+        ProjectWorkflowStatusDto statusDto = result.getWorkflowStatuses().iterator().next();
+        assertThat(statusDto.getProjectWorkflowStatusId()).isEqualTo(STATUS_ID);
+        assertThat(statusDto.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(statusDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(statusDto.getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.BACKLOG);
         assertThat(statusDto.getName()).isEqualTo(STATUS_NAME);
@@ -77,18 +77,18 @@ class ProjectDtoConverterTest extends BaseTest {
     }
 
     @Test
-    void should_map_team_without_workflow_statuses() {
+    void should_map_project_without_workflow_statuses() {
         Project project = new Project();
-        project.setTeamId(TEAM_ID);
+        project.setProjectId(PROJECT_ID);
 
-        TeamDto result = converter.map(project);
+        ProjectDto result = converter.map(project);
 
         assertThat(result.getWorkflowStatuses()).isNull();
     }
 
     @Test
-    void should_map_to_null_when_team_is_null() {
-        TeamDto result = converter.map(null);
+    void should_map_to_null_when_project_is_null() {
+        ProjectDto result = converter.map(null);
 
         assertThat(result).isNull();
     }

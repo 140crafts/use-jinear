@@ -21,26 +21,26 @@ import static org.assertj.core.api.Assertions.tuple;
 class TaskAnalyticsRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-task-workspace";
-    private static final String TEAM_ID = "jpa-task-team-open";
+    private static final String PROJECT_ID = "jpa-task-project-open";
     private static final List<ProjectWorkflowStateGroup> OPEN_STATE_GROUPS = List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.STARTED);
 
     @Autowired
     private TaskAnalyticsRepository taskAnalyticsRepository;
 
     @Test
-    void should_retrieve_max_team_tag_no_including_deleted_tasks() {
-        Optional<Long> maxTeamTagNo = taskAnalyticsRepository.getMaxTeamTagNo(TEAM_ID);
-        Optional<Long> maxTeamTagNoOfEmptyTeam = taskAnalyticsRepository.getMaxTeamTagNo("jpa-task-team-empty");
+    void should_retrieve_max_project_tag_no_including_deleted_tasks() {
+        Optional<Long> maxProjectTagNo = taskAnalyticsRepository.getMaxProjectTagNo(PROJECT_ID);
+        Optional<Long> maxProjectTagNoOfEmptyProject = taskAnalyticsRepository.getMaxProjectTagNo("jpa-task-project-empty");
 
-        assertThat(maxTeamTagNo).contains(5L);
-        assertThat(maxTeamTagNoOfEmptyTeam).isEmpty();
+        assertThat(maxProjectTagNo).contains(5L);
+        assertThat(maxProjectTagNoOfEmptyProject).isEmpty();
     }
 
     @Test
     void should_count_active_tasks_of_state_groups_assigned_or_due_before_date() {
         ZonedDateTime beforeDate = atLocalTime(2026, 1, 10);
 
-        Long count = taskAnalyticsRepository.countTasksBeforeDateWithStatus(WORKSPACE_ID, TEAM_ID, OPEN_STATE_GROUPS, beforeDate);
+        Long count = taskAnalyticsRepository.countTasksBeforeDateWithStatus(WORKSPACE_ID, PROJECT_ID, OPEN_STATE_GROUPS, beforeDate);
 
         assertThat(count).isEqualTo(2L);
     }
@@ -52,8 +52,8 @@ class TaskAnalyticsRepositoryTest extends BaseJpaTest {
         ZonedDateTime laterStart = atLocalTime(2026, 1, 15);
         ZonedDateTime laterEnd = atLocalTime(2026, 1, 25);
 
-        Long firstWeekCount = taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, TEAM_ID, OPEN_STATE_GROUPS, firstWeekStart, firstWeekEnd);
-        Long laterCount = taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, TEAM_ID, OPEN_STATE_GROUPS, laterStart, laterEnd);
+        Long firstWeekCount = taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, PROJECT_ID, OPEN_STATE_GROUPS, firstWeekStart, firstWeekEnd);
+        Long laterCount = taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, PROJECT_ID, OPEN_STATE_GROUPS, laterStart, laterEnd);
 
         assertThat(firstWeekCount).isEqualTo(2L);
         assertThat(laterCount).isEqualTo(1L);
@@ -63,14 +63,14 @@ class TaskAnalyticsRepositoryTest extends BaseJpaTest {
     void should_count_active_tasks_of_state_groups() {
         List<ProjectWorkflowStateGroup> backlogOnly = List.of(ProjectWorkflowStateGroup.BACKLOG);
 
-        Long count = taskAnalyticsRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, backlogOnly);
+        Long count = taskAnalyticsRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID, backlogOnly);
 
         assertThat(count).isEqualTo(2L);
     }
 
     @Test
     void should_count_active_tasks_by_workflow_status_group() {
-        List<TaskCountByWorkflowStatusGroupVo> counts = taskAnalyticsRepository.countTasksByWorkflowStatusGroups(WORKSPACE_ID, TEAM_ID);
+        List<TaskCountByWorkflowStatusGroupVo> counts = taskAnalyticsRepository.countTasksByWorkflowStatusGroups(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(counts)
                 .extracting(TaskCountByWorkflowStatusGroupVo::getWorkflowStateGroup, TaskCountByWorkflowStatusGroupVo::getTaskCount)

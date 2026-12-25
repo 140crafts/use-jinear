@@ -128,7 +128,7 @@ const Cell: React.FC<CellProps> = ({id, weight, calendarEvent, weekStart, weekEn
 
     const openTaskOverviewModal = () => {
         const workspaceName = calendarEvent?.relatedTask?.workspace?.username;
-        const taskTag = `${calendarEvent?.relatedTask?.team?.tag}-${calendarEvent?.relatedTask?.teamTagNo}`;
+        const taskTag = `${calendarEvent?.relatedTask?.project?.tag}-${calendarEvent?.relatedTask?.projectTagNo}`;
         dispatch(popTaskOverviewModal({
             taskTag,
             workspaceName,
@@ -146,7 +146,7 @@ const Cell: React.FC<CellProps> = ({id, weight, calendarEvent, weekStart, weekEn
     return (
         <Link
             tabIndex={calendarEvent ? undefined : -1}
-            to={`/${calendarEvent?.relatedTask?.workspace?.username}/task/${calendarEvent?.relatedTask?.team?.tag}-${calendarEvent?.relatedTask?.teamTagNo}`}
+            to={`/${calendarEvent?.relatedTask?.workspace?.username}/task/${calendarEvent?.relatedTask?.project?.tag}-${calendarEvent?.relatedTask?.projectTagNo}`}
             onClick={onLinkClick}
             id={id}
             className={cn(

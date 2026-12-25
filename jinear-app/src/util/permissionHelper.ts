@@ -1,10 +1,10 @@
-import type {TeamMemberRoleType, WorkspaceDto} from "@/model/be/jinear-core";
+import type {ProjectMemberRoleType, WorkspaceDto} from "@/model/be/jinear-core";
 
 export const hasWorkspaceFilePermissions = (workspace?: WorkspaceDto | null) => {
     return workspace?.tier == "PRO";
 };
 
-export const hasWorkspaceTeamVisibilityTypeSelectAccess = (workspace?: WorkspaceDto | null) => {
+export const hasWorkspaceProjectVisibilityTypeSelectAccess = (workspace?: WorkspaceDto | null) => {
     return workspace?.tier == "PRO";
 };
 
@@ -16,6 +16,6 @@ export const isWorkspaceInPaidTier = (workspace?: WorkspaceDto | null) => {
     return workspace && workspace?.tier != "BASIC";
 };
 
-export const isTeamAdmin = (role: TeamMemberRoleType) => {
+export const isProjectAdmin = (role: ProjectMemberRoleType) => {
     return "ADMIN" == role;
 };

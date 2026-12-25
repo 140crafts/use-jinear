@@ -45,54 +45,54 @@ public class TopicRetrieveService {
         return retrieveOptional(topicId).orElseThrow(NotFoundException::new);
     }
 
-    public TopicDto retrieveByTag(String teamId, String workspaceId, String tag) {
-        return topicRepository.findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(teamId, workspaceId, tag)
+    public TopicDto retrieveByTag(String projectId, String workspaceId, String tag) {
+        return topicRepository.findByProjectIdAndWorkspaceIdAndTagAndPassiveIdIsNull(projectId, workspaceId, tag)
                 .map(topicDtoConverter::map)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public Page<TopicDto> retrieveProjectTopics(String teamId, int page) {
-        log.info("Retrieve project topic page has started. teamId: {}, page: {}", teamId, page);
-        return topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(teamId, PageRequest.of(page, PAGE_SIZE))
+    public Page<TopicDto> retrieveProjectTopics(String projectId, int page) {
+        log.info("Retrieve project topic page has started. projectId: {}, page: {}", projectId, page);
+        return topicRepository.findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(projectId, PageRequest.of(page, PAGE_SIZE))
                 .map(topicDtoConverter::map);
     }
 
-    public List<TopicDto> retrieveAllProjectTopics(String teamId) {
-        log.info("Retrieve all project topics has started. teamId: {}", teamId);
-        return topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc(teamId)
+    public List<TopicDto> retrieveAllProjectTopics(String projectId) {
+        log.info("Retrieve all project topics has started. projectId: {}", projectId);
+        return topicRepository.findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateAsc(projectId)
                 .stream()
                 .map(topicDtoConverter::map)
                 .toList();
     }
 
-    public List<TopicDto> retrieveProjectTopics(String teamId, List<String> topicIds) {
-        log.info("Retrieve project topics has started. teamId: {}, topicIds: {}", teamId, NormalizeHelper.listToString(topicIds));
-        return topicRepository.findAllByTeamIdAndTopicIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(teamId, topicIds)
+    public List<TopicDto> retrieveProjectTopics(String projectId, List<String> topicIds) {
+        log.info("Retrieve project topics has started. projectId: {}, topicIds: {}", projectId, NormalizeHelper.listToString(topicIds));
+        return topicRepository.findAllByProjectIdAndTopicIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(projectId, topicIds)
                 .stream()
                 .map(topicDtoConverter::map)
                 .toList();
     }
 
-    public Map<String, List<TopicDto>> retrieveTopicsOfProjectsGroupedByProjectId(String workspaceId, List<String> teamIds) {
-        log.info("Retrieve topics of projects grouped by project id has started. workspaceId: {}, teamIds: {}", workspaceId, NormalizeHelper.listToString(teamIds));
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, teamIds)
+    public Map<String, List<TopicDto>> retrieveTopicsOfProjectsGroupedByProjectId(String workspaceId, List<String> projectIds) {
+        log.info("Retrieve topics of projects grouped by project id has started. workspaceId: {}, projectIds: {}", workspaceId, NormalizeHelper.listToString(projectIds));
+        Map<String, List<TopicDto>> topicDtoListGroupedByProjectId = topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, projectIds)
                 .stream()
                 .map(topicDtoConverter::map)
-                .collect(Collectors.groupingBy(TopicDto::getTeamId, HashMap::new, Collectors.toList()));
-        teamIds.forEach(teamId -> topicDtoListGroupedByTeamId.putIfAbsent(teamId, List.of()));
-        return topicDtoListGroupedByTeamId;
+                .collect(Collectors.groupingBy(TopicDto::getProjectId, HashMap::new, Collectors.toList()));
+        projectIds.forEach(projectId -> topicDtoListGroupedByProjectId.putIfAbsent(projectId, List.of()));
+        return topicDtoListGroupedByProjectId;
     }
 
-    public List<TopicDto> searchProjectTopics(String workspaceId, String teamId, String nameOrTag) {
-        log.info("Search project topics has started. workspaceId: {}, teamId: {}, nameOrTag: {}", workspaceId, teamId, nameOrTag);
-        return topicSearchRepository.filterBy(workspaceId, teamId, nameOrTag)
+    public List<TopicDto> searchProjectTopics(String workspaceId, String projectId, String nameOrTag) {
+        log.info("Search project topics has started. workspaceId: {}, projectId: {}, nameOrTag: {}", workspaceId, projectId, nameOrTag);
+        return topicSearchRepository.filterBy(workspaceId, projectId, nameOrTag)
                 .stream()
                 .map(topicDtoConverter::map)
                 .toList();
     }
 
-    public long countActiveTopicsOfProject(String teamId) {
-        return topicRepository.countAllByTeamIdAndPassiveIdIsNull(teamId);
+    public long countActiveTopicsOfProject(String projectId) {
+        return topicRepository.countAllByProjectIdAndPassiveIdIsNull(projectId);
     }
 
     public void validateTagNotExists(String workspaceId, String tag) {

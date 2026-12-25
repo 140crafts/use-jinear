@@ -3,7 +3,7 @@ package co.jinear.core.service.workspace.member;
 import co.jinear.core.converter.workspace.*;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.AccountDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.token.TokenDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationInfoDto;
@@ -115,8 +115,8 @@ public class WorkspaceInvitationOperationService {
         InitializeWorkspaceMemberVo initializeWorkspaceMemberVo = initializeWorkspaceMemberVoConverter.convert(invitation, accountId);
         workspaceMemberService.initializeWorkspaceMember(initializeWorkspaceMemberVo);
         workspaceMemberActivityService.initializeWorkspaceMemberJoinedActivity(accountId, sessionId, invitation.getWorkspaceId(), accountId, invitation.getForRole());
-        TeamMemberDto teamMemberDto = assignProject(invitation, accountId);
-        projectMemberActivityService.initializeProjectMemberJoinedActivity(accountId, sessionId, teamMemberDto);
+        ProjectMemberDto projectMemberDto = assignProject(invitation, accountId);
+        projectMemberActivityService.initializeProjectMemberJoinedActivity(accountId, sessionId, projectMemberDto);
         setPreferredProject(invitation, accountId);
     }
 
@@ -194,17 +194,17 @@ public class WorkspaceInvitationOperationService {
         }
     }
 
-    private TeamMemberDto assignProject(WorkspaceInvitation invitation, String accountId) {
+    private ProjectMemberDto assignProject(WorkspaceInvitation invitation, String accountId) {
         ProjectMemberAddVo projectMemberAddVo = new ProjectMemberAddVo();
         projectMemberAddVo.setAccountId(accountId);
-        projectMemberAddVo.setTeamId(invitation.getInitialTeamId());
+        projectMemberAddVo.setProjectId(invitation.getInitialProjectId());
         projectMemberAddVo.setRole(ProjectMemberRoleType.MEMBER);
         return projectMemberService.addProjectMember(projectMemberAddVo);
     }
 
     private void setPreferredProject(WorkspaceInvitation invitation, String accountId) {
         workspaceDisplayPreferenceService.setAccountPreferredWorkspace(accountId, invitation.getWorkspaceId());
-        workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, invitation.getInitialTeamId());
+        workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, invitation.getInitialProjectId());
     }
 
     private void passivizeInvitation(String passiveId, WorkspaceInvitation workspaceInvitation) {

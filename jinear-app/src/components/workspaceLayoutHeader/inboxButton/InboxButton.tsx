@@ -27,7 +27,7 @@ const InboxButton: React.FC<InboxButtonProps> = ({isActive, workspace}) => {
     const refetchNotifications = () => {
         dispatch(api.util.invalidateTags([
             "v1/notification/event/{workspaceId}",
-            "v1/notification/event/{workspaceId}/team/{teamId}"
+            "v1/notification/event/{workspaceId}/project/{projectId}"
         ]));
     };
 

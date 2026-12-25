@@ -20,7 +20,7 @@ class WorkspacePrefetchRequestConverterTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String ACCOUNT_ID = "account-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String NOTEBOOK_ID = "notebook-1";
 
     private final WorkspacePrefetchRequestConverter converter = new WorkspacePrefetchRequestConverter();
@@ -30,7 +30,7 @@ class WorkspacePrefetchRequestConverterTest extends BaseTest {
         WorkspaceActivityFilterRequest result = converter.mapActivityFilter(WORKSPACE_ID);
 
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getTeamIdList()).isNull();
+        assertThat(result.getProjectIdList()).isNull();
     }
 
     @Test
@@ -39,15 +39,15 @@ class WorkspacePrefetchRequestConverterTest extends BaseTest {
 
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(result.getAssigneeIds()).containsExactly(ACCOUNT_ID);
-        assertThat(result.getTeamIdList()).isNull();
+        assertThat(result.getProjectIdList()).isNull();
     }
 
     @Test
-    void should_map_team_task_filter() {
-        TaskFilterRequest result = converter.mapProjectTaskFilter(WORKSPACE_ID, TEAM_ID);
+    void should_map_project_task_filter() {
+        TaskFilterRequest result = converter.mapProjectTaskFilter(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getTeamIdList()).containsExactly(TEAM_ID);
+        assertThat(result.getProjectIdList()).containsExactly(PROJECT_ID);
         assertThat(result.getAssigneeIds()).isNull();
     }
 

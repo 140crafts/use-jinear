@@ -18,7 +18,7 @@ class TaskCustomFieldValueRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_passivize_active_values_of_one_task_field_only() {
-        taskCustomFieldValueRepository.passivizeActiveValuesOfTaskField("jpa-cfr-task", "jpa-cfr-team-priority", "jpa-cfr-new-passive");
+        taskCustomFieldValueRepository.passivizeActiveValuesOfTaskField("jpa-cfr-task", "jpa-cfr-project-priority", "jpa-cfr-new-passive");
 
         assertThat(passiveIdOf("jpa-cfr-value-low")).isEqualTo("jpa-cfr-new-passive");
         assertThat(passiveIdOf("jpa-cfr-value-high-old")).isEqualTo("jpa-cfr-passive");
@@ -28,7 +28,7 @@ class TaskCustomFieldValueRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_passivize_nothing_when_task_has_no_value_of_field() {
-        taskCustomFieldValueRepository.passivizeActiveValuesOfTaskField("jpa-cfr-task", "jpa-cfr-team-reviewers", "jpa-cfr-new-passive");
+        taskCustomFieldValueRepository.passivizeActiveValuesOfTaskField("jpa-cfr-task", "jpa-cfr-project-reviewers", "jpa-cfr-new-passive");
 
         assertThat(passiveIdOf("jpa-cfr-value-low")).isNull();
         assertThat(passiveIdOf("jpa-cfr-value-customer")).isNull();
@@ -46,7 +46,7 @@ class TaskCustomFieldValueRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_keep_old_passive_id_when_field_is_passivized_on_all_tasks() {
-        taskCustomFieldValueRepository.passivizeActiveValuesOfFieldOnAllTasks("jpa-cfr-team-priority", "jpa-cfr-new-passive");
+        taskCustomFieldValueRepository.passivizeActiveValuesOfFieldOnAllTasks("jpa-cfr-project-priority", "jpa-cfr-new-passive");
 
         assertThat(passiveIdOf("jpa-cfr-value-high-old")).isEqualTo("jpa-cfr-passive");
         assertThat(passiveIdOf("jpa-cfr-value-low")).isEqualTo("jpa-cfr-new-passive");

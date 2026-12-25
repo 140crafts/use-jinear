@@ -229,7 +229,7 @@ class TaskCommentControllerIT extends BaseIT {
         assertThat(deletedComment).containsKey("passiveId").doesNotContainKey("richText");
         Map<String, Object> activity = jdbcTemplate.queryForMap("select project_id, performed_by, performed_by_session_id, related_object_id, old_state from workspace_activity where task_id = ? and activity_type = 'TASK_COMMENT_DELETED'", TASK_ID);
         assertThat(activity)
-                .containsEntry("project_id", "it-team")
+                .containsEntry("project_id", "it-project")
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
                 .containsEntry("related_object_id", TASK_ID)

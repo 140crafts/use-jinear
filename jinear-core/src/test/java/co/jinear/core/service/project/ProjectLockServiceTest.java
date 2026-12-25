@@ -14,7 +14,7 @@ import static org.mockito.Mockito.verify;
 
 class ProjectLockServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private LockService lockService;
@@ -27,24 +27,24 @@ class ProjectLockServiceTest extends BaseTest {
     }
 
     @Test
-    void should_lock_team_with_task_init_source() {
-        projectLockService.lockProjectForTaskInitialization(TEAM_ID);
+    void should_lock_project_with_task_init_source() {
+        projectLockService.lockProjectForTaskInitialization(PROJECT_ID);
 
-        verify(lockService).lock(TEAM_ID, LockSourceType.PROJECT_TASK_INIT);
+        verify(lockService).lock(PROJECT_ID, LockSourceType.PROJECT_TASK_INIT);
     }
 
     @Test
     void should_pass_locked_exception_to_caller_without_proxy() {
-        doThrow(new LockedException(LockSourceType.PROJECT_TASK_INIT, TEAM_ID)).when(lockService).lock(TEAM_ID, LockSourceType.PROJECT_TASK_INIT);
+        doThrow(new LockedException(LockSourceType.PROJECT_TASK_INIT, PROJECT_ID)).when(lockService).lock(PROJECT_ID, LockSourceType.PROJECT_TASK_INIT);
 
-        assertThatThrownBy(() -> projectLockService.lockProjectForTaskInitialization(TEAM_ID))
+        assertThatThrownBy(() -> projectLockService.lockProjectForTaskInitialization(PROJECT_ID))
                 .isInstanceOf(LockedException.class);
     }
 
     @Test
-    void should_unlock_team_with_task_init_source() {
-        projectLockService.unlockProjectForTaskInitialization(TEAM_ID);
+    void should_unlock_project_with_task_init_source() {
+        projectLockService.unlockProjectForTaskInitialization(PROJECT_ID);
 
-        verify(lockService).unlock(TEAM_ID, LockSourceType.PROJECT_TASK_INIT);
+        verify(lockService).unlock(PROJECT_ID, LockSourceType.PROJECT_TASK_INIT);
     }
 }

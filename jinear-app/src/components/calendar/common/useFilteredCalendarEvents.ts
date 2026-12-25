@@ -13,7 +13,7 @@ const EMPTY_ARRAY: string[] = [];
 
 export const useFilteredCalendarEvents = ({workspaceId, periodStart, periodEnd}: UseFilteredCalendarEventsParams) => {
     const hiddenCalendars = useQueryState<string[]>("hiddenCalendars", queryStateArrayParser) || EMPTY_ARRAY;
-    const hiddenTeams = useQueryState<string[]>("hiddenTeams", queryStateArrayParser) || EMPTY_ARRAY;
+    const hiddenProjects = useQueryState<string[]>("hiddenProjects", queryStateArrayParser) || EMPTY_ARRAY;
     const taskBoards = useQueryState<string[]>("taskBoards", queryStateArrayParser) || EMPTY_ARRAY;
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser) || EMPTY_ARRAY;
     const collaboratorIds = useQueryState<string[]>("collaboratorIds", queryStateArrayParser) || EMPTY_ARRAY;
@@ -29,18 +29,18 @@ export const useFilteredCalendarEvents = ({workspaceId, periodStart, periodEnd}:
         timespanEnd: periodEnd
     });
 
-    const eventsOfVisibleTeamsAndCalendars: CalendarEventDto[] | undefined = useMemo(
+    const eventsOfVisibleProjectsAndCalendars: CalendarEventDto[] | undefined = useMemo(
         () =>
             filterResponse?.data.filter((event) => {
-                const hiddenSourceIds = event.calendarEventSourceType == "TASK" ? hiddenTeams : hiddenCalendars;
+                const hiddenSourceIds = event.calendarEventSourceType == "TASK" ? hiddenProjects : hiddenCalendars;
                 const sourceId =
                     event.calendarEventSourceType == "TASK"
-                        ? event.relatedTask?.teamId
+                        ? event.relatedTask?.projectId
                         : event.externalCalendarSourceDto?.externalCalendarSourceId;
                 return hiddenSourceIds.findIndex((hiddenSourceId) => hiddenSourceId == sourceId) == -1;
             }),
-        [filterResponse, hiddenTeams, hiddenCalendars]
+        [filterResponse, hiddenProjects, hiddenCalendars]
     );
 
-    return {eventsOfVisibleTeamsAndCalendars, isFetching};
+    return {eventsOfVisibleProjectsAndCalendars, isFetching};
 };

@@ -5,7 +5,7 @@ import co.jinear.core.converter.workspace.WorkspaceInitializeVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -56,8 +56,8 @@ class WorkspaceManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String WORKSPACE_USERNAME = "acme";
-    private static final String TEAM_ID = "team-1";
-    private static final String TEAM_USERNAME = "eng";
+    private static final String PROJECT_ID = "project-1";
+    private static final String PROJECT_USERNAME = "eng";
 
     @Mock
     private WorkspaceInitializeService workspaceInitializeService;
@@ -317,25 +317,25 @@ class WorkspaceManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_preferred_team_after_team_access_is_validated() {
+    void should_update_preferred_project_after_project_access_is_validated() {
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = new WorkspaceDisplayPreferenceDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, TEAM_ID)).thenReturn(workspaceDisplayPreferenceDto);
+        when(workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID)).thenReturn(workspaceDisplayPreferenceDto);
 
-        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredProject(TEAM_ID);
+        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredProject(PROJECT_ID);
 
         assertThat(response.getWorkspaceDisplayPreferenceDto()).isSameAs(workspaceDisplayPreferenceDto);
         InOrder inOrder = Mockito.inOrder(projectAccessValidator, workspaceDisplayPreferenceService);
-        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID);
     }
 
     @Test
-    void should_throw_exception_when_updating_preferred_team_without_team_access() {
+    void should_throw_exception_when_updating_preferred_project_without_project_access() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> workspaceManager.updatePreferredProject(TEAM_ID))
+        assertThatThrownBy(() -> workspaceManager.updatePreferredProject(PROJECT_ID))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(workspaceDisplayPreferenceService);
@@ -357,20 +357,20 @@ class WorkspaceManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_preferred_team_with_workspace_and_team_usernames() {
+    void should_update_preferred_project_with_workspace_and_project_usernames() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = new WorkspaceDisplayPreferenceDto();
         when(workspaceRetrieveService.retrieveWorkspaceWithUsername(WORKSPACE_USERNAME)).thenReturn(workspaceDto);
-        when(projectRetrieveService.retrieveActiveProjectByUsername(TEAM_USERNAME, WORKSPACE_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveActiveProjectByUsername(PROJECT_USERNAME, WORKSPACE_ID)).thenReturn(projectDto);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, TEAM_ID)).thenReturn(workspaceDisplayPreferenceDto);
+        when(workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID)).thenReturn(workspaceDisplayPreferenceDto);
 
-        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredProjectWithUsername(WORKSPACE_USERNAME, TEAM_USERNAME);
+        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredProjectWithUsername(WORKSPACE_USERNAME, PROJECT_USERNAME);
 
         assertThat(response.getWorkspaceDisplayPreferenceDto()).isSameAs(workspaceDisplayPreferenceDto);
-        verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
     }
 
     @Test

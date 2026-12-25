@@ -12,55 +12,55 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/team_workflow_status_repository_add.sql")
-@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/team_workflow_status_repository_revert.sql")
+@Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/project_workflow_status_repository_add.sql")
+@Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/project_workflow_status_repository_revert.sql")
 class ProjectWorkflowStatusRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-tws-workspace";
-    private static final String TEAM_ONE_ID = "jpa-tws-team-1";
-    private static final String TEAM_TWO_ID = "jpa-tws-team-2";
+    private static final String PROJECT_ONE_ID = "jpa-tws-project-1";
+    private static final String PROJECT_TWO_ID = "jpa-tws-project-2";
 
     @Autowired
     private ProjectWorkflowStatusRepository projectWorkflowStatusRepository;
 
     @Test
     void should_find_active_status_by_id() {
-        Optional<ProjectWorkflowStatus> active = projectWorkflowStatusRepository.findByTeamWorkflowStatusIdAndPassiveIdIsNull("jpa-tws-backlog-1");
-        Optional<ProjectWorkflowStatus> removed = projectWorkflowStatusRepository.findByTeamWorkflowStatusIdAndPassiveIdIsNull("jpa-tws-backlog-removed");
+        Optional<ProjectWorkflowStatus> active = projectWorkflowStatusRepository.findByProjectWorkflowStatusIdAndPassiveIdIsNull("jpa-tws-backlog-1");
+        Optional<ProjectWorkflowStatus> removed = projectWorkflowStatusRepository.findByProjectWorkflowStatusIdAndPassiveIdIsNull("jpa-tws-backlog-removed");
 
         assertThat(active).isPresent();
         assertThat(removed).isEmpty();
     }
 
     @Test
-    void should_list_active_statuses_of_team_by_order() {
-        List<ProjectWorkflowStatus> statuses = projectWorkflowStatusRepository.findAllByTeamIdAndPassiveIdIsNullOrderByOrderAsc(TEAM_ONE_ID);
+    void should_list_active_statuses_of_project_by_order() {
+        List<ProjectWorkflowStatus> statuses = projectWorkflowStatusRepository.findAllByProjectIdAndPassiveIdIsNullOrderByOrderAsc(PROJECT_ONE_ID);
 
-        assertThat(statuses).extracting(ProjectWorkflowStatus::getTeamWorkflowStatusId)
+        assertThat(statuses).extracting(ProjectWorkflowStatus::getProjectWorkflowStatusId)
                 .containsExactly("jpa-tws-backlog-1", "jpa-tws-backlog-2", "jpa-tws-started-3");
     }
 
     @Test
     void should_list_active_statuses_of_group_by_order() {
-        List<ProjectWorkflowStatus> statuses = projectWorkflowStatusRepository.findAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID, TEAM_ONE_ID, ProjectWorkflowStateGroup.BACKLOG);
+        List<ProjectWorkflowStatus> statuses = projectWorkflowStatusRepository.findAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID, PROJECT_ONE_ID, ProjectWorkflowStateGroup.BACKLOG);
 
-        assertThat(statuses).extracting(ProjectWorkflowStatus::getTeamWorkflowStatusId)
+        assertThat(statuses).extracting(ProjectWorkflowStatus::getProjectWorkflowStatusId)
                 .containsExactly("jpa-tws-backlog-1", "jpa-tws-backlog-2");
     }
 
     @Test
     void should_find_last_active_status_of_group() {
-        Optional<ProjectWorkflowStatus> last = projectWorkflowStatusRepository.findFirstByTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(TEAM_ONE_ID, ProjectWorkflowStateGroup.BACKLOG);
-        Optional<ProjectWorkflowStatus> emptyGroup = projectWorkflowStatusRepository.findFirstByTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(TEAM_TWO_ID, ProjectWorkflowStateGroup.STARTED);
+        Optional<ProjectWorkflowStatus> last = projectWorkflowStatusRepository.findFirstByProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(PROJECT_ONE_ID, ProjectWorkflowStateGroup.BACKLOG);
+        Optional<ProjectWorkflowStatus> emptyGroup = projectWorkflowStatusRepository.findFirstByProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(PROJECT_TWO_ID, ProjectWorkflowStateGroup.STARTED);
 
-        assertThat(last).map(ProjectWorkflowStatus::getTeamWorkflowStatusId).contains("jpa-tws-backlog-2");
+        assertThat(last).map(ProjectWorkflowStatus::getProjectWorkflowStatusId).contains("jpa-tws-backlog-2");
         assertThat(emptyGroup).isEmpty();
     }
 
     @Test
     void should_count_active_statuses_of_group() {
-        Long backlogCount = projectWorkflowStatusRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ONE_ID, ProjectWorkflowStateGroup.BACKLOG);
-        Long completedCount = projectWorkflowStatusRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ONE_ID, ProjectWorkflowStateGroup.COMPLETED);
+        Long backlogCount = projectWorkflowStatusRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ONE_ID, ProjectWorkflowStateGroup.BACKLOG);
+        Long completedCount = projectWorkflowStatusRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ONE_ID, ProjectWorkflowStateGroup.COMPLETED);
 
         assertThat(backlogCount).isEqualTo(2L);
         assertThat(completedCount).isZero();

@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import {useDebouncedEffect} from "@/hooks/useDebouncedEffect";
 import type {TopicDto} from "@/model/be/jinear-core";
-import {useSearchTeamTopicsQuery} from "@/store/api/topicListingApi";
+import {useSearchProjectTopicsQuery} from "@/store/api/topicListingApi";
 import {
     closeTopicPickerModal,
     popNewTopicModal,
@@ -10,7 +10,7 @@ import {
     selectTopicPickerModalMultiple,
     selectTopicPickerModalOnPick,
     selectTopicPickerModalOnRemove,
-    selectTopicPickerModalTeam,
+    selectTopicPickerModalProject,
     selectTopicPickerModalTitle,
     selectTopicPickerModalVisible,
     selectTopicPickerModalWorkspace,
@@ -35,7 +35,7 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
     const [input, setInput] = useState<string>("");
     const [searchValue, setSearchValue] = useState<string>("");
     const [selectedTopics, setSelectedTopics] = useState<TopicDto[]>([]);
-    const team = useTypedSelector(selectTopicPickerModalTeam);
+    const project = useTypedSelector(selectTopicPickerModalProject);
     const workspace = useTypedSelector(selectTopicPickerModalWorkspace);
     const multiple = useTypedSelector(selectTopicPickerModalMultiple);
     const initialSelectionOnMultiple = useTypedSelector(selectTopicPickerModalInitialSelectionOnMultiple);
@@ -44,9 +44,9 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
     const onRemove = useTypedSelector(selectTopicPickerModalOnRemove);
     const title = useTypedSelector(selectTopicPickerModalTitle);
 
-    const {currentData: searchResponse, isFetching} = useSearchTeamTopicsQuery(
-        {teamId: team?.teamId || "", nameOrTag: searchValue},
-        {skip: team == null}
+    const {currentData: searchResponse, isFetching} = useSearchProjectTopicsQuery(
+        {projectId: project?.projectId || "", nameOrTag: searchValue},
+        {skip: project == null}
     );
     const topics = searchResponse?.data ?? [];
 
@@ -67,7 +67,7 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
     useDebouncedEffect(() => setSearchValue(input), [input], 500);
 
     const popCreateNewTopicModal = () => {
-        dispatch(popNewTopicModal({visible: true, team, workspace, initialName: input.trim()}));
+        dispatch(popNewTopicModal({visible: true, project, workspace, initialName: input.trim()}));
     };
 
     const close = () => {

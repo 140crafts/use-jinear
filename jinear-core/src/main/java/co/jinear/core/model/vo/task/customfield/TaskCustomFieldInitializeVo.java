@@ -14,7 +14,7 @@ import java.util.List;
 public class TaskCustomFieldInitializeVo {
 
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String name;
     private String description;
     private TaskCustomFieldType fieldType;

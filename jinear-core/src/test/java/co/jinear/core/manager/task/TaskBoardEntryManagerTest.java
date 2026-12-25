@@ -43,7 +43,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 
-import static co.jinear.core.task.HiddenRelatedTaskFixture.TEAM_ID;
+import static co.jinear.core.task.HiddenRelatedTaskFixture.PROJECT_ID;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.VIEWER;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.WORKSPACE_ID;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.assertTheSubtaskOfSomeoneElseIsMasked;
@@ -305,7 +305,7 @@ class TaskBoardEntryManagerTest extends BaseTest {
         TaskBoardDto board = new TaskBoardDto();
         board.setTaskBoardId(BOARD_ID);
         board.setWorkspaceId(WORKSPACE_ID);
-        board.setTeamId(TEAM_ID);
+        board.setProjectId(PROJECT_ID);
         PlainTaskBoardEntryDto entryOnBoard = new PlainTaskBoardEntryDto();
         entryOnBoard.setTaskBoardEntryId(ENTRY_ID);
         entryOnBoard.setTaskBoardId(BOARD_ID);
@@ -313,7 +313,7 @@ class TaskBoardEntryManagerTest extends BaseTest {
         taskOnBoard.setTaskBoardEntries(Set.of(entryOnBoard));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
         when(taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(Mockito.eq(BOARD_ID), Mockito.any(), Mockito.eq(0), Mockito.anyList())).thenReturn(taskSearchFilterVo);
         when(taskListingService.filterTasks(taskSearchFilterVo)).thenReturn(new PageImpl<>(List.of(taskOnBoard)));
 
@@ -337,14 +337,14 @@ class TaskBoardEntryManagerTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_when_filtering_entries_without_team_membership() {
+    void should_throw_exception_when_filtering_entries_without_project_membership() {
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
         TaskBoardDto board = new TaskBoardDto();
         board.setTaskBoardId(BOARD_ID);
         board.setWorkspaceId(WORKSPACE_ID);
-        board.setTeamId(TEAM_ID);
+        board.setProjectId(PROJECT_ID);
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, VIEWER)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
                 .isInstanceOf(NoSuchElementException.class);

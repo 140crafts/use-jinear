@@ -30,7 +30,7 @@ public class CreateTaskBoardTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("create_task_board")
                 .title("Create a board")
-                .description("Creates an empty board in a team. Add tasks to it afterwards with add_task_to_board.")
+                .description("Creates an empty board in a project. Add tasks to it afterwards with add_task_to_board.")
                 .input(McpSchemaGenerator.forInput(McpCreateTaskBoardInput.class))
                 .output(McpSchemaGenerator.single("board", "The created board.", McpBoardView.class))
                 .write()
@@ -43,7 +43,7 @@ public class CreateTaskBoardTool implements McpTool {
         McpCreateTaskBoardInput input = args.bind(McpCreateTaskBoardInput.class);
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId(input.getWorkspaceId());
-        request.setTeamId(input.getTeamId());
+        request.setProjectId(input.getProjectId());
         request.setTitle(input.getTitle());
         request.setDueDate(input.getDueDate());
         context.setWorkspaceId(input.getWorkspaceId());

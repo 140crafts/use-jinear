@@ -54,15 +54,15 @@ public class TaskCustomFieldActivityService {
         createFieldActivityIfStateChanged(performedBy, performedBySessionId, taskCustomFieldDtoAfterUpdate, WorkspaceActivityType.TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED, iconColorBeforeUpdate, iconColorAfterUpdate);
     }
 
-    public void initializeTaskCustomFieldOrderChangedActivity(String performedBy, String performedBySessionId, String workspaceId, String teamIdOrNullForWorkspaceFields) {
-        String workspaceIdOrTeamIdOfReorderedFields = Optional.ofNullable(teamIdOrNullForWorkspaceFields).orElse(workspaceId);
+    public void initializeTaskCustomFieldOrderChangedActivity(String performedBy, String performedBySessionId, String workspaceId, String projectIdOrNullForWorkspaceFields) {
+        String workspaceIdOrProjectIdOfReorderedFields = Optional.ofNullable(projectIdOrNullForWorkspaceFields).orElse(workspaceId);
         WorkspaceActivityCreateVo vo = WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(workspaceId)
-                .teamId(teamIdOrNullForWorkspaceFields)
+                .projectId(projectIdOrNullForWorkspaceFields)
                 .performedBy(performedBy)
                 .performedBySessionId(performedBySessionId)
-                .relatedObjectId(workspaceIdOrTeamIdOfReorderedFields)
+                .relatedObjectId(workspaceIdOrProjectIdOfReorderedFields)
                 .type(WorkspaceActivityType.TASK_CUSTOM_FIELD_ORDER_CHANGED)
                 .build();
         workspaceActivityService.createWorkspaceActivity(vo);
@@ -135,7 +135,7 @@ public class TaskCustomFieldActivityService {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskCustomFieldDto.getWorkspaceId())
-                .teamId(taskCustomFieldDto.getTeamId())
+                .projectId(taskCustomFieldDto.getProjectId())
                 .performedBy(performedBy)
                 .performedBySessionId(performedBySessionId)
                 .relatedObjectId(relatedObjectId)

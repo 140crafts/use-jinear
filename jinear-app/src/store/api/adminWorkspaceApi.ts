@@ -61,9 +61,9 @@ export const adminWorkspaceApi = api.injectEndpoints({
             }),
             invalidatesTags: [
                 "v1/admin/workspace/list",
-                "v1/admin/team/list/{workspaceId}",
+                "v1/admin/project/list/{workspaceId}",
                 "v1/admin/account/{accountId}/workspaces",
-                "v1/admin/account/{accountId}/teams"
+                "v1/admin/account/{accountId}/projects"
             ]
         }),
         //
@@ -105,9 +105,9 @@ export const adminWorkspaceApi = api.injectEndpoints({
             }),
             invalidatesTags: [
                 "v1/admin/workspace/{workspaceId}/member/list",
-                "v1/admin/team/{teamId}/member/list",
+                "v1/admin/project/{projectId}/member/list",
                 "v1/admin/account/{accountId}/workspaces",
-                "v1/admin/account/{accountId}/teams"
+                "v1/admin/account/{accountId}/projects"
             ]
         }),
         //

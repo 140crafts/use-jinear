@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import GradientLine from "@/components/gradientLine/GradientLine";
-import {useWorkspaceOwnerOrAdminOrTeamAdmin} from "@/hooks/useWorkspaceOwnerOrAdminOrTeamAdmin";
+import {useWorkspaceOwnerOrAdminOrProjectAdmin} from "@/hooks/useWorkspaceOwnerOrAdminOrProjectAdmin";
 import {useWorkspaceRoleIsAdminOrOwner} from "@/hooks/useWorkspaceRoleIsAdminOrOwner";
 import type {TaskCustomFieldDto, TaskCustomFieldOptionDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
@@ -13,7 +13,7 @@ import {LuCheck, LuCircleSlash, LuPlus} from "react-icons/lu";
 import styles from "./TaskCustomFieldOptionPicker.module.css";
 
 interface TaskCustomFieldOptionPickerProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     initiallyPickedOptionIds: string[];
     submitPickedOptionsAndClose: (pickedOptionsInFieldOrder: TaskCustomFieldOptionDto[]) => void;
@@ -27,7 +27,7 @@ const lowerCaseTrimmedLabel = (label: string) => label.trim().toLowerCase();
 const idsOfOptions = (options: TaskCustomFieldOptionDto[]) => options.map((option) => option.taskCustomFieldOptionId);
 
 const TaskCustomFieldOptionPicker: React.FC<TaskCustomFieldOptionPickerProps> = ({
-                                                                                     teamIdOfTask,
+                                                                                     projectIdOfTask,
                                                                                      taskCustomField,
                                                                                      initiallyPickedOptionIds,
                                                                                      submitPickedOptionsAndClose,
@@ -42,13 +42,13 @@ const TaskCustomFieldOptionPicker: React.FC<TaskCustomFieldOptionPickerProps> = 
     const [initializeCustomFieldOption, {isLoading: isOptionCreating}] = useInitializeCustomFieldOptionMutation();
 
     const accountIsWorkspaceAdminOrOwner = useWorkspaceRoleIsAdminOrOwner({workspaceId: taskCustomField.workspaceId});
-    const accountIsWorkspaceAdminOrOwnerOrTeamAdmin = useWorkspaceOwnerOrAdminOrTeamAdmin({
+    const accountIsWorkspaceAdminOrOwnerOrProjectAdmin = useWorkspaceOwnerOrAdminOrProjectAdmin({
         workspaceId: taskCustomField.workspaceId,
-        teamId: teamIdOfTask
+        projectId: projectIdOfTask
     });
-    const accountCanChangeFieldDefinition = taskCustomField.teamId == null
+    const accountCanChangeFieldDefinition = taskCustomField.projectId == null
         ? accountIsWorkspaceAdminOrOwner == true
-        : accountIsWorkspaceAdminOrOwnerOrTeamAdmin;
+        : accountIsWorkspaceAdminOrOwnerOrProjectAdmin;
     const accountCanAddOptions = taskCustomField.membersCanAddOptions || accountCanChangeFieldDefinition;
 
     const searchedLabel = lowerCaseTrimmedLabel(searchText);

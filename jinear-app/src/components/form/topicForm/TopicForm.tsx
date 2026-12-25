@@ -1,5 +1,5 @@
 import Button, {ButtonVariants} from "@/components/button";
-import type {TeamDto, TopicInitializeRequest, TopicUpdateRequest, WorkspaceDto} from "@/model/be/jinear-core";
+import type {ProjectDto, TopicInitializeRequest, TopicUpdateRequest, WorkspaceDto} from "@/model/be/jinear-core";
 import {useDeleteTopicMutation, useInitializeTopicMutation, useUpdateTopicMutation} from "@/store/api/topicApi";
 import Logger from "@/util/logger";
 import {closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
@@ -19,7 +19,7 @@ import cn from "classnames";
 
 export interface ITopicForm {
     workspaceId?: string;
-    teamId?: string;
+    projectId?: string;
     topicId?: string;
     color?: string;
     name?: string;
@@ -28,7 +28,7 @@ export interface ITopicForm {
 
 interface TopicFormProps {
     workspace: WorkspaceDto;
-    team: TeamDto;
+    project: ProjectDto;
     topicId?: string;
     color?: string;
     taskName?: string;
@@ -41,7 +41,7 @@ const logger = Logger("TopicForm");
 
 const TopicForm: React.FC<TopicFormProps> = ({
                                                  workspace,
-                                                 team,
+                                                 project,
                                                  topicId,
                                                  color,
                                                  taskName,
@@ -93,7 +93,7 @@ const TopicForm: React.FC<TopicFormProps> = ({
 
     useEffect(() => {
         if (isInitializeTopicSuccess || isUpdateTopicSuccess || isDeleteSuccess) {
-            onSuccess ? onSuccess() : routeToTeamSettingsTopicsTab();
+            onSuccess ? onSuccess() : routeToProjectSettingsTopicsTab();
         }
     }, [isInitializeTopicSuccess, isUpdateTopicSuccess, isDeleteSuccess]);
 
@@ -126,8 +126,8 @@ const TopicForm: React.FC<TopicFormProps> = ({
         );
     };
 
-    const routeToTeamSettingsTopicsTab = () => {
-        navigate(`/${workspace.username}/tasks/${encodeURIComponent(team.username)}/settings?tab=topics`, {replace: true});
+    const routeToProjectSettingsTopicsTab = () => {
+        navigate(`/${workspace.username}/tasks/${encodeURIComponent(project.username)}/settings?tab=topics`, {replace: true});
     };
 
     return (
@@ -135,7 +135,7 @@ const TopicForm: React.FC<TopicFormProps> = ({
               onSubmit={handleSubmit(submit)} action="#">
             <div className={styles.formContent}>
                 <input type="hidden" value={workspace.workspaceId} {...register("workspaceId")} />
-                <input type="hidden" value={team.teamId} {...register("teamId")} />
+                <input type="hidden" value={project.projectId} {...register("projectId")} />
                 {topicId && <input type="hidden" value={topicId} {...register("topicId")} />}
 
                 <NameInput register={register} labelClass={styles.label}/>

@@ -3,8 +3,8 @@ package co.jinear.core.validator.task;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -28,7 +28,7 @@ class TaskAccessValidatorTest extends BaseTest {
     private static final String OWNER_ID = "owner-1";
     private static final String ASSIGNEE_ID = "assignee-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
 
     @Mock
@@ -53,34 +53,34 @@ class TaskAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_pass_when_team_member_can_see_task_in_its_team() {
+    void should_pass_when_project_member_can_see_task_in_its_project() {
         TaskDto taskDto = buildTaskDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
 
         taskAccessValidator.validateTaskAccess(ACCOUNT_ID, taskDto);
 
         InOrder inOrder = inOrder(workspaceValidator, projectMemberRetrieveService, taskProjectVisibilityTypeAccessValidator);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID);
-        inOrder.verify(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
+        inOrder.verify(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
     @Test
     void should_read_plain_task_before_validation_when_task_id_is_given() {
         TaskDto taskDto = buildTaskDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
 
         taskAccessValidator.validateTaskAccess(ACCOUNT_ID, TASK_ID);
 
         InOrder inOrder = inOrder(taskRetrieveService, workspaceValidator, projectMemberRetrieveService, taskProjectVisibilityTypeAccessValidator);
         inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID);
-        inOrder.verify(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
+        inOrder.verify(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
@@ -97,11 +97,11 @@ class TaskAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_when_account_is_not_in_task_team() {
+    void should_throw_exception_when_account_is_not_in_task_project() {
         TaskDto taskDto = buildTaskDto();
         taskDto.setOwnerId(ACCOUNT_ID);
         taskDto.setAssignedTo(ACCOUNT_ID);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskAccessValidator.validateTaskAccess(ACCOUNT_ID, taskDto))
                 .isInstanceOf(NoAccessException.class)
@@ -111,11 +111,11 @@ class TaskAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_when_team_visibility_hides_task_from_account() {
+    void should_throw_exception_when_project_visibility_hides_task_from_account() {
         TaskDto taskDto = buildTaskDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
-        doThrow(new NoAccessException()).when(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
+        doThrow(new NoAccessException()).when(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
 
         assertThatThrownBy(() -> taskAccessValidator.validateTaskAccess(ACCOUNT_ID, taskDto))
                 .isInstanceOf(NoAccessException.class)
@@ -123,12 +123,12 @@ class TaskAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_have_access_when_team_visibility_shows_task_to_team_member() {
+    void should_have_access_when_project_visibility_shows_task_to_project_member() {
         TaskDto taskDto = buildTaskDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
-        when(taskProjectVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID)).thenReturn(true);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
+        when(taskProjectVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID)).thenReturn(true);
 
         boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, taskDto);
 
@@ -136,12 +136,12 @@ class TaskAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_have_no_access_when_team_visibility_hides_task_from_team_member() {
+    void should_have_no_access_when_project_visibility_hides_task_from_project_member() {
         TaskDto taskDto = buildTaskDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
-        when(taskProjectVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID)).thenReturn(false);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
+        when(taskProjectVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID)).thenReturn(false);
 
         boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, taskDto);
 
@@ -149,9 +149,9 @@ class TaskAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_have_no_access_when_account_is_not_in_task_team() {
+    void should_have_no_access_when_account_is_not_in_task_project() {
         when(workspaceValidator.isAccountWorkspaceMember(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
 
         boolean hasTaskAccess = taskAccessValidator.hasTaskAccess(ACCOUNT_ID, buildTaskDto());
 
@@ -173,7 +173,7 @@ class TaskAccessValidatorTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         taskDto.setOwnerId(OWNER_ID);
         taskDto.setAssignedTo(ASSIGNEE_ID);
         return taskDto;

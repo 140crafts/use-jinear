@@ -1,7 +1,7 @@
 package co.jinear.core.manager.workspace;
 
 import co.jinear.core.converter.workspace.WorkspaceActivitySearchVoConverter;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityChangedDomainsDto;
 import co.jinear.core.model.response.workspace.WorkspaceActivityChangedDomainsResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivitySearchVo;
@@ -32,8 +32,8 @@ public class WorkspaceActivityChangedDomainsManager {
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         log.debug("Retrieve changed domains has started. currentAccountId: {}, workspaceId: {}, cursor: {}", currentAccountId, workspaceId, cursor);
         boolean accountWorkspaceAdminOrOwner = workspaceValidator.isWorkspaceAdminOrOwner(currentAccountId, workspaceId);
-        List<TeamMemberDto> teamMembershipsOfAccount = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccountId, workspaceId);
-        WorkspaceActivitySearchVo workspaceActivitySearchVo = workspaceActivitySearchVoConverter.convert(workspaceId, currentAccountId, accountWorkspaceAdminOrOwner, teamMembershipsOfAccount, currentAccountSessionId);
+        List<ProjectMemberDto> projectMembershipsOfAccount = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccountId, workspaceId);
+        WorkspaceActivitySearchVo workspaceActivitySearchVo = workspaceActivitySearchVoConverter.convert(workspaceId, currentAccountId, accountWorkspaceAdminOrOwner, projectMembershipsOfAccount, currentAccountSessionId);
         WorkspaceActivityChangedDomainsDto workspaceActivityChangedDomainsDto = workspaceActivitySearchService.retrieveChangedDomainsAfterCursor(workspaceActivitySearchVo, cursor);
         return mapResponse(workspaceActivityChangedDomainsDto);
     }

@@ -1,8 +1,8 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,12 +18,12 @@ class TaskTagConverterTest extends BaseTest {
     }
 
     @Test
-    void should_join_team_tag_and_team_tag_number_with_hyphen() {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTag("jit");
+    void should_join_project_tag_and_project_tag_number_with_hyphen() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setTag("jit");
         TaskDto taskDto = new TaskDto();
-        taskDto.setTeam(teamDto);
-        taskDto.setTeamTagNo(12);
+        taskDto.setProject(projectDto);
+        taskDto.setProjectTagNo(12);
 
         String taskTag = taskTagConverter.retrieveTaskTag(taskDto);
 
@@ -31,9 +31,9 @@ class TaskTagConverterTest extends BaseTest {
     }
 
     @Test
-    void should_return_only_number_when_team_is_missing() {
+    void should_return_only_number_when_project_is_missing() {
         TaskDto taskDto = new TaskDto();
-        taskDto.setTeamTagNo(12);
+        taskDto.setProjectTagNo(12);
 
         String taskTag = taskTagConverter.retrieveTaskTag(taskDto);
 
@@ -41,7 +41,7 @@ class TaskTagConverterTest extends BaseTest {
     }
 
     @Test
-    void should_return_empty_tag_when_team_and_number_are_missing() {
+    void should_return_empty_tag_when_project_and_number_are_missing() {
         TaskDto taskDto = new TaskDto();
 
         String taskTag = taskTagConverter.retrieveTaskTag(taskDto);

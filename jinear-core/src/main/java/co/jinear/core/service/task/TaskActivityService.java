@@ -323,7 +323,7 @@ public class TaskActivityService {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskDto.getWorkspaceId())
-                .teamId(taskDto.getTeamId())
+                .projectId(taskDto.getProjectId())
                 .taskId(taskDto.getTaskId())
                 .performedBy(performedBy)
                 .performedBySessionId(performingAccountSessionId)
@@ -335,7 +335,7 @@ public class TaskActivityService {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskDto.getWorkspaceId())
-                .teamId(taskDto.getTeamId())
+                .projectId(taskDto.getProjectId())
                 .taskId(taskDto.getTaskId())
                 .performedBy(performedBy)
                 .performedBySessionId(performingAccountSessionId)

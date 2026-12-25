@@ -22,7 +22,7 @@ public class TaskInitializeRequest extends BaseRequest {
     private String workspaceId;
 
     @NotBlank
-    private String teamId;
+    private String projectId;
 
     @Nullable
     private String topicId;

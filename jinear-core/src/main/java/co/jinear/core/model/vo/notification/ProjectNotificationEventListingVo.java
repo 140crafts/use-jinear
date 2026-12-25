@@ -8,5 +8,5 @@ import lombok.ToString;
 @Setter
 @ToString(callSuper = true)
 public class ProjectNotificationEventListingVo extends NotificationEventListingVo {
-    private String teamId;
+    private String projectId;
 }

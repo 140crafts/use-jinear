@@ -8,19 +8,19 @@ import cn from "classnames";
 export type TaskDisplayFormat = "LIST" | "WFS_COLUMN";
 
 interface TaskListTitleAndViewTypeProps {
-    teamUsername: string;
+    projectUsername: string;
     taskDisplayFormat?: TaskDisplayFormat;
     onTaskDisplayFormatChange?: (format: TaskDisplayFormat) => void;
 }
 
-const setTeamDefaultDisplayFormat = (teamUsername: string, format: TaskDisplayFormat) => {
+const setProjectDefaultDisplayFormat = (projectUsername: string, format: TaskDisplayFormat) => {
     if (typeof window === "object") {
-        localStorage.setItem(`df-${teamUsername}`, format);
+        localStorage.setItem(`df-${projectUsername}`, format);
     }
 };
 
 const TaskListTitleAndViewType: React.FC<TaskListTitleAndViewTypeProps> = ({
-                                                                               teamUsername,
+                                                                               projectUsername,
                                                                                taskDisplayFormat = "WFS_COLUMN",
                                                                                onTaskDisplayFormatChange
                                                                            }) => {
@@ -39,12 +39,12 @@ const TaskListTitleAndViewType: React.FC<TaskListTitleAndViewTypeProps> = ({
 
     const changeDisplayFormatToList = () => {
         setDisplayFormat("LIST");
-        setTeamDefaultDisplayFormat(teamUsername, "LIST");
+        setProjectDefaultDisplayFormat(projectUsername, "LIST");
     };
 
     const changeDisplayFormatToWfsColumn = () => {
         setDisplayFormat("WFS_COLUMN");
-        setTeamDefaultDisplayFormat(teamUsername, "WFS_COLUMN");
+        setProjectDefaultDisplayFormat(projectUsername, "WFS_COLUMN");
     };
 
     return (

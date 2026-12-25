@@ -6,11 +6,11 @@ import co.jinear.core.converter.task.TaskDtoToTaskBoardEntryDtoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.PageDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.PlainTaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.model.dto.task.TaskBoardEntryDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.task.TaskBoardStateType;
 import co.jinear.core.model.request.task.TaskBoardEntryFilterRequest;
 import co.jinear.core.model.request.task.TaskBoardEntryInitializeRequest;
@@ -114,16 +114,16 @@ public class TaskBoardEntryManager {
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
         taskBoardAccessValidator.validateHasTaskBoardAccess(taskBoardDto, currentAccountId);
         log.info("Filter task board entries from task board has started. currentAccountId: {}", currentAccountId);
-        TeamMemberDto teamMemberDto = projectMemberRetrieveService.retrieveMembership(taskBoardDto.getWorkspaceId(), taskBoardDto.getTeamId(), currentAccountId).orElseThrow();
-        TaskSearchFilterVo taskSearchFilterVo = taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(taskBoardId, taskBoardEntryFilterRequest, page, List.of(teamMemberDto));
+        ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieveMembership(taskBoardDto.getWorkspaceId(), taskBoardDto.getProjectId(), currentAccountId).orElseThrow();
+        TaskSearchFilterVo taskSearchFilterVo = taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(taskBoardId, taskBoardEntryFilterRequest, page, List.of(projectMemberDto));
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
-        Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccount(currentAccountId, teamMemberDto, taskDtoPage);
+        Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccount(currentAccountId, projectMemberDto, taskDtoPage);
         Page<TaskBoardEntryDto> results = taskDtoToTaskBoardEntryDtoConverter.convert(taskDtoPageWithHiddenRelationsMasked, taskBoardId);
         return mapResults(results);
     }
 
-    private Page<TaskDto> maskRelationsHiddenFromAccount(String accountId, TeamMemberDto teamMembershipOfAccountInTeamOfBoard, Page<TaskDto> taskDtoPage) {
-        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, List.of(teamMembershipOfAccountInTeamOfBoard), taskDtoPage.getContent());
+    private Page<TaskDto> maskRelationsHiddenFromAccount(String accountId, ProjectMemberDto projectMembershipOfAccountInProjectOfBoard, Page<TaskDto> taskDtoPage) {
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, List.of(projectMembershipOfAccountInProjectOfBoard), taskDtoPage.getContent());
         return new PageImpl<>(tasksWithHiddenRelationsMasked, taskDtoPage.getPageable(), taskDtoPage.getTotalElements());
     }
 

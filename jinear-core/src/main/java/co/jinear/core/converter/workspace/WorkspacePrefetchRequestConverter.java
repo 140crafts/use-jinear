@@ -28,10 +28,10 @@ public class WorkspacePrefetchRequestConverter {
         return taskFilterRequest;
     }
 
-    public TaskFilterRequest mapProjectTaskFilter(String workspaceId, String teamId) {
+    public TaskFilterRequest mapProjectTaskFilter(String workspaceId, String projectId) {
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setWorkspaceId(workspaceId);
-        taskFilterRequest.setTeamIdList(List.of(teamId));
+        taskFilterRequest.setProjectIdList(List.of(projectId));
         return taskFilterRequest;
     }
 

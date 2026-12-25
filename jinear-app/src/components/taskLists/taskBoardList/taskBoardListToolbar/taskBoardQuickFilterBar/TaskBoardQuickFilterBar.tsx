@@ -1,6 +1,6 @@
 import Button, {ButtonHeight} from "@/components/button";
-import type {GroupedTeamWorkflowStatusListDto, TeamDto, TeamWorkflowStatusDto} from "@/be/jinear-core";
-import {useRetrieveAllFromTeamQuery} from "@/api/teamWorkflowStatusApi";
+import type {GroupedProjectWorkflowStatusListDto, ProjectDto, ProjectWorkflowStatusDto} from "@/be/jinear-core";
+import {useRetrieveAllFromProjectQuery} from "@/api/projectWorkflowStatusApi";
 import useTranslation, {type StringKeys} from "@/locals/useTranslation";
 import {
     isTaskBoardQuickFilterEmpty,
@@ -12,7 +12,7 @@ import React from "react";
 import styles from "./TaskBoardQuickFilterBar.module.css";
 
 interface TaskBoardQuickFilterBarProps {
-    team: TeamDto;
+    project: ProjectDto;
     filter: TaskBoardQuickFilter;
     onFilterChange: (nextFilter: TaskBoardQuickFilter) => void;
 }
@@ -35,10 +35,10 @@ const dateRangeQuickFiltersOf = (today: Date): DateRangeQuickFilter[] => [
     {labelKey: "quickFilterBarThisMonth", start: startOfMonth(today), end: endOfMonth(today)}
 ];
 
-const workflowStatusIdsOf = (workflowStatuses?: TeamWorkflowStatusDto[]) =>
-    (workflowStatuses ?? []).map((workflowStatus) => workflowStatus.teamWorkflowStatusId);
+const workflowStatusIdsOf = (workflowStatuses?: ProjectWorkflowStatusDto[]) =>
+    (workflowStatuses ?? []).map((workflowStatus) => workflowStatus.projectWorkflowStatusId);
 
-const workflowStatusQuickFiltersOf = (groupedWorkflowStatuses?: GroupedTeamWorkflowStatusListDto["groupedTeamWorkflowStatuses"]): WorkflowStatusQuickFilter[] => {
+const workflowStatusQuickFiltersOf = (groupedWorkflowStatuses?: GroupedProjectWorkflowStatusListDto["groupedProjectWorkflowStatuses"]): WorkflowStatusQuickFilter[] => {
     const backlog = workflowStatusIdsOf(groupedWorkflowStatuses?.BACKLOG);
     const notStarted = workflowStatusIdsOf(groupedWorkflowStatuses?.NOT_STARTED);
     const started = workflowStatusIdsOf(groupedWorkflowStatuses?.STARTED);
@@ -63,12 +63,12 @@ const isWorkflowStatusGroupSelected = (filter: TaskBoardQuickFilter, statusQuick
         statusQuickFilter.workflowStatusIds.every((workflowStatusId) => selectedWorkflowStatusIds.includes(workflowStatusId));
 };
 
-const TaskBoardQuickFilterBar: React.FC<TaskBoardQuickFilterBarProps> = ({team, filter, onFilterChange}) => {
+const TaskBoardQuickFilterBar: React.FC<TaskBoardQuickFilterBarProps> = ({project, filter, onFilterChange}) => {
     const {t} = useTranslation();
-    const {currentData: workflowStatusesResponse} = useRetrieveAllFromTeamQuery({teamId: team.teamId});
+    const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery({projectId: project.projectId});
 
     const dateRangeQuickFilters = dateRangeQuickFiltersOf(startOfToday());
-    const workflowStatusQuickFilters = workflowStatusQuickFiltersOf(workflowStatusesResponse?.data.groupedTeamWorkflowStatuses);
+    const workflowStatusQuickFilters = workflowStatusQuickFiltersOf(workflowStatusesResponse?.data.groupedProjectWorkflowStatuses);
 
     const toggleDateRange = (dateRange: DateRangeQuickFilter) => {
         const nextDateRange = isDateRangeSelected(filter, dateRange) ?

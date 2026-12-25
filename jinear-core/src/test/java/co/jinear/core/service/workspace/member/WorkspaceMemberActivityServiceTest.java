@@ -85,7 +85,7 @@ class WorkspaceMemberActivityServiceTest extends BaseTest {
     private void assertWorkspaceMemberActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String relatedObjectId, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(type);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isNull();
+        assertThat(workspaceActivityCreateVo.getProjectId()).isNull();
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(relatedObjectId);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);

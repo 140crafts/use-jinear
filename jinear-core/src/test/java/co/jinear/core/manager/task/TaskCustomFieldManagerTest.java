@@ -4,9 +4,9 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldOptionReorderRequest;
 import co.jinear.core.model.request.task.customfield.TaskCustomFieldOptionRequest;
@@ -49,7 +49,7 @@ class TaskCustomFieldManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String FIELD_ID = "field-1";
     private static final String OPTION_ID = "option-1";
 
@@ -100,28 +100,28 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_list_workspace_and_team_fields_combined_after_team_access_is_validated() {
-        TeamDto teamDto = team();
+    void should_list_workspace_and_project_fields_combined_after_project_access_is_validated() {
+        ProjectDto projectDto = project();
         TaskCustomFieldDto fieldDto = field();
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(fieldDto));
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDto);
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID)).thenReturn(List.of(fieldDto));
 
-        TaskCustomFieldListingResponse response = manager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(TEAM_ID);
+        TaskCustomFieldListingResponse response = manager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(PROJECT_ID);
 
         assertThat(response.getTaskCustomFieldDtoList()).containsExactly(fieldDto);
         InOrder inOrder = Mockito.inOrder(projectRetrieveService, projectAccessValidator, taskCustomFieldRetrieveService);
-        inOrder.verify(projectRetrieveService).retrieveProject(TEAM_ID);
-        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, teamDto);
-        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(projectRetrieveService).retrieveProject(PROJECT_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, projectDto);
+        inOrder.verify(taskCustomFieldRetrieveService).retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID);
     }
 
     @Test
-    void should_throw_exception_when_listing_combined_fields_without_team_access() {
-        TeamDto teamDto = team();
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, teamDto);
+    void should_throw_exception_when_listing_combined_fields_without_project_access() {
+        ProjectDto projectDto = project();
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDto);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, projectDto);
 
-        assertThatThrownBy(() -> manager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(TEAM_ID))
+        assertThatThrownBy(() -> manager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(PROJECT_ID))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskCustomFieldRetrieveService);
@@ -195,30 +195,30 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_initialize_team_own_field_in_workspace_of_team_and_initialize_activity() {
+    void should_initialize_project_own_field_in_workspace_of_project_and_initialize_activity() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
         TaskCustomFieldInitializeVo vo = new TaskCustomFieldInitializeVo();
         TaskCustomFieldDto fieldDto = field();
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
-        when(taskCustomFieldVoConverter.map(request, WORKSPACE_ID, TEAM_ID)).thenReturn(vo);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(project());
+        when(taskCustomFieldVoConverter.map(request, WORKSPACE_ID, PROJECT_ID)).thenReturn(vo);
         when(taskCustomFieldService.initializeFieldWithOptions(vo)).thenReturn(fieldDto);
 
-        TaskCustomFieldResponse response = manager.initializeProjectOwnField(TEAM_ID, request);
+        TaskCustomFieldResponse response = manager.initializeProjectOwnField(PROJECT_ID, request);
 
         assertThat(response.getTaskCustomFieldDto()).isSameAs(fieldDto);
-        Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
         Mockito.verify(taskCustomFieldDefinitionValidator).validateSettingsAndOptionsOfNewField(vo);
         Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldInitializedActivity(ACCOUNT_ID, SESSION_ID, fieldDto);
     }
 
     @Test
-    void should_throw_exception_when_initializing_team_own_field_without_definition_access() {
+    void should_throw_exception_when_initializing_project_own_field_without_definition_access() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
-        doThrow(new NoAccessException()).when(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(project());
+        doThrow(new NoAccessException()).when(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> manager.initializeProjectOwnField(TEAM_ID, request))
+        assertThatThrownBy(() -> manager.initializeProjectOwnField(PROJECT_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskCustomFieldService);
@@ -311,27 +311,27 @@ class TaskCustomFieldManagerTest extends BaseTest {
     }
 
     @Test
-    void should_reorder_team_own_fields_and_initialize_activity() {
+    void should_reorder_project_own_fields_and_initialize_activity() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
         request.setOrderedTaskCustomFieldIds(List.of("b", "a"));
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(project());
 
-        BaseResponse response = manager.reorderProjectOwnFields(TEAM_ID, request);
+        BaseResponse response = manager.reorderProjectOwnFields(PROJECT_ID, request);
 
         assertThat(response).isNotNull();
-        Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
-        Mockito.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of("b", "a"));
-        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOrderChangedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
+        Mockito.verify(taskCustomFieldService).reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID, List.of("b", "a"));
+        Mockito.verify(taskCustomFieldActivityService).initializeTaskCustomFieldOrderChangedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, PROJECT_ID);
     }
 
     @Test
-    void should_throw_exception_when_reordering_team_own_fields_without_definition_access() {
+    void should_throw_exception_when_reordering_project_own_fields_without_definition_access() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(team());
-        doThrow(new NoAccessException()).when(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(project());
+        doThrow(new NoAccessException()).when(taskCustomFieldAccessValidator).validateCanChangeFieldDefinition(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> manager.reorderProjectOwnFields(TEAM_ID, request))
+        assertThatThrownBy(() -> manager.reorderProjectOwnFields(PROJECT_ID, request))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskCustomFieldService);
@@ -484,11 +484,11 @@ class TaskCustomFieldManagerTest extends BaseTest {
         verifyNoInteractions(taskCustomFieldOptionService);
     }
 
-    private TeamDto team() {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
-        teamDto.setWorkspaceId(WORKSPACE_ID);
-        return teamDto;
+    private ProjectDto project() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
+        projectDto.setWorkspaceId(WORKSPACE_ID);
+        return projectDto;
     }
 
     private TaskCustomFieldDto field() {

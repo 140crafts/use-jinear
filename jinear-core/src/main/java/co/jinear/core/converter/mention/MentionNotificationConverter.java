@@ -68,7 +68,7 @@ public class MentionNotificationConverter {
         NotificationSendVo notificationSendVo = new NotificationSendVo();
         notificationSendVo.setAccountId(mentionNotificationVo.getMentionedAccountId());
         notificationSendVo.setWorkspaceId(mentionReachOutVo.getWorkspaceId());
-        notificationSendVo.setTeamId(mentionReachOutVo.getTeamId());
+        notificationSendVo.setProjectId(mentionReachOutVo.getProjectId());
         notificationSendVo.setTaskId(mentionReachOutVo.getTaskId());
         notificationSendVo.setTaskTag(mentionReachOutVo.getTaskTag());
         notificationSendVo.setTitle(title);

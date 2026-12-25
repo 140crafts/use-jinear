@@ -1,5 +1,5 @@
 import SelectDeselectButton from "@/components/selectDeselectButton/SelectDeselectButton";
-import type { TaskBoardDto, TaskInitializeRequest, TeamDto, WorkspaceDto } from "@/model/be/jinear-core";
+import type { TaskBoardDto, TaskInitializeRequest, ProjectDto, WorkspaceDto } from "@/model/be/jinear-core";
 import { popBoardPickerModal } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import Logger from "@/util/logger";
@@ -11,7 +11,7 @@ import styles from "./BoardPickerButton.module.css";
 
 interface BoardPickerButtonProps {
   workspace: WorkspaceDto;
-  team: TeamDto;
+  project: ProjectDto;
   initialBoard?: TaskBoardDto;
   register: UseFormRegister<TaskInitializeRequest>;
   setValue: UseFormSetValue<TaskInitializeRequest>;
@@ -22,7 +22,7 @@ export interface IBoardPickerButtonRef {
 }
 
 const logger = Logger("BoardPickerButton");
-const BoardPickerButton = ({ workspace, team, initialBoard, register, setValue }: BoardPickerButtonProps, ref: any) => {
+const BoardPickerButton = ({ workspace, project, initialBoard, register, setValue }: BoardPickerButtonProps, ref: any) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [selectedBoard, setSelectedBoard] = useState<TaskBoardDto>();
@@ -58,7 +58,7 @@ const BoardPickerButton = ({ workspace, team, initialBoard, register, setValue }
       popBoardPickerModal({
         visible: true,
         multiple: false,
-        teamId: team.teamId,
+        projectId: project.projectId,
         workspaceId: workspace.workspaceId,
         onPick: onModalPick
       })

@@ -22,12 +22,12 @@ public class TopicSearchRepository {
     private final EntityManager entityManager;
     private final TopicSearchCriteriaBuilder topicSearchCriteriaBuilder;
 
-    public List<Topic> filterBy(String workspaceId, String teamId, String nameOrTag) {
+    public List<Topic> filterBy(String workspaceId, String projectId, String nameOrTag) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Topic> topicCriteriaQuery = criteriaBuilder.createQuery(Topic.class);
         Root<Topic> topicRoot = topicCriteriaQuery.from(Topic.class);
 
-        List<Predicate> predicateList = retrieveSearchPredicateList(workspaceId, teamId, nameOrTag, criteriaBuilder, topicRoot);
+        List<Predicate> predicateList = retrieveSearchPredicateList(workspaceId, projectId, nameOrTag, criteriaBuilder, topicRoot);
 
         topicCriteriaQuery
                 .where(predicateList.toArray(Predicate[]::new))
@@ -39,11 +39,11 @@ public class TopicSearchRepository {
                 .getResultList();
     }
 
-    private List<Predicate> retrieveSearchPredicateList(String workspaceId, String teamId, String nameOrTag, CriteriaBuilder criteriaBuilder, Root<Topic> topicRoot) {
+    private List<Predicate> retrieveSearchPredicateList(String workspaceId, String projectId, String nameOrTag, CriteriaBuilder criteriaBuilder, Root<Topic> topicRoot) {
         List<Predicate> predicateList = new ArrayList<>();
         topicSearchCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, topicRoot, predicateList);
         topicSearchCriteriaBuilder.addWorkspaceId(workspaceId, criteriaBuilder, topicRoot, predicateList);
-        topicSearchCriteriaBuilder.addProjectId(teamId, criteriaBuilder, topicRoot, predicateList);
+        topicSearchCriteriaBuilder.addProjectId(projectId, criteriaBuilder, topicRoot, predicateList);
         topicSearchCriteriaBuilder.addNameOrTag(nameOrTag, criteriaBuilder, topicRoot, predicateList);
         return predicateList;
     }

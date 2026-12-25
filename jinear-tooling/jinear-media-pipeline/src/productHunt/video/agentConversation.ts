@@ -13,7 +13,7 @@ export const AGENT_CONVERSATION: AgentExchange[] = [
     {
         message: "What is still open for the 2.4 release?",
         toolCalls: [
-            {toolName: "get_context", summary: "The Brightwave workspace and its 3 teams"},
+            {toolName: "get_context", summary: "The Brightwave workspace and its 3 projects"},
             {toolName: "list_task_boards", summary: "Product: Sprint 24, due December 22"},
             {toolName: "list_tasks", summary: "8 tasks on Sprint 24"},
             {toolName: "search_notes", summary: "release plan"},

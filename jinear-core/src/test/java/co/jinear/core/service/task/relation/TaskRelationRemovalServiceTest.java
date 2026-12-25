@@ -28,7 +28,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String RELATED_TASK_ID = "task-2";
     private static final String RELATION_ID = "relation-1";
@@ -67,7 +67,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
         taskRelation.setRelatedTaskId(RELATED_TASK_ID);
         TaskDto taskDto = new TaskDto();
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
         when(taskRelationRetrieveService.retrieveTaskRelationEntity(RELATION_ID)).thenReturn(taskRelation);
         when(taskRelationRepository.save(taskRelation)).thenReturn(taskRelation);
@@ -85,7 +85,7 @@ class TaskRelationRemovalServiceTest extends BaseTest {
         assertThat(activities).allSatisfy(activity -> {
             assertThat(activity.getType()).isEqualTo(WorkspaceActivityType.RELATION_REMOVED);
             assertThat(activity.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-            assertThat(activity.getTeamId()).isEqualTo(TEAM_ID);
+            assertThat(activity.getProjectId()).isEqualTo(PROJECT_ID);
             assertThat(activity.getPerformedBy()).isEqualTo(ACCOUNT_ID);
             assertThat(activity.getPerformedBySessionId()).isEqualTo(SESSION_ID);
             assertThat(activity.getRelatedObjectId()).isEqualTo(RELATION_ID);

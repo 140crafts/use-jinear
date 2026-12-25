@@ -47,8 +47,8 @@ import static org.assertj.core.api.Assertions.tuple;
 class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-cfo-workspace";
-    private static final String TEAM_ID = "jpa-cfo-team";
-    private static final String OTHER_TEAM_ID = "jpa-cfo-team-2";
+    private static final String PROJECT_ID = "jpa-cfo-project";
+    private static final String OTHER_PROJECT_ID = "jpa-cfo-project-2";
     private static final String TASK_ID = "jpa-cfo-task";
     private static final String ACCOUNT_ID = "jpa-cfo-account";
 
@@ -99,10 +99,10 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
                 .executeUpdate();
     }
 
-    private TaskCustomFieldDto field(String teamId, String name, TaskCustomFieldType type, TaskCustomFieldOptionVo... options) {
+    private TaskCustomFieldDto field(String projectId, String name, TaskCustomFieldType type, TaskCustomFieldOptionVo... options) {
         TaskCustomFieldInitializeVo field = new TaskCustomFieldInitializeVo();
         field.setWorkspaceId(WORKSPACE_ID);
-        field.setTeamId(teamId);
+        field.setProjectId(projectId);
         field.setName(name);
         field.setFieldType(type);
         field.setInitialOptions(List.of(options));
@@ -138,17 +138,17 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
     }
 
     @Test
-    void should_throw_exception_when_team_field_takes_name_of_workspace_field_in_any_case() {
+    void should_throw_exception_when_project_field_takes_name_of_workspace_field_in_any_case() {
         field(null, "Client", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> field(TEAM_ID, " client ", TaskCustomFieldType.TEXT))
+        assertThatThrownBy(() -> field(PROJECT_ID, " client ", TaskCustomFieldType.TEXT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.name-taken");
     }
 
     @Test
-    void should_throw_exception_when_workspace_field_takes_name_of_team_field() {
-        field(TEAM_ID, "Story Point", TaskCustomFieldType.NUMBER);
+    void should_throw_exception_when_workspace_field_takes_name_of_project_field() {
+        field(PROJECT_ID, "Story Point", TaskCustomFieldType.NUMBER);
 
         assertThatThrownBy(() -> field(null, "STORY POINT", TaskCustomFieldType.NUMBER))
                 .isInstanceOf(BusinessException.class)
@@ -156,15 +156,15 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
     }
 
     @Test
-    void should_accept_same_field_name_in_two_teams() {
-        field(TEAM_ID, "Severity", TaskCustomFieldType.SELECT);
+    void should_accept_same_field_name_in_two_projects() {
+        field(PROJECT_ID, "Severity", TaskCustomFieldType.SELECT);
 
-        assertThatCode(() -> field(OTHER_TEAM_ID, "Severity", TaskCustomFieldType.SELECT)).doesNotThrowAnyException();
+        assertThatCode(() -> field(OTHER_PROJECT_ID, "Severity", TaskCustomFieldType.SELECT)).doesNotThrowAnyException();
     }
 
     @Test
     void should_keep_field_name_when_settings_change() {
-        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.SELECT);
+        TaskCustomFieldDto client = field(PROJECT_ID, "Client", TaskCustomFieldType.SELECT);
         TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
         update.setTaskCustomFieldId(client.getTaskCustomFieldId());
         update.setName("Client");
@@ -179,22 +179,22 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
     @Test
     void should_throw_exception_when_scope_has_max_field_count() {
         for (int index = 0; index < TaskCustomFieldOperationService.MAX_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE; index++) {
-            field(TEAM_ID, "Field " + index, TaskCustomFieldType.TEXT);
+            field(PROJECT_ID, "Field " + index, TaskCustomFieldType.TEXT);
         }
 
-        assertThatThrownBy(() -> field(TEAM_ID, "One more", TaskCustomFieldType.TEXT))
+        assertThatThrownBy(() -> field(PROJECT_ID, "One more", TaskCustomFieldType.TEXT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.max-count-exceeded");
-        assertThatCode(() -> field(OTHER_TEAM_ID, "One more", TaskCustomFieldType.TEXT)).doesNotThrowAnyException();
+        assertThatCode(() -> field(OTHER_PROJECT_ID, "One more", TaskCustomFieldType.TEXT)).doesNotThrowAnyException();
     }
 
     @Test
-    void should_retrieve_workspace_fields_first_then_team_fields_with_their_options() {
-        field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"), option("L"));
+    void should_retrieve_workspace_fields_first_then_project_fields_with_their_options() {
+        field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"), option("L"));
         field(null, "Client", TaskCustomFieldType.TEXT);
-        field(OTHER_TEAM_ID, "Other team field", TaskCustomFieldType.TEXT);
+        field(OTHER_PROJECT_ID, "Other project field", TaskCustomFieldType.TEXT);
 
-        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(workspaceAndProjectFieldsCombined).extracting(TaskCustomFieldDto::getName).containsExactly("Client", "Size");
         assertThat(workspaceAndProjectFieldsCombined.get(1).getActiveOptions()).extracting(TaskCustomFieldOptionDto::getLabel).containsExactly("S", "M", "L");
@@ -203,27 +203,27 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_field_with_type_from_a_later_release() {
-        field(TEAM_ID, "Known", TaskCustomFieldType.TEXT);
+        field(PROJECT_ID, "Known", TaskCustomFieldType.TEXT);
         testEntityManager.getEntityManager()
                 .createNativeQuery("insert into task_custom_field (task_custom_field_id, idate, workspace_id, project_id, name, field_type, \"order\", allow_multiple_values, members_can_add_options, required, show_on_card) values ('field-from-later', current_timestamp, ?, ?, 'Later', 99, 1, false, false, false, false)")
                 .setParameter(1, WORKSPACE_ID)
-                .setParameter(2, TEAM_ID)
+                .setParameter(2, PROJECT_ID)
                 .executeUpdate();
 
-        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(workspaceAndProjectFieldsCombined).extracting(TaskCustomFieldDto::getName).containsExactly("Known");
     }
 
     @Test
     void should_hide_values_and_renumber_other_fields_when_field_is_removed() {
-        TaskCustomFieldDto first = field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto second = field(TEAM_ID, "Second", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto first = field(PROJECT_ID, "First", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto second = field(PROJECT_ID, "Second", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(first.getTaskCustomFieldId(), "value"), ACCOUNT_ID);
 
         taskCustomFieldOperationService.removeFieldAndItsValues(first.getTaskCustomFieldId(), ACCOUNT_ID);
 
-        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID);
         assertThat(workspaceAndProjectFieldsCombined).extracting(TaskCustomFieldDto::getTaskCustomFieldId).containsExactly(second.getTaskCustomFieldId());
         assertThat(workspaceAndProjectFieldsCombined.getFirst().getOrder()).isZero();
         assertThat(customFieldsWithValuesReadThroughTheTask()).isEmpty();
@@ -231,7 +231,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_keep_deleted_option_on_task_but_leave_it_out_of_field() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
         String medium = optionId(size, "M");
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, options(size.getTaskCustomFieldId(), medium), ACCOUNT_ID);
 
@@ -247,7 +247,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_read_task_values_with_field_details_and_workspace_fields_first() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
         TaskCustomFieldDto client = field(null, "Client", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, options(size.getTaskCustomFieldId(), optionId(size, "M")), ACCOUNT_ID);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(client.getTaskCustomFieldId(), "Acme"), ACCOUNT_ID);
@@ -256,10 +256,10 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
         assertThat(customFieldsWithValues)
                 .extracting(TaskCustomFieldWithValuesDto::getTaskCustomField)
-                .extracting(TaskCustomFieldDto::getName, TaskCustomFieldDto::getFieldType, TaskCustomFieldDto::getTeamId)
+                .extracting(TaskCustomFieldDto::getName, TaskCustomFieldDto::getFieldType, TaskCustomFieldDto::getProjectId)
                 .containsExactly(
                         tuple("Client", TaskCustomFieldType.TEXT, null),
-                        tuple("Size", TaskCustomFieldType.SELECT, TEAM_ID));
+                        tuple("Size", TaskCustomFieldType.SELECT, PROJECT_ID));
         assertThat(valuesOfField(customFieldsWithValues, client))
                 .extracting(TaskCustomFieldValueDto::getTaskId, TaskCustomFieldValueDto::getTaskCustomFieldId, TaskCustomFieldValueDto::getTextValue)
                 .containsExactly(tuple(TASK_ID, client.getTaskCustomFieldId(), "Acme"));
@@ -270,7 +270,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
     void should_order_multiple_select_values_by_option_order_and_not_by_pick_order() {
         TaskCustomFieldInitializeVo labelsField = new TaskCustomFieldInitializeVo();
         labelsField.setWorkspaceId(WORKSPACE_ID);
-        labelsField.setTeamId(TEAM_ID);
+        labelsField.setProjectId(PROJECT_ID);
         labelsField.setName("Labels");
         labelsField.setFieldType(TaskCustomFieldType.SELECT);
         labelsField.setAllowMultipleValues(true);
@@ -286,7 +286,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_get_option_of_value_when_read_right_after_write_in_same_session() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, options(size.getTaskCustomFieldId(), optionId(size, "M")), ACCOUNT_ID);
 
         Task task = testEntityManager.find(Task.class, TASK_ID);
@@ -297,8 +297,8 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_active_value_of_deleted_field() {
-        TaskCustomFieldDto kept = field(TEAM_ID, "Kept", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto deleted = field(TEAM_ID, "Deleted", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto kept = field(PROJECT_ID, "Kept", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto deleted = field(PROJECT_ID, "Deleted", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(kept.getTaskCustomFieldId(), "kept"), ACCOUNT_ID);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(deleted.getTaskCustomFieldId(), "hidden"), ACCOUNT_ID);
         testEntityManager.getEntityManager()
@@ -313,12 +313,12 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_value_of_field_with_type_from_a_later_release() {
-        TaskCustomFieldDto known = field(TEAM_ID, "Known", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto known = field(PROJECT_ID, "Known", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(known.getTaskCustomFieldId(), "kept"), ACCOUNT_ID);
         testEntityManager.getEntityManager()
                 .createNativeQuery("insert into task_custom_field (task_custom_field_id, idate, workspace_id, project_id, name, field_type, \"order\", allow_multiple_values, members_can_add_options, required, show_on_card) values ('field-from-later', current_timestamp, ?, ?, 'Later', 99, 1, false, false, false, false)")
                 .setParameter(1, WORKSPACE_ID)
-                .setParameter(2, TEAM_ID)
+                .setParameter(2, PROJECT_ID)
                 .executeUpdate();
         testEntityManager.getEntityManager()
                 .createNativeQuery("insert into task_custom_field_value (task_custom_field_value_id, idate, task_id, task_custom_field_id, text_value) values ('value-from-later', current_timestamp, ?, 'field-from-later', 'hidden')")
@@ -332,7 +332,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_throw_exception_when_option_label_is_taken_in_any_case() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("Medium"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("Medium"));
 
         assertThatThrownBy(() -> taskCustomFieldOptionOperationService.initializeOption(size.getTaskCustomFieldId(), option("MEDIUM")))
                 .isInstanceOf(BusinessException.class)
@@ -341,8 +341,8 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_leave_only_new_values_when_value_is_replaced() {
-        TaskCustomFieldDto labels = field(TEAM_ID, "Labels", TaskCustomFieldType.SELECT, option("A"), option("B"), option("C"));
-        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto labels = field(PROJECT_ID, "Labels", TaskCustomFieldType.SELECT, option("A"), option("B"), option("C"));
+        TaskCustomFieldDto client = field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, options(labels.getTaskCustomFieldId(), optionId(labels, "A"), optionId(labels, "B")), ACCOUNT_ID);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(client.getTaskCustomFieldId(), "  Acme  "), ACCOUNT_ID);
 
@@ -357,16 +357,16 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_throw_exception_when_reorder_list_does_not_name_every_field_once() {
-        TaskCustomFieldDto first = field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto second = field(TEAM_ID, "Second", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto first = field(PROJECT_ID, "First", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto second = field(PROJECT_ID, "Second", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(second.getTaskCustomFieldId())))
+        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID, List.of(second.getTaskCustomFieldId())))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.reorder-list-mismatch");
 
-        taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(second.getTaskCustomFieldId(), first.getTaskCustomFieldId()));
+        taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID, List.of(second.getTaskCustomFieldId(), first.getTaskCustomFieldId()));
 
-        assertThat(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID))
+        assertThat(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID))
                 .extracting(TaskCustomFieldDto::getName)
                 .containsExactly("Second", "First");
     }
@@ -422,7 +422,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_change_icon_and_icon_color_when_field_is_updated() {
-        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto client = field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT);
         TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
         update.setTaskCustomFieldId(client.getTaskCustomFieldId());
         update.setName("Client");
@@ -437,7 +437,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_clear_icon_and_icon_color_when_update_has_none() {
-        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto client = field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT);
         TaskCustomFieldUpdateVo updateWithIconAndIconColor = new TaskCustomFieldUpdateVo();
         updateWithIconAndIconColor.setTaskCustomFieldId(client.getTaskCustomFieldId());
         updateWithIconAndIconColor.setName("Client");
@@ -477,8 +477,8 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_give_next_order_to_each_new_field_of_scope() {
-        TaskCustomFieldDto first = field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto second = field(TEAM_ID, "Second", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto first = field(PROJECT_ID, "First", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto second = field(PROJECT_ID, "Second", TaskCustomFieldType.TEXT);
         TaskCustomFieldDto workspaceField = field(null, "Workspace", TaskCustomFieldType.TEXT);
 
         assertThat(first.getOrder()).isZero();
@@ -488,7 +488,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_update_name_description_and_settings_of_field() {
-        TaskCustomFieldDto estimate = field(TEAM_ID, "Estimate", TaskCustomFieldType.NUMBER);
+        TaskCustomFieldDto estimate = field(PROJECT_ID, "Estimate", TaskCustomFieldType.NUMBER);
         TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
         update.setTaskCustomFieldId(estimate.getTaskCustomFieldId());
         update.setName("  Points  ");
@@ -510,8 +510,8 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_throw_exception_when_update_takes_name_of_another_field() {
-        field(TEAM_ID, "Taken", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto other = field(TEAM_ID, "Other", TaskCustomFieldType.TEXT);
+        field(PROJECT_ID, "Taken", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto other = field(PROJECT_ID, "Other", TaskCustomFieldType.TEXT);
         TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
         update.setTaskCustomFieldId(other.getTaskCustomFieldId());
         update.setName("taken");
@@ -523,7 +523,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_throw_not_found_when_updating_removed_field() {
-        TaskCustomFieldDto removed = field(TEAM_ID, "Removed", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto removed = field(PROJECT_ID, "Removed", TaskCustomFieldType.TEXT);
         taskCustomFieldOperationService.removeFieldAndItsValues(removed.getTaskCustomFieldId(), ACCOUNT_ID);
         TaskCustomFieldUpdateVo update = new TaskCustomFieldUpdateVo();
         update.setTaskCustomFieldId(removed.getTaskCustomFieldId());
@@ -535,15 +535,15 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_accept_name_of_removed_field_again() {
-        TaskCustomFieldDto removed = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto removed = field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT);
         taskCustomFieldOperationService.removeFieldAndItsValues(removed.getTaskCustomFieldId(), ACCOUNT_ID);
 
-        assertThatCode(() -> field(TEAM_ID, "Client", TaskCustomFieldType.TEXT)).doesNotThrowAnyException();
+        assertThatCode(() -> field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT)).doesNotThrowAnyException();
     }
 
     @Test
     void should_renumber_options_and_keep_label_free_after_option_is_removed() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"), option("L"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"), option("L"));
         taskCustomFieldOptionOperationService.removeOptionKeepingTaskValues(optionId(size, "M"), ACCOUNT_ID);
 
         TaskCustomFieldDto afterRemove = taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(size.getTaskCustomFieldId());
@@ -558,7 +558,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_reorder_options_of_field() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"), option("L"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"), option("L"));
 
         taskCustomFieldOptionOperationService.reorderOptionsOfField(size.getTaskCustomFieldId(), List.of(optionId(size, "L"), optionId(size, "S"), optionId(size, "M")));
 
@@ -568,7 +568,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_throw_exception_when_option_reorder_list_misses_an_option() {
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
 
         assertThatThrownBy(() -> taskCustomFieldOptionOperationService.reorderOptionsOfField(size.getTaskCustomFieldId(), List.of(optionId(size, "S"))))
                 .isInstanceOf(BusinessException.class)
@@ -577,8 +577,8 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_clear_values_of_task_field_and_keep_other_fields() {
-        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto notes = field(TEAM_ID, "Notes", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto client = field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto notes = field(PROJECT_ID, "Notes", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(client.getTaskCustomFieldId(), "Acme"), ACCOUNT_ID);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(notes.getTaskCustomFieldId(), "later"), ACCOUNT_ID);
 
@@ -590,8 +590,8 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
 
     @Test
     void should_initialize_values_of_new_task() {
-        TaskCustomFieldDto client = field(TEAM_ID, "Client", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto size = field(TEAM_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
+        TaskCustomFieldDto client = field(PROJECT_ID, "Client", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto size = field(PROJECT_ID, "Size", TaskCustomFieldType.SELECT, option("S"), option("M"));
 
         taskCustomFieldValueOperationService.initializeValuesOfNewTask(TASK_ID, List.of(text(client.getTaskCustomFieldId(), "Acme"), options(size.getTaskCustomFieldId(), optionId(size, "M"))));
 
@@ -601,35 +601,35 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
     }
 
     @Test
-    void should_renumber_workspace_fields_without_touching_team_fields_when_workspace_field_is_removed() {
+    void should_renumber_workspace_fields_without_touching_project_fields_when_workspace_field_is_removed() {
         TaskCustomFieldDto workspaceFirst = field(null, "Workspace first", TaskCustomFieldType.TEXT);
         TaskCustomFieldDto workspaceSecond = field(null, "Workspace second", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto teamField = field(TEAM_ID, "Team field", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto projectField = field(PROJECT_ID, "Project field", TaskCustomFieldType.TEXT);
 
         taskCustomFieldOperationService.removeFieldAndItsValues(workspaceFirst.getTaskCustomFieldId(), ACCOUNT_ID);
 
         assertThat(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceFieldsOnly(WORKSPACE_ID))
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId, TaskCustomFieldDto::getOrder)
                 .containsExactly(tuple(workspaceSecond.getTaskCustomFieldId(), 0));
-        assertThat(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(teamField.getTaskCustomFieldId()).getOrder()).isZero();
+        assertThat(taskCustomFieldRetrieveService.retrieveActiveKnownTypeFieldWithActiveOptions(projectField.getTaskCustomFieldId()).getOrder()).isZero();
     }
 
     @Test
     void should_throw_exception_when_reorder_list_has_duplicate_field_id() {
-        TaskCustomFieldDto first = field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
-        field(TEAM_ID, "Second", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto first = field(PROJECT_ID, "First", TaskCustomFieldType.TEXT);
+        field(PROJECT_ID, "Second", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(first.getTaskCustomFieldId(), first.getTaskCustomFieldId())))
+        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID, List.of(first.getTaskCustomFieldId(), first.getTaskCustomFieldId())))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.reorder-list-mismatch");
     }
 
     @Test
     void should_throw_exception_when_reorder_list_has_field_of_another_scope() {
-        field(TEAM_ID, "First", TaskCustomFieldType.TEXT);
-        TaskCustomFieldDto otherScope = field(OTHER_TEAM_ID, "Other", TaskCustomFieldType.TEXT);
+        field(PROJECT_ID, "First", TaskCustomFieldType.TEXT);
+        TaskCustomFieldDto otherScope = field(OTHER_PROJECT_ID, "Other", TaskCustomFieldType.TEXT);
 
-        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID, List.of(otherScope.getTaskCustomFieldId())))
+        assertThatThrownBy(() -> taskCustomFieldOperationService.reorderFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID, List.of(otherScope.getTaskCustomFieldId())))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.reorder-list-mismatch");
     }

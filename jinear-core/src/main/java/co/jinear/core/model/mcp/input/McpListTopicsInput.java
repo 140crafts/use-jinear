@@ -6,7 +6,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class McpListTopicsInput extends McpTeamScopedInput {
+public class McpListTopicsInput extends McpProjectScopedInput {
 
     @McpField(value = McpInputDescriptions.PAGE, minimum = 0)
     private Integer page;

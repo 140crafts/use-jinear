@@ -30,7 +30,7 @@ public class Project extends BaseEntity {
             name = "ULID",
             strategy = "co.jinear.core.config.idgenerator.ULIDIdGenerator")
     @Column(name = "project_id")
-    private String teamId;
+    private String projectId;
 
     @Column(name = "workspace_id")
     private String workspaceId;
@@ -61,19 +61,19 @@ public class Project extends BaseEntity {
 
     @Convert(converter = ProjectStateTypeConverter.class)
     @Column(name = "project_state")
-    private ProjectStateType teamState;
+    private ProjectStateType projectState;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "workspace_id", insertable = false, updatable = false)
     private Workspace workspace;
 
-    @OneToMany(mappedBy = "team")
+    @OneToMany(mappedBy = "project")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
-    private Set<ProjectMember> teamMembers;
+    private Set<ProjectMember> projectMembers;
 
-    @OneToMany(mappedBy = "team")
+    @OneToMany(mappedBy = "project")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
     private Set<ProjectWorkflowStatus> workflowStatuses;

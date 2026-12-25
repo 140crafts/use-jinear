@@ -88,7 +88,7 @@ public class InstanceReportSendManager {
         usage.setManagementEnabled(Boolean.TRUE.equals(genericJinearProperties.getManagementEnabled()));
         usage.setAccounts(accountRetrieveService.approximateActiveAccounts());
         usage.setWorkspaces(workspaceRetrieveService.approximateActiveWorkspaces());
-        usage.setTeams(projectRetrieveService.approximateActiveProjects());
+        usage.setProjects(projectRetrieveService.approximateActiveProjects());
         usage.setTasksCreatedLast30Days(taskRetrieveService.approximateTasksCreatedAfter(DateHelper.substractDays(DateHelper.now(), ACTIVITY_WINDOW_DAYS)));
         usage.setJavaVersion(String.valueOf(Runtime.version().feature()));
         usage.setPostgresVersion(instanceInfoService.retrieveDatabaseMajorVersion());

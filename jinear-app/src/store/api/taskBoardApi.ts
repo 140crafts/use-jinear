@@ -17,9 +17,9 @@ export const taskBoardApi = api.injectEndpoints({
                 body
             }),
             invalidatesTags: [
-                "v1/task-board/list/{workspaceId}/team/{teamId}",
+                "v1/task-board/list/{workspaceId}/project/{projectId}",
                 "v1/task-board",
-                "v1/task-board/list/{workspaceId}/team/{teamId}/filter",
+                "v1/task-board/list/{workspaceId}/project/{projectId}/filter",
                 "v1/task-board/list/related-with-task/{taskId}",
                 "v1/workspace/activity/filter"
             ]
@@ -32,9 +32,9 @@ export const taskBoardApi = api.injectEndpoints({
                 body
             }),
             invalidatesTags: [
-                "v1/task-board/list/{workspaceId}/team/{teamId}",
+                "v1/task-board/list/{workspaceId}/project/{projectId}",
                 "v1/task-board",
-                "v1/task-board/list/{workspaceId}/team/{teamId}/filter",
+                "v1/task-board/list/{workspaceId}/project/{projectId}/filter",
                 "v1/workspace/activity/filter"
             ]
         }),
@@ -46,9 +46,9 @@ export const taskBoardApi = api.injectEndpoints({
                 body
             }),
             invalidatesTags: [
-                "v1/task-board/list/{workspaceId}/team/{teamId}",
+                "v1/task-board/list/{workspaceId}/project/{projectId}",
                 "v1/task-board",
-                "v1/task-board/list/{workspaceId}/team/{teamId}/filter",
+                "v1/task-board/list/{workspaceId}/project/{projectId}/filter",
                 "v1/task-board/list/related-with-task/{taskId}",
                 "v1/workspace/activity/filter"
             ]
@@ -61,9 +61,9 @@ export const taskBoardApi = api.injectEndpoints({
                 body
             }),
             invalidatesTags: [
-                "v1/task-board/list/{workspaceId}/team/{teamId}",
+                "v1/task-board/list/{workspaceId}/project/{projectId}",
                 "v1/task-board",
-                "v1/task-board/list/{workspaceId}/team/{teamId}/filter",
+                "v1/task-board/list/{workspaceId}/project/{projectId}/filter",
                 "v1/workspace/activity/filter"
             ]
         }),
@@ -75,9 +75,9 @@ export const taskBoardApi = api.injectEndpoints({
                 body
             }),
             invalidatesTags: [
-                "v1/task-board/list/{workspaceId}/team/{teamId}",
+                "v1/task-board/list/{workspaceId}/project/{projectId}",
                 "v1/task-board",
-                "v1/task-board/list/{workspaceId}/team/{teamId}/filter",
+                "v1/task-board/list/{workspaceId}/project/{projectId}/filter",
                 "v1/workspace/activity/filter",
                 "v1/calendar/event/filter",
                 "v1/task/list/filter"

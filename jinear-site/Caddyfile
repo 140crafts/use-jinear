@@ -38,6 +38,9 @@
     @docs path /docs /docs/*
     redir @docs https://github.com/140crafts/use-jinear 302
 
+    @renamed_guide path /guides/give-each-team-its-own-workflow /guides/give-each-team-its-own-workflow/
+    redir @renamed_guide /guides/give-each-project-its-own-workflow/ 301
+
     # Project Pages feeds were removed with their content. 410 tells crawlers the
     # URLs are gone for good, so they drop out of the index faster than a 404.
     @removed_pages path /project-feed/* /shared/*

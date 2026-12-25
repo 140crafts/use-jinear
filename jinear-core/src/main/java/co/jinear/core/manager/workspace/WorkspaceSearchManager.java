@@ -65,7 +65,7 @@ public class WorkspaceSearchManager {
     private void populateTasks(WorkspaceSearchDto workspaceSearchDto, WorkspaceSearchRequest request, int page) {
         TaskSearchRequest taskSearchRequest = new TaskSearchRequest();
         taskSearchRequest.setWorkspaceId(request.getWorkspaceId());
-        taskSearchRequest.setTeamIdList(request.getTeamIdList());
+        taskSearchRequest.setProjectIdList(request.getProjectIdList());
         taskSearchRequest.setQuery(request.getQuery());
         PageDto<TaskDto> tasks = taskSearchManager.searchTask(taskSearchRequest, page).getResult();
         workspaceSearchDto.setTasks(tasks);

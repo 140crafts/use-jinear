@@ -14,9 +14,9 @@ public interface TaskRepository extends JpaRepository<Task, String> {
 
     Optional<Task> findByTaskIdAndPassiveIdIsNull(String taskId);
 
-    Optional<Task> findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(String workspaceId, String teamId, Integer teamTagNo);
+    Optional<Task> findByWorkspaceIdAndProjectIdAndProjectTagNoAndPassiveIdIsNull(String workspaceId, String projectId, Integer projectTagNo);
 
-    Page<Task> findAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(String workspaceId, String teamId, List<ProjectWorkflowStateGroup> workflowStateGroups, Pageable pageable);
+    Page<Task> findAllByWorkspaceIdAndProjectIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(String workspaceId, String projectId, List<ProjectWorkflowStateGroup> workflowStateGroups, Pageable pageable);
 
     Long countAllByCreatedDateAfterAndPassiveIdIsNull(Date createdDate);
 }

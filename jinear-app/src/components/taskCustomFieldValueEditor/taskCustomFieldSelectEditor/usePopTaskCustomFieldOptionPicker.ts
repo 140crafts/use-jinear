@@ -3,14 +3,14 @@ import {useAppDispatch} from "@/store";
 import {popTaskCustomFieldOptionPickerModal} from "@/store/slice/modalSlice";
 
 interface TaskCustomFieldOptionPickerArguments {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     pickedOptions: TaskCustomFieldOptionDto[];
     onPickedOptionsChange: (nextPickedOptionsInFieldOrder: TaskCustomFieldOptionDto[]) => void;
 }
 
 export const usePopTaskCustomFieldOptionPicker = ({
-                                                      teamIdOfTask,
+                                                      projectIdOfTask,
                                                       taskCustomField,
                                                       pickedOptions,
                                                       onPickedOptionsChange
@@ -20,7 +20,7 @@ export const usePopTaskCustomFieldOptionPicker = ({
     return () => {
         dispatch(popTaskCustomFieldOptionPickerModal({
             visible: true,
-            teamIdOfTask,
+            projectIdOfTask,
             taskCustomFieldId: taskCustomField.taskCustomFieldId,
             initiallyPickedOptionIds: pickedOptions.map((option) => option.taskCustomFieldOptionId),
             onSubmitPickedOptions: onPickedOptionsChange

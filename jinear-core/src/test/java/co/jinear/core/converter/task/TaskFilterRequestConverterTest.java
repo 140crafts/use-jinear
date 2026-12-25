@@ -2,7 +2,7 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
@@ -43,17 +43,17 @@ class TaskFilterRequestConverterTest extends BaseTest {
 
     @Test
     void should_map() {
-        TeamMemberDto membership = new TeamMemberDto();
-        List<TeamMemberDto> memberships = List.of(membership);
+        ProjectMemberDto membership = new ProjectMemberDto();
+        List<ProjectMemberDto> memberships = List.of(membership);
         List<String> taskTags = List.of("jit-1");
-        TaskTagVo taskTagVo = new TaskTagVo("team-1", 1);
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        TaskTagVo taskTagVo = new TaskTagVo("project-1", 1);
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setPage(2);
         taskFilterRequest.setSize(25);
         taskFilterRequest.setWorkspaceId("workspace-1");
-        taskFilterRequest.setTeamIdList(List.of("team-1"));
-        taskFilterRequest.setExcludingTeamIdList(List.of("team-9"));
+        taskFilterRequest.setProjectIdList(List.of("project-1"));
+        taskFilterRequest.setExcludingProjectIdList(List.of("project-9"));
         taskFilterRequest.setTopicIds(List.of("topic-1"));
         taskFilterRequest.setOwnerIds(List.of("account-owner"));
         taskFilterRequest.setAssigneeIds(List.of("account-member"));
@@ -65,7 +65,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
         taskFilterRequest.setSort(FilterSort.IDATE_ASC);
         taskFilterRequest.setTaskboardIds(List.of("board-1"));
         taskFilterRequest.setTaskTags(taskTags);
-        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(projectMemberMap);
         when(taskTagVoConverter.convert(taskTags, memberships)).thenReturn(List.of(taskTagVo));
 
         TaskSearchFilterVo taskSearchFilterVo = taskFilterRequestConverter.convert(taskFilterRequest, memberships);
@@ -73,7 +73,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
         assertThat(taskSearchFilterVo.getPage()).isEqualTo(2);
         assertThat(taskSearchFilterVo.getSize()).isEqualTo(25);
         assertThat(taskSearchFilterVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(taskSearchFilterVo.getExcludingTeamIdList()).containsExactly("team-9");
+        assertThat(taskSearchFilterVo.getExcludingProjectIdList()).containsExactly("project-9");
         assertThat(taskSearchFilterVo.getTopicIds()).containsExactly("topic-1");
         assertThat(taskSearchFilterVo.getOwnerIds()).containsExactly("account-owner");
         assertThat(taskSearchFilterVo.getAssigneeIds()).containsExactly("account-member");
@@ -84,13 +84,13 @@ class TaskFilterRequestConverterTest extends BaseTest {
         assertThat(taskSearchFilterVo.getTimespanEnd()).isEqualTo(TIMESPAN_END);
         assertThat(taskSearchFilterVo.getSort()).isEqualTo(FilterSort.IDATE_ASC);
         assertThat(taskSearchFilterVo.getTaskboardIds()).containsExactly("board-1");
-        assertThat(taskSearchFilterVo.getTeamMemberMap()).isSameAs(teamMemberMap);
+        assertThat(taskSearchFilterVo.getProjectMemberMap()).isSameAs(projectMemberMap);
         assertThat(taskSearchFilterVo.getTaskTags()).containsExactly(taskTagVo);
     }
 
     @Test
     void should_keep_default_page_size_and_sort_when_request_does_not_set_them() {
-        List<TeamMemberDto> memberships = List.of();
+        List<ProjectMemberDto> memberships = List.of();
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setPage(null);
         taskFilterRequest.setSize(null);

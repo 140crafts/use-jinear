@@ -26,7 +26,7 @@ public class AddTaskToBoardTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("add_task_to_board")
                 .title("Add a task to a board")
-                .description("Puts an existing task onto a board. The task keeps its team, status and assignee; "
+                .description("Puts an existing task onto a board. The task keeps its project, status and assignee; "
                              + "only its board membership changes.")
                 .input(McpSchemaGenerator.forInput(McpAddTaskToBoardInput.class))
                 .output(McpSchemaGenerator.acknowledgement("taskBoardId", "The board the task was added to."))

@@ -2,7 +2,7 @@ package co.jinear.core.service.project.workflow;
 
 import co.jinear.core.converter.project.ProjectWorkflowStatusConverter;
 import co.jinear.core.exception.BusinessException;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
@@ -27,9 +27,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ProjectWorkflowStatusService {
 
-    private static final String CANNOT_REMOVE_LAST_MESSAGE_KEY = "workspace.team.workflow-status.cannot-remove-last";
-    private static final String MAX_COUNT_EXCEEDED_MESSAGE_KEY = "workspace.team.workflow-status.max-count-exceeded";
-    private static final String REORDER_LIST_MISMATCH_MESSAGE_KEY = "workspace.team.workflow-status.reorder-list-mismatch";
+    private static final String CANNOT_REMOVE_LAST_MESSAGE_KEY = "workspace.project.workflow-status.cannot-remove-last";
+    private static final String MAX_COUNT_EXCEEDED_MESSAGE_KEY = "workspace.project.workflow-status.max-count-exceeded";
+    private static final String REORDER_LIST_MISMATCH_MESSAGE_KEY = "workspace.project.workflow-status.reorder-list-mismatch";
 
     private final int MAX_SAME_GROUP_STATUS_COUNT = 100;
 
@@ -39,10 +39,10 @@ public class ProjectWorkflowStatusService {
     private final PassiveService passiveService;
     private final ProjectWorkflowStatusConverter projectWorkflowStatusConverter;
 
-    public TeamWorkflowStatusDto initializeProjectWorkflowStatus(InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo) {
+    public ProjectWorkflowStatusDto initializeProjectWorkflowStatus(InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo) {
         log.info("Initialize project workflow status has started. initializeProjectWorkflowStatusVo: {}", initializeProjectWorkflowStatusVo);
-        validateStateGroupElementCount(initializeProjectWorkflowStatusVo.getWorkspaceId(), initializeProjectWorkflowStatusVo.getTeamId(), initializeProjectWorkflowStatusVo.getWorkflowStateGroup());
-        projectWorkflowStatusLockService.lockProjectWorkflow(initializeProjectWorkflowStatusVo.getTeamId());
+        validateStateGroupElementCount(initializeProjectWorkflowStatusVo.getWorkspaceId(), initializeProjectWorkflowStatusVo.getProjectId(), initializeProjectWorkflowStatusVo.getWorkflowStateGroup());
+        projectWorkflowStatusLockService.lockProjectWorkflow(initializeProjectWorkflowStatusVo.getProjectId());
         try {
             int nextAvailableOrderNo = getNextAvailableOrderNo(initializeProjectWorkflowStatusVo);
             ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusConverter.map(initializeProjectWorkflowStatusVo);
@@ -53,34 +53,34 @@ public class ProjectWorkflowStatusService {
             log.error("An error occurred while adding project workflow status.", e);
             throw e;
         } finally {
-            projectWorkflowStatusLockService.unlockProjectWorkflow(initializeProjectWorkflowStatusVo.getTeamId());
+            projectWorkflowStatusLockService.unlockProjectWorkflow(initializeProjectWorkflowStatusVo.getProjectId());
         }
     }
 
     @Transactional
-    public void removeProjectWorkflowStatus(String teamWorkflowStatusId, String performingAccountId) {
-        log.info("Remove project workflow status has started. teamWorkflowStatusId: {}", teamWorkflowStatusId);
-        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
+    public void removeProjectWorkflowStatus(String projectWorkflowStatusId, String performingAccountId) {
+        log.info("Remove project workflow status has started. projectWorkflowStatusId: {}", projectWorkflowStatusId);
+        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(projectWorkflowStatusId);
         //todo add validation for does any active task in this status?
-        projectWorkflowStatusLockService.lockProjectWorkflow(projectWorkflowStatus.getTeamId());
+        projectWorkflowStatusLockService.lockProjectWorkflow(projectWorkflowStatus.getProjectId());
         try {
-            validateStateGroupHasMoreThanOneElement(projectWorkflowStatus.getWorkspaceId(), projectWorkflowStatus.getTeamId(), projectWorkflowStatus.getWorkflowStateGroup());
+            validateStateGroupHasMoreThanOneElement(projectWorkflowStatus.getWorkspaceId(), projectWorkflowStatus.getProjectId(), projectWorkflowStatus.getWorkflowStateGroup());
             String passiveId = passiveService.createUserActionPassive(performingAccountId);
             projectWorkflowStatus.setPassiveId(passiveId);
             projectWorkflowStatusRepository.save(projectWorkflowStatus);
-            rearrangeOrder(projectWorkflowStatus.getWorkspaceId(), projectWorkflowStatus.getTeamId(), projectWorkflowStatus.getWorkflowStateGroup());
-            log.info("Remove project workflow status has finished. teamWorkflowStatusId: {}, passiveId: {}", teamWorkflowStatusId, passiveId);
+            rearrangeOrder(projectWorkflowStatus.getWorkspaceId(), projectWorkflowStatus.getProjectId(), projectWorkflowStatus.getWorkflowStateGroup());
+            log.info("Remove project workflow status has finished. projectWorkflowStatusId: {}, passiveId: {}", projectWorkflowStatusId, passiveId);
         } finally {
-            projectWorkflowStatusLockService.unlockProjectWorkflow(projectWorkflowStatus.getTeamId());
+            projectWorkflowStatusLockService.unlockProjectWorkflow(projectWorkflowStatus.getProjectId());
         }
     }
 
-    public void changeProjectWorkflowStatusOrder(String teamWorkflowStatusId, String replaceWithTeamWorkflowStatusId) {
-        log.info("Replacing workflow status order. teamWorkflowStatusId: {}, replaceWithTeamWorkflowStatusId: {}", teamWorkflowStatusId, replaceWithTeamWorkflowStatusId);
-        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
-        ProjectWorkflowStatus replaceWithProjectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(replaceWithTeamWorkflowStatusId);
-        log.info("Current order: {} of projectWorkflowStatus: {}", projectWorkflowStatus.getOrder(), projectWorkflowStatus.getTeamWorkflowStatusId());
-        log.info("Current order: {} of replaceWithProjectWorkflowStatus: {}", replaceWithProjectWorkflowStatus.getOrder(), replaceWithProjectWorkflowStatus.getTeamWorkflowStatusId());
+    public void changeProjectWorkflowStatusOrder(String projectWorkflowStatusId, String replaceWithProjectWorkflowStatusId) {
+        log.info("Replacing workflow status order. projectWorkflowStatusId: {}, replaceWithProjectWorkflowStatusId: {}", projectWorkflowStatusId, replaceWithProjectWorkflowStatusId);
+        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(projectWorkflowStatusId);
+        ProjectWorkflowStatus replaceWithProjectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(replaceWithProjectWorkflowStatusId);
+        log.info("Current order: {} of projectWorkflowStatus: {}", projectWorkflowStatus.getOrder(), projectWorkflowStatus.getProjectWorkflowStatusId());
+        log.info("Current order: {} of replaceWithProjectWorkflowStatus: {}", replaceWithProjectWorkflowStatus.getOrder(), replaceWithProjectWorkflowStatus.getProjectWorkflowStatusId());
         int order = projectWorkflowStatus.getOrder();
         projectWorkflowStatus.setOrder(replaceWithProjectWorkflowStatus.getOrder());
         replaceWithProjectWorkflowStatus.setOrder(order);
@@ -90,38 +90,38 @@ public class ProjectWorkflowStatusService {
     }
 
     @Transactional
-    public void reorderProjectWorkflowStatuses(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup, List<String> orderedTeamWorkflowStatusIds) {
-        log.info("Reorder project workflow statuses has started. teamId: {}, workflowStateGroup: {}", teamId, workflowStateGroup);
-        projectWorkflowStatusLockService.lockProjectWorkflow(teamId);
+    public void reorderProjectWorkflowStatuses(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup, List<String> orderedProjectWorkflowStatusIds) {
+        log.info("Reorder project workflow statuses has started. projectId: {}, workflowStateGroup: {}", projectId, workflowStateGroup);
+        projectWorkflowStatusLockService.lockProjectWorkflow(projectId);
         try {
-            List<ProjectWorkflowStatus> projectWorkflowStatuses = projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(workspaceId, teamId, workflowStateGroup);
-            validateOrderedIdsMatchesStateGroup(projectWorkflowStatuses, orderedTeamWorkflowStatusIds);
-            Map<String, ProjectWorkflowStatus> teamWorkflowStatusMap = projectWorkflowStatuses.stream()
-                    .collect(Collectors.toMap(ProjectWorkflowStatus::getTeamWorkflowStatusId, Function.identity()));
-            for (int i = 0; i < orderedTeamWorkflowStatusIds.size(); i++) {
-                ProjectWorkflowStatus projectWorkflowStatus = teamWorkflowStatusMap.get(orderedTeamWorkflowStatusIds.get(i));
+            List<ProjectWorkflowStatus> projectWorkflowStatuses = projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(workspaceId, projectId, workflowStateGroup);
+            validateOrderedIdsMatchesStateGroup(projectWorkflowStatuses, orderedProjectWorkflowStatusIds);
+            Map<String, ProjectWorkflowStatus> projectWorkflowStatusMap = projectWorkflowStatuses.stream()
+                    .collect(Collectors.toMap(ProjectWorkflowStatus::getProjectWorkflowStatusId, Function.identity()));
+            for (int i = 0; i < orderedProjectWorkflowStatusIds.size(); i++) {
+                ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusMap.get(orderedProjectWorkflowStatusIds.get(i));
                 projectWorkflowStatus.setOrder(i);
-                log.info("Reordered project workflow status. teamWorkflowStatusId: {}, order: {}", projectWorkflowStatus.getTeamWorkflowStatusId(), i);
+                log.info("Reordered project workflow status. projectWorkflowStatusId: {}, order: {}", projectWorkflowStatus.getProjectWorkflowStatusId(), i);
             }
             projectWorkflowStatusRepository.saveAll(projectWorkflowStatuses);
             log.info("Reorder project workflow statuses has finished.");
         } finally {
-            projectWorkflowStatusLockService.unlockProjectWorkflow(teamId);
+            projectWorkflowStatusLockService.unlockProjectWorkflow(projectId);
         }
     }
 
-    public TeamWorkflowStatusDto changeProjectWorkflowStatusName(String teamWorkflowStatusId, String newName) {
-        log.info("Change project workflow status name has started. teamWorkflowStatusId: {}, newName: {}", teamWorkflowStatusId, newName);
-        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
+    public ProjectWorkflowStatusDto changeProjectWorkflowStatusName(String projectWorkflowStatusId, String newName) {
+        log.info("Change project workflow status name has started. projectWorkflowStatusId: {}, newName: {}", projectWorkflowStatusId, newName);
+        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(projectWorkflowStatusId);
         projectWorkflowStatus.setName(newName);
         projectWorkflowStatusRepository.save(projectWorkflowStatus);
         log.info("Change project workflow status name has ended");
         return projectWorkflowStatusConverter.map(projectWorkflowStatus);
     }
 
-    public TeamWorkflowStatusDto changeProjectWorkflowStatusIconAndIconColor(String teamWorkflowStatusId, AppIconEnumType icon, String iconColor) {
-        log.info("Change project workflow status icon and icon color has started. teamWorkflowStatusId: {}, icon: {}, iconColor: {}", teamWorkflowStatusId, icon, iconColor);
-        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(teamWorkflowStatusId);
+    public ProjectWorkflowStatusDto changeProjectWorkflowStatusIconAndIconColor(String projectWorkflowStatusId, AppIconEnumType icon, String iconColor) {
+        log.info("Change project workflow status icon and icon color has started. projectWorkflowStatusId: {}, icon: {}, iconColor: {}", projectWorkflowStatusId, icon, iconColor);
+        ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatusRetrieveService.retrieveEntity(projectWorkflowStatusId);
         String iconColorOrNullWhenEmpty = StringUtils.defaultIfEmpty(iconColor, null);
         projectWorkflowStatus.setIcon(icon);
         projectWorkflowStatus.setIconColor(iconColorOrNullWhenEmpty);
@@ -131,40 +131,40 @@ public class ProjectWorkflowStatusService {
     }
 
     private int getNextAvailableOrderNo(InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo) {
-        return projectWorkflowStatusRetrieveService.retrieveNextAvailableOrderNo(initializeProjectWorkflowStatusVo.getTeamId(), initializeProjectWorkflowStatusVo.getWorkflowStateGroup());
+        return projectWorkflowStatusRetrieveService.retrieveNextAvailableOrderNo(initializeProjectWorkflowStatusVo.getProjectId(), initializeProjectWorkflowStatusVo.getWorkflowStateGroup());
     }
 
-    private void rearrangeOrder(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
+    private void rearrangeOrder(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
         log.info("Rearrange project workflow status order has started");
-        List<ProjectWorkflowStatus> projectWorkflowStatuses = projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(workspaceId, teamId, workflowStateGroup);
+        List<ProjectWorkflowStatus> projectWorkflowStatuses = projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(workspaceId, projectId, workflowStateGroup);
         for (int i = 0; i < projectWorkflowStatuses.size(); i++) {
             ProjectWorkflowStatus projectWorkflowStatus = projectWorkflowStatuses.get(i);
             projectWorkflowStatus.setOrder(i);
-            log.info("Rearranged project workflow status. teamWorkflowStatusId: {}, order: {}", projectWorkflowStatus.getTeamWorkflowStatusId(), i);
+            log.info("Rearranged project workflow status. projectWorkflowStatusId: {}, order: {}", projectWorkflowStatus.getProjectWorkflowStatusId(), i);
         }
         projectWorkflowStatusRepository.saveAll(projectWorkflowStatuses);
     }
 
-    private void validateOrderedIdsMatchesStateGroup(List<ProjectWorkflowStatus> projectWorkflowStatuses, List<String> orderedTeamWorkflowStatusIds) {
+    private void validateOrderedIdsMatchesStateGroup(List<ProjectWorkflowStatus> projectWorkflowStatuses, List<String> orderedProjectWorkflowStatusIds) {
         Set<String> existingIds = projectWorkflowStatuses.stream()
-                .map(ProjectWorkflowStatus::getTeamWorkflowStatusId)
+                .map(ProjectWorkflowStatus::getProjectWorkflowStatusId)
                 .collect(Collectors.toSet());
-        Set<String> submittedIds = new HashSet<>(orderedTeamWorkflowStatusIds);
-        if (submittedIds.size() != orderedTeamWorkflowStatusIds.size() || !existingIds.equals(submittedIds)) {
-            log.info("Submitted workflow status order does not match the state group. existingIds: {}, orderedTeamWorkflowStatusIds: {}", existingIds, orderedTeamWorkflowStatusIds);
+        Set<String> submittedIds = new HashSet<>(orderedProjectWorkflowStatusIds);
+        if (submittedIds.size() != orderedProjectWorkflowStatusIds.size() || !existingIds.equals(submittedIds)) {
+            log.info("Submitted workflow status order does not match the state group. existingIds: {}, orderedProjectWorkflowStatusIds: {}", existingIds, orderedProjectWorkflowStatusIds);
             throw new BusinessException(REORDER_LIST_MISMATCH_MESSAGE_KEY);
         }
     }
 
-    private void validateStateGroupHasMoreThanOneElement(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
-        long count = projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(workspaceId, teamId, workflowStateGroup);
+    private void validateStateGroupHasMoreThanOneElement(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
+        long count = projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(workspaceId, projectId, workflowStateGroup);
         if (count <= 1) {
             throw new BusinessException(CANNOT_REMOVE_LAST_MESSAGE_KEY);
         }
     }
 
-    private void validateStateGroupElementCount(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
-        long count = projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(workspaceId, teamId, workflowStateGroup);
+    private void validateStateGroupElementCount(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
+        long count = projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(workspaceId, projectId, workflowStateGroup);
         if (count > MAX_SAME_GROUP_STATUS_COUNT) {
             throw new BusinessException(MAX_COUNT_EXCEEDED_MESSAGE_KEY);
         }

@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 class TaskMediaRetrieveServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String MEDIA_ID = "media-1";
     private static final int PAGE_SIZE = 250;
@@ -68,25 +68,25 @@ class TaskMediaRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_all_media_of_workspace_and_team_as_page_of_250() {
+    void should_retrieve_all_media_of_workspace_and_project_as_page_of_250() {
         TaskMediaVo taskMediaVo = new TaskMediaVo();
         TaskMediaDto taskMediaDto = new TaskMediaDto();
-        when(taskMediaRepository.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, PageRequest.of(1, PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskMediaVo)));
+        when(taskMediaRepository.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, PROJECT_ID, MediaFileUploadStatusType.COMPLETED, PageRequest.of(1, PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskMediaVo)));
         when(taskMediaDtoConverter.convert(taskMediaVo)).thenReturn(taskMediaDto);
 
-        PageDto<TaskMediaDto> result = taskMediaRetrieveService.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, TEAM_ID, MediaFileUploadStatusType.COMPLETED, 1);
+        PageDto<TaskMediaDto> result = taskMediaRetrieveService.retrieveAllFromWorkspaceAndProject(WORKSPACE_ID, PROJECT_ID, MediaFileUploadStatusType.COMPLETED, 1);
 
         assertThat(result.getContent()).containsExactly(taskMediaDto);
     }
 
     @Test
-    void should_retrieve_media_of_workspace_and_team_for_owner_or_assignee_as_page_of_250() {
+    void should_retrieve_media_of_workspace_and_project_for_owner_or_assignee_as_page_of_250() {
         TaskMediaVo taskMediaVo = new TaskMediaVo();
         TaskMediaDto taskMediaDto = new TaskMediaDto();
-        when(taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "account-1", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskMediaVo)));
+        when(taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, PROJECT_ID, "account-1", MediaFileUploadStatusType.COMPLETED, PageRequest.of(0, PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskMediaVo)));
         when(taskMediaDtoConverter.convert(taskMediaVo)).thenReturn(taskMediaDto);
 
-        PageDto<TaskMediaDto> result = taskMediaRetrieveService.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, TEAM_ID, "account-1", MediaFileUploadStatusType.COMPLETED, 0);
+        PageDto<TaskMediaDto> result = taskMediaRetrieveService.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(WORKSPACE_ID, PROJECT_ID, "account-1", MediaFileUploadStatusType.COMPLETED, 0);
 
         assertThat(result.getContent()).containsExactly(taskMediaDto);
     }

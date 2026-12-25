@@ -16,7 +16,7 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface TaskCustomFieldVoConverter {
 
-    TaskCustomFieldInitializeVo map(TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest, String workspaceId, String teamId);
+    TaskCustomFieldInitializeVo map(TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest, String workspaceId, String projectId);
 
     TaskCustomFieldUpdateVo map(TaskCustomFieldUpdateRequest taskCustomFieldUpdateRequest, String taskCustomFieldId);
 

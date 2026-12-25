@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 class CreateTaskBoardToolTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_BOARD_ID = "board-1";
     private static final ZonedDateTime DUE_DATE = ZonedDateTime.parse("2026-12-20T10:00:00Z");
 
@@ -62,7 +62,7 @@ class CreateTaskBoardToolTest extends BaseTest {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         taskBoardDto.setTaskBoardId(TASK_BOARD_ID);
         taskBoardDto.setWorkspaceId(WORKSPACE_ID);
-        taskBoardDto.setTeamId(TEAM_ID);
+        taskBoardDto.setProjectId(PROJECT_ID);
         taskBoardDto.setTitle("Sprint 14");
         taskBoardDto.setState(TaskBoardStateType.OPEN);
         taskBoardDto.setDueDate(DUE_DATE);
@@ -71,7 +71,7 @@ class CreateTaskBoardToolTest extends BaseTest {
         when(taskBoardManager.initializeTaskBoard(any(TaskBoardInitializeRequest.class))).thenReturn(taskBoardResponse);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1","title":"Sprint 14","dueDate":"2026-12-20T10:00:00Z"}
+                {"workspaceId":"workspace-1","projectId":"project-1","title":"Sprint 14","dueDate":"2026-12-20T10:00:00Z"}
                 """);
 
         McpToolResult result = createTaskBoardTool.call(context, arguments);
@@ -80,7 +80,7 @@ class CreateTaskBoardToolTest extends BaseTest {
         verify(taskBoardManager).initializeTaskBoard(requestCaptor.capture());
         TaskBoardInitializeRequest request = requestCaptor.getValue();
         assertThat(request.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(request.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(request.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(request.getTitle()).isEqualTo("Sprint 14");
         assertThat(request.getDueDate().toInstant()).isEqualTo(DUE_DATE.toInstant());
         McpBoardView board = ((McpBoardEnvelopeView) result.getStructuredContent()).getBoard();
@@ -95,7 +95,7 @@ class CreateTaskBoardToolTest extends BaseTest {
     void should_throw_mcp_tool_exception_when_title_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1"}
+                {"workspaceId":"workspace-1","projectId":"project-1"}
                 """);
 
         assertThatThrownBy(() -> createTaskBoardTool.call(context, arguments))
@@ -111,7 +111,7 @@ class CreateTaskBoardToolTest extends BaseTest {
     void should_throw_mcp_tool_exception_when_due_date_is_not_a_date() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1","title":"Sprint 14","dueDate":"next friday"}
+                {"workspaceId":"workspace-1","projectId":"project-1","title":"Sprint 14","dueDate":"next friday"}
                 """);
 
         assertThatThrownBy(() -> createTaskBoardTool.call(context, arguments))

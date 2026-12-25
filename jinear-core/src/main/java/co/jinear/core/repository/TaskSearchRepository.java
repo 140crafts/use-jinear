@@ -1,6 +1,6 @@
 package co.jinear.core.repository;
 
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskBoardEntry;
 import co.jinear.core.model.enumtype.FilterSort;
@@ -72,14 +72,14 @@ public class TaskSearchRepository {
 
     private Predicate retrieveFilterPredicateListForProjectsWithTaskVisibilityVisibleToAllProjectMembers(TaskSearchFilterVo taskSearchFilterVo, CriteriaBuilder criteriaBuilder, AbstractQuery<?> abstractQuery, Root<Task> taskRoot) {
         List<Predicate> predicateList = Lists.newArrayList();
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = taskSearchFilterVo.getTeamMemberMap();
-        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
-        if (Objects.nonNull(teamMemberDtos)) {
-            List<String> teamIdList = teamMemberDtos.stream().map(TeamMemberDto::getTeamId).toList();
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap = taskSearchFilterVo.getProjectMemberMap();
+        List<ProjectMemberDto> projectMemberDtos = projectMemberMap.get(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        if (Objects.nonNull(projectMemberDtos)) {
+            List<String> projectIdList = projectMemberDtos.stream().map(ProjectMemberDto::getProjectId).toList();
             taskSearchCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, taskRoot, predicateList);
             taskSearchCriteriaBuilder.addWorkspaceId(taskSearchFilterVo.getWorkspaceId(), criteriaBuilder, taskRoot, predicateList);
-            taskSearchCriteriaBuilder.addProjectIdList(teamIdList, criteriaBuilder, taskRoot, predicateList);
-            taskSearchCriteriaBuilder.addProjectIdNotInList(taskSearchFilterVo.getExcludingTeamIdList(), criteriaBuilder, taskRoot, predicateList);
+            taskSearchCriteriaBuilder.addProjectIdList(projectIdList, criteriaBuilder, taskRoot, predicateList);
+            taskSearchCriteriaBuilder.addProjectIdNotInList(taskSearchFilterVo.getExcludingProjectIdList(), criteriaBuilder, taskRoot, predicateList);
             taskSearchCriteriaBuilder.addTaskTagList(taskSearchFilterVo.getTaskTags(), criteriaBuilder, taskRoot, predicateList);
             taskSearchCriteriaBuilder.addTopicIdList(taskSearchFilterVo.getTopicIds(), criteriaBuilder, taskRoot, predicateList);
             taskSearchCriteriaBuilder.addOwnerIdList(taskSearchFilterVo.getOwnerIds(), criteriaBuilder, taskRoot, predicateList);
@@ -97,14 +97,14 @@ public class TaskSearchRepository {
     private Predicate retrieveFilterPredicateListForProjectsWithTaskVisibilityOwnerAssigneeAndAdmins(TaskSearchFilterVo taskSearchFilterVo, CriteriaBuilder criteriaBuilder, AbstractQuery<?> abstractQuery, Root<Task> taskRoot) {
         List<Predicate> mainPredicateList = Lists.newArrayList();
 
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = taskSearchFilterVo.getTeamMemberMap();
-        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        if (Objects.nonNull(teamMemberDtos)) {
-            teamMemberDtos.forEach(teamMemberDto -> {
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap = taskSearchFilterVo.getProjectMemberMap();
+        List<ProjectMemberDto> projectMemberDtos = projectMemberMap.get(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        if (Objects.nonNull(projectMemberDtos)) {
+            projectMemberDtos.forEach(projectMemberDto -> {
                 List<Predicate> projectPredicateList = Lists.newArrayList();
-                String accountId = teamMemberDto.getAccountId();
-                ProjectMemberRoleType memberRole = teamMemberDto.getRole();
-                String teamId = teamMemberDto.getTeamId();
+                String accountId = projectMemberDto.getAccountId();
+                ProjectMemberRoleType memberRole = projectMemberDto.getRole();
+                String projectId = projectMemberDto.getProjectId();
 
                 List<String> ownerIds = taskSearchFilterVo.getOwnerIds();
                 List<String> assigneeIds = taskSearchFilterVo.getAssigneeIds();
@@ -144,8 +144,8 @@ public class TaskSearchRepository {
 
                 taskSearchCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, taskRoot, projectPredicateList);
                 taskSearchCriteriaBuilder.addWorkspaceId(taskSearchFilterVo.getWorkspaceId(), criteriaBuilder, taskRoot, projectPredicateList);
-                taskSearchCriteriaBuilder.addProjectIdList(List.of(teamId), criteriaBuilder, taskRoot, projectPredicateList);
-                taskSearchCriteriaBuilder.addProjectIdNotInList(taskSearchFilterVo.getExcludingTeamIdList(), criteriaBuilder, taskRoot, projectPredicateList);
+                taskSearchCriteriaBuilder.addProjectIdList(List.of(projectId), criteriaBuilder, taskRoot, projectPredicateList);
+                taskSearchCriteriaBuilder.addProjectIdNotInList(taskSearchFilterVo.getExcludingProjectIdList(), criteriaBuilder, taskRoot, projectPredicateList);
                 taskSearchCriteriaBuilder.addTaskTagList(taskSearchFilterVo.getTaskTags(), criteriaBuilder, taskRoot, projectPredicateList);
                 taskSearchCriteriaBuilder.addTopicIdList(taskSearchFilterVo.getTopicIds(), criteriaBuilder, taskRoot, projectPredicateList);
                 taskSearchCriteriaBuilder.addCollaboratorIdList(taskSearchFilterVo.getCollaboratorIds(), criteriaBuilder, abstractQuery, taskRoot, projectPredicateList);

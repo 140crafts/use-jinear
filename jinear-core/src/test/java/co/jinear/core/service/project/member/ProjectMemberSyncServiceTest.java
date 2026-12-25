@@ -1,7 +1,7 @@
 package co.jinear.core.service.project.member;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 
 class ProjectMemberSyncServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String ACCOUNT_ID = "account-1";
 
     @Mock
@@ -31,13 +31,13 @@ class ProjectMemberSyncServiceTest extends BaseTest {
 
     @Test
     void should_add_workspace_members_except_initializer_and_record_join_activities() {
-        List<TeamMemberDto> addedMembers = List.of(new TeamMemberDto(), new TeamMemberDto());
-        when(projectMemberService.addAllFromWorkspace(TEAM_ID, List.of(ACCOUNT_ID))).thenReturn(addedMembers);
+        List<ProjectMemberDto> addedMembers = List.of(new ProjectMemberDto(), new ProjectMemberDto());
+        when(projectMemberService.addAllFromWorkspace(PROJECT_ID, List.of(ACCOUNT_ID))).thenReturn(addedMembers);
 
-        projectMemberSyncService.syncProjectMembersWithWorkspace(TEAM_ID, ACCOUNT_ID);
+        projectMemberSyncService.syncProjectMembersWithWorkspace(PROJECT_ID, ACCOUNT_ID);
 
         InOrder inOrder = Mockito.inOrder(projectMemberService, asyncProjectActivityService);
-        inOrder.verify(projectMemberService).addAllFromWorkspace(TEAM_ID, List.of(ACCOUNT_ID));
+        inOrder.verify(projectMemberService).addAllFromWorkspace(PROJECT_ID, List.of(ACCOUNT_ID));
         inOrder.verify(asyncProjectActivityService).initializeProjectMemberAddedBatchActivity(ACCOUNT_ID, addedMembers);
     }
 }

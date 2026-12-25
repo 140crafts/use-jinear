@@ -21,7 +21,7 @@ public class TaskBoardAccessValidator {
     }
 
     public void validateHasTaskBoardAccess(TaskBoardDto taskBoardDto, String currentAccountId) {
-        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardDto.getProjectId());
     }
 
     public void validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(String taskBoardId, String currentAccountId) {
@@ -30,6 +30,6 @@ public class TaskBoardAccessValidator {
     }
 
     public void validateHasTaskBoardProjectAdminOrTaskBoardWorkspaceAdmin(TaskBoardDto taskBoardDto, String currentAccountId) {
-        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(currentAccountId, taskBoardDto.getWorkspaceId(), taskBoardDto.getTeamId());
+        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(currentAccountId, taskBoardDto.getWorkspaceId(), taskBoardDto.getProjectId());
     }
 }

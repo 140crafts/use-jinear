@@ -5,7 +5,7 @@ import WorkspaceBillingTab from "@/components/workspaceSettingsScreen/workspaceB
 import WorkspaceCustomFieldsTab
     from "@/components/workspaceSettingsScreen/workspaceCustomFieldsTab/WorkspaceCustomFieldsTab";
 import {useWorkspaceRoleIsAdminOrOwner} from "@/hooks/useWorkspaceRoleIsAdminOrOwner";
-import {useRetrieveWorkspaceTeamsQuery} from "@/store/api/teamApi";
+import {useRetrieveWorkspaceProjectsQuery} from "@/store/api/projectApi";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
 import useTranslation from "@/locales/useTranslation";
@@ -21,10 +21,10 @@ const WorkspaceSettingsScreen: React.FC<WorkspaceSettingsScreenProps> = ({}) => 
     const {workspaceName} = useParams();
     const workspace = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceName));
 
-    const {data: teamsResponse} = useRetrieveWorkspaceTeamsQuery(workspace?.workspaceId || "", {
+    const {data: projectsResponse} = useRetrieveWorkspaceProjectsQuery(workspace?.workspaceId || "", {
         skip: workspace == null,
     });
-    const team = teamsResponse?.data?.find((team) => team);
+    const project = projectsResponse?.data?.find((project) => project);
     const isWorkspaceOwnerOrAdmin = useWorkspaceRoleIsAdminOrOwner({workspaceId: workspace?.workspaceId});
 
     return (

@@ -28,7 +28,7 @@ public class TopicInitializeService {
 
     public TopicDto initializeTopic(TopicInitializeVo topicInitializeVo) {
         log.info("Initialize topic has started. topicInitializeVo: {}", topicInitializeVo);
-        validateProjectHasFewerThanMaxTopics(topicInitializeVo.getTeamId());
+        validateProjectHasFewerThanMaxTopics(topicInitializeVo.getProjectId());
         topicRetrieveService.validateTagNotExists(topicInitializeVo.getWorkspaceId(), topicInitializeVo.getTag().toUpperCase(Locale.ROOT));
         Topic topic = mapInitializeVoToEntity(topicInitializeVo);
         Topic saved = topicRepository.save(topic);
@@ -36,8 +36,8 @@ public class TopicInitializeService {
         return topicDtoConverter.map(saved);
     }
 
-    private void validateProjectHasFewerThanMaxTopics(String teamId) {
-        long activeTopicCount = topicRetrieveService.countActiveTopicsOfProject(teamId);
+    private void validateProjectHasFewerThanMaxTopics(String projectId) {
+        long activeTopicCount = topicRetrieveService.countActiveTopicsOfProject(projectId);
         if (activeTopicCount >= MAX_TOPIC_COUNT_OF_PROJECT) {
             throw new BusinessException(MAX_TOPIC_COUNT_EXCEEDED_MESSAGE_KEY, MAX_TOPIC_COUNT_OF_PROJECT);
         }
@@ -47,7 +47,7 @@ public class TopicInitializeService {
         Topic topic = new Topic();
         topic.setOwnerId(topicInitializeVo.getOwnerId());
         topic.setWorkspaceId(topicInitializeVo.getWorkspaceId());
-        topic.setTeamId(topicInitializeVo.getTeamId());
+        topic.setProjectId(topicInitializeVo.getProjectId());
         topic.setColor(topicInitializeVo.getColor());
         topic.setName(topicInitializeVo.getName());
         topic.setTag(NormalizeHelper.normalizeStrictly(topicInitializeVo.getTag()));

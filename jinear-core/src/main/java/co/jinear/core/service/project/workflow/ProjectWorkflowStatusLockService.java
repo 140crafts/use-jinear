@@ -15,15 +15,15 @@ public class ProjectWorkflowStatusLockService {
     private final LockService lockService;
 
     @Retryable(includes = LockedException.class, maxRetries = 7, delay = 200, multiplier = 2, maxDelay = 3000)
-    public void lockProjectWorkflow(String teamId) {
-        log.info("Lock project workflow status has started for teamId: {}", teamId);
-        lockService.lock(teamId, LockSourceType.PROJECT_WORKFLOW_STATUS);
-        log.info("Lock project workflow status  has ended for teamId: {}", teamId);
+    public void lockProjectWorkflow(String projectId) {
+        log.info("Lock project workflow status has started for projectId: {}", projectId);
+        lockService.lock(projectId, LockSourceType.PROJECT_WORKFLOW_STATUS);
+        log.info("Lock project workflow status  has ended for projectId: {}", projectId);
     }
 
-    public void unlockProjectWorkflow(String teamId) {
-        log.info("Unlock project workflow status  has started for teamId: {}", teamId);
-        lockService.unlock(teamId, LockSourceType.PROJECT_WORKFLOW_STATUS);
-        log.info("Unlock project workflow status  has ended for teamId: {}", teamId);
+    public void unlockProjectWorkflow(String projectId) {
+        log.info("Unlock project workflow status  has started for projectId: {}", projectId);
+        lockService.unlock(projectId, LockSourceType.PROJECT_WORKFLOW_STATUS);
+        log.info("Unlock project workflow status  has ended for projectId: {}", projectId);
     }
 }

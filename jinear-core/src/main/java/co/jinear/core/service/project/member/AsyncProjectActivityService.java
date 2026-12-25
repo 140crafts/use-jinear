@@ -1,6 +1,6 @@
 package co.jinear.core.service.project.member;
 
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityService;
 import lombok.RequiredArgsConstructor;
@@ -24,20 +24,20 @@ public class AsyncProjectActivityService {
     }
 
     @Async
-    public void initializeProjectMemberAddedBatchActivity(String initializedBy, List<TeamMemberDto> teamMemberDtoList) {
+    public void initializeProjectMemberAddedBatchActivity(String initializedBy, List<ProjectMemberDto> projectMemberDtoList) {
         log.info("Initialize project member added batch activity started. initializedBy: {}", initializedBy);
-        teamMemberDtoList.stream()
-                .forEach(teamMemberDto ->
-                        initializeActivity(initializedBy, teamMemberDto));
+        projectMemberDtoList.stream()
+                .forEach(projectMemberDto ->
+                        initializeActivity(initializedBy, projectMemberDto));
     }
 
-    private void initializeActivity(String initializedBy, TeamMemberDto teamMemberDto) {
+    private void initializeActivity(String initializedBy, ProjectMemberDto projectMemberDto) {
         WorkspaceActivityCreateVo vo = WorkspaceActivityCreateVo
                 .builder()
-                .workspaceId(teamMemberDto.getWorkspaceId())
-                .teamId(teamMemberDto.getTeamId())
+                .workspaceId(projectMemberDto.getWorkspaceId())
+                .projectId(projectMemberDto.getProjectId())
                 .performedBy(initializedBy)
-                .relatedObjectId(teamMemberDto.getAccountId())
+                .relatedObjectId(projectMemberDto.getAccountId())
                 .type(MEMBER_JOIN)
                 .build();
         workspaceActivityService.createWorkspaceActivity(vo);

@@ -1,6 +1,6 @@
 import type {
     LocaleType,
-    TeamMemberRoleType,
+    ProjectMemberRoleType,
     WorkspaceAccountRoleType
 } from "@jinear-core/types";
 
@@ -19,16 +19,16 @@ export interface ScenarioPerson {
     workspaceRole: WorkspaceAccountRoleType;
 }
 
-export interface ScenarioTeamMember {
+export interface ScenarioProjectMember {
     role: PersonRole;
-    teamRole: TeamMemberRoleType;
+    projectRole: ProjectMemberRoleType;
 }
 
-export interface ScenarioTeam {
+export interface ScenarioProject {
     name: string;
     username: string;
     tag: string;
-    members: ScenarioTeamMember[];
+    members: ScenarioProjectMember[];
 }
 
 export interface Scenario {
@@ -36,7 +36,7 @@ export interface Scenario {
     defaultCompanyName: string;
     workspaceDescription: string;
     people: ScenarioPerson[];
-    teams: ScenarioTeam[];
+    projects: ScenarioProject[];
 }
 
 export const scenario: Scenario = {
@@ -53,17 +53,17 @@ export const scenario: Scenario = {
         {role: "marketingLead", workspaceRole: "MEMBER"},
         {role: "writer", workspaceRole: "MEMBER"}
     ],
-    teams: [
+    projects: [
         {
             name: "Product",
             username: "product",
             tag: "prd",
             members: [
-                {role: "productLead", teamRole: "ADMIN"},
-                {role: "designer", teamRole: "MEMBER"},
-                {role: "iosEngineer", teamRole: "MEMBER"},
-                {role: "androidEngineer", teamRole: "MEMBER"},
-                {role: "backendEngineer", teamRole: "MEMBER"}
+                {role: "productLead", projectRole: "ADMIN"},
+                {role: "designer", projectRole: "MEMBER"},
+                {role: "iosEngineer", projectRole: "MEMBER"},
+                {role: "androidEngineer", projectRole: "MEMBER"},
+                {role: "backendEngineer", projectRole: "MEMBER"}
             ]
         },
         {
@@ -71,10 +71,10 @@ export const scenario: Scenario = {
             username: "marketing",
             tag: "mkt",
             members: [
-                {role: "marketingLead", teamRole: "ADMIN"},
-                {role: "writer", teamRole: "MEMBER"},
-                {role: "productLead", teamRole: "MEMBER"},
-                {role: "designer", teamRole: "MEMBER"}
+                {role: "marketingLead", projectRole: "ADMIN"},
+                {role: "writer", projectRole: "MEMBER"},
+                {role: "productLead", projectRole: "MEMBER"},
+                {role: "designer", projectRole: "MEMBER"}
             ]
         }
     ]

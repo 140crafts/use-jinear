@@ -15,7 +15,7 @@ public class TaskSearchRequest extends BaseRequest {
     @NotBlank
     private String workspaceId;
     @Nullable
-    private List<String> teamIdList;
+    private List<String> projectIdList;
     @NotBlank
     private String query;
 }

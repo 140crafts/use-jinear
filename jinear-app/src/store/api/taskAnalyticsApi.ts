@@ -4,15 +4,15 @@ import {api} from "./api";
 export const taskAnalyticsApi = api.injectEndpoints({
     endpoints: (build) => ({
         //
-        retrieveTaskNumbers: build.query<TaskNumbersResponse, { workspaceId: string; teamId: string }>({
+        retrieveTaskNumbers: build.query<TaskNumbersResponse, { workspaceId: string; projectId: string }>({
             query: (req: {
                 workspaceId: string;
-                teamId: string
-            }) => `v1/task-analytics/${req.workspaceId}/team/${req.teamId}`,
+                projectId: string
+            }) => `v1/task-analytics/${req.workspaceId}/project/${req.projectId}`,
             providesTags: (_result, _err, req) => [
                 {
-                    type: "v1/task-analytics/{workspaceId}/team/{teamId}",
-                    id: req.workspaceId + req.teamId,
+                    type: "v1/task-analytics/{workspaceId}/project/{projectId}",
+                    id: req.workspaceId + req.projectId,
                 },
             ],
         }),

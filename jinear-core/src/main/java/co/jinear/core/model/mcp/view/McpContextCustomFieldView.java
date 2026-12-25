@@ -30,7 +30,7 @@ public class McpContextCustomFieldView {
     @McpField("Highest number of decimals a NUMBER field takes. Null for the other types.")
     private Integer maxDecimalPlaces;
 
-    @McpField("True for a field of the whole workspace, false for a field of this team only.")
+    @McpField("True for a field of the whole workspace, false for a field of this project only.")
     private Boolean workspaceField;
 
     @McpField("Options of a SELECT field that can be picked, in display order. Deleted options are not in the list. Empty for the other types.")

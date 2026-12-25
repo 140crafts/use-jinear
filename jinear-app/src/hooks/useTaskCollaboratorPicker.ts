@@ -1,7 +1,7 @@
-import type {TaskDto, TeamMemberDto} from "@/model/be/jinear-core";
-import {useRetrieveTeamMembersQuery} from "@/store/api/teamMemberApi";
+import type {TaskDto, ProjectMemberDto} from "@/model/be/jinear-core";
+import {useRetrieveProjectMembersQuery} from "@/store/api/projectMemberApi";
 import {useUpdateTaskCollaboratorsMutation} from "@/store/api/taskUpdateApi";
-import {popTeamMemberPickerModal} from "@/store/slice/modalSlice";
+import {popProjectMemberPickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 
 export const useTaskCollaboratorPicker = (task?: TaskDto | null) => {
@@ -9,34 +9,34 @@ export const useTaskCollaboratorPicker = (task?: TaskDto | null) => {
     const [updateTaskCollaborators, {isLoading}] = useUpdateTaskCollaboratorsMutation();
 
     const collaborators = task?.taskCollaborators ?? [];
-    const {data: teamMemberListResponse} = useRetrieveTeamMembersQuery(
-        {teamId: task?.teamId ?? ""},
-        {skip: task?.teamId == null}
+    const {data: projectMemberListResponse} = useRetrieveProjectMembersQuery(
+        {projectId: task?.projectId ?? ""},
+        {skip: task?.projectId == null}
     );
-    const selectedTeamMembers = teamMemberListResponse?.data.content.filter(
-        (teamMemberDto) => collaborators.findIndex((collaborator) => collaborator.accountId == teamMemberDto.accountId) != -1
+    const selectedProjectMembers = projectMemberListResponse?.data.content.filter(
+        (projectMemberDto) => collaborators.findIndex((collaborator) => collaborator.accountId == projectMemberDto.accountId) != -1
     );
 
     const popCollaboratorPicker = () => {
         if (!task) {
             return;
         }
-        const onPick = (pickedList: TeamMemberDto[]) => {
+        const onPick = (pickedList: ProjectMemberDto[]) => {
             updateTaskCollaborators({
                 taskId: task.taskId,
-                body: {collaboratorIds: pickedList.map((teamMemberDto) => teamMemberDto.accountId)}
+                body: {collaboratorIds: pickedList.map((projectMemberDto) => projectMemberDto.accountId)}
             });
         };
         dispatch(
-            popTeamMemberPickerModal({
+            popProjectMemberPickerModal({
                 visible: true,
                 multiple: true,
-                teamId: task.teamId,
-                initialSelectionOnMultiple: selectedTeamMembers,
+                projectId: task.projectId,
+                initialSelectionOnMultiple: selectedProjectMembers,
                 onPick
             })
         );
     };
 
-    return {popCollaboratorPicker, isLoading, isReady: teamMemberListResponse != null};
+    return {popCollaboratorPicker, isLoading, isReady: projectMemberListResponse != null};
 };

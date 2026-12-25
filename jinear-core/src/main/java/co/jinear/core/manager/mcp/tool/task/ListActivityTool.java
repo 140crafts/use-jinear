@@ -35,7 +35,7 @@ public class ListActivityTool implements McpTool {
                 .title("List activity")
                 .description("Lists what happened in a workspace, newest first: tasks created, renamed, moved between statuses, "
                              + "reassigned, commented on, checklist and board changes, attachments and members joining. "
-                             + "Narrow it to teams or to tasks. "
+                             + "Narrow it to projects or to tasks. "
                              + "This is the tool for questions like what changed this week or what someone did yesterday.")
                 .input(McpSchemaGenerator.forInput(McpListActivityInput.class, MAX_PAGE_SIZE))
                 .output(McpSchemaGenerator.page(McpActivityView.class, "Activity, newest first."))
@@ -49,7 +49,7 @@ public class ListActivityTool implements McpTool {
         McpListActivityInput input = args.bind(McpListActivityInput.class);
         WorkspaceActivityFilterRequest request = new WorkspaceActivityFilterRequest();
         request.setWorkspaceId(input.getWorkspaceId());
-        request.setTeamIdList(input.getTeamIds());
+        request.setProjectIdList(input.getProjectIds());
         request.setTaskIds(input.getTaskIds());
         request.setPage(args.page());
         request.setSize(args.pageSize(MAX_PAGE_SIZE));

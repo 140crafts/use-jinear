@@ -114,7 +114,7 @@ const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGh
 
     const openTaskOverviewModal = () => {
         const workspaceName = calendarEvent?.relatedTask?.workspace?.username;
-        const taskTag = `${calendarEvent?.relatedTask?.team?.tag}-${calendarEvent?.relatedTask?.teamTagNo}`;
+        const taskTag = `${calendarEvent?.relatedTask?.project?.tag}-${calendarEvent?.relatedTask?.projectTagNo}`;
         dispatch(popTaskOverviewModal({
             taskTag,
             workspaceName,
@@ -156,7 +156,7 @@ const TaskPositionBasedCell: React.FC<TaskPositionBasedCellProps> = ({cell, isGh
         <Link
             draggable={!isGhost}
             tabIndex={calendarEvent && !isGhost ? undefined : -1}
-            to={`/${calendarEvent?.relatedTask?.workspace?.username}/task/${calendarEvent?.relatedTask?.team?.tag}-${calendarEvent?.relatedTask?.teamTagNo}`}
+            to={`/${calendarEvent?.relatedTask?.workspace?.username}/task/${calendarEvent?.relatedTask?.project?.tag}-${calendarEvent?.relatedTask?.projectTagNo}`}
             onClick={isGhost ? undefined : onLinkClick}
             className={cn(
                 styles.container,

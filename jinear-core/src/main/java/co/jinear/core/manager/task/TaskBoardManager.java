@@ -33,7 +33,7 @@ public class TaskBoardManager {
     public TaskBoardResponse initializeTaskBoard(TaskBoardInitializeRequest taskBoardInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardInitializeRequest.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardInitializeRequest.getProjectId());
         colorValidator.validateHexColorIfPresent(taskBoardInitializeRequest.getColor());
         log.info("Initialize task board has started. currentAccountId: {}", currentAccountId);
         InitializeTaskBoardVo initializeTaskBoardVo = taskBoardInitializeRequestConverter.convert(taskBoardInitializeRequest, currentAccountId, currentAccountSessionId);

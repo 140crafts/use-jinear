@@ -21,22 +21,22 @@ const DEFAULT_VIEW_TYPE: TaskBoardViewType = "list";
 const NO_FILTER: TaskBoardQuickFilter = {};
 const FIRST_PAGES: TaskBoardPageNumbers = {};
 
-const viewTypeStorageKeyOf = (teamId: string) => `task-board-view-of-team-${teamId}`;
+const viewTypeStorageKeyOf = (projectId: string) => `task-board-view-of-project-${projectId}`;
 
 const viewTypeFrom = (value?: string | null) => VIEW_TYPES.find((viewType) => viewType == value);
 
-const readStoredViewType = (teamId?: string) => (teamId ? viewTypeFrom(localStorage.getItem(viewTypeStorageKeyOf(teamId))) : undefined);
+const readStoredViewType = (projectId?: string) => (projectId ? viewTypeFrom(localStorage.getItem(viewTypeStorageKeyOf(projectId))) : undefined);
 
 export const isTaskBoardQuickFilterEmpty = (filter: TaskBoardQuickFilter) =>
     (filter.workflowStatusIdList?.length ?? 0) == 0 && filter.timespanStart == null && filter.timespanEnd == null;
 
-export const useTaskBoardDisplayState = (teamId?: string) => {
+export const useTaskBoardDisplayState = (projectId?: string) => {
     const setQueryState = useSetQueryState();
     const setQueryStateMultiple = useSetQueryStateMultiple();
     const filter = useQueryState<TaskBoardQuickFilter>(FILTER_QUERY_KEY, queryStateJsonObjectParser) ?? NO_FILTER;
     const viewTypeInUrl = useQueryState<string>(VIEW_TYPE_QUERY_KEY);
     const pageNumbers = useQueryState<TaskBoardPageNumbers>(PAGE_NUMBERS_QUERY_KEY, queryStateJsonObjectParser) ?? FIRST_PAGES;
-    const viewType = viewTypeFrom(viewTypeInUrl) ?? readStoredViewType(teamId) ?? DEFAULT_VIEW_TYPE;
+    const viewType = viewTypeFrom(viewTypeInUrl) ?? readStoredViewType(projectId) ?? DEFAULT_VIEW_TYPE;
 
     const changeFilter = (nextFilter: TaskBoardQuickFilter) => {
         const filterValue = isTaskBoardQuickFilterEmpty(nextFilter) ? undefined : queryStateObjectToJsonStringConverter(nextFilter);
@@ -44,8 +44,8 @@ export const useTaskBoardDisplayState = (teamId?: string) => {
     };
 
     const changeViewType = (nextViewType: TaskBoardViewType) => {
-        if (teamId) {
-            localStorage.setItem(viewTypeStorageKeyOf(teamId), nextViewType);
+        if (projectId) {
+            localStorage.setItem(viewTypeStorageKeyOf(projectId), nextViewType);
         }
         setQueryState(VIEW_TYPE_QUERY_KEY, nextViewType);
     };

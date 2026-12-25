@@ -1,6 +1,6 @@
 package co.jinear.core.model.vo.workspace;
 
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import lombok.Getter;
@@ -21,7 +21,7 @@ public class WorkspaceActivityFilterVo {
     private int page = 0;
     private int size = FILTER_PAGE_SIZE;
     private String workspaceId;
-    private Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap;
+    private Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap;
     private List<String> taskIds;
     private List<String> ownerIds;
     private List<String> assigneeIds;

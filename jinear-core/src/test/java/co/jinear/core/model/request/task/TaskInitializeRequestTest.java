@@ -59,7 +59,7 @@ class TaskInitializeRequestTest extends BaseTest {
     private TaskInitializeRequest buildRequest() {
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId("workspace-1");
-        request.setTeamId("team-1");
+        request.setProjectId("project-1");
         request.setTitle("Release");
         return request;
     }

@@ -29,11 +29,11 @@ public class ListTaskBoardsTool implements McpTool {
     public McpToolDefinition definition() {
         return McpToolDefinitionBuilder
                 .named("list_task_boards")
-                .title("List a team's boards")
-                .description("Lists the boards belonging to a team, newest first. "
+                .title("List a project's boards")
+                .description("Lists the boards belonging to a project, newest first. "
                              + "A board groups tasks for a sprint, a release or any other batch of work.")
                 .input(McpSchemaGenerator.forInput(McpListTaskBoardsInput.class))
-                .output(McpSchemaGenerator.page(McpBoardView.class, "Boards in this team."))
+                .output(McpSchemaGenerator.page(McpBoardView.class, "Boards in this project."))
                 .readOnly()
                 .scopes(OauthScope.TASKS_READ)
                 .build();
@@ -44,7 +44,7 @@ public class ListTaskBoardsTool implements McpTool {
         McpListTaskBoardsInput input = args.bind(McpListTaskBoardsInput.class);
         context.setWorkspaceId(input.getWorkspaceId());
         PageDto<TaskBoardDto> page = taskBoardListingManager
-                .retrieveAllByProject(input.getWorkspaceId(), input.getTeamId(), args.page())
+                .retrieveAllByProject(input.getWorkspaceId(), input.getProjectId(), args.page())
                 .getTaskListDetailedDtoPageDto();
         return McpToolResult.of(McpPageView.of(page, mcpViewConverter::board));
     }

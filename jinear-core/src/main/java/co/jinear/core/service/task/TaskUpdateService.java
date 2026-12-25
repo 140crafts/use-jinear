@@ -2,10 +2,10 @@ package co.jinear.core.service.task;
 
 import co.jinear.core.converter.task.TaskDtoConverter;
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
@@ -87,7 +87,7 @@ public class TaskUpdateService {
     @Transactional
     public UpdateTaskWorkflowDto updateTaskWorkflow(String taskId, String workflowStatusId) {
         log.info("Update task workflow status has started for taskId: {}, workflowStatusId: {}", taskId, workflowStatusId);
-        TeamWorkflowStatusDto workflowStatus = workflowStatusRetrieveService.retrieve(workflowStatusId);
+        ProjectWorkflowStatusDto workflowStatus = workflowStatusRetrieveService.retrieve(workflowStatusId);
         String remindersPassiveId = cancelRemindersIfStatusRemovesThem(workflowStatus, taskId);
         Task task = taskRetrieveService.retrieveEntity(taskId);
         task.setWorkflowStatusId(workflowStatusId);
@@ -137,7 +137,7 @@ public class TaskUpdateService {
         return taskDtoConverter.map(saved);
     }
 
-    private String cancelRemindersIfStatusRemovesThem(TeamWorkflowStatusDto workflowStatus, String taskId) {
+    private String cancelRemindersIfStatusRemovesThem(ProjectWorkflowStatusDto workflowStatus, String taskId) {
         if (REMOVES_REMINDERS_ON_THESE_STATUSES.contains(workflowStatus.getWorkflowStateGroup())) {
             return taskReminderOperationService.passivizeAllWithRelatedTask(taskId);
         }

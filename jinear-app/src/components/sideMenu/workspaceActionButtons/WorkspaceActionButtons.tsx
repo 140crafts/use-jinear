@@ -6,11 +6,11 @@ import useTranslation from "@/locals/useTranslation";
 import {popNewTaskModal} from "@/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import type {WorkspaceDto} from "@/be/jinear-core";
-import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastSelectedTeamOrFirstTeam";
+import {useWorkspaceLastSelectedProjectOrFirstProject} from "@/hooks/useWorkspaceLastSelectedProjectOrFirstProject";
 import MenuGroupTitle from "@/components/sideMenu/menuGroupTitle/MenuGroupTitle";
 import Logger from "@/util/logger";
 import {useLocation, useSearchParams} from "react-router-dom";
-import {useActiveTeamsOfAccountInWorkspace} from "@/hooks/useActiveTeamsOfAccountInWorkspace";
+import {useActiveProjectsOfAccountInWorkspace} from "@/hooks/useActiveProjectsOfAccountInWorkspace";
 import {
     allTasksPath,
     allTasksPathWithUndoneFilter,
@@ -28,7 +28,7 @@ const logger = Logger("WorkspaceActionButtons");
 const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspace}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
-    const team = useWorkspaceLastSelectedTeamOrFirstTeam(workspace.workspaceId);
+    const project = useWorkspaceLastSelectedProjectOrFirstProject(workspace.workspaceId);
     const {pathname} = useLocation();
     const [searchParams] = useSearchParams();
     const currentAccountId = useTypedSelector(selectCurrentAccountId);
@@ -39,12 +39,12 @@ const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspac
     const isAllTasksPageOpen = pathname?.indexOf(allTasksPathOfWorkspace) != -1;
     const isAssignmentsViewOpen = isAllTasksPageOpen &&
         isOnlyAssigneeTheAccount(queryStateArrayParser<string[]>(searchParams.get("assigneeIds") ?? undefined), currentAccountId);
-    const activeTeamsOfAccount = useActiveTeamsOfAccountInWorkspace(workspace.workspaceId);
-    const accountHasMoreThanOneTeam = activeTeamsOfAccount != null && activeTeamsOfAccount.length > 1;
+    const activeProjectsOfAccount = useActiveProjectsOfAccountInWorkspace(workspace.workspaceId);
+    const accountHasMoreThanOneProject = activeProjectsOfAccount != null && activeProjectsOfAccount.length > 1;
 
     const _popNewTaskModal = () => {
-        if (workspace && team) {
-            dispatch(popNewTaskModal({visible: true, workspace, team}));
+        if (workspace && project) {
+            dispatch(popNewTaskModal({visible: true, workspace, project}));
         }
     };
 
@@ -59,7 +59,7 @@ const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspac
                     className={styles.newTaskButton}
                     onClick={_popNewTaskModal}
                     shortcut="newTask"
-                    disabled={!workspace || !team}
+                    disabled={!workspace || !project}
                 >
                     <LuSquarePen/>
                     <b>{t("sideMenuNewTask")}</b>
@@ -85,7 +85,7 @@ const WorkspaceActionButtons: React.FC<WorkspaceActionButtonsProps> = ({workspac
                     {t("mainFeaturesMenuLabelAssignedToMe")}
                 </Button>
 
-                {accountHasMoreThanOneTeam && (
+                {accountHasMoreThanOneProject && (
                     <Button
                         className={styles.button}
                         href={allTasksPathWithUndoneFilter(workspace.username)}

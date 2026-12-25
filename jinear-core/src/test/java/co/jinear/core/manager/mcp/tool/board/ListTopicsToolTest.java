@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 
 class ListTopicsToolTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private TopicListingManager topicListingManager;
@@ -53,18 +53,18 @@ class ListTopicsToolTest extends BaseTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void should_list_team_topics_of_the_first_page_when_no_page_is_given() {
+    void should_list_project_topics_of_the_first_page_when_no_page_is_given() {
         TopicDto topicDto = new TopicDto();
         topicDto.setTopicId("topic-1");
-        topicDto.setTeamId(TEAM_ID);
+        topicDto.setProjectId(PROJECT_ID);
         topicDto.setName("Bug");
         topicDto.setTag("bug");
         TopicListingResponse response = new TopicListingResponse();
         response.setTopicDtoPage(new PageDto<>(new PageImpl<>(List.of(topicDto))));
-        when(topicListingManager.retrieveProjectTopics(TEAM_ID, 0)).thenReturn(response);
+        when(topicListingManager.retrieveProjectTopics(PROJECT_ID, 0)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"teamId":"team-1"}
+                {"projectId":"project-1"}
                 """);
 
         McpToolResult result = listTopicsTool.call(context, arguments);
@@ -76,14 +76,14 @@ class ListTopicsToolTest extends BaseTest {
     }
 
     @Test
-    void should_throw_mcp_tool_exception_when_team_id_is_missing() {
+    void should_throw_mcp_tool_exception_when_project_id_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("{}");
 
         assertThatThrownBy(() -> listTopicsTool.call(context, arguments))
                 .isInstanceOfSatisfying(McpToolException.class, exception -> {
                     assertThat(exception.getMessage()).isEqualTo("mcp.error.argument.constraint");
-                    assertThat(exception.getArguments()[0]).isEqualTo("teamId");
+                    assertThat(exception.getArguments()[0]).isEqualTo("projectId");
                 });
 
         verifyNoInteractions(topicListingManager);

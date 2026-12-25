@@ -3,15 +3,15 @@ package co.jinear.core.manager.project;
 import co.jinear.core.converter.project.ProjectMemberConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.PageDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
-import co.jinear.core.model.request.team.AddTeamMemberRequest;
+import co.jinear.core.model.request.project.AddProjectMemberRequest;
 import co.jinear.core.model.response.BaseResponse;
-import co.jinear.core.model.response.team.TeamMemberListingResponse;
-import co.jinear.core.model.response.team.TeamMembershipsResponse;
+import co.jinear.core.model.response.project.ProjectMemberListingResponse;
+import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
@@ -47,111 +47,111 @@ public class ProjectMemberManager {
     private final PassiveService passiveService;
     private final ProjectMemberActivityService projectMemberActivityService;
 
-    public BaseResponse addProjectMember(AddTeamMemberRequest addTeamMemberRequest) {
+    public BaseResponse addProjectMember(AddProjectMemberRequest addProjectMemberRequest) {
         String accountId = sessionInfoService.currentAccountId();
         String sessionId = sessionInfoService.currentAccountSessionId();
-        TeamDto teamDto = projectRetrieveService.retrieveProject(addTeamMemberRequest.getTeamId());
-        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, teamDto.getWorkspaceId(), teamDto.getTeamId());
-        validateProjectExistenceAndState(teamDto.getWorkspaceId(), addTeamMemberRequest);
-        ProjectMemberAddVo projectMemberAddVo = projectMemberConverter.map(addTeamMemberRequest);
-        TeamMemberDto teamMemberDto = projectMemberService.addProjectMember(projectMemberAddVo);
-        projectMemberActivityService.initializeProjectMemberAddedActivity(accountId, sessionId, teamMemberDto);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(addProjectMemberRequest.getProjectId());
+        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, projectDto.getWorkspaceId(), projectDto.getProjectId());
+        validateProjectExistenceAndState(projectDto.getWorkspaceId(), addProjectMemberRequest);
+        ProjectMemberAddVo projectMemberAddVo = projectMemberConverter.map(addProjectMemberRequest);
+        ProjectMemberDto projectMemberDto = projectMemberService.addProjectMember(projectMemberAddVo);
+        projectMemberActivityService.initializeProjectMemberAddedActivity(accountId, sessionId, projectMemberDto);
         return new BaseResponse();
     }
 
-    public BaseResponse kickProjectMember(String teamMemberId) {
+    public BaseResponse kickProjectMember(String projectMemberId) {
         String accountId = sessionInfoService.currentAccountId();
         String sessionId = sessionInfoService.currentAccountSessionId();
-        TeamMemberDto teamMemberDto = projectMemberRetrieveService.retrieve(teamMemberId);
-        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, teamMemberDto.getWorkspaceId(), teamMemberDto.getTeamId());
+        ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieve(projectMemberId);
+        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, projectMemberDto.getWorkspaceId(), projectMemberDto.getProjectId());
         log.info("Kick project member has started. currentAccountId: {}", accountId);
-        String passiveId = projectMemberService.removeProjectMember(teamMemberId);
+        String passiveId = projectMemberService.removeProjectMember(projectMemberId);
         passiveService.assignOwnership(passiveId, accountId);
-        projectMemberActivityService.initializeProjectMemberRemovedActivity(accountId, sessionId, teamMemberDto);
+        projectMemberActivityService.initializeProjectMemberRemovedActivity(accountId, sessionId, projectMemberDto);
         return new BaseResponse();
     }
 
-    public BaseResponse joinProject(String teamId) {
+    public BaseResponse joinProject(String projectId) {
         String accountId = sessionInfoService.currentAccountId();
         String sessionId = sessionInfoService.currentAccountSessionId();
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        workspaceValidator.validateHasAccess(accountId, teamDto.getWorkspaceId());
-        validateJoinMethodAndAccess(accountId, teamDto);
-        ProjectMemberAddVo projectMemberAddVo = ProjectMemberAddVo.builder().teamId(teamId).accountId(accountId).role(ProjectMemberRoleType.MEMBER).build();
-        TeamMemberDto teamMemberDto = projectMemberService.addProjectMember(projectMemberAddVo);
-        projectMemberActivityService.initializeProjectMemberJoinedActivity(accountId, sessionId, teamMemberDto);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        workspaceValidator.validateHasAccess(accountId, projectDto.getWorkspaceId());
+        validateJoinMethodAndAccess(accountId, projectDto);
+        ProjectMemberAddVo projectMemberAddVo = ProjectMemberAddVo.builder().projectId(projectId).accountId(accountId).role(ProjectMemberRoleType.MEMBER).build();
+        ProjectMemberDto projectMemberDto = projectMemberService.addProjectMember(projectMemberAddVo);
+        projectMemberActivityService.initializeProjectMemberJoinedActivity(accountId, sessionId, projectMemberDto);
         return new BaseResponse();
     }
 
-    public BaseResponse leaveProject(String teamId) {
+    public BaseResponse leaveProject(String projectId) {
         String accountId = sessionInfoService.currentAccountId();
         String sessionId = sessionInfoService.currentAccountSessionId();
-        TeamMemberDto teamMemberDto = projectMemberRetrieveService.retrieve(accountId, teamId);
+        ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieve(accountId, projectId);
         log.info("Leave project has started. currentAccountId: {}", accountId);
-        String passiveId = projectMemberService.removeProjectMember(teamMemberDto.getTeamMemberId());
+        String passiveId = projectMemberService.removeProjectMember(projectMemberDto.getProjectMemberId());
         passiveService.assignOwnership(passiveId, accountId);
-        projectMemberActivityService.initializeProjectMemberLeftActivity(accountId, sessionId, teamMemberDto);
+        projectMemberActivityService.initializeProjectMemberLeftActivity(accountId, sessionId, projectMemberDto);
         return new BaseResponse();
     }
 
-    public TeamMemberListingResponse retrieveProjectMembers(String teamId, int page) {
+    public ProjectMemberListingResponse retrieveProjectMembers(String projectId, int page) {
         String accountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(accountId, teamId);
-        log.info("Retrieve project members has started. teamId: {}, page: {}, accountId: {}", teamId, page, accountId);
-        Page<TeamMemberDto> teamMemberDtoPage = projectMemberListingService.retrieveProjectMembers(teamId, page);
-        return mapToResponse(teamMemberDtoPage);
+        projectAccessValidator.validateProjectAccess(accountId, projectId);
+        log.info("Retrieve project members has started. projectId: {}, page: {}, accountId: {}", projectId, page, accountId);
+        Page<ProjectMemberDto> projectMemberDtoPage = projectMemberListingService.retrieveProjectMembers(projectId, page);
+        return mapToResponse(projectMemberDtoPage);
     }
 
-    public TeamMemberListingResponse retrieveMembersOfProjectInWorkspace(String workspaceId, String teamId, int page) {
+    public ProjectMemberListingResponse retrieveMembersOfProjectInWorkspace(String workspaceId, String projectId, int page) {
         String accountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(accountId, workspaceId, teamId);
-        log.info("Retrieve members of project in workspace has started. workspaceId: {}, teamId: {}, page: {}, accountId: {}", workspaceId, teamId, page, accountId);
-        Page<TeamMemberDto> membersOfProject = projectMemberListingService.retrieveMembersOfProjectsInProjectAndUsernameOrder(workspaceId, List.of(teamId), page);
+        projectAccessValidator.validateProjectAccess(accountId, workspaceId, projectId);
+        log.info("Retrieve members of project in workspace has started. workspaceId: {}, projectId: {}, page: {}, accountId: {}", workspaceId, projectId, page, accountId);
+        Page<ProjectMemberDto> membersOfProject = projectMemberListingService.retrieveMembersOfProjectsInProjectAndUsernameOrder(workspaceId, List.of(projectId), page);
         return mapToResponse(membersOfProject);
     }
 
-    public TeamMemberListingResponse retrieveMembersOfEveryProjectOfCurrentAccountInWorkspace(String workspaceId, int page) {
+    public ProjectMemberListingResponse retrieveMembersOfEveryProjectOfCurrentAccountInWorkspace(String workspaceId, int page) {
         String accountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(accountId, workspaceId);
         log.info("Retrieve members of every project of current account in workspace has started. workspaceId: {}, page: {}, accountId: {}", workspaceId, page, accountId);
-        List<String> teamIdsOfCurrentAccount = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId)
+        List<String> projectIdsOfCurrentAccount = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId)
                 .stream()
-                .map(TeamMemberDto::getTeamId)
+                .map(ProjectMemberDto::getProjectId)
                 .toList();
-        Page<TeamMemberDto> membersOfProjects = projectMemberListingService.retrieveMembersOfProjectsInProjectAndUsernameOrder(workspaceId, teamIdsOfCurrentAccount, page);
+        Page<ProjectMemberDto> membersOfProjects = projectMemberListingService.retrieveMembersOfProjectsInProjectAndUsernameOrder(workspaceId, projectIdsOfCurrentAccount, page);
         return mapToResponse(membersOfProjects);
     }
 
-    public TeamMembershipsResponse retrieveMemberships(String workspaceId) {
+    public ProjectMembershipsResponse retrieveMemberships(String workspaceId) {
         String accountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(accountId, workspaceId);
         log.info("Retrieve memberships has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
-        List<TeamMemberDto> teamMemberDtos = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId);
-        return mapResponse(teamMemberDtos);
+        List<ProjectMemberDto> projectMemberDtos = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId);
+        return mapResponse(projectMemberDtos);
     }
 
-    private void validateProjectExistenceAndState(String workspaceId, AddTeamMemberRequest addTeamMemberRequest) {
-        boolean existsAndActive = projectRetrieveService.checkProjectExistenceWithState(workspaceId, addTeamMemberRequest.getTeamId(), ProjectStateType.ACTIVE);
+    private void validateProjectExistenceAndState(String workspaceId, AddProjectMemberRequest addProjectMemberRequest) {
+        boolean existsAndActive = projectRetrieveService.checkProjectExistenceWithState(workspaceId, addProjectMemberRequest.getProjectId(), ProjectStateType.ACTIVE);
         if (Boolean.FALSE.equals(existsAndActive)) {
             throw new BusinessException();
         }
     }
 
-    private TeamMembershipsResponse mapResponse(List<TeamMemberDto> teamMemberDtos) {
-        TeamMembershipsResponse teamMembershipsResponse = new TeamMembershipsResponse();
-        teamMembershipsResponse.setTeamMemberDtoList(teamMemberDtos);
-        return teamMembershipsResponse;
+    private ProjectMembershipsResponse mapResponse(List<ProjectMemberDto> projectMemberDtos) {
+        ProjectMembershipsResponse projectMembershipsResponse = new ProjectMembershipsResponse();
+        projectMembershipsResponse.setProjectMemberDtoList(projectMemberDtos);
+        return projectMembershipsResponse;
     }
 
-    private TeamMemberListingResponse mapToResponse(Page<TeamMemberDto> teamMemberDtoPage) {
-        TeamMemberListingResponse teamMemberListingResponse = new TeamMemberListingResponse();
-        teamMemberListingResponse.setTeamMemberDtoList(new PageDto<>(teamMemberDtoPage));
-        return teamMemberListingResponse;
+    private ProjectMemberListingResponse mapToResponse(Page<ProjectMemberDto> projectMemberDtoPage) {
+        ProjectMemberListingResponse projectMemberListingResponse = new ProjectMemberListingResponse();
+        projectMemberListingResponse.setProjectMemberDtoList(new PageDto<>(projectMemberDtoPage));
+        return projectMemberListingResponse;
     }
 
-    private void validateJoinMethodAndAccess(String accountId, TeamDto teamDto) {
-        if (FROM_PROJECT_ADMIN.equals(teamDto.getJoinMethod())) {
-            workspaceValidator.validateWorkspaceRoles(accountId, teamDto.getWorkspaceId(), List.of(WorkspaceAccountRoleType.ADMIN, WorkspaceAccountRoleType.OWNER));
+    private void validateJoinMethodAndAccess(String accountId, ProjectDto projectDto) {
+        if (FROM_PROJECT_ADMIN.equals(projectDto.getJoinMethod())) {
+            workspaceValidator.validateWorkspaceRoles(accountId, projectDto.getWorkspaceId(), List.of(WorkspaceAccountRoleType.ADMIN, WorkspaceAccountRoleType.OWNER));
         }
     }
 }

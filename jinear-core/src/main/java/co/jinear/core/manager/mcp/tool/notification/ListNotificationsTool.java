@@ -35,7 +35,7 @@ public class ListNotificationsTool implements McpTool {
                 .title("List notifications")
                 .description("Lists the signed in account's notifications in a workspace, newest first: assignments, comments, "
                              + "status changes and reminders on tasks the account follows, and mentions of the account. "
-                             + "Like opening the inbox in the Jinear app, this marks the listed workspace's or team's notifications as read. "
+                             + "Like opening the inbox in the Jinear app, this marks the listed workspace's or project's notifications as read. "
                              + "Use get_unread_notification_count to check for new ones without reading them.")
                 .input(McpSchemaGenerator.forInput(McpListNotificationsInput.class))
                 .output(McpSchemaGenerator.page(McpNotificationView.class, "Notifications, newest first."))
@@ -57,9 +57,9 @@ public class ListNotificationsTool implements McpTool {
     }
 
     private NotificationEventListingResponse retrieve(McpListNotificationsInput input, int page) {
-        if (Objects.isNull(input.getTeamId())) {
+        if (Objects.isNull(input.getProjectId())) {
             return notificationEventListingManager.retrieveNotifications(input.getWorkspaceId(), page);
         }
-        return notificationEventListingManager.retrieveProjectNotifications(input.getWorkspaceId(), input.getTeamId(), page);
+        return notificationEventListingManager.retrieveProjectNotifications(input.getWorkspaceId(), input.getProjectId(), page);
     }
 }

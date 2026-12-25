@@ -491,7 +491,7 @@ prompt_configuration() {
     echo ""
     echo -e "  ${BOLD}Instance Management (Optional)${NC}"
     echo -e "  ${INFO} Creates an instance admin account that can open the /admin panel"
-    echo -e "  ${INFO} to manage workspaces, teams, accounts and instance flags."
+    echo -e "  ${INFO} to manage workspaces, projects, accounts and instance flags."
     local configure_management=$(prompt_input "  Enable instance management now? [y/N]" "")
 
     if [[ $configure_management =~ ^[Yy]$ ]]; then

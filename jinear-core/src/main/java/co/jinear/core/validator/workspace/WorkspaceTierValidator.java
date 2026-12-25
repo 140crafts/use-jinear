@@ -2,7 +2,7 @@ package co.jinear.core.validator.workspace;
 
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.workspace.WorkspaceExceedsTierLimitsException;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.material.MaterialAccessType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
@@ -81,10 +81,10 @@ public class WorkspaceTierValidator {
         }
     }
 
-    public void validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(String teamId) {
-        log.info("Validate project's workspace has advanced project task visibility access has started. teamId: {}", teamId);
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(teamDto.getWorkspaceId());
+    public void validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(String projectId) {
+        log.info("Validate project's workspace has advanced project task visibility access has started. projectId: {}", projectId);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(projectDto.getWorkspaceId());
     }
 
     public void validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(String workspaceId) {

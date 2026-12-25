@@ -19,23 +19,23 @@ public class TaskCustomFieldAccessValidator {
     private final ProjectAccessValidator projectAccessValidator;
 
     public void validateCanChangeFieldDefinition(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
-        validateCanChangeFieldDefinition(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getTeamId());
+        validateCanChangeFieldDefinition(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getProjectId());
     }
 
-    public void validateCanChangeFieldDefinition(String accountId, String workspaceId, String teamIdOrNullForWorkspaceFields) {
-        if (Objects.isNull(teamIdOrNullForWorkspaceFields)) {
+    public void validateCanChangeFieldDefinition(String accountId, String workspaceId, String projectIdOrNullForWorkspaceFields) {
+        if (Objects.isNull(projectIdOrNullForWorkspaceFields)) {
             workspaceValidator.validateHasAdminAccess(accountId, workspaceId);
             return;
         }
-        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, workspaceId, teamIdOrNullForWorkspaceFields);
+        projectAccessValidator.validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, workspaceId, projectIdOrNullForWorkspaceFields);
     }
 
     public void validateCanReadField(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
-        if (Objects.isNull(taskCustomFieldDto.getTeamId())) {
+        if (Objects.isNull(taskCustomFieldDto.getProjectId())) {
             workspaceValidator.validateHasAccess(accountId, taskCustomFieldDto.getWorkspaceId());
             return;
         }
-        projectAccessValidator.validateProjectAccess(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(accountId, taskCustomFieldDto.getWorkspaceId(), taskCustomFieldDto.getProjectId());
     }
 
     public void validateCanAddOption(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
@@ -51,10 +51,10 @@ public class TaskCustomFieldAccessValidator {
 
     private boolean canChangeFieldDefinition(String accountId, TaskCustomFieldDto taskCustomFieldDto) {
         String workspaceId = taskCustomFieldDto.getWorkspaceId();
-        String teamIdOrNullForWorkspaceField = taskCustomFieldDto.getTeamId();
-        if (Objects.isNull(teamIdOrNullForWorkspaceField)) {
+        String projectIdOrNullForWorkspaceField = taskCustomFieldDto.getProjectId();
+        if (Objects.isNull(projectIdOrNullForWorkspaceField)) {
             return workspaceValidator.isWorkspaceAdminOrOwner(accountId, workspaceId);
         }
-        return projectAccessValidator.checkProjectAdminAccess(accountId, workspaceId, teamIdOrNullForWorkspaceField);
+        return projectAccessValidator.checkProjectAdminAccess(accountId, workspaceId, projectIdOrNullForWorkspaceField);
     }
 }

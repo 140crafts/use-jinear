@@ -25,22 +25,22 @@ export const notificationEventApi = api.injectEndpoints({
             ],
         }),
         //
-        retrieveTeamNotifications: build.query<
+        retrieveProjectNotifications: build.query<
             NotificationEventListingResponse,
             {
                 workspaceId: string;
-                teamId: string;
+                projectId: string;
                 page: number;
             }
         >({
-            query: (req: { workspaceId: string; teamId: string; page: number }) => {
+            query: (req: { workspaceId: string; projectId: string; page: number }) => {
                 const page = req.page ? req.page : 0;
-                return `v1/notification/event/${req.workspaceId}/team/${req.teamId}?page=${page}`;
+                return `v1/notification/event/${req.workspaceId}/project/${req.projectId}?page=${page}`;
             },
             providesTags: (_result, _err, req) => [
                 {
-                    type: "v1/notification/event/{workspaceId}/team/{teamId}",
-                    id: `${req.workspaceId}-${req.teamId}-${req.page}`,
+                    type: "v1/notification/event/{workspaceId}/project/{projectId}",
+                    id: `${req.workspaceId}-${req.projectId}-${req.page}`,
                 },
             ],
         }),
@@ -65,7 +65,7 @@ export const notificationEventApi = api.injectEndpoints({
 
 export const {
     useRetrieveNotificationsQuery,
-    useRetrieveTeamNotificationsQuery,
+    useRetrieveProjectNotificationsQuery,
     useRetrieveUnreadNotificationCountQuery
 } =
     notificationEventApi;

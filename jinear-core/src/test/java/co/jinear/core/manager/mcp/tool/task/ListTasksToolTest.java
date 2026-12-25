@@ -121,7 +121,7 @@ class ListTasksToolTest extends BaseTest {
         when(taskListingManager.filterTasks(any(TaskFilterRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","taskBoardIds":["b"],"topicIds":["t"],"ownerIds":["o"],"excludingTeamIds":["x"],"sort":"TASK_BOARD_ORDER"}
+                {"workspaceId":"w","taskBoardIds":["b"],"topicIds":["t"],"ownerIds":["o"],"excludingProjectIds":["x"],"sort":"TASK_BOARD_ORDER"}
                 """);
 
         listTasksTool.call(context, arguments);
@@ -130,7 +130,7 @@ class ListTasksToolTest extends BaseTest {
         assertThat(request.getTaskboardIds()).containsExactly("b");
         assertThat(request.getTopicIds()).containsExactly("t");
         assertThat(request.getOwnerIds()).containsExactly("o");
-        assertThat(request.getExcludingTeamIdList()).containsExactly("x");
+        assertThat(request.getExcludingProjectIdList()).containsExactly("x");
         assertThat(request.getSort()).isEqualTo(FilterSort.TASK_BOARD_ORDER);
     }
 
@@ -164,14 +164,14 @@ class ListTasksToolTest extends BaseTest {
         when(taskListingManager.filterTasks(any(TaskFilterRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","teamIds":["team-1"],"assigneeIds":["a"],"collaboratorIds":["c"],"workflowStatusIds":["s"],
+                {"workspaceId":"w","projectIds":["project-1"],"assigneeIds":["a"],"collaboratorIds":["c"],"workflowStatusIds":["s"],
                  "stateGroups":["STARTED"],"from":"2026-12-01","to":"2026-12-31T23:00:00Z","page":2,"pageSize":50,"topicIds":[]}
                 """);
 
         McpToolResult result = listTasksTool.call(context, arguments);
 
         TaskFilterRequest request = sentRequest();
-        assertThat(request.getTeamIdList()).containsExactly("team-1");
+        assertThat(request.getProjectIdList()).containsExactly("project-1");
         assertThat(request.getAssigneeIds()).containsExactly("a");
         assertThat(request.getCollaboratorIds()).containsExactly("c");
         assertThat(request.getWorkflowStatusIdList()).containsExactly("s");

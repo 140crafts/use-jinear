@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TaskMentionIT extends BaseIT {
 
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
-    private static final String TEAM_MEMBER_ACCOUNT_ID = "01mentionedteammember00000";
-    private static final String WORKSPACE_MEMBER_OUTSIDE_TEAM_ACCOUNT_ID = "01mentionedoutsideteam0000";
+    private static final String PROJECT_MEMBER_ACCOUNT_ID = "01mentionedprojectmember00";
+    private static final String WORKSPACE_MEMBER_OUTSIDE_PROJECT_ACCOUNT_ID = "01mentionedoutsideproject0";
     private static final String TASK_ID = "it-task-first";
     private static final int NOTIFIED = 0;
     private static final int NO_ACCESS = 1;
@@ -30,11 +30,11 @@ class TaskMentionIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_notify_a_team_member_mentioned_in_a_comment() {
-        addComment("<p>Hi " + mentionOf(TEAM_MEMBER_ACCOUNT_ID) + "</p>");
+    void should_notify_a_project_member_mentioned_in_a_comment() {
+        addComment("<p>Hi " + mentionOf(PROJECT_MEMBER_ACCOUNT_ID) + "</p>");
 
-        List<Map<String, Object>> notifications = retrieveNotifications(TEAM_MEMBER_ACCOUNT_ID);
-        List<Integer> states = retrieveMentionStates(TEAM_MEMBER_ACCOUNT_ID);
+        List<Map<String, Object>> notifications = retrieveNotifications(PROJECT_MEMBER_ACCOUNT_ID);
+        List<Integer> states = retrieveMentionStates(PROJECT_MEMBER_ACCOUNT_ID);
         assertThat(notifications).hasSize(1);
         assertThat(notifications.getFirst()).containsEntry("title", "owner mentioned you in a comment");
         assertThat(notifications.getFirst()).containsEntry("type", 25);
@@ -43,11 +43,11 @@ class TaskMentionIT extends BaseIT {
     }
 
     @Test
-    void should_save_but_not_notify_a_workspace_member_who_is_not_in_the_team() {
-        addComment("<p>Hi " + mentionOf(WORKSPACE_MEMBER_OUTSIDE_TEAM_ACCOUNT_ID) + "</p>");
+    void should_save_but_not_notify_a_workspace_member_who_is_not_in_the_project() {
+        addComment("<p>Hi " + mentionOf(WORKSPACE_MEMBER_OUTSIDE_PROJECT_ACCOUNT_ID) + "</p>");
 
-        List<Map<String, Object>> notifications = retrieveNotifications(WORKSPACE_MEMBER_OUTSIDE_TEAM_ACCOUNT_ID);
-        List<Integer> states = retrieveMentionStates(WORKSPACE_MEMBER_OUTSIDE_TEAM_ACCOUNT_ID);
+        List<Map<String, Object>> notifications = retrieveNotifications(WORKSPACE_MEMBER_OUTSIDE_PROJECT_ACCOUNT_ID);
+        List<Integer> states = retrieveMentionStates(WORKSPACE_MEMBER_OUTSIDE_PROJECT_ACCOUNT_ID);
         assertThat(notifications).isEmpty();
         assertThat(states).containsExactly(NO_ACCESS);
     }
@@ -55,14 +55,14 @@ class TaskMentionIT extends BaseIT {
     @Test
     void should_notify_again_only_when_a_description_edit_adds_a_mention() {
         dropUniqueConstraintThatOnlyTheTestDatabaseHas();
-        String mention = mentionOf(TEAM_MEMBER_ACCOUNT_ID);
+        String mention = mentionOf(PROJECT_MEMBER_ACCOUNT_ID);
 
         updateDescription("<p>Ask " + mention + "</p>");
-        List<Map<String, Object>> afterFirstMention = retrieveNotifications(TEAM_MEMBER_ACCOUNT_ID);
+        List<Map<String, Object>> afterFirstMention = retrieveNotifications(PROJECT_MEMBER_ACCOUNT_ID);
         updateDescription("<p>Ask, " + mention + "</p>");
-        List<Map<String, Object>> afterCommaIsAdded = retrieveNotifications(TEAM_MEMBER_ACCOUNT_ID);
+        List<Map<String, Object>> afterCommaIsAdded = retrieveNotifications(PROJECT_MEMBER_ACCOUNT_ID);
         updateDescription("<p>Ask, " + mention + "</p><p>Then " + mention + "</p>");
-        List<Map<String, Object>> afterSecondMention = retrieveNotifications(TEAM_MEMBER_ACCOUNT_ID);
+        List<Map<String, Object>> afterSecondMention = retrieveNotifications(PROJECT_MEMBER_ACCOUNT_ID);
 
         assertThat(afterFirstMention).hasSize(1);
         assertThat(afterFirstMention.getFirst()).containsEntry("title", "owner mentioned you in a task description");
@@ -72,12 +72,12 @@ class TaskMentionIT extends BaseIT {
     }
 
     @Test
-    void should_notify_a_team_member_mentioned_in_the_description_of_a_new_task() {
+    void should_notify_a_project_member_mentioned_in_the_description_of_a_new_task() {
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId("it-workspace");
-        request.setTeamId("it-team");
+        request.setProjectId("it-project");
         request.setTitle("Plan the launch");
-        request.setDescription("<p>With " + mentionOf(TEAM_MEMBER_ACCOUNT_ID) + "</p>");
+        request.setDescription("<p>With " + mentionOf(PROJECT_MEMBER_ACCOUNT_ID) + "</p>");
 
         HttpStatus status = HttpStatus.valueOf(restTestClient.post()
                 .uri("/v1/task")
@@ -89,7 +89,7 @@ class TaskMentionIT extends BaseIT {
                 .getStatus()
                 .value());
 
-        List<Map<String, Object>> notifications = retrieveNotifications(TEAM_MEMBER_ACCOUNT_ID);
+        List<Map<String, Object>> notifications = retrieveNotifications(PROJECT_MEMBER_ACCOUNT_ID);
         assertThat(status).isEqualTo(HttpStatus.CREATED);
         assertThat(notifications).hasSize(1);
         assertThat(notifications.getFirst()).containsEntry("text", "[jit-" + retrieveTaskNumber("Plan the launch") + "] Plan the launch");

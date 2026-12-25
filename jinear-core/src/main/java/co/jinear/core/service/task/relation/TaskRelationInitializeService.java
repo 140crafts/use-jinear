@@ -40,7 +40,7 @@ public class TaskRelationInitializeService {
         WorkspaceActivityCreateVo vo = WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskRelationInitializeVo.getWorkspaceId())
-                .teamId(taskRelationInitializeVo.getTeamId())
+                .projectId(taskRelationInitializeVo.getProjectId())
                 .taskId(taskRelationInitializeVo.getTaskId())
                 .performedBy(taskRelationInitializeVo.getPerformedBy())
                 .performedBySessionId(taskRelationInitializeVo.getPerformedBySessionId())
@@ -50,7 +50,7 @@ public class TaskRelationInitializeService {
         WorkspaceActivityCreateVo vo2 = WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskRelationInitializeVo.getWorkspaceId())
-                .teamId(taskRelationInitializeVo.getTeamId())
+                .projectId(taskRelationInitializeVo.getProjectId())
                 .taskId(taskRelationInitializeVo.getRelatedTaskId())
                 .performedBy(taskRelationInitializeVo.getPerformedBy())
                 .performedBySessionId(taskRelationInitializeVo.getPerformedBySessionId())

@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 class TaskBoardListingServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final int LIST_PAGE_SIZE = 15;
     private static final int SEARCH_PAGE_SIZE = 75;
 
@@ -37,13 +37,13 @@ class TaskBoardListingServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_boards_of_team_page_with_list_page_size() {
+    void should_retrieve_boards_of_project_page_with_list_page_size() {
         TaskBoard taskBoard = new TaskBoard();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
-        when(taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, PageRequest.of(2, LIST_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
+        when(taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_ID, PageRequest.of(2, LIST_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
         when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(taskBoardDto);
 
-        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoards(WORKSPACE_ID, TEAM_ID, 2);
+        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoards(WORKSPACE_ID, PROJECT_ID, 2);
 
         assertThat(result.getContent()).containsExactly(taskBoardDto);
     }
@@ -53,10 +53,10 @@ class TaskBoardListingServiceTest extends BaseTest {
         TaskBoard taskBoard = new TaskBoard();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         List<String> excluded = List.of("board-1");
-        when(taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(excluded, WORKSPACE_ID, TEAM_ID, PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
+        when(taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(excluded, WORKSPACE_ID, PROJECT_ID, PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
         when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(taskBoardDto);
 
-        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsExcludingSome(excluded, WORKSPACE_ID, TEAM_ID, 0);
+        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsExcludingSome(excluded, WORKSPACE_ID, PROJECT_ID, 0);
 
         assertThat(result.getContent()).containsExactly(taskBoardDto);
     }
@@ -74,13 +74,13 @@ class TaskBoardListingServiceTest extends BaseTest {
     }
 
     @Test
-    void should_wrap_name_in_wildcards_when_filtering_boards_of_team() {
+    void should_wrap_name_in_wildcards_when_filtering_boards_of_project() {
         TaskBoard taskBoard = new TaskBoard();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
-        when(taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, "%sprint%", PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
+        when(taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_ID, "%sprint%", PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
         when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(taskBoardDto);
 
-        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(WORKSPACE_ID, TEAM_ID, "sprint", 0);
+        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(WORKSPACE_ID, PROJECT_ID, "sprint", 0);
 
         assertThat(result.getContent()).containsExactly(taskBoardDto);
     }
@@ -90,21 +90,21 @@ class TaskBoardListingServiceTest extends BaseTest {
         TaskBoard taskBoard = new TaskBoard();
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         List<String> excluded = List.of("board-1", "board-2");
-        when(taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(excluded, WORKSPACE_ID, TEAM_ID, "%sprint%", PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
+        when(taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndProjectIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(excluded, WORKSPACE_ID, PROJECT_ID, "%sprint%", PageRequest.of(0, SEARCH_PAGE_SIZE))).thenReturn(new PageImpl<>(List.of(taskBoard)));
         when(taskBoardDtoConverter.convert(taskBoard)).thenReturn(taskBoardDto);
 
-        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsExcludingSomeAndFilterByName(excluded, WORKSPACE_ID, TEAM_ID, "sprint", 0);
+        Page<TaskBoardDto> result = taskBoardListingService.retrieveTaskBoardsExcludingSomeAndFilterByName(excluded, WORKSPACE_ID, PROJECT_ID, "sprint", 0);
 
         assertThat(result.getContent()).containsExactly(taskBoardDto);
     }
 
     @Test
-    void should_count_boards_of_teams_by_ids() {
-        List<String> teamIds = List.of("team-1", "team-2");
+    void should_count_boards_of_projects_by_ids() {
+        List<String> projectIds = List.of("project-1", "project-2");
         List<String> boardIds = List.of("board-1", "board-2", "board-3");
-        when(taskBoardRepository.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, teamIds, boardIds)).thenReturn(3L);
+        when(taskBoardRepository.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, projectIds, boardIds)).thenReturn(3L);
 
-        long result = taskBoardListingService.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, teamIds, boardIds);
+        long result = taskBoardListingService.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, projectIds, boardIds);
 
         assertThat(result).isEqualTo(3L);
     }

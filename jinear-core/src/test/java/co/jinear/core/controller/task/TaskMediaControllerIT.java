@@ -26,7 +26,7 @@ class TaskMediaControllerIT extends BaseIT {
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String TASK_ID = "it-media-task";
     private static final String OTHER_TASK_ID = "it-media-other-task";
     private static final String SPEC_MEDIA_ID = "it-media-spec";
@@ -78,9 +78,9 @@ class TaskMediaControllerIT extends BaseIT {
     }
 
     @Test
-    void should_list_completed_attachments_of_all_team_tasks_with_their_task() {
+    void should_list_completed_attachments_of_all_project_tasks_with_their_task() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TASK_MEDIA_BASE_URL + "/from-team/{teamId}?page=0", TEAM_ID)
+                .uri(TASK_MEDIA_BASE_URL + "/from-project/{projectId}?page=0", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -95,9 +95,9 @@ class TaskMediaControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_attachment_listing_when_account_is_not_team_member() {
+    void should_refuse_project_attachment_listing_when_account_is_not_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TASK_MEDIA_BASE_URL + "/from-team/{teamId}?page=0", TEAM_ID)
+                .uri(TASK_MEDIA_BASE_URL + "/from-project/{projectId}?page=0", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)

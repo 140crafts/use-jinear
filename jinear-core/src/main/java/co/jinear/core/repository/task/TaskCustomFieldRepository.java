@@ -12,17 +12,17 @@ public interface TaskCustomFieldRepository extends JpaRepository<TaskCustomField
 
     Optional<TaskCustomField> findByTaskCustomFieldIdAndPassiveIdIsNull(String taskCustomFieldId);
 
-    List<TaskCustomField> findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(String workspaceId);
+    List<TaskCustomField> findAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderAsc(String workspaceId);
 
-    List<TaskCustomField> findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(String workspaceId, String teamId);
+    List<TaskCustomField> findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderAsc(String workspaceId, String projectId);
 
-    Optional<TaskCustomField> findFirstByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderDesc(String workspaceId);
+    Optional<TaskCustomField> findFirstByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderDesc(String workspaceId);
 
-    Optional<TaskCustomField> findFirstByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderDesc(String workspaceId, String teamId);
+    Optional<TaskCustomField> findFirstByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderDesc(String workspaceId, String projectId);
 
-    long countAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNull(String workspaceId);
+    long countAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNull(String workspaceId);
 
-    long countAllByWorkspaceIdAndTeamIdAndPassiveIdIsNull(String workspaceId, String teamId);
+    long countAllByWorkspaceIdAndProjectIdAndPassiveIdIsNull(String workspaceId, String projectId);
 
     @Query("""
             select customField.taskCustomFieldId from TaskCustomField customField
@@ -37,9 +37,9 @@ public interface TaskCustomFieldRepository extends JpaRepository<TaskCustomField
             select customField.taskCustomFieldId from TaskCustomField customField
                 where
                     customField.workspaceId = :workspaceId and
-                    (customField.teamId is null or customField.teamId = :teamId) and
+                    (customField.projectId is null or customField.projectId = :projectId) and
                     customField.passiveId is null and
                     lower(customField.name) = lower(:name)
             """)
-    List<String> findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrTeamOwnFields(@Param("workspaceId") String workspaceId, @Param("teamId") String teamId, @Param("name") String name);
+    List<String> findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrProjectOwnFields(@Param("workspaceId") String workspaceId, @Param("projectId") String projectId, @Param("name") String name);
 }

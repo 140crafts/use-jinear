@@ -68,7 +68,7 @@ runCommand(async () => {
     const context: ClipContext = {demo, paths, api: await openClipApi(seedResult, demo.login), state: new Map()};
     try {
         for (const appearance of appearances) {
-            await openWithAppearance(demo, paths.team("product"), appearance.preferences);
+            await openWithAppearance(demo, paths.project("product"), appearance.preferences);
             for (const clip of selectedClips) {
                 await recordClipInAppearance(context, clip, appearance);
             }

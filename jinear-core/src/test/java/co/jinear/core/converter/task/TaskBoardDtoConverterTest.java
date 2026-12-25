@@ -33,7 +33,7 @@ class TaskBoardDtoConverterTest extends BaseTest {
         taskBoard.setPassiveId("passive-1");
         taskBoard.setTaskBoardId("board-1");
         taskBoard.setWorkspaceId("workspace-1");
-        taskBoard.setTeamId("team-1");
+        taskBoard.setProjectId("project-1");
         taskBoard.setOwnerId("owner-1");
         taskBoard.setTitle("Sprint");
         taskBoard.setDueDate(dueDate);
@@ -47,7 +47,7 @@ class TaskBoardDtoConverterTest extends BaseTest {
         assertThat(result.getPassiveId()).isEqualTo("passive-1");
         assertThat(result.getTaskBoardId()).isEqualTo("board-1");
         assertThat(result.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(result.getTeamId()).isEqualTo("team-1");
+        assertThat(result.getProjectId()).isEqualTo("project-1");
         assertThat(result.getOwnerId()).isEqualTo("owner-1");
         assertThat(result.getTitle()).isEqualTo("Sprint");
         assertThat(result.getDueDate()).isEqualTo(dueDate);

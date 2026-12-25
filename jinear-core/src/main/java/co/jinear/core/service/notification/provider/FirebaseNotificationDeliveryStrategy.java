@@ -64,8 +64,8 @@ public class FirebaseNotificationDeliveryStrategy implements NotificationDeliver
 
         Optional.of(notificationMessageVo)
                 .map(NotificationMessageVo::getData)
-                .map(NotificationMessageExternalDataDto::getTeamId)
-                .ifPresent(param -> map.put("teamId", param));
+                .map(NotificationMessageExternalDataDto::getProjectId)
+                .ifPresent(param -> map.put("projectId", param));
 
         Optional.of(notificationMessageVo)
                 .map(NotificationMessageVo::getData)

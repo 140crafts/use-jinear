@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 class WorkspaceActivityRetrieveServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final List<String> TEAM_IDS = List.of("team-1", "team-2");
+    private static final List<String> PROJECT_IDS = List.of("project-1", "project-2");
     private static final String TASK_ID = "task-1";
 
     @Mock
@@ -38,22 +38,22 @@ class WorkspaceActivityRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_latest_activity_of_teams_in_workspace() {
+    void should_retrieve_latest_activity_of_projects_in_workspace() {
         WorkspaceActivity workspaceActivity = new WorkspaceActivity();
         WorkspaceActivityDto workspaceActivityDto = new WorkspaceActivityDto();
-        when(workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_IDS)).thenReturn(Optional.of(workspaceActivity));
+        when(workspaceActivityRepository.findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_IDS)).thenReturn(Optional.of(workspaceActivity));
         when(workspaceActivityConverter.map(workspaceActivity)).thenReturn(workspaceActivityDto);
 
-        WorkspaceActivityDto result = workspaceActivityRetrieveService.retrieveWorkspaceLatestActivity(WORKSPACE_ID, TEAM_IDS);
+        WorkspaceActivityDto result = workspaceActivityRetrieveService.retrieveWorkspaceLatestActivity(WORKSPACE_ID, PROJECT_IDS);
 
         assertThat(result).isSameAs(workspaceActivityDto);
     }
 
     @Test
-    void should_throw_exception_when_teams_have_no_activity() {
-        when(workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_IDS)).thenReturn(Optional.empty());
+    void should_throw_exception_when_projects_have_no_activity() {
+        when(workspaceActivityRepository.findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_IDS)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> workspaceActivityRetrieveService.retrieveWorkspaceLatestActivity(WORKSPACE_ID, TEAM_IDS))
+        assertThatThrownBy(() -> workspaceActivityRetrieveService.retrieveWorkspaceLatestActivity(WORKSPACE_ID, PROJECT_IDS))
                 .isInstanceOf(NotFoundException.class);
     }
 

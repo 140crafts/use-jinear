@@ -5,6 +5,7 @@ import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
 import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.converter.task.customfield.TaskCustomFieldValueDtoConverter;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.PlainTaskBoardEntryDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskCollaboratorDto;
@@ -12,7 +13,6 @@ import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.account.AccountProfileMedia;
 import co.jinear.core.model.entity.media.Media;
@@ -46,7 +46,7 @@ class TaskDtoConverterTest extends BaseTest {
     private static final String TASK_ID = "task-1";
     private static final String RELATED_TASK_ID = "task-2";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final ZonedDateTime ASSIGNED_DATE = ZonedDateTime.parse("2026-12-08T09:00:00Z");
     private static final ZonedDateTime DUE_DATE = ZonedDateTime.parse("2026-12-10T17:00:00Z");
 
@@ -94,13 +94,13 @@ class TaskDtoConverterTest extends BaseTest {
         Account owner = buildAccount("account-owner", "owner", ownerMedia);
         Account assignee = buildAccount("account-member", "member", assigneeMedia);
         Workspace workspace = buildWorkspace();
-        Project project = buildTeam(workspace);
+        Project project = buildProject(workspace);
         Topic topic = new Topic();
         topic.setTopicId("topic-1");
         topic.setName("Api");
         topic.setTag("API");
         ProjectWorkflowStatus workflowStatus = new ProjectWorkflowStatus();
-        workflowStatus.setTeamWorkflowStatusId("status-started");
+        workflowStatus.setProjectWorkflowStatusId("status-started");
         workflowStatus.setName("Started");
         workflowStatus.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
         TaskCollaborator taskCollaborator = new TaskCollaborator();
@@ -111,7 +111,7 @@ class TaskDtoConverterTest extends BaseTest {
         Task relatedTask = new Task();
         relatedTask.setTaskId(RELATED_TASK_ID);
         relatedTask.setTitle("Parent task");
-        relatedTask.setTeam(relatedProject);
+        relatedTask.setProject(relatedProject);
         TaskRelation taskRelation = new TaskRelation();
         taskRelation.setTaskRelationId("relation-1");
         taskRelation.setTaskId(TASK_ID);
@@ -122,7 +122,7 @@ class TaskDtoConverterTest extends BaseTest {
         task.setOwner(owner);
         task.setAssignedToAccount(assignee);
         task.setWorkspace(workspace);
-        task.setTeam(project);
+        task.setProject(project);
         task.setTopic(topic);
         task.setWorkflowStatus(workflowStatus);
         task.setRelations(Set.of(taskRelation));
@@ -134,19 +134,19 @@ class TaskDtoConverterTest extends BaseTest {
         TaskCollaboratorDto taskCollaboratorDto = new TaskCollaboratorDto();
         PlainTaskBoardEntryDto plainTaskBoardEntryDto = new PlainTaskBoardEntryDto();
         TaskCustomFieldWithValuesDto taskCustomFieldWithValuesDto = new TaskCustomFieldWithValuesDto();
-        TeamDto relatedTeamDto = new TeamDto();
+        ProjectDto relatedProjectDto = new ProjectDto();
         when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(ownerMedia)).thenReturn(ownerPicture);
         when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(assigneeMedia)).thenReturn(assigneePicture);
         when(taskCollaboratorDtoConverter.convert(taskCollaborator)).thenReturn(taskCollaboratorDto);
         when(plainTaskBoardEntryDtoConverter.mapPlain(taskBoardEntry)).thenReturn(plainTaskBoardEntryDto);
         when(taskCustomFieldValueDtoConverter.groupActiveValuesByFieldInDisplayOrder(activeCustomFieldValues)).thenReturn(List.of(taskCustomFieldWithValuesDto));
-        when(projectDtoConverter.map(relatedProject)).thenReturn(relatedTeamDto);
+        when(projectDtoConverter.map(relatedProject)).thenReturn(relatedProjectDto);
 
         TaskDto taskDto = taskDtoConverter.map(task);
 
         assertThat(taskDto.getTaskId()).isEqualTo(TASK_ID);
         assertThat(taskDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(taskDto.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(taskDto.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(taskDto.getTopicId()).isEqualTo("topic-1");
         assertThat(taskDto.getOwnerId()).isEqualTo("account-owner");
         assertThat(taskDto.getAssignedTo()).isEqualTo("account-member");
@@ -155,7 +155,7 @@ class TaskDtoConverterTest extends BaseTest {
         assertThat(taskDto.getDueDate()).isEqualTo(DUE_DATE);
         assertThat(taskDto.getHasPreciseAssignedDate()).isTrue();
         assertThat(taskDto.getHasPreciseDueDate()).isFalse();
-        assertThat(taskDto.getTeamTagNo()).isEqualTo(12);
+        assertThat(taskDto.getProjectTagNo()).isEqualTo(12);
         assertThat(taskDto.getTopicTagNo()).isEqualTo(3);
         assertThat(taskDto.getTitle()).isEqualTo("Write release notes");
         assertThat(taskDto.getOwner().getAccountId()).isEqualTo("account-owner");
@@ -165,10 +165,10 @@ class TaskDtoConverterTest extends BaseTest {
         assertThat(taskDto.getAssignedToAccount().getProfilePicture()).isSameAs(assigneePicture);
         assertThat(taskDto.getWorkspace().getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(taskDto.getWorkspace().getUsername()).isEqualTo("jinear-it");
-        assertThat(taskDto.getTeam().getTeamId()).isEqualTo(TEAM_ID);
-        assertThat(taskDto.getTeam().getWorkspaceUsername()).isEqualTo("jinear-it");
-        assertThat(taskDto.getTeam().getTag()).isEqualTo("jit");
-        assertThat(taskDto.getTeam().getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        assertThat(taskDto.getProject().getProjectId()).isEqualTo(PROJECT_ID);
+        assertThat(taskDto.getProject().getWorkspaceUsername()).isEqualTo("jinear-it");
+        assertThat(taskDto.getProject().getTag()).isEqualTo("jit");
+        assertThat(taskDto.getProject().getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         assertThat(taskDto.getTopic().getTag()).isEqualTo("API");
         assertThat(taskDto.getWorkflowStatus().getName()).isEqualTo("Started");
         assertThat(taskDto.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.STARTED);
@@ -177,7 +177,7 @@ class TaskDtoConverterTest extends BaseTest {
         assertThat(taskDto.getCustomFieldsWithValues()).containsExactly(taskCustomFieldWithValuesDto);
         assertThat(taskDto.getRelatedIn()).isNull();
         assertThat(taskDto.getRelations()).singleElement().satisfies(this::assertRelationToParentTask);
-        assertThat(taskDto.getRelations()).singleElement().extracting(TaskRelationDto::getRelatedTask).extracting(RelatedTaskDto::getTeam).isSameAs(relatedTeamDto);
+        assertThat(taskDto.getRelations()).singleElement().extracting(TaskRelationDto::getRelatedTask).extracting(RelatedTaskDto::getProject).isSameAs(relatedProjectDto);
         verify(taskUrlConverter).fillUrl(taskDto);
     }
 
@@ -211,7 +211,7 @@ class TaskDtoConverterTest extends BaseTest {
         assertRelationToParentTask(taskRelationDto);
         assertThat(taskRelationDto.getTask().getTaskId()).isEqualTo(TASK_ID);
         assertThat(taskRelationDto.getTask().getTitle()).isEqualTo("Write release notes");
-        assertThat(taskRelationDto.getTask().getTeamTagNo()).isEqualTo(12);
+        assertThat(taskRelationDto.getTask().getProjectTagNo()).isEqualTo(12);
         assertThat(taskRelationDto.getTask().getOwner().getUsername()).isEqualTo("owner");
         assertThat(taskRelationDto.getTask().getOwner().getProfilePicture()).isSameAs(taskOwnerPicture);
         assertThat(taskRelationDto.getTask().getAssignedToAccount().getUsername()).isEqualTo("member");
@@ -236,7 +236,7 @@ class TaskDtoConverterTest extends BaseTest {
         Task task = new Task();
         task.setTaskId(TASK_ID);
         task.setWorkspaceId(WORKSPACE_ID);
-        task.setTeamId(TEAM_ID);
+        task.setProjectId(PROJECT_ID);
         task.setTopicId("topic-1");
         task.setOwnerId("account-owner");
         task.setAssignedTo("account-member");
@@ -245,7 +245,7 @@ class TaskDtoConverterTest extends BaseTest {
         task.setDueDate(DUE_DATE);
         task.setHasPreciseAssignedDate(true);
         task.setHasPreciseDueDate(false);
-        task.setTeamTagNo(12);
+        task.setProjectTagNo(12);
         task.setTopicTagNo(3);
         task.setTitle("Write release notes");
         return task;
@@ -281,9 +281,9 @@ class TaskDtoConverterTest extends BaseTest {
         return workspace;
     }
 
-    private Project buildTeam(Workspace workspace) {
+    private Project buildProject(Workspace workspace) {
         Project project = new Project();
-        project.setTeamId(TEAM_ID);
+        project.setProjectId(PROJECT_ID);
         project.setWorkspaceId(WORKSPACE_ID);
         project.setTag("jit");
         project.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);

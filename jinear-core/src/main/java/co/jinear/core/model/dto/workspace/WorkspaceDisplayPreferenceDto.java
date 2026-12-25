@@ -1,6 +1,6 @@
 package co.jinear.core.model.dto.workspace;
 
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import lombok.Getter;
@@ -15,13 +15,13 @@ public class WorkspaceDisplayPreferenceDto {
     @Nullable
     private String preferredWorkspaceId;
     @Nullable
-    private String preferredTeamId;
+    private String preferredProjectId;
     @Nullable
     private WorkspaceDto workspace;
     @Nullable
-    private TeamDto team;
+    private ProjectDto project;
     @Nullable
     private WorkspaceAccountRoleType workspaceRole;
     @Nullable
-    private ProjectMemberRoleType teamRole;
+    private ProjectMemberRoleType projectRole;
 }

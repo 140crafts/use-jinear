@@ -20,6 +20,6 @@ public interface TaskRelationInitializeVoConverter {
         taskRelationInitializeVo.setPerformedBy(currentAccountId);
         taskRelationInitializeVo.setPerformedBySessionId(currentAccountSessionId);
         taskRelationInitializeVo.setWorkspaceId(taskDto.getWorkspaceId());
-        taskRelationInitializeVo.setTeamId(taskDto.getTeamId());
+        taskRelationInitializeVo.setProjectId(taskDto.getProjectId());
     }
 }

@@ -2,12 +2,12 @@ package co.jinear.core.converter.mcp;
 
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
@@ -31,7 +31,7 @@ public class McpActivityViewConverter {
         view.setPerformedBy(dto.getPerformedBy());
         view.setPerformedByUsername(username(dto.getPerformedByAccount()).orElse(null));
         view.setWorkspaceId(dto.getWorkspaceId());
-        view.setTeamId(dto.getTeamId());
+        view.setProjectId(dto.getProjectId());
         view.setTaskId(dto.getTaskId());
         view.setTaskTitle(dto.getGroupTitle());
         view.setTaskUrl(dto.getGroupLink());
@@ -78,8 +78,8 @@ public class McpActivityViewConverter {
         return Optional.ofNullable(state);
     }
 
-    private Optional<String> statusName(TeamWorkflowStatusDto dto) {
-        return Optional.ofNullable(dto).map(TeamWorkflowStatusDto::getName);
+    private Optional<String> statusName(ProjectWorkflowStatusDto dto) {
+        return Optional.ofNullable(dto).map(ProjectWorkflowStatusDto::getName);
     }
 
     private Optional<String> topicName(TopicDto dto) {

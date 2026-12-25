@@ -28,8 +28,8 @@ public class McpActivityView implements McpToolPayload {
     @McpField("Workspace it happened in.")
     private String workspaceId;
 
-    @McpField("Team it happened in.")
-    private String teamId;
+    @McpField("Project it happened in.")
+    private String projectId;
 
     @McpField("Task it happened on, or null.")
     private String taskId;

@@ -24,7 +24,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -40,7 +40,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -103,7 +103,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -120,7 +120,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -136,7 +136,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -156,7 +156,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"},
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"},
                 {type: "v1/task-board/entry/from-task-board/{taskBoardId}/filter"}
             ]
         }),
@@ -172,7 +172,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"},
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"},
                 {type: "v1/task-board/entry/from-task-board/{taskBoardId}/filter"}
             ]
         }),

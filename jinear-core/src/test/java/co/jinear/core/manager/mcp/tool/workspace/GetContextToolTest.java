@@ -15,11 +15,11 @@ import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolFixtures;
 import co.jinear.core.manager.mcp.tool.McpToolRegistry;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
@@ -39,7 +39,7 @@ import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolResult;
 import co.jinear.core.model.mcp.schema.McpSchemaNode;
 import co.jinear.core.model.mcp.view.McpContextCustomFieldView;
-import co.jinear.core.model.mcp.view.McpContextTeamView;
+import co.jinear.core.model.mcp.view.McpContextProjectView;
 import co.jinear.core.model.mcp.view.McpContextView;
 import co.jinear.core.model.mcp.view.McpContextWorkflowStatusView;
 import co.jinear.core.model.mcp.view.McpContextWorkspaceView;
@@ -158,7 +158,7 @@ class GetContextToolTest extends BaseTest {
     }
 
     @Test
-    void should_return_the_account_its_defaults_and_every_workspace_with_teams_statuses_and_topics() {
+    void should_return_the_account_its_defaults_and_every_workspace_with_projects_statuses_and_topics() {
         givenAccount("GMT+03:00", defaultPreference());
         givenEveryWorkspaceIsListed();
 
@@ -170,7 +170,7 @@ class GetContextToolTest extends BaseTest {
         assertThat(view.getAccount().getTimeZone()).isEqualTo("Etc/GMT-3");
         assertThat(view.getAccount().getNow()).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+03:00");
         assertThat(view.getDefaults().getWorkspaceId()).isEqualTo("ws-1");
-        assertThat(view.getDefaults().getTeamId()).isEqualTo("team-eng");
+        assertThat(view.getDefaults().getProjectId()).isEqualTo("project-eng");
         assertThat(view.getGrantedScopes()).containsExactly("tasks:read", "workspace:read");
         assertThat(view.getWorkspaces()).extracting(McpContextWorkspaceView::getWorkspaceId).containsExactly("ws-1", "ws-2");
         McpContextWorkspaceView acme = view.getWorkspaces().get(0);
@@ -180,13 +180,13 @@ class GetContextToolTest extends BaseTest {
         assertThat(acme.getTier()).isEqualTo("PRO");
         assertThat(acme.getMemberCount()).isEqualTo(3L);
         assertThat(acme.getMembers()).isNull();
-        McpContextTeamView engineering = acme.getTeams().get(0);
+        McpContextProjectView engineering = acme.getProjects().get(0);
         assertThat(engineering.getName()).isEqualTo("Engineering");
         assertThat(engineering.getTag()).isEqualTo("ENG");
         assertThat(engineering.getRole()).isEqualTo("ADMIN");
         assertThat(statusIds(engineering)).containsExactly("backlog", "todo", "doing", "review", "done", "cancelled");
         assertThat(engineering.getTopics()).extracting("topicId").containsExactly("topic-bug");
-        McpContextTeamView operations = view.getWorkspaces().get(1).getTeams().get(0);
+        McpContextProjectView operations = view.getWorkspaces().get(1).getProjects().get(0);
         assertThat(statusIds(operations)).containsExactly("ops-backlog");
         assertThat(operations.getTopics()).isEmpty();
         verify(workspaceValidator, never()).validateHasAccess(anyString(), anyString());
@@ -194,17 +194,17 @@ class GetContextToolTest extends BaseTest {
     }
 
     @Test
-    void should_list_the_custom_fields_of_a_team_with_their_options() {
+    void should_list_the_custom_fields_of_a_project_with_their_options() {
         givenAccount("GMT+03:00", defaultPreference());
         givenEveryWorkspaceIsListed();
         List<TaskCustomFieldDto> customFields = List.of(
                 customField("field-client", null, "Client", TaskCustomFieldType.SELECT, true, option("option-acme", "Acme")),
-                customField("field-points", "team-eng", "Story Point", TaskCustomFieldType.NUMBER, false));
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined("ws-1", "team-eng")).thenReturn(customFields);
+                customField("field-points", "project-eng", "Story Point", TaskCustomFieldType.NUMBER, false));
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined("ws-1", "project-eng")).thenReturn(customFields);
 
         McpContextView view = call("{}");
 
-        McpContextTeamView engineering = view.getWorkspaces().get(0).getTeams().get(0);
+        McpContextProjectView engineering = view.getWorkspaces().get(0).getProjects().get(0);
         assertThat(engineering.getCustomFields()).extracting(McpContextCustomFieldView::getFieldId).containsExactly("field-client", "field-points");
         McpContextCustomFieldView client = engineering.getCustomFields().get(0);
         assertThat(client.getType()).isEqualTo("SELECT");
@@ -225,23 +225,23 @@ class GetContextToolTest extends BaseTest {
 
         assertThat(json).doesNotContain("private@example.com", "email", "members", "color", "order",
                 "profilePicture", "createdDate", "passiveId", "settings", "ghost");
-        assertThat(json).contains("\"defaults\":{\"workspaceId\":\"ws-1\",\"teamId\":\"team-eng\"}");
+        assertThat(json).contains("\"defaults\":{\"workspaceId\":\"ws-1\",\"projectId\":\"project-eng\"}");
     }
 
     @Test
     void should_narrow_the_result_to_the_given_workspace() {
         givenAccount("GMT+03:00", defaultPreference());
         when(workspaceMemberListingService.workspaceActiveMemberCount("ws-2")).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllProjectTopics("team-ops")).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics("project-ops")).thenReturn(List.of());
 
         McpContextView view = call("{\"workspaceId\":\"ws-2\"}");
 
         assertThat(view.getWorkspaces()).extracting(McpContextWorkspaceView::getWorkspaceId).containsExactly("ws-2");
-        assertThat(view.getWorkspaces().get(0).getTeams()).extracting(McpContextTeamView::getTeamId).containsExactly("team-ops");
+        assertThat(view.getWorkspaces().get(0).getProjects()).extracting(McpContextProjectView::getProjectId).containsExactly("project-ops");
         assertThat(view.getDefaults().getWorkspaceId()).isEqualTo("ws-1");
         verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, "ws-2");
         verify(workspaceMemberListingService, never()).workspaceActiveMemberCount("ws-1");
-        verify(topicRetrieveService, never()).retrieveAllProjectTopics("team-eng");
+        verify(topicRetrieveService, never()).retrieveAllProjectTopics("project-eng");
     }
 
     @Test
@@ -276,25 +276,25 @@ class GetContextToolTest extends BaseTest {
     }
 
     @Test
-    void should_leave_out_an_archived_team() {
+    void should_leave_out_an_archived_project() {
         givenAccount("GMT+03:00", defaultPreference());
         givenEveryWorkspaceIsListed();
 
         McpContextView view = call("{}");
 
-        assertThat(view.getWorkspaces().get(0).getTeams()).extracting(McpContextTeamView::getTeamId).containsExactly("team-eng");
-        verify(topicRetrieveService, never()).retrieveAllProjectTopics("team-old");
+        assertThat(view.getWorkspaces().get(0).getProjects()).extracting(McpContextProjectView::getProjectId).containsExactly("project-eng");
+        verify(topicRetrieveService, never()).retrieveAllProjectTopics("project-old");
     }
 
     @Test
-    void should_not_report_an_archived_default_team() {
-        givenAccount("GMT+03:00", Optional.of(preference("ws-1", "team-old")));
+    void should_not_report_an_archived_default_project() {
+        givenAccount("GMT+03:00", Optional.of(preference("ws-1", "project-old")));
         givenEveryWorkspaceIsListed();
 
         McpContextView view = call("{}");
 
         assertThat(view.getDefaults().getWorkspaceId()).isEqualTo("ws-1");
-        assertThat(view.getDefaults().getTeamId()).isNull();
+        assertThat(view.getDefaults().getProjectId()).isNull();
     }
 
     @Test
@@ -304,7 +304,7 @@ class GetContextToolTest extends BaseTest {
 
         String json = McpToolFixtures.JSON_MAPPER.writeValueAsString(call("{}"));
 
-        assertThat(json).contains("\"defaults\":{\"workspaceId\":null,\"teamId\":null}");
+        assertThat(json).contains("\"defaults\":{\"workspaceId\":null,\"projectId\":null}");
     }
 
     @ParameterizedTest
@@ -340,12 +340,12 @@ class GetContextToolTest extends BaseTest {
         McpSchemaNode schema = getContextTool.definition().getOutputSchema();
 
         McpSchemaNode workspace = schema.getProperties().get("workspaces").getItems();
-        McpSchemaNode team = workspace.getProperties().get("teams").getItems();
+        McpSchemaNode project = workspace.getProperties().get("projects").getItems();
         assertThat(schema.getProperties()).containsOnlyKeys("account", "defaults", "grantedScopes", "workspaces");
         assertThat(schema.getProperties().get("grantedScopes").getItems().getType()).isEqualTo(McpSchemaNode.TYPE_STRING);
-        assertThat(workspace.getProperties()).containsKeys("workspaceId", "memberCount", "members", "teams");
-        assertThat(team.getProperties().get("statuses").getItems().getProperties()).containsOnlyKeys("workflowStatusId", "name", "stateGroup");
-        assertThat(team.getProperties().get("topics").getItems().getProperties()).containsOnlyKeys("topicId", "name");
+        assertThat(workspace.getProperties()).containsKeys("workspaceId", "memberCount", "members", "projects");
+        assertThat(project.getProperties().get("statuses").getItems().getProperties()).containsOnlyKeys("workflowStatusId", "name", "stateGroup");
+        assertThat(project.getProperties().get("topics").getItems().getProperties()).containsOnlyKeys("topicId", "name");
     }
 
     @Test
@@ -379,35 +379,35 @@ class GetContextToolTest extends BaseTest {
         List<DetailedWorkspaceMemberDto> workspaceMemberships = List.of(
                 workspaceMembership("ws-1", "acme", "Acme", WorkspaceTier.PRO, WorkspaceAccountRoleType.OWNER),
                 workspaceMembership("ws-2", "side", "Side Project", WorkspaceTier.BASIC, WorkspaceAccountRoleType.MEMBER));
-        List<TeamWorkflowStatusDto> engineeringStatuses = List.of(
+        List<ProjectWorkflowStatusDto> engineeringStatuses = List.of(
                 workflowStatus("done", ProjectWorkflowStateGroup.COMPLETED, 0),
                 workflowStatus("review", ProjectWorkflowStateGroup.STARTED, 1),
                 workflowStatus("backlog", ProjectWorkflowStateGroup.BACKLOG, 0),
                 workflowStatus("todo", ProjectWorkflowStateGroup.NOT_STARTED, 0),
                 workflowStatus("doing", ProjectWorkflowStateGroup.STARTED, 0),
                 workflowStatus("cancelled", ProjectWorkflowStateGroup.CANCELLED, 0));
-        List<TeamWorkflowStatusDto> operationsStatuses = List.of(workflowStatus("ops-backlog", ProjectWorkflowStateGroup.BACKLOG, 0));
-        List<TeamMemberDto> teamMemberships = List.of(
-                teamMembership("team-eng", "ws-1", "Engineering", "ENG", ProjectMemberRoleType.ADMIN, ProjectStateType.ACTIVE, engineeringStatuses),
-                teamMembership("team-old", "ws-1", "Old", "OLD", ProjectMemberRoleType.ADMIN, ProjectStateType.ARCHIVED, List.of()),
-                teamMembership("team-ops", "ws-2", "Operations", "OPS", ProjectMemberRoleType.MEMBER, ProjectStateType.ACTIVE, operationsStatuses));
+        List<ProjectWorkflowStatusDto> operationsStatuses = List.of(workflowStatus("ops-backlog", ProjectWorkflowStateGroup.BACKLOG, 0));
+        List<ProjectMemberDto> projectMemberships = List.of(
+                projectMembership("project-eng", "ws-1", "Engineering", "ENG", ProjectMemberRoleType.ADMIN, ProjectStateType.ACTIVE, engineeringStatuses),
+                projectMembership("project-old", "ws-1", "Old", "OLD", ProjectMemberRoleType.ADMIN, ProjectStateType.ARCHIVED, List.of()),
+                projectMembership("project-ops", "ws-2", "Operations", "OPS", ProjectMemberRoleType.MEMBER, ProjectStateType.ACTIVE, operationsStatuses));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(account);
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(preference);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(workspaceMemberships);
-        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(teamMemberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(projectMemberships);
     }
 
     private void givenEveryWorkspaceIsListed() {
-        List<TopicDto> engineeringTopics = List.of(topic("topic-bug", "team-eng", "Bug"));
+        List<TopicDto> engineeringTopics = List.of(topic("topic-bug", "project-eng", "Bug"));
         when(workspaceMemberListingService.workspaceActiveMemberCount("ws-1")).thenReturn(3L);
         when(workspaceMemberListingService.workspaceActiveMemberCount("ws-2")).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllProjectTopics("team-eng")).thenReturn(engineeringTopics);
-        when(topicRetrieveService.retrieveAllProjectTopics("team-ops")).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics("project-eng")).thenReturn(engineeringTopics);
+        when(topicRetrieveService.retrieveAllProjectTopics("project-ops")).thenReturn(List.of());
     }
 
     private Optional<WorkspaceDisplayPreferenceDto> defaultPreference() {
-        return Optional.of(preference("ws-1", "team-eng"));
+        return Optional.of(preference("ws-1", "project-eng"));
     }
 
     private AccountDto account(String timeZone) {
@@ -420,11 +420,11 @@ class GetContextToolTest extends BaseTest {
         return account;
     }
 
-    private WorkspaceDisplayPreferenceDto preference(String workspaceId, String teamId) {
+    private WorkspaceDisplayPreferenceDto preference(String workspaceId, String projectId) {
         WorkspaceDisplayPreferenceDto preference = new WorkspaceDisplayPreferenceDto();
         preference.setAccountId(ACCOUNT_ID);
         preference.setPreferredWorkspaceId(workspaceId);
-        preference.setPreferredTeamId(teamId);
+        preference.setPreferredProjectId(projectId);
         return preference;
     }
 
@@ -443,12 +443,12 @@ class GetContextToolTest extends BaseTest {
         return membership;
     }
 
-    private TaskCustomFieldDto customField(String fieldId, String teamId, String name, TaskCustomFieldType type, boolean required,
+    private TaskCustomFieldDto customField(String fieldId, String projectId, String name, TaskCustomFieldType type, boolean required,
                                            TaskCustomFieldOptionDto... options) {
         TaskCustomFieldDto field = new TaskCustomFieldDto();
         field.setTaskCustomFieldId(fieldId);
         field.setWorkspaceId("ws-1");
-        field.setTeamId(teamId);
+        field.setProjectId(projectId);
         field.setName(name);
         field.setFieldType(type);
         field.setRequired(required);
@@ -464,27 +464,27 @@ class GetContextToolTest extends BaseTest {
         return option;
     }
 
-    private TeamMemberDto teamMembership(String teamId, String workspaceId, String name, String tag, ProjectMemberRoleType role,
-                                         ProjectStateType state, List<TeamWorkflowStatusDto> workflowStatuses) {
-        TeamDto team = new TeamDto();
-        team.setTeamId(teamId);
-        team.setWorkspaceId(workspaceId);
-        team.setName(name);
-        team.setTag(tag);
-        team.setTeamState(state);
-        team.setWorkflowStatuses(new LinkedHashSet<>(workflowStatuses));
-        TeamMemberDto membership = new TeamMemberDto();
-        membership.setTeamId(teamId);
+    private ProjectMemberDto projectMembership(String projectId, String workspaceId, String name, String tag, ProjectMemberRoleType role,
+                                               ProjectStateType state, List<ProjectWorkflowStatusDto> workflowStatuses) {
+        ProjectDto project = new ProjectDto();
+        project.setProjectId(projectId);
+        project.setWorkspaceId(workspaceId);
+        project.setName(name);
+        project.setTag(tag);
+        project.setProjectState(state);
+        project.setWorkflowStatuses(new LinkedHashSet<>(workflowStatuses));
+        ProjectMemberDto membership = new ProjectMemberDto();
+        membership.setProjectId(projectId);
         membership.setWorkspaceId(workspaceId);
         membership.setAccountId(ACCOUNT_ID);
         membership.setRole(role);
-        membership.setTeam(team);
+        membership.setProject(project);
         return membership;
     }
 
-    private TeamWorkflowStatusDto workflowStatus(String id, ProjectWorkflowStateGroup group, int order) {
-        TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
-        status.setTeamWorkflowStatusId(id);
+    private ProjectWorkflowStatusDto workflowStatus(String id, ProjectWorkflowStateGroup group, int order) {
+        ProjectWorkflowStatusDto status = new ProjectWorkflowStatusDto();
+        status.setProjectWorkflowStatusId(id);
         status.setName(id);
         status.setWorkflowStateGroup(group);
         status.setOrder(order);
@@ -503,17 +503,17 @@ class GetContextToolTest extends BaseTest {
         return member;
     }
 
-    private TopicDto topic(String topicId, String teamId, String name) {
+    private TopicDto topic(String topicId, String projectId, String name) {
         TopicDto topic = new TopicDto();
         topic.setTopicId(topicId);
-        topic.setTeamId(teamId);
+        topic.setProjectId(projectId);
         topic.setName(name);
         topic.setColor("#ff0000");
         return topic;
     }
 
-    private List<String> statusIds(McpContextTeamView team) {
-        return team.getStatuses().stream().map(McpContextWorkflowStatusView::getWorkflowStatusId).toList();
+    private List<String> statusIds(McpContextProjectView project) {
+        return project.getStatuses().stream().map(McpContextWorkflowStatusView::getWorkflowStatusId).toList();
     }
 
     private MockMvc mcpEndpointServing(GetContextTool tool) {

@@ -23,7 +23,7 @@ class TopicActivityServiceTest extends BaseTest {
     private static final String PERFORMED_BY = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TOPIC_ID = "topic-1";
 
     @Mock
@@ -123,7 +123,7 @@ class TopicActivityServiceTest extends BaseTest {
     private void assertTopicActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(type);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceActivityCreateVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(TOPIC_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
@@ -137,7 +137,7 @@ class TopicActivityServiceTest extends BaseTest {
         TopicDto topicDto = new TopicDto();
         topicDto.setTopicId(TOPIC_ID);
         topicDto.setWorkspaceId(WORKSPACE_ID);
-        topicDto.setTeamId(TEAM_ID);
+        topicDto.setProjectId(PROJECT_ID);
         topicDto.setName(name);
         topicDto.setTag(tag);
         topicDto.setColor(color);

@@ -1,7 +1,7 @@
 package co.jinear.core.manager.workspace;
 
 import co.jinear.core.converter.workspace.WorkspaceInitializeVoConverter;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -111,11 +111,11 @@ public class WorkspaceManager {
         return mapResponse(workspaceDisplayPreferenceDto);
     }
 
-    public WorkspaceDisplayPreferenceResponse updatePreferredProject(String teamId) {
+    public WorkspaceDisplayPreferenceResponse updatePreferredProject(String projectId) {
         String accountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(accountId, teamId);
-        log.info("Update preferred project has started. teamId: {}, accountId: {}", teamId, accountId);
-        WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, teamId);
+        projectAccessValidator.validateProjectAccess(accountId, projectId);
+        log.info("Update preferred project has started. projectId: {}, accountId: {}", projectId, accountId);
+        WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, projectId);
         return mapResponse(workspaceDisplayPreferenceDto);
     }
 
@@ -125,11 +125,11 @@ public class WorkspaceManager {
         return updatePreferredWorkspace(workspaceDto.getWorkspaceId());
     }
 
-    public WorkspaceDisplayPreferenceResponse updatePreferredProjectWithUsername(String workspaceUsername, String teamUsername) {
-        log.info("Update preferred project with username has started. workspaceUsername: {}, teamUsername: {}", workspaceUsername, teamUsername);
+    public WorkspaceDisplayPreferenceResponse updatePreferredProjectWithUsername(String workspaceUsername, String projectUsername) {
+        log.info("Update preferred project with username has started. workspaceUsername: {}, projectUsername: {}", workspaceUsername, projectUsername);
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithUsername(workspaceUsername);
-        TeamDto teamDto = projectRetrieveService.retrieveActiveProjectByUsername(teamUsername, workspaceDto.getWorkspaceId());
-        return updatePreferredProject(teamDto.getTeamId());
+        ProjectDto projectDto = projectRetrieveService.retrieveActiveProjectByUsername(projectUsername, workspaceDto.getWorkspaceId());
+        return updatePreferredProject(projectDto.getProjectId());
     }
 
     public BaseResponse updateTitle(String workspaceId, WorkspaceTitleUpdateRequest workspaceTitleUpdateRequest) {

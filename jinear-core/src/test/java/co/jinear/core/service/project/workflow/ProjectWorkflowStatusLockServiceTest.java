@@ -14,7 +14,7 @@ import static org.mockito.Mockito.verify;
 
 class ProjectWorkflowStatusLockServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private LockService lockService;
@@ -27,24 +27,24 @@ class ProjectWorkflowStatusLockServiceTest extends BaseTest {
     }
 
     @Test
-    void should_lock_team_with_workflow_status_source() {
-        projectWorkflowStatusLockService.lockProjectWorkflow(TEAM_ID);
+    void should_lock_project_with_workflow_status_source() {
+        projectWorkflowStatusLockService.lockProjectWorkflow(PROJECT_ID);
 
-        verify(lockService).lock(TEAM_ID, LockSourceType.PROJECT_WORKFLOW_STATUS);
+        verify(lockService).lock(PROJECT_ID, LockSourceType.PROJECT_WORKFLOW_STATUS);
     }
 
     @Test
     void should_pass_locked_exception_to_caller_without_proxy() {
-        doThrow(new LockedException(LockSourceType.PROJECT_WORKFLOW_STATUS, TEAM_ID)).when(lockService).lock(TEAM_ID, LockSourceType.PROJECT_WORKFLOW_STATUS);
+        doThrow(new LockedException(LockSourceType.PROJECT_WORKFLOW_STATUS, PROJECT_ID)).when(lockService).lock(PROJECT_ID, LockSourceType.PROJECT_WORKFLOW_STATUS);
 
-        assertThatThrownBy(() -> projectWorkflowStatusLockService.lockProjectWorkflow(TEAM_ID))
+        assertThatThrownBy(() -> projectWorkflowStatusLockService.lockProjectWorkflow(PROJECT_ID))
                 .isInstanceOf(LockedException.class);
     }
 
     @Test
-    void should_unlock_team_with_workflow_status_source() {
-        projectWorkflowStatusLockService.unlockProjectWorkflow(TEAM_ID);
+    void should_unlock_project_with_workflow_status_source() {
+        projectWorkflowStatusLockService.unlockProjectWorkflow(PROJECT_ID);
 
-        verify(lockService).unlock(TEAM_ID, LockSourceType.PROJECT_WORKFLOW_STATUS);
+        verify(lockService).unlock(PROJECT_ID, LockSourceType.PROJECT_WORKFLOW_STATUS);
     }
 }

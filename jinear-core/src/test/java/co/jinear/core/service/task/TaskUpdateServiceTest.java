@@ -4,10 +4,10 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.TaskDtoConverter;
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
 import co.jinear.core.exception.NotFoundException;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
@@ -194,7 +194,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_answer_with_new_workflow_status_not_the_one_loaded_before_it() {
-        TeamWorkflowStatusDto startedStatus = buildStatus("Started", ProjectWorkflowStateGroup.STARTED);
+        ProjectWorkflowStatusDto startedStatus = buildStatus("Started", ProjectWorkflowStateGroup.STARTED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -214,7 +214,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_passivize_reminders_when_task_is_completed() {
-        TeamWorkflowStatusDto completedStatus = buildStatus("Done", ProjectWorkflowStateGroup.COMPLETED);
+        ProjectWorkflowStatusDto completedStatus = buildStatus("Done", ProjectWorkflowStateGroup.COMPLETED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -237,7 +237,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_passivize_reminders_when_task_is_cancelled() {
-        TeamWorkflowStatusDto cancelledStatus = buildStatus("Cancelled", ProjectWorkflowStateGroup.CANCELLED);
+        ProjectWorkflowStatusDto cancelledStatus = buildStatus("Cancelled", ProjectWorkflowStateGroup.CANCELLED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -384,10 +384,10 @@ class TaskUpdateServiceTest extends BaseTest {
         return taskDescriptionUpdateVo;
     }
 
-    private TeamWorkflowStatusDto buildStatus(String name, ProjectWorkflowStateGroup projectWorkflowStateGroup) {
-        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
-        teamWorkflowStatusDto.setName(name);
-        teamWorkflowStatusDto.setWorkflowStateGroup(projectWorkflowStateGroup);
-        return teamWorkflowStatusDto;
+    private ProjectWorkflowStatusDto buildStatus(String name, ProjectWorkflowStateGroup projectWorkflowStateGroup) {
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = new ProjectWorkflowStatusDto();
+        projectWorkflowStatusDto.setName(name);
+        projectWorkflowStatusDto.setWorkflowStateGroup(projectWorkflowStateGroup);
+        return projectWorkflowStatusDto;
     }
 }

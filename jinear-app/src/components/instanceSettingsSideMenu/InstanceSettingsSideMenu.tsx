@@ -15,7 +15,7 @@ const InstanceSettingsSideMenu: React.FC<InstanceSettingsSideMenuProps> = ({}) =
 
     const generalPath = `/admin/instance-settings/general`;
     const workspacesPath = `/admin/workspaces`;
-    const teamsPath = `/admin/teams`;
+    const projectsPath = `/admin/projects`;
     const accountsPath = `/admin/accounts`;
     const mcpPath = `/admin/mcp`;
 
@@ -41,11 +41,11 @@ const InstanceSettingsSideMenu: React.FC<InstanceSettingsSideMenuProps> = ({}) =
                 </Button>
                 <Button
                     className={styles.button}
-                    href={teamsPath}
-                    variant={pathname?.indexOf(teamsPath) != -1 ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
+                    href={projectsPath}
+                    variant={pathname?.indexOf(projectsPath) != -1 ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
                 >
                     <LuUsers className={"icon"}/>
-                    {t("instanceSettingsSideMenuTeams")}
+                    {t("instanceSettingsSideMenuProjects")}
                 </Button>
                 <Button
                     className={styles.button}

@@ -1,8 +1,8 @@
 package co.jinear.core.service.project.member;
 
 import co.jinear.core.converter.project.ProjectMemberConverter;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.entity.project.ProjectMember;
 import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
@@ -28,7 +28,7 @@ public class ProjectMemberService {
     private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final PassiveService passiveService;
 
-    public TeamMemberDto addProjectMember(ProjectMemberAddVo projectMemberAddVo) {
+    public ProjectMemberDto addProjectMember(ProjectMemberAddVo projectMemberAddVo) {
         log.info("Add project member has started. projectMemberAddVo: {}", projectMemberAddVo);
         ProjectMember projectMember = projectMemberConverter.map(projectMemberAddVo);
         assignWorkspaceId(projectMemberAddVo, projectMember);
@@ -36,30 +36,30 @@ public class ProjectMemberService {
         return projectMemberConverter.map(saved);
     }
 
-    public String removeProjectMember(String teamMemberId) {
-        log.info("Remove project member has started. teamMemberId: {}", teamMemberId);
-        ProjectMember projectMember = projectMemberRetrieveService.retrieveEntity(teamMemberId);
+    public String removeProjectMember(String projectMemberId) {
+        log.info("Remove project member has started. projectMemberId: {}", projectMemberId);
+        ProjectMember projectMember = projectMemberRetrieveService.retrieveEntity(projectMemberId);
         String passiveId = passiveService.createUserActionPassive();
         projectMember.setPassiveId(passiveId);
         projectMemberRepository.save(projectMember);
-        log.info("Remove project member has completed. teamMemberId: {}, passiveId: {}", teamMemberId, passiveId);
+        log.info("Remove project member has completed. projectMemberId: {}, passiveId: {}", projectMemberId, passiveId);
         return passiveId;
     }
 
-    public List<TeamMemberDto> addAllFromWorkspace(String teamId, List<String> excludeAccountIds) {
-        log.info("Add all members from workspace has started for teamId: {}", teamId);
-        String workspaceId = retrieveWorkspaceIdFromProjectId(teamId);
+    public List<ProjectMemberDto> addAllFromWorkspace(String projectId, List<String> excludeAccountIds) {
+        log.info("Add all members from workspace has started for projectId: {}", projectId);
+        String workspaceId = retrieveWorkspaceIdFromProjectId(projectId);
         List<WorkspaceMemberDto> workspaceMembers = workspaceMemberListingService.listAllWorkspaceMembers(workspaceId);
         List<ProjectMember> projectMembers = workspaceMembers
                 .stream()
                 .filter(workspaceMemberDto -> isWorkspaceMemberIsInExcludedAccountIds(excludeAccountIds, workspaceMemberDto))
-                .map(workspaceMemberDto -> convertToProjectMember(teamId, workspaceMemberDto))
+                .map(workspaceMemberDto -> convertToProjectMember(projectId, workspaceMemberDto))
                 .toList();
-        List<TeamMemberDto> saved = projectMemberRepository.saveAll(projectMembers)
+        List<ProjectMemberDto> saved = projectMemberRepository.saveAll(projectMembers)
                 .stream()
                 .map(projectMemberConverter::map)
                 .toList();
-        log.info("Add all members from workspace has ended. [{}] members added to teamId: {}", saved.size(), teamId);
+        log.info("Add all members from workspace has ended. [{}] members added to projectId: {}", saved.size(), projectId);
         return saved;
     }
 
@@ -70,9 +70,9 @@ public class ProjectMemberService {
         projectMemberRepository.saveAll(projectMemberships);
     }
 
-    public void removeAllProjectMembersOfAProject(String teamId, String passiveId) {
-        log.info("Remove all project members of a project has started. teamId: {}, passiveId: {}", teamId, passiveId);
-        List<ProjectMember> projectMembers = projectMemberRepository.findAllByTeamIdAndPassiveIdIsNull(teamId);
+    public void removeAllProjectMembersOfAProject(String projectId, String passiveId) {
+        log.info("Remove all project members of a project has started. projectId: {}, passiveId: {}", projectId, passiveId);
+        List<ProjectMember> projectMembers = projectMemberRepository.findAllByProjectIdAndPassiveIdIsNull(projectId);
         projectMembers.forEach(projectMember -> projectMember.setPassiveId(passiveId));
         projectMemberRepository.saveAll(projectMembers);
     }
@@ -85,15 +85,15 @@ public class ProjectMemberService {
     }
 
     private void assignWorkspaceId(ProjectMemberAddVo projectMemberAddVo, ProjectMember projectMember) {
-        String workspaceId = retrieveWorkspaceIdFromProjectId(projectMemberAddVo.getTeamId());
+        String workspaceId = retrieveWorkspaceIdFromProjectId(projectMemberAddVo.getProjectId());
         projectMember.setWorkspaceId(workspaceId);
     }
 
-    private String retrieveWorkspaceIdFromProjectId(String teamId) {
-        log.info("Retrieve workspaceId from teamId has started. teamId: {}", teamId);
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        String workspaceId = teamDto.getWorkspaceId();
-        log.info("Retrieve workspaceId from teamId has ended. teamId: {}, workspaceId: {}", teamId, workspaceId);
+    private String retrieveWorkspaceIdFromProjectId(String projectId) {
+        log.info("Retrieve workspaceId from projectId has started. projectId: {}", projectId);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        String workspaceId = projectDto.getWorkspaceId();
+        log.info("Retrieve workspaceId from projectId has ended. projectId: {}, workspaceId: {}", projectId, workspaceId);
         return workspaceId;
     }
 
@@ -101,11 +101,11 @@ public class ProjectMemberService {
         return !excludeAccountIds.contains(workspaceMemberDto.getAccountId());
     }
 
-    private ProjectMember convertToProjectMember(String teamId, WorkspaceMemberDto workspaceMemberDto) {
+    private ProjectMember convertToProjectMember(String projectId, WorkspaceMemberDto workspaceMemberDto) {
         ProjectMember projectMember = new ProjectMember();
         projectMember.setAccountId(workspaceMemberDto.getAccountId());
         projectMember.setWorkspaceId(workspaceMemberDto.getWorkspaceId());
-        projectMember.setTeamId(teamId);
+        projectMember.setProjectId(projectId);
         return projectMember;
     }
 }

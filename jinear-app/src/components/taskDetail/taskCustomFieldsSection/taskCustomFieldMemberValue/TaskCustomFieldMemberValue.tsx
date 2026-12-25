@@ -7,12 +7,12 @@ import {useSaveOrClearTaskCustomFieldValue} from "../useSaveOrClearTaskCustomFie
 
 interface TaskCustomFieldMemberValueProps {
     taskId: string;
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     values: TaskCustomFieldValueDto[];
 }
 
-const TaskCustomFieldMemberValue: React.FC<TaskCustomFieldMemberValueProps> = ({taskId, teamIdOfTask, taskCustomField, values}) => {
+const TaskCustomFieldMemberValue: React.FC<TaskCustomFieldMemberValueProps> = ({taskId, projectIdOfTask, taskCustomField, values}) => {
     const {saveOrClearAndReturnSuccess, isSaving} = useSaveOrClearTaskCustomFieldValue({
         taskId,
         taskCustomFieldId: taskCustomField.taskCustomFieldId
@@ -34,7 +34,7 @@ const TaskCustomFieldMemberValue: React.FC<TaskCustomFieldMemberValueProps> = ({
 
     return (
         <TaskCustomFieldMemberEditor
-            teamIdOfTask={teamIdOfTask}
+            projectIdOfTask={projectIdOfTask}
             taskCustomField={taskCustomField}
             pickedMembers={shownMembers}
             disabled={isSaving || shownValueIsPending}

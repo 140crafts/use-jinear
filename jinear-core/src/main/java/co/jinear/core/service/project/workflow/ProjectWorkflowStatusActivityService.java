@@ -1,6 +1,6 @@
 package co.jinear.core.service.project.workflow;
 
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
@@ -20,60 +20,60 @@ public class ProjectWorkflowStatusActivityService {
 
     private final WorkspaceActivityService workspaceActivityService;
 
-    public void initializeProjectWorkflowStatusInitializedActivity(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDto) {
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamWorkflowStatusDto);
+    public void initializeProjectWorkflowStatusInitializedActivity(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDto) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectWorkflowStatusDto);
         vo.setType(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED);
-        vo.setNewState(teamWorkflowStatusDto.getName());
+        vo.setNewState(projectWorkflowStatusDto.getName());
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
-    public void initializeProjectWorkflowStatusNameChangedActivity(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeChange, TeamWorkflowStatusDto teamWorkflowStatusDtoAfterChange) {
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamWorkflowStatusDtoAfterChange);
+    public void initializeProjectWorkflowStatusNameChangedActivity(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeChange, ProjectWorkflowStatusDto projectWorkflowStatusDtoAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectWorkflowStatusDtoAfterChange);
         vo.setType(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_NAME_CHANGED);
-        vo.setOldState(teamWorkflowStatusDtoBeforeChange.getName());
-        vo.setNewState(teamWorkflowStatusDtoAfterChange.getName());
+        vo.setOldState(projectWorkflowStatusDtoBeforeChange.getName());
+        vo.setNewState(projectWorkflowStatusDtoAfterChange.getName());
         createWorkspaceActivityIfStateChanged(vo);
     }
 
-    public void initializeProjectWorkflowStatusIconAndIconColorChangedActivities(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeChange, TeamWorkflowStatusDto teamWorkflowStatusDtoAfterChange) {
-        initializeProjectWorkflowStatusIconChangedActivity(performedBy, performedBySessionId, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
-        initializeProjectWorkflowStatusIconColorChangedActivity(performedBy, performedBySessionId, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
+    public void initializeProjectWorkflowStatusIconAndIconColorChangedActivities(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeChange, ProjectWorkflowStatusDto projectWorkflowStatusDtoAfterChange) {
+        initializeProjectWorkflowStatusIconChangedActivity(performedBy, performedBySessionId, projectWorkflowStatusDtoBeforeChange, projectWorkflowStatusDtoAfterChange);
+        initializeProjectWorkflowStatusIconColorChangedActivity(performedBy, performedBySessionId, projectWorkflowStatusDtoBeforeChange, projectWorkflowStatusDtoAfterChange);
     }
 
-    public void initializeProjectWorkflowStatusOrderChangedActivity(String performedBy, String performedBySessionId, String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
+    public void initializeProjectWorkflowStatusOrderChangedActivity(String performedBy, String performedBySessionId, String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
         WorkspaceActivityCreateVo vo = WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(workspaceId)
-                .teamId(teamId)
+                .projectId(projectId)
                 .performedBy(performedBy)
                 .performedBySessionId(performedBySessionId)
-                .relatedObjectId(teamId)
+                .relatedObjectId(projectId)
                 .type(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ORDER_CHANGED)
                 .build();
         Optional.ofNullable(workflowStateGroup).map(ProjectWorkflowStateGroup::name).ifPresent(vo::setNewState);
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
-    public void initializeProjectWorkflowStatusRemovedActivity(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeRemove) {
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamWorkflowStatusDtoBeforeRemove);
+    public void initializeProjectWorkflowStatusRemovedActivity(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeRemove) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectWorkflowStatusDtoBeforeRemove);
         vo.setType(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_REMOVED);
-        vo.setOldState(teamWorkflowStatusDtoBeforeRemove.getName());
+        vo.setOldState(projectWorkflowStatusDtoBeforeRemove.getName());
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
-    private void initializeProjectWorkflowStatusIconChangedActivity(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeChange, TeamWorkflowStatusDto teamWorkflowStatusDtoAfterChange) {
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamWorkflowStatusDtoAfterChange);
+    private void initializeProjectWorkflowStatusIconChangedActivity(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeChange, ProjectWorkflowStatusDto projectWorkflowStatusDtoAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectWorkflowStatusDtoAfterChange);
         vo.setType(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_CHANGED);
-        Optional.of(teamWorkflowStatusDtoBeforeChange).map(TeamWorkflowStatusDto::getIcon).map(AppIconEnumType::name).ifPresent(vo::setOldState);
-        Optional.of(teamWorkflowStatusDtoAfterChange).map(TeamWorkflowStatusDto::getIcon).map(AppIconEnumType::name).ifPresent(vo::setNewState);
+        Optional.of(projectWorkflowStatusDtoBeforeChange).map(ProjectWorkflowStatusDto::getIcon).map(AppIconEnumType::name).ifPresent(vo::setOldState);
+        Optional.of(projectWorkflowStatusDtoAfterChange).map(ProjectWorkflowStatusDto::getIcon).map(AppIconEnumType::name).ifPresent(vo::setNewState);
         createWorkspaceActivityIfStateChanged(vo);
     }
 
-    private void initializeProjectWorkflowStatusIconColorChangedActivity(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeChange, TeamWorkflowStatusDto teamWorkflowStatusDtoAfterChange) {
-        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamWorkflowStatusDtoAfterChange);
+    private void initializeProjectWorkflowStatusIconColorChangedActivity(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeChange, ProjectWorkflowStatusDto projectWorkflowStatusDtoAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectWorkflowStatusDtoAfterChange);
         vo.setType(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED);
-        vo.setOldState(teamWorkflowStatusDtoBeforeChange.getIconColor());
-        vo.setNewState(teamWorkflowStatusDtoAfterChange.getIconColor());
+        vo.setOldState(projectWorkflowStatusDtoBeforeChange.getIconColor());
+        vo.setNewState(projectWorkflowStatusDtoAfterChange.getIconColor());
         createWorkspaceActivityIfStateChanged(vo);
     }
 
@@ -84,14 +84,14 @@ public class ProjectWorkflowStatusActivityService {
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
-    private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, String performedBySessionId, TeamWorkflowStatusDto teamWorkflowStatusDto) {
+    private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, String performedBySessionId, ProjectWorkflowStatusDto projectWorkflowStatusDto) {
         return WorkspaceActivityCreateVo
                 .builder()
-                .workspaceId(teamWorkflowStatusDto.getWorkspaceId())
-                .teamId(teamWorkflowStatusDto.getTeamId())
+                .workspaceId(projectWorkflowStatusDto.getWorkspaceId())
+                .projectId(projectWorkflowStatusDto.getProjectId())
                 .performedBy(performedBy)
                 .performedBySessionId(performedBySessionId)
-                .relatedObjectId(teamWorkflowStatusDto.getTeamWorkflowStatusId())
+                .relatedObjectId(projectWorkflowStatusDto.getProjectWorkflowStatusId())
                 .build();
     }
 }

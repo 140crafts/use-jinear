@@ -26,7 +26,7 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
     private static final String PERFORMED_BY = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String FIELD_ID = "field-1";
     private static final String OPTION_ID = "option-1";
 
@@ -44,31 +44,31 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_field_initialized_activity_with_name_as_new_state() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
 
         taskCustomFieldActivityService.initializeTaskCustomFieldInitializedActivity(PERFORMED_BY, SESSION_ID, taskCustomFieldDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED, FIELD_ID, null, "Priority");
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED, FIELD_ID, null, "Priority");
     }
 
     @Test
-    void should_create_field_initialized_activity_without_team_when_field_is_a_workspace_field() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
-        taskCustomFieldDto.setTeamId(null);
+    void should_create_field_initialized_activity_without_project_when_field_is_a_workspace_field() {
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
+        taskCustomFieldDto.setProjectId(null);
 
         taskCustomFieldActivityService.initializeTaskCustomFieldInitializedActivity(PERFORMED_BY, SESSION_ID, taskCustomFieldDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isNull();
+        assertThat(workspaceActivityCreateVo.getProjectId()).isNull();
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(FIELD_ID);
     }
 
     @Test
     void should_create_one_activity_for_each_changed_value_when_name_and_all_settings_are_different() {
-        TaskCustomFieldDto taskCustomFieldDtoBeforeUpdate = buildTeamField();
-        TaskCustomFieldDto taskCustomFieldDtoAfterUpdate = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDtoBeforeUpdate = buildProjectField();
+        TaskCustomFieldDto taskCustomFieldDtoAfterUpdate = buildProjectField();
         taskCustomFieldDtoAfterUpdate.setName("Urgency");
         taskCustomFieldDtoAfterUpdate.setDescription("How urgent the task is");
         taskCustomFieldDtoAfterUpdate.setMembersCanAddOptions(true);
@@ -94,26 +94,26 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
                         tuple(WorkspaceActivityType.TASK_CUSTOM_FIELD_ICON_CHANGED, null, "ROCKET"),
                         tuple(WorkspaceActivityType.TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED, null, "2863d9"));
         assertThat(workspaceActivityCreateVos)
-                .extracting(WorkspaceActivityCreateVo::getWorkspaceId, WorkspaceActivityCreateVo::getTeamId, WorkspaceActivityCreateVo::getRelatedObjectId, WorkspaceActivityCreateVo::getPerformedBy, WorkspaceActivityCreateVo::getPerformedBySessionId)
-                .containsOnly(tuple(WORKSPACE_ID, TEAM_ID, FIELD_ID, PERFORMED_BY, SESSION_ID));
+                .extracting(WorkspaceActivityCreateVo::getWorkspaceId, WorkspaceActivityCreateVo::getProjectId, WorkspaceActivityCreateVo::getRelatedObjectId, WorkspaceActivityCreateVo::getPerformedBy, WorkspaceActivityCreateVo::getPerformedBySessionId)
+                .containsOnly(tuple(WORKSPACE_ID, PROJECT_ID, FIELD_ID, PERFORMED_BY, SESSION_ID));
     }
 
     @Test
     void should_create_only_required_changed_activity_when_only_required_is_different() {
-        TaskCustomFieldDto taskCustomFieldDtoBeforeUpdate = buildTeamField();
-        TaskCustomFieldDto taskCustomFieldDtoAfterUpdate = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDtoBeforeUpdate = buildProjectField();
+        TaskCustomFieldDto taskCustomFieldDtoAfterUpdate = buildProjectField();
         taskCustomFieldDtoAfterUpdate.setRequired(true);
 
         taskCustomFieldActivityService.initializeTaskCustomFieldNameAndSettingsChangedActivities(PERFORMED_BY, SESSION_ID, taskCustomFieldDtoBeforeUpdate, taskCustomFieldDtoAfterUpdate);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_REQUIRED_CHANGED, FIELD_ID, "false", "true");
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_REQUIRED_CHANGED, FIELD_ID, "false", "true");
     }
 
     @Test
     void should_not_create_activity_when_name_and_settings_are_the_same() {
-        TaskCustomFieldDto taskCustomFieldDtoBeforeUpdate = buildTeamField();
-        TaskCustomFieldDto taskCustomFieldDtoAfterUpdate = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDtoBeforeUpdate = buildProjectField();
+        TaskCustomFieldDto taskCustomFieldDtoAfterUpdate = buildProjectField();
 
         taskCustomFieldActivityService.initializeTaskCustomFieldNameAndSettingsChangedActivities(PERFORMED_BY, SESSION_ID, taskCustomFieldDtoBeforeUpdate, taskCustomFieldDtoAfterUpdate);
 
@@ -121,11 +121,11 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
     }
 
     @Test
-    void should_create_field_order_changed_activity_about_the_team_when_team_own_fields_are_reordered() {
-        taskCustomFieldActivityService.initializeTaskCustomFieldOrderChangedActivity(PERFORMED_BY, SESSION_ID, WORKSPACE_ID, TEAM_ID);
+    void should_create_field_order_changed_activity_about_the_project_when_project_own_fields_are_reordered() {
+        taskCustomFieldActivityService.initializeTaskCustomFieldOrderChangedActivity(PERFORMED_BY, SESSION_ID, WORKSPACE_ID, PROJECT_ID);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_ORDER_CHANGED, TEAM_ID, null, null);
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_ORDER_CHANGED, PROJECT_ID, null, null);
     }
 
     @Test
@@ -135,7 +135,7 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.TASK_CUSTOM_FIELD_ORDER_CHANGED);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isNull();
+        assertThat(workspaceActivityCreateVo.getProjectId()).isNull();
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(WORKSPACE_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
@@ -143,28 +143,28 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_field_removed_activity_with_name_as_old_state() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
 
         taskCustomFieldActivityService.initializeTaskCustomFieldRemovedActivity(PERFORMED_BY, SESSION_ID, taskCustomFieldDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_REMOVED, FIELD_ID, "Priority", null);
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_REMOVED, FIELD_ID, "Priority", null);
     }
 
     @Test
     void should_create_option_initialized_activity_about_the_option_with_label_as_new_state() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
         TaskCustomFieldOptionDto taskCustomFieldOptionDto = buildOption("High", "E03131");
 
         taskCustomFieldActivityService.initializeTaskCustomFieldOptionInitializedActivity(PERFORMED_BY, SESSION_ID, taskCustomFieldDto, taskCustomFieldOptionDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_INITIALIZED, OPTION_ID, null, "High");
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_INITIALIZED, OPTION_ID, null, "High");
     }
 
     @Test
     void should_create_option_label_and_color_changed_activities_when_both_are_different() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
         TaskCustomFieldOptionDto taskCustomFieldOptionDtoBeforeUpdate = buildOption("High", "E03131");
         TaskCustomFieldOptionDto taskCustomFieldOptionDtoAfterUpdate = buildOption("Urgent", null);
 
@@ -172,13 +172,13 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
 
         verify(workspaceActivityService, times(2)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
         List<WorkspaceActivityCreateVo> workspaceActivityCreateVos = workspaceActivityCreateVoCaptor.getAllValues();
-        assertTeamFieldActivity(workspaceActivityCreateVos.get(0), WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED, OPTION_ID, "High", "Urgent");
-        assertTeamFieldActivity(workspaceActivityCreateVos.get(1), WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED, OPTION_ID, "E03131", null);
+        assertProjectFieldActivity(workspaceActivityCreateVos.get(0), WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED, OPTION_ID, "High", "Urgent");
+        assertProjectFieldActivity(workspaceActivityCreateVos.get(1), WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED, OPTION_ID, "E03131", null);
     }
 
     @Test
     void should_not_create_activity_when_option_label_and_color_are_the_same() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
         TaskCustomFieldOptionDto taskCustomFieldOptionDtoBeforeUpdate = buildOption("High", "E03131");
         TaskCustomFieldOptionDto taskCustomFieldOptionDtoAfterUpdate = buildOption("High", "E03131");
 
@@ -189,23 +189,23 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_option_order_changed_activity_about_the_field() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
 
         taskCustomFieldActivityService.initializeTaskCustomFieldOptionOrderChangedActivity(PERFORMED_BY, SESSION_ID, taskCustomFieldDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED, FIELD_ID, null, null);
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED, FIELD_ID, null, null);
     }
 
     @Test
     void should_create_option_removed_activity_about_the_option_with_label_as_old_state() {
-        TaskCustomFieldDto taskCustomFieldDto = buildTeamField();
+        TaskCustomFieldDto taskCustomFieldDto = buildProjectField();
         TaskCustomFieldOptionDto taskCustomFieldOptionDto = buildOption("High", "E03131");
 
         taskCustomFieldActivityService.initializeTaskCustomFieldOptionRemovedActivity(PERFORMED_BY, SESSION_ID, taskCustomFieldDto, taskCustomFieldOptionDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_REMOVED, OPTION_ID, "High", null);
+        assertProjectFieldActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CUSTOM_FIELD_OPTION_REMOVED, OPTION_ID, "High", null);
     }
 
     private WorkspaceActivityCreateVo captureActivity() {
@@ -213,10 +213,10 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
         return workspaceActivityCreateVoCaptor.getValue();
     }
 
-    private void assertTeamFieldActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String relatedObjectId, String oldState, String newState) {
+    private void assertProjectFieldActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String relatedObjectId, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(type);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceActivityCreateVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(relatedObjectId);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
@@ -226,11 +226,11 @@ class TaskCustomFieldActivityServiceTest extends BaseTest {
         assertThat(workspaceActivityCreateVo.getBoardId()).isNull();
     }
 
-    private TaskCustomFieldDto buildTeamField() {
+    private TaskCustomFieldDto buildProjectField() {
         TaskCustomFieldDto taskCustomFieldDto = new TaskCustomFieldDto();
         taskCustomFieldDto.setTaskCustomFieldId(FIELD_ID);
         taskCustomFieldDto.setWorkspaceId(WORKSPACE_ID);
-        taskCustomFieldDto.setTeamId(TEAM_ID);
+        taskCustomFieldDto.setProjectId(PROJECT_ID);
         taskCustomFieldDto.setName("Priority");
         taskCustomFieldDto.setMembersCanAddOptions(false);
         taskCustomFieldDto.setRequired(false);

@@ -22,10 +22,10 @@ public class ProjectWorkflowStatus extends BaseEntity {
             name = "ULID",
             strategy = "co.jinear.core.config.idgenerator.ULIDIdGenerator")
     @Column(name = "project_workflow_status_id", nullable = false)
-    private String teamWorkflowStatusId;
+    private String projectWorkflowStatusId;
 
     @Column(name = "project_id", nullable = false)
-    private String teamId;
+    private String projectId;
 
     @Column(name = "workspace_id", nullable = false)
     private String workspaceId;
@@ -49,5 +49,5 @@ public class ProjectWorkflowStatus extends BaseEntity {
 
     @ManyToOne
     @JoinColumn(name = "project_id", insertable = false, updatable = false)
-    private Project team;
+    private Project project;
 }

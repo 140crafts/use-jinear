@@ -14,7 +14,7 @@ import java.util.List;
 public class McpCustomFieldValueInput {
 
     @NotBlank
-    @McpField(value = "Custom field id, from the customFields of the team in get_context.", hint = "Call get_context to find it.")
+    @McpField(value = "Custom field id, from the customFields of the project in get_context.", hint = "Call get_context to find it.")
     private String fieldId;
 
     @McpField("Value of a TEXT field, up to 1024 characters.")
@@ -32,6 +32,6 @@ public class McpCustomFieldValueInput {
     @McpField("Option ids of a SELECT field, from its activeOptions in get_context. One id unless allowMultipleValues is true.")
     private List<String> optionIds;
 
-    @McpField("Account ids of a MEMBER field. Each one must be a member of the task's team. One id unless allowMultipleValues is true.")
+    @McpField("Account ids of a MEMBER field. Each one must be a member of the task's project. One id unless allowMultipleValues is true.")
     private List<String> accountIds;
 }

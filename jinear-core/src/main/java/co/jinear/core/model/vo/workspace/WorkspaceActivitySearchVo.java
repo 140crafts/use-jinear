@@ -1,6 +1,6 @@
 package co.jinear.core.model.vo.workspace;
 
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -16,7 +16,7 @@ public class WorkspaceActivitySearchVo {
     private String workspaceId;
     private String accountIdPerspective;
     private boolean accountWorkspaceAdminOrOwner;
-    private List<TeamMemberDto> teamMembershipsOfAccount;
+    private List<ProjectMemberDto> projectMembershipsOfAccount;
     private Date createdDateAfter;
     private String performedBySessionIdToLeaveOut;
 }

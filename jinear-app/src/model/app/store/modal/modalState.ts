@@ -9,9 +9,9 @@ import type {
     TaskCustomFieldOptionDto,
     TaskDto,
     TaskInitializeReminderRequest,
-    TeamDto,
-    TeamMemberDto,
-    TeamWorkflowStatusDto,
+    ProjectDto,
+    ProjectMemberDto,
+    ProjectWorkflowStatusDto,
     RichTextVersionDetailDto,
     TopicDto,
     WorkspaceDto,
@@ -45,7 +45,7 @@ export interface NotFoundModalState extends ModalState {
 
 export interface NewTopicModalState extends ModalState {
     workspace?: WorkspaceDto;
-    team?: TeamDto;
+    project?: ProjectDto;
     initialName?: string;
 }
 
@@ -61,7 +61,7 @@ export interface ChangeTaskAssigneeModalState extends ModalState {
     task?: TaskDto;
 }
 
-export interface NewTeamModalState extends ModalState {
+export interface NewProjectModalState extends ModalState {
     workspace?: WorkspaceDto;
 }
 
@@ -76,7 +76,7 @@ export interface GlobalSearchModalState extends ModalState {
 
 export interface SearchTaskModalState extends ModalState {
     workspaceId?: string;
-    teamIds?: string[];
+    projectIds?: string[];
     onSelect?: (task: TaskDto) => void;
 }
 
@@ -123,9 +123,9 @@ export interface WorkspaceMemberInviteModalState extends ModalState {
     workspaceId?: string;
 }
 
-export interface AddMemberToTeamModalState extends ModalState {
+export interface AddMemberToProjectModalState extends ModalState {
     workspace?: WorkspaceDto;
-    team?: TeamDto;
+    project?: ProjectDto;
 }
 
 export interface NotificationPermissionModalState extends ModalState {
@@ -146,7 +146,7 @@ export interface TaskContextMenuState extends ModalState {
 
 export interface NewTaskModalState extends ModalState {
     workspace?: WorkspaceDto;
-    team?: TeamDto;
+    project?: ProjectDto;
     subTaskOf?: string;
     subTaskOfLabel?: string;
     initialAssignedDate?: Date;
@@ -157,10 +157,10 @@ export interface NewTaskModalState extends ModalState {
     initialBoard?: TaskBoardDto;
 }
 
-export interface TeamPickerModalState extends ModalState {
+export interface ProjectPickerModalState extends ModalState {
     workspaceId?: string;
-    filterActiveTeams?: boolean;
-    onPick?: (team: TeamDto) => void;
+    filterActiveProjects?: boolean;
+    onPick?: (project: ProjectDto) => void;
 }
 
 export interface WorkspacePickerModalState extends ModalState {
@@ -170,7 +170,7 @@ export interface WorkspacePickerModalState extends ModalState {
 
 export interface NewTaskBoardModalState extends ModalState {
     workspace?: WorkspaceDto;
-    team?: TeamDto;
+    project?: ProjectDto;
 }
 
 export interface BasicTextInputModalState extends ModalState {
@@ -193,7 +193,7 @@ export interface TaskTaskBoardAssignModalState extends ModalState {
 
 export interface TopicPickerModalState extends ModalState {
     workspace?: WorkspaceDto;
-    team?: TeamDto;
+    project?: ProjectDto;
     multiple?: boolean;
     initialSelectionOnMultiple?: TopicDto[];
     currentTopicId?: string | null;
@@ -202,38 +202,38 @@ export interface TopicPickerModalState extends ModalState {
     onRemove?: () => void;
 }
 
-export interface TeamMemberPickerModalState extends ModalState {
+export interface ProjectMemberPickerModalState extends ModalState {
     workspaceId?: string;
-    teamId?: string;
+    projectId?: string;
     multiple?: boolean;
-    initialSelectionOnMultiple?: TeamMemberDto[];
+    initialSelectionOnMultiple?: ProjectMemberDto[];
     currentAccountId?: string | null;
-    onPick?: (pickedList: TeamMemberDto[]) => void;
+    onPick?: (pickedList: ProjectMemberDto[]) => void;
     title?: string;
     onRemove?: () => void;
 }
 
-export interface TeamWorkflowStatusPickerModalState extends ModalState {
+export interface ProjectWorkflowStatusPickerModalState extends ModalState {
     workspaceId?: string;
-    teamId?: string;
+    projectId?: string;
     multiple?: boolean;
-    initialSelectionOnMultiple?: TeamWorkflowStatusDto[];
-    onPick?: (pickedList: TeamWorkflowStatusDto[]) => void;
+    initialSelectionOnMultiple?: ProjectWorkflowStatusDto[];
+    onPick?: (pickedList: ProjectWorkflowStatusDto[]) => void;
 }
 
 export interface WorkspaceWideWorkflowStatusPickerModalState extends ModalState {
     workspaceId?: string;
-    // Empty or omitted lists every team the account belongs to.
-    onlyForTeamIds?: string[];
+    // Empty or omitted lists every project the account belongs to.
+    onlyForProjectIds?: string[];
     // Ids rather than dtos, because a caller holding only ids cannot resolve them without
-    // loading every team's statuses, which is what this modal already does.
+    // loading every project's statuses, which is what this modal already does.
     initialSelectionIds?: string[];
-    onPick?: (pickedList: TeamWorkflowStatusDto[]) => void;
+    onPick?: (pickedList: ProjectWorkflowStatusDto[]) => void;
 }
 
 export interface TaskBoardPickerModalState extends ModalState {
     workspaceId?: string;
-    teamId?: string;
+    projectId?: string;
     multiple?: boolean;
     initialSelectionOnMultiple?: TaskBoardDto[];
     onPick?: (pickedList: TaskBoardDto[]) => void;
@@ -300,12 +300,12 @@ export interface NewConversationModalState extends ModalState {
     workspaceName?: string;
 }
 
-export interface TeamPickerModalV2State extends ModalState {
+export interface ProjectPickerModalV2State extends ModalState {
     workspaceId?: string;
     multiple?: boolean;
-    modalData?: TeamDto[],
-    initialSelectionOnMultiple?: TeamDto[];
-    onPick?: (pickedList: TeamDto[]) => void;
+    modalData?: ProjectDto[],
+    initialSelectionOnMultiple?: ProjectDto[];
+    onPick?: (pickedList: ProjectDto[]) => void;
 }
 
 export interface PasswordChangeModalState extends ModalState {
@@ -336,12 +336,12 @@ export interface NoteHistoryModalState extends ModalState {
 
 export interface TaskCustomFieldEditorModalState extends ModalState {
     workspace?: WorkspaceDto,
-    teamOrUndefinedForWorkspaceFields?: TeamDto,
+    projectOrUndefinedForWorkspaceFields?: ProjectDto,
     taskCustomFieldIdToEdit?: string
 }
 
 export interface TaskCustomFieldOptionPickerModalState extends ModalState {
-    teamIdOfTask?: string,
+    projectIdOfTask?: string,
     taskCustomFieldId?: string,
     initiallyPickedOptionIds?: string[],
     onSubmitPickedOptions?: (pickedOptionsInFieldOrder: TaskCustomFieldOptionDto[]) => void
@@ -407,14 +407,14 @@ export interface AdminWorkspaceTierModalState extends ModalState {
     workspace?: WorkspaceDto;
 }
 
-export interface AdminTeamMembersModalState extends ModalState {
-    team?: TeamDto;
+export interface AdminProjectMembersModalState extends ModalState {
+    project?: ProjectDto;
 }
 
 export interface AdminAccountWorkspacesModalState extends ModalState {
     account?: AccountDto;
 }
 
-export interface AdminAccountTeamsModalState extends ModalState {
+export interface AdminAccountProjectsModalState extends ModalState {
     account?: AccountDto;
 }

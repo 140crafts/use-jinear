@@ -61,7 +61,7 @@ public class NotificationCreateService {
     private static NotificationMessageVo mapForTarget(NotificationSendVo notificationSendVo, NotificationTargetDto target) {
         NotificationMessageExternalDataDto data = new NotificationMessageExternalDataDto();
         data.setWorkspaceId(notificationSendVo.getWorkspaceId());
-        data.setTeamId(notificationSendVo.getTeamId());
+        data.setProjectId(notificationSendVo.getProjectId());
         data.setTaskId(notificationSendVo.getTaskId());
         data.setTaskTag(notificationSendVo.getTaskTag());
         data.setNotificationType(notificationSendVo.getNotificationType());

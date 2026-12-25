@@ -1,7 +1,7 @@
 package co.jinear.core.service.project.member;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityService;
@@ -21,7 +21,7 @@ class AsyncProjectActivityServiceTest extends BaseTest {
 
     private static final String INITIALIZED_BY = "account-admin";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private WorkspaceActivityService workspaceActivityService;
@@ -35,8 +35,8 @@ class AsyncProjectActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_member_join_activity_for_each_added_member() {
-        TeamMemberDto firstMember = buildMember("account-1");
-        TeamMemberDto secondMember = buildMember("account-2");
+        ProjectMemberDto firstMember = buildMember("account-1");
+        ProjectMemberDto secondMember = buildMember("account-2");
 
         asyncProjectActivityService.initializeProjectMemberAddedBatchActivity(INITIALIZED_BY, List.of(firstMember, secondMember));
 
@@ -46,7 +46,7 @@ class AsyncProjectActivityServiceTest extends BaseTest {
         assertThat(activities).extracting(WorkspaceActivityCreateVo::getRelatedObjectId).containsExactly("account-1", "account-2");
         WorkspaceActivityCreateVo firstActivity = activities.getFirst();
         assertThat(firstActivity.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(firstActivity.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(firstActivity.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(firstActivity.getPerformedBy()).isEqualTo(INITIALIZED_BY);
         assertThat(firstActivity.getType()).isEqualTo(WorkspaceActivityType.MEMBER_JOIN);
         assertThat(firstActivity.getTaskId()).isNull();
@@ -69,11 +69,11 @@ class AsyncProjectActivityServiceTest extends BaseTest {
         verifyNoInteractions(workspaceActivityService);
     }
 
-    private TeamMemberDto buildMember(String accountId) {
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        teamMemberDto.setAccountId(accountId);
-        teamMemberDto.setWorkspaceId(WORKSPACE_ID);
-        teamMemberDto.setTeamId(TEAM_ID);
-        return teamMemberDto;
+    private ProjectMemberDto buildMember(String accountId) {
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        projectMemberDto.setAccountId(accountId);
+        projectMemberDto.setWorkspaceId(WORKSPACE_ID);
+        projectMemberDto.setProjectId(PROJECT_ID);
+        return projectMemberDto;
     }
 }

@@ -37,8 +37,8 @@ public class TaskRetrieveService {
                 .orElseThrow(NotFoundException::new);
     }
 
-    public TaskDto retrieve(String workspaceId, String teamId, Integer teamTagNo) {
-        return taskRepository.findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(workspaceId, teamId, teamTagNo)
+    public TaskDto retrieve(String workspaceId, String projectId, Integer projectTagNo) {
+        return taskRepository.findByWorkspaceIdAndProjectIdAndProjectTagNoAndPassiveIdIsNull(workspaceId, projectId, projectTagNo)
                 .map(taskDtoDetailedConverter::mapAndRetrieveProfilePicturesAndTaskDetail)
                 .orElseThrow(NotFoundException::new);
     }

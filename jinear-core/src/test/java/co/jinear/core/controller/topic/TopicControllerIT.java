@@ -27,13 +27,13 @@ class TopicControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String TOPIC_ID = "it-topic";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String INVALID_TOPIC_TAG_ERROR_CODE = "17002";
     private static final String MAX_TOPIC_COUNT_EXCEEDED_ERROR_CODE = "17003";
-    private static final String FILL_TEAM_WITH_TOPICS_SQL = "insert into topic (topic_id, workspace_id, project_id, owner_id, name, tag, idate) select 'it-topic-fill-' || \"X\", ?, ?, ?, 'Fill ' || \"X\", 'fill' || \"X\", current_timestamp from system_range(1, ?)";
-    private static final String TOPIC_COUNT_OF_TEAM_SQL = "select count(*) from topic where project_id = ? and passive_id is null";
+    private static final String FILL_PROJECT_WITH_TOPICS_SQL = "insert into topic (topic_id, workspace_id, project_id, owner_id, name, tag, idate) select 'it-topic-fill-' || \"X\", ?, ?, ?, 'Fill ' || \"X\", 'fill' || \"X\", current_timestamp from system_range(1, ?)";
+    private static final String TOPIC_COUNT_OF_PROJECT_SQL = "select count(*) from topic where project_id = ? and passive_id is null";
     private static final String TOPIC_ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String TOPIC_ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity where related_object_id = ?";
 
@@ -41,10 +41,10 @@ class TopicControllerIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_initialize_topic_when_account_is_team_member() {
+    void should_initialize_topic_when_account_is_project_member() {
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName("Frontend");
         request.setTag("FE");
         request.setColor("F76707");
@@ -63,11 +63,11 @@ class TopicControllerIT extends BaseIT {
         assertThat(topicDto.getName()).isEqualTo("Frontend");
         assertThat(topicDto.getTag()).isEqualTo("fe");
         assertThat(topicDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(topicDto.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(topicDto.getProjectId()).isEqualTo(PROJECT_ID);
         Map<String, Object> activity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, topicDto.getTopicId(), "TOPIC_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("task_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
@@ -79,7 +79,7 @@ class TopicControllerIT extends BaseIT {
     void should_refuse_topic_initialization_when_tag_has_symbols() {
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName("Frontend");
         request.setTag("F-E");
 
@@ -96,11 +96,11 @@ class TopicControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_topic_initialization_when_team_has_max_topics() {
-        jdbcTemplate.update(FILL_TEAM_WITH_TOPICS_SQL, WORKSPACE_ID, TEAM_ID, OWNER_ACCOUNT_ID, TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT - 1);
+    void should_refuse_topic_initialization_when_project_has_max_topics() {
+        jdbcTemplate.update(FILL_PROJECT_WITH_TOPICS_SQL, WORKSPACE_ID, PROJECT_ID, OWNER_ACCOUNT_ID, TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT - 1);
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName("Frontend");
         request.setTag("FE");
 
@@ -115,15 +115,15 @@ class TopicControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(MAX_TOPIC_COUNT_EXCEEDED_ERROR_CODE);
         assertThat(result.getResponseBody().getConsumerErrorMessage()).contains(String.valueOf(TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT));
-        Integer topicCountOfTeam = jdbcTemplate.queryForObject(TOPIC_COUNT_OF_TEAM_SQL, Integer.class, TEAM_ID);
-        assertThat(topicCountOfTeam).isEqualTo(TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT);
+        Integer topicCountOfProject = jdbcTemplate.queryForObject(TOPIC_COUNT_OF_PROJECT_SQL, Integer.class, PROJECT_ID);
+        assertThat(topicCountOfProject).isEqualTo(TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT);
     }
 
     @Test
     void should_refuse_topic_initialization_when_account_is_not_in_workspace() {
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName("Frontend");
         request.setTag("FE");
 
@@ -143,7 +143,7 @@ class TopicControllerIT extends BaseIT {
     void should_refuse_topic_initialization_without_session() {
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName("Frontend");
         request.setTag("FE");
 
@@ -177,7 +177,7 @@ class TopicControllerIT extends BaseIT {
     @Test
     void should_retrieve_topic_by_tag() {
         EntityExchangeResult<TopicResponse> result = restTestClient.get()
-                .uri(TOPIC_BASE_URL + "/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}", "be", WORKSPACE_ID, TEAM_ID)
+                .uri(TOPIC_BASE_URL + "/tag/{topicTag}/workspace/{workspaceId}/project/{projectId}", "be", WORKSPACE_ID, PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(TopicResponse.class)
@@ -223,7 +223,7 @@ class TopicControllerIT extends BaseIT {
         Map<String, Object> nameActivity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, TOPIC_ID, "TOPIC_NAME_CHANGED");
         assertThat(nameActivity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", "Backend")
@@ -256,7 +256,7 @@ class TopicControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(TOPIC_ACTIVITY_SQL, TOPIC_ID, "TOPIC_DELETED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", "Backend")

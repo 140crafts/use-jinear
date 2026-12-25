@@ -1,4 +1,4 @@
-import type {TaskBoardDto, TaskDto, TeamDto, WorkspaceDto} from "@/be/jinear-core";
+import type {TaskBoardDto, TaskDto, ProjectDto, WorkspaceDto} from "@/be/jinear-core";
 import {useInitializeTaskBoardEntryMutation} from "@/api/taskBoardEntryApi";
 import {
     useUpdateColorMutation,
@@ -8,7 +8,7 @@ import {
 } from "@/api/taskBoardApi";
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import Line from "@/components/line/Line";
-import {useCurrentAccountsTeamRoleIsAdmin} from "@/hooks/useCurrentAccountsTeamRole";
+import {useCurrentAccountsProjectRoleIsAdmin} from "@/hooks/useCurrentAccountsProjectRole";
 import {useDebouncedEffect} from "@/hooks/useDebouncedEffect";
 import useTranslation from "@/locals/useTranslation";
 import {
@@ -31,7 +31,7 @@ import styles from "./TaskBoardHeader.module.scss";
 
 interface TaskBoardHeaderProps {
     taskBoard: TaskBoardDto;
-    team: TeamDto;
+    project: ProjectDto;
     workspace: WorkspaceDto;
     hoverActionClassName: string;
     onCreateTaskClick: () => void;
@@ -41,7 +41,7 @@ const COLOR_UPDATE_DELAY_MILLIS = 500;
 
 const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
                                                              taskBoard,
-                                                             team,
+                                                             project,
                                                              workspace,
                                                              hoverActionClassName,
                                                              onCreateTaskClick
@@ -55,8 +55,8 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
     const boardIsOpen = taskBoard.state == "OPEN";
     const boardColor = chosenColor ?? taskBoard.color;
     const dueDate = taskBoard.dueDate ? new Date(taskBoard.dueDate) : null;
-    const isTeamAdmin = useCurrentAccountsTeamRoleIsAdmin({workspaceId: workspace.workspaceId, teamId: team.teamId});
-    const canChangeColor = boardIsOpen && isTeamAdmin;
+    const isProjectAdmin = useCurrentAccountsProjectRoleIsAdmin({workspaceId: workspace.workspaceId, projectId: project.projectId});
+    const canChangeColor = boardIsOpen && isProjectAdmin;
 
     const [initializeTaskBoardEntry, {isLoading: isInitializeLoading}] = useInitializeTaskBoardEntryMutation();
     const [updateState, {isLoading: isUpdateStateLoading}] = useUpdateStateMutation();
@@ -84,7 +84,7 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
         dispatch(popSearchTaskModal({
             visible: true,
             workspaceId: workspace.workspaceId,
-            teamIds: [team.teamId],
+            projectIds: [project.projectId],
             onSelect: addExistingTaskToBoard
         }));
     };
@@ -140,7 +140,7 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
     };
 
     const renderLockButtonOrLockedIndicator = () => {
-        if (isTeamAdmin) {
+        if (isProjectAdmin) {
             return (
                 <Button
                     heightVariant={ButtonHeight.short}

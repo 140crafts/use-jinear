@@ -43,7 +43,7 @@ const TaskRelationRow: React.FC<TaskRelationRowProps> = ({
                                                          }) => {
     const dispatch = useAppDispatch();
     const {t} = useTranslation();
-    const tag = `${task?.team?.tag}-${task?.teamTagNo}`;
+    const tag = `${task?.project?.tag}-${task?.projectTagNo}`;
     const [deleteTaskRelation, {isSuccess: isDeleteSuccess, isError: isDeleteError}] = useDeleteTaskRelationMutation();
     const {isMobile} = useWindowSize();
 
@@ -84,7 +84,7 @@ const TaskRelationRow: React.FC<TaskRelationRowProps> = ({
 
     const openTaskOverviewModal = () => {
         const workspaceName = task?.workspace?.username;
-        const taskTag = `${task?.team?.tag}-${task?.teamTagNo}`;
+        const taskTag = `${task?.project?.tag}-${task?.projectTagNo}`;
         dispatch(popTaskOverviewModal({taskTag, workspaceName, task: task ?? undefined, visible: true}));
     };
 

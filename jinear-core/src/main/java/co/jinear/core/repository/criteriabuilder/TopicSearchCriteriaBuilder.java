@@ -26,9 +26,9 @@ public class TopicSearchCriteriaBuilder {
         }
     }
 
-    public void addProjectId(String teamId, CriteriaBuilder criteriaBuilder, Root<Topic> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(teamId)) {
-            Predicate predicate = criteriaBuilder.equal(root.<String>get("teamId"), teamId);
+    public void addProjectId(String projectId, CriteriaBuilder criteriaBuilder, Root<Topic> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(projectId)) {
+            Predicate predicate = criteriaBuilder.equal(root.<String>get("projectId"), projectId);
             predicateList.add(predicate);
         }
     }

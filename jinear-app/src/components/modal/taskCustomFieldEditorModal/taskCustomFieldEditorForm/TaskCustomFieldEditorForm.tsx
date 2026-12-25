@@ -9,7 +9,7 @@ import type {
     TaskCustomFieldInitializeRequest,
     TaskCustomFieldType,
     TaskCustomFieldUpdateRequest,
-    TeamDto,
+    ProjectDto,
     WorkspaceDto
 } from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
@@ -17,7 +17,7 @@ import {useAppDispatch} from "@/store";
 import {popIconAndColorPickerModal} from "@/store/slice/modalSlice";
 import {
     scopeOfTaskCustomField,
-    useInitializeTeamOwnCustomFieldMutation,
+    useInitializeProjectOwnCustomFieldMutation,
     useInitializeWorkspaceCustomFieldMutation,
     useUpdateCustomFieldNameAndSettingsMutation
 } from "@/store/api/taskCustomFieldApi";
@@ -38,7 +38,7 @@ import styles from "./TaskCustomFieldEditorForm.module.css";
 
 interface TaskCustomFieldEditorFormProps {
     workspace: WorkspaceDto;
-    teamOfNewTeamFieldOrUndefinedForWorkspaceField?: TeamDto;
+    projectOfNewProjectFieldOrUndefinedForWorkspaceField?: ProjectDto;
     taskCustomFieldToEdit?: TaskCustomFieldDto;
     close: () => void;
 }
@@ -90,7 +90,7 @@ const mapFormValuesToUpdateRequest = (formValues: TaskCustomFieldEditorFormValue
 
 const TaskCustomFieldEditorForm: React.FC<TaskCustomFieldEditorFormProps> = ({
                                                                                  workspace,
-                                                                                 teamOfNewTeamFieldOrUndefinedForWorkspaceField,
+                                                                                 projectOfNewProjectFieldOrUndefinedForWorkspaceField,
                                                                                  taskCustomFieldToEdit,
                                                                                  close
                                                                              }) => {
@@ -108,10 +108,10 @@ const TaskCustomFieldEditorForm: React.FC<TaskCustomFieldEditorFormProps> = ({
     } = useDraftOptionsOfNewField();
 
     const [initializeWorkspaceCustomField, {isLoading: isInitializeWorkspaceFieldLoading}] = useInitializeWorkspaceCustomFieldMutation();
-    const [initializeTeamOwnCustomField, {isLoading: isInitializeTeamFieldLoading}] = useInitializeTeamOwnCustomFieldMutation();
+    const [initializeProjectOwnCustomField, {isLoading: isInitializeProjectFieldLoading}] = useInitializeProjectOwnCustomFieldMutation();
     const [updateCustomFieldNameAndSettings, {isLoading: isUpdateLoading}] = useUpdateCustomFieldNameAndSettingsMutation();
 
-    const isInitializeLoading = isInitializeWorkspaceFieldLoading || isInitializeTeamFieldLoading;
+    const isInitializeLoading = isInitializeWorkspaceFieldLoading || isInitializeProjectFieldLoading;
     const fieldType = formValues.fieldType;
     const nameIsFilled = formValues.name.trim().length != 0;
 
@@ -163,9 +163,9 @@ const TaskCustomFieldEditorForm: React.FC<TaskCustomFieldEditorFormProps> = ({
                 taskCustomFieldUpdateRequest: mapFormValuesToUpdateRequest(formValues)
             });
         }
-        if (teamOfNewTeamFieldOrUndefinedForWorkspaceField) {
-            return initializeTeamOwnCustomField({
-                teamId: teamOfNewTeamFieldOrUndefinedForWorkspaceField.teamId,
+        if (projectOfNewProjectFieldOrUndefinedForWorkspaceField) {
+            return initializeProjectOwnCustomField({
+                projectId: projectOfNewProjectFieldOrUndefinedForWorkspaceField.projectId,
                 taskCustomFieldInitializeRequest: mapFormValuesToInitializeRequest()
             });
         }

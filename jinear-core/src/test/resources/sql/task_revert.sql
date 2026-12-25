@@ -14,8 +14,8 @@ DELETE FROM topic WHERE topic_id IN ('it-task-topic', 'it-task-topic-private');
 
 DELETE FROM project_workflow_status WHERE project_workflow_status_id IN ('it-task-hidden-status-backlog', 'it-task-private-status-backlog');
 
-DELETE FROM project_member WHERE project_member_id IN ('it-task-team-member-hidden-owner', 'it-task-team-member-hidden-member', 'it-task-team-member-private-owner');
+DELETE FROM project_member WHERE project_member_id IN ('it-task-project-member-hidden-owner', 'it-task-project-member-hidden-member', 'it-task-project-member-private-owner');
 
-DELETE FROM project WHERE project_id IN ('it-task-team-hidden', 'it-task-team-private');
+DELETE FROM project WHERE project_id IN ('it-task-project-hidden', 'it-task-project-private');
 
 SET REFERENTIAL_INTEGRITY TRUE;

@@ -2,8 +2,8 @@ package co.jinear.core.model.dto.task;
 
 import co.jinear.core.model.dto.BaseDto;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import lombok.Getter;
@@ -19,7 +19,7 @@ public class RelatedTaskDto extends BaseDto {
     private String taskId;
     private String topicId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String ownerId;
     private String workflowStatusId;
     private String assignedTo;
@@ -27,7 +27,7 @@ public class RelatedTaskDto extends BaseDto {
     private ZonedDateTime dueDate;
     private Boolean hasPreciseAssignedDate;
     private Boolean hasPreciseDueDate;
-    private Integer teamTagNo;
+    private Integer projectTagNo;
     private Integer topicTagNo;
     private String title;
     private String url;
@@ -40,6 +40,6 @@ public class RelatedTaskDto extends BaseDto {
     @Nullable
     private WorkspaceDto workspace;
     @Nullable
-    private TeamDto team;
-    private TeamWorkflowStatusDto workflowStatus;
+    private ProjectDto project;
+    private ProjectWorkflowStatusDto workflowStatus;
 }

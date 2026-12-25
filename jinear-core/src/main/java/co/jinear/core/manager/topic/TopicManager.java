@@ -52,10 +52,10 @@ public class TopicManager {
         return mapResponse(topicDto);
     }
 
-    public TopicResponse retrieveTopicByTag(String teamId, String workspaceId, String topicTag) {
+    public TopicResponse retrieveTopicByTag(String projectId, String workspaceId, String topicTag) {
         String currentAccountId = sessionInfoService.currentAccountId();
         log.info("Retrieve topic has started. currentAccountId: {}", currentAccountId);
-        TopicDto topicDto = topicRetrieveService.retrieveByTag(teamId, workspaceId, topicTag);
+        TopicDto topicDto = topicRetrieveService.retrieveByTag(projectId, workspaceId, topicTag);
         validateAccess(topicDto, currentAccountId);
         return mapResponse(topicDto);
     }
@@ -115,7 +115,7 @@ public class TopicManager {
 
     private void validateAccess(TopicInitializeRequest topicInitializeRequest, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, topicInitializeRequest.getWorkspaceId());
-        projectAccessValidator.validateProjectAccess(currentAccountId, topicInitializeRequest.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, topicInitializeRequest.getProjectId());
     }
 
     private TopicDto retrieveTopicAndValidateAccess(String topicId, String currentAccountId) {
@@ -126,6 +126,6 @@ public class TopicManager {
 
     private void validateAccess(TopicDto topicDto, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, topicDto.getWorkspaceId());
-        projectAccessValidator.validateProjectAccess(currentAccountId, topicDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, topicDto.getProjectId());
     }
 }

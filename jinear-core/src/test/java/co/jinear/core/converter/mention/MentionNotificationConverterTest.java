@@ -33,7 +33,7 @@ class MentionNotificationConverterTest extends BaseTest {
         mentionNotificationConverter = new MentionNotificationConverter(localeStringService);
         mentionReachOutVo = new MentionReachOutVo();
         mentionReachOutVo.setWorkspaceId("workspace-1");
-        mentionReachOutVo.setTeamId("team-1");
+        mentionReachOutVo.setProjectId("project-1");
         mentionReachOutVo.setTaskId("task-1");
         mentionReachOutVo.setTaskTag(TASK_TAG);
         mentionReachOutVo.setText("[jit-12] Write release notes");
@@ -49,7 +49,7 @@ class MentionNotificationConverterTest extends BaseTest {
 
         assertThat(notificationSendVo.getAccountId()).isEqualTo("account-bob");
         assertThat(notificationSendVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(notificationSendVo.getTeamId()).isEqualTo("team-1");
+        assertThat(notificationSendVo.getProjectId()).isEqualTo("project-1");
         assertThat(notificationSendVo.getTaskId()).isEqualTo("task-1");
         assertThat(notificationSendVo.getTaskTag()).isEqualTo(TASK_TAG);
         assertThat(notificationSendVo.getRelatedTaskTag()).isEqualTo(TASK_TAG);
@@ -95,7 +95,7 @@ class MentionNotificationConverterTest extends BaseTest {
 
     @Test
     void should_map_notification_and_mail_of_a_mention_in_a_note_without_a_title() {
-        mentionReachOutVo.setTeamId(null);
+        mentionReachOutVo.setProjectId(null);
         mentionReachOutVo.setTaskId(null);
         mentionReachOutVo.setTaskTag(null);
         mentionReachOutVo.setText(" ");

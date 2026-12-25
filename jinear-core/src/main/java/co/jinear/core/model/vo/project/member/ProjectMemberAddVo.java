@@ -11,6 +11,6 @@ import lombok.*;
 @NoArgsConstructor
 public class ProjectMemberAddVo {
     private String accountId;
-    private String teamId;
+    private String projectId;
     private ProjectMemberRoleType role;
 }

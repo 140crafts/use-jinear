@@ -3,9 +3,9 @@ package co.jinear.core.manager.task;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.response.task.TaskResponse;
 import co.jinear.core.service.SessionInfoService;
@@ -38,8 +38,8 @@ class TaskRetrieveManagerTest extends BaseTest {
     private static final String ASSIGNEE_ID = "assignee-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String WORKSPACE_NAME = "jinear";
-    private static final String TEAM_ID = "team-1";
-    private static final String TEAM_TAG = "jin";
+    private static final String PROJECT_ID = "project-1";
+    private static final String PROJECT_TAG = "jin";
     private static final Integer TAG_NO = 7;
     private static final String TASK_ID = "task-1";
     private static final String CLIENT_NAME = "Claude";
@@ -81,21 +81,21 @@ class TaskRetrieveManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_task_by_workspace_name_and_team_tag_with_hidden_relations_masked() {
+    void should_retrieve_task_by_workspace_name_and_project_tag_with_hidden_relations_masked() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamDto teamDto = buildTeamDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectDto projectDto = buildProjectDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         TaskDto taskDto = buildTaskDto();
         TaskDto maskedTaskDto = buildTaskDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceRetrieveService.retrieveWorkspaceWithUsername(WORKSPACE_NAME)).thenReturn(workspaceDto);
-        when(projectRetrieveService.retrieveProjectByTag(TEAM_TAG, WORKSPACE_ID)).thenReturn(teamDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
-        when(taskRetrieveService.retrieve(WORKSPACE_ID, TEAM_ID, TAG_NO)).thenReturn(taskDto);
+        when(projectRetrieveService.retrieveProjectByTag(PROJECT_TAG, WORKSPACE_ID)).thenReturn(projectDto);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
+        when(taskRetrieveService.retrieve(WORKSPACE_ID, PROJECT_ID, TAG_NO)).thenReturn(taskDto);
         when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDto)).thenReturn(maskedTaskDto);
         when(workspaceActivityRetrieveService.retrieveNameOfClientThatCreatedTask(TASK_ID)).thenReturn(Optional.of(CLIENT_NAME));
 
-        TaskResponse response = taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, TEAM_TAG, TAG_NO);
+        TaskResponse response = taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, PROJECT_TAG, TAG_NO);
 
         assertThat(response.getTaskDto()).isSameAs(maskedTaskDto);
         assertThat(response.getTaskDto().getViaClientName()).isEqualTo(CLIENT_NAME);
@@ -103,26 +103,26 @@ class TaskRetrieveManagerTest extends BaseTest {
                 taskRetrieveService, projectVisibilityTypeAccessValidator, taskProjectVisibilityMaskService, workspaceActivityRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(workspaceRetrieveService).retrieveWorkspaceWithUsername(WORKSPACE_NAME);
-        inOrder.verify(projectRetrieveService).retrieveProjectByTag(TEAM_TAG, WORKSPACE_ID);
+        inOrder.verify(projectRetrieveService).retrieveProjectByTag(PROJECT_TAG, WORKSPACE_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, workspaceDto);
-        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID);
-        inOrder.verify(taskRetrieveService).retrieve(WORKSPACE_ID, TEAM_ID, TAG_NO);
-        inOrder.verify(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
+        inOrder.verify(taskRetrieveService).retrieve(WORKSPACE_ID, PROJECT_ID, TAG_NO);
+        inOrder.verify(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
         inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDto);
         inOrder.verify(workspaceActivityRetrieveService).retrieveNameOfClientThatCreatedTask(TASK_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
     @Test
-    void should_refuse_retrieval_by_team_tag_when_account_is_not_in_workspace() {
+    void should_refuse_retrieval_by_project_tag_when_account_is_not_in_workspace() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamDto teamDto = buildTeamDto();
+        ProjectDto projectDto = buildProjectDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceRetrieveService.retrieveWorkspaceWithUsername(WORKSPACE_NAME)).thenReturn(workspaceDto);
-        when(projectRetrieveService.retrieveProjectByTag(TEAM_TAG, WORKSPACE_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveProjectByTag(PROJECT_TAG, WORKSPACE_ID)).thenReturn(projectDto);
         doThrow(new BusinessException("workspace.not-a-member")).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, workspaceDto);
 
-        assertThatThrownBy(() -> taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, TEAM_TAG, TAG_NO))
+        assertThatThrownBy(() -> taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, PROJECT_TAG, TAG_NO))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("workspace.not-a-member");
 
@@ -130,34 +130,34 @@ class TaskRetrieveManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_retrieval_by_team_tag_when_account_is_not_team_member() {
+    void should_refuse_retrieval_by_project_tag_when_account_is_not_project_member() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamDto teamDto = buildTeamDto();
+        ProjectDto projectDto = buildProjectDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceRetrieveService.retrieveWorkspaceWithUsername(WORKSPACE_NAME)).thenReturn(workspaceDto);
-        when(projectRetrieveService.retrieveProjectByTag(TEAM_TAG, WORKSPACE_ID)).thenReturn(teamDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+        when(projectRetrieveService.retrieveProjectByTag(PROJECT_TAG, WORKSPACE_ID)).thenReturn(projectDto);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, TEAM_TAG, TAG_NO))
+        assertThatThrownBy(() -> taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, PROJECT_TAG, TAG_NO))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskRetrieveService, projectVisibilityTypeAccessValidator, taskProjectVisibilityMaskService, workspaceActivityRetrieveService);
     }
 
     @Test
-    void should_refuse_retrieval_by_team_tag_when_task_is_hidden_from_account() {
+    void should_refuse_retrieval_by_project_tag_when_task_is_hidden_from_account() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamDto teamDto = buildTeamDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectDto projectDto = buildProjectDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         TaskDto taskDto = buildTaskDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceRetrieveService.retrieveWorkspaceWithUsername(WORKSPACE_NAME)).thenReturn(workspaceDto);
-        when(projectRetrieveService.retrieveProjectByTag(TEAM_TAG, WORKSPACE_ID)).thenReturn(teamDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
-        when(taskRetrieveService.retrieve(WORKSPACE_ID, TEAM_ID, TAG_NO)).thenReturn(taskDto);
-        doThrow(new NoAccessException()).when(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID);
+        when(projectRetrieveService.retrieveProjectByTag(PROJECT_TAG, WORKSPACE_ID)).thenReturn(projectDto);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
+        when(taskRetrieveService.retrieve(WORKSPACE_ID, PROJECT_ID, TAG_NO)).thenReturn(taskDto);
+        doThrow(new NoAccessException()).when(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
 
-        assertThatThrownBy(() -> taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, TEAM_TAG, TAG_NO))
+        assertThatThrownBy(() -> taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(WORKSPACE_NAME, PROJECT_TAG, TAG_NO))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskProjectVisibilityMaskService, workspaceActivityRetrieveService);
@@ -166,13 +166,13 @@ class TaskRetrieveManagerTest extends BaseTest {
     @Test
     void should_retrieve_task_by_id_with_hidden_relations_masked() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         TaskDto taskDto = buildTaskDto();
         TaskDto maskedTaskDto = buildTaskDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDto);
         when(workspaceRetrieveService.retrieveWorkspaceWithId(WORKSPACE_ID)).thenReturn(workspaceDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
         when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDto)).thenReturn(maskedTaskDto);
         when(workspaceActivityRetrieveService.retrieveNameOfClientThatCreatedTask(TASK_ID)).thenReturn(Optional.of(CLIENT_NAME));
 
@@ -186,8 +186,8 @@ class TaskRetrieveManagerTest extends BaseTest {
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(workspaceRetrieveService).retrieveWorkspaceWithId(WORKSPACE_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, workspaceDto);
-        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID);
-        inOrder.verify(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, OWNER_ID, ASSIGNEE_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
+        inOrder.verify(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
         inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDto);
         inOrder.verify(workspaceActivityRetrieveService).retrieveNameOfClientThatCreatedTask(TASK_ID);
         inOrder.verifyNoMoreInteractions();
@@ -197,12 +197,12 @@ class TaskRetrieveManagerTest extends BaseTest {
     @Test
     void should_leave_client_name_empty_when_task_was_not_created_by_connected_client() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         TaskDto taskDto = buildTaskDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDto);
         when(workspaceRetrieveService.retrieveWorkspaceWithId(WORKSPACE_ID)).thenReturn(workspaceDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
         when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDto)).thenReturn(taskDto);
         when(workspaceActivityRetrieveService.retrieveNameOfClientThatCreatedTask(TASK_ID)).thenReturn(Optional.empty());
 
@@ -212,13 +212,13 @@ class TaskRetrieveManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_retrieval_by_id_when_account_is_not_team_member() {
+    void should_refuse_retrieval_by_id_when_account_is_not_project_member() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
         TaskDto taskDto = buildTaskDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDto);
         when(workspaceRetrieveService.retrieveWorkspaceWithId(WORKSPACE_ID)).thenReturn(workspaceDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskRetrieveManager.retrieve(TASK_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -232,17 +232,17 @@ class TaskRetrieveManagerTest extends BaseTest {
         return workspaceDto;
     }
 
-    private TeamDto buildTeamDto() {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
-        return teamDto;
+    private ProjectDto buildProjectDto() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
+        return projectDto;
     }
 
     private TaskDto buildTaskDto() {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         taskDto.setOwnerId(OWNER_ID);
         taskDto.setAssignedTo(ASSIGNEE_ID);
         return taskDto;

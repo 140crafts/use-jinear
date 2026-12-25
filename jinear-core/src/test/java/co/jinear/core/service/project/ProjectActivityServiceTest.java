@@ -1,7 +1,7 @@
 package co.jinear.core.service.project;
 
 import co.jinear.core.configuration.BaseTest;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
@@ -22,7 +22,7 @@ class ProjectActivityServiceTest extends BaseTest {
     private static final String PERFORMED_BY = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private WorkspaceActivityService workspaceActivityService;
@@ -37,49 +37,49 @@ class ProjectActivityServiceTest extends BaseTest {
     }
 
     @Test
-    void should_create_team_initialized_activity_with_name_as_new_state() {
-        TeamDto teamDto = buildTeam(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
+    void should_create_project_initialized_activity_with_name_as_new_state() {
+        ProjectDto projectDto = buildProject(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
 
-        projectActivityService.initializeProjectInitializedActivity(PERFORMED_BY, SESSION_ID, teamDto);
+        projectActivityService.initializeProjectInitializedActivity(PERFORMED_BY, SESSION_ID, projectDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_INITIALIZED, null, "Design Ops");
+        assertProjectActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_INITIALIZED, null, "Design Ops");
     }
 
     @Test
-    void should_create_team_task_visibility_type_changed_activity_when_type_is_different() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
+    void should_create_project_task_visibility_type_changed_activity_when_type_is_different() {
+        ProjectDto projectDtoBeforeUpdate = buildProject(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
 
-        projectActivityService.initializeProjectTaskVisibilityTypeChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        projectActivityService.initializeProjectTaskVisibilityTypeChangedActivity(PERFORMED_BY, SESSION_ID, projectDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED, "VISIBLE_TO_ALL_PROJECT_MEMBERS", "OWNER_ASSIGNEE_AND_ADMINS");
+        assertProjectActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED, "VISIBLE_TO_ALL_PROJECT_MEMBERS", "OWNER_ASSIGNEE_AND_ADMINS");
     }
 
     @Test
     void should_not_create_activity_when_task_visibility_type_is_the_same() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectStateType.ACTIVE);
+        ProjectDto projectDtoBeforeUpdate = buildProject(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectStateType.ACTIVE);
 
-        projectActivityService.initializeProjectTaskVisibilityTypeChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        projectActivityService.initializeProjectTaskVisibilityTypeChangedActivity(PERFORMED_BY, SESSION_ID, projectDtoBeforeUpdate, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         verifyNoInteractions(workspaceActivityService);
     }
 
     @Test
-    void should_create_team_state_changed_activity_when_state_is_different() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
+    void should_create_project_state_changed_activity_when_state_is_different() {
+        ProjectDto projectDtoBeforeUpdate = buildProject(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ACTIVE);
 
-        projectActivityService.initializeProjectStateChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, ProjectStateType.ARCHIVED);
+        projectActivityService.initializeProjectStateChangedActivity(PERFORMED_BY, SESSION_ID, projectDtoBeforeUpdate, ProjectStateType.ARCHIVED);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_STATE_CHANGED, "ACTIVE", "ARCHIVED");
+        assertProjectActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_STATE_CHANGED, "ACTIVE", "ARCHIVED");
     }
 
     @Test
-    void should_not_create_activity_when_team_state_is_the_same() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ARCHIVED);
+    void should_not_create_activity_when_project_state_is_the_same() {
+        ProjectDto projectDtoBeforeUpdate = buildProject(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectStateType.ARCHIVED);
 
-        projectActivityService.initializeProjectStateChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, ProjectStateType.ARCHIVED);
+        projectActivityService.initializeProjectStateChangedActivity(PERFORMED_BY, SESSION_ID, projectDtoBeforeUpdate, ProjectStateType.ARCHIVED);
 
         verifyNoInteractions(workspaceActivityService);
     }
@@ -89,11 +89,11 @@ class ProjectActivityServiceTest extends BaseTest {
         return workspaceActivityCreateVoCaptor.getValue();
     }
 
-    private void assertTeamActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String oldState, String newState) {
+    private void assertProjectActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(type);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
-        assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceActivityCreateVo.getProjectId()).isEqualTo(PROJECT_ID);
+        assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
         assertThat(workspaceActivityCreateVo.getOldState()).isEqualTo(oldState);
@@ -102,13 +102,13 @@ class ProjectActivityServiceTest extends BaseTest {
         assertThat(workspaceActivityCreateVo.getBoardId()).isNull();
     }
 
-    private TeamDto buildTeam(ProjectTaskVisibilityType taskVisibility, ProjectStateType teamState) {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
-        teamDto.setWorkspaceId(WORKSPACE_ID);
-        teamDto.setName("Design Ops");
-        teamDto.setTaskVisibility(taskVisibility);
-        teamDto.setTeamState(teamState);
-        return teamDto;
+    private ProjectDto buildProject(ProjectTaskVisibilityType taskVisibility, ProjectStateType projectState) {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
+        projectDto.setWorkspaceId(WORKSPACE_ID);
+        projectDto.setName("Design Ops");
+        projectDto.setTaskVisibility(taskVisibility);
+        projectDto.setProjectState(projectState);
+        return projectDto;
     }
 }

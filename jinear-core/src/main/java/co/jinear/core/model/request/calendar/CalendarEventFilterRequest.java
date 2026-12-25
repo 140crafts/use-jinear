@@ -19,9 +19,9 @@ public class CalendarEventFilterRequest extends BaseRequest {
     @NotBlank
     private String workspaceId;
     @Nullable
-    private List<String> teamIdList;
+    private List<String> projectIdList;
     @Nullable
-    private List<String> excludingTeamIdList;
+    private List<String> excludingProjectIdList;
     @Nullable
     private List<String> calendarIdList;
     @Nullable

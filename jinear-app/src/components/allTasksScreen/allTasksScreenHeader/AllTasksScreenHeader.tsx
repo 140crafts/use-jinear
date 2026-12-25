@@ -1,37 +1,37 @@
-import type {TeamDto} from "@/model/be/jinear-core";
+import type {ProjectDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import styles from "./AllTasksScreenHeader.module.css";
 
 interface AllTasksScreenHeaderProps {
     isAssignmentsView: boolean;
-    selectedTeams?: TeamDto[];
+    selectedProjects?: ProjectDto[];
 }
 
-const AllTasksScreenHeader: React.FC<AllTasksScreenHeaderProps> = ({isAssignmentsView, selectedTeams}) => {
+const AllTasksScreenHeader: React.FC<AllTasksScreenHeaderProps> = ({isAssignmentsView, selectedProjects}) => {
     const {t} = useTranslation();
 
-    const describeTeamScope = (teams: TeamDto[]) => {
-        if (teams.length == 0) {
-            return t("allTasksScreenSubtitleScopeAllTeams");
+    const describeProjectScope = (projects: ProjectDto[]) => {
+        if (projects.length == 0) {
+            return t("allTasksScreenSubtitleScopeAllProjects");
         }
-        if (teams.length == 1) {
-            return t("allTasksScreenSubtitleScopeSingleTeam").split("${teamName}").join(teams[0].name);
+        if (projects.length == 1) {
+            return t("allTasksScreenSubtitleScopeSingleProject").split("${projectName}").join(projects[0].name);
         }
-        return t("allTasksScreenSubtitleScopeMultipleTeams").split("${count}").join(`${teams.length}`);
+        return t("allTasksScreenSubtitleScopeMultipleProjects").split("${count}").join(`${projects.length}`);
     };
 
-    const [subtitleTextBeforeTeamScope, subtitleTextAfterTeamScope] =
-        t(isAssignmentsView ? "assignmentsScreenSubtitle" : "allTasksScreenSubtitle").split("${teamScope}");
+    const [subtitleTextBeforeProjectScope, subtitleTextAfterProjectScope] =
+        t(isAssignmentsView ? "assignmentsScreenSubtitle" : "allTasksScreenSubtitle").split("${projectScope}");
 
     return (
         <div className={styles.container}>
             <h2>{t(isAssignmentsView ? "assignmentsScreenTitle" : "allTasksScreenTitle")}</h2>
-            {selectedTeams && (
+            {selectedProjects && (
                 <div>
-                    {subtitleTextBeforeTeamScope}
-                    <b>{describeTeamScope(selectedTeams)}</b>
-                    {subtitleTextAfterTeamScope}
+                    {subtitleTextBeforeProjectScope}
+                    <b>{describeProjectScope(selectedProjects)}</b>
+                    {subtitleTextAfterProjectScope}
                 </div>
             )}
         </div>

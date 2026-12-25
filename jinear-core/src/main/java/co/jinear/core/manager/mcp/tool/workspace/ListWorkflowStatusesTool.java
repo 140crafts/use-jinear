@@ -5,7 +5,7 @@ import co.jinear.core.manager.mcp.tool.McpTool;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolDefinitionBuilder;
 import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.McpToolContext;
@@ -33,11 +33,11 @@ public class ListWorkflowStatusesTool implements McpTool {
     public McpToolDefinition definition() {
         return McpToolDefinitionBuilder
                 .named("list_workflow_statuses")
-                .title("List a team's workflow statuses")
-                .description("Lists the workflow statuses a team's tasks can be in, such as Backlog, In Progress or Done. "
-                             + "Statuses are defined per team and referenced by id, so read this before calling set_task_status.")
+                .title("List a project's workflow statuses")
+                .description("Lists the workflow statuses a project's tasks can be in, such as Backlog, In Progress or Done. "
+                             + "Statuses are defined per project and referenced by id, so read this before calling set_task_status.")
                 .input(McpSchemaGenerator.forInput(McpListWorkflowStatusesInput.class))
-                .output(McpSchemaGenerator.list(McpWorkflowStatusView.class, "Statuses this team's tasks can be in, in board order."))
+                .output(McpSchemaGenerator.list(McpWorkflowStatusView.class, "Statuses this project's tasks can be in, in board order."))
                 .readOnly()
                 .scopes(OauthScope.WORKSPACE_READ)
                 .build();
@@ -46,20 +46,20 @@ public class ListWorkflowStatusesTool implements McpTool {
     @Override
     public McpToolResult call(McpToolContext context, McpToolArguments args) {
         McpListWorkflowStatusesInput input = args.bind(McpListWorkflowStatusesInput.class);
-        Map<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> grouped =
-                projectWorkflowStatusManager.retrieveAllFromProject(input.getTeamId())
-                        .getGroupedTeamWorkflowStatusListDto()
-                        .getGroupedTeamWorkflowStatuses();
+        Map<ProjectWorkflowStateGroup, List<ProjectWorkflowStatusDto>> grouped =
+                projectWorkflowStatusManager.retrieveAllFromProject(input.getProjectId())
+                        .getGroupedProjectWorkflowStatusListDto()
+                        .getGroupedProjectWorkflowStatuses();
         return McpToolResult.of(McpListView.of(inBoardOrder(grouped), mcpViewConverter::workflowStatus));
     }
 
-    private List<TeamWorkflowStatusDto> inBoardOrder(Map<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> grouped) {
-        List<TeamWorkflowStatusDto> statuses = new ArrayList<>(grouped.values().stream().flatMap(List::stream).toList());
+    private List<ProjectWorkflowStatusDto> inBoardOrder(Map<ProjectWorkflowStateGroup, List<ProjectWorkflowStatusDto>> grouped) {
+        List<ProjectWorkflowStatusDto> statuses = new ArrayList<>(grouped.values().stream().flatMap(List::stream).toList());
         statuses.sort((first, second) -> Integer.compare(order(first), order(second)));
         return statuses;
     }
 
-    private int order(TeamWorkflowStatusDto status) {
+    private int order(ProjectWorkflowStatusDto status) {
         return status.getOrder() == null ? Integer.MAX_VALUE : status.getOrder();
     }
 }

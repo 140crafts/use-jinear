@@ -1,15 +1,15 @@
 package co.jinear.core.manager.project;
 
 import co.jinear.core.exception.NoAccessException;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.GroupedTeamWorkflowStatusListDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
-import co.jinear.core.model.request.team.InitializeTeamWorkflowStatusRequest;
-import co.jinear.core.model.request.team.TeamWorkflowStatusIconAndIconColorChangeRequest;
-import co.jinear.core.model.request.team.TeamWorkflowStatusNameChangeRequest;
-import co.jinear.core.model.request.team.TeamWorkflowStatusReorderRequest;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.GroupedProjectWorkflowStatusListDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
+import co.jinear.core.model.request.project.InitializeProjectWorkflowStatusRequest;
+import co.jinear.core.model.request.project.ProjectWorkflowStatusIconAndIconColorChangeRequest;
+import co.jinear.core.model.request.project.ProjectWorkflowStatusNameChangeRequest;
+import co.jinear.core.model.request.project.ProjectWorkflowStatusReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
-import co.jinear.core.model.response.team.TeamWorkflowStatusListingResponse;
+import co.jinear.core.model.response.project.ProjectWorkflowStatusListingResponse;
 import co.jinear.core.model.vo.project.workflow.InitializeProjectWorkflowStatusVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectRetrieveService;
@@ -35,120 +35,120 @@ public class ProjectWorkflowStatusManager {
     private final ColorValidator colorValidator;
     private final ProjectWorkflowStatusActivityService projectWorkflowStatusActivityService;
 
-    public TeamWorkflowStatusListingResponse retrieveAllFromProject(String teamId) {
+    public ProjectWorkflowStatusListingResponse retrieveAllFromProject(String projectId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectId);
         log.info("Retrieve all project workflow statuses from project has started. currentAccountId: {}", currentAccountId);
-        GroupedTeamWorkflowStatusListDto groupedTeamWorkflowStatusListDto = projectWorkflowStatusRetrieveService.retrieveAllGrouped(teamId);
-        return mapResponse(groupedTeamWorkflowStatusListDto);
+        GroupedProjectWorkflowStatusListDto groupedProjectWorkflowStatusListDto = projectWorkflowStatusRetrieveService.retrieveAllGrouped(projectId);
+        return mapResponse(groupedProjectWorkflowStatusListDto);
     }
 
-    public BaseResponse initializeProjectWorkflowStatus(String teamId, InitializeTeamWorkflowStatusRequest initializeTeamWorkflowStatusRequest) {
+    public BaseResponse initializeProjectWorkflowStatus(String projectId, InitializeProjectWorkflowStatusRequest initializeProjectWorkflowStatusRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
         log.info("Initialize project workflow status has started. currentAccountId: {}", currentAccountId);
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo = mapRequestToInitializeVo(initializeTeamWorkflowStatusRequest, teamDto);
-        TeamWorkflowStatusDto teamWorkflowStatusDto = projectWorkflowStatusService.initializeProjectWorkflowStatus(initializeProjectWorkflowStatusVo);
-        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusInitializedActivity(currentAccountId, currentAccountSessionId, teamWorkflowStatusDto);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo = mapRequestToInitializeVo(initializeProjectWorkflowStatusRequest, projectDto);
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = projectWorkflowStatusService.initializeProjectWorkflowStatus(initializeProjectWorkflowStatusVo);
+        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusInitializedActivity(currentAccountId, currentAccountSessionId, projectWorkflowStatusDto);
         return new BaseResponse();
     }
 
-    public BaseResponse removeProjectWorkflowStatus(String teamId, String teamWorkflowStatusId) {
+    public BaseResponse removeProjectWorkflowStatus(String projectId, String projectWorkflowStatusId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeRemove = retrieveProjectWorkflowStatusAndValidateItIsInProject(teamId, teamWorkflowStatusId);
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeRemove = retrieveProjectWorkflowStatusAndValidateItIsInProject(projectId, projectWorkflowStatusId);
         log.info("Remove project workflow status has started. currentAccountId: {}", currentAccountId);
-        projectWorkflowStatusService.removeProjectWorkflowStatus(teamWorkflowStatusId, currentAccountId);
-        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusRemovedActivity(currentAccountId, currentAccountSessionId, teamWorkflowStatusDtoBeforeRemove);
+        projectWorkflowStatusService.removeProjectWorkflowStatus(projectWorkflowStatusId, currentAccountId);
+        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusRemovedActivity(currentAccountId, currentAccountSessionId, projectWorkflowStatusDtoBeforeRemove);
         return new BaseResponse();
     }
 
-    public BaseResponse changeProjectWorkflowStatusName(String teamId, String teamWorkflowStatusId, TeamWorkflowStatusNameChangeRequest teamWorkflowStatusNameChangeRequest) {
+    public BaseResponse changeProjectWorkflowStatusName(String projectId, String projectWorkflowStatusId, ProjectWorkflowStatusNameChangeRequest projectWorkflowStatusNameChangeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeChange = retrieveProjectWorkflowStatusAndValidateItIsInProject(teamId, teamWorkflowStatusId);
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeChange = retrieveProjectWorkflowStatusAndValidateItIsInProject(projectId, projectWorkflowStatusId);
         log.info("Change project workflow status name has started. currentAccountId: {}", currentAccountId);
-        TeamWorkflowStatusDto teamWorkflowStatusDtoAfterChange = projectWorkflowStatusService.changeProjectWorkflowStatusName(teamWorkflowStatusId, teamWorkflowStatusNameChangeRequest.getName());
-        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusNameChangedActivity(currentAccountId, currentAccountSessionId, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
+        ProjectWorkflowStatusDto projectWorkflowStatusDtoAfterChange = projectWorkflowStatusService.changeProjectWorkflowStatusName(projectWorkflowStatusId, projectWorkflowStatusNameChangeRequest.getName());
+        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusNameChangedActivity(currentAccountId, currentAccountSessionId, projectWorkflowStatusDtoBeforeChange, projectWorkflowStatusDtoAfterChange);
         return new BaseResponse();
     }
 
-    public BaseResponse changeProjectWorkflowStatusIconAndIconColor(String teamId, String teamWorkflowStatusId, TeamWorkflowStatusIconAndIconColorChangeRequest teamWorkflowStatusIconAndIconColorChangeRequest) {
+    public BaseResponse changeProjectWorkflowStatusIconAndIconColor(String projectId, String projectWorkflowStatusId, ProjectWorkflowStatusIconAndIconColorChangeRequest projectWorkflowStatusIconAndIconColorChangeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        TeamWorkflowStatusDto teamWorkflowStatusDtoBeforeChange = retrieveProjectWorkflowStatusAndValidateItIsInProject(teamId, teamWorkflowStatusId);
-        colorValidator.validateHexColorIfPresent(teamWorkflowStatusIconAndIconColorChangeRequest.getIconColor());
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        ProjectWorkflowStatusDto projectWorkflowStatusDtoBeforeChange = retrieveProjectWorkflowStatusAndValidateItIsInProject(projectId, projectWorkflowStatusId);
+        colorValidator.validateHexColorIfPresent(projectWorkflowStatusIconAndIconColorChangeRequest.getIconColor());
         log.info("Change project workflow status icon and icon color has started. currentAccountId: {}", currentAccountId);
-        TeamWorkflowStatusDto teamWorkflowStatusDtoAfterChange = projectWorkflowStatusService.changeProjectWorkflowStatusIconAndIconColor(teamWorkflowStatusId,
-                teamWorkflowStatusIconAndIconColorChangeRequest.getIcon(),
-                teamWorkflowStatusIconAndIconColorChangeRequest.getIconColor());
-        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusIconAndIconColorChangedActivities(currentAccountId, currentAccountSessionId, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
+        ProjectWorkflowStatusDto projectWorkflowStatusDtoAfterChange = projectWorkflowStatusService.changeProjectWorkflowStatusIconAndIconColor(projectWorkflowStatusId,
+                projectWorkflowStatusIconAndIconColorChangeRequest.getIcon(),
+                projectWorkflowStatusIconAndIconColorChangeRequest.getIconColor());
+        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusIconAndIconColorChangedActivities(currentAccountId, currentAccountSessionId, projectWorkflowStatusDtoBeforeChange, projectWorkflowStatusDtoAfterChange);
         return new BaseResponse();
     }
 
-    public BaseResponse changeOrder(String teamId, String teamWorkflowStatusId, String replaceWithTeamWorkflowStatusId) {
+    public BaseResponse changeOrder(String projectId, String projectWorkflowStatusId, String replaceWithProjectWorkflowStatusId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        TeamWorkflowStatusDto teamWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieve(teamWorkflowStatusId);
-        TeamWorkflowStatusDto replaceWithTeamWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieve(replaceWithTeamWorkflowStatusId);
-        validateProjectWorkflowStatusesInSameProjectAndBothAreInGivenProject(teamId, teamWorkflowStatusDto, replaceWithTeamWorkflowStatusDto);
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieve(projectWorkflowStatusId);
+        ProjectWorkflowStatusDto replaceWithProjectWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieve(replaceWithProjectWorkflowStatusId);
+        validateProjectWorkflowStatusesInSameProjectAndBothAreInGivenProject(projectId, projectWorkflowStatusDto, replaceWithProjectWorkflowStatusDto);
         log.info("Change project workflow status order has started. currentAccountId: {}", currentAccountId);
-        projectWorkflowStatusService.changeProjectWorkflowStatusOrder(teamWorkflowStatusId, replaceWithTeamWorkflowStatusId);
-        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusOrderChangedActivity(currentAccountId, currentAccountSessionId, teamWorkflowStatusDto.getWorkspaceId(), teamWorkflowStatusDto.getTeamId(), teamWorkflowStatusDto.getWorkflowStateGroup());
+        projectWorkflowStatusService.changeProjectWorkflowStatusOrder(projectWorkflowStatusId, replaceWithProjectWorkflowStatusId);
+        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusOrderChangedActivity(currentAccountId, currentAccountSessionId, projectWorkflowStatusDto.getWorkspaceId(), projectWorkflowStatusDto.getProjectId(), projectWorkflowStatusDto.getWorkflowStateGroup());
         return new BaseResponse();
     }
 
-    public BaseResponse reorder(String teamId, TeamWorkflowStatusReorderRequest teamWorkflowStatusReorderRequest) {
+    public BaseResponse reorder(String projectId, ProjectWorkflowStatusReorderRequest projectWorkflowStatusReorderRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        log.info("Reorder project workflow statuses has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        projectWorkflowStatusService.reorderProjectWorkflowStatuses(teamDto.getWorkspaceId(),
-                teamDto.getTeamId(),
-                teamWorkflowStatusReorderRequest.getWorkflowStateGroup(),
-                teamWorkflowStatusReorderRequest.getOrderedTeamWorkflowStatusIds());
-        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusOrderChangedActivity(currentAccountId, currentAccountSessionId, teamDto.getWorkspaceId(), teamDto.getTeamId(), teamWorkflowStatusReorderRequest.getWorkflowStateGroup());
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        log.info("Reorder project workflow statuses has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        projectWorkflowStatusService.reorderProjectWorkflowStatuses(projectDto.getWorkspaceId(),
+                projectDto.getProjectId(),
+                projectWorkflowStatusReorderRequest.getWorkflowStateGroup(),
+                projectWorkflowStatusReorderRequest.getOrderedProjectWorkflowStatusIds());
+        projectWorkflowStatusActivityService.initializeProjectWorkflowStatusOrderChangedActivity(currentAccountId, currentAccountSessionId, projectDto.getWorkspaceId(), projectDto.getProjectId(), projectWorkflowStatusReorderRequest.getWorkflowStateGroup());
         return new BaseResponse();
     }
 
-    private TeamWorkflowStatusDto retrieveProjectWorkflowStatusAndValidateItIsInProject(String teamId, String teamWorkflowStatusId) {
-        TeamWorkflowStatusDto teamWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieve(teamWorkflowStatusId);
-        if (!teamWorkflowStatusDto.getTeamId().equalsIgnoreCase(teamId)) {
+    private ProjectWorkflowStatusDto retrieveProjectWorkflowStatusAndValidateItIsInProject(String projectId, String projectWorkflowStatusId) {
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieve(projectWorkflowStatusId);
+        if (!projectWorkflowStatusDto.getProjectId().equalsIgnoreCase(projectId)) {
             throw new NoAccessException();
         }
-        return teamWorkflowStatusDto;
+        return projectWorkflowStatusDto;
     }
 
-    private void validateProjectWorkflowStatusesInSameProjectAndBothAreInGivenProject(String teamId, TeamWorkflowStatusDto teamWorkflowStatusDto, TeamWorkflowStatusDto replaceWithTeamWorkflowStatusDto) {
-        if (!teamWorkflowStatusDto.getTeamId().equalsIgnoreCase(replaceWithTeamWorkflowStatusDto.getTeamId())) {
+    private void validateProjectWorkflowStatusesInSameProjectAndBothAreInGivenProject(String projectId, ProjectWorkflowStatusDto projectWorkflowStatusDto, ProjectWorkflowStatusDto replaceWithProjectWorkflowStatusDto) {
+        if (!projectWorkflowStatusDto.getProjectId().equalsIgnoreCase(replaceWithProjectWorkflowStatusDto.getProjectId())) {
             log.info("Workflow statuses are not in same project!");
             throw new NoAccessException();
         }
-        if (!teamWorkflowStatusDto.getTeamId().equalsIgnoreCase(teamId)) {
+        if (!projectWorkflowStatusDto.getProjectId().equalsIgnoreCase(projectId)) {
             log.info("Workflow statuses are not in given project!");
             throw new NoAccessException();
         }
     }
 
-    private InitializeProjectWorkflowStatusVo mapRequestToInitializeVo(InitializeTeamWorkflowStatusRequest initializeTeamWorkflowStatusRequest, TeamDto teamDto) {
+    private InitializeProjectWorkflowStatusVo mapRequestToInitializeVo(InitializeProjectWorkflowStatusRequest initializeProjectWorkflowStatusRequest, ProjectDto projectDto) {
         InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo = new InitializeProjectWorkflowStatusVo();
-        initializeProjectWorkflowStatusVo.setTeamId(teamDto.getTeamId());
-        initializeProjectWorkflowStatusVo.setWorkspaceId(teamDto.getWorkspaceId());
-        initializeProjectWorkflowStatusVo.setWorkflowStateGroup(initializeTeamWorkflowStatusRequest.getWorkflowStateGroup());
-        initializeProjectWorkflowStatusVo.setName(initializeTeamWorkflowStatusRequest.getName());
+        initializeProjectWorkflowStatusVo.setProjectId(projectDto.getProjectId());
+        initializeProjectWorkflowStatusVo.setWorkspaceId(projectDto.getWorkspaceId());
+        initializeProjectWorkflowStatusVo.setWorkflowStateGroup(initializeProjectWorkflowStatusRequest.getWorkflowStateGroup());
+        initializeProjectWorkflowStatusVo.setName(initializeProjectWorkflowStatusRequest.getName());
         return initializeProjectWorkflowStatusVo;
     }
 
-    private TeamWorkflowStatusListingResponse mapResponse(GroupedTeamWorkflowStatusListDto groupedTeamWorkflowStatusListDto) {
-        TeamWorkflowStatusListingResponse teamWorkflowStatusListingResponse = new TeamWorkflowStatusListingResponse();
-        teamWorkflowStatusListingResponse.setGroupedTeamWorkflowStatusListDto(groupedTeamWorkflowStatusListDto);
-        return teamWorkflowStatusListingResponse;
+    private ProjectWorkflowStatusListingResponse mapResponse(GroupedProjectWorkflowStatusListDto groupedProjectWorkflowStatusListDto) {
+        ProjectWorkflowStatusListingResponse projectWorkflowStatusListingResponse = new ProjectWorkflowStatusListingResponse();
+        projectWorkflowStatusListingResponse.setGroupedProjectWorkflowStatusListDto(groupedProjectWorkflowStatusListDto);
+        return projectWorkflowStatusListingResponse;
     }
 }

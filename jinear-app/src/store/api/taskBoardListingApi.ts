@@ -3,7 +3,7 @@ import {api} from "./api";
 
 interface ITaskBoardListingRequest {
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     page?: number;
 }
 
@@ -25,23 +25,23 @@ interface IRetrieveTaskAndTaskBoardsRelation {
 export const taskBoardListingApi = api.injectEndpoints({
     endpoints: (build) => ({
         retrieveAllTaskBoards: build.query<TaskBoardListingPaginatedResponse, ITaskBoardListingRequest>({
-            query: ({workspaceId, teamId, page = 0}: ITaskBoardListingRequest) =>
-                `v1/task-board/list/${workspaceId}/team/${teamId}?page=${page}`,
+            query: ({workspaceId, projectId, page = 0}: ITaskBoardListingRequest) =>
+                `v1/task-board/list/${workspaceId}/project/${projectId}?page=${page}`,
             providesTags: (_result, _err, req) => [
                 {
-                    type: "v1/task-board/list/{workspaceId}/team/{teamId}",
-                    id: `${req.workspaceId}-${req.teamId}-${req.page}`,
+                    type: "v1/task-board/list/{workspaceId}/project/{projectId}",
+                    id: `${req.workspaceId}-${req.projectId}-${req.page}`,
                 },
             ],
         }),
         //
         filterTaskBoards: build.query<TaskBoardListingPaginatedResponse, ITaskBoardFilterRequest>({
-            query: ({workspaceId, teamId, name = "", page = 0}: ITaskBoardFilterRequest) =>
-                `v1/task-board/list/${workspaceId}/team/${teamId}/filter?name=${encodeURI(name)}&page=${page}`,
+            query: ({workspaceId, projectId, name = "", page = 0}: ITaskBoardFilterRequest) =>
+                `v1/task-board/list/${workspaceId}/project/${projectId}/filter?name=${encodeURI(name)}&page=${page}`,
             providesTags: (_result, _err, req) => [
                 {
-                    type: "v1/task-board/list/{workspaceId}/team/{teamId}/filter",
-                    id: `${req.workspaceId}-${req.teamId}-${req.page}-${req.name}`,
+                    type: "v1/task-board/list/{workspaceId}/project/{projectId}/filter",
+                    id: `${req.workspaceId}-${req.projectId}-${req.page}-${req.name}`,
                 },
             ],
         }),

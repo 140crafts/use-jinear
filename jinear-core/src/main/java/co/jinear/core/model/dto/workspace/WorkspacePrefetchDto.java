@@ -7,10 +7,10 @@ import co.jinear.core.model.response.note.NotePaginatedResponse;
 import co.jinear.core.model.response.notebook.NotebookListingResponse;
 import co.jinear.core.model.response.notification.NotificationEventListingResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
+import co.jinear.core.model.response.project.ProjectListingResponse;
+import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
-import co.jinear.core.model.response.team.TeamListingResponse;
-import co.jinear.core.model.response.team.TeamMembershipsResponse;
-import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByProjectIdResponse;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.response.workspace.WorkspaceMediaLimitResponse;
 import lombok.Getter;
@@ -22,11 +22,11 @@ import java.util.List;
 @Setter
 public class WorkspacePrefetchDto {
 
-    private TeamListingResponse workspaceTeams;
-    private TeamMembershipsResponse teamMemberships;
+    private ProjectListingResponse workspaceProjects;
+    private ProjectMembershipsResponse projectMemberships;
     private WorkspaceActivityListResponse workspaceActivities;
     private TaskListingPaginatedResponse assignedTasks;
-    private TopicsGroupedByTeamIdResponse topicsOfAccountActiveTeamsGroupedByTeamId;
+    private TopicsGroupedByProjectIdResponse topicsOfAccountActiveProjectsGroupedByProjectId;
     private NotificationEventListingResponse notifications;
     private RetrieveUnreadNotificationEventCountResponse unreadNotificationCount;
     private CalendarMemberListingResponse calendarMemberships;
@@ -35,6 +35,6 @@ public class WorkspacePrefetchDto {
     private NotePaginatedResponse draftNotes;
     private List<CalendarEventListingResponse> calendarEvents;
     private List<ParentMaterialDtoResponse> materials;
-    private List<WorkspacePrefetchTeamDto> teams;
+    private List<WorkspacePrefetchProjectDto> projects;
     private List<WorkspacePrefetchNotebookDto> notebookNotes;
 }

@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import type {TaskInitializeRequest} from "@/model/be/jinear-core";
-import {useRetrieveTeamMembersQuery} from "@/store/api/teamMemberApi";
+import {useRetrieveProjectMembersQuery} from "@/store/api/projectMemberApi";
 import {selectCurrentAccountId} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
 import cn from "classnames";
@@ -11,7 +11,7 @@ import styles from "./MemberSelect.module.css";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
 
 interface MemberSelectProps {
-    teamId: string;
+    projectId: string;
     register: UseFormRegister<TaskInitializeRequest>;
     setValue: UseFormSetValue<TaskInitializeRequest>;
     labelClass: string;
@@ -20,7 +20,7 @@ interface MemberSelectProps {
 }
 
 const MemberSelect: React.FC<MemberSelectProps> = ({
-                                                       teamId,
+                                                       projectId,
                                                        setValue,
                                                        register,
                                                        labelClass,
@@ -31,17 +31,17 @@ const MemberSelect: React.FC<MemberSelectProps> = ({
     const currentAccountId = useTypedSelector(selectCurrentAccountId);
 
     const {
-        data: teamMembersResponse,
-        isSuccess: teamMembersIsSuccess,
-        isLoading: teamMembersIsLoading,
-        isError: teamMembersIsError,
-    } = useRetrieveTeamMembersQuery({teamId}, {skip: teamId == null});
+        data: projectMembersResponse,
+        isSuccess: projectMembersIsSuccess,
+        isLoading: projectMembersIsLoading,
+        isError: projectMembersIsError,
+    } = useRetrieveProjectMembersQuery({projectId}, {skip: projectId == null});
 
     const assignTaskToCurrentAccount = () => {
         setValue("assignedTo", currentAccountId);
     };
 
-    return teamMembersIsLoading ? (
+    return projectMembersIsLoading ? (
         <div className={cn(labelClass, styles.topicLabel, loadingClass)}>
             <CircularLoading size={18}/>
         </div>
@@ -49,16 +49,16 @@ const MemberSelect: React.FC<MemberSelectProps> = ({
         <label className={labelClass} htmlFor="task-assigned-to">
             {t("newTaskModalTaskAssignedToLabel")}
             <select
-                disabled={!teamMembersResponse?.data?.hasContent}
+                disabled={!projectMembersResponse?.data?.hasContent}
                 id="task-topic-id"
                 className={selectClass}
                 {...register("assignedTo")}
             >
                 <option value={"no-assignee"}>{t("newTaskModalTaskTopicNoContentValue")}</option>
 
-                {teamMembersResponse?.data?.content.map((teamMember) => (
-                    <option key={teamMember.teamMemberId} value={teamMember.accountId}>
-                        {teamMember?.account?.username}
+                {projectMembersResponse?.data?.content.map((projectMember) => (
+                    <option key={projectMember.projectMemberId} value={projectMember.accountId}>
+                        {projectMember?.account?.username}
                     </option>
                 ))}
             </select>

@@ -38,7 +38,7 @@ class TaskReminderMailVoMapperTest extends BaseTest {
     @Test
     void should_map_all_fields_of_task_and_reminder() {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
 
         TaskReminderMailVo result = taskReminderMailVoMapper.map("user@example.com", LocaleType.TR, "Europe/Istanbul", taskDto, taskReminder(), job());
 
@@ -49,13 +49,13 @@ class TaskReminderMailVoMapperTest extends BaseTest {
         assertThat(result.getTaskReminderType()).isEqualTo(TaskReminderType.DUE_DATE);
         assertThat(result.getWorkspaceUsername()).isEqualTo("acme");
         assertThat(result.getTaskDetail()).isEqualTo("<p>detail</p>");
-        assertThat(result.getTaskTag()).isEqualTo("TEAM-7");
+        assertThat(result.getTaskTag()).isEqualTo("PROJECT-7");
     }
 
     @Test
     void should_format_job_date_in_the_time_zone_of_the_account() {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
 
         TaskReminderMailVo result = taskReminderMailVoMapper.map("user@example.com", LocaleType.EN, "Asia/Tokyo", taskDto, taskReminder(), job());
 
@@ -67,7 +67,7 @@ class TaskReminderMailVoMapperTest extends BaseTest {
     void should_use_empty_detail_when_task_has_no_description() {
         TaskDto taskDto = task();
         taskDto.setDescription(null);
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
 
         TaskReminderMailVo result = taskReminderMailVoMapper.map("user@example.com", LocaleType.EN, "UTC", taskDto, taskReminder(), job());
 
@@ -78,7 +78,7 @@ class TaskReminderMailVoMapperTest extends BaseTest {
     void should_leave_workspace_username_empty_when_task_has_no_workspace() {
         TaskDto taskDto = task();
         taskDto.setWorkspace(null);
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
 
         TaskReminderMailVo result = taskReminderMailVoMapper.map("user@example.com", LocaleType.EN, "UTC", taskDto, taskReminder(), job());
 
@@ -88,7 +88,7 @@ class TaskReminderMailVoMapperTest extends BaseTest {
     @Test
     void should_map_mail_without_local_date_when_account_has_no_time_zone() {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
 
         TaskReminderMailVo result = taskReminderMailVoMapper.map("user@example.com", LocaleType.EN, null, taskDto, taskReminder(), job());
 

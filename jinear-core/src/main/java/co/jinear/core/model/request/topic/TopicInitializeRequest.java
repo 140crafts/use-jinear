@@ -13,7 +13,7 @@ public class TopicInitializeRequest extends BaseRequest {
     @NotBlank
     private String workspaceId;
     @NotBlank
-    private String teamId;
+    private String projectId;
     @NotBlank
     private String name;
     @NotBlank

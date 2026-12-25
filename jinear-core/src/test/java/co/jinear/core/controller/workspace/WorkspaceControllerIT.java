@@ -1,8 +1,8 @@
 package co.jinear.core.controller.workspace;
 
 import co.jinear.core.configuration.BaseIT;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
@@ -11,8 +11,8 @@ import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.enumtype.workspace.WorkspaceVisibilityType;
 import co.jinear.core.model.request.workspace.WorkspaceTitleUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
-import co.jinear.core.model.response.team.TeamListingResponse;
-import co.jinear.core.model.response.team.TeamWorkflowStatusListingResponse;
+import co.jinear.core.model.response.project.ProjectListingResponse;
+import co.jinear.core.model.response.project.ProjectWorkflowStatusListingResponse;
 import co.jinear.core.model.response.workspace.WorkspaceBaseResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,8 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WorkspaceControllerIT extends BaseIT {
 
     private static final String WORKSPACE_BASE_URL = "/v1/workspace";
-    private static final String TEAM_LISTING_URL = "/v1/team/from-workspace/{workspaceId}";
-    private static final String WORKFLOW_STATUS_LISTING_URL = "/v1/team/workflow-status/{teamId}/list";
+    private static final String PROJECT_LISTING_URL = "/v1/project/from-workspace/{workspaceId}";
+    private static final String WORKFLOW_STATUS_LISTING_URL = "/v1/project/workflow-status/{projectId}/list";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
@@ -49,7 +49,7 @@ class WorkspaceControllerIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_initialize_workspace_with_owner_membership_initial_team_statuses_and_notebook() {
+    void should_initialize_workspace_with_owner_membership_initial_project_statuses_and_notebook() {
         EntityExchangeResult<WorkspaceBaseResponse> result = restTestClient.post()
                 .uri(uriBuilder -> uriBuilder.path(WORKSPACE_BASE_URL)
                         .queryParam("title", NEW_WORKSPACE_TITLE)
@@ -75,25 +75,25 @@ class WorkspaceControllerIT extends BaseIT {
         String ownerRole = jdbcTemplate.queryForObject("SELECT role FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL", String.class, newWorkspaceId, OUTSIDER_ACCOUNT_ID);
         assertThat(ownerRole).isEqualTo("OWNER");
 
-        EntityExchangeResult<TeamListingResponse> teamListingResult = restTestClient.get()
-                .uri(TEAM_LISTING_URL, newWorkspaceId)
+        EntityExchangeResult<ProjectListingResponse> projectListingResult = restTestClient.get()
+                .uri(PROJECT_LISTING_URL, newWorkspaceId)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
-                .expectBody(TeamListingResponse.class)
+                .expectBody(ProjectListingResponse.class)
                 .returnResult();
-        List<TeamDto> teamDtoList = teamListingResult.getResponseBody().getTeamDtoList();
-        assertThat(teamDtoList).hasSize(1);
-        TeamDto initialTeamDto = teamDtoList.getFirst();
-        assertThat(initialTeamDto.getName()).isEqualTo(NEW_WORKSPACE_TITLE);
-        assertThat(initialTeamDto.getJoinMethod()).isEqualTo(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
+        List<ProjectDto> projectDtoList = projectListingResult.getResponseBody().getProjectDtoList();
+        assertThat(projectDtoList).hasSize(1);
+        ProjectDto initialProjectDto = projectDtoList.getFirst();
+        assertThat(initialProjectDto.getName()).isEqualTo(NEW_WORKSPACE_TITLE);
+        assertThat(initialProjectDto.getJoinMethod()).isEqualTo(ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
 
-        EntityExchangeResult<TeamWorkflowStatusListingResponse> workflowStatusResult = restTestClient.get()
-                .uri(WORKFLOW_STATUS_LISTING_URL, initialTeamDto.getTeamId())
+        EntityExchangeResult<ProjectWorkflowStatusListingResponse> workflowStatusResult = restTestClient.get()
+                .uri(WORKFLOW_STATUS_LISTING_URL, initialProjectDto.getProjectId())
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
-                .expectBody(TeamWorkflowStatusListingResponse.class)
+                .expectBody(ProjectWorkflowStatusListingResponse.class)
                 .returnResult();
-        Map<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> groupedStatuses = workflowStatusResult.getResponseBody().getGroupedTeamWorkflowStatusListDto().getGroupedTeamWorkflowStatuses();
+        Map<ProjectWorkflowStateGroup, List<ProjectWorkflowStatusDto>> groupedStatuses = workflowStatusResult.getResponseBody().getGroupedProjectWorkflowStatusListDto().getGroupedProjectWorkflowStatuses();
         assertThat(groupedStatuses).containsOnlyKeys(ProjectWorkflowStateGroup.values());
         assertThat(groupedStatuses.values()).allSatisfy(statuses -> assertThat(statuses).hasSize(1));
 
@@ -104,7 +104,7 @@ class WorkspaceControllerIT extends BaseIT {
 
         Map<String, Object> displayPreference = jdbcTemplate.queryForMap("SELECT preferred_workspace_id, preferred_project_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL", OUTSIDER_ACCOUNT_ID);
         assertThat(displayPreference.get("preferred_workspace_id")).isEqualTo(newWorkspaceId);
-        assertThat(displayPreference.get("preferred_project_id")).isEqualTo(initialTeamDto.getTeamId());
+        assertThat(displayPreference.get("preferred_project_id")).isEqualTo(initialProjectDto.getProjectId());
     }
 
     @Test

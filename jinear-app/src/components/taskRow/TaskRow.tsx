@@ -1,7 +1,7 @@
 import AssigneeCell from "@/components/assigneeCell/AssigneeCell";
 import Button, {ButtonVariants} from "@/components/button";
 import {useTaskContextMenu, useTaskContextMenuBelowClickedElement} from "@/components/taskContextMenu/useTaskContextMenu";
-import TeamTagCell from "@/components/teamTagCell/TeamTagCell";
+import ProjectTagCell from "@/components/projectTagCell/ProjectTagCell";
 import type {TaskDto} from "@/model/be/jinear-core";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
@@ -38,7 +38,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const openContextMenuAtCursor = useTaskContextMenu(readOnly ? null : task);
     const openContextMenuBelowButton = useTaskContextMenuBelowClickedElement(task);
 
-    return task.workspace && task.team ? (
+    return task.workspace && task.project ? (
         <div
             className={cn(
                 withBottomBorderLine && styles.bottomBorderLine,
@@ -56,7 +56,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                         onClick={openOverviewModalOnPlainDesktopClick}
                         draggable={false}
                     >
-                        {/* <div className={styles.leftInfoContainer}><TeamTagCell task={task} /></div> */}
+                        {/* <div className={styles.leftInfoContainer}><ProjectTagCell task={task} /></div> */}
                         <div className={cn(styles.title, isArchived ? styles.archivedTitle : null)}>{task.title}</div>
                     </Button>
                 </div>
@@ -68,7 +68,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                 </div>
                 <div className={styles.actionContainer}>
                     <AssigneeCell task={task} readOnly={readOnly} buttonVariant={ButtonVariants.default}/>
-                    <TeamTagCell task={task}/>
+                    <ProjectTagCell task={task}/>
                     {!readOnly && (
                         <Button
                             variant={ButtonVariants.filled}

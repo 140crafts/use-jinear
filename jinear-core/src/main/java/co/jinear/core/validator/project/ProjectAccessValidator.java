@@ -1,7 +1,7 @@
 package co.jinear.core.validator.project;
 
 import co.jinear.core.exception.NoAccessException;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
@@ -25,51 +25,51 @@ public class ProjectAccessValidator {
     private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final ProjectRetrieveService projectRetrieveService;
 
-    public void validateProjectAccess(String accountId, String teamId) {
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        String workspaceId = teamDto.getWorkspaceId();
-        validateProjectAccess(accountId, workspaceId, teamId);
+    public void validateProjectAccess(String accountId, String projectId) {
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        String workspaceId = projectDto.getWorkspaceId();
+        validateProjectAccess(accountId, workspaceId, projectId);
     }
 
-    public void validateAllHasProjectAccess(List<String> accountIds, String teamId){
-        if (!isAllProjectMember(accountIds, teamId)){
+    public void validateAllHasProjectAccess(List<String> accountIds, String projectId){
+        if (!isAllProjectMember(accountIds, projectId)){
             throw new NoAccessException();
         }
     }
 
-    public void validateProjectMember(String accountId, String teamId) {
-        if (!isAccountProjectMember(accountId, teamId)) {
+    public void validateProjectMember(String accountId, String projectId) {
+        if (!isAccountProjectMember(accountId, projectId)) {
             throw new NoAccessException();
         }
     }
 
-    public void validateProjectAccess(String accountId, TeamDto teamDto) {
-        String workspaceId = teamDto.getWorkspaceId();
-        validateProjectAccess(accountId, workspaceId, teamDto.getTeamId());
+    public void validateProjectAccess(String accountId, ProjectDto projectDto) {
+        String workspaceId = projectDto.getWorkspaceId();
+        validateProjectAccess(accountId, workspaceId, projectDto.getProjectId());
     }
 
-    public void validateProjectAccess(String accountId, String workspaceId, String teamId) {
-        if (!isWorkspaceAdminOrOwner(accountId, workspaceId) && !isAccountProjectMember(accountId, teamId)) {
+    public void validateProjectAccess(String accountId, String workspaceId, String projectId) {
+        if (!isWorkspaceAdminOrOwner(accountId, workspaceId) && !isAccountProjectMember(accountId, projectId)) {
             throw new NoAccessException();
         }
     }
 
-    public boolean checkProjectAccess(String accountId, String workspaceId, String teamId) {
-        return isWorkspaceAdminOrOwner(accountId, workspaceId) || isAccountProjectMember(accountId, teamId);
+    public boolean checkProjectAccess(String accountId, String workspaceId, String projectId) {
+        return isWorkspaceAdminOrOwner(accountId, workspaceId) || isAccountProjectMember(accountId, projectId);
     }
 
-    public boolean checkProjectAdminAccess(String accountId, String workspaceId, String teamId) {
-        return isWorkspaceAdminOrOwner(accountId, workspaceId) || isAccountProjectAdmin(accountId, teamId);
+    public boolean checkProjectAdminAccess(String accountId, String workspaceId, String projectId) {
+        return isWorkspaceAdminOrOwner(accountId, workspaceId) || isAccountProjectAdmin(accountId, projectId);
     }
 
-    public void validateProjectAdminAccess(String accountId, String teamId) {
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        String workspaceId = teamDto.getWorkspaceId();
-        validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, workspaceId, teamId);
+    public void validateProjectAdminAccess(String accountId, String projectId) {
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        String workspaceId = projectDto.getWorkspaceId();
+        validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(accountId, workspaceId, projectId);
     }
 
-    public void validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(String accountId, String workspaceId, String teamId) {
-        if (!isWorkspaceAdminOrOwner(accountId, workspaceId) && !isAccountProjectAdmin(accountId, teamId)) {
+    public void validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(String accountId, String workspaceId, String projectId) {
+        if (!isWorkspaceAdminOrOwner(accountId, workspaceId) && !isAccountProjectAdmin(accountId, projectId)) {
             throw new NoAccessException();
         }
     }
@@ -80,15 +80,15 @@ public class ProjectAccessValidator {
                 .orElse(Boolean.FALSE);
     }
 
-    public boolean isAccountProjectMember(String accountId, String teamId) {
-        return projectMemberRetrieveService.isAccountProjectMember(accountId, teamId);
+    public boolean isAccountProjectMember(String accountId, String projectId) {
+        return projectMemberRetrieveService.isAccountProjectMember(accountId, projectId);
     }
 
-    public boolean isAllProjectMember(List<String> accountIds, String teamId) {
-        return projectMemberRetrieveService.isAllProjectMember(accountIds, teamId);
+    public boolean isAllProjectMember(List<String> accountIds, String projectId) {
+        return projectMemberRetrieveService.isAllProjectMember(accountIds, projectId);
     }
 
-    public boolean isAccountProjectAdmin(String accountId, String teamId) {
-        return projectMemberRetrieveService.isAccountHasRoleInProject(accountId, teamId, ProjectMemberRoleType.ADMIN);
+    public boolean isAccountProjectAdmin(String accountId, String projectId) {
+        return projectMemberRetrieveService.isAccountHasRoleInProject(accountId, projectId, ProjectMemberRoleType.ADMIN);
     }
 }

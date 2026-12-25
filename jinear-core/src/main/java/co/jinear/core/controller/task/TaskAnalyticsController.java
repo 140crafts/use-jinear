@@ -13,10 +13,10 @@ public class TaskAnalyticsController {
 
     private final TaskAnalyticsManager taskAnalyticsManager;
 
-    @GetMapping("/{workspaceId}/team/{teamId}")
+    @GetMapping("/{workspaceId}/project/{projectId}")
     @ResponseStatus(HttpStatus.OK)
     public TaskNumbersResponse retrieveTaskNumbers(@PathVariable String workspaceId,
-                                                   @PathVariable String teamId) {
-        return taskAnalyticsManager.retrieveTaskNumbers(workspaceId, teamId);
+                                                   @PathVariable String projectId) {
+        return taskAnalyticsManager.retrieveTaskNumbers(workspaceId, projectId);
     }
 }

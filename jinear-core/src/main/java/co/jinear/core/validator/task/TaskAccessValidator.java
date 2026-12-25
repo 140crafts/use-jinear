@@ -2,8 +2,8 @@ package co.jinear.core.validator.task;
 
 
 import co.jinear.core.exception.NoAccessException;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -28,8 +28,8 @@ public class TaskAccessValidator {
 
     public void validateTaskAccess(String accountId, TaskDto taskDto) {
         workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
-        TeamMemberDto teamMemberDto = retrieveProjectMembership(accountId, taskDto);
-        taskProjectVisibilityTypeAccessValidator.validateTaskAccess(accountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
+        ProjectMemberDto projectMemberDto = retrieveProjectMembership(accountId, taskDto);
+        taskProjectVisibilityTypeAccessValidator.validateTaskAccess(accountId, projectMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo());
     }
 
     public boolean hasTaskAccess(String accountId, TaskDto taskDto) {
@@ -38,13 +38,13 @@ public class TaskAccessValidator {
     }
 
     private boolean canSeeTaskAsProjectMember(String accountId, TaskDto taskDto) {
-        return projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
-                .filter(teamMemberDto -> taskProjectVisibilityTypeAccessValidator.hasTaskAccess(accountId, teamMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo()))
+        return projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getProjectId(), accountId)
+                .filter(projectMemberDto -> taskProjectVisibilityTypeAccessValidator.hasTaskAccess(accountId, projectMemberDto, taskDto.getOwnerId(), taskDto.getAssignedTo()))
                 .isPresent();
     }
 
-    private TeamMemberDto retrieveProjectMembership(String accountId, TaskDto taskDto) {
-        return projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
+    private ProjectMemberDto retrieveProjectMembership(String accountId, TaskDto taskDto) {
+        return projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getProjectId(), accountId)
                 .orElseThrow(NoAccessException::new);
     }
 }

@@ -20,11 +20,11 @@ public class WorkspaceDisplayPreferenceController {
     }
 
     @Deprecated(forRemoval = true)
-    @PutMapping("/{workspaceId}/set-preferred-team/{teamId}")
+    @PutMapping("/{workspaceId}/set-preferred-project/{projectId}")
     @ResponseStatus(HttpStatus.CREATED)
     public WorkspaceDisplayPreferenceResponse updatePreferredProject(@PathVariable String workspaceId,
-                                                                  @PathVariable String teamId) {
-        return workspaceManager.updatePreferredProject(teamId);
+                                                                     @PathVariable String projectId) {
+        return workspaceManager.updatePreferredProject(projectId);
     }
 
     @PutMapping("/with-username/{workspaceUsername}/set-preferred")
@@ -34,10 +34,10 @@ public class WorkspaceDisplayPreferenceController {
     }
 
     @Deprecated(forRemoval = true)
-    @PutMapping("/with-username/{workspaceUsername}/set-preferred-team/{teamUsername}")
+    @PutMapping("/with-username/{workspaceUsername}/set-preferred-project/{projectUsername}")
     @ResponseStatus(HttpStatus.CREATED)
     public WorkspaceDisplayPreferenceResponse updatePreferredProjectWithUsername(@PathVariable String workspaceUsername,
-                                                                              @PathVariable String teamUsername) {
-        return workspaceManager.updatePreferredProjectWithUsername(workspaceUsername, teamUsername);
+                                                                                 @PathVariable String projectUsername) {
+        return workspaceManager.updatePreferredProjectWithUsername(workspaceUsername, projectUsername);
     }
 }

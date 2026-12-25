@@ -19,7 +19,7 @@ const SEARCH_QUERY = "widget";
 const SEARCH_RESULTS_WAIT_MILLIS = 2_000;
 
 const openSearchWithQuery = async (demo: DemoBrowser, paths: DemoPaths) => {
-    await demo.openApp(paths.team("product"));
+    await demo.openApp(paths.project("product"));
     await demo.page.getByText("Search", {exact: true}).first().click();
     await demo.page.waitForFunction(() => document.activeElement?.tagName === "INPUT");
     await demo.page.keyboard.type(SEARCH_QUERY, {delay: 60});
@@ -29,8 +29,8 @@ const openSearchWithQuery = async (demo: DemoBrowser, paths: DemoPaths) => {
 
 const extraShots: ProductShot[] = [
     {name: "search", open: openSearchWithQuery},
-    {name: "boards", open: (demo, paths) => demo.openApp(paths.teamBoards("product"))},
-    {name: "marketing", open: (demo, paths) => demo.openApp(paths.team("marketing"))},
+    {name: "boards", open: (demo, paths) => demo.openApp(paths.projectBoards("product"))},
+    {name: "marketing", open: (demo, paths) => demo.openApp(paths.project("marketing"))},
     {name: "launch-board", open: (demo, paths) => demo.openApp(paths.board("marketing", "launch"))},
     {name: "blog-note", open: (demo, paths) => demo.openApp(paths.note("marketing", "blogDraft"))}
 ];
@@ -65,7 +65,7 @@ const mcpNoteShotsOf = (profile: PipelineProfile): ProductShot[] => {
 };
 
 const phoneShots: ProductShot[] = [
-    {name: "tasks", open: (demo, paths) => demo.openApp(paths.team("product"))},
+    {name: "tasks", open: (demo, paths) => demo.openApp(paths.project("product"))},
     {name: "calendar", open: (demo, paths) => demo.openApp(paths.calendar())},
     {name: "notes", open: (demo, paths) => demo.openApp(paths.note("product", "releasePlan"))},
     {name: "task", open: (demo, paths) => demo.openApp(paths.task("widgets"))}
@@ -80,7 +80,7 @@ const saveScreenshot = async (demo: DemoBrowser, file: string) => {
 
 const captureShots = async (demo: DemoBrowser, paths: DemoPaths, appearance: ProductHuntAppearance, shots: ProductShot[], folder: string) => {
     await mkdir(folder, {recursive: true});
-    await openWithAppearance(demo, paths.team("product"), appearance.preferences);
+    await openWithAppearance(demo, paths.project("product"), appearance.preferences);
     for (const shot of shots) {
         console.log(`Capturing ${appearance.name} ${shot.name}.`);
         await shot.open(demo, paths);
@@ -102,7 +102,7 @@ const captureThemeStills = async (demo: DemoBrowser, paths: DemoPaths, baseAppea
     await mkdir(themeStillsFolder, {recursive: true});
     for (const themeId of SHOWCASE_THEME_IDS) {
         console.log(`Capturing the theme ${themeId}.`);
-        await openWithAppearance(demo, paths.team("product"), {...baseAppearance.preferences, themeId});
+        await openWithAppearance(demo, paths.project("product"), {...baseAppearance.preferences, themeId});
         await saveScreenshot(demo, join(themeStillsFolder, `${themeId}.png`));
     }
 };

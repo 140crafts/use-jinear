@@ -72,7 +72,7 @@ public class TopicActivityService {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(topicDto.getWorkspaceId())
-                .teamId(topicDto.getTeamId())
+                .projectId(topicDto.getProjectId())
                 .performedBy(performedBy)
                 .performedBySessionId(performedBySessionId)
                 .relatedObjectId(topicDto.getTopicId())

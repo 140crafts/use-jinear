@@ -39,7 +39,7 @@ public class TaskCustomFieldValueValidator {
     // A JavaScript number keeps only 15 digits exactly, so a longer value would change in the browser.
     public static final int MAX_DIGITS_OF_NUMBER_VALUE = 15;
 
-    private static final String NOT_AVAILABLE_IN_TASK_PROJECT_MESSAGE_KEY = "task.custom-field.not-available-in-task-team";
+    private static final String NOT_AVAILABLE_IN_TASK_PROJECT_MESSAGE_KEY = "task.custom-field.not-available-in-task-project";
     private static final String DUPLICATE_FIELD_MESSAGE_KEY = "task.custom-field.value.duplicate-field";
     private static final String REQUIRED_MISSING_MESSAGE_KEY = "task.custom-field.value.required-missing";
     private static final String REQUIRED_CANNOT_CLEAR_MESSAGE_KEY = "task.custom-field.value.required-cannot-clear";
@@ -51,22 +51,22 @@ public class TaskCustomFieldValueValidator {
     private static final String SINGLE_VALUE_ONLY_MESSAGE_KEY = "task.custom-field.value.single-value-only";
     private static final String DUPLICATE_ID_MESSAGE_KEY = "task.custom-field.value.duplicate-id";
     private static final String OPTION_NOT_ACTIVE_IN_FIELD_MESSAGE_KEY = "task.custom-field.value.option-not-active-in-field";
-    private static final String NOT_PROJECT_MEMBER_MESSAGE_KEY = "task.custom-field.value.not-team-member";
+    private static final String NOT_PROJECT_MEMBER_MESSAGE_KEY = "task.custom-field.value.not-project-member";
 
     private final ProjectMemberRetrieveService projectMemberRetrieveService;
 
     public void validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(TaskCustomFieldDto taskCustomFieldDto, TaskDto taskDto) {
-        validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(taskCustomFieldDto, taskDto.getWorkspaceId(), taskDto.getTeamId());
+        validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(taskCustomFieldDto, taskDto.getWorkspaceId(), taskDto.getProjectId());
     }
 
-    public void validateValueAgainstFieldTypeAndSettings(TaskCustomFieldDto taskCustomFieldDto, TaskCustomFieldValueVo taskCustomFieldValueVo, String taskTeamId) {
+    public void validateValueAgainstFieldTypeAndSettings(TaskCustomFieldDto taskCustomFieldDto, TaskCustomFieldValueVo taskCustomFieldValueVo, String taskProjectId) {
         TaskCustomFieldType fieldType = taskCustomFieldDto.getFieldType();
         validateExactlyTheValueOfTheFieldTypeIsGiven(taskCustomFieldDto, taskCustomFieldValueVo);
         switch (fieldType) {
             case TEXT -> validateTextValueLength(taskCustomFieldValueVo);
             case NUMBER -> validateNumberDigitsAndDecimalPlaces(taskCustomFieldDto, taskCustomFieldValueVo);
             case SELECT -> validateOptionIdsAreActiveOptionsOfField(taskCustomFieldDto, taskCustomFieldValueVo);
-            case MEMBER -> validateAccountIdsAreTaskProjectMembers(taskCustomFieldDto, taskCustomFieldValueVo, taskTeamId);
+            case MEMBER -> validateAccountIdsAreTaskProjectMembers(taskCustomFieldDto, taskCustomFieldValueVo, taskProjectId);
         }
     }
 
@@ -76,18 +76,18 @@ public class TaskCustomFieldValueValidator {
         }
     }
 
-    public void validateValuesAndRequiredFieldsOfNewTask(List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined, List<TaskCustomFieldValueVo> valuesOfNewTask, String taskTeamId) {
+    public void validateValuesAndRequiredFieldsOfNewTask(List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined, List<TaskCustomFieldValueVo> valuesOfNewTask, String taskProjectId) {
         Map<String, TaskCustomFieldDto> workspaceAndProjectFieldsById = workspaceAndProjectFieldsCombined.stream()
                 .collect(Collectors.toMap(TaskCustomFieldDto::getTaskCustomFieldId, Function.identity()));
         validateEachFieldIsGivenOnce(valuesOfNewTask);
-        valuesOfNewTask.forEach(valueOfNewTask -> validateValueOfNewTask(workspaceAndProjectFieldsById, valueOfNewTask, taskTeamId));
+        valuesOfNewTask.forEach(valueOfNewTask -> validateValueOfNewTask(workspaceAndProjectFieldsById, valueOfNewTask, taskProjectId));
         validateRequiredFieldsHaveValues(workspaceAndProjectFieldsCombined, valuesOfNewTask);
     }
 
-    private void validateValueOfNewTask(Map<String, TaskCustomFieldDto> workspaceAndProjectFieldsById, TaskCustomFieldValueVo taskCustomFieldValueVo, String taskTeamId) {
+    private void validateValueOfNewTask(Map<String, TaskCustomFieldDto> workspaceAndProjectFieldsById, TaskCustomFieldValueVo taskCustomFieldValueVo, String taskProjectId) {
         TaskCustomFieldDto taskCustomFieldDto = Optional.ofNullable(workspaceAndProjectFieldsById.get(taskCustomFieldValueVo.getTaskCustomFieldId()))
                 .orElseThrow(() -> new BusinessException(NOT_AVAILABLE_IN_TASK_PROJECT_MESSAGE_KEY));
-        validateValueAgainstFieldTypeAndSettings(taskCustomFieldDto, taskCustomFieldValueVo, taskTeamId);
+        validateValueAgainstFieldTypeAndSettings(taskCustomFieldDto, taskCustomFieldValueVo, taskProjectId);
     }
 
     private void validateEachFieldIsGivenOnce(List<TaskCustomFieldValueVo> valuesOfNewTask) {
@@ -115,9 +115,9 @@ public class TaskCustomFieldValueValidator {
         }
     }
 
-    private void validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(TaskCustomFieldDto taskCustomFieldDto, String taskWorkspaceId, String taskTeamId) {
+    private void validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(TaskCustomFieldDto taskCustomFieldDto, String taskWorkspaceId, String taskProjectId) {
         boolean sameWorkspace = taskCustomFieldDto.getWorkspaceId().equals(taskWorkspaceId);
-        boolean workspaceFieldOrFieldOfTaskProject = Objects.isNull(taskCustomFieldDto.getTeamId()) || taskCustomFieldDto.getTeamId().equals(taskTeamId);
+        boolean workspaceFieldOrFieldOfTaskProject = Objects.isNull(taskCustomFieldDto.getProjectId()) || taskCustomFieldDto.getProjectId().equals(taskProjectId);
         if (!sameWorkspace || !workspaceFieldOrFieldOfTaskProject) {
             throw new BusinessException(NOT_AVAILABLE_IN_TASK_PROJECT_MESSAGE_KEY);
         }
@@ -186,10 +186,10 @@ public class TaskCustomFieldValueValidator {
         }
     }
 
-    private void validateAccountIdsAreTaskProjectMembers(TaskCustomFieldDto taskCustomFieldDto, TaskCustomFieldValueVo taskCustomFieldValueVo, String taskTeamId) {
+    private void validateAccountIdsAreTaskProjectMembers(TaskCustomFieldDto taskCustomFieldDto, TaskCustomFieldValueVo taskCustomFieldValueVo, String taskProjectId) {
         List<String> accountIds = taskCustomFieldValueVo.getAccountIds();
         validateIdsAreDistinctAndSingleUnlessMultipleValuesAllowed(taskCustomFieldDto, accountIds);
-        if (!projectMemberRetrieveService.isAllProjectMember(accountIds, taskTeamId)) {
+        if (!projectMemberRetrieveService.isAllProjectMember(accountIds, taskProjectId)) {
             throw new BusinessException(NOT_PROJECT_MEMBER_MESSAGE_KEY);
         }
     }

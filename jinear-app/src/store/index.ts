@@ -1,6 +1,6 @@
 import {combineReducers, configureStore, type ConfigureStoreOptions, type Middleware} from '@reduxjs/toolkit'
 import {setupListeners} from '@reduxjs/toolkit/query'
-import {persistReducer, persistStore,} from 'redux-persist'
+import {createMigrate, persistReducer, persistStore, type PersistedState} from 'redux-persist'
 import localforage from 'localforage'
 
 import {api} from './api/api.ts'
@@ -84,8 +84,16 @@ const rootReducer = combineReducers({
     noteNavigation,
 })
 
+const removeStoredServerAnswers = (state: PersistedState): PersistedState => {
+    const {account: _account, [api.reducerPath]: _serverAnswers, ...remainingState} = (state ?? {}) as Record<string, unknown>;
+    return remainingState as unknown as PersistedState;
+};
+
 const persistConfig = {
     key: 'jinear-app',
+    version: 0,
+    // Version 0: answers stored before it have the old "team" field names, and a hard refresh does not clear them.
+    migrate: createMigrate({0: removeStoredServerAnswers}),
     storage,
     whitelist: ['account', 'displayPreference', 'taskAdditionalData', 'noteDrafts', 'noteNavigation', api.reducerPath],
     throttle: 2000,

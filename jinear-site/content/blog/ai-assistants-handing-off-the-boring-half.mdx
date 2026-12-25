@@ -129,7 +129,7 @@ Fixed values (do not search, use these):
 - workspaceUsername: <my workspace handle>
 - Task jin-559 "Add Jinear to awesome-selfhosted"
   taskId: <task id>
-- Workflow status ids, from list_workflow_statuses for the jin team:
+- Workflow status ids, from list_workflow_statuses for the jin project:
   Completed: <status id>
   Cancelled: <status id>
 - PR state sources, in order:
@@ -138,7 +138,7 @@ Fixed values (do not search, use these):
 - Time zone: Europe/Istanbul
 
 Steps:
-1. Read the task with get_task (workspaceUsername above, teamTag: jin,
+1. Read the task with get_task (workspaceUsername above, projectTag: jin,
    taskNumber: 559). If it is already Completed or Cancelled, do nothing,
    say "already closed" and stop.
 2. If it is open, then before checking the PR and whatever that check

@@ -43,16 +43,16 @@ public class TaskBoardListingManager {
     public TaskBoardRetrieveResponse retrieve(String taskBoardId) {
         String currentAccountId = sessionInfoService.currentAccountId();
         TaskBoardDto taskBoardDto = taskBoardRetrieveService.retrieve(taskBoardId);
-        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardDto.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccountId, taskBoardDto.getProjectId());
         log.info("Retrieve task board has started. currentAccountId: {}", currentAccountId);
         return mapResponse(taskBoardDto);
     }
 
-    public TaskBoardListingPaginatedResponse retrieveAllByProject(String workspaceId, String teamId, Integer page) {
+    public TaskBoardListingPaginatedResponse retrieveAllByProject(String workspaceId, String projectId, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectId);
         log.info("Retrieve all task boards has started. currentAccountId: {}", currentAccountId);
-        Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoards(workspaceId, teamId, page);
+        Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoards(workspaceId, projectId, page);
         return mapResponse(results);
     }
 
@@ -64,11 +64,11 @@ public class TaskBoardListingManager {
         return mapResponse(results);
     }
 
-    public TaskBoardListingPaginatedResponse filterAllByProjectAndName(String workspaceId, String teamId, String filterRecentsByName, Integer page) {
+    public TaskBoardListingPaginatedResponse filterAllByProjectAndName(String workspaceId, String projectId, String filterRecentsByName, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectId);
         log.info("Retrieve all task boards has started. currentAccountId: {}", currentAccountId);
-        Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(workspaceId, teamId, filterRecentsByName, page);
+        Page<TaskBoardDto> results = taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(workspaceId, projectId, filterRecentsByName, page);
         return mapResponse(results);
     }
 
@@ -101,11 +101,11 @@ public class TaskBoardListingManager {
 
         Page<TaskBoardDto> recentBoardsPage = Optional.ofNullable(filterRecentsByName)
                 .filter(StringUtils::isNotBlank)
-                .map(name -> taskBoardListingService.retrieveTaskBoardsExcludingSomeAndFilterByName(taskAlreadyInTheseBoardsIds, taskDto.getWorkspaceId(), taskDto.getTeamId(), filterRecentsByName, 0))
+                .map(name -> taskBoardListingService.retrieveTaskBoardsExcludingSomeAndFilterByName(taskAlreadyInTheseBoardsIds, taskDto.getWorkspaceId(), taskDto.getProjectId(), filterRecentsByName, 0))
                 .orElseGet(() -> Optional.of(taskAlreadyInTheseBoardsIds)
                         .filter(boardIds -> Boolean.FALSE.equals(boardIds.isEmpty()))
-                        .map(boardIds -> taskBoardListingService.retrieveTaskBoardsExcludingSome(taskAlreadyInTheseBoardsIds, taskDto.getWorkspaceId(), taskDto.getTeamId(), 0))
-                        .orElseGet(() -> taskBoardListingService.retrieveTaskBoards(taskDto.getWorkspaceId(), taskDto.getTeamId(), 0))
+                        .map(boardIds -> taskBoardListingService.retrieveTaskBoardsExcludingSome(taskAlreadyInTheseBoardsIds, taskDto.getWorkspaceId(), taskDto.getProjectId(), 0))
+                        .orElseGet(() -> taskBoardListingService.retrieveTaskBoards(taskDto.getWorkspaceId(), taskDto.getProjectId(), 0))
                 );
 
         return new PageDto<>(recentBoardsPage);

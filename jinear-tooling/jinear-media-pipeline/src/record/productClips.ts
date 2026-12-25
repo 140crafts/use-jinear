@@ -27,7 +27,7 @@ const OPENING_HOLD_MILLIS = 900;
 const CLOSING_HOLD_MILLIS = 1_400;
 
 const TASK_OPEN_TASK_KEY = "widgets";
-const TASK_OPEN_TEAM_USERNAME = "product";
+const TASK_OPEN_PROJECT_USERNAME = "product";
 const TASK_OPEN_CHECKLIST_TITLE = "Widget sizes";
 const TASK_OPEN_CHECKLIST_ITEM_LABEL = "Large widget";
 const TASK_OPEN_CHECKLIST_TOP_PIXELS = 120;
@@ -36,7 +36,7 @@ const TASK_OPEN_CLOSING_HOLD_MILLIS = 900;
 const TASK_OPEN_DRAGGED_TASK_KEY = "onboarding";
 const TASK_OPEN_DRAG_FROM_STATUS = "Started";
 const TASK_OPEN_DRAG_TO_STATUS = "In review";
-const TEAM_DISPLAY_FORMAT_STORAGE_KEY = `df-${TASK_OPEN_TEAM_USERNAME}`;
+const PROJECT_DISPLAY_FORMAT_STORAGE_KEY = `df-${TASK_OPEN_PROJECT_USERNAME}`;
 const SCROLLED_SECTION_TOP_PIXELS = 140;
 const TASK_MODAL_SCROLL_POINT = {x: 720, y: 560};
 
@@ -82,7 +82,7 @@ const dragTaskCardToStatusColumn = async (page: Page, performer: Performer, task
 const taskOpen: ProductClip = {
     name: "task-open",
     startPoint: {x: 1150, y: 520},
-    open: ({demo, paths}) => demo.openApp(paths.team(TASK_OPEN_TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(TASK_OPEN_PROJECT_USERNAME)),
     perform: async (context, performer) => {
         const page = context.demo.page;
         const taskTitle = seededTaskTitleOf(context, TASK_OPEN_TASK_KEY);
@@ -107,12 +107,12 @@ const taskOpen: ProductClip = {
             await context.api.setChecklistItemChecked(checklistItem.checklistItemId, false);
         }
         const draggedTask = await context.api.retrieveTask(context.paths.taskReference(TASK_OPEN_DRAGGED_TASK_KEY));
-        await context.api.moveTaskToStatus(draggedTask.taskId, TASK_OPEN_TEAM_USERNAME, TASK_OPEN_DRAG_FROM_STATUS);
-        await forgetStoredValue(context, TEAM_DISPLAY_FORMAT_STORAGE_KEY);
+        await context.api.moveTaskToStatus(draggedTask.taskId, TASK_OPEN_PROJECT_USERNAME, TASK_OPEN_DRAG_FROM_STATUS);
+        await forgetStoredValue(context, PROJECT_DISPLAY_FORMAT_STORAGE_KEY);
     }
 };
 
-const BOARD_DRAG_TEAM_USERNAME = "product";
+const BOARD_DRAG_PROJECT_USERNAME = "product";
 const BOARD_DRAG_BOARD_KEY = "sprint25";
 const BOARD_DRAG_BOARD_TITLE = "Sprint 25";
 const BOARD_DRAG_TASK_KEY = "csvExport";
@@ -125,12 +125,12 @@ interface BoardEntryOrder {
     order: number;
 }
 
-const taskBoardViewStorageKeyOf = ({demo}: ClipContext, teamUsername: string) => {
-    const team = demo.seedResult.teams.find((candidate) => candidate.username === teamUsername);
-    if (!team) {
-        throw new Error(`The seed result has no team ${teamUsername}.`);
+const taskBoardViewStorageKeyOf = ({demo}: ClipContext, projectUsername: string) => {
+    const project = demo.seedResult.projects.find((candidate) => candidate.username === projectUsername);
+    if (!project) {
+        throw new Error(`The seed result has no project ${projectUsername}.`);
     }
-    return `task-board-view-of-team-${team.teamId}`;
+    return `task-board-view-of-project-${project.projectId}`;
 };
 
 const taskBoardEntryOf = async ({api, demo, paths}: ClipContext, boardKey: string, taskKey: string) => {
@@ -154,7 +154,7 @@ const boardDrag: ProductClip = {
         const entry = await taskBoardEntryOf(context, BOARD_DRAG_BOARD_KEY, BOARD_DRAG_TASK_KEY);
         const originalEntryOrder: BoardEntryOrder = {taskBoardEntryId: entry.taskBoardEntryId, order: entry.order};
         context.state.set(ORIGINAL_BOARD_ENTRY_ORDER_STATE_KEY, originalEntryOrder);
-        await context.demo.openApp(context.paths.teamBoards(BOARD_DRAG_TEAM_USERNAME));
+        await context.demo.openApp(context.paths.projectBoards(BOARD_DRAG_PROJECT_USERNAME));
     },
     perform: async (context, performer) => {
         const page = context.demo.page;
@@ -175,7 +175,7 @@ const boardDrag: ProductClip = {
             await context.api.changeTaskBoardEntryOrder(originalEntryOrder.taskBoardEntryId, originalEntryOrder.order);
             context.state.delete(ORIGINAL_BOARD_ENTRY_ORDER_STATE_KEY);
         }
-        await forgetStoredValue(context, taskBoardViewStorageKeyOf(context, BOARD_DRAG_TEAM_USERNAME));
+        await forgetStoredValue(context, taskBoardViewStorageKeyOf(context, BOARD_DRAG_PROJECT_USERNAME));
     }
 };
 
@@ -184,7 +184,7 @@ const SEARCH_QUERY = "streak";
 const search: ProductClip = {
     name: "search",
     startPoint: {x: 700, y: 520},
-    open: ({demo, paths}) => demo.openApp(paths.team("product")),
+    open: ({demo, paths}) => demo.openApp(paths.project("product")),
     perform: async ({demo}, performer) => {
         const page = demo.page;
         await performer.pause(OPENING_HOLD_MILLIS);

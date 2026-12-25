@@ -9,13 +9,13 @@ import java.util.Optional;
 
 public interface ProjectWorkflowStatusRepository extends JpaRepository<ProjectWorkflowStatus, String> {
 
-    Optional<ProjectWorkflowStatus> findByTeamWorkflowStatusIdAndPassiveIdIsNull(String teamWorkflowStatusId);
+    Optional<ProjectWorkflowStatus> findByProjectWorkflowStatusIdAndPassiveIdIsNull(String projectWorkflowStatusId);
 
-    List<ProjectWorkflowStatus> findAllByTeamIdAndPassiveIdIsNullOrderByOrderAsc( String teamId);
+    List<ProjectWorkflowStatus> findAllByProjectIdAndPassiveIdIsNullOrderByOrderAsc( String projectId);
 
-    List<ProjectWorkflowStatus> findAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderAsc(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup);
+    List<ProjectWorkflowStatus> findAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderAsc(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup);
 
-    Optional<ProjectWorkflowStatus> findFirstByTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(String teamId, ProjectWorkflowStateGroup workflowStateGroup);
+    Optional<ProjectWorkflowStatus> findFirstByProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(String projectId, ProjectWorkflowStateGroup workflowStateGroup);
 
-    Long countAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNull(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup);
+    Long countAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNull(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup);
 }

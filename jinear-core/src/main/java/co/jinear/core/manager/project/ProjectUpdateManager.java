@@ -1,9 +1,9 @@
 package co.jinear.core.manager.project;
 
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
-import co.jinear.core.model.request.team.TeamNameUpdateRequest;
+import co.jinear.core.model.request.project.ProjectNameUpdateRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectActivityService;
@@ -27,34 +27,34 @@ public class ProjectUpdateManager {
     private final ProjectRetrieveService projectRetrieveService;
     private final ProjectActivityService projectActivityService;
 
-    public BaseResponse updateProjectTaskVisibilityType(String teamId, ProjectTaskVisibilityType taskVisibilityType) {
+    public BaseResponse updateProjectTaskVisibilityType(String projectId, ProjectTaskVisibilityType taskVisibilityType) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        workspaceTierValidator.validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(teamId);
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        workspaceTierValidator.validateProjectsWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(projectId);
         log.info("Update project task visibility type has started. currentAccountId: {}", currentAccountId);
-        TeamDto teamDtoBeforeUpdate = projectRetrieveService.retrieveProject(teamId);
-        projectUpdateService.updateProjectTaskVisibilityType(teamId, taskVisibilityType);
-        projectActivityService.initializeProjectTaskVisibilityTypeChangedActivity(currentAccountId, currentAccountSessionId, teamDtoBeforeUpdate, taskVisibilityType);
+        ProjectDto projectDtoBeforeUpdate = projectRetrieveService.retrieveProject(projectId);
+        projectUpdateService.updateProjectTaskVisibilityType(projectId, taskVisibilityType);
+        projectActivityService.initializeProjectTaskVisibilityTypeChangedActivity(currentAccountId, currentAccountSessionId, projectDtoBeforeUpdate, taskVisibilityType);
         return new BaseResponse();
     }
 
-    public BaseResponse updateProjectName(String teamId, TeamNameUpdateRequest teamNameUpdateRequest) {
+    public BaseResponse updateProjectName(String projectId, ProjectNameUpdateRequest projectNameUpdateRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
-        log.info("Update project name has started. currentAccountId: {}, teamId: {}", currentAccountId, teamId);
-        projectUpdateService.updateProjectName(teamId, teamNameUpdateRequest.getName());
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        log.info("Update project name has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
+        projectUpdateService.updateProjectName(projectId, projectNameUpdateRequest.getName());
         return new BaseResponse();
     }
 
-    public BaseResponse updateProjectState(String teamId, ProjectStateType teamState) {
+    public BaseResponse updateProjectState(String projectId, ProjectStateType projectState) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        projectAccessValidator.validateProjectAdminAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
         log.info("Update project task visibility type has started. currentAccountId: {}", currentAccountId);
-        TeamDto teamDtoBeforeUpdate = projectRetrieveService.retrieveProject(teamId);
-        projectUpdateService.updateProjectState(teamId, teamState);
-        projectActivityService.initializeProjectStateChangedActivity(currentAccountId, currentAccountSessionId, teamDtoBeforeUpdate, teamState);
+        ProjectDto projectDtoBeforeUpdate = projectRetrieveService.retrieveProject(projectId);
+        projectUpdateService.updateProjectState(projectId, projectState);
+        projectActivityService.initializeProjectStateChangedActivity(currentAccountId, currentAccountSessionId, projectDtoBeforeUpdate, projectState);
         return new BaseResponse();
     }
 }

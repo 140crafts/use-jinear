@@ -46,7 +46,7 @@ public class GetTaskTool implements McpTool {
     public McpToolResult call(McpToolContext context, McpToolArguments args) {
         McpGetTaskInput input = args.bind(McpGetTaskInput.class);
         TaskResponse response = taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(
-                input.getWorkspaceUsername(), input.getTeamTag(), input.getTaskNumber());
+                input.getWorkspaceUsername(), input.getProjectTag(), input.getTaskNumber());
         TaskDto taskDto = response.getTaskDto();
         context.setWorkspaceId(taskDto.getWorkspaceId());
         McpTaskDetailView taskDetailView = mcpViewConverter.taskDetail(taskDto);

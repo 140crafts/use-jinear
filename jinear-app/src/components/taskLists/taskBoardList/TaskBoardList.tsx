@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import PaginatedList from "@/components/paginatedList/PaginatedList";
 import TaskBoard from "@/components/taskLists/taskBoardList/taskBoard/TaskBoard";
-import type {TaskBoardDto, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
+import type {TaskBoardDto, ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
 import {popNewTaskBoardModal} from "@/slice/modalSlice";
 import {useAppDispatch} from "@/store";
@@ -12,34 +12,34 @@ import styles from "./TaskBoardList.module.css";
 import {useTaskBoardDisplayState} from "./useTaskBoardDisplayState";
 
 interface TaskBoardListProps {
-    team: TeamDto;
+    project: ProjectDto;
     workspace: WorkspaceDto;
 }
 
-const TaskBoardList: React.FC<TaskBoardListProps> = ({team, workspace}) => {
+const TaskBoardList: React.FC<TaskBoardListProps> = ({project, workspace}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const [page, setPage] = useState<number>(0);
-    const {filter, viewType, changeFilter, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(team.teamId);
+    const {filter, viewType, changeFilter, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project.projectId);
 
     const {
         currentData: currentBoardsResponse,
         data: retainedBoardsResponse,
         isFetching,
         isLoading
-    } = useRetrieveAllTaskBoardsQuery({teamId: team.teamId, workspaceId: workspace.workspaceId, page});
+    } = useRetrieveAllTaskBoardsQuery({projectId: project.projectId, workspaceId: workspace.workspaceId, page});
     const boardsResponse = currentBoardsResponse ?? retainedBoardsResponse;
-    const teamHasNoBoards = boardsResponse != null && boardsResponse.data.totalElements == 0;
+    const projectHasNoBoards = boardsResponse != null && boardsResponse.data.totalElements == 0;
 
     const popNewTaskBoard = () => {
-        dispatch(popNewTaskBoardModal({visible: true, team, workspace}));
+        dispatch(popNewTaskBoardModal({visible: true, project, workspace}));
     };
 
     const renderTaskBoard = (taskBoard: TaskBoardDto) => (
         <TaskBoard
             key={taskBoard.taskBoardId}
             taskBoard={taskBoard}
-            team={team}
+            project={project}
             workspace={workspace}
             viewType={viewType}
             filter={filter}
@@ -59,9 +59,9 @@ const TaskBoardList: React.FC<TaskBoardListProps> = ({team, workspace}) => {
 
     return (
         <div className={styles.container}>
-            {!teamHasNoBoards &&
+            {!projectHasNoBoards &&
                 <TaskBoardListToolbar
-                    team={team}
+                    project={project}
                     viewType={viewType}
                     onViewTypeChange={changeViewType}
                     filter={filter}

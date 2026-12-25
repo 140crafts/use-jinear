@@ -27,8 +27,8 @@ class WorkspacePrefetchControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
-    private static final String SECOND_TEAM_ID = "it-team-prefetch-second";
+    private static final String PROJECT_ID = "it-project";
+    private static final String SECOND_PROJECT_ID = "it-project-prefetch-second";
     private static final String NOTEBOOK_ID = "it-notebook";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
@@ -46,28 +46,28 @@ class WorkspacePrefetchControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         DocumentContext body = readJson(result);
-        List<String> workspaceTeamIds = body.read("$.data.workspaceTeams.data[*].teamId");
-        List<String> membershipTeamIds = body.read("$.data.teamMemberships.data[*].teamId");
-        List<String> prefetchedTeamIds = body.read("$.data.teams[*].teamId");
-        List<String> teamMemberAccountIds = body.read("$.data.teams[0].members.data.content[*].accountId");
-        Map<String, Object> groupedWorkflowStatuses = body.read("$.data.teams[0].workflowStatuses.data.groupedTeamWorkflowStatuses");
+        List<String> workspaceProjectIds = body.read("$.data.workspaceProjects.data[*].projectId");
+        List<String> membershipProjectIds = body.read("$.data.projectMemberships.data[*].projectId");
+        List<String> prefetchedProjectIds = body.read("$.data.projects[*].projectId");
+        List<String> projectMemberAccountIds = body.read("$.data.projects[0].members.data.content[*].accountId");
+        Map<String, Object> groupedWorkflowStatuses = body.read("$.data.projects[0].workflowStatuses.data.groupedProjectWorkflowStatuses");
         List<String> notebookIds = body.read("$.data.notebooks.data.content[*].notebookId");
         Integer storageLimit = body.read("$.data.workspaceMediaLimits.data.storageLimit");
         List<Object> calendarEvents = body.read("$.data.calendarEvents");
-        Map<String, Object> topicsOfAccountActiveTeamsGroupedByTeamId = body.read("$.data.topicsOfAccountActiveTeamsGroupedByTeamId.data");
-        assertThat(workspaceTeamIds).containsExactly(TEAM_ID);
-        assertThat(membershipTeamIds).containsExactly(TEAM_ID);
-        assertThat(prefetchedTeamIds).containsExactly(TEAM_ID);
-        assertThat(teamMemberAccountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
+        Map<String, Object> topicsOfAccountActiveProjectsGroupedByProjectId = body.read("$.data.topicsOfAccountActiveProjectsGroupedByProjectId.data");
+        assertThat(workspaceProjectIds).containsExactly(PROJECT_ID);
+        assertThat(membershipProjectIds).containsExactly(PROJECT_ID);
+        assertThat(prefetchedProjectIds).containsExactly(PROJECT_ID);
+        assertThat(projectMemberAccountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
         assertThat(groupedWorkflowStatuses).containsOnlyKeys("BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED");
         assertThat(notebookIds).containsExactly(NOTEBOOK_ID);
         assertThat(storageLimit).isEqualTo(1024);
         assertThat(calendarEvents).hasSize(1);
-        assertThat(topicsOfAccountActiveTeamsGroupedByTeamId).containsOnlyKeys(TEAM_ID);
+        assertThat(topicsOfAccountActiveProjectsGroupedByProjectId).containsOnlyKeys(PROJECT_ID);
     }
 
     @Test
-    void should_prefetch_only_as_many_teams_as_the_team_limit() {
+    void should_prefetch_only_as_many_projects_as_the_project_limit() {
         WorkspacePrefetchRequest request = buildPrefetchRequest(1);
 
         EntityExchangeResult<JsonNode> result = restTestClient.post()
@@ -80,10 +80,10 @@ class WorkspacePrefetchControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         DocumentContext body = readJson(result);
-        List<String> membershipTeamIds = body.read("$.data.teamMemberships.data[*].teamId");
-        List<String> prefetchedTeamIds = body.read("$.data.teams[*].teamId");
-        assertThat(membershipTeamIds).containsExactly(TEAM_ID, SECOND_TEAM_ID);
-        assertThat(prefetchedTeamIds).containsExactly(TEAM_ID);
+        List<String> membershipProjectIds = body.read("$.data.projectMemberships.data[*].projectId");
+        List<String> prefetchedProjectIds = body.read("$.data.projects[*].projectId");
+        assertThat(membershipProjectIds).containsExactly(PROJECT_ID, SECOND_PROJECT_ID);
+        assertThat(prefetchedProjectIds).containsExactly(PROJECT_ID);
     }
 
     @Test
@@ -103,7 +103,7 @@ class WorkspacePrefetchControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_prefetch_when_team_limit_is_below_one() {
+    void should_refuse_prefetch_when_project_limit_is_below_one() {
         WorkspacePrefetchRequest request = buildPrefetchRequest(0);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -148,7 +148,7 @@ class WorkspacePrefetchControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
-    private WorkspacePrefetchRequest buildPrefetchRequest(Integer teamLimit) {
+    private WorkspacePrefetchRequest buildPrefetchRequest(Integer projectLimit) {
         WorkspacePrefetchTimespanRequest timespan = new WorkspacePrefetchTimespanRequest();
         ZonedDateTime timespanStart = ZonedDateTime.parse("2026-12-01T00:00:00Z");
         ZonedDateTime timespanEnd = ZonedDateTime.parse("2026-12-31T23:59:59Z");
@@ -158,7 +158,7 @@ class WorkspacePrefetchControllerIT extends BaseIT {
         request.setWorkspaceId(WORKSPACE_ID);
         request.setCalendarTimespans(List.of(timespan));
         request.setMaterialFilters(List.of());
-        request.setTeamLimit(teamLimit);
+        request.setProjectLimit(projectLimit);
         return request;
     }
 

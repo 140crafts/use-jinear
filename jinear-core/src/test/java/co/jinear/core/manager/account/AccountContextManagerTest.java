@@ -3,13 +3,13 @@ package co.jinear.core.manager.account;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.account.AccountContextDto;
-import co.jinear.core.model.dto.account.AccountContextTeamDto;
+import co.jinear.core.model.dto.account.AccountContextProjectDto;
 import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
@@ -51,9 +51,9 @@ class AccountContextManagerTest extends BaseTest {
     private static final String USERNAME = "user-1";
     private static final String FIRST_WORKSPACE_ID = "workspace-1";
     private static final String SECOND_WORKSPACE_ID = "workspace-2";
-    private static final String FIRST_TEAM_ID = "team-1";
-    private static final String SECOND_TEAM_ID = "team-2";
-    private static final String ARCHIVED_TEAM_ID = "team-archived";
+    private static final String FIRST_PROJECT_ID = "project-1";
+    private static final String SECOND_PROJECT_ID = "project-2";
+    private static final String ARCHIVED_PROJECT_ID = "project-archived";
     private static final String ISTANBUL_TIME_ZONE = "Europe/Istanbul";
 
     @Mock
@@ -90,25 +90,25 @@ class AccountContextManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_account_context_of_all_workspaces_with_active_teams_only() {
+    void should_retrieve_account_context_of_all_workspaces_with_active_projects_only() {
         DetailedWorkspaceMemberDto firstWorkspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
         DetailedWorkspaceMemberDto secondWorkspaceMembership = buildWorkspaceMembership(SECOND_WORKSPACE_ID);
-        TeamMemberDto firstTeamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
-        TeamMemberDto secondTeamMembership = buildTeamMembership(SECOND_TEAM_ID, SECOND_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
-        TeamMemberDto archivedTeamMembership = buildTeamMembership(ARCHIVED_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ARCHIVED, Set.of());
+        ProjectMemberDto firstProjectMembership = buildProjectMembership(FIRST_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        ProjectMemberDto secondProjectMembership = buildProjectMembership(SECOND_PROJECT_ID, SECOND_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        ProjectMemberDto archivedProjectMembership = buildProjectMembership(ARCHIVED_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ARCHIVED, Set.of());
         TopicDto topicDto = new TopicDto();
         TaskCustomFieldDto taskCustomFieldDto = new TaskCustomFieldDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(firstWorkspaceMembership, secondWorkspaceMembership));
-        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(firstTeamMembership, archivedTeamMembership, secondTeamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(firstProjectMembership, archivedProjectMembership, secondProjectMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(3L);
         when(workspaceMemberListingService.workspaceActiveMemberCount(SECOND_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of(topicDto));
-        when(topicRetrieveService.retrieveAllProjectTopics(SECOND_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of(taskCustomFieldDto));
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(SECOND_WORKSPACE_ID, SECOND_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_PROJECT_ID)).thenReturn(List.of(topicDto));
+        when(topicRetrieveService.retrieveAllProjectTopics(SECOND_PROJECT_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_PROJECT_ID)).thenReturn(List.of(taskCustomFieldDto));
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(SECOND_WORKSPACE_ID, SECOND_PROJECT_ID)).thenReturn(List.of());
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
@@ -118,19 +118,19 @@ class AccountContextManagerTest extends BaseTest {
         assertThat(accountContextDto.getTimeZone()).isEqualTo(ISTANBUL_TIME_ZONE);
         assertThat(accountContextDto.getNow().getZone()).isEqualTo(ZoneId.of(ISTANBUL_TIME_ZONE));
         assertThat(accountContextDto.getPreferredWorkspaceId()).isNull();
-        assertThat(accountContextDto.getPreferredTeamId()).isNull();
+        assertThat(accountContextDto.getPreferredProjectId()).isNull();
         List<AccountContextWorkspaceDto> workspaces = accountContextDto.getWorkspaces();
         assertThat(workspaces).extracting(AccountContextWorkspaceDto::getMembership).containsExactly(firstWorkspaceMembership, secondWorkspaceMembership);
         assertThat(workspaces).extracting(AccountContextWorkspaceDto::getMemberCount).containsExactly(3L, 1L);
         assertThat(workspaces).extracting(AccountContextWorkspaceDto::getMembers).containsOnlyNulls();
-        AccountContextTeamDto firstTeam = workspaces.get(0).getTeams().get(0);
-        assertThat(workspaces.get(0).getTeams()).extracting(AccountContextTeamDto::getMembership).containsExactly(firstTeamMembership);
-        assertThat(workspaces.get(1).getTeams()).extracting(AccountContextTeamDto::getMembership).containsExactly(secondTeamMembership);
-        assertThat(firstTeam.getTopics()).containsExactly(topicDto);
-        assertThat(firstTeam.getWorkspaceAndTeamCustomFieldsCombined()).containsExactly(taskCustomFieldDto);
+        AccountContextProjectDto firstProject = workspaces.get(0).getProjects().get(0);
+        assertThat(workspaces.get(0).getProjects()).extracting(AccountContextProjectDto::getMembership).containsExactly(firstProjectMembership);
+        assertThat(workspaces.get(1).getProjects()).extracting(AccountContextProjectDto::getMembership).containsExactly(secondProjectMembership);
+        assertThat(firstProject.getTopics()).containsExactly(topicDto);
+        assertThat(firstProject.getWorkspaceAndProjectCustomFieldsCombined()).containsExactly(taskCustomFieldDto);
         verifyNoInteractions(workspaceValidator);
         verify(workspaceMemberListingService, never()).listAllWorkspaceMembers(anyString());
-        verify(topicRetrieveService, never()).retrieveAllProjectTopics(ARCHIVED_TEAM_ID);
+        verify(topicRetrieveService, never()).retrieveAllProjectTopics(ARCHIVED_PROJECT_ID);
     }
 
     @Test
@@ -153,7 +153,7 @@ class AccountContextManagerTest extends BaseTest {
         AccountContextWorkspaceDto workspace = accountContextDto.getWorkspaces().get(0);
         assertThat(workspace.getMembership()).isSameAs(secondWorkspaceMembership);
         assertThat(workspace.getMembers()).containsExactly(workspaceMemberDto);
-        assertThat(workspace.getTeams()).isEmpty();
+        assertThat(workspace.getProjects()).isEmpty();
         verify(workspaceMemberListingService, never()).workspaceActiveMemberCount(FIRST_WORKSPACE_ID);
     }
 
@@ -171,84 +171,84 @@ class AccountContextManagerTest extends BaseTest {
 
     @Test
     void should_order_workflow_statuses_by_group_then_order_with_missing_order_last() {
-        TeamWorkflowStatusDto startedSecond = buildWorkflowStatus("started-second", ProjectWorkflowStateGroup.STARTED, 2);
-        TeamWorkflowStatusDto backlogWithoutOrder = buildWorkflowStatus("backlog-without-order", ProjectWorkflowStateGroup.BACKLOG, null);
-        TeamWorkflowStatusDto cancelled = buildWorkflowStatus("cancelled", ProjectWorkflowStateGroup.CANCELLED, 0);
-        TeamWorkflowStatusDto startedFirst = buildWorkflowStatus("started-first", ProjectWorkflowStateGroup.STARTED, 1);
-        TeamWorkflowStatusDto backlogFirst = buildWorkflowStatus("backlog-first", ProjectWorkflowStateGroup.BACKLOG, 0);
-        Set<TeamWorkflowStatusDto> workflowStatuses = new LinkedHashSet<>(List.of(startedSecond, backlogWithoutOrder, cancelled, startedFirst, backlogFirst));
+        ProjectWorkflowStatusDto startedSecond = buildWorkflowStatus("started-second", ProjectWorkflowStateGroup.STARTED, 2);
+        ProjectWorkflowStatusDto backlogWithoutOrder = buildWorkflowStatus("backlog-without-order", ProjectWorkflowStateGroup.BACKLOG, null);
+        ProjectWorkflowStatusDto cancelled = buildWorkflowStatus("cancelled", ProjectWorkflowStateGroup.CANCELLED, 0);
+        ProjectWorkflowStatusDto startedFirst = buildWorkflowStatus("started-first", ProjectWorkflowStateGroup.STARTED, 1);
+        ProjectWorkflowStatusDto backlogFirst = buildWorkflowStatus("backlog-first", ProjectWorkflowStateGroup.BACKLOG, 0);
+        Set<ProjectWorkflowStatusDto> workflowStatuses = new LinkedHashSet<>(List.of(startedSecond, backlogWithoutOrder, cancelled, startedFirst, backlogFirst));
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, workflowStatuses);
+        ProjectMemberDto projectMembership = buildProjectMembership(FIRST_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, workflowStatuses);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(workspaceMembership));
-        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(projectMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_PROJECT_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_PROJECT_ID)).thenReturn(List.of());
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
-        List<TeamWorkflowStatusDto> orderedStatuses = accountContextDto.getWorkspaces().get(0).getTeams().get(0).getWorkflowStatuses();
+        List<ProjectWorkflowStatusDto> orderedStatuses = accountContextDto.getWorkspaces().get(0).getProjects().get(0).getWorkflowStatuses();
         assertThat(orderedStatuses).containsExactly(backlogFirst, backlogWithoutOrder, startedFirst, startedSecond, cancelled);
     }
 
     @Test
-    void should_return_empty_workflow_statuses_when_team_has_none() {
+    void should_return_empty_workflow_statuses_when_project_has_none() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, null);
+        ProjectMemberDto projectMembership = buildProjectMembership(FIRST_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, null);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(workspaceMembership));
-        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(projectMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_PROJECT_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_PROJECT_ID)).thenReturn(List.of());
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
-        assertThat(accountContextDto.getWorkspaces().get(0).getTeams().get(0).getWorkflowStatuses()).isEmpty();
+        assertThat(accountContextDto.getWorkspaces().get(0).getProjects().get(0).getWorkflowStatuses()).isEmpty();
     }
 
     @Test
-    void should_set_preferred_workspace_and_team_when_account_is_member_of_both() {
+    void should_set_preferred_workspace_and_project_when_account_is_member_of_both() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
-        WorkspaceDisplayPreferenceDto preference = buildPreference(FIRST_WORKSPACE_ID, FIRST_TEAM_ID);
-        stubSingleWorkspaceAndTeam(workspaceMembership, teamMembership, preference);
+        ProjectMemberDto projectMembership = buildProjectMembership(FIRST_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        WorkspaceDisplayPreferenceDto preference = buildPreference(FIRST_WORKSPACE_ID, FIRST_PROJECT_ID);
+        stubSingleWorkspaceAndProject(workspaceMembership, projectMembership, preference);
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
         assertThat(accountContextDto.getPreferredWorkspaceId()).isEqualTo(FIRST_WORKSPACE_ID);
-        assertThat(accountContextDto.getPreferredTeamId()).isEqualTo(FIRST_TEAM_ID);
+        assertThat(accountContextDto.getPreferredProjectId()).isEqualTo(FIRST_PROJECT_ID);
     }
 
     @Test
-    void should_not_set_preferred_workspace_and_team_when_account_left_the_workspace() {
+    void should_not_set_preferred_workspace_and_project_when_account_left_the_workspace() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
-        WorkspaceDisplayPreferenceDto preference = buildPreference(SECOND_WORKSPACE_ID, FIRST_TEAM_ID);
-        stubSingleWorkspaceAndTeam(workspaceMembership, teamMembership, preference);
+        ProjectMemberDto projectMembership = buildProjectMembership(FIRST_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        WorkspaceDisplayPreferenceDto preference = buildPreference(SECOND_WORKSPACE_ID, FIRST_PROJECT_ID);
+        stubSingleWorkspaceAndProject(workspaceMembership, projectMembership, preference);
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
         assertThat(accountContextDto.getPreferredWorkspaceId()).isNull();
-        assertThat(accountContextDto.getPreferredTeamId()).isNull();
+        assertThat(accountContextDto.getPreferredProjectId()).isNull();
     }
 
     @Test
-    void should_set_only_preferred_workspace_when_account_is_not_member_of_preferred_team() {
+    void should_set_only_preferred_workspace_when_account_is_not_member_of_preferred_project() {
         DetailedWorkspaceMemberDto workspaceMembership = buildWorkspaceMembership(FIRST_WORKSPACE_ID);
-        TeamMemberDto teamMembership = buildTeamMembership(FIRST_TEAM_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
-        WorkspaceDisplayPreferenceDto preference = buildPreference(FIRST_WORKSPACE_ID, SECOND_TEAM_ID);
-        stubSingleWorkspaceAndTeam(workspaceMembership, teamMembership, preference);
+        ProjectMemberDto projectMembership = buildProjectMembership(FIRST_PROJECT_ID, FIRST_WORKSPACE_ID, ProjectStateType.ACTIVE, Set.of());
+        WorkspaceDisplayPreferenceDto preference = buildPreference(FIRST_WORKSPACE_ID, SECOND_PROJECT_ID);
+        stubSingleWorkspaceAndProject(workspaceMembership, projectMembership, preference);
 
         AccountContextDto accountContextDto = accountContextManager.retrieveAccountContext(null, false);
 
         assertThat(accountContextDto.getPreferredWorkspaceId()).isEqualTo(FIRST_WORKSPACE_ID);
-        assertThat(accountContextDto.getPreferredTeamId()).isNull();
+        assertThat(accountContextDto.getPreferredProjectId()).isNull();
     }
 
     @Test
@@ -266,15 +266,15 @@ class AccountContextManagerTest extends BaseTest {
         assertThat(accountContextDto.getWorkspaces()).isEmpty();
     }
 
-    private void stubSingleWorkspaceAndTeam(DetailedWorkspaceMemberDto workspaceMembership, TeamMemberDto teamMembership, WorkspaceDisplayPreferenceDto preference) {
+    private void stubSingleWorkspaceAndProject(DetailedWorkspaceMemberDto workspaceMembership, ProjectMemberDto projectMembership, WorkspaceDisplayPreferenceDto preference) {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(ACCOUNT_ID)).thenReturn(List.of(workspaceMembership));
-        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(teamMembership));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID)).thenReturn(List.of(projectMembership));
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(buildAccountDto(ISTANBUL_TIME_ZONE));
         when(workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(ACCOUNT_ID)).thenReturn(Optional.of(preference));
         when(workspaceMemberListingService.workspaceActiveMemberCount(FIRST_WORKSPACE_ID)).thenReturn(1L);
-        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_TEAM_ID)).thenReturn(List.of());
-        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_TEAM_ID)).thenReturn(List.of());
+        when(topicRetrieveService.retrieveAllProjectTopics(FIRST_PROJECT_ID)).thenReturn(List.of());
+        when(taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(FIRST_WORKSPACE_ID, FIRST_PROJECT_ID)).thenReturn(List.of());
     }
 
     private AccountDto buildAccountDto(String timeZone) {
@@ -293,33 +293,33 @@ class AccountContextManagerTest extends BaseTest {
         return detailedWorkspaceMemberDto;
     }
 
-    private TeamMemberDto buildTeamMembership(String teamId, String workspaceId, ProjectStateType teamState, Set<TeamWorkflowStatusDto> workflowStatuses) {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(teamId);
-        teamDto.setWorkspaceId(workspaceId);
-        teamDto.setTeamState(teamState);
-        teamDto.setWorkflowStatuses(workflowStatuses);
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        teamMemberDto.setTeamId(teamId);
-        teamMemberDto.setWorkspaceId(workspaceId);
-        teamMemberDto.setAccountId(ACCOUNT_ID);
-        teamMemberDto.setTeam(teamDto);
-        return teamMemberDto;
+    private ProjectMemberDto buildProjectMembership(String projectId, String workspaceId, ProjectStateType projectState, Set<ProjectWorkflowStatusDto> workflowStatuses) {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(projectId);
+        projectDto.setWorkspaceId(workspaceId);
+        projectDto.setProjectState(projectState);
+        projectDto.setWorkflowStatuses(workflowStatuses);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        projectMemberDto.setProjectId(projectId);
+        projectMemberDto.setWorkspaceId(workspaceId);
+        projectMemberDto.setAccountId(ACCOUNT_ID);
+        projectMemberDto.setProject(projectDto);
+        return projectMemberDto;
     }
 
-    private TeamWorkflowStatusDto buildWorkflowStatus(String statusId, ProjectWorkflowStateGroup workflowStateGroup, Integer order) {
-        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
-        teamWorkflowStatusDto.setTeamWorkflowStatusId(statusId);
-        teamWorkflowStatusDto.setWorkflowStateGroup(workflowStateGroup);
-        teamWorkflowStatusDto.setOrder(order);
-        return teamWorkflowStatusDto;
+    private ProjectWorkflowStatusDto buildWorkflowStatus(String statusId, ProjectWorkflowStateGroup workflowStateGroup, Integer order) {
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = new ProjectWorkflowStatusDto();
+        projectWorkflowStatusDto.setProjectWorkflowStatusId(statusId);
+        projectWorkflowStatusDto.setWorkflowStateGroup(workflowStateGroup);
+        projectWorkflowStatusDto.setOrder(order);
+        return projectWorkflowStatusDto;
     }
 
-    private WorkspaceDisplayPreferenceDto buildPreference(String preferredWorkspaceId, String preferredTeamId) {
+    private WorkspaceDisplayPreferenceDto buildPreference(String preferredWorkspaceId, String preferredProjectId) {
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = new WorkspaceDisplayPreferenceDto();
         workspaceDisplayPreferenceDto.setAccountId(ACCOUNT_ID);
         workspaceDisplayPreferenceDto.setPreferredWorkspaceId(preferredWorkspaceId);
-        workspaceDisplayPreferenceDto.setPreferredTeamId(preferredTeamId);
+        workspaceDisplayPreferenceDto.setPreferredProjectId(preferredProjectId);
         return workspaceDisplayPreferenceDto;
     }
 }

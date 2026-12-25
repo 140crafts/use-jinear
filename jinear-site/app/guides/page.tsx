@@ -9,7 +9,7 @@ import { getAllGuides } from "@/lib/guides";
 export const metadata: Metadata = buildMetadata({
   title: "Guides: How to Set Up and Use Jinear",
   description:
-    "Step by step guides for Jinear: team workflows, custom fields on tasks and the settings of a self-hosted instance, each with the exact steps to follow.",
+    "Step by step guides for Jinear: project workflows, custom fields on tasks and the settings of a self-hosted instance, each with the exact steps to follow.",
   path: "/guides/",
   ogTitle: "Jinear guides",
 });

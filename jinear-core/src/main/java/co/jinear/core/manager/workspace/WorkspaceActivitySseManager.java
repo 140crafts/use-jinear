@@ -3,7 +3,7 @@ package co.jinear.core.manager.workspace;
 import co.jinear.core.config.properties.SseProperties;
 import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
 import co.jinear.core.model.dto.PageDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
@@ -59,23 +59,23 @@ public class WorkspaceActivitySseManager {
 
     private WorkspaceActivityListResponse retrieveWorkspaceLatestActivity(String workspaceId, String accountId) {
         log.info("Retrieve workspace latest activity has started. accountId: {}", accountId);
-        List<TeamMemberDto> memberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId);
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = projectMembershipProjectVisibilityTypeMapConverter.convert(memberships);
-        WorkspaceActivityFilterVo workspaceActivityFilterVo = mapVo(workspaceId, teamMemberMap);
+        List<ProjectMemberDto> memberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId);
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap = projectMembershipProjectVisibilityTypeMapConverter.convert(memberships);
+        WorkspaceActivityFilterVo workspaceActivityFilterVo = mapVo(workspaceId, projectMemberMap);
         Page<WorkspaceActivityDto> workspaceActivityDtoPage = workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo);
         Page<WorkspaceActivityDto> workspaceActivityDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInActivities(accountId, memberships, workspaceActivityDtoPage);
         return mapResponse(workspaceActivityDtoPageWithHiddenRelationsMasked);
     }
 
-    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInActivities(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
-        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, teamMembershipsOfAccount, workspaceActivityDtoPage.getContent());
+    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInActivities(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
+        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, projectMembershipsOfAccount, workspaceActivityDtoPage.getContent());
         return new PageImpl<>(activitiesWithHiddenRelationsMasked, workspaceActivityDtoPage.getPageable(), workspaceActivityDtoPage.getTotalElements());
     }
 
-    private WorkspaceActivityFilterVo mapVo(String workspaceId, Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap) {
+    private WorkspaceActivityFilterVo mapVo(String workspaceId, Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap) {
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         workspaceActivityFilterVo.setWorkspaceId(workspaceId);
-        workspaceActivityFilterVo.setTeamMemberMap(teamMemberMap);
+        workspaceActivityFilterVo.setProjectMemberMap(projectMemberMap);
         workspaceActivityFilterVo.setSize(1);
         return workspaceActivityFilterVo;
     }

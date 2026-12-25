@@ -3,7 +3,7 @@ package co.jinear.core.service.project;
 import co.jinear.core.converter.project.ProjectConverter;
 import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.exception.BusinessException;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.enumtype.localestring.LocaleStringType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
@@ -45,7 +45,7 @@ public class ProjectInitializeService {
     private final SlackService slackService;
 
     @Transactional
-    public TeamDto initializeProject(ProjectInitializeVo projectInitializeVo) {
+    public ProjectDto initializeProject(ProjectInitializeVo projectInitializeVo) {
         sanitizeTagAndUsername(projectInitializeVo);
         log.info("Initialize project has started. projectInitializeVo: {}", projectInitializeVo);
         validateProjectNameIsNotUsedInWorkspace(projectInitializeVo);
@@ -54,8 +54,8 @@ public class ProjectInitializeService {
         Project project = projectConverter.map(projectInitializeVo);
         Project saved = projectRepository.saveAndFlush(project);
         checkAndSyncMembersWithWorkspace(saved);
-        initializeDefaultWorkflow(saved.getTeamId(), saved.getWorkspaceId(), projectInitializeVo.getLocale());
-        log.info("Initialize project has finished. teamId: {}", saved.getTeamId());
+        initializeDefaultWorkflow(saved.getProjectId(), saved.getWorkspaceId(), projectInitializeVo.getLocale());
+        log.info("Initialize project has finished. projectId: {}", saved.getProjectId());
         slackService.sendEventMessage(String.format("New Project with username: %s", project.getUsername()));
         return projectDtoConverter.map(saved);
     }
@@ -84,14 +84,14 @@ public class ProjectInitializeService {
     private void checkAndSyncMembersWithWorkspace(Project project) {
         assignInitializedByAccountToProject(project);
         if (ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE.equals(project.getJoinMethod())) {
-            projectMemberSyncService.syncProjectMembersWithWorkspace(project.getTeamId(), project.getInitializedBy());
+            projectMemberSyncService.syncProjectMembersWithWorkspace(project.getProjectId(), project.getInitializedBy());
         }
     }
 
     private void assignInitializedByAccountToProject(Project project) {
         ProjectMemberAddVo projectMemberAddVo = new ProjectMemberAddVo();
         projectMemberAddVo.setAccountId(project.getInitializedBy());
-        projectMemberAddVo.setTeamId(project.getTeamId());
+        projectMemberAddVo.setProjectId(project.getProjectId());
         projectMemberAddVo.setRole(ProjectMemberRoleType.ADMIN);
         projectMemberService.addProjectMember(projectMemberAddVo);
     }
@@ -108,40 +108,40 @@ public class ProjectInitializeService {
 
     private void validateProjectUsernameIsNotUsedInWorkspace(ProjectInitializeVo projectInitializeVo) {
         log.info("Validating project username is not used in workspace before.");
-        String teamUsernameCandid = Optional.of(projectInitializeVo)
+        String projectUsernameCandid = Optional.of(projectInitializeVo)
                 .map(ProjectInitializeVo::getUsername)
                 .orElseThrow(BusinessException::new);
-        projectValidator.validateProjectUsernameIsNotUsedInWorkspace(teamUsernameCandid, projectInitializeVo.getWorkspaceId());
+        projectValidator.validateProjectUsernameIsNotUsedInWorkspace(projectUsernameCandid, projectInitializeVo.getWorkspaceId());
     }
 
-    private void initializeDefaultWorkflow(String teamId, String workspaceId, LocaleType locale) {
-        log.info("Initialize default project workflow statuses has started for teamId: {}, locale: {}", teamId, locale);
+    private void initializeDefaultWorkflow(String projectId, String workspaceId, LocaleType locale) {
+        log.info("Initialize default project workflow statuses has started for projectId: {}, locale: {}", projectId, locale);
         projectWorkflowStatusService.initializeProjectWorkflowStatus(new InitializeProjectWorkflowStatusVo(
-                teamId,
+                projectId,
                 workspaceId,
                 ProjectWorkflowStateGroup.BACKLOG,
                 localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_BACKLOG, locale)));
         projectWorkflowStatusService.initializeProjectWorkflowStatus(new InitializeProjectWorkflowStatusVo(
-                teamId,
+                projectId,
                 workspaceId,
                 ProjectWorkflowStateGroup.NOT_STARTED,
                 localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_NOT_STARTED, locale)));
         projectWorkflowStatusService.initializeProjectWorkflowStatus(new InitializeProjectWorkflowStatusVo(
-                teamId,
+                projectId,
                 workspaceId,
                 ProjectWorkflowStateGroup.STARTED,
                 localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_STARTED, locale)));
         projectWorkflowStatusService.initializeProjectWorkflowStatus(new InitializeProjectWorkflowStatusVo(
-                teamId,
+                projectId,
                 workspaceId,
                 ProjectWorkflowStateGroup.COMPLETED,
                 localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_COMPLETED, locale)));
         projectWorkflowStatusService.initializeProjectWorkflowStatus(new InitializeProjectWorkflowStatusVo(
-                teamId,
+                projectId,
                 workspaceId,
                 ProjectWorkflowStateGroup.CANCELLED,
                 localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_CANCELLED, locale)));
-        log.info("Initialize default project workflow statuses has finished for teamId: {}, locale: {}", teamId, locale);
+        log.info("Initialize default project workflow statuses has finished for projectId: {}, locale: {}", projectId, locale);
     }
 
 

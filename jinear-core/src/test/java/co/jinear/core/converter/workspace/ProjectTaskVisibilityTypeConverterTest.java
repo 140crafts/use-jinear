@@ -13,14 +13,14 @@ class ProjectTaskVisibilityTypeConverterTest extends BaseTest {
     private final ProjectTaskVisibilityTypeConverter converter = new ProjectTaskVisibilityTypeConverter();
 
     @Test
-    void should_convert_visible_to_all_team_members_to_database_column() {
+    void should_convert_visible_to_all_project_members_to_database_column() {
         Integer databaseValue = converter.convertToDatabaseColumn(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
 
         assertThat(databaseValue).isEqualTo(0);
     }
 
     @Test
-    void should_convert_database_value_of_visible_to_all_team_members_to_entity_attribute() {
+    void should_convert_database_value_of_visible_to_all_project_members_to_entity_attribute() {
         ProjectTaskVisibilityType attribute = converter.convertToEntityAttribute(0);
 
         assertThat(attribute).isEqualTo(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);

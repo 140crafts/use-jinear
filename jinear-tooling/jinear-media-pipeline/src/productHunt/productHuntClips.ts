@@ -7,7 +7,7 @@ const THEME_PREVIEW_REST_POINT = {x: 1180, y: 640};
 const themePreview: ProductClip = {
     name: "theme-preview",
     startPoint: THEME_PREVIEW_REST_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team("product")),
+    open: ({demo, paths}) => demo.openApp(paths.project("product")),
     perform: async ({demo}, performer) => {
         const page = demo.page;
         await performer.pause(700);

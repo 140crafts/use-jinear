@@ -154,15 +154,15 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_field_of_another_team_on_the_task() {
+    void should_refuse_field_of_another_project_on_the_task() {
         stubSession();
         stubField();
-        size.setTeamId("team-2");
+        size.setProjectId("project-2");
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(task());
 
         assertThatThrownBy(() -> manager.replaceFieldValuesOfTask(TASK_ID, FIELD_ID, pick("size-m")))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("task.custom-field.not-available-in-task-team");
+                .hasMessage("task.custom-field.not-available-in-task-project");
         Mockito.verifyNoInteractions(taskCustomFieldValueService);
     }
 
@@ -263,7 +263,7 @@ class TaskCustomFieldValueManagerTest extends BaseTest {
         TaskDto task = new TaskDto();
         task.setTaskId(TASK_ID);
         task.setWorkspaceId("workspace-1");
-        task.setTeamId("team-1");
+        task.setProjectId("project-1");
         task.setCustomFieldsWithValues(List.of(sizeWithValues));
         return task;
     }

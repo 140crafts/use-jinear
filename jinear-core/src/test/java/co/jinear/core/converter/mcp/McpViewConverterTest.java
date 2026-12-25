@@ -7,6 +7,9 @@ import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.calendar.CalendarEventDto;
 import co.jinear.core.model.dto.material.MaterialDto;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.reminder.ReminderDto;
 import co.jinear.core.model.dto.richtext.RichTextVersionDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
@@ -24,9 +27,6 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.enumtype.calendar.CalendarEventSourceType;
@@ -44,11 +44,11 @@ import co.jinear.core.model.mcp.view.McpCommentView;
 import co.jinear.core.model.mcp.view.McpFileView;
 import co.jinear.core.model.mcp.view.McpMemberView;
 import co.jinear.core.model.mcp.view.McpNoteVersionView;
+import co.jinear.core.model.mcp.view.McpProjectMemberView;
 import co.jinear.core.model.mcp.view.McpTaskCustomFieldView;
 import co.jinear.core.model.mcp.view.McpTaskDetailView;
 import co.jinear.core.model.mcp.view.McpTaskReminderView;
 import co.jinear.core.model.mcp.view.McpTaskView;
-import co.jinear.core.model.mcp.view.McpTeamMemberView;
 import co.jinear.core.model.mcp.view.McpWorkspaceMembershipView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -180,15 +180,15 @@ class McpViewConverterTest extends BaseTest {
     }
 
     @Test
-    void should_build_the_task_reference_and_status_from_the_team_and_workflow_status() {
-        TeamDto team = new TeamDto();
-        team.setTag("ENG");
-        TeamWorkflowStatusDto workflowStatus = new TeamWorkflowStatusDto();
+    void should_build_the_task_reference_and_status_from_the_project_and_workflow_status() {
+        ProjectDto project = new ProjectDto();
+        project.setTag("ENG");
+        ProjectWorkflowStatusDto workflowStatus = new ProjectWorkflowStatusDto();
         workflowStatus.setName("In progress");
         workflowStatus.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
         TaskDto task = new TaskDto();
-        task.setTeam(team);
-        task.setTeamTagNo(42);
+        task.setProject(project);
+        task.setProjectTagNo(42);
         task.setWorkflowStatus(workflowStatus);
 
         McpTaskView view = mcpViewConverter.task(task);
@@ -199,11 +199,11 @@ class McpViewConverterTest extends BaseTest {
     }
 
     @Test
-    void should_leave_the_task_reference_out_without_a_team_number() {
-        TeamDto team = new TeamDto();
-        team.setTag("ENG");
+    void should_leave_the_task_reference_out_without_a_project_number() {
+        ProjectDto project = new ProjectDto();
+        project.setTag("ENG");
         TaskDto task = new TaskDto();
-        task.setTeam(team);
+        task.setProject(project);
 
         McpTaskView view = mcpViewConverter.task(task);
 
@@ -212,18 +212,18 @@ class McpViewConverterTest extends BaseTest {
     }
 
     @Test
-    void should_leave_the_email_and_the_membership_id_out_of_a_team_member() {
+    void should_leave_the_email_and_the_membership_id_out_of_a_project_member() {
         AccountDto account = new AccountDto();
         account.setUsername("ali");
         account.setEmail("ali@example.com");
-        TeamMemberDto membership = new TeamMemberDto();
-        membership.setTeamMemberId("membership-1");
-        membership.setTeamId("team-1");
+        ProjectMemberDto membership = new ProjectMemberDto();
+        membership.setProjectMemberId("membership-1");
+        membership.setProjectId("project-1");
         membership.setAccountId("account-1");
         membership.setRole(ProjectMemberRoleType.MEMBER);
         membership.setAccount(account);
 
-        McpTeamMemberView view = mcpViewConverter.teamMember(membership);
+        McpProjectMemberView view = mcpViewConverter.projectMember(membership);
 
         String viewJson = McpToolFixtures.JSON_MAPPER.writeValueAsString(view);
         assertThat(view.getUsername()).isEqualTo("ali");

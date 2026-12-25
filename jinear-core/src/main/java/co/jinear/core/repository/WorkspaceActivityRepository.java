@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface WorkspaceActivityRepository extends JpaRepository<WorkspaceActivity, String> {
 
-    Optional<WorkspaceActivity> findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(String workspaceId, List<String> teamIdList);
+    Optional<WorkspaceActivity> findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(String workspaceId, List<String> projectIdList);
 
     Optional<WorkspaceActivity> findFirstByTaskIdAndTypeAndPassiveIdIsNullOrderByCreatedDateAsc(String taskId, WorkspaceActivityType type);
 }

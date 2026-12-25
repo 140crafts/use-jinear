@@ -3,9 +3,9 @@ package co.jinear.core.manager.task;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotValidException;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.task.TaskSearchRequest;
@@ -42,9 +42,9 @@ class TaskSearchManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String QUERY = "release";
-    private static final String OPEN_TEAM_ID = "team-open";
-    private static final String HIDDEN_TEAM_ID = "team-hidden";
-    private static final String ADMIN_OF_HIDDEN_TEAM_ID = "team-hidden-admin";
+    private static final String OPEN_PROJECT_ID = "project-open";
+    private static final String HIDDEN_PROJECT_ID = "project-hidden";
+    private static final String ADMIN_OF_HIDDEN_PROJECT_ID = "project-hidden-admin";
 
     @Mock
     private TaskSearchService taskSearchService;
@@ -73,7 +73,7 @@ class TaskSearchManagerTest extends BaseTest {
     @Test
     void should_search_tasks_with_hidden_relations_masked_and_keep_page_info() {
         TaskSearchRequest request = buildRequest();
-        List<TeamMemberDto> memberships = List.of(buildMembership(HIDDEN_TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.MEMBER));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(HIDDEN_PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.MEMBER));
         List<TaskDto> foundTasks = List.of(new TaskDto());
         List<TaskDto> tasksWithHiddenRelationsMasked = List.of(new TaskDto());
         Page<TaskDto> taskDtoPage = new PageImpl<>(foundTasks, PageRequest.of(1, 1), 3);
@@ -97,12 +97,12 @@ class TaskSearchManagerTest extends BaseTest {
     }
 
     @Test
-    void should_search_open_teams_and_admin_teams_fully_and_hidden_teams_by_owner_or_assignee() {
+    void should_search_open_projects_and_admin_projects_fully_and_hidden_projects_by_owner_or_assignee() {
         TaskSearchRequest request = buildRequest();
-        List<TeamMemberDto> memberships = List.of(
-                buildMembership(OPEN_TEAM_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.GUEST),
-                buildMembership(HIDDEN_TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.MEMBER),
-                buildMembership(ADMIN_OF_HIDDEN_TEAM_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.ADMIN));
+        List<ProjectMemberDto> memberships = List.of(
+                buildMembership(OPEN_PROJECT_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.GUEST),
+                buildMembership(HIDDEN_PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.MEMBER),
+                buildMembership(ADMIN_OF_HIDDEN_PROJECT_ID, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, ProjectMemberRoleType.ADMIN));
         Page<TaskDto> taskDtoPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
@@ -115,29 +115,29 @@ class TaskSearchManagerTest extends BaseTest {
         TaskFtsSearchVo taskFtsSearchVo = taskFtsSearchVoCaptor.getValue();
         assertThat(taskFtsSearchVo.getQuery()).isEqualTo(QUERY);
         assertThat(taskFtsSearchVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(taskFtsSearchVo.getVisibleToAllTeamIds()).containsExactly(OPEN_TEAM_ID, ADMIN_OF_HIDDEN_TEAM_ID);
-        assertThat(taskFtsSearchVo.getOwnerOrAssigneeTeamIds()).containsExactly(HIDDEN_TEAM_ID);
+        assertThat(taskFtsSearchVo.getVisibleToAllProjectIds()).containsExactly(OPEN_PROJECT_ID, ADMIN_OF_HIDDEN_PROJECT_ID);
+        assertThat(taskFtsSearchVo.getOwnerOrAssigneeProjectIds()).containsExactly(HIDDEN_PROJECT_ID);
         assertThat(taskFtsSearchVo.getAssignedTo()).isEqualTo(ACCOUNT_ID);
         assertThat(taskFtsSearchVo.getOwnerId()).isEqualTo(ACCOUNT_ID);
         assertThat(taskFtsSearchVo.getPage()).isEqualTo(2);
     }
 
     @Test
-    void should_search_only_memberships_of_requested_teams() {
+    void should_search_only_memberships_of_requested_projects() {
         TaskSearchRequest request = buildRequest();
-        request.setTeamIdList(List.of(OPEN_TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(OPEN_TEAM_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER));
+        request.setProjectIdList(List.of(OPEN_PROJECT_ID));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(OPEN_PROJECT_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER));
         Page<TaskDto> taskDtoPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(OPEN_TEAM_ID))).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(OPEN_PROJECT_ID))).thenReturn(memberships);
         when(taskSearchService.search(any(TaskFtsSearchVo.class))).thenReturn(taskDtoPage);
 
         taskSearchManager.searchTask(request, 0);
 
         ArgumentCaptor<TaskFtsSearchVo> taskFtsSearchVoCaptor = ArgumentCaptor.forClass(TaskFtsSearchVo.class);
         verify(taskSearchService).search(taskFtsSearchVoCaptor.capture());
-        assertThat(taskFtsSearchVoCaptor.getValue().getVisibleToAllTeamIds()).containsExactly(OPEN_TEAM_ID);
-        assertThat(taskFtsSearchVoCaptor.getValue().getOwnerOrAssigneeTeamIds()).isEmpty();
+        assertThat(taskFtsSearchVoCaptor.getValue().getVisibleToAllProjectIds()).containsExactly(OPEN_PROJECT_ID);
+        assertThat(taskFtsSearchVoCaptor.getValue().getOwnerOrAssigneeProjectIds()).isEmpty();
     }
 
     @Test
@@ -154,9 +154,9 @@ class TaskSearchManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_search_when_team_list_has_a_blank_element() {
+    void should_refuse_search_when_project_list_has_a_blank_element() {
         TaskSearchRequest request = buildRequest();
-        request.setTeamIdList(Arrays.asList(OPEN_TEAM_ID, ""));
+        request.setProjectIdList(Arrays.asList(OPEN_PROJECT_ID, ""));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
 
         assertThatThrownBy(() -> taskSearchManager.searchTask(request, 0))
@@ -172,14 +172,14 @@ class TaskSearchManagerTest extends BaseTest {
         return request;
     }
 
-    private TeamMemberDto buildMembership(String teamId, ProjectTaskVisibilityType taskVisibility, ProjectMemberRoleType role) {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(teamId);
-        teamDto.setTaskVisibility(taskVisibility);
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        teamMemberDto.setTeamId(teamId);
-        teamMemberDto.setTeam(teamDto);
-        teamMemberDto.setRole(role);
-        return teamMemberDto;
+    private ProjectMemberDto buildMembership(String projectId, ProjectTaskVisibilityType taskVisibility, ProjectMemberRoleType role) {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(projectId);
+        projectDto.setTaskVisibility(taskVisibility);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        projectMemberDto.setProjectId(projectId);
+        projectMemberDto.setProject(projectDto);
+        projectMemberDto.setRole(role);
+        return projectMemberDto;
     }
 }

@@ -9,12 +9,12 @@ import TaskCustomFieldTextValue from "../taskCustomFieldTextValue/TaskCustomFiel
 
 interface TaskCustomFieldValueOfTypeProps {
     taskId: string;
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     values: TaskCustomFieldValueDto[];
 }
 
-const TaskCustomFieldValueOfType: React.FC<TaskCustomFieldValueOfTypeProps> = ({taskId, teamIdOfTask, taskCustomField, values}) => {
+const TaskCustomFieldValueOfType: React.FC<TaskCustomFieldValueOfTypeProps> = ({taskId, projectIdOfTask, taskCustomField, values}) => {
     switch (taskCustomField.fieldType) {
         case "TEXT":
             return <TaskCustomFieldTextValue taskId={taskId} taskCustomField={taskCustomField} values={values}/>;
@@ -23,9 +23,9 @@ const TaskCustomFieldValueOfType: React.FC<TaskCustomFieldValueOfTypeProps> = ({
         case "CHECKBOX":
             return <TaskCustomFieldCheckboxValue taskId={taskId} taskCustomField={taskCustomField} values={values}/>;
         case "SELECT":
-            return <TaskCustomFieldSelectValue taskId={taskId} teamIdOfTask={teamIdOfTask} taskCustomField={taskCustomField} values={values}/>;
+            return <TaskCustomFieldSelectValue taskId={taskId} projectIdOfTask={projectIdOfTask} taskCustomField={taskCustomField} values={values}/>;
         case "MEMBER":
-            return <TaskCustomFieldMemberValue taskId={taskId} teamIdOfTask={teamIdOfTask} taskCustomField={taskCustomField} values={values}/>;
+            return <TaskCustomFieldMemberValue taskId={taskId} projectIdOfTask={projectIdOfTask} taskCustomField={taskCustomField} values={values}/>;
         case "DATE":
             return <TaskCustomFieldDateValue taskId={taskId} taskCustomField={taskCustomField} values={values}/>;
         default:

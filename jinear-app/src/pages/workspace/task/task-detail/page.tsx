@@ -1,6 +1,6 @@
 import TaskDetail from "@/components/taskDetail/TaskDetail";
 import TaskPageHeader from "@/components/taskDetail/taskPageHeader/TaskPageHeader";
-import {useRetrieveWithWorkspaceNameAndTeamTagNoQuery} from "@/store/api/taskApi";
+import {useRetrieveWithWorkspaceNameAndProjectTagNoQuery} from "@/store/api/taskApi";
 import Logger from "@/util/logger";
 import React from "react";
 import styles from "./index.module.scss";
@@ -19,7 +19,7 @@ const TaskDetailPage: React.FC<TaskDetailPageProps> = ({}) => {
         currentData: taskResponse,
         isFetching: isTaskRetrieveFetching,
         fulfilledTimeStamp: taskFetchedAt,
-    } = useRetrieveWithWorkspaceNameAndTeamTagNoQuery(
+    } = useRetrieveWithWorkspaceNameAndProjectTagNoQuery(
         {workspaceName: workspaceName ?? '', taskTag: taskTag ?? ''},
         {skip: workspaceName == null || taskTag == null}
     );

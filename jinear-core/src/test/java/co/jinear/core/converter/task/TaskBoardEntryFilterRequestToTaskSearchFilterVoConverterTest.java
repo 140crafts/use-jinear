@@ -2,7 +2,7 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.task.TaskBoardEntryFilterRequest;
@@ -47,9 +47,9 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
         request.setWorkflowStateGroups(List.of(ProjectWorkflowStateGroup.STARTED));
         request.setTimespanStart(start);
         request.setTimespanEnd(end);
-        List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
-        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
+        List<ProjectMemberDto> memberships = List.of(new ProjectMemberDto());
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(projectMemberMap);
 
         TaskSearchFilterVo result = converter.convert("board-1", request, 3, memberships);
 
@@ -62,7 +62,7 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
         assertThat(result.getTimespanStart()).isEqualTo(start);
         assertThat(result.getTimespanEnd()).isEqualTo(end);
         assertThat(result.getPage()).isEqualTo(3);
-        assertThat(result.getTeamMemberMap()).isSameAs(teamMemberMap);
+        assertThat(result.getProjectMemberMap()).isSameAs(projectMemberMap);
         assertThat(result.getTaskboardIds()).containsExactly("board-1");
         assertThat(result.getSort()).isEqualTo(FilterSort.TASK_BOARD_ORDER);
     }
@@ -70,7 +70,7 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
     @Test
     void should_keep_default_page_when_page_is_null() {
         TaskBoardEntryFilterRequest request = new TaskBoardEntryFilterRequest();
-        List<TeamMemberDto> memberships = List.of();
+        List<ProjectMemberDto> memberships = List.of();
         when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(Map.of());
 
         TaskSearchFilterVo result = converter.convert("board-1", request, null, memberships);

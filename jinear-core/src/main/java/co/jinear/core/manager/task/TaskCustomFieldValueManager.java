@@ -42,7 +42,7 @@ public class TaskCustomFieldValueManager {
         TaskDto taskDtoBeforeUpdate = retrieveTaskAndValidateAccess(currentAccountId, taskId);
         TaskCustomFieldDto taskCustomFieldDto = retrieveFieldAndValidateItIsAvailableInTaskProject(taskCustomFieldId, taskDtoBeforeUpdate);
         TaskCustomFieldValueVo taskCustomFieldValueVo = taskCustomFieldVoConverter.map(taskCustomFieldValueRequest, taskCustomFieldId);
-        taskCustomFieldValueValidator.validateValueAgainstFieldTypeAndSettings(taskCustomFieldDto, taskCustomFieldValueVo, taskDtoBeforeUpdate.getTeamId());
+        taskCustomFieldValueValidator.validateValueAgainstFieldTypeAndSettings(taskCustomFieldDto, taskCustomFieldValueVo, taskDtoBeforeUpdate.getProjectId());
         log.info("Update task custom field value has started. currentAccountId: {}, taskId: {}, taskCustomFieldId: {}", currentAccountId, taskId, taskCustomFieldId);
         taskCustomFieldValueService.replaceValuesOfTaskField(taskId, taskCustomFieldValueVo, currentAccountId);
         TaskDto taskDtoAfterUpdate = taskRetrieveService.retrieve(taskId);

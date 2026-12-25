@@ -15,11 +15,11 @@ const ProPlanFeatureList: React.FC<ProPlanFeatureListProps> = ({ contrast = true
       <li>{t("pricesPageProFeature_collaborative")}</li>
       <li><b>{t("pricesPageProFeature_fixedPrices")}</b></li>
       <li
-        data-tooltip-multiline={!contrast ? t("pricesPageProFeature_team_task_visibility_description") : undefined}
-        data-tooltip-multiline-contrast={contrast ? t("pricesPageProFeature_team_task_visibility_description") : undefined}
+        data-tooltip-multiline={!contrast ? t("pricesPageProFeature_project_task_visibility_description") : undefined}
+        data-tooltip-multiline-contrast={contrast ? t("pricesPageProFeature_project_task_visibility_description") : undefined}
       >
         <div>
-          <span>{t("pricesPageProFeature_team_task_visibility")}</span>
+          <span>{t("pricesPageProFeature_project_task_visibility")}</span>
           <IoInformationCircleOutline className={styles.infoIcon} />
         </div>
       </li>

@@ -2,8 +2,8 @@ package co.jinear.core.manager.project;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.response.team.TeamListingResponse;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.response.project.ProjectListingResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
@@ -40,15 +40,15 @@ class ProjectRetrieveManagerTest extends BaseTest {
     }
 
     @Test
-    void should_list_workspace_teams_by_account_workspace_role() {
-        TeamDto teamDto = new TeamDto();
-        List<TeamDto> teamDtoList = List.of(teamDto);
+    void should_list_workspace_projects_by_account_workspace_role() {
+        ProjectDto projectDto = new ProjectDto();
+        List<ProjectDto> projectDtoList = List.of(projectDto);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(projectRetrieveService.listWorkspaceProjectsByAccountWorkspaceRole(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(teamDtoList);
+        when(projectRetrieveService.listWorkspaceProjectsByAccountWorkspaceRole(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(projectDtoList);
 
-        TeamListingResponse response = projectRetrieveManager.retrieveWorkspaceProjects(WORKSPACE_ID);
+        ProjectListingResponse response = projectRetrieveManager.retrieveWorkspaceProjects(WORKSPACE_ID);
 
-        assertThat(response.getTeamDtoList()).containsExactly(teamDto);
+        assertThat(response.getProjectDtoList()).containsExactly(projectDto);
         verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
     }
 

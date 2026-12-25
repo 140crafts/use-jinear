@@ -15,11 +15,11 @@ import java.util.List;
 @Setter
 public class McpListTasksInput extends McpWorkspaceScopedInput {
 
-    @McpField("Restrict to these teams, from list_teams. Leave out for every active team of the account; the tasks of an archived team come only when its id is given here.")
-    private List<String> teamIds;
+    @McpField("Restrict to these projects, from list_projects. Leave out for every active project of the account; the tasks of an archived project come only when its id is given here.")
+    private List<String> projectIds;
 
-    @McpField("Leave out the tasks of these teams.")
-    private List<String> excludingTeamIds;
+    @McpField("Leave out the tasks of these projects.")
+    private List<String> excludingProjectIds;
 
     @McpField("Restrict to tasks on these boards, from list_task_boards.")
     private List<String> taskBoardIds;

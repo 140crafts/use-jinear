@@ -1,10 +1,10 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import TaskCreatedToast from "@/components/taskCreatedToast/TaskCreatedToast";
 import type {IRelatedFeedItemData} from "@/model/app/store/modal/modalState";
-import type {TaskBoardDto, TaskInitializeRequest, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
+import type {TaskBoardDto, TaskInitializeRequest, ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {useInitializeTaskMutation} from "@/store/api/taskApi";
 import {useAppDispatch} from "@/store";
-import {rememberLastSelectedTeam} from "@/store/slice/displayPreferenceSlice";
+import {rememberLastSelectedProject} from "@/store/slice/displayPreferenceSlice";
 import Logger from "@/util/logger";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
@@ -12,7 +12,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {type SubmitHandler, useForm} from "react-hook-form";
 import toast from "react-hot-toast";
 import {IoInformationCircleOutline} from "react-icons/io5";
-import WorkspaceAndTeamInfo from "../common/workspaceAndTeamInfo/WorkspaceAndTeamInfo";
+import WorkspaceAndProjectInfo from "../common/workspaceAndProjectInfo/WorkspaceAndProjectInfo";
 import styles from "./NewTaskForm.module.scss";
 import BoardPickerButton, {type IBoardPickerButtonRef} from "./boardPickerButton/BoardPickerButton";
 import CollaboratorPickerButton, {type ICollaboratorPickerButtonRef} from "./collaboratorPickerButton/CollaboratorPickerButton";
@@ -21,7 +21,7 @@ import NewTaskCustomFieldsSection from "./newTaskCustomFieldsSection/NewTaskCust
 import {useNewTaskCustomFieldValues} from "./newTaskCustomFieldsSection/useNewTaskCustomFieldValues";
 import RelatedFeedItemButton from "./relatedFeedItemButton/RelatedFeedItemButton";
 import ReminderPickerButton from "./reminderPickerButton/ReminderPickerButton";
-import TeamMemberPickerButton, {type ITeamMemberPickerButtonRef} from "./teamMemberPickerButton/TeamMemberPickerButton";
+import ProjectMemberPickerButton, {type IProjectMemberPickerButtonRef} from "./projectMemberPickerButton/ProjectMemberPickerButton";
 import TitleInput from "./titleInput/TitleInput";
 import TopicPickerButton, {type ITopicPickerButtonRef} from "./topicPickerButton/TopicPickerButton";
 import Shortcut from "@/components/keyboardShortcuts/shortcut/Shortcut";
@@ -29,7 +29,7 @@ import {withoutRemindersOnMissingDates} from "@/util/taskReminderDraftUtils";
 
 interface NewTaskFormProps {
     workspace: WorkspaceDto;
-    initialTeam: TeamDto;
+    initialProject: ProjectDto;
     subTaskOf?: string;
     subTaskOfLabel?: string;
     initialAssignedDate?: Date;
@@ -47,7 +47,7 @@ const logger = Logger("NewTaskForm");
 
 const NewTaskForm: React.FC<NewTaskFormProps> = ({
                                                      workspace,
-                                                     initialTeam,
+                                                     initialProject,
                                                      subTaskOf,
                                                      subTaskOfLabel,
                                                      initialAssignedDate,
@@ -72,8 +72,8 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
         reset,
         formState: {errors}
     } = useForm<TaskInitializeRequest>();
-    const [selectedTeam, setSelectedTeam] = useState<TeamDto>(initialTeam);
-    const newTaskCustomFieldValues = useNewTaskCustomFieldValues(selectedTeam.teamId);
+    const [selectedProject, setSelectedProject] = useState<ProjectDto>(initialProject);
+    const newTaskCustomFieldValues = useNewTaskCustomFieldValues(selectedProject.projectId);
     const workspaceId = workspace.workspaceId;
     const assignedDate = watch("assignedDate");
     const dueDate = watch("dueDate");
@@ -83,7 +83,7 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
     const feedItemId = watch("feedItemId");
 
     const topicPickerButtonRef = useRef<ITopicPickerButtonRef>(null);
-    const teamMemberPickerButtonRef = useRef<ITeamMemberPickerButtonRef>(null);
+    const projectMemberPickerButtonRef = useRef<IProjectMemberPickerButtonRef>(null);
     const boardPickerButtonRef = useRef<IBoardPickerButtonRef>(null);
     const collaboratorPickerButtonRef = useRef<ICollaboratorPickerButtonRef>(null);
 
@@ -98,7 +98,7 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
             setFocus("title");
             setValue("topicId", "no-topic");
             setValue("assignedTo", "no-assignee");
-            setValue("teamId", selectedTeam.teamId);
+            setValue("projectId", selectedProject.projectId);
             setValue("boardId", initialBoard?.taskBoardId ? initialBoard?.taskBoardId : "no-board");
             setValue("feedId", initialRelatedFeedItemData ? initialRelatedFeedItemData.feedId : undefined);
             setValue("feedItemId", initialRelatedFeedItemData ? initialRelatedFeedItemData.feedItemId : undefined);
@@ -106,36 +106,36 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
     }, []);
 
     useEffect(() => {
-        setSelectedTeam(initialTeam);
-    }, [initialTeam]);
+        setSelectedProject(initialProject);
+    }, [initialProject]);
 
     useEffect(() => {
-        if (selectedTeam) {
-            setValue("teamId", selectedTeam.teamId);
+        if (selectedProject) {
+            setValue("projectId", selectedProject.projectId);
             setValue("topicId", "no-topic");
             setValue("assignedTo", "no-assignee");
             setValue("boardId", "no-board");
             topicPickerButtonRef?.current && topicPickerButtonRef?.current.reset?.();
-            teamMemberPickerButtonRef?.current && teamMemberPickerButtonRef?.current.reset?.();
+            projectMemberPickerButtonRef?.current && projectMemberPickerButtonRef?.current.reset?.();
             boardPickerButtonRef?.current && boardPickerButtonRef?.current.reset?.();
             collaboratorPickerButtonRef?.current && collaboratorPickerButtonRef?.current.reset?.();
         }
-    }, [selectedTeam, setValue]);
+    }, [selectedProject, setValue]);
 
     useEffect(() => {
         if (isInitializeTaskSuccess && initializeTaskResponse) {
             logger.log({NewTaskForm: initializeTaskResponse});
-            dispatch(rememberLastSelectedTeam({
+            dispatch(rememberLastSelectedProject({
                 workspaceId: initializeTaskResponse.data.workspaceId,
-                teamId: initializeTaskResponse.data.teamId
+                projectId: initializeTaskResponse.data.projectId
             }));
-            if (initializeTaskResponse.data.workspace && initializeTaskResponse.data.team) {
-                const teamTag = initializeTaskResponse.data.team?.tag;
-                const teamTagNo = initializeTaskResponse.data.teamTagNo;
-                const tag = `${teamTag}-${teamTagNo}`;
+            if (initializeTaskResponse.data.workspace && initializeTaskResponse.data.project) {
+                const projectTag = initializeTaskResponse.data.project?.tag;
+                const projectTagNo = initializeTaskResponse.data.projectTagNo;
+                const tag = `${projectTag}-${projectTagNo}`;
                 const workspaceUsername = initializeTaskResponse.data.workspace?.username;
                 const taskLink = `${workspaceUsername}/task/${tag}`;
-                toast((t) => <TaskCreatedToast teamTaskNo={tag} taskLink={taskLink}/>);
+                toast((t) => <TaskCreatedToast projectTaskNo={tag} taskLink={taskLink}/>);
             } else {
                 toast(t("genericSuccess"));
             }
@@ -196,21 +196,21 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
         >
             <div className={styles.formContent}>
 
-                <div className={styles.workspaceAndTeamInfoContainer}>
-                    <Shortcut id="taskTeam">
-                        <WorkspaceAndTeamInfo
+                <div className={styles.workspaceAndProjectInfoContainer}>
+                    <Shortcut id="taskProject">
+                        <WorkspaceAndProjectInfo
                             readOnly={subTaskOf != null}
                             workspace={workspace}
-                            team={selectedTeam}
-                            onTeamChange={setSelectedTeam}
-                            buttonContainerClassName={styles.workspaceAndTeamInfoButtonContainer}
+                            project={selectedProject}
+                            onProjectChange={setSelectedProject}
+                            buttonContainerClassName={styles.workspaceAndProjectInfoButtonContainer}
                             heightVariant={ButtonHeight.short}
                         />
                     </Shortcut>
                 </div>
 
                 <input type="hidden" value={workspaceId} {...register("workspaceId")} />
-                <input type="hidden" value={selectedTeam?.teamId} {...register("teamId")} />
+                <input type="hidden" value={selectedProject?.projectId} {...register("projectId")} />
                 {subTaskOf && <input type="hidden" value={subTaskOf} {...register("subTaskOf")} />}
 
                 {subTaskOfLabel && (
@@ -245,22 +245,22 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
                             register={register}
                             setValue={setValue}
                             workspace={workspace}
-                            team={selectedTeam}
+                            project={selectedProject}
                             ref={topicPickerButtonRef}
                         />
                     </Shortcut>
                     <Shortcut id="taskAssignee">
-                        <TeamMemberPickerButton
+                        <ProjectMemberPickerButton
                             register={register}
                             setValue={setValue}
-                            teamId={selectedTeam.teamId}
-                            ref={teamMemberPickerButtonRef}
+                            projectId={selectedProject.projectId}
+                            ref={projectMemberPickerButtonRef}
                         />
                     </Shortcut>
                     <Shortcut id="taskCollaborators">
                         <CollaboratorPickerButton
                             setValue={setValue}
-                            teamId={selectedTeam.teamId}
+                            projectId={selectedProject.projectId}
                             ref={collaboratorPickerButtonRef}
                         />
                     </Shortcut>
@@ -269,7 +269,7 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
                             register={register}
                             setValue={setValue}
                             workspace={workspace}
-                            team={selectedTeam}
+                            project={selectedProject}
                             ref={boardPickerButtonRef}
                             initialBoard={initialBoard}
                         />
@@ -312,7 +312,7 @@ const NewTaskForm: React.FC<NewTaskFormProps> = ({
                 </div>
 
                 <NewTaskCustomFieldsSection
-                    teamIdOfTask={selectedTeam.teamId}
+                    projectIdOfTask={selectedProject.projectId}
                     newTaskCustomFieldValues={newTaskCustomFieldValues}
                 />
 

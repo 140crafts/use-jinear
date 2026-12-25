@@ -28,7 +28,7 @@ public class MentionReachOutVoConverter {
         MentionReachOutVo mentionReachOutVo = new MentionReachOutVo();
         mentionReachOutVo.setSourceType(taskMentionVo.getSourceType());
         mentionReachOutVo.setWorkspaceId(taskDto.getWorkspaceId());
-        mentionReachOutVo.setTeamId(taskDto.getTeamId());
+        mentionReachOutVo.setProjectId(taskDto.getProjectId());
         mentionReachOutVo.setTaskId(taskDto.getTaskId());
         mentionReachOutVo.setTaskTag(taskTag);
         mentionReachOutVo.setText(text);

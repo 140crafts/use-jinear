@@ -3,7 +3,7 @@ package co.jinear.core.service.project.workflow;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectWorkflowStatusConverter;
 import co.jinear.core.exception.BusinessException;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 
 class ProjectWorkflowStatusServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String STATUS_ID = "status-1";
     private static final String OTHER_STATUS_ID = "status-2";
@@ -69,32 +69,32 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
         InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo = buildInitializeVo();
         ProjectWorkflowStatus projectWorkflowStatus = new ProjectWorkflowStatus();
         ProjectWorkflowStatus savedStatus = new ProjectWorkflowStatus();
-        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
-        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(2L);
-        when(projectWorkflowStatusRetrieveService.retrieveNextAvailableOrderNo(TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(2);
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = new ProjectWorkflowStatusDto();
+        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(2L);
+        when(projectWorkflowStatusRetrieveService.retrieveNextAvailableOrderNo(PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(2);
         when(projectWorkflowStatusConverter.map(initializeProjectWorkflowStatusVo)).thenReturn(projectWorkflowStatus);
         when(projectWorkflowStatusRepository.saveAndFlush(projectWorkflowStatus)).thenReturn(savedStatus);
-        when(projectWorkflowStatusConverter.map(savedStatus)).thenReturn(teamWorkflowStatusDto);
+        when(projectWorkflowStatusConverter.map(savedStatus)).thenReturn(projectWorkflowStatusDto);
 
-        TeamWorkflowStatusDto result = projectWorkflowStatusService.initializeProjectWorkflowStatus(initializeProjectWorkflowStatusVo);
+        ProjectWorkflowStatusDto result = projectWorkflowStatusService.initializeProjectWorkflowStatus(initializeProjectWorkflowStatusVo);
 
-        assertThat(result).isSameAs(teamWorkflowStatusDto);
+        assertThat(result).isSameAs(projectWorkflowStatusDto);
         assertThat(projectWorkflowStatus.getOrder()).isEqualTo(2);
         InOrder inOrder = Mockito.inOrder(projectWorkflowStatusLockService, projectWorkflowStatusRetrieveService, projectWorkflowStatusRepository);
-        inOrder.verify(projectWorkflowStatusLockService).lockProjectWorkflow(TEAM_ID);
-        inOrder.verify(projectWorkflowStatusRetrieveService).retrieveNextAvailableOrderNo(TEAM_ID, ProjectWorkflowStateGroup.STARTED);
+        inOrder.verify(projectWorkflowStatusLockService).lockProjectWorkflow(PROJECT_ID);
+        inOrder.verify(projectWorkflowStatusRetrieveService).retrieveNextAvailableOrderNo(PROJECT_ID, ProjectWorkflowStateGroup.STARTED);
         inOrder.verify(projectWorkflowStatusRepository).saveAndFlush(projectWorkflowStatus);
-        inOrder.verify(projectWorkflowStatusLockService).unlockProjectWorkflow(TEAM_ID);
+        inOrder.verify(projectWorkflowStatusLockService).unlockProjectWorkflow(PROJECT_ID);
     }
 
     @Test
     void should_refuse_new_status_when_state_group_is_over_limit() {
         InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo = buildInitializeVo();
-        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(101L);
+        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(101L);
 
         assertThatThrownBy(() -> projectWorkflowStatusService.initializeProjectWorkflowStatus(initializeProjectWorkflowStatusVo))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.workflow-status.max-count-exceeded");
+                .hasMessage("workspace.project.workflow-status.max-count-exceeded");
 
         verifyNoInteractions(projectWorkflowStatusLockService, projectWorkflowStatusRepository);
     }
@@ -103,8 +103,8 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
     void should_unlock_when_saving_new_status_fails() {
         InitializeProjectWorkflowStatusVo initializeProjectWorkflowStatusVo = buildInitializeVo();
         ProjectWorkflowStatus projectWorkflowStatus = new ProjectWorkflowStatus();
-        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(0L);
-        when(projectWorkflowStatusRetrieveService.retrieveNextAvailableOrderNo(TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(0);
+        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(0L);
+        when(projectWorkflowStatusRetrieveService.retrieveNextAvailableOrderNo(PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(0);
         when(projectWorkflowStatusConverter.map(initializeProjectWorkflowStatusVo)).thenReturn(projectWorkflowStatus);
         when(projectWorkflowStatusRepository.saveAndFlush(projectWorkflowStatus)).thenThrow(new IllegalStateException("db down"));
 
@@ -112,7 +112,7 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("db down");
 
-        verify(projectWorkflowStatusLockService).unlockProjectWorkflow(TEAM_ID);
+        verify(projectWorkflowStatusLockService).unlockProjectWorkflow(PROJECT_ID);
     }
 
     @Test
@@ -122,9 +122,9 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
         ProjectWorkflowStatus secondRemaining = buildStatus(THIRD_STATUS_ID, 2);
         List<ProjectWorkflowStatus> remainingStatuses = List.of(firstRemaining, secondRemaining);
         when(projectWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(removedStatus);
-        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(3L);
+        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(3L);
         when(passiveService.createUserActionPassive(ACCOUNT_ID)).thenReturn(PASSIVE_ID);
-        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(remainingStatuses);
+        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(remainingStatuses);
 
         projectWorkflowStatusService.removeProjectWorkflowStatus(STATUS_ID, ACCOUNT_ID);
 
@@ -132,10 +132,10 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
         assertThat(firstRemaining.getOrder()).isZero();
         assertThat(secondRemaining.getOrder()).isEqualTo(1);
         InOrder inOrder = Mockito.inOrder(projectWorkflowStatusLockService, projectWorkflowStatusRepository);
-        inOrder.verify(projectWorkflowStatusLockService).lockProjectWorkflow(TEAM_ID);
+        inOrder.verify(projectWorkflowStatusLockService).lockProjectWorkflow(PROJECT_ID);
         inOrder.verify(projectWorkflowStatusRepository).save(removedStatus);
         inOrder.verify(projectWorkflowStatusRepository).saveAll(remainingStatuses);
-        inOrder.verify(projectWorkflowStatusLockService).unlockProjectWorkflow(TEAM_ID);
+        inOrder.verify(projectWorkflowStatusLockService).unlockProjectWorkflow(PROJECT_ID);
     }
 
     @ParameterizedTest
@@ -143,14 +143,14 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
     void should_refuse_removing_last_status_of_group_and_unlock(long countInGroup) {
         ProjectWorkflowStatus removedStatus = buildStatus(STATUS_ID, 0);
         when(projectWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(removedStatus);
-        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(countInGroup);
+        when(projectWorkflowStatusRetrieveService.projectWorkflowStatusStateGroupCount(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(countInGroup);
 
         assertThatThrownBy(() -> projectWorkflowStatusService.removeProjectWorkflowStatus(STATUS_ID, ACCOUNT_ID))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.workflow-status.cannot-remove-last");
+                .hasMessage("workspace.project.workflow-status.cannot-remove-last");
 
         assertThat(removedStatus.getPassiveId()).isNull();
-        verify(projectWorkflowStatusLockService).unlockProjectWorkflow(TEAM_ID);
+        verify(projectWorkflowStatusLockService).unlockProjectWorkflow(PROJECT_ID);
         verifyNoInteractions(passiveService, projectWorkflowStatusRepository);
     }
 
@@ -175,40 +175,40 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
         ProjectWorkflowStatus secondStatus = buildStatus(OTHER_STATUS_ID, 1);
         ProjectWorkflowStatus thirdStatus = buildStatus(THIRD_STATUS_ID, 2);
         List<ProjectWorkflowStatus> statuses = List.of(firstStatus, secondStatus, thirdStatus);
-        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
+        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
 
-        projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED, List.of(THIRD_STATUS_ID, STATUS_ID, OTHER_STATUS_ID));
+        projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED, List.of(THIRD_STATUS_ID, STATUS_ID, OTHER_STATUS_ID));
 
         assertThat(thirdStatus.getOrder()).isZero();
         assertThat(firstStatus.getOrder()).isEqualTo(1);
         assertThat(secondStatus.getOrder()).isEqualTo(2);
         InOrder inOrder = Mockito.inOrder(projectWorkflowStatusLockService, projectWorkflowStatusRepository);
-        inOrder.verify(projectWorkflowStatusLockService).lockProjectWorkflow(TEAM_ID);
+        inOrder.verify(projectWorkflowStatusLockService).lockProjectWorkflow(PROJECT_ID);
         inOrder.verify(projectWorkflowStatusRepository).saveAll(statuses);
-        inOrder.verify(projectWorkflowStatusLockService).unlockProjectWorkflow(TEAM_ID);
+        inOrder.verify(projectWorkflowStatusLockService).unlockProjectWorkflow(PROJECT_ID);
     }
 
     @Test
     void should_refuse_reorder_when_submitted_list_misses_a_status() {
         List<ProjectWorkflowStatus> statuses = List.of(buildStatus(STATUS_ID, 0), buildStatus(OTHER_STATUS_ID, 1));
-        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
+        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
 
-        assertThatThrownBy(() -> projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED, List.of(STATUS_ID)))
+        assertThatThrownBy(() -> projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED, List.of(STATUS_ID)))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.workflow-status.reorder-list-mismatch");
+                .hasMessage("workspace.project.workflow-status.reorder-list-mismatch");
 
-        verify(projectWorkflowStatusLockService).unlockProjectWorkflow(TEAM_ID);
+        verify(projectWorkflowStatusLockService).unlockProjectWorkflow(PROJECT_ID);
         verify(projectWorkflowStatusRepository, never()).saveAll(anyList());
     }
 
     @Test
     void should_refuse_reorder_when_submitted_list_has_duplicate_ids() {
         List<ProjectWorkflowStatus> statuses = List.of(buildStatus(STATUS_ID, 0), buildStatus(OTHER_STATUS_ID, 1));
-        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
+        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
 
-        assertThatThrownBy(() -> projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED, List.of(STATUS_ID, OTHER_STATUS_ID, STATUS_ID)))
+        assertThatThrownBy(() -> projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED, List.of(STATUS_ID, OTHER_STATUS_ID, STATUS_ID)))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.workflow-status.reorder-list-mismatch");
+                .hasMessage("workspace.project.workflow-status.reorder-list-mismatch");
 
         verify(projectWorkflowStatusRepository, never()).saveAll(anyList());
     }
@@ -216,11 +216,11 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
     @Test
     void should_refuse_reorder_when_submitted_list_has_status_of_another_group() {
         List<ProjectWorkflowStatus> statuses = List.of(buildStatus(STATUS_ID, 0), buildStatus(OTHER_STATUS_ID, 1));
-        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
+        when(projectWorkflowStatusRetrieveService.retrieveAllFromSameStateGroup(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED)).thenReturn(statuses);
 
-        assertThatThrownBy(() -> projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, TEAM_ID, ProjectWorkflowStateGroup.STARTED, List.of(STATUS_ID, THIRD_STATUS_ID)))
+        assertThatThrownBy(() -> projectWorkflowStatusService.reorderProjectWorkflowStatuses(WORKSPACE_ID, PROJECT_ID, ProjectWorkflowStateGroup.STARTED, List.of(STATUS_ID, THIRD_STATUS_ID)))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.workflow-status.reorder-list-mismatch");
+                .hasMessage("workspace.project.workflow-status.reorder-list-mismatch");
 
         verify(projectWorkflowStatusRepository, never()).saveAll(anyList());
     }
@@ -228,13 +228,13 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
     @Test
     void should_save_new_status_name_and_return_changed_status() {
         ProjectWorkflowStatus projectWorkflowStatus = buildStatus(STATUS_ID, 0);
-        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = new ProjectWorkflowStatusDto();
         when(projectWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(projectWorkflowStatus);
-        when(projectWorkflowStatusConverter.map(projectWorkflowStatus)).thenReturn(teamWorkflowStatusDto);
+        when(projectWorkflowStatusConverter.map(projectWorkflowStatus)).thenReturn(projectWorkflowStatusDto);
 
-        TeamWorkflowStatusDto result = projectWorkflowStatusService.changeProjectWorkflowStatusName(STATUS_ID, "In Review");
+        ProjectWorkflowStatusDto result = projectWorkflowStatusService.changeProjectWorkflowStatusName(STATUS_ID, "In Review");
 
-        assertThat(result).isSameAs(teamWorkflowStatusDto);
+        assertThat(result).isSameAs(projectWorkflowStatusDto);
         assertThat(projectWorkflowStatus.getName()).isEqualTo("In Review");
         verify(projectWorkflowStatusRepository).save(projectWorkflowStatus);
         verify(projectWorkflowStatusRepository, never()).saveAndFlush(any(ProjectWorkflowStatus.class));
@@ -243,13 +243,13 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
     @Test
     void should_save_new_icon_and_icon_color_and_return_changed_status() {
         ProjectWorkflowStatus projectWorkflowStatus = buildStatus(STATUS_ID, 0);
-        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = new ProjectWorkflowStatusDto();
         when(projectWorkflowStatusRetrieveService.retrieveEntity(STATUS_ID)).thenReturn(projectWorkflowStatus);
-        when(projectWorkflowStatusConverter.map(projectWorkflowStatus)).thenReturn(teamWorkflowStatusDto);
+        when(projectWorkflowStatusConverter.map(projectWorkflowStatus)).thenReturn(projectWorkflowStatusDto);
 
-        TeamWorkflowStatusDto result = projectWorkflowStatusService.changeProjectWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, ICON_COLOR);
+        ProjectWorkflowStatusDto result = projectWorkflowStatusService.changeProjectWorkflowStatusIconAndIconColor(STATUS_ID, AppIconEnumType.ROCKET, ICON_COLOR);
 
-        assertThat(result).isSameAs(teamWorkflowStatusDto);
+        assertThat(result).isSameAs(projectWorkflowStatusDto);
         assertThat(projectWorkflowStatus.getIcon()).isEqualTo(AppIconEnumType.ROCKET);
         assertThat(projectWorkflowStatus.getIconColor()).isEqualTo(ICON_COLOR);
         verify(projectWorkflowStatusRepository).save(projectWorkflowStatus);
@@ -282,16 +282,16 @@ class ProjectWorkflowStatusServiceTest extends BaseTest {
     }
 
     private InitializeProjectWorkflowStatusVo buildInitializeVo() {
-        return new InitializeProjectWorkflowStatusVo(TEAM_ID, WORKSPACE_ID, ProjectWorkflowStateGroup.STARTED, "In Progress");
+        return new InitializeProjectWorkflowStatusVo(PROJECT_ID, WORKSPACE_ID, ProjectWorkflowStateGroup.STARTED, "In Progress");
     }
 
-    private ProjectWorkflowStatus buildStatus(String teamWorkflowStatusId, int order) {
+    private ProjectWorkflowStatus buildStatus(String projectWorkflowStatusId, int order) {
         ProjectWorkflowStatus projectWorkflowStatus = new ProjectWorkflowStatus();
-        projectWorkflowStatus.setTeamWorkflowStatusId(teamWorkflowStatusId);
-        projectWorkflowStatus.setTeamId(TEAM_ID);
+        projectWorkflowStatus.setProjectWorkflowStatusId(projectWorkflowStatusId);
+        projectWorkflowStatus.setProjectId(PROJECT_ID);
         projectWorkflowStatus.setWorkspaceId(WORKSPACE_ID);
         projectWorkflowStatus.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
-        projectWorkflowStatus.setName("Status " + teamWorkflowStatusId);
+        projectWorkflowStatus.setName("Status " + projectWorkflowStatusId);
         projectWorkflowStatus.setOrder(order);
         return projectWorkflowStatus;
     }

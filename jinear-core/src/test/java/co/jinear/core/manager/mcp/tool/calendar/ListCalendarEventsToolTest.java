@@ -75,7 +75,7 @@ class ListCalendarEventsToolTest extends BaseTest {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"workspace-1","from":"2026-12-07","to":"2026-12-14T00:00:00Z",
-                 "teamIds":["team-1"],"calendarIds":[],"collaboratorIds":["account-2"]}
+                 "projectIds":["project-1"],"calendarIds":[],"collaboratorIds":["account-2"]}
                 """);
 
         McpToolResult result = listCalendarEventsTool.call(context, arguments);
@@ -86,7 +86,7 @@ class ListCalendarEventsToolTest extends BaseTest {
         assertThat(request.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(request.getTimespanStart().toInstant()).isEqualTo(Instant.parse("2026-12-07T00:00:00Z"));
         assertThat(request.getTimespanEnd().toInstant()).isEqualTo(Instant.parse("2026-12-14T00:00:00Z"));
-        assertThat(request.getTeamIdList()).containsExactly("team-1");
+        assertThat(request.getProjectIdList()).containsExactly("project-1");
         assertThat(request.getCalendarIdList()).isNull();
         assertThat(request.getCollaboratorIds()).containsExactly("account-2");
         McpListView<McpCalendarEventView> view = (McpListView<McpCalendarEventView>) result.getStructuredContent();

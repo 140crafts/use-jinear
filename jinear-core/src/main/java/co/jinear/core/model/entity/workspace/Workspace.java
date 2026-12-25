@@ -49,7 +49,7 @@ public class Workspace extends BaseEntity {
     @OneToMany(mappedBy = "workspace")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
-    private Set<Project> teams;
+    private Set<Project> projects;
 
     @OneToMany(mappedBy = "workspace")
     @SQLRestriction("passive_id is null")

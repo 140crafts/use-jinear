@@ -14,44 +14,44 @@ import java.util.Optional;
 
 public interface ProjectMemberRepository extends JpaRepository<ProjectMember, String> {
 
-    Optional<ProjectMember> findByTeamMemberIdAndPassiveIdIsNull(String teamMemberId);
+    Optional<ProjectMember> findByProjectMemberIdAndPassiveIdIsNull(String projectMemberId);
 
-    Optional<ProjectMember> findByAccountIdAndTeamIdAndPassiveIdIsNull(String accountId, String teamId);
+    Optional<ProjectMember> findByAccountIdAndProjectIdAndPassiveIdIsNull(String accountId, String projectId);
 
-    Optional<ProjectMember> findByAccountIdAndWorkspaceIdAndTeamIdAndPassiveIdIsNull(String accountId, String workspaceId, String teamId);
+    Optional<ProjectMember> findByAccountIdAndWorkspaceIdAndProjectIdAndPassiveIdIsNull(String accountId, String workspaceId, String projectId);
 
-    Page<ProjectMember> findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc(String teamId, Pageable pageable);
+    Page<ProjectMember> findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateAsc(String projectId, Pageable pageable);
 
-    List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(String accountId, String workspaceId);
+    List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(String accountId, String workspaceId);
 
-    List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(String accountId, String workspaceId, ProjectStateType teamState);
+    List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullAndProject_ProjectStateOrderByCreatedDateAsc(String accountId, String workspaceId, ProjectStateType projectState);
 
-    Long countAllByAccountIdAndTeamIdAndPassiveIdIsNull(String accountId, String teamId);
+    Long countAllByAccountIdAndProjectIdAndPassiveIdIsNull(String accountId, String projectId);
 
-    Long countAllByAccountIdIsInAndTeamIdAndPassiveIdIsNull(List<String> accountIds, String teamId);
+    Long countAllByAccountIdIsInAndProjectIdAndPassiveIdIsNull(List<String> accountIds, String projectId);
 
-    Long countAllByAccountIdAndTeamIdAndRoleAndPassiveIdIsNull(String accountId, String teamId, ProjectMemberRoleType role);
+    Long countAllByAccountIdAndProjectIdAndRoleAndPassiveIdIsNull(String accountId, String projectId, ProjectMemberRoleType role);
 
-    List<ProjectMember> findAllByWorkspaceIdAndAccountIdAndTeamIdInAndPassiveIdIsNull(String workspaceId, String accountId, List<String> teamId);
+    List<ProjectMember> findAllByWorkspaceIdAndAccountIdAndProjectIdInAndPassiveIdIsNull(String workspaceId, String accountId, List<String> projectId);
 
     List<ProjectMember> findAllByAccountIdAndPassiveIdIsNull(String accountId);
 
-    List<ProjectMember> findAllByAccountIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(String accountId);
+    List<ProjectMember> findAllByAccountIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(String accountId);
 
-    List<ProjectMember> findAllByTeamIdAndPassiveIdIsNull(String teamId);
+    List<ProjectMember> findAllByProjectIdAndPassiveIdIsNull(String projectId);
 
     List<ProjectMember> findAllByWorkspaceIdAndPassiveIdIsNull(String workspaceId);
 
     @Query("""
-            select teamMember from ProjectMember teamMember
-                left join teamMember.account account
+            select projectMember from ProjectMember projectMember
+                left join projectMember.account account
                 left join account.username accountUsername
-            where teamMember.workspaceId = :workspaceId
-                and teamMember.teamId in :teamIds
-                and teamMember.passiveId is null
-            order by teamMember.teamId asc, accountUsername.username asc, teamMember.teamMemberId asc
+            where projectMember.workspaceId = :workspaceId
+                and projectMember.projectId in :projectIds
+                and projectMember.passiveId is null
+            order by projectMember.projectId asc, accountUsername.username asc, projectMember.projectMemberId asc
             """)
-    Page<ProjectMember> findAllInTeamsOfWorkspaceOrderedByTeamAndUsername(@Param("workspaceId") String workspaceId,
-                                                                       @Param("teamIds") List<String> teamIds,
+    Page<ProjectMember> findAllInProjectsOfWorkspaceOrderedByProjectAndUsername(@Param("workspaceId") String workspaceId,
+                                                                       @Param("projectIds") List<String> projectIds,
                                                                        Pageable pageable);
 }

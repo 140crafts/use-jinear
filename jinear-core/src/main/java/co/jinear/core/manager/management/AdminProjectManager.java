@@ -2,15 +2,15 @@ package co.jinear.core.manager.management;
 
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.PageDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.request.management.AdminTeamMemberAddRequest;
-import co.jinear.core.model.request.management.AdminTeamRenameRequest;
-import co.jinear.core.model.request.team.TeamInitializeRequest;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.request.management.AdminProjectMemberAddRequest;
+import co.jinear.core.model.request.management.AdminProjectRenameRequest;
+import co.jinear.core.model.request.project.ProjectInitializeRequest;
 import co.jinear.core.model.response.BaseResponse;
-import co.jinear.core.model.response.team.TeamListingResponse;
-import co.jinear.core.model.response.team.TeamMemberListingResponse;
-import co.jinear.core.model.response.team.TeamResponse;
+import co.jinear.core.model.response.project.ProjectListingResponse;
+import co.jinear.core.model.response.project.ProjectMemberListingResponse;
+import co.jinear.core.model.response.project.ProjectResponse;
 import co.jinear.core.model.vo.project.ProjectInitializeVo;
 import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
 import co.jinear.core.service.SessionInfoService;
@@ -52,78 +52,78 @@ public class AdminProjectManager {
     private final WorkspaceMemberService workspaceMemberService;
     private final AccountRetrieveService accountRetrieveService;
 
-    public TeamListingResponse retrieveWorkspaceProjects(String workspaceId) {
+    public ProjectListingResponse retrieveWorkspaceProjects(String workspaceId) {
         String accountId = sessionInfoService.currentAccountId();
         log.info("Admin retrieve workspace projects has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
         workspaceRetrieveService.retrieveWorkspaceWithId(workspaceId);
-        List<TeamDto> teamDtoList = projectRetrieveService.retrieveWorkspaceProjects(workspaceId);
-        TeamListingResponse teamListingResponse = new TeamListingResponse();
-        teamListingResponse.setTeamDtoList(teamDtoList);
-        return teamListingResponse;
+        List<ProjectDto> projectDtoList = projectRetrieveService.retrieveWorkspaceProjects(workspaceId);
+        ProjectListingResponse projectListingResponse = new ProjectListingResponse();
+        projectListingResponse.setProjectDtoList(projectDtoList);
+        return projectListingResponse;
     }
 
-    public TeamResponse initializeProject(TeamInitializeRequest request) {
+    public ProjectResponse initializeProject(ProjectInitializeRequest request) {
         String accountId = sessionInfoService.currentAccountId();
         log.info("Admin initialize project has started. accountId: {}, request: {}", accountId, request);
         workspaceRetrieveService.retrieveWorkspaceWithId(request.getWorkspaceId());
 //        String workspaceOwnerAccountId = workspaceMemberRetrieveService.retrieveWorkspaceOwnerAccountId(request.getWorkspaceId());
         ProjectInitializeVo projectInitializeVo = projectInitializeVoConverter.map(request, accountId);
-        TeamDto teamDto = projectInitializeService.initializeProject(projectInitializeVo);
-        TeamResponse teamResponse = new TeamResponse();
-        teamResponse.setTeamDto(teamDto);
-        return teamResponse;
+        ProjectDto projectDto = projectInitializeService.initializeProject(projectInitializeVo);
+        ProjectResponse projectResponse = new ProjectResponse();
+        projectResponse.setProjectDto(projectDto);
+        return projectResponse;
     }
 
-    public BaseResponse renameProject(String teamId, AdminTeamRenameRequest request) {
+    public BaseResponse renameProject(String projectId, AdminProjectRenameRequest request) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin rename project has started. accountId: {}, teamId: {}, request: {}", accountId, teamId, request);
-        projectUpdateService.updateProjectName(teamId, request.getName());
+        log.info("Admin rename project has started. accountId: {}, projectId: {}, request: {}", accountId, projectId, request);
+        projectUpdateService.updateProjectName(projectId, request.getName());
         return new BaseResponse();
     }
 
-    public BaseResponse deleteProject(String teamId) {
+    public BaseResponse deleteProject(String projectId) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin delete project has started. accountId: {}, teamId: {}", accountId, teamId);
-        projectDeleteService.deleteProject(teamId, accountId);
+        log.info("Admin delete project has started. accountId: {}, projectId: {}", accountId, projectId);
+        projectDeleteService.deleteProject(projectId, accountId);
         return new BaseResponse();
     }
 
-    public TeamMemberListingResponse retrieveProjectMembers(String teamId, Integer page) {
+    public ProjectMemberListingResponse retrieveProjectMembers(String projectId, Integer page) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin retrieve project members has started. accountId: {}, teamId: {}, page: {}", accountId, teamId, page);
-        projectRetrieveService.retrieveProject(teamId);
-        Page<TeamMemberDto> teamMemberDtoPage = projectMemberListingService.retrieveProjectMembers(teamId, page);
-        TeamMemberListingResponse teamMemberListingResponse = new TeamMemberListingResponse();
-        teamMemberListingResponse.setTeamMemberDtoList(new PageDto<>(teamMemberDtoPage));
-        return teamMemberListingResponse;
+        log.info("Admin retrieve project members has started. accountId: {}, projectId: {}, page: {}", accountId, projectId, page);
+        projectRetrieveService.retrieveProject(projectId);
+        Page<ProjectMemberDto> projectMemberDtoPage = projectMemberListingService.retrieveProjectMembers(projectId, page);
+        ProjectMemberListingResponse projectMemberListingResponse = new ProjectMemberListingResponse();
+        projectMemberListingResponse.setProjectMemberDtoList(new PageDto<>(projectMemberDtoPage));
+        return projectMemberListingResponse;
     }
 
-    public BaseResponse addProjectMember(String teamId, AdminTeamMemberAddRequest request) {
+    public BaseResponse addProjectMember(String projectId, AdminProjectMemberAddRequest request) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin add project member has started. accountId: {}, teamId: {}, request: {}", accountId, teamId, request);
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
+        log.info("Admin add project member has started. accountId: {}, projectId: {}, request: {}", accountId, projectId, request);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
         accountRetrieveService.retrieve(request.getAccountId());
-        workspaceMemberService.validateAccountWorkspaceMember(request.getAccountId(), teamDto.getWorkspaceId());
-        validateAccountIsNotProjectMember(request.getAccountId(), teamId);
+        workspaceMemberService.validateAccountWorkspaceMember(request.getAccountId(), projectDto.getWorkspaceId());
+        validateAccountIsNotProjectMember(request.getAccountId(), projectId);
         ProjectMemberAddVo projectMemberAddVo = ProjectMemberAddVo.builder()
                 .accountId(request.getAccountId())
-                .teamId(teamId)
+                .projectId(projectId)
                 .role(request.getRole())
                 .build();
         projectMemberService.addProjectMember(projectMemberAddVo);
         return new BaseResponse();
     }
 
-    public BaseResponse removeProjectMember(String teamMemberId) {
+    public BaseResponse removeProjectMember(String projectMemberId) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin remove project member has started. accountId: {}, teamMemberId: {}", accountId, teamMemberId);
-        projectMemberService.removeProjectMember(teamMemberId);
+        log.info("Admin remove project member has started. accountId: {}, projectMemberId: {}", accountId, projectMemberId);
+        projectMemberService.removeProjectMember(projectMemberId);
         return new BaseResponse();
     }
 
-    private void validateAccountIsNotProjectMember(String accountId, String teamId) {
-        if (projectMemberRetrieveService.isAccountProjectMember(accountId, teamId)) {
-            throw new BusinessException("workspace.team.account-already-member");
+    private void validateAccountIsNotProjectMember(String accountId, String projectId) {
+        if (projectMemberRetrieveService.isAccountProjectMember(accountId, projectId)) {
+            throw new BusinessException("workspace.project.account-already-member");
         }
     }
 }

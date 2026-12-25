@@ -59,28 +59,28 @@ const settingRowBoxOf = async (settingLabel: Locator): Promise<FocusBox> => {
     return {x: labelBox.x - 30, y: labelBox.y - 10, width: SETTING_ROW_WIDTH_PIXELS, height: SETTING_ROW_HEIGHT_PIXELS};
 };
 
-const sideMenuTeam = (page: Page, teamName: string) => page.getByText(teamName, {exact: true}).first();
+const sideMenuProject = (page: Page, projectName: string) => page.getByText(projectName, {exact: true}).first();
 
 const taskCard = (page: Page, taskTitle: string) => page.locator("[draggable='true']").filter({hasText: taskTitle}).first();
 
 const NEW_STATUS_NAME = "Design sign off";
 
-const teamWorkflow: Tutorial = {
+const projectWorkflow: Tutorial = {
     name: "team-workflow",
-    title: "Give each team its own workflow",
-    subtitle: "Add a status in the team settings. The board and your AI agents use it right away.",
+    title: "Give each project its own workflow",
+    subtitle: "Add a status in the project settings. The board and your AI agents use it right away.",
     login: "owner",
     startPoint: {x: 1150, y: 760},
-    open: ({demo, paths}) => demo.openApp(paths.team("product")),
+    open: ({demo, paths}) => demo.openApp(paths.project("product")),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
         await performer.pause(600);
-        await director.caption("Each team has its own workflow. Every column is a status.");
+        await director.caption("Each project has its own workflow. Every column is a status.");
         await director.zoomTo(await unionBoxOf([page.getByText("Not Started", {exact: true}).first(), page.getByText("Completed", {exact: true}).first()]), 1.3);
-        await director.caption("To add a status, open Team settings, then Workflow.");
+        await director.caption("To add a status, open Project settings, then Workflow.");
         director.zoomOut();
-        await performer.click(page.getByText("Team settings", {exact: true}));
+        await performer.click(page.getByText("Project settings", {exact: true}));
         await performer.click(page.getByText("Workflow", {exact: true}));
         await director.caption("Add it to a group. This one is for the design sign off.");
         const addToStartedGroup = page.getByText("Add status", {exact: true}).nth(2);
@@ -92,7 +92,7 @@ const teamWorkflow: Tutorial = {
         await performer.pause(900);
         director.zoomOut();
         await director.caption("The board shows the new status as a column.");
-        await performer.click(sideMenuTeam(page, "Product"));
+        await performer.click(sideMenuProject(page, "Product"));
         const newColumnTitle = page.getByText(NEW_STATUS_NAME, {exact: true}).first();
         await newColumnTitle.waitFor({state: "visible"});
         await performer.moveToElement(newColumnTitle);
@@ -115,16 +115,16 @@ const customFields: Tutorial = {
     subtitle: "Track effort, platform, a reviewer or anything else your team needs.",
     login: "owner",
     startPoint: {x: 1150, y: 760},
-    open: ({demo, paths}) => demo.openApp(paths.team("product")),
+    open: ({demo, paths}) => demo.openApp(paths.project("product")),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
         await performer.pause(600);
         await director.caption("Custom fields add your own data to tasks, like Priority and Estimate here.");
         await director.zoomTo(taskCard(page, "Onboarding redesign"), 2.1);
-        await director.caption("To add one, open Team settings, then Custom fields.");
+        await director.caption("To add one, open Project settings, then Custom fields.");
         director.zoomOut();
-        await performer.click(page.getByText("Team settings", {exact: true}));
+        await performer.click(page.getByText("Project settings", {exact: true}));
         await performer.click(page.getByText("Custom fields", {exact: true}));
         await director.caption("Select New field. Give it a name and a type.");
         await performer.click(page.getByText("New field", {exact: true}));
@@ -148,8 +148,8 @@ const customFields: Tutorial = {
         await performer.click(showOnCards);
         await performer.click(page.getByText("Create field", {exact: true}));
         director.zoomOut();
-        await director.caption("Every task in the team now has the field.");
-        await performer.click(sideMenuTeam(page, "Product"));
+        await director.caption("Every task in the project now has the field.");
+        await performer.click(sideMenuProject(page, "Product"));
         await performer.click(page.getByText(FIELD_TASK_TITLE, {exact: true}).first());
         const fieldLabel = page.getByText(NEW_FIELD_NAME, {exact: true}).first();
         await fieldLabel.scrollIntoViewIfNeeded();
@@ -169,7 +169,7 @@ const customFields: Tutorial = {
         director.zoomOut();
         await performer.pause(1_000);
     },
-    resetState: ({api}) => api.deleteTeamCustomFieldNamed("product", NEW_FIELD_NAME)
+    resetState: ({api}) => api.deleteProjectCustomFieldNamed("product", NEW_FIELD_NAME)
 };
 
 const ORIGINAL_FLAGS_STATE_KEY = "instanceSettingsOriginalFlags";
@@ -219,4 +219,4 @@ const instanceSettings: Tutorial = {
     }
 };
 
-export const tutorials: Tutorial[] = [teamWorkflow, customFields, instanceSettings];
+export const tutorials: Tutorial[] = [projectWorkflow, customFields, instanceSettings];

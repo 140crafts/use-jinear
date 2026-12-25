@@ -57,7 +57,7 @@ class ListActivityToolTest extends BaseTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void should_filter_activities_with_the_given_teams_tasks_and_paging() {
+    void should_filter_activities_with_the_given_projects_tasks_and_paging() {
         WorkspaceActivityDto activity = new WorkspaceActivityDto();
         activity.setWorkspaceActivityId("activity-1");
         activity.setType(WorkspaceActivityType.EDIT_TASK_TITLE);
@@ -69,7 +69,7 @@ class ListActivityToolTest extends BaseTest {
         when(workspaceActivityFilterManager.filterActivities(any(WorkspaceActivityFilterRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamIds":["team-1"],"taskIds":["task-1"],"page":1,"pageSize":25}
+                {"workspaceId":"workspace-1","projectIds":["project-1"],"taskIds":["task-1"],"page":1,"pageSize":25}
                 """);
 
         McpToolResult result = listActivityTool.call(context, arguments);
@@ -78,7 +78,7 @@ class ListActivityToolTest extends BaseTest {
         verify(workspaceActivityFilterManager).filterActivities(requestCaptor.capture());
         WorkspaceActivityFilterRequest request = requestCaptor.getValue();
         assertThat(request.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(request.getTeamIdList()).containsExactly("team-1");
+        assertThat(request.getProjectIdList()).containsExactly("project-1");
         assertThat(request.getTaskIds()).containsExactly("task-1");
         assertThat(request.getPage()).isEqualTo(1);
         assertThat(request.getSize()).isEqualTo(25);

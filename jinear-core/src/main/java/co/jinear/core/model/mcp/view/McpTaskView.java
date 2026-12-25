@@ -16,8 +16,8 @@ public class McpTaskView implements McpToolPayload {
     @McpField("Workspace this task belongs to.")
     private String workspaceId;
 
-    @McpField("Team this task belongs to.")
-    private String teamId;
+    @McpField("Project this task belongs to.")
+    private String projectId;
 
     @McpField("One line summary.")
     private String title;

@@ -11,6 +11,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
@@ -84,6 +86,28 @@ class InstanceReportControllerIT extends BaseIT {
         assertThat(row.get("java_version")).isEqualTo("25");
         assertThat(row.get("postgres_version")).isEqualTo("16");
         assertThat(row.get("os_arch")).isEqualTo("aarch64");
+    }
+
+    @Test
+    void should_store_the_project_count_that_an_older_instance_sends_as_teams() {
+        enableReceiver();
+        String body = """
+                {"instanceId": "%s", "version": "%s", "usage": {"storageProvider": "MINIO", "enabledInstanceFlags": [], "mcpEnabled": true,
+                 "oauthEnabled": true, "pushNotificationsEnabled": true, "mailConfigured": true, "managementEnabled": true,
+                 "accounts": "ONE", "workspaces": "ONE", "teams": "TWO_TO_FIVE", "tasksCreatedLast30Days": "ZERO"}}
+                """.formatted(INSTANCE_ID, REPORTED_VERSION);
+
+        HttpStatusCode status = restTestClient.post()
+                .uri(INSTANCE_REPORT_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange()
+                .returnResult()
+                .getStatus();
+
+        assertThat(status).isEqualTo(HttpStatus.OK);
+        String projectsBucket = jdbcTemplate.queryForObject("SELECT projects_bucket FROM instance_report WHERE instance_id = ?", String.class, INSTANCE_ID);
+        assertThat(projectsBucket).isEqualTo("TWO_TO_FIVE");
     }
 
     @Test
@@ -250,7 +274,7 @@ class InstanceReportControllerIT extends BaseIT {
         usage.setManagementEnabled(Boolean.TRUE);
         usage.setAccounts(SizeBucket.TWO_TO_FIVE);
         usage.setWorkspaces(SizeBucket.ONE);
-        usage.setTeams(SizeBucket.SIX_TO_TWENTY_FIVE);
+        usage.setProjects(SizeBucket.SIX_TO_TWENTY_FIVE);
         usage.setTasksCreatedLast30Days(SizeBucket.ZERO);
         usage.setJavaVersion("25");
         usage.setPostgresVersion("16");

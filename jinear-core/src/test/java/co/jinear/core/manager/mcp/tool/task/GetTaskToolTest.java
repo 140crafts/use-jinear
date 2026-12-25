@@ -5,10 +5,10 @@ import co.jinear.core.converter.mcp.McpViewConverter;
 import co.jinear.core.manager.mcp.tool.McpToolArguments;
 import co.jinear.core.manager.mcp.tool.McpToolFixtures;
 import co.jinear.core.manager.task.TaskRetrieveManager;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.McpToolContext;
@@ -52,9 +52,9 @@ class GetTaskToolTest extends BaseTest {
 
     @Test
     void should_read_the_task_by_its_reference_and_return_its_detail() {
-        TeamDto team = new TeamDto();
-        team.setTag("ENG");
-        TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
+        ProjectDto project = new ProjectDto();
+        project.setTag("ENG");
+        ProjectWorkflowStatusDto status = new ProjectWorkflowStatusDto();
         status.setName("In progress");
         status.setWorkflowStateGroup(ProjectWorkflowStateGroup.STARTED);
         RichTextDto description = new RichTextDto();
@@ -63,8 +63,8 @@ class GetTaskToolTest extends BaseTest {
         task.setTaskId("task-1");
         task.setWorkspaceId(WORKSPACE_ID);
         task.setTitle("Ship it");
-        task.setTeam(team);
-        task.setTeamTagNo(12);
+        task.setProject(project);
+        task.setProjectTagNo(12);
         task.setWorkflowStatusId("status-1");
         task.setWorkflowStatus(status);
         task.setDescription(description);
@@ -73,7 +73,7 @@ class GetTaskToolTest extends BaseTest {
         when(taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo("jinear-it", "ENG", 12)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceUsername":"jinear-it","teamTag":"ENG","taskNumber":12}
+                {"workspaceUsername":"jinear-it","projectTag":"ENG","taskNumber":12}
                 """);
 
         McpToolResult result = getTaskTool.call(context, arguments);
@@ -92,7 +92,7 @@ class GetTaskToolTest extends BaseTest {
     void should_throw_mcp_tool_exception_when_task_number_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceUsername":"jinear-it","teamTag":"ENG"}
+                {"workspaceUsername":"jinear-it","projectTag":"ENG"}
                 """);
 
         assertThatThrownBy(() -> getTaskTool.call(context, arguments))

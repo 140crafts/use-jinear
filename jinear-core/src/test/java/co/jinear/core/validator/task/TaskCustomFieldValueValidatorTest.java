@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class TaskCustomFieldValueValidatorTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private ProjectMemberRetrieveService projectMemberRetrieveService;
@@ -60,10 +60,10 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         return value;
     }
 
-    private TaskDto task(String teamId) {
+    private TaskDto task(String projectId) {
         TaskDto task = new TaskDto();
         task.setWorkspaceId(WORKSPACE_ID);
-        task.setTeamId(teamId);
+        task.setProjectId(projectId);
         return task;
     }
 
@@ -78,7 +78,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("client");
         value.setTextValue("  Acme  ");
 
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, PROJECT_ID)).doesNotThrowAnyException();
     }
 
     @Test
@@ -86,7 +86,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("client");
         value.setTextValue("   ");
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, TEAM_ID), "task.custom-field.value.missing");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, PROJECT_ID), "task.custom-field.value.missing");
     }
 
     @Test
@@ -94,7 +94,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("client");
         value.setTextValue("a".repeat(TaskCustomFieldValueValidator.MAX_TEXT_VALUE_LENGTH + 1));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, TEAM_ID), "task.custom-field.value.text-too-long");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, PROJECT_ID), "task.custom-field.value.text-too-long");
     }
 
     @Test
@@ -102,7 +102,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("points");
         value.setTextValue("5");
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, TEAM_ID), "task.custom-field.value.not-for-type");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, PROJECT_ID), "task.custom-field.value.not-for-type");
     }
 
     @Test
@@ -111,7 +111,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         value.setNumberValue(BigDecimal.ONE);
         value.setBooleanValue(true);
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, TEAM_ID), "task.custom-field.value.not-for-type");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, PROJECT_ID), "task.custom-field.value.not-for-type");
     }
 
     @Test
@@ -121,7 +121,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("points");
         value.setNumberValue(new BigDecimal("2.25"));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(points, value, TEAM_ID), "task.custom-field.value.too-many-decimal-places");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(points, value, PROJECT_ID), "task.custom-field.value.too-many-decimal-places");
     }
 
     @Test
@@ -131,7 +131,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("points");
         value.setNumberValue(new BigDecimal("300.000"));
 
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(points, value, TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(points, value, PROJECT_ID)).doesNotThrowAnyException();
     }
 
     @Test
@@ -139,7 +139,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("points");
         value.setNumberValue(new BigDecimal("1".repeat(TaskCustomFieldValueValidator.MAX_DIGITS_OF_NUMBER_VALUE + 1)));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, TEAM_ID), "task.custom-field.value.too-many-digits");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("points", TaskCustomFieldType.NUMBER), value, PROJECT_ID), "task.custom-field.value.too-many-digits");
     }
 
     @Test
@@ -149,7 +149,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("price");
         value.setNumberValue(new BigDecimal("1234567890.123456"));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(price, value, TEAM_ID), "task.custom-field.value.too-many-digits");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(price, value, PROJECT_ID), "task.custom-field.value.too-many-digits");
     }
 
     @Test
@@ -159,7 +159,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("price");
         value.setNumberValue(new BigDecimal("-123456789.123456000"));
 
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(price, value, TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(price, value, PROJECT_ID)).doesNotThrowAnyException();
     }
 
     @Test
@@ -169,7 +169,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("size");
         value.setOptionIds(List.of("size-m"));
 
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(size, value, TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(size, value, PROJECT_ID)).doesNotThrowAnyException();
     }
 
     @Test
@@ -179,7 +179,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("size");
         value.setOptionIds(List.of("deleted-option"));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(size, value, TEAM_ID), "task.custom-field.value.option-not-active-in-field");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(size, value, PROJECT_ID), "task.custom-field.value.option-not-active-in-field");
     }
 
     @Test
@@ -189,7 +189,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("size");
         value.setOptionIds(List.of("size-m", "size-l"));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(size, value, TEAM_ID), "task.custom-field.value.single-value-only");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(size, value, PROJECT_ID), "task.custom-field.value.single-value-only");
     }
 
     @Test
@@ -200,18 +200,18 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo value = value("labels");
         value.setOptionIds(List.of("label-a", "label-a"));
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(labels, value, TEAM_ID), "task.custom-field.value.duplicate-id");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(labels, value, PROJECT_ID), "task.custom-field.value.duplicate-id");
     }
 
     @Test
-    void should_throw_exception_when_account_is_not_member_of_task_team() {
+    void should_throw_exception_when_account_is_not_member_of_task_project() {
         TaskCustomFieldDto people = field("people", TaskCustomFieldType.MEMBER);
         people.setAllowMultipleValues(true);
         TaskCustomFieldValueVo value = value("people");
         value.setAccountIds(List.of("account-1", "outsider"));
-        Mockito.when(projectMemberRetrieveService.isAllProjectMember(List.of("account-1", "outsider"), TEAM_ID)).thenReturn(false);
+        Mockito.when(projectMemberRetrieveService.isAllProjectMember(List.of("account-1", "outsider"), PROJECT_ID)).thenReturn(false);
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(people, value, TEAM_ID), "task.custom-field.value.not-team-member");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(people, value, PROJECT_ID), "task.custom-field.value.not-project-member");
     }
 
     @Test
@@ -221,23 +221,23 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo checkbox = value("approved");
         checkbox.setBooleanValue(false);
 
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(field("deadline", TaskCustomFieldType.DATE), date, TEAM_ID)).doesNotThrowAnyException();
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(field("approved", TaskCustomFieldType.CHECKBOX), checkbox, TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(field("deadline", TaskCustomFieldType.DATE), date, PROJECT_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(field("approved", TaskCustomFieldType.CHECKBOX), checkbox, PROJECT_ID)).doesNotThrowAnyException();
     }
 
     @Test
-    void should_throw_exception_when_field_belongs_to_another_team() {
-        TaskCustomFieldDto otherTeamField = field("other", TaskCustomFieldType.TEXT);
-        otherTeamField.setTeamId("team-2");
+    void should_throw_exception_when_field_belongs_to_another_project() {
+        TaskCustomFieldDto otherProjectField = field("other", TaskCustomFieldType.TEXT);
+        otherProjectField.setProjectId("project-2");
 
-        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(otherTeamField, task(TEAM_ID)), "task.custom-field.not-available-in-task-team");
+        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(otherProjectField, task(PROJECT_ID)), "task.custom-field.not-available-in-task-project");
     }
 
     @Test
-    void should_accept_workspace_field_on_every_team_of_workspace() {
+    void should_accept_workspace_field_on_every_project_of_workspace() {
         TaskCustomFieldDto workspaceField = field("client", TaskCustomFieldType.TEXT);
 
-        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(workspaceField, task("team-2"))).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(workspaceField, task("project-2"))).doesNotThrowAnyException();
     }
 
     @Test
@@ -258,7 +258,7 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo notesValue = value("notes");
         notesValue.setTextValue("later");
 
-        assertThatThrownBy(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(client, size, notes), List.of(notesValue), TEAM_ID))
+        assertThatThrownBy(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(client, size, notes), List.of(notesValue), PROJECT_ID))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("task.custom-field.value.required-missing")
                 .extracting(exception -> ((BusinessException) exception).getArguments())
@@ -266,11 +266,11 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_when_new_task_sends_field_of_another_team() {
-        TaskCustomFieldValueVo unknown = value("field-of-team-2");
+    void should_throw_exception_when_new_task_sends_field_of_another_project() {
+        TaskCustomFieldValueVo unknown = value("field-of-project-2");
         unknown.setTextValue("value");
 
-        assertRefusedWith(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(field("client", TaskCustomFieldType.TEXT)), List.of(unknown), TEAM_ID), "task.custom-field.not-available-in-task-team");
+        assertRefusedWith(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(field("client", TaskCustomFieldType.TEXT)), List.of(unknown), PROJECT_ID), "task.custom-field.not-available-in-task-project");
     }
 
     @Test
@@ -280,25 +280,25 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo second = value("client");
         second.setTextValue("Globex");
 
-        assertRefusedWith(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(field("client", TaskCustomFieldType.TEXT)), List.of(first, second), TEAM_ID), "task.custom-field.value.duplicate-field");
+        assertRefusedWith(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(field("client", TaskCustomFieldType.TEXT)), List.of(first, second), PROJECT_ID), "task.custom-field.value.duplicate-field");
     }
 
     @Test
-    void should_accept_member_value_when_all_accounts_are_team_members() {
+    void should_accept_member_value_when_all_accounts_are_project_members() {
         TaskCustomFieldDto people = field("people", TaskCustomFieldType.MEMBER);
         people.setAllowMultipleValues(true);
         TaskCustomFieldValueVo value = value("people");
         value.setAccountIds(List.of("account-1", "account-2"));
-        Mockito.when(projectMemberRetrieveService.isAllProjectMember(List.of("account-1", "account-2"), TEAM_ID)).thenReturn(true);
+        Mockito.when(projectMemberRetrieveService.isAllProjectMember(List.of("account-1", "account-2"), PROJECT_ID)).thenReturn(true);
 
-        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(people, value, TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValueAgainstFieldTypeAndSettings(people, value, PROJECT_ID)).doesNotThrowAnyException();
     }
 
     @Test
     void should_throw_exception_when_no_value_is_given() {
         TaskCustomFieldValueVo value = value("client");
 
-        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, TEAM_ID), "task.custom-field.value.missing");
+        assertRefusedWith(() -> validator.validateValueAgainstFieldTypeAndSettings(field("client", TaskCustomFieldType.TEXT), value, PROJECT_ID), "task.custom-field.value.missing");
     }
 
     @Test
@@ -306,15 +306,15 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldDto otherWorkspaceField = field("other", TaskCustomFieldType.TEXT);
         otherWorkspaceField.setWorkspaceId("workspace-2");
 
-        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(otherWorkspaceField, task(TEAM_ID)), "task.custom-field.not-available-in-task-team");
+        assertRefusedWith(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(otherWorkspaceField, task(PROJECT_ID)), "task.custom-field.not-available-in-task-project");
     }
 
     @Test
-    void should_accept_team_field_of_task_team() {
-        TaskCustomFieldDto teamField = field("own", TaskCustomFieldType.TEXT);
-        teamField.setTeamId(TEAM_ID);
+    void should_accept_project_field_of_task_project() {
+        TaskCustomFieldDto projectField = field("own", TaskCustomFieldType.TEXT);
+        projectField.setProjectId(PROJECT_ID);
 
-        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(teamField, task(TEAM_ID))).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateFieldIsInTaskWorkspaceAndIsWorkspaceFieldOrFieldOfTaskProject(projectField, task(PROJECT_ID))).doesNotThrowAnyException();
     }
 
     @Test
@@ -331,6 +331,6 @@ class TaskCustomFieldValueValidatorTest extends BaseTest {
         TaskCustomFieldValueVo clientValue = value("client");
         clientValue.setTextValue("Acme");
 
-        assertThatCode(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(client), List.of(clientValue), TEAM_ID)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateValuesAndRequiredFieldsOfNewTask(List.of(client), List.of(clientValue), PROJECT_ID)).doesNotThrowAnyException();
     }
 }

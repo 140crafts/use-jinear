@@ -8,7 +8,7 @@ import co.jinear.core.model.dto.media.MediaDto;
 import co.jinear.core.model.dto.media.WaitingMediaResultDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskMediaDto;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.media.MediaFileUploadStatusType;
 import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
@@ -71,15 +71,15 @@ public class TaskMediaManager {
         return mapResponse(taskRelatedMedia);
     }
 
-    public TaskPaginatedMediaResponse retrieveTaskMediaListFromProject(String teamId, Integer page) {
+    public TaskPaginatedMediaResponse retrieveTaskMediaListFromProject(String projectId, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        projectAccessValidator.validateProjectAccess(currentAccountId, teamDto);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectDto);
         log.info("Retrieve task media list from project has started. accountId: {}, page: {}", currentAccountId, page);
-        ProjectTaskVisibilityType taskVisibility = teamDto.getTaskVisibility();
+        ProjectTaskVisibilityType taskVisibility = projectDto.getTaskVisibility();
         PageDto<TaskMediaDto> data = ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(taskVisibility) ?
-                taskMediaRetrieveService.retrieveAllFromWorkspaceAndProject(teamDto.getWorkspaceId(), teamDto.getTeamId(), MediaFileUploadStatusType.COMPLETED, page) :
-                taskMediaRetrieveService.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(teamDto.getWorkspaceId(), teamDto.getTeamId(), currentAccountId, MediaFileUploadStatusType.COMPLETED, page);
+                taskMediaRetrieveService.retrieveAllFromWorkspaceAndProject(projectDto.getWorkspaceId(), projectDto.getProjectId(), MediaFileUploadStatusType.COMPLETED, page) :
+                taskMediaRetrieveService.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(projectDto.getWorkspaceId(), projectDto.getProjectId(), currentAccountId, MediaFileUploadStatusType.COMPLETED, page);
         PageDto<TaskMediaDto> dataWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInTasksOfMedia(currentAccountId, data);
         return mapResponse(dataWithHiddenRelationsMasked);
     }

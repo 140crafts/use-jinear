@@ -5,7 +5,7 @@ import type {
     ChecklistItemResponse,
     InitializeChecklistRequest,
     InitializeTaskCommentRequest,
-    InitializeTeamWorkflowStatusRequest,
+    InitializeProjectWorkflowStatusRequest,
     MaterialInitializeFileUploadRequest,
     MaterialInitializeFileUploadResponse,
     MaterialInitializeFolderRequest,
@@ -30,13 +30,13 @@ import type {
     TaskInitializeRequest,
     TaskReminderInitializeRequest,
     TaskResponse,
-    TeamWorkflowStatusListingResponse,
+    ProjectWorkflowStatusListingResponse,
     TopicInitializeRequest,
     TopicResponse
 } from "@jinear-core/types";
 import {type JinearSession, putToPresignedUrl} from "../jinearSession";
 import type {PersonRole} from "../scenario";
-import type {SeededPerson, SeededTeam, SeededWorkspace} from "../seedWorkspace";
+import type {SeededPerson, SeededProject, SeededWorkspace} from "../seedWorkspace";
 import {dateOf, hasTimeOfDay} from "./demoDays";
 import type {
     DemoBoard,
@@ -46,7 +46,7 @@ import type {
     DemoFolder,
     DemoNote,
     DemoTask,
-    DemoTeam,
+    DemoProject,
     DemoTopic,
     DemoWorkspaceFile
 } from "./demoContentTypes";
@@ -78,7 +78,7 @@ interface ContentContext {
     workspaceHandle: string;
     seededWorkspace: SeededWorkspace;
     demoFiles: Map<string, DemoFile>;
-    statusIdsByTeam: Map<DemoTeam, Map<string, string>>;
+    statusIdsByProject: Map<DemoProject, Map<string, string>>;
     topicIds: Map<string, string>;
     boardIds: Map<string, string>;
     customFields: Map<string, CustomFieldIds>;
@@ -108,15 +108,15 @@ const personOf = ({seededWorkspace}: ContentContext, role: PersonRole): SeededPe
     return person;
 };
 
-const teamOf = ({seededWorkspace}: ContentContext, demoTeam: DemoTeam): SeededTeam => {
-    if (demoTeam === "company") {
-        return seededWorkspace.result.companyTeam;
+const projectOf = ({seededWorkspace}: ContentContext, demoProject: DemoProject): SeededProject => {
+    if (demoProject === "company") {
+        return seededWorkspace.result.companyProject;
     }
-    const team = seededWorkspace.result.teams.find((seededTeam) => seededTeam.username === demoTeam);
-    if (!team) {
-        throw new Error(`There is no team for ${demoTeam}.`);
+    const project = seededWorkspace.result.projects.find((seededProject) => seededProject.username === demoProject);
+    if (!project) {
+        throw new Error(`There is no project for ${demoProject}.`);
     }
-    return team;
+    return project;
 };
 
 const requiredOf = <TValue>(map: Map<string, TValue>, key: string, kind: string): TValue => {
@@ -130,22 +130,22 @@ const requiredOf = <TValue>(map: Map<string, TValue>, key: string, kind: string)
 const createWorkflowStatuses = async (context: ContentContext, content: DemoContent) => {
     const owner = sessionOf(context, "owner");
     for (const status of content.workflowStatuses) {
-        const statusRequest: InitializeTeamWorkflowStatusRequest = {workflowStateGroup: status.group, name: status.name};
-        await owner.send<BaseResponse>("POST", `v1/team/workflow-status/${teamOf(context, status.team).teamId}`, statusRequest);
+        const statusRequest: InitializeProjectWorkflowStatusRequest = {workflowStateGroup: status.group, name: status.name};
+        await owner.send<BaseResponse>("POST", `v1/project/workflow-status/${projectOf(context, status.project).projectId}`, statusRequest);
     }
 };
 
-const retrieveStatusIds = async (context: ContentContext, demoTeam: DemoTeam): Promise<Map<string, string>> => {
+const retrieveStatusIds = async (context: ContentContext, demoProject: DemoProject): Promise<Map<string, string>> => {
     const owner = sessionOf(context, "owner");
-    const response = await owner.send<TeamWorkflowStatusListingResponse>("GET", `v1/team/workflow-status/${teamOf(context, demoTeam).teamId}/list`);
-    const statuses = Object.values(response.data.groupedTeamWorkflowStatuses).flat();
-    return new Map(statuses.map((status) => [status.name, status.teamWorkflowStatusId]));
+    const response = await owner.send<ProjectWorkflowStatusListingResponse>("GET", `v1/project/workflow-status/${projectOf(context, demoProject).projectId}/list`);
+    const statuses = Object.values(response.data.groupedProjectWorkflowStatuses).flat();
+    return new Map(statuses.map((status) => [status.name, status.projectWorkflowStatusId]));
 };
 
 const createTopic = async (context: ContentContext, topic: DemoTopic) => {
     const topicRequest: TopicInitializeRequest = {
         workspaceId: context.workspaceId,
-        teamId: teamOf(context, topic.team).teamId,
+        projectId: projectOf(context, topic.project).projectId,
         name: topic.name,
         tag: topic.tag,
         color: topic.color
@@ -157,7 +157,7 @@ const createTopic = async (context: ContentContext, topic: DemoTopic) => {
 const createBoard = async (context: ContentContext, board: DemoBoard) => {
     const boardRequest: TaskBoardInitializeRequest = {
         workspaceId: context.workspaceId,
-        teamId: teamOf(context, board.team).teamId,
+        projectId: projectOf(context, board.project).projectId,
         title: board.title,
         dueDate: dateOf(context.now, board.due),
         color: board.color
@@ -167,8 +167,8 @@ const createBoard = async (context: ContentContext, board: DemoBoard) => {
 };
 
 const customFieldPathOf = (context: ContentContext, customField: DemoCustomField) =>
-    customField.team
-        ? `v1/task/custom-field/team/${teamOf(context, customField.team).teamId}`
+    customField.project
+        ? `v1/task/custom-field/project/${projectOf(context, customField.project).projectId}`
         : `v1/task/custom-field/workspace/${context.workspaceId}`;
 
 const createCustomField = async (context: ContentContext, customField: DemoCustomField) => {
@@ -202,7 +202,7 @@ const fieldValueRequestOf = (context: ContentContext, fieldValue: DemoFieldValue
 
 const taskRequestOf = (context: ContentContext, task: DemoTask): TaskInitializeRequest => ({
     workspaceId: context.workspaceId,
-    teamId: teamOf(context, task.team).teamId,
+    projectId: projectOf(context, task.project).projectId,
     title: task.title,
     description: task.description,
     topicId: task.topic ? requiredOf(context.topicIds, task.topic, "topic") : undefined,
@@ -218,7 +218,7 @@ const taskRequestOf = (context: ContentContext, task: DemoTask): TaskInitializeR
 });
 
 const moveToStatus = async (context: ContentContext, task: DemoTask, seededTask: SeededTask, currentStatusId: string) => {
-    const statusId = requiredOf(requiredOf(context.statusIdsByTeam, task.team, "team"), task.status, "workflow status");
+    const statusId = requiredOf(requiredOf(context.statusIdsByProject, task.project, "project"), task.status, "workflow status");
     if (statusId === currentStatusId) {
         return;
     }
@@ -291,7 +291,7 @@ const uploadTaskAttachments = async (context: ContentContext, task: DemoTask, se
 
 const createTask = async (context: ContentContext, task: DemoTask) => {
     const response = await sessionOf(context, task.createdBy).send<TaskResponse>("POST", "v1/task", taskRequestOf(context, task));
-    const reference = `${teamOf(context, task.team).tag}-${response.data.teamTagNo}`;
+    const reference = `${projectOf(context, task.project).tag}-${response.data.projectTagNo}`;
     const seededTask: SeededTask = {key: task.key, taskId: response.data.taskId, reference, title: task.title};
     context.tasks.set(task.key, seededTask);
     await moveToStatus(context, task, seededTask, response.data.workflowStatusId);
@@ -409,8 +409,8 @@ const makeWorkspacePro = async ({seededWorkspace, workspaceId}: ContentContext) 
 
 const createTaskStructure = async (context: ContentContext, content: DemoContent) => {
     await createWorkflowStatuses(context, content);
-    for (const demoTeam of ["company", "product", "marketing"] as const) {
-        context.statusIdsByTeam.set(demoTeam, await retrieveStatusIds(context, demoTeam));
+    for (const demoProject of ["company", "product", "marketing"] as const) {
+        context.statusIdsByProject.set(demoProject, await retrieveStatusIds(context, demoProject));
     }
     for (const topic of content.topics) {
         await createTopic(context, topic);
@@ -460,7 +460,7 @@ export const seedContent = async (
         workspaceHandle: seededWorkspace.result.workspace.handle,
         seededWorkspace,
         demoFiles,
-        statusIdsByTeam: new Map(),
+        statusIdsByProject: new Map(),
         topicIds: new Map(),
         boardIds: new Map(),
         customFields: new Map(),

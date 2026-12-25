@@ -1,5 +1,5 @@
 import SelectDeselectButton from "@/components/selectDeselectButton/SelectDeselectButton";
-import type { TaskInitializeRequest, TeamDto, TopicDto, WorkspaceDto } from "@/model/be/jinear-core";
+import type { TaskInitializeRequest, ProjectDto, TopicDto, WorkspaceDto } from "@/model/be/jinear-core";
 import { popTopicPickerModal } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
@@ -10,7 +10,7 @@ import styles from "./TopicPickerButton.module.css";
 
 interface TopicPickerButtonProps {
   workspace: WorkspaceDto;
-  team: TeamDto;
+  project: ProjectDto;
   register: UseFormRegister<TaskInitializeRequest>;
   setValue: UseFormSetValue<TaskInitializeRequest>;
 }
@@ -19,7 +19,7 @@ export interface ITopicPickerButtonRef {
   reset: () => void;
 }
 
-const TopicPickerButton = ({ workspace, team, setValue, register }: TopicPickerButtonProps, ref: any) => {
+const TopicPickerButton = ({ workspace, project, setValue, register }: TopicPickerButtonProps, ref: any) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [selectedTopic, setSelectedTopic] = useState<TopicDto>();
@@ -39,7 +39,7 @@ const TopicPickerButton = ({ workspace, team, setValue, register }: TopicPickerB
   };
 
   const popTopicPicker = () => {
-    dispatch(popTopicPickerModal({ visible: true, multiple: false, team, workspace, onPick: onModalPick }));
+    dispatch(popTopicPickerModal({ visible: true, multiple: false, project, workspace, onPick: onModalPick }));
   };
 
   const deselect = () => {

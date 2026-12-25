@@ -1,12 +1,12 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
-import type {TeamWorkflowStatusDto} from "@/model/be/jinear-core";
-import {useRetrieveMembershipsQuery} from "@/store/api/teamMemberApi";
+import type {ProjectWorkflowStatusDto} from "@/model/be/jinear-core";
+import {useRetrieveMembershipsQuery} from "@/store/api/projectMemberApi";
 import {
     closeWorkspaceWideWorkflowStatusPickerModal,
     selectWorkspaceWideWorkflowStatusPickerModalInitialSelectionIds,
     selectWorkspaceWideWorkflowStatusPickerModalOnPick,
-    selectWorkspaceWideWorkflowStatusPickerModalOnlyForTeamIds,
+    selectWorkspaceWideWorkflowStatusPickerModalOnlyForProjectIds,
     selectWorkspaceWideWorkflowStatusPickerModalVisible,
     selectWorkspaceWideWorkflowStatusPickerModalWorkspaceId
 } from "@/store/slice/modalSlice";
@@ -15,7 +15,7 @@ import useTranslation from "@/locales/useTranslation";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import Modal from "../modal/Modal";
 import styles from "./WorkspaceWideWorkflowStatusPickerModal.module.css";
-import TeamWorkflowStatusSection from "./teamWorkflowStatusSection/TeamWorkflowStatusSection";
+import ProjectWorkflowStatusSection from "./projectWorkflowStatusSection/ProjectWorkflowStatusSection";
 
 interface WorkspaceWideWorkflowStatusPickerModalProps {
 }
@@ -25,13 +25,13 @@ const WorkspaceWideWorkflowStatusPickerModal: React.FC<WorkspaceWideWorkflowStat
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectWorkspaceWideWorkflowStatusPickerModalVisible);
     const workspaceId = useTypedSelector(selectWorkspaceWideWorkflowStatusPickerModalWorkspaceId);
-    const onlyForTeamIds = useTypedSelector(selectWorkspaceWideWorkflowStatusPickerModalOnlyForTeamIds);
+    const onlyForProjectIds = useTypedSelector(selectWorkspaceWideWorkflowStatusPickerModalOnlyForProjectIds);
     const initialSelectionIds = useTypedSelector(selectWorkspaceWideWorkflowStatusPickerModalInitialSelectionIds);
     const onPick = useTypedSelector(selectWorkspaceWideWorkflowStatusPickerModalOnPick);
 
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
-    // Filled as each team section loads, so confirming can answer with dtos, not ids.
-    const [loadedStatuses, setLoadedStatuses] = useState<Record<string, TeamWorkflowStatusDto>>({});
+    // Filled as each project section loads, so confirming can answer with dtos, not ids.
+    const [loadedStatuses, setLoadedStatuses] = useState<Record<string, ProjectWorkflowStatusDto>>({});
 
     const {currentData: membershipsResponse, isFetching} = useRetrieveMembershipsQuery(
         {workspaceId: workspaceId || ""},
@@ -40,17 +40,17 @@ const WorkspaceWideWorkflowStatusPickerModal: React.FC<WorkspaceWideWorkflowStat
         }
     );
 
-    // An empty or omitted onlyForTeamIds means every team the account belongs to.
-    const teams = useMemo(() => {
-        const activeTeams = membershipsResponse?.data
-            ?.filter((teamMemberDto) => teamMemberDto?.team?.teamState == "ACTIVE")
-            ?.map((teamMemberDto) => teamMemberDto.team)
-            ?.filter((team) => team != null) || [];
-        if (!onlyForTeamIds || onlyForTeamIds.length == 0) {
-            return activeTeams;
+    // An empty or omitted onlyForProjectIds means every project the account belongs to.
+    const projects = useMemo(() => {
+        const activeProjects = membershipsResponse?.data
+            ?.filter((projectMemberDto) => projectMemberDto?.project?.projectState == "ACTIVE")
+            ?.map((projectMemberDto) => projectMemberDto.project)
+            ?.filter((project) => project != null) || [];
+        if (!onlyForProjectIds || onlyForProjectIds.length == 0) {
+            return activeProjects;
         }
-        return activeTeams.filter((team) => onlyForTeamIds.indexOf(team.teamId) != -1);
-    }, [membershipsResponse, onlyForTeamIds]);
+        return activeProjects.filter((project) => onlyForProjectIds.indexOf(project.projectId) != -1);
+    }, [membershipsResponse, onlyForProjectIds]);
 
     useEffect(() => {
         if (initialSelectionIds != null && initialSelectionIds.length != 0) {
@@ -58,15 +58,15 @@ const WorkspaceWideWorkflowStatusPickerModal: React.FC<WorkspaceWideWorkflowStat
         }
     }, [initialSelectionIds]);
 
-    const onStatusesLoaded = useCallback((teamWorkflowStatusList: TeamWorkflowStatusDto[]) => {
+    const onStatusesLoaded = useCallback((projectWorkflowStatusList: ProjectWorkflowStatusDto[]) => {
         setLoadedStatuses((current) => {
-            const missing = teamWorkflowStatusList.filter((status) => current[status.teamWorkflowStatusId] == null);
+            const missing = projectWorkflowStatusList.filter((status) => current[status.projectWorkflowStatusId] == null);
             if (missing.length == 0) {
                 return current;
             }
             const next = {...current};
             missing.forEach((status) => {
-                next[status.teamWorkflowStatusId] = status;
+                next[status.projectWorkflowStatusId] = status;
             });
             return next;
         });
@@ -77,18 +77,18 @@ const WorkspaceWideWorkflowStatusPickerModal: React.FC<WorkspaceWideWorkflowStat
         dispatch(closeWorkspaceWideWorkflowStatusPickerModal());
     };
 
-    const toggleSelected = (teamWorkflowStatusDto: TeamWorkflowStatusDto) => {
-        const teamWorkflowStatusId = teamWorkflowStatusDto.teamWorkflowStatusId;
+    const toggleSelected = (projectWorkflowStatusDto: ProjectWorkflowStatusDto) => {
+        const projectWorkflowStatusId = projectWorkflowStatusDto.projectWorkflowStatusId;
         setSelectedIds((current) =>
-            current.indexOf(teamWorkflowStatusId) != -1
-                ? current.filter((id) => id != teamWorkflowStatusId)
-                : [...current, teamWorkflowStatusId]
+            current.indexOf(projectWorkflowStatusId) != -1
+                ? current.filter((id) => id != projectWorkflowStatusId)
+                : [...current, projectWorkflowStatusId]
         );
     };
 
     const submitPickedAndClose = () => {
         const pickedList = selectedIds
-            .map((teamWorkflowStatusId) => loadedStatuses[teamWorkflowStatusId])
+            .map((projectWorkflowStatusId) => loadedStatuses[projectWorkflowStatusId])
             .filter((status) => status != null);
         onPick?.(pickedList);
         close?.();
@@ -104,10 +104,10 @@ const WorkspaceWideWorkflowStatusPickerModal: React.FC<WorkspaceWideWorkflowStat
             height={"height-medium-or-full"}
         >
             <div className={styles.list}>
-                {teams.map((team) => (
-                    <TeamWorkflowStatusSection
-                        key={`workspace-wide-workflow-status-team-${team.teamId}`}
-                        team={team}
+                {projects.map((project) => (
+                    <ProjectWorkflowStatusSection
+                        key={`workspace-wide-workflow-status-project-${project.projectId}`}
+                        project={project}
                         selectedIds={selectedIds}
                         onToggle={toggleSelected}
                         onStatusesLoaded={onStatusesLoaded}
@@ -116,7 +116,7 @@ const WorkspaceWideWorkflowStatusPickerModal: React.FC<WorkspaceWideWorkflowStat
 
                 <div className={styles.messageContainer}>
                     {isFetching && membershipsResponse == null && <CircularLoading size={17}/>}
-                    {membershipsResponse && teams.length == 0 &&
+                    {membershipsResponse && projects.length == 0 &&
                         <div>{t("workspaceWideWorkflowStatusPickerModalEmptyState")}</div>}
                 </div>
             </div>

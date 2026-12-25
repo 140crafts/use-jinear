@@ -6,13 +6,13 @@ import co.jinear.core.converter.task.TaskTagConverter;
 import co.jinear.core.converter.workspace.WorkspaceActivityConverter;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -44,7 +44,7 @@ import static org.mockito.Mockito.when;
 class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String OLD_STATE = "old-1";
     private static final String NEW_STATE = "new-1";
@@ -102,19 +102,19 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_attach_workspace_and_team_without_group_for_team_activity() {
+    void should_attach_workspace_and_project_without_group_for_project_activity() {
         WorkspaceActivityDto workspaceActivityDto = stubConvertedActivity(WorkspaceActivityType.MEMBER_JOIN);
         workspaceActivityDto.setWorkspaceId(WORKSPACE_ID);
-        workspaceActivityDto.setTeamId(TEAM_ID);
+        workspaceActivityDto.setProjectId(PROJECT_ID);
         WorkspaceDto workspaceDto = new WorkspaceDto();
-        TeamDto teamDto = new TeamDto();
+        ProjectDto projectDto = new ProjectDto();
         when(workspaceRetrieveService.retrieveWorkspaceWithId(WORKSPACE_ID)).thenReturn(workspaceDto);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDto);
 
         WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
 
         assertThat(result.getWorkspaceDto()).isSameAs(workspaceDto);
-        assertThat(result.getTeamDto()).isSameAs(teamDto);
+        assertThat(result.getProjectDto()).isSameAs(projectDto);
         assertThat(result.getGroupId()).isNull();
         assertThat(result.getGroupTitle()).isNull();
         assertThat(result.getGroupLink()).isNull();
@@ -122,13 +122,13 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_skip_workspace_and_team_lookup_when_ids_are_missing() {
+    void should_skip_workspace_and_project_lookup_when_ids_are_missing() {
         stubConvertedActivity(WorkspaceActivityType.MEMBER_JOIN);
 
         WorkspaceActivityDto result = workspaceActivityDetailRetrieveService.retrieveDetailsAndMap(workspaceActivity);
 
         assertThat(result.getWorkspaceDto()).isNull();
-        assertThat(result.getTeamDto()).isNull();
+        assertThat(result.getProjectDto()).isNull();
         verifyNoInteractions(workspaceRetrieveService, projectRetrieveService);
     }
 
@@ -149,7 +149,7 @@ class WorkspaceActivityDetailRetrieveServiceTest extends BaseTest {
     @Test
     void should_attach_old_and_new_workflow_statuses_for_status_change() {
         stubConvertedActivity(WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS);
-        TeamWorkflowStatusDto newStatus = new TeamWorkflowStatusDto();
+        ProjectWorkflowStatusDto newStatus = new ProjectWorkflowStatusDto();
         when(projectWorkflowStatusRetrieveService.retrieveOptional(OLD_STATE)).thenReturn(Optional.empty());
         when(projectWorkflowStatusRetrieveService.retrieveOptional(NEW_STATE)).thenReturn(Optional.of(newStatus));
 

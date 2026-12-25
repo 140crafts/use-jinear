@@ -7,7 +7,7 @@ import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
 import co.jinear.core.model.response.management.AdminAccountListingResponse;
-import co.jinear.core.model.response.team.TeamMembershipsResponse;
+import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.workspace.AccountWorkspacesResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -53,9 +53,9 @@ public class AdminAccountController {
         return adminAccountManager.retrieveWorkspaceMemberships(accountId);
     }
 
-    @GetMapping("/{accountId}/teams")
+    @GetMapping("/{accountId}/projects")
     @ResponseStatus(HttpStatus.OK)
-    public TeamMembershipsResponse retrieveProjectMemberships(@PathVariable String accountId) {
+    public ProjectMembershipsResponse retrieveProjectMemberships(@PathVariable String accountId) {
         return adminAccountManager.retrieveProjectMemberships(accountId);
     }
 }

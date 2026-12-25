@@ -102,17 +102,17 @@ public class WorkspaceActivityCriteriaBuilder {
         }
     }
 
-    public void addProjectId(String teamId, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(teamId)) {
-            Predicate predicate = criteriaBuilder.equal(root.<String>get("teamId"), teamId);
+    public void addProjectId(String projectId, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(projectId)) {
+            Predicate predicate = criteriaBuilder.equal(root.<String>get("projectId"), projectId);
             predicateList.add(predicate);
         }
     }
 
-    public void addProjectIdList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(teamIdList) && !teamIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("teamId"));
-            teamIdList.forEach(in::value);
+    public void addProjectIdList(List<String> projectIdList, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(projectIdList) && !projectIdList.isEmpty()) {
+            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("projectId"));
+            projectIdList.forEach(in::value);
             predicateList.add(in);
         }
     }
@@ -176,11 +176,11 @@ public class WorkspaceActivityCriteriaBuilder {
     }
 
     public Predicate getProjectIdIsNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
-        return criteriaBuilder.isNull(root.<String>get("teamId"));
+        return criteriaBuilder.isNull(root.<String>get("projectId"));
     }
 
     public Predicate getProjectIdIsNotNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
-        return criteriaBuilder.isNotNull(root.<String>get("teamId"));
+        return criteriaBuilder.isNotNull(root.<String>get("projectId"));
     }
 
     public Predicate getTaskIdIsNullPredicate(CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
@@ -191,11 +191,11 @@ public class WorkspaceActivityCriteriaBuilder {
         return criteriaBuilder.isNotNull(root.<String>get("taskId"));
     }
 
-    public Predicate getProjectIdInListPredicate(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
-        if (teamIdList.isEmpty()) {
+    public Predicate getProjectIdInListPredicate(List<String> projectIdList, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
+        if (projectIdList.isEmpty()) {
             return criteriaBuilder.disjunction();
         }
-        return root.<String>get("teamId").in(teamIdList);
+        return root.<String>get("projectId").in(projectIdList);
     }
 
     public Predicate getTypeInDomainsWithActivitiesOfWholeWorkspacePredicate(Root<WorkspaceActivity> root) {

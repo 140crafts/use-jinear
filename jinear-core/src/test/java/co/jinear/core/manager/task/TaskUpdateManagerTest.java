@@ -5,9 +5,9 @@ import co.jinear.core.converter.task.TaskDatesUpdateVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.request.task.TaskAssigneeUpdateRequest;
 import co.jinear.core.model.request.task.TaskCollaboratorUpdateRequest;
@@ -61,7 +61,7 @@ class TaskUpdateManagerTest extends BaseTest {
     private static final String NEW_ASSIGNEE_ID = "assignee-1";
     private static final String COLLABORATOR_ID = "collaborator-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String TOPIC_ID = "topic-1";
     private static final String WORKFLOW_STATUS_ID = "status-1";
@@ -210,7 +210,7 @@ class TaskUpdateManagerTest extends BaseTest {
         updateTaskWorkflowDto.setTaskDto(taskDtoAfterUpdate);
         updateTaskWorkflowDto.setRemindersPassiveId(REMINDERS_PASSIVE_ID);
         givenSessionAndTask(taskDtoBeforeUpdate);
-        givenWorkflowStatusOfTeam(TEAM_ID);
+        givenWorkflowStatusOfProject(PROJECT_ID);
         when(taskUpdateService.updateTaskWorkflow(TASK_ID, WORKFLOW_STATUS_ID)).thenReturn(updateTaskWorkflowDto);
         when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
@@ -239,7 +239,7 @@ class TaskUpdateManagerTest extends BaseTest {
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
         updateTaskWorkflowDto.setTaskDto(taskDtoAfterUpdate);
         givenSessionAndTask(taskDtoBeforeUpdate);
-        givenWorkflowStatusOfTeam(TEAM_ID);
+        givenWorkflowStatusOfProject(PROJECT_ID);
         when(taskUpdateService.updateTaskWorkflow(TASK_ID, WORKFLOW_STATUS_ID)).thenReturn(updateTaskWorkflowDto);
         when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate)).thenReturn(maskedTaskDto);
 
@@ -250,14 +250,14 @@ class TaskUpdateManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_workflow_status_update_when_status_is_in_another_team() {
+    void should_refuse_workflow_status_update_when_status_is_in_another_project() {
         TaskDto taskDto = buildTaskDto();
         givenSessionAndTask(taskDto);
-        givenWorkflowStatusOfTeam("team-2");
+        givenWorkflowStatusOfProject("project-2");
 
         assertThatThrownBy(() -> taskUpdateManager.updateTaskWorkflowStatus(TASK_ID, WORKFLOW_STATUS_ID))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("task.workflow-status.not-in-task-team");
+                .hasMessage("task.workflow-status.not-in-task-project");
 
         verifyNoInteractions(taskUpdateService, taskActivityService, passiveService);
     }
@@ -275,11 +275,11 @@ class TaskUpdateManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_task_topic_when_topic_is_in_task_team() {
+    void should_update_task_topic_when_topic_is_in_task_project() {
         TaskDto taskDtoBeforeUpdate = buildTaskDto();
         TaskDto taskDtoAfterUpdate = buildTaskDto();
         TaskDto maskedTaskDto = buildTaskDto();
-        TopicDto topicDto = buildTopicDto("TEAM-1");
+        TopicDto topicDto = buildTopicDto("PROJECT-1");
         givenSessionAndTask(taskDtoBeforeUpdate);
         when(topicRetrieveService.retrieveOptional(TOPIC_ID)).thenReturn(Optional.of(topicDto));
         when(taskUpdateService.updateTaskTopic(TASK_ID, TOPIC_ID)).thenReturn(taskDtoAfterUpdate);
@@ -302,9 +302,9 @@ class TaskUpdateManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_task_topic_update_when_topic_is_in_another_team() {
+    void should_refuse_task_topic_update_when_topic_is_in_another_project() {
         TaskDto taskDto = buildTaskDto();
-        TopicDto topicDto = buildTopicDto("team-2");
+        TopicDto topicDto = buildTopicDto("project-2");
         givenSessionAndTask(taskDto);
         when(topicRetrieveService.retrieveOptional(TOPIC_ID)).thenReturn(Optional.of(topicDto));
 
@@ -446,7 +446,7 @@ class TaskUpdateManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_task_assignee_after_new_assignee_is_validated_as_workspace_and_team_member() {
+    void should_update_task_assignee_after_new_assignee_is_validated_as_workspace_and_project_member() {
         TaskAssigneeUpdateRequest request = new TaskAssigneeUpdateRequest();
         request.setAssigneeId(NEW_ASSIGNEE_ID);
         TaskDto taskDtoBeforeUpdate = buildTaskDto();
@@ -468,7 +468,7 @@ class TaskUpdateManagerTest extends BaseTest {
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDtoBeforeUpdate);
         inOrder.verify(workspaceValidator).validateHasAccess(NEW_ASSIGNEE_ID, WORKSPACE_ID);
-        inOrder.verify(projectAccessValidator).validateProjectMember(NEW_ASSIGNEE_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectMember(NEW_ASSIGNEE_ID, PROJECT_ID);
         inOrder.verify(taskDatesUpdateVoConverter).map(request, TASK_ID);
         inOrder.verify(taskUpdateService).updateTaskAssignee(taskAssigneeUpdateVo);
         inOrder.verify(taskActivityService).initializeAssigneeUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
@@ -478,12 +478,12 @@ class TaskUpdateManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_assignee_update_before_the_update_when_new_assignee_is_not_team_member() {
+    void should_refuse_assignee_update_before_the_update_when_new_assignee_is_not_project_member() {
         TaskAssigneeUpdateRequest request = new TaskAssigneeUpdateRequest();
         request.setAssigneeId(NEW_ASSIGNEE_ID);
         TaskDto taskDto = buildTaskDto();
         givenSessionAndTask(taskDto);
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectMember(NEW_ASSIGNEE_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectMember(NEW_ASSIGNEE_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> taskUpdateManager.updateTaskAssignee(TASK_ID, request))
                 .isInstanceOf(NoAccessException.class);
@@ -529,7 +529,7 @@ class TaskUpdateManagerTest extends BaseTest {
         inOrder.verify(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDtoForAccessCheck);
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(workspaceValidator).validateAllHasAccess(List.of(COLLABORATOR_ID), WORKSPACE_ID);
-        inOrder.verify(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateAllHasProjectAccess(List.of(COLLABORATOR_ID), PROJECT_ID);
         inOrder.verify(taskCollaboratorService).upsertTaskCollaborators(TASK_ID, List.of(COLLABORATOR_ID));
         inOrder.verify(taskRetrieveService).retrieve(TASK_ID);
         inOrder.verify(taskActivityService).initializeCollaboratorUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
@@ -570,10 +570,10 @@ class TaskUpdateManagerTest extends BaseTest {
         when(taskRetrieveService.retrieve(TASK_ID)).thenReturn(taskDto);
     }
 
-    private void givenWorkflowStatusOfTeam(String teamId) {
-        TeamWorkflowStatusDto workflowStatus = new TeamWorkflowStatusDto();
-        workflowStatus.setTeamWorkflowStatusId(WORKFLOW_STATUS_ID);
-        workflowStatus.setTeamId(teamId);
+    private void givenWorkflowStatusOfProject(String projectId) {
+        ProjectWorkflowStatusDto workflowStatus = new ProjectWorkflowStatusDto();
+        workflowStatus.setProjectWorkflowStatusId(WORKFLOW_STATUS_ID);
+        workflowStatus.setProjectId(projectId);
         when(projectWorkflowStatusRetrieveService.retrieve(WORKFLOW_STATUS_ID)).thenReturn(workflowStatus);
     }
 
@@ -581,14 +581,14 @@ class TaskUpdateManagerTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         return taskDto;
     }
 
-    private TopicDto buildTopicDto(String teamId) {
+    private TopicDto buildTopicDto(String projectId) {
         TopicDto topicDto = new TopicDto();
         topicDto.setTopicId(TOPIC_ID);
-        topicDto.setTeamId(teamId);
+        topicDto.setProjectId(projectId);
         return topicDto;
     }
 

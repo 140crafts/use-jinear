@@ -14,7 +14,7 @@ class TopicDtoConverterTest extends BaseTest {
 
     private static final String TOPIC_ID = "topic-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String OWNER_ID = "account-1";
     private static final String COLOR = "1C7ED6";
     private static final String NAME = "Backend";
@@ -30,7 +30,7 @@ class TopicDtoConverterTest extends BaseTest {
         Topic topic = new Topic();
         topic.setTopicId(TOPIC_ID);
         topic.setWorkspaceId(WORKSPACE_ID);
-        topic.setTeamId(TEAM_ID);
+        topic.setProjectId(PROJECT_ID);
         topic.setOwnerId(OWNER_ID);
         topic.setColor(COLOR);
         topic.setName(NAME);
@@ -43,7 +43,7 @@ class TopicDtoConverterTest extends BaseTest {
 
         assertThat(result.getTopicId()).isEqualTo(TOPIC_ID);
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(result.getOwnerId()).isEqualTo(OWNER_ID);
         assertThat(result.getColor()).isEqualTo(COLOR);
         assertThat(result.getName()).isEqualTo(NAME);

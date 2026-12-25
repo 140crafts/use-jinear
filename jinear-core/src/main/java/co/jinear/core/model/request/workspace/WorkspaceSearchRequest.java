@@ -19,7 +19,7 @@ public class WorkspaceSearchRequest extends BaseRequest {
     @NotBlank
     private String query;
     @Nullable
-    private List<String> teamIdList;
+    private List<String> projectIdList;
     @Nullable
     private List<@NotNull WorkspaceSearchType> types;
 }

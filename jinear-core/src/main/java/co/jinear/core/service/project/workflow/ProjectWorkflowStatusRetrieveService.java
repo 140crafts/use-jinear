@@ -2,8 +2,8 @@ package co.jinear.core.service.project.workflow;
 
 import co.jinear.core.converter.project.ProjectWorkflowStatusConverter;
 import co.jinear.core.exception.NotFoundException;
-import co.jinear.core.model.dto.team.workflow.GroupedTeamWorkflowStatusListDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.workflow.GroupedProjectWorkflowStatusListDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.repository.ProjectWorkflowStatusRepository;
@@ -24,65 +24,65 @@ public class ProjectWorkflowStatusRetrieveService {
     private final ProjectWorkflowStatusRepository projectWorkflowStatusRepository;
     private final ProjectWorkflowStatusConverter projectWorkflowStatusConverter;
 
-    public ProjectWorkflowStatus retrieveEntity(String teamWorkflowStatusId) {
-        log.info("Retrieve project workflow status entity has started. teamWorkflowStatusId: {}", teamWorkflowStatusId);
-        return projectWorkflowStatusRepository.findByTeamWorkflowStatusIdAndPassiveIdIsNull(teamWorkflowStatusId)
+    public ProjectWorkflowStatus retrieveEntity(String projectWorkflowStatusId) {
+        log.info("Retrieve project workflow status entity has started. projectWorkflowStatusId: {}", projectWorkflowStatusId);
+        return projectWorkflowStatusRepository.findByProjectWorkflowStatusIdAndPassiveIdIsNull(projectWorkflowStatusId)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public TeamWorkflowStatusDto retrieve(String teamWorkflowStatusId) {
-        log.info("Retrieve project workflow status has started. teamWorkflowStatusId: {}", teamWorkflowStatusId);
-        return retrieveOptional(teamWorkflowStatusId)
+    public ProjectWorkflowStatusDto retrieve(String projectWorkflowStatusId) {
+        log.info("Retrieve project workflow status has started. projectWorkflowStatusId: {}", projectWorkflowStatusId);
+        return retrieveOptional(projectWorkflowStatusId)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public Optional<TeamWorkflowStatusDto> retrieveOptional(String teamWorkflowStatusId) {
-        log.info("Retrieve project workflow status has started. teamWorkflowStatusId: {}", teamWorkflowStatusId);
-        return projectWorkflowStatusRepository.findByTeamWorkflowStatusIdAndPassiveIdIsNull(teamWorkflowStatusId)
+    public Optional<ProjectWorkflowStatusDto> retrieveOptional(String projectWorkflowStatusId) {
+        log.info("Retrieve project workflow status has started. projectWorkflowStatusId: {}", projectWorkflowStatusId);
+        return projectWorkflowStatusRepository.findByProjectWorkflowStatusIdAndPassiveIdIsNull(projectWorkflowStatusId)
                 .map(projectWorkflowStatusConverter::map);
     }
 
-    public List<TeamWorkflowStatusDto> retrieveAll(String teamId) {
-        log.info("Retrieve all project workflow statuses has started. teamId: {}", teamId);
-        return projectWorkflowStatusRepository.findAllByTeamIdAndPassiveIdIsNullOrderByOrderAsc(teamId).stream()
+    public List<ProjectWorkflowStatusDto> retrieveAll(String projectId) {
+        log.info("Retrieve all project workflow statuses has started. projectId: {}", projectId);
+        return projectWorkflowStatusRepository.findAllByProjectIdAndPassiveIdIsNullOrderByOrderAsc(projectId).stream()
                 .map(projectWorkflowStatusConverter::map)
                 .toList();
     }
 
-    public GroupedTeamWorkflowStatusListDto retrieveAllGrouped(String teamId) {
-        log.info("Retrieve all project workflow grouped statuses has started. teamId: {}", teamId);
-        List<TeamWorkflowStatusDto> teamWorkflowStatusDtos = retrieveAll(teamId);
-        HashMap<ProjectWorkflowStateGroup, List<TeamWorkflowStatusDto>> groupedTeamWorkflowStatuses = new HashMap<>();
-        teamWorkflowStatusDtos.stream().forEach(teamWorkflowStatusDto -> {
-            List<TeamWorkflowStatusDto> list = groupedTeamWorkflowStatuses.getOrDefault(teamWorkflowStatusDto.getWorkflowStateGroup(), new ArrayList<>());
-            list.add(teamWorkflowStatusDto);
-            groupedTeamWorkflowStatuses.put(teamWorkflowStatusDto.getWorkflowStateGroup(), list);
+    public GroupedProjectWorkflowStatusListDto retrieveAllGrouped(String projectId) {
+        log.info("Retrieve all project workflow grouped statuses has started. projectId: {}", projectId);
+        List<ProjectWorkflowStatusDto> projectWorkflowStatusDtos = retrieveAll(projectId);
+        HashMap<ProjectWorkflowStateGroup, List<ProjectWorkflowStatusDto>> groupedProjectWorkflowStatuses = new HashMap<>();
+        projectWorkflowStatusDtos.stream().forEach(projectWorkflowStatusDto -> {
+            List<ProjectWorkflowStatusDto> list = groupedProjectWorkflowStatuses.getOrDefault(projectWorkflowStatusDto.getWorkflowStateGroup(), new ArrayList<>());
+            list.add(projectWorkflowStatusDto);
+            groupedProjectWorkflowStatuses.put(projectWorkflowStatusDto.getWorkflowStateGroup(), list);
         });
-        GroupedTeamWorkflowStatusListDto groupedTeamWorkflowStatusListDto = new GroupedTeamWorkflowStatusListDto();
-        groupedTeamWorkflowStatusListDto.setGroupedTeamWorkflowStatuses(groupedTeamWorkflowStatuses);
-        return groupedTeamWorkflowStatusListDto;
+        GroupedProjectWorkflowStatusListDto groupedProjectWorkflowStatusListDto = new GroupedProjectWorkflowStatusListDto();
+        groupedProjectWorkflowStatusListDto.setGroupedProjectWorkflowStatuses(groupedProjectWorkflowStatuses);
+        return groupedProjectWorkflowStatusListDto;
     }
 
-    public List<ProjectWorkflowStatus> retrieveAllFromSameStateGroup(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
-        log.info("Retrieve all from same state group project workflow statuses has started. workspaceId: {}, teamId: {}, workflowStateGroup: {}", workspaceId, teamId, workflowStateGroup);
-        return projectWorkflowStatusRepository.findAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderAsc(workspaceId, teamId, workflowStateGroup);
+    public List<ProjectWorkflowStatus> retrieveAllFromSameStateGroup(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
+        log.info("Retrieve all from same state group project workflow statuses has started. workspaceId: {}, projectId: {}, workflowStateGroup: {}", workspaceId, projectId, workflowStateGroup);
+        return projectWorkflowStatusRepository.findAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderAsc(workspaceId, projectId, workflowStateGroup);
     }
 
-    public TeamWorkflowStatusDto retrieveFirstFromGroup(String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
-        log.info("Retrieve first from group has started. teamId: {}, workflowStateGroup: {}", teamId, workflowStateGroup);
-        return projectWorkflowStatusRepository.findFirstByTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(teamId, workflowStateGroup)
+    public ProjectWorkflowStatusDto retrieveFirstFromGroup(String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
+        log.info("Retrieve first from group has started. projectId: {}, workflowStateGroup: {}", projectId, workflowStateGroup);
+        return projectWorkflowStatusRepository.findFirstByProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(projectId, workflowStateGroup)
                 .map(projectWorkflowStatusConverter::map)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public int retrieveNextAvailableOrderNo(String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
-        return projectWorkflowStatusRepository.findFirstByTeamIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(teamId, workflowStateGroup)
+    public int retrieveNextAvailableOrderNo(String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
+        return projectWorkflowStatusRepository.findFirstByProjectIdAndWorkflowStateGroupAndPassiveIdIsNullOrderByOrderDesc(projectId, workflowStateGroup)
                 .map(ProjectWorkflowStatus::getOrder)
                 .map(order -> order + 1)
                 .orElse(0);
     }
 
-    public long projectWorkflowStatusStateGroupCount(String workspaceId, String teamId, ProjectWorkflowStateGroup workflowStateGroup) {
-        return projectWorkflowStatusRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStateGroupAndPassiveIdIsNull(workspaceId, teamId, workflowStateGroup);
+    public long projectWorkflowStatusStateGroupCount(String workspaceId, String projectId, ProjectWorkflowStateGroup workflowStateGroup) {
+        return projectWorkflowStatusRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStateGroupAndPassiveIdIsNull(workspaceId, projectId, workflowStateGroup);
     }
 }

@@ -10,8 +10,8 @@ import java.util.List;
 @Setter
 public class McpListActivityInput extends McpWorkspaceScopedInput {
 
-    @McpField("Restrict to these teams, from list_teams. Leave out for every team the account can see.")
-    private List<String> teamIds;
+    @McpField("Restrict to these projects, from list_projects. Leave out for every project the account can see.")
+    private List<String> projectIds;
 
     @McpField("Restrict to these tasks.")
     private List<String> taskIds;

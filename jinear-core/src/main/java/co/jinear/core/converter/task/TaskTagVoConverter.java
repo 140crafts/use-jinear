@@ -1,7 +1,7 @@
 package co.jinear.core.converter.task;
 
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.vo.task.TaskTagVo;
 import org.springframework.stereotype.Component;
 
@@ -17,35 +17,35 @@ public class TaskTagVoConverter {
 
     private static final String TAG_SEPARATOR = "-";
 
-    public List<TaskTagVo> convert(List<String> taskTags, List<TeamMemberDto> memberships) {
+    public List<TaskTagVo> convert(List<String> taskTags, List<ProjectMemberDto> memberships) {
         return Optional.ofNullable(taskTags)
                 .filter(Predicate.not(List::isEmpty))
                 .map(tags -> mapTaskTags(tags, memberships))
                 .orElse(null);
     }
 
-    private List<TaskTagVo> mapTaskTags(List<String> taskTags, List<TeamMemberDto> memberships) {
-        Map<String, String> teamIdsByTag = mapProjectIdsByTag(memberships);
+    private List<TaskTagVo> mapTaskTags(List<String> taskTags, List<ProjectMemberDto> memberships) {
+        Map<String, String> projectIdsByTag = mapProjectIdsByTag(memberships);
         return taskTags.stream()
                 .map(this::normalize)
                 .distinct()
-                .map(taskTag -> mapTaskTag(taskTag, teamIdsByTag))
+                .map(taskTag -> mapTaskTag(taskTag, projectIdsByTag))
                 .flatMap(Optional::stream)
                 .toList();
     }
 
-    private Map<String, String> mapProjectIdsByTag(List<TeamMemberDto> memberships) {
+    private Map<String, String> mapProjectIdsByTag(List<ProjectMemberDto> memberships) {
         return memberships.stream()
-                .map(TeamMemberDto::getTeam)
-                .collect(Collectors.toMap(TeamDto::getTag, TeamDto::getTeamId, this::keepFirst));
+                .map(ProjectMemberDto::getProject)
+                .collect(Collectors.toMap(ProjectDto::getTag, ProjectDto::getProjectId, this::keepFirst));
     }
 
-    private Optional<TaskTagVo> mapTaskTag(String taskTag, Map<String, String> teamIdsByTag) {
+    private Optional<TaskTagVo> mapTaskTag(String taskTag, Map<String, String> projectIdsByTag) {
         int separatorIndex = taskTag.lastIndexOf(TAG_SEPARATOR);
-        String teamTag = taskTag.substring(0, separatorIndex);
-        Integer teamTagNo = Integer.valueOf(taskTag.substring(separatorIndex + 1));
-        return Optional.ofNullable(teamIdsByTag.get(teamTag))
-                .map(teamId -> new TaskTagVo(teamId, teamTagNo));
+        String projectTag = taskTag.substring(0, separatorIndex);
+        Integer projectTagNo = Integer.valueOf(taskTag.substring(separatorIndex + 1));
+        return Optional.ofNullable(projectIdsByTag.get(projectTag))
+                .map(projectId -> new TaskTagVo(projectId, projectTagNo));
     }
 
     private String normalize(String taskTag) {

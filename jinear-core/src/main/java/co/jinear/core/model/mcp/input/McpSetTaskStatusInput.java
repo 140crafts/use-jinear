@@ -14,7 +14,7 @@ public class McpSetTaskStatusInput {
     private String taskId;
 
     @NotBlank
-    @McpField(value = "Status id, from list_workflow_statuses for the task's team.",
+    @McpField(value = "Status id, from list_workflow_statuses for the task's project.",
             hint = "Call list_workflow_statuses to find it.")
     private String workflowStatusId;
 }

@@ -1,7 +1,7 @@
 package co.jinear.core.converter.workspace;
 
 import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.request.workspace.WorkspaceActivityFilterRequest;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import org.mapstruct.Mapper;
@@ -16,7 +16,7 @@ public abstract class WorkspaceActivityFilterRequestConverter {
     @Autowired
     protected ProjectMembershipProjectVisibilityTypeMapConverter projectMembershipProjectVisibilityTypeMapConverter;
 
-    @Mapping(target = "teamMemberMap", expression = "java(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships))")
-    public abstract WorkspaceActivityFilterVo convert(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, List<TeamMemberDto> memberships);
+    @Mapping(target = "projectMemberMap", expression = "java(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships))")
+    public abstract WorkspaceActivityFilterVo convert(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, List<ProjectMemberDto> memberships);
 
 }

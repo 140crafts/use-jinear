@@ -31,11 +31,11 @@ class TaskControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
     private static final String WORKSPACE_USERNAME = "jinear-it";
-    private static final String TEAM_ID = "it-team";
-    private static final String HIDDEN_TEAM_ID = "it-task-team-hidden";
-    private static final String PRIVATE_TEAM_ID = "it-task-team-private";
+    private static final String PROJECT_ID = "it-project";
+    private static final String HIDDEN_PROJECT_ID = "it-task-project-hidden";
+    private static final String PRIVATE_PROJECT_ID = "it-task-project-private";
     private static final String TOPIC_ID = "it-task-topic";
-    private static final String TOPIC_OF_PRIVATE_TEAM_ID = "it-task-topic-private";
+    private static final String TOPIC_OF_PRIVATE_PROJECT_ID = "it-task-topic-private";
     private static final String FIRST_TASK_ID = "it-task-first";
     private static final String HIDDEN_CHILD_TASK_ID = "it-task-hidden-child";
     private static final String BACKLOG_STATUS_ID = "it-status-backlog";
@@ -49,12 +49,12 @@ class TaskControllerIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_initialize_task_with_next_team_and_topic_tag_numbers_when_account_is_team_member() {
+    void should_initialize_task_with_next_project_and_topic_tag_numbers_when_account_is_project_member() {
         ZonedDateTime assignedDate = ZonedDateTime.parse("2026-12-10T09:00:00Z");
         ZonedDateTime dueDate = ZonedDateTime.parse("2026-12-12T17:00:00Z");
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTopicId(TOPIC_ID);
         request.setTitle("Prepare the demo");
         request.setDescription("<p>Show the board</p>");
@@ -77,8 +77,8 @@ class TaskControllerIT extends BaseIT {
         assertThat(taskDto.getTaskId()).isNotBlank();
         assertThat(taskDto.getTitle()).isEqualTo("Prepare the demo");
         assertThat(taskDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(taskDto.getTeamId()).isEqualTo(TEAM_ID);
-        assertThat(taskDto.getTeamTagNo()).isEqualTo(6);
+        assertThat(taskDto.getProjectId()).isEqualTo(PROJECT_ID);
+        assertThat(taskDto.getProjectTagNo()).isEqualTo(6);
         assertThat(taskDto.getTopicId()).isEqualTo(TOPIC_ID);
         assertThat(taskDto.getTopicTagNo()).isEqualTo(2);
         assertThat(taskDto.getOwnerId()).isEqualTo(MEMBER_ACCOUNT_ID);
@@ -102,7 +102,7 @@ class TaskControllerIT extends BaseIT {
     void should_initialize_subtask_related_to_its_parent() {
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Collect the commits");
         request.setSubTaskOf(FIRST_TASK_ID);
 
@@ -133,7 +133,7 @@ class TaskControllerIT extends BaseIT {
 
     @Test
     void should_refuse_task_initialization_when_account_is_not_in_workspace() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        TaskInitializeRequest request = buildTaskInitializeRequest(PROJECT_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TASK_BASE_URL)
@@ -149,8 +149,8 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_initialization_when_account_is_not_in_team() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(PRIVATE_TEAM_ID);
+    void should_refuse_task_initialization_when_account_is_not_in_project() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(PRIVATE_PROJECT_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TASK_BASE_URL)
@@ -167,7 +167,7 @@ class TaskControllerIT extends BaseIT {
 
     @Test
     void should_refuse_task_initialization_without_session() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        TaskInitializeRequest request = buildTaskInitializeRequest(PROJECT_ID);
 
         EntityExchangeResult<Void> result = restTestClient.post()
                 .uri(TASK_BASE_URL)
@@ -182,7 +182,7 @@ class TaskControllerIT extends BaseIT {
 
     @Test
     void should_refuse_task_initialization_when_title_is_blank() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        TaskInitializeRequest request = buildTaskInitializeRequest(PROJECT_ID);
         request.setTitle(" ");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -198,7 +198,7 @@ class TaskControllerIT extends BaseIT {
 
     @Test
     void should_refuse_task_initialization_when_assigned_date_is_after_due_date() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        TaskInitializeRequest request = buildTaskInitializeRequest(PROJECT_ID);
         request.setAssignedDate(ZonedDateTime.parse("2026-12-12T09:00:00Z"));
         request.setDueDate(ZonedDateTime.parse("2026-12-10T09:00:00Z"));
 
@@ -217,7 +217,7 @@ class TaskControllerIT extends BaseIT {
 
     @Test
     void should_refuse_subtask_initialization_when_parent_is_hidden_from_account() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(HIDDEN_TEAM_ID);
+        TaskInitializeRequest request = buildTaskInitializeRequest(HIDDEN_PROJECT_ID);
         request.setSubTaskOf(HIDDEN_CHILD_TASK_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -234,9 +234,9 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_initialization_when_topic_is_in_another_team() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
-        request.setTopicId(TOPIC_OF_PRIVATE_TEAM_ID);
+    void should_refuse_task_initialization_when_topic_is_in_another_project() {
+        TaskInitializeRequest request = buildTaskInitializeRequest(PROJECT_ID);
+        request.setTopicId(TOPIC_OF_PRIVATE_PROJECT_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TASK_BASE_URL)
@@ -253,7 +253,7 @@ class TaskControllerIT extends BaseIT {
 
     @Test
     void should_refuse_task_initialization_when_assignee_is_not_in_workspace() {
-        TaskInitializeRequest request = buildTaskInitializeRequest(TEAM_ID);
+        TaskInitializeRequest request = buildTaskInitializeRequest(PROJECT_ID);
         request.setAssignedTo(OUTSIDER_ACCOUNT_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -270,7 +270,7 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_retrieve_task_by_workspace_name_and_team_tag() {
+    void should_retrieve_task_by_workspace_name_and_project_tag() {
         EntityExchangeResult<TaskResponse> result = restTestClient.get()
                 .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "jit-1")
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -282,7 +282,7 @@ class TaskControllerIT extends BaseIT {
         TaskDto taskDto = result.getResponseBody().getTaskDto();
         assertThat(taskDto.getTaskId()).isEqualTo(FIRST_TASK_ID);
         assertThat(taskDto.getTitle()).isEqualTo("Write release notes");
-        assertThat(taskDto.getTeamTagNo()).isEqualTo(1);
+        assertThat(taskDto.getProjectTagNo()).isEqualTo(1);
         assertThat(taskDto.getTopicId()).isEqualTo(TOPIC_ID);
         assertThat(taskDto.getTopic().getTag()).isEqualTo("api");
         assertThat(taskDto.getOwnerId()).isEqualTo(OWNER_ACCOUNT_ID);
@@ -328,7 +328,7 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_mask_related_task_that_is_hidden_from_team_member() {
+    void should_mask_related_task_that_is_hidden_from_project_member() {
         EntityExchangeResult<TaskResponse> result = restTestClient.get()
                 .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-1")
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -350,7 +350,7 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_show_related_task_to_team_admin() {
+    void should_show_related_task_to_project_admin() {
         EntityExchangeResult<TaskResponse> result = restTestClient.get()
                 .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-1")
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
@@ -368,7 +368,7 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_retrieval_when_task_is_hidden_from_team_member() {
+    void should_refuse_task_retrieval_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "hid-2")
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -381,7 +381,7 @@ class TaskControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_retrieval_when_account_is_not_in_team() {
+    void should_refuse_task_retrieval_when_account_is_not_in_project() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(TASK_BY_TAG_URL, WORKSPACE_USERNAME, "prv-1")
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -431,10 +431,10 @@ class TaskControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
-    private TaskInitializeRequest buildTaskInitializeRequest(String teamId) {
+    private TaskInitializeRequest buildTaskInitializeRequest(String projectId) {
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(teamId);
+        request.setProjectId(projectId);
         request.setTitle("Plan the sprint");
         return request;
     }
@@ -445,6 +445,6 @@ class TaskControllerIT extends BaseIT {
 
     private void insertTaskCreatedActivityOfFirstTaskPerformedInSession(String provider, String clientName) {
         jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-task-session', ?, ?, ?, CURRENT_TIMESTAMP)", OWNER_ACCOUNT_ID, provider, clientName);
-        jdbcTemplate.update("INSERT INTO workspace_activity (workspace_activity_id, workspace_id, project_id, task_id, activity_type, performed_by, performed_by_session_id, idate) VALUES ('it-task-activity-created', ?, ?, ?, 'TASK_INITIALIZED', ?, 'it-task-session', CURRENT_TIMESTAMP)", WORKSPACE_ID, TEAM_ID, FIRST_TASK_ID, OWNER_ACCOUNT_ID);
+        jdbcTemplate.update("INSERT INTO workspace_activity (workspace_activity_id, workspace_id, project_id, task_id, activity_type, performed_by, performed_by_session_id, idate) VALUES ('it-task-activity-created', ?, ?, ?, 'TASK_INITIALIZED', ?, 'it-task-session', CURRENT_TIMESTAMP)", WORKSPACE_ID, PROJECT_ID, FIRST_TASK_ID, OWNER_ACCOUNT_ID);
     }
 }

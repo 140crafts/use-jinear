@@ -2,8 +2,8 @@ package co.jinear.core.service.workspace;
 
 import co.jinear.core.converter.workspace.WorkspaceDisplayPreferenceConverter;
 import co.jinear.core.exception.NotFoundException;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceDisplayPreference;
@@ -61,13 +61,13 @@ public class WorkspaceDisplayPreferenceService {
         log.info("Account preferred workspace has been set.");
     }
 
-    public WorkspaceDisplayPreferenceDto setAccountPreferredProjectId(String accountId, String teamId) {
-        log.info("Set account preferred teamId has started. accountId: {}, teamId: {}", accountId, teamId);
+    public WorkspaceDisplayPreferenceDto setAccountPreferredProjectId(String accountId, String projectId) {
+        log.info("Set account preferred projectId has started. accountId: {}, projectId: {}", accountId, projectId);
         WorkspaceDisplayPreference workspaceDisplayPreference = retrieveEntityByAccountId(accountId)
                 .orElseThrow(NotFoundException::new);
-        TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-        workspaceDisplayPreference.setPreferredWorkspaceId(teamDto.getWorkspaceId());
-        workspaceDisplayPreference.setPreferredTeamId(teamId);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        workspaceDisplayPreference.setPreferredWorkspaceId(projectDto.getWorkspaceId());
+        workspaceDisplayPreference.setPreferredProjectId(projectId);
         WorkspaceDisplayPreference saved = workspaceDisplayPreferenceRepository.save(workspaceDisplayPreference);
         log.info("Account preferred project and workspace has been set.");
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceConverter.map(saved);
@@ -91,8 +91,8 @@ public class WorkspaceDisplayPreferenceService {
             projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(workspaceDisplayPreference.getAccountId(), workspaceId)
                     .stream()
                     .findFirst()
-                    .map(TeamMemberDto::getTeamId)
-                    .ifPresent(workspaceDisplayPreference::setPreferredTeamId);
+                    .map(ProjectMemberDto::getProjectId)
+                    .ifPresent(workspaceDisplayPreference::setPreferredProjectId);
         }
     }
 
@@ -103,9 +103,9 @@ public class WorkspaceDisplayPreferenceService {
     }
 
     private WorkspaceDisplayPreferenceDto retrieveAndSetProjectMemberRole(WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto) {
-        projectMemberRetrieveService.retrieveOptional(workspaceDisplayPreferenceDto.getAccountId(), workspaceDisplayPreferenceDto.getPreferredTeamId())
-                .map(TeamMemberDto::getRole)
-                .ifPresent(workspaceDisplayPreferenceDto::setTeamRole);
+        projectMemberRetrieveService.retrieveOptional(workspaceDisplayPreferenceDto.getAccountId(), workspaceDisplayPreferenceDto.getPreferredProjectId())
+                .map(ProjectMemberDto::getRole)
+                .ifPresent(workspaceDisplayPreferenceDto::setProjectRole);
         return workspaceDisplayPreferenceDto;
     }
 

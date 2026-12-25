@@ -1,4 +1,4 @@
 package co.jinear.core.model.mcp.input;
 
-public class McpListWorkflowStatusesInput extends McpTeamScopedInput {
+public class McpListWorkflowStatusesInput extends McpProjectScopedInput {
 }

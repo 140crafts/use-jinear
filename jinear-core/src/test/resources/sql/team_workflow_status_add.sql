@@ -1,1 +1,0 @@
-INSERT INTO project_workflow_status (project_workflow_status_id, project_id, workspace_id, name, workflow_state_group, "order", idate) VALUES ('it-status-in-review', 'it-team', 'it-workspace', 'In Review', 'STARTED', 1, CURRENT_TIMESTAMP);

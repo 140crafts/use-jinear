@@ -30,7 +30,7 @@ class TaskRelationInitializeServiceTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String RELATED_TASK_ID = "task-2";
     private static final String RELATION_ID = "relation-1";
@@ -83,7 +83,7 @@ class TaskRelationInitializeServiceTest extends BaseTest {
         assertThat(activities).allSatisfy(activity -> {
             assertThat(activity.getType()).isEqualTo(WorkspaceActivityType.RELATION_INITIALIZED);
             assertThat(activity.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-            assertThat(activity.getTeamId()).isEqualTo(TEAM_ID);
+            assertThat(activity.getProjectId()).isEqualTo(PROJECT_ID);
             assertThat(activity.getPerformedBy()).isEqualTo(ACCOUNT_ID);
             assertThat(activity.getPerformedBySessionId()).isEqualTo(SESSION_ID);
             assertThat(activity.getRelatedObjectId()).isEqualTo(RELATION_ID);
@@ -108,7 +108,7 @@ class TaskRelationInitializeServiceTest extends BaseTest {
         taskRelationInitializeVo.setRelatedTaskId(RELATED_TASK_ID);
         taskRelationInitializeVo.setRelation(TaskRelationType.SUBTASK);
         taskRelationInitializeVo.setWorkspaceId(WORKSPACE_ID);
-        taskRelationInitializeVo.setTeamId(TEAM_ID);
+        taskRelationInitializeVo.setProjectId(PROJECT_ID);
         taskRelationInitializeVo.setPerformedBy(ACCOUNT_ID);
         taskRelationInitializeVo.setPerformedBySessionId(SESSION_ID);
         return taskRelationInitializeVo;

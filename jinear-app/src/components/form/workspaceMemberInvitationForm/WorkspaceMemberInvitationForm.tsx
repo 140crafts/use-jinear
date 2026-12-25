@@ -1,7 +1,7 @@
 import Button, {ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import type {WorkspaceMemberInviteRequest} from "@/model/be/jinear-core";
-import {useRetrieveWorkspaceTeamsQuery} from "@/store/api/teamApi";
+import {useRetrieveWorkspaceProjectsQuery} from "@/store/api/projectApi";
 import {useInviteWorkspaceMutation} from "@/store/api/workspaceMemberInvitationApi";
 import {popUpgradeWorkspacePlanModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
@@ -22,7 +22,7 @@ const logger = Logger("WorkspaceMemberInvitationForm");
 interface IWorkspaceMemberInviteForm {
     email: string;
     workspaceId: string;
-    initialTeamId: string;
+    initialProjectId: string;
     isGuest: boolean;
 }
 
@@ -40,11 +40,11 @@ const WorkspaceMemberInvitationForm: React.FC<WorkspaceMemberInvitationFormProps
     const forRole: ASSIGNABLE_WORKSPACE_ROLE_TYPES = watch("forRole");
 
     const {
-        data: teamsResponse,
-        isSuccess: isTeamsResponseSuccess,
-        isError: isTeamsResponseError,
-        isLoading: isTeamsResponseLoading,
-    } = useRetrieveWorkspaceTeamsQuery(workspaceId);
+        data: projectsResponse,
+        isSuccess: isProjectsResponseSuccess,
+        isError: isProjectsResponseError,
+        isLoading: isProjectsResponseLoading,
+    } = useRetrieveWorkspaceProjectsQuery(workspaceId);
 
     const [
         inviteWorkspace,
@@ -82,7 +82,7 @@ const WorkspaceMemberInvitationForm: React.FC<WorkspaceMemberInvitationFormProps
 
     return (
         <div className={styles.container}>
-            {isTeamsResponseLoading ? (
+            {isProjectsResponseLoading ? (
                 <CircularLoading/>
             ) : (
                 <form
@@ -118,18 +118,18 @@ const WorkspaceMemberInvitationForm: React.FC<WorkspaceMemberInvitationFormProps
                     </div>
 
                     <div>
-                        <label className={styles.label} htmlFor={"new-member-initial-team"}>
-                            {t("workspaceMemberInvititationFormInitialTeam")}
-                            <select id="new-member-initial-team" {...register("initialTeamId")}>
-                                {teamsResponse?.data.map((team) => (
-                                    <option key={`new-member-initial-team-${team.teamId}`} value={team.teamId}>
-                                        {team.name}
+                        <label className={styles.label} htmlFor={"new-member-initial-project"}>
+                            {t("workspaceMemberInvititationFormInitialProject")}
+                            <select id="new-member-initial-project" {...register("initialProjectId")}>
+                                {projectsResponse?.data.map((project) => (
+                                    <option key={`new-member-initial-project-${project.projectId}`} value={project.projectId}>
+                                        {project.name}
                                     </option>
                                 ))}
                             </select>
                         </label>
                         <div className="spacer-h-1"/>
-                        <div className={styles.inputSubtext}>{t("workspaceMemberInvititationFormInitialTeamText")}</div>
+                        <div className={styles.inputSubtext}>{t("workspaceMemberInvititationFormInitialProjectText")}</div>
                     </div>
 
                     <div className="spacer-h-4"/>

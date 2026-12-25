@@ -5,12 +5,12 @@ import {
     useSetQueryState,
     useSetQueryStateMultiple
 } from "@/hooks/useQueryState";
-import type {TeamWorkflowStateGroup} from "@/model/be/jinear-core";
-import {useRetrieveAllFromTeamQuery} from "@/store/api/teamWorkflowStatusApi";
+import type {ProjectWorkflowStateGroup} from "@/model/be/jinear-core";
+import {useRetrieveAllFromProjectQuery} from "@/store/api/projectWorkflowStatusApi";
 import {endOfMonth, endOfWeek, isSameDay, startOfMonth, startOfToday, startOfWeek} from "date-fns";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
-import {useListsTasksOfMultipleTeams, useTeam} from "../context/TaskListFilterBarContext";
+import {useListsTasksOfMultipleProjects, useProject} from "../context/TaskListFilterBarContext";
 import styles from "./QuickFilterBar.module.css";
 import Logger from "@/util/logger";
 import cn from "classnames";
@@ -26,19 +26,19 @@ const logger = Logger("QuickFilterBar");
 
 const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
     const {t} = useTranslation();
-    const team = useTeam();
-    const listsTasksOfMultipleTeams = useListsTasksOfMultipleTeams();
+    const project = useProject();
+    const listsTasksOfMultipleProjects = useListsTasksOfMultipleProjects();
     const setQueryState = useSetQueryState();
     const setQueryStateMultiple = useSetQueryStateMultiple();
-    const {data: teamWorkflowStatusListResponse, isFetching} = useRetrieveAllFromTeamQuery(
-        {teamId: team?.teamId || ""},
-        {skip: team == null || listsTasksOfMultipleTeams}
+    const {data: projectWorkflowStatusListResponse, isFetching} = useRetrieveAllFromProjectQuery(
+        {projectId: project?.projectId || ""},
+        {skip: project == null || listsTasksOfMultipleProjects}
     );
 
-    const statusFilterQueryStateKey = listsTasksOfMultipleTeams ? "workflowStateGroups" : "workflowStatusIdList";
-    const statusIdsOrGroupsToFilter = (groups: TeamWorkflowStateGroup[]): string[] => listsTasksOfMultipleTeams ?
+    const statusFilterQueryStateKey = listsTasksOfMultipleProjects ? "workflowStateGroups" : "workflowStatusIdList";
+    const statusIdsOrGroupsToFilter = (groups: ProjectWorkflowStateGroup[]): string[] => listsTasksOfMultipleProjects ?
         groups :
-        groups.flatMap((group) => (teamWorkflowStatusListResponse?.data.groupedTeamWorkflowStatuses[group] || []).map((tws) => tws.teamWorkflowStatusId));
+        groups.flatMap((group) => (projectWorkflowStatusListResponse?.data.groupedProjectWorkflowStatuses[group] || []).map((tws) => tws.projectWorkflowStatusId));
 
     const activeStatusIdsOrGroups = statusIdsOrGroupsToFilter(["NOT_STARTED", "STARTED"]);
     const undoneStatusIdsOrGroups = statusIdsOrGroupsToFilter(["BACKLOG", "NOT_STARTED", "STARTED"]);
@@ -46,8 +46,8 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
     const archivedStatusIdsOrGroups = statusIdsOrGroupsToFilter(["COMPLETED", "CANCELLED"]);
 
     const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser);
-    const workflowStateGroups = useQueryState<TeamWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
-    const selectedStatusIdsOrGroups = listsTasksOfMultipleTeams ? workflowStateGroups : workflowStatusIdList;
+    const workflowStateGroups = useQueryState<ProjectWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
+    const selectedStatusIdsOrGroups = listsTasksOfMultipleProjects ? workflowStateGroups : workflowStatusIdList;
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
     const currentAccountId = useTypedSelector(selectCurrentAccountId);
     const timespanStart = useQueryState<Date>("timespanStart", queryStateIsoDateParser);
@@ -74,10 +74,10 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
     });
 
     const resetState = () => {
-        const teamIdListResetIfMultipleTeams: [string, undefined][] = listsTasksOfMultipleTeams ? [["teamIdList", undefined]] : [];
+        const projectIdListResetIfMultipleProjects: [string, undefined][] = listsTasksOfMultipleProjects ? [["projectIdList", undefined]] : [];
         setQueryStateMultiple(
             new Map([
-                ...teamIdListResetIfMultipleTeams,
+                ...projectIdListResetIfMultipleProjects,
                 ["page", undefined],
                 ["topicIds", undefined],
                 ["ownerIds", undefined],
@@ -212,7 +212,7 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
             >
                 {t("quickFilterBarArchived")}
             </Button>
-            {listsTasksOfMultipleTeams && currentAccountId && (
+            {listsTasksOfMultipleProjects && currentAccountId && (
                 <Button
                     className={cn(styles.button, isAssignedToMeSelected && styles.selected)}
                     heightVariant={ButtonHeight.short}

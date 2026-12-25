@@ -18,8 +18,8 @@ public interface TaskFtsSearchRepository extends JpaRepository<TaskFts, String> 
             where fts @@ jinear_fts_prefix_query(:q)
               and ft.workspace_id = :workspaceId
               and (
-                    ft.project_id in :visibleToAllTeamIds or
-                    ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.project_id in :ownerOrAssigneeTeamIds)
+                    ft.project_id in :visibleToAllProjectIds or
+                    ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.project_id in :ownerOrAssigneeProjectIds)
                   )
               and passive_id is null
             order by search_ranking desc
@@ -30,16 +30,16 @@ public interface TaskFtsSearchRepository extends JpaRepository<TaskFts, String> 
                     where fts @@ jinear_fts_prefix_query(:q)
                       and ft.workspace_id = :workspaceId
                       and (
-                            ft.project_id in :visibleToAllTeamIds or
-                            ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.project_id in :ownerOrAssigneeTeamIds)
+                            ft.project_id in :visibleToAllProjectIds or
+                            ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.project_id in :ownerOrAssigneeProjectIds)
                           )
                       and passive_id is null
                     """,
             nativeQuery = true)
     Page<TaskFts> search(@Param("q") String query,
                          @Param("workspaceId") String workspaceId,
-                         @Param("visibleToAllTeamIds") List<String> visibleToAllTeamIds,
-                         @Param("ownerOrAssigneeTeamIds") List<String> ownerOrAssigneeTeamIds,
+                         @Param("visibleToAllProjectIds") List<String> visibleToAllProjectIds,
+                         @Param("ownerOrAssigneeProjectIds") List<String> ownerOrAssigneeProjectIds,
                          @Param("assignedTo") String assignedTo,
                          @Param("ownerId") String ownerId,
                          Pageable pageable);

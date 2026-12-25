@@ -1,9 +1,9 @@
 package co.jinear.core.service.task;
 
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.validator.task.TaskProjectVisibilityTypeAccessValidator;
@@ -29,109 +29,109 @@ public class TaskProjectVisibilityMaskService {
 
     public TaskDto maskRelationsHiddenFromAccount(String accountId, TaskDto taskDto) {
         log.info("Mask relations hidden from account has started. accountId: {}, taskId: {}", accountId, taskDto.getTaskId());
-        List<TeamMemberDto> teamMembershipOfAccountOrEmptyList = projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getTeamId(), accountId)
+        List<ProjectMemberDto> projectMembershipOfAccountOrEmptyList = projectMemberRetrieveService.retrieveMembership(taskDto.getWorkspaceId(), taskDto.getProjectId(), accountId)
                 .stream()
                 .toList();
-        maskRelationsHiddenFromProjectMembershipsInEachTask(accountId, teamMembershipOfAccountOrEmptyList, List.of(taskDto));
+        maskRelationsHiddenFromProjectMembershipsInEachTask(accountId, projectMembershipOfAccountOrEmptyList, List.of(taskDto));
         return taskDto;
     }
 
-    public List<TaskDto> maskRelationsHiddenFromAccountInEachTask(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<TaskDto> taskDtos) {
+    public List<TaskDto> maskRelationsHiddenFromAccountInEachTask(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, List<TaskDto> taskDtos) {
         log.info("Mask relations hidden from account in each task has started. accountId: {}, taskCount: {}", accountId, taskDtos.size());
-        maskRelationsHiddenFromProjectMembershipsInEachTask(accountId, teamMembershipsOfAccount, taskDtos);
+        maskRelationsHiddenFromProjectMembershipsInEachTask(accountId, projectMembershipsOfAccount, taskDtos);
         return taskDtos;
     }
 
     public List<TaskDto> maskRelationsHiddenFromAccountInEachTask(String accountId, List<TaskDto> taskDtos) {
         log.info("Mask relations hidden from account in each task with the memberships retrieved has started. accountId: {}, taskCount: {}", accountId, taskDtos.size());
-        List<TeamMemberDto> teamMembershipsOfAccountInTeamsOfTasks = retrieveProjectMembershipsOfAccountInProjectsOfTasks(accountId, taskDtos);
-        maskRelationsHiddenFromProjectMembershipsInEachTask(accountId, teamMembershipsOfAccountInTeamsOfTasks, taskDtos);
+        List<ProjectMemberDto> projectMembershipsOfAccountInProjectsOfTasks = retrieveProjectMembershipsOfAccountInProjectsOfTasks(accountId, taskDtos);
+        maskRelationsHiddenFromProjectMembershipsInEachTask(accountId, projectMembershipsOfAccountInProjectsOfTasks, taskDtos);
         return taskDtos;
     }
 
-    private List<TeamMemberDto> retrieveProjectMembershipsOfAccountInProjectsOfTasks(String accountId, List<TaskDto> taskDtos) {
-        Map<String, Set<String>> teamIdsOfTasksByWorkspaceId = taskDtos.stream()
-                .collect(Collectors.groupingBy(TaskDto::getWorkspaceId, Collectors.mapping(TaskDto::getTeamId, Collectors.toSet())));
-        return teamIdsOfTasksByWorkspaceId.entrySet()
+    private List<ProjectMemberDto> retrieveProjectMembershipsOfAccountInProjectsOfTasks(String accountId, List<TaskDto> taskDtos) {
+        Map<String, Set<String>> projectIdsOfTasksByWorkspaceId = taskDtos.stream()
+                .collect(Collectors.groupingBy(TaskDto::getWorkspaceId, Collectors.mapping(TaskDto::getProjectId, Collectors.toSet())));
+        return projectIdsOfTasksByWorkspaceId.entrySet()
                 .stream()
-                .map(workspaceIdAndTeamIds -> retrieveProjectMembershipsOfAccountInWorkspace(accountId, workspaceIdAndTeamIds.getKey(), workspaceIdAndTeamIds.getValue()))
+                .map(workspaceIdAndProjectIds -> retrieveProjectMembershipsOfAccountInWorkspace(accountId, workspaceIdAndProjectIds.getKey(), workspaceIdAndProjectIds.getValue()))
                 .flatMap(List::stream)
                 .toList();
     }
 
-    private List<TeamMemberDto> retrieveProjectMembershipsOfAccountInWorkspace(String accountId, String workspaceId, Set<String> teamIds) {
-        return projectMemberRetrieveService.retrieveMemberships(workspaceId, accountId, List.copyOf(teamIds));
+    private List<ProjectMemberDto> retrieveProjectMembershipsOfAccountInWorkspace(String accountId, String workspaceId, Set<String> projectIds) {
+        return projectMemberRetrieveService.retrieveMemberships(workspaceId, accountId, List.copyOf(projectIds));
     }
 
-    public List<WorkspaceActivityDto> maskRelationsHiddenFromAccountInEachActivity(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<WorkspaceActivityDto> workspaceActivityDtos) {
+    public List<WorkspaceActivityDto> maskRelationsHiddenFromAccountInEachActivity(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, List<WorkspaceActivityDto> workspaceActivityDtos) {
         log.info("Mask relations hidden from account in each activity has started. accountId: {}, activityCount: {}", accountId, workspaceActivityDtos.size());
-        Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = mapProjectMembershipsByProjectId(teamMembershipsOfAccount);
-        workspaceActivityDtos.forEach(workspaceActivityDto -> maskRelationsHiddenFromProjectMembershipsInActivity(accountId, teamMembershipOfAccountByTeamId, workspaceActivityDto));
+        Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId = mapProjectMembershipsByProjectId(projectMembershipsOfAccount);
+        workspaceActivityDtos.forEach(workspaceActivityDto -> maskRelationsHiddenFromProjectMembershipsInActivity(accountId, projectMembershipOfAccountByProjectId, workspaceActivityDto));
         return workspaceActivityDtos;
     }
 
-    private void maskRelationsHiddenFromProjectMembershipsInActivity(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, WorkspaceActivityDto workspaceActivityDto) {
+    private void maskRelationsHiddenFromProjectMembershipsInActivity(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, WorkspaceActivityDto workspaceActivityDto) {
         Optional.ofNullable(workspaceActivityDto.getRelatedTask())
-                .ifPresent(relatedTask -> maskRelationsHiddenFromProjectMembershipInProjectOfTask(accountId, teamMembershipOfAccountByTeamId, relatedTask));
+                .ifPresent(relatedTask -> maskRelationsHiddenFromProjectMembershipInProjectOfTask(accountId, projectMembershipOfAccountByProjectId, relatedTask));
         Optional.ofNullable(workspaceActivityDto.getOldTaskRelationDto())
-                .ifPresent(oldRelation -> maskTasksHiddenFromProjectMembershipsInRelation(accountId, teamMembershipOfAccountByTeamId, oldRelation));
+                .ifPresent(oldRelation -> maskTasksHiddenFromProjectMembershipsInRelation(accountId, projectMembershipOfAccountByProjectId, oldRelation));
         Optional.ofNullable(workspaceActivityDto.getNewTaskRelationDto())
-                .ifPresent(newRelation -> maskTasksHiddenFromProjectMembershipsInRelation(accountId, teamMembershipOfAccountByTeamId, newRelation));
+                .ifPresent(newRelation -> maskTasksHiddenFromProjectMembershipsInRelation(accountId, projectMembershipOfAccountByProjectId, newRelation));
     }
 
-    private void maskTasksHiddenFromProjectMembershipsInRelation(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskRelationDto relation) {
-        maskTaskOfRelationIfHidden(accountId, teamMembershipOfAccountByTeamId, relation);
-        maskRelatedTaskOfRelationIfHidden(accountId, teamMembershipOfAccountByTeamId, relation);
+    private void maskTasksHiddenFromProjectMembershipsInRelation(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, TaskRelationDto relation) {
+        maskTaskOfRelationIfHidden(accountId, projectMembershipOfAccountByProjectId, relation);
+        maskRelatedTaskOfRelationIfHidden(accountId, projectMembershipOfAccountByProjectId, relation);
     }
 
-    private void maskTaskOfRelationIfHidden(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskRelationDto relation) {
-        if (isHiddenFromProjectMemberships(accountId, teamMembershipOfAccountByTeamId, relation.getTask())) {
+    private void maskTaskOfRelationIfHidden(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, TaskRelationDto relation) {
+        if (isHiddenFromProjectMemberships(accountId, projectMembershipOfAccountByProjectId, relation.getTask())) {
             relation.setTaskId(null);
             relation.setTask(null);
         }
     }
 
-    private void maskRelatedTaskOfRelationIfHidden(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskRelationDto relation) {
-        if (isHiddenFromProjectMemberships(accountId, teamMembershipOfAccountByTeamId, relation.getRelatedTask())) {
+    private void maskRelatedTaskOfRelationIfHidden(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, TaskRelationDto relation) {
+        if (isHiddenFromProjectMemberships(accountId, projectMembershipOfAccountByProjectId, relation.getRelatedTask())) {
             relation.setRelatedTaskId(null);
             relation.setRelatedTask(null);
         }
     }
 
-    private boolean isHiddenFromProjectMemberships(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, RelatedTaskDto relatedTaskDto) {
-        Optional<TeamMemberDto> teamMembershipOfAccountInTeamOfTask = Optional.ofNullable(relatedTaskDto)
-                .map(RelatedTaskDto::getTeamId)
-                .map(teamMembershipOfAccountByTeamId::get);
-        return teamMembershipOfAccountInTeamOfTask
-                .map(teamMemberDto -> !isVisibleToProjectMember(accountId, teamMemberDto, relatedTaskDto))
+    private boolean isHiddenFromProjectMemberships(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, RelatedTaskDto relatedTaskDto) {
+        Optional<ProjectMemberDto> projectMembershipOfAccountInProjectOfTask = Optional.ofNullable(relatedTaskDto)
+                .map(RelatedTaskDto::getProjectId)
+                .map(projectMembershipOfAccountByProjectId::get);
+        return projectMembershipOfAccountInProjectOfTask
+                .map(projectMemberDto -> !isVisibleToProjectMember(accountId, projectMemberDto, relatedTaskDto))
                 .orElse(true);
     }
 
-    private void maskRelationsHiddenFromProjectMembershipsInEachTask(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, List<TaskDto> taskDtos) {
-        Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId = mapProjectMembershipsByProjectId(teamMembershipsOfAccount);
-        taskDtos.forEach(taskDto -> maskRelationsHiddenFromProjectMembershipInProjectOfTask(accountId, teamMembershipOfAccountByTeamId, taskDto));
+    private void maskRelationsHiddenFromProjectMembershipsInEachTask(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, List<TaskDto> taskDtos) {
+        Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId = mapProjectMembershipsByProjectId(projectMembershipsOfAccount);
+        taskDtos.forEach(taskDto -> maskRelationsHiddenFromProjectMembershipInProjectOfTask(accountId, projectMembershipOfAccountByProjectId, taskDto));
     }
 
-    private Map<String, TeamMemberDto> mapProjectMembershipsByProjectId(List<TeamMemberDto> teamMemberships) {
-        return teamMemberships.stream()
-                .collect(Collectors.toMap(TeamMemberDto::getTeamId, Function.identity()));
+    private Map<String, ProjectMemberDto> mapProjectMembershipsByProjectId(List<ProjectMemberDto> projectMemberships) {
+        return projectMemberships.stream()
+                .collect(Collectors.toMap(ProjectMemberDto::getProjectId, Function.identity()));
     }
 
-    private void maskRelationsHiddenFromProjectMembershipInProjectOfTask(String accountId, Map<String, TeamMemberDto> teamMembershipOfAccountByTeamId, TaskDto taskDto) {
-        Optional<TeamMemberDto> teamMembershipOfAccountInTeamOfTask = Optional.ofNullable(teamMembershipOfAccountByTeamId.get(taskDto.getTeamId()));
-        teamMembershipOfAccountInTeamOfTask.ifPresentOrElse(
-                teamMemberDto -> maskRelationsHiddenFromProjectMember(accountId, teamMemberDto, taskDto),
+    private void maskRelationsHiddenFromProjectMembershipInProjectOfTask(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, TaskDto taskDto) {
+        Optional<ProjectMemberDto> projectMembershipOfAccountInProjectOfTask = Optional.ofNullable(projectMembershipOfAccountByProjectId.get(taskDto.getProjectId()));
+        projectMembershipOfAccountInProjectOfTask.ifPresentOrElse(
+                projectMemberDto -> maskRelationsHiddenFromProjectMember(accountId, projectMemberDto, taskDto),
                 () -> maskAllRelations(taskDto));
     }
 
-    private void maskRelationsHiddenFromProjectMember(String accountId, TeamMemberDto teamMemberDto, TaskDto taskDto) {
+    private void maskRelationsHiddenFromProjectMember(String accountId, ProjectMemberDto projectMemberDto, TaskDto taskDto) {
         Set<TaskRelationDto> relationsWithHiddenTasksMasked = relationsOrEmpty(taskDto.getRelations())
                 .stream()
-                .map(relation -> maskRelationIfRelatedTaskIsHidden(accountId, teamMemberDto, relation))
+                .map(relation -> maskRelationIfRelatedTaskIsHidden(accountId, projectMemberDto, relation))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         Set<TaskRelationDto> relatedInWithHiddenTasksMasked = relationsOrEmpty(taskDto.getRelatedIn())
                 .stream()
-                .map(relation -> maskRelatedInIfTaskIsHidden(accountId, teamMemberDto, relation))
+                .map(relation -> maskRelatedInIfTaskIsHidden(accountId, projectMemberDto, relation))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         taskDto.setRelations(relationsWithHiddenTasksMasked);
         taskDto.setRelatedIn(relatedInWithHiddenTasksMasked);
@@ -150,25 +150,25 @@ public class TaskProjectVisibilityMaskService {
         taskDto.setRelatedIn(allRelatedInMasked);
     }
 
-    private TaskRelationDto maskRelationIfRelatedTaskIsHidden(String accountId, TeamMemberDto teamMemberDto, TaskRelationDto relation) {
-        if (isVisibleToProjectMember(accountId, teamMemberDto, relation.getRelatedTask())) {
+    private TaskRelationDto maskRelationIfRelatedTaskIsHidden(String accountId, ProjectMemberDto projectMemberDto, TaskRelationDto relation) {
+        if (isVisibleToProjectMember(accountId, projectMemberDto, relation.getRelatedTask())) {
             return relation;
         }
         return relationWithOnlyIdAndType(relation);
     }
 
-    private TaskRelationDto maskRelatedInIfTaskIsHidden(String accountId, TeamMemberDto teamMemberDto, TaskRelationDto relation) {
-        if (isVisibleToProjectMember(accountId, teamMemberDto, relation.getTask())) {
+    private TaskRelationDto maskRelatedInIfTaskIsHidden(String accountId, ProjectMemberDto projectMemberDto, TaskRelationDto relation) {
+        if (isVisibleToProjectMember(accountId, projectMemberDto, relation.getTask())) {
             return relation;
         }
         return relationWithOnlyIdAndType(relation);
     }
 
-    private boolean isVisibleToProjectMember(String accountId, TeamMemberDto teamMemberDto, RelatedTaskDto relatedTaskDto) {
+    private boolean isVisibleToProjectMember(String accountId, ProjectMemberDto projectMemberDto, RelatedTaskDto relatedTaskDto) {
         Optional<RelatedTaskDto> relatedTask = Optional.ofNullable(relatedTaskDto);
         String relatedTaskOwnerId = relatedTask.map(RelatedTaskDto::getOwnerId).orElse(null);
         String relatedTaskAssignedTo = relatedTask.map(RelatedTaskDto::getAssignedTo).orElse(null);
-        return taskProjectVisibilityTypeAccessValidator.hasTaskAccess(accountId, teamMemberDto, relatedTaskOwnerId, relatedTaskAssignedTo);
+        return taskProjectVisibilityTypeAccessValidator.hasTaskAccess(accountId, projectMemberDto, relatedTaskOwnerId, relatedTaskAssignedTo);
     }
 
     private TaskRelationDto relationWithOnlyIdAndType(TaskRelationDto relation) {

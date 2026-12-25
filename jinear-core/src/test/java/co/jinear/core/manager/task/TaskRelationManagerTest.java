@@ -37,7 +37,7 @@ class TaskRelationManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String RELATED_TASK_ID = "task-2";
     private static final String RELATION_ID = "relation-1";
@@ -75,8 +75,8 @@ class TaskRelationManagerTest extends BaseTest {
     @Test
     void should_initialize_relation_between_two_tasks_the_account_can_see() {
         TaskRelationInitializeRequest request = buildRequest(TASK_ID, RELATED_TASK_ID);
-        TaskDto taskDto = buildTaskDto(TASK_ID, TEAM_ID);
-        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, TEAM_ID);
+        TaskDto taskDto = buildTaskDto(TASK_ID, PROJECT_ID);
+        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, PROJECT_ID);
         TaskRelationInitializeVo taskRelationInitializeVo = new TaskRelationInitializeVo();
         TaskRelationDto taskRelationDto = new TaskRelationDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
@@ -116,7 +116,7 @@ class TaskRelationManagerTest extends BaseTest {
     @Test
     void should_refuse_relation_before_related_task_is_read_when_task_is_hidden_from_account() {
         TaskRelationInitializeRequest request = buildRequest(TASK_ID, RELATED_TASK_ID);
-        TaskDto taskDto = buildTaskDto(TASK_ID, TEAM_ID);
+        TaskDto taskDto = buildTaskDto(TASK_ID, PROJECT_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(ACCOUNT_ID, taskDto);
@@ -131,8 +131,8 @@ class TaskRelationManagerTest extends BaseTest {
     @Test
     void should_refuse_relation_when_related_task_is_hidden_from_account() {
         TaskRelationInitializeRequest request = buildRequest(TASK_ID, RELATED_TASK_ID);
-        TaskDto taskDto = buildTaskDto(TASK_ID, TEAM_ID);
-        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, TEAM_ID);
+        TaskDto taskDto = buildTaskDto(TASK_ID, PROJECT_ID);
+        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, PROJECT_ID);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(taskRetrieveService.retrievePlain(RELATED_TASK_ID)).thenReturn(relatedTaskDto);
@@ -146,10 +146,10 @@ class TaskRelationManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_relation_between_tasks_of_different_teams() {
+    void should_refuse_relation_between_tasks_of_different_projects() {
         TaskRelationInitializeRequest request = buildRequest(TASK_ID, RELATED_TASK_ID);
-        TaskDto taskDto = buildTaskDto(TASK_ID, TEAM_ID);
-        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, "team-2");
+        TaskDto taskDto = buildTaskDto(TASK_ID, PROJECT_ID);
+        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, "project-2");
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(taskRetrieveService.retrievePlain(RELATED_TASK_ID)).thenReturn(relatedTaskDto);
@@ -163,8 +163,8 @@ class TaskRelationManagerTest extends BaseTest {
     @Test
     void should_refuse_relation_between_tasks_of_different_workspaces() {
         TaskRelationInitializeRequest request = buildRequest(TASK_ID, RELATED_TASK_ID);
-        TaskDto taskDto = buildTaskDto(TASK_ID, TEAM_ID);
-        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, TEAM_ID);
+        TaskDto taskDto = buildTaskDto(TASK_ID, PROJECT_ID);
+        TaskDto relatedTaskDto = buildTaskDto(RELATED_TASK_ID, PROJECT_ID);
         relatedTaskDto.setWorkspaceId("workspace-2");
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
@@ -230,11 +230,11 @@ class TaskRelationManagerTest extends BaseTest {
         return request;
     }
 
-    private TaskDto buildTaskDto(String taskId, String teamId) {
+    private TaskDto buildTaskDto(String taskId, String projectId) {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(taskId);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(teamId);
+        taskDto.setProjectId(projectId);
         return taskDto;
     }
 }

@@ -4,9 +4,9 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
 import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.account.AccountProfileMedia;
 import co.jinear.core.model.entity.media.Media;
@@ -47,7 +47,7 @@ class TaskRelationConverterTest extends BaseTest {
         taskRelationInitializeVo.setRelatedTaskId("task-2");
         taskRelationInitializeVo.setRelation(TaskRelationType.SUBTASK);
         taskRelationInitializeVo.setWorkspaceId("workspace-1");
-        taskRelationInitializeVo.setTeamId("team-1");
+        taskRelationInitializeVo.setProjectId("project-1");
         taskRelationInitializeVo.setPerformedBy("account-owner");
 
         TaskRelation taskRelation = taskRelationConverter.map(taskRelationInitializeVo);
@@ -61,7 +61,7 @@ class TaskRelationConverterTest extends BaseTest {
     @Test
     void should_map_entity_to_dto_with_both_tasks() {
         Project project = new Project();
-        TeamDto teamDto = new TeamDto();
+        ProjectDto projectDto = new ProjectDto();
         Task task = buildTask("task-1", "Subtask", project);
         Task relatedTask = buildTask("task-2", "Parent task", null);
         TaskRelation taskRelation = new TaskRelation();
@@ -71,7 +71,7 @@ class TaskRelationConverterTest extends BaseTest {
         taskRelation.setRelationType(TaskRelationType.SUBTASK);
         taskRelation.setTask(task);
         taskRelation.setRelatedTask(relatedTask);
-        when(projectDtoConverter.map(project)).thenReturn(teamDto);
+        when(projectDtoConverter.map(project)).thenReturn(projectDto);
 
         TaskRelationDto taskRelationDto = taskRelationConverter.map(taskRelation);
 
@@ -82,17 +82,17 @@ class TaskRelationConverterTest extends BaseTest {
         RelatedTaskDto taskOfRelation = taskRelationDto.getTask();
         assertThat(taskOfRelation.getTaskId()).isEqualTo("task-1");
         assertThat(taskOfRelation.getTitle()).isEqualTo("Subtask");
-        assertThat(taskOfRelation.getTeamId()).isEqualTo("team-1");
-        assertThat(taskOfRelation.getTeamTagNo()).isEqualTo(3);
+        assertThat(taskOfRelation.getProjectId()).isEqualTo("project-1");
+        assertThat(taskOfRelation.getProjectTagNo()).isEqualTo(3);
         assertThat(taskOfRelation.getOwnerId()).isEqualTo("account-owner");
         assertThat(taskOfRelation.getOwner().getUsername()).isEqualTo("owner");
         assertThat(taskOfRelation.getWorkspace().getUsername()).isEqualTo("jinear-it");
         assertThat(taskOfRelation.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.BACKLOG);
-        assertThat(taskOfRelation.getTeam()).isSameAs(teamDto);
+        assertThat(taskOfRelation.getProject()).isSameAs(projectDto);
         RelatedTaskDto relatedTaskOfRelation = taskRelationDto.getRelatedTask();
         assertThat(relatedTaskOfRelation.getTaskId()).isEqualTo("task-2");
         assertThat(relatedTaskOfRelation.getTitle()).isEqualTo("Parent task");
-        assertThat(relatedTaskOfRelation.getTeam()).isNull();
+        assertThat(relatedTaskOfRelation.getProject()).isNull();
     }
 
     @Test
@@ -150,13 +150,13 @@ class TaskRelationConverterTest extends BaseTest {
         Task task = new Task();
         task.setTaskId(taskId);
         task.setTitle(title);
-        task.setTeamId("team-1");
-        task.setTeamTagNo(3);
+        task.setProjectId("project-1");
+        task.setProjectTagNo(3);
         task.setOwnerId("account-owner");
         task.setOwner(owner);
         task.setWorkspace(workspace);
         task.setWorkflowStatus(workflowStatus);
-        task.setTeam(project);
+        task.setProject(project);
         return task;
     }
 }

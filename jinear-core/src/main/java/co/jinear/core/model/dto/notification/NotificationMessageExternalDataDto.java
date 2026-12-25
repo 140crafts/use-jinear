@@ -11,7 +11,7 @@ import lombok.ToString;
 public class NotificationMessageExternalDataDto {
 
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String taskId;
     private String taskTag;
     private NotificationType notificationType;

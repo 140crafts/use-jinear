@@ -8,7 +8,7 @@ import styles from "./TaskCustomFieldSelectEditor.module.css";
 import {usePopTaskCustomFieldOptionPicker} from "./usePopTaskCustomFieldOptionPicker";
 
 interface TaskCustomFieldSelectEditorProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     pickedOptions: TaskCustomFieldOptionDto[];
     markOptionsMissingFromFieldAsDeleted: boolean;
@@ -17,7 +17,7 @@ interface TaskCustomFieldSelectEditorProps {
 }
 
 const TaskCustomFieldSelectEditor: React.FC<TaskCustomFieldSelectEditorProps> = ({
-                                                                                     teamIdOfTask,
+                                                                                     projectIdOfTask,
                                                                                      taskCustomField,
                                                                                      pickedOptions,
                                                                                      markOptionsMissingFromFieldAsDeleted,
@@ -25,7 +25,7 @@ const TaskCustomFieldSelectEditor: React.FC<TaskCustomFieldSelectEditorProps> = 
                                                                                      onPickedOptionsChange
                                                                                  }) => {
     const {t} = useTranslation();
-    const popOptionPicker = usePopTaskCustomFieldOptionPicker({teamIdOfTask, taskCustomField, pickedOptions, onPickedOptionsChange});
+    const popOptionPicker = usePopTaskCustomFieldOptionPicker({projectIdOfTask, taskCustomField, pickedOptions, onPickedOptionsChange});
     const activeOptionIds = new Set(
         (taskCustomField.activeOptions ?? []).map((taskCustomFieldOption) => taskCustomFieldOption.taskCustomFieldOptionId)
     );

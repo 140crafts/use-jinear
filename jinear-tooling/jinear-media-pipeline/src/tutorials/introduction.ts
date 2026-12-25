@@ -14,10 +14,10 @@ export interface Introduction {
 export const introduction: Introduction = {
     name: "introduction",
     title: "Get started with Jinear",
-    subtitle: "The workspace, teams, tasks, boards, notes, calendar and files, in under three minutes.",
+    subtitle: "The workspace, projects, tasks, boards, notes, calendar and files, in under three minutes.",
     chapters: [
         {title: "Your workspace", excerpts: [{sceneName: "tour-light-workspace"}]},
-        {title: "Teams", excerpts: [{sceneName: "tour-light-teams"}]},
+        {title: "Projects", excerpts: [{sceneName: "tour-light-projects"}]},
         {title: "Create a task", excerpts: [{sceneName: "tour-light-new-task"}]},
         {title: "Inside a task", excerpts: [{sceneName: "tour-light-task"}]},
         {title: "Boards", excerpts: [{sceneName: "tour-light-boards"}]},
@@ -26,7 +26,7 @@ export const introduction: Introduction = {
             title: "Your own workflow",
             excerpts: [{
                 sceneName: "tutorial-team-workflow",
-                fromCaption: "To add a status, open Team settings, then Workflow.",
+                fromCaption: "To add a status, open Project settings, then Workflow.",
                 throughCaption: "The board shows the new status as a column."
             }]
         },

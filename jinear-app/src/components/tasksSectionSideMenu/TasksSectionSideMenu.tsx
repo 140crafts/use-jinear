@@ -2,7 +2,7 @@ import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
 import React from "react";
 import BasicFeedList from "../sideMenu/basicFeedList/BasicFeedList";
-import BasicTeamList from "../sideMenu/basicTeamList/BasicTeamList";
+import BasicProjectList from "../sideMenu/basicProjectList/BasicProjectList";
 import styles from "./TasksSectionSideMenu.module.css";
 import {useFeatureFlag} from "@/hooks/useFeatureFlag";
 import WorkspaceActionButtons from "@/components/sideMenu/workspaceActionButtons/WorkspaceActionButtons";
@@ -22,7 +22,7 @@ const TasksSectionSideMenu: React.FC<TasksSectionSideMenuProps> = ({}) => {
                 <>
                     {workspace && <WorkspaceActionButtons workspace={workspace}/>}
                     {feedsEnabled && workspace && <BasicFeedList workspace={workspace}/>}
-                    {workspace && <BasicTeamList workspace={workspace}/>}
+                    {workspace && <BasicProjectList workspace={workspace}/>}
                 </>
             )}
         </div>

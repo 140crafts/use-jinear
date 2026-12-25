@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class InitializeProjectWorkflowStatusVo {
-    private String teamId;
+    private String projectId;
     private String workspaceId;
     private ProjectWorkflowStateGroup workflowStateGroup;
     private String name;

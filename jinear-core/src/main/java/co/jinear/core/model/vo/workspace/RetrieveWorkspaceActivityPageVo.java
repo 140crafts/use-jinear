@@ -11,6 +11,6 @@ import java.util.List;
 @ToString
 public class RetrieveWorkspaceActivityPageVo {
     private String workspaceId;
-    private List<String> teamIdList;
+    private List<String> projectIdList;
     private int page;
 }

@@ -1,6 +1,6 @@
-import type {TeamWorkflowStateGroup} from "@/model/be/jinear-core";
+import type {ProjectWorkflowStateGroup} from "@/model/be/jinear-core";
 
-const UNDONE_WORKFLOW_STATE_GROUPS: TeamWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED"];
+const UNDONE_WORKFLOW_STATE_GROUPS: ProjectWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED"];
 
 export const allTasksPath = (workspaceUsername: string) => `/${workspaceUsername}/tasks/all-tasks`;
 

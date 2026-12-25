@@ -46,11 +46,11 @@ public class TaskCustomFieldOperationService {
     public TaskCustomFieldDto initializeFieldWithOptions(TaskCustomFieldInitializeVo taskCustomFieldInitializeVo) {
         log.info("Initialize task custom field has started. taskCustomFieldInitializeVo: {}", taskCustomFieldInitializeVo);
         String workspaceId = taskCustomFieldInitializeVo.getWorkspaceId();
-        String teamIdOrNullForWorkspaceFields = taskCustomFieldInitializeVo.getTeamId();
+        String projectIdOrNullForWorkspaceFields = taskCustomFieldInitializeVo.getProjectId();
         String name = StringUtils.trim(taskCustomFieldInitializeVo.getName());
-        validateScopeHasFewerThanMaxFields(workspaceId, teamIdOrNullForWorkspaceFields);
-        validateNameIsNotTakenIgnoringCase(workspaceId, teamIdOrNullForWorkspaceFields, name, null);
-        int order = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(workspaceId, teamIdOrNullForWorkspaceFields);
+        validateScopeHasFewerThanMaxFields(workspaceId, projectIdOrNullForWorkspaceFields);
+        validateNameIsNotTakenIgnoringCase(workspaceId, projectIdOrNullForWorkspaceFields, name, null);
+        int order = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(workspaceId, projectIdOrNullForWorkspaceFields);
         TaskCustomField taskCustomField = toEntity(taskCustomFieldInitializeVo, name, order);
         TaskCustomField saved = taskCustomFieldRepository.saveAndFlush(taskCustomField);
         List<TaskCustomFieldOptionVo> initialOptions = Optional.ofNullable(taskCustomFieldInitializeVo.getInitialOptions()).orElseGet(List::of);
@@ -63,7 +63,7 @@ public class TaskCustomFieldOperationService {
         log.info("Update task custom field has started. taskCustomFieldUpdateVo: {}", taskCustomFieldUpdateVo);
         TaskCustomField taskCustomField = taskCustomFieldRetrieveService.retrieveActiveKnownTypeEntity(taskCustomFieldUpdateVo.getTaskCustomFieldId());
         String name = StringUtils.trim(taskCustomFieldUpdateVo.getName());
-        validateNameIsNotTakenIgnoringCase(taskCustomField.getWorkspaceId(), taskCustomField.getTeamId(), name, taskCustomField.getTaskCustomFieldId());
+        validateNameIsNotTakenIgnoringCase(taskCustomField.getWorkspaceId(), taskCustomField.getProjectId(), name, taskCustomField.getTaskCustomFieldId());
         taskCustomField.setName(name);
         taskCustomField.setDescription(StringUtils.trimToNull(taskCustomFieldUpdateVo.getDescription()));
         taskCustomField.setMembersCanAddOptions(Boolean.TRUE.equals(taskCustomFieldUpdateVo.getMembersCanAddOptions()));
@@ -84,15 +84,15 @@ public class TaskCustomFieldOperationService {
         taskCustomField.setPassiveId(passiveId);
         taskCustomFieldRepository.saveAndFlush(taskCustomField);
         taskCustomFieldValueOperationService.passivizeValuesOfFieldOnAllTasks(taskCustomFieldId, passiveId);
-        List<TaskCustomField> remainingFieldsOfScope = retrieveKnownTypeEntitiesOfWorkspaceOrProjectScope(taskCustomField.getWorkspaceId(), taskCustomField.getTeamId());
+        List<TaskCustomField> remainingFieldsOfScope = retrieveKnownTypeEntitiesOfWorkspaceOrProjectScope(taskCustomField.getWorkspaceId(), taskCustomField.getProjectId());
         assignOrderOfListPosition(remainingFieldsOfScope);
         taskCustomFieldRepository.saveAll(remainingFieldsOfScope);
     }
 
     @Transactional
-    public void reorderFieldsOfWorkspaceOrProjectScope(String workspaceId, String teamIdOrNullForWorkspaceFields, List<String> orderedTaskCustomFieldIds) {
-        log.info("Reorder task custom fields of workspace or project scope has started. workspaceId: {}, teamIdOrNullForWorkspaceFields: {}, orderedTaskCustomFieldIds: {}", workspaceId, teamIdOrNullForWorkspaceFields, orderedTaskCustomFieldIds);
-        List<TaskCustomField> knownTypeFieldsOfScope = retrieveKnownTypeEntitiesOfWorkspaceOrProjectScope(workspaceId, teamIdOrNullForWorkspaceFields);
+    public void reorderFieldsOfWorkspaceOrProjectScope(String workspaceId, String projectIdOrNullForWorkspaceFields, List<String> orderedTaskCustomFieldIds) {
+        log.info("Reorder task custom fields of workspace or project scope has started. workspaceId: {}, projectIdOrNullForWorkspaceFields: {}, orderedTaskCustomFieldIds: {}", workspaceId, projectIdOrNullForWorkspaceFields, orderedTaskCustomFieldIds);
+        List<TaskCustomField> knownTypeFieldsOfScope = retrieveKnownTypeEntitiesOfWorkspaceOrProjectScope(workspaceId, projectIdOrNullForWorkspaceFields);
         validateOrderedIdsAreExactlyTheFieldsOfScope(knownTypeFieldsOfScope, orderedTaskCustomFieldIds);
         Map<String, TaskCustomField> fieldsById = knownTypeFieldsOfScope.stream()
                 .collect(Collectors.toMap(TaskCustomField::getTaskCustomFieldId, Function.identity()));
@@ -103,10 +103,10 @@ public class TaskCustomFieldOperationService {
         taskCustomFieldRepository.saveAll(orderedFields);
     }
 
-    private List<TaskCustomField> retrieveKnownTypeEntitiesOfWorkspaceOrProjectScope(String workspaceId, String teamIdOrNullForWorkspaceFields) {
-        List<TaskCustomField> activeFieldsOfScope = Objects.isNull(teamIdOrNullForWorkspaceFields)
-                ? taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(workspaceId)
-                : taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(workspaceId, teamIdOrNullForWorkspaceFields);
+    private List<TaskCustomField> retrieveKnownTypeEntitiesOfWorkspaceOrProjectScope(String workspaceId, String projectIdOrNullForWorkspaceFields) {
+        List<TaskCustomField> activeFieldsOfScope = Objects.isNull(projectIdOrNullForWorkspaceFields)
+                ? taskCustomFieldRepository.findAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderAsc(workspaceId)
+                : taskCustomFieldRepository.findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderAsc(workspaceId, projectIdOrNullForWorkspaceFields);
         return activeFieldsOfScope.stream()
                 .filter(this::hasKnownType)
                 .toList();
@@ -120,7 +120,7 @@ public class TaskCustomFieldOperationService {
         TaskCustomFieldType fieldType = taskCustomFieldInitializeVo.getFieldType();
         TaskCustomField taskCustomField = new TaskCustomField();
         taskCustomField.setWorkspaceId(taskCustomFieldInitializeVo.getWorkspaceId());
-        taskCustomField.setTeamId(taskCustomFieldInitializeVo.getTeamId());
+        taskCustomField.setProjectId(taskCustomFieldInitializeVo.getProjectId());
         taskCustomField.setName(name);
         taskCustomField.setDescription(StringUtils.trimToNull(taskCustomFieldInitializeVo.getDescription()));
         taskCustomField.setFieldType(fieldType);
@@ -147,15 +147,15 @@ public class TaskCustomFieldOperationService {
                 .forEach(order -> taskCustomFields.get(order).setOrder(order));
     }
 
-    private void validateScopeHasFewerThanMaxFields(String workspaceId, String teamIdOrNullForWorkspaceFields) {
-        long activeFieldCountOfScope = taskCustomFieldRetrieveService.countActiveFieldsOfWorkspaceOrProjectScope(workspaceId, teamIdOrNullForWorkspaceFields);
+    private void validateScopeHasFewerThanMaxFields(String workspaceId, String projectIdOrNullForWorkspaceFields) {
+        long activeFieldCountOfScope = taskCustomFieldRetrieveService.countActiveFieldsOfWorkspaceOrProjectScope(workspaceId, projectIdOrNullForWorkspaceFields);
         if (activeFieldCountOfScope >= MAX_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE) {
             throw new BusinessException(MAX_FIELD_COUNT_EXCEEDED_MESSAGE_KEY, MAX_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE);
         }
     }
 
-    private void validateNameIsNotTakenIgnoringCase(String workspaceId, String teamIdOrNullForWorkspaceFields, String name, String excludedTaskCustomFieldId) {
-        if (taskCustomFieldRetrieveService.isNameTakenIgnoringCaseByAnotherFieldInTheSameProjectList(workspaceId, teamIdOrNullForWorkspaceFields, name, excludedTaskCustomFieldId)) {
+    private void validateNameIsNotTakenIgnoringCase(String workspaceId, String projectIdOrNullForWorkspaceFields, String name, String excludedTaskCustomFieldId) {
+        if (taskCustomFieldRetrieveService.isNameTakenIgnoringCaseByAnotherFieldInTheSameProjectList(workspaceId, projectIdOrNullForWorkspaceFields, name, excludedTaskCustomFieldId)) {
             throw new BusinessException(NAME_TAKEN_MESSAGE_KEY, name);
         }
     }

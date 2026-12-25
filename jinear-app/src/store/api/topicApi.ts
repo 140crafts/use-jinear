@@ -18,15 +18,15 @@ export const topicApi = api.injectEndpoints({
       {
         topicTag: string;
         workspaceId: string;
-        teamId: string;
+        projectId: string;
       }
     >({
-      query: (req: { topicTag: string; workspaceId: string; teamId: string }) =>
-        `v1/topic/tag/${req.topicTag}/workspace/${req.workspaceId}/team/${req.teamId}`,
-      providesTags: (_result, _err, req: { topicTag: string; workspaceId: string; teamId: string }) => [
+      query: (req: { topicTag: string; workspaceId: string; projectId: string }) =>
+        `v1/topic/tag/${req.topicTag}/workspace/${req.workspaceId}/project/${req.projectId}`,
+      providesTags: (_result, _err, req: { topicTag: string; workspaceId: string; projectId: string }) => [
         {
-          type: "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
-          id: `${req.topicTag}-${req.workspaceId}-${req.teamId}`,
+          type: "v1/topic/tag/{topicTag}/workspace/{workspaceId}/project/{projectId}",
+          id: `${req.topicTag}-${req.workspaceId}-${req.projectId}`,
         },
       ],
     }),
@@ -38,11 +38,11 @@ export const topicApi = api.injectEndpoints({
         body: request,
       }),
       invalidatesTags: (_result, _err, req) => [
-        { type: "v1/topic/list/{teamId}", id: req.teamId },
-        "v1/topic/list/{teamId}/search",
+        { type: "v1/topic/list/{projectId}", id: req.projectId },
+        "v1/topic/list/{projectId}/search",
         "v1/workspace/activity/filter",
-        "v1/topic/list/{teamId}/retrieve-exact",
-        "v1/topic/list/team-memberships/{workspaceId}",
+        "v1/topic/list/{projectId}/retrieve-exact",
+        "v1/topic/list/project-memberships/{workspaceId}",
       ],
     }),
     //
@@ -53,12 +53,12 @@ export const topicApi = api.injectEndpoints({
         body: request,
       }),
       invalidatesTags: [
-        "v1/topic/list/{teamId}",
+        "v1/topic/list/{projectId}",
         "v1/topic/{topicId}",
-        "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
-        "v1/topic/list/{teamId}/search",
-        "v1/topic/list/{teamId}/retrieve-exact",
-        "v1/topic/list/team-memberships/{workspaceId}",
+        "v1/topic/tag/{topicTag}/workspace/{workspaceId}/project/{projectId}",
+        "v1/topic/list/{projectId}/search",
+        "v1/topic/list/{projectId}/retrieve-exact",
+        "v1/topic/list/project-memberships/{workspaceId}",
       ],
     }),
     //
@@ -68,12 +68,12 @@ export const topicApi = api.injectEndpoints({
         method: "DELETE",
       }),
       invalidatesTags: [
-        "v1/topic/list/{teamId}",
-        "v1/topic/list/{teamId}/search",
-        "v1/topic/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}",
+        "v1/topic/list/{projectId}",
+        "v1/topic/list/{projectId}/search",
+        "v1/topic/tag/{topicTag}/workspace/{workspaceId}/project/{projectId}",
         "v1/workspace/activity/filter",
-        "v1/topic/list/{teamId}/retrieve-exact",
-        "v1/topic/list/team-memberships/{workspaceId}",
+        "v1/topic/list/{projectId}/retrieve-exact",
+        "v1/topic/list/project-memberships/{workspaceId}",
       ],
     }),
     //

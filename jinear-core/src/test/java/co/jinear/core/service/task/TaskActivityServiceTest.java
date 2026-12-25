@@ -37,7 +37,7 @@ class TaskActivityServiceTest extends BaseTest {
     private static final String PERFORMED_BY = "account-owner";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String CHECKLIST_ID = "checklist-1";
     private static final String CHECKLIST_ITEM_ID = "checklist-item-1";
@@ -492,7 +492,7 @@ class TaskActivityServiceTest extends BaseTest {
 
     private void assertActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, String relatedObjectId, WorkspaceActivityType workspaceActivityType, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceActivityCreateVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceActivityCreateVo.getTaskId()).isEqualTo(TASK_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
@@ -506,7 +506,7 @@ class TaskActivityServiceTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         return taskDto;
     }
 
@@ -555,7 +555,7 @@ class TaskActivityServiceTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId("task-1");
         taskDto.setWorkspaceId("ws-1");
-        taskDto.setTeamId("team-1");
+        taskDto.setProjectId("project-1");
         String oldState = "{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[]}";
         String newState = "{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[{\"optionIdOrAccountId\":\"size-m\",\"label\":\"M\"}]}";
 

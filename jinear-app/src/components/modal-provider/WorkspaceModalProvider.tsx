@@ -12,13 +12,13 @@ import AccountProfileModal from "@/components/modal/accountProfileModal/AccountP
 import TaskOverviewModal from "@/components/modal/taskOverviewModal/TaskOverviewModal.tsx";
 import NotificationPermissionModal
     from "@/components/modal/notificationPermissionModal/NotificationPermissionModal.tsx";
-import AddMemberToTeamModal from "@/components/modal/addMemberToTeamModal/AddMemberToTeamModal.tsx";
+import AddMemberToProjectModal from "@/components/modal/addMemberToProjectModal/AddMemberToProjectModal.tsx";
 import WorkspaceInviteMemberModal from "@/components/modal/workspaceInviteMemberModal/WorkspaceInviteMemberModal.tsx";
 import ReminderListModal from "@/components/modal/reminder/reminderListModal/ReminderListModal.tsx";
 import NewReminderModal from "@/components/modal/reminder/NewReminderModal/NewReminderModal.tsx";
 import SearchTaskModal from "@/components/modal/searchTaskModal/SearchTaskModal.tsx";
 import GlobalSearchModal from "@/components/modal/globalSearchModal/GlobalSearchModal.tsx";
-import NewTeamModal from "@/components/modal/newTeamModal/NewTeamModal.tsx";
+import NewProjectModal from "@/components/modal/newProjectModal/NewProjectModal.tsx";
 import NewWorkspaceModal from "@/components/modal/newWorkspaceModal/NewWorkspaceModal.tsx";
 import TaskAssigneeChangeModal
     from "@/components/modal/taskDetailModals/taskAssigneeChangeModal/TaskAssigneeChangeModal.tsx";
@@ -31,12 +31,12 @@ import WorkspaceMemberPickerModal from "@/components/modal/workspaceMemberPicker
 import NewCalendarIntegrationModal
     from "@/components/modal/newCalendarIntegrationModal/NewCalendarIntegrationModal.tsx";
 import NewTaskBoardModal from "@/components/modal/newTaskBoardModal/NewTaskBoardModal.tsx";
-import TeamPickerModal from "@/components/modal/teamPickerModal/TeamPickerModal.tsx";
-import TeamPickerModalV2 from "@/components/modal/teamPickerModalV2/TeamPickerModalV2.tsx";
+import ProjectPickerModal from "@/components/modal/projectPickerModal/ProjectPickerModal.tsx";
+import ProjectPickerModalV2 from "@/components/modal/projectPickerModalV2/ProjectPickerModalV2.tsx";
 import WorkspacePickerModal from "@/components/modal/workspacePickerModal/WorkspacePickerModal.tsx";
-import TeamMemberPickerModal from "@/components/modal/teamMemberPickerModal/TeamMemberPickerModal.tsx";
+import ProjectMemberPickerModal from "@/components/modal/projectMemberPickerModal/ProjectMemberPickerModal.tsx";
 import TopicPickerModal from "@/components/modal/topicPickerModal/TopicPickerModal.tsx";
-import TeamWorkflowStatusModal from "@/components/modal/teamWorkflowStatusModal/TeamWorkflowStatusModal.tsx";
+import ProjectWorkflowStatusModal from "@/components/modal/projectWorkflowStatusModal/ProjectWorkflowStatusModal.tsx";
 import WorkspaceWideWorkflowStatusPickerModal
     from "@/components/modal/workspaceWideWorkflowStatusPickerModal/WorkspaceWideWorkflowStatusPickerModal.tsx";
 import BoardPickerModal from "@/components/modal/boardPickerModal/BoardPickerModal.tsx";
@@ -69,12 +69,12 @@ const workspaceModals: any = (
         <AccountProfileModal/>
         <TaskOverviewModal/>
         <NotificationPermissionModal/>
-        <AddMemberToTeamModal/>
+        <AddMemberToProjectModal/>
         <WorkspaceInviteMemberModal/>
         <ReminderListModal/>
         <SearchTaskModal/>
         <GlobalSearchModal/>
-        <NewTeamModal/>
+        <NewProjectModal/>
         <NewWorkspaceModal/>
         <TaskAssigneeChangeModal/>
         <TaskDateChangeModal/>
@@ -87,12 +87,12 @@ const workspaceModals: any = (
         <NewCalendarIntegrationModal/>
         <NewTaskBoardModal/>
 
-        <TeamPickerModal/>
-        <TeamPickerModalV2/>
+        <ProjectPickerModal/>
+        <ProjectPickerModalV2/>
         <WorkspacePickerModal/>
-        <TeamMemberPickerModal/>
+        <ProjectMemberPickerModal/>
         <TopicPickerModal/>
-        <TeamWorkflowStatusModal/>
+        <ProjectWorkflowStatusModal/>
         <WorkspaceWideWorkflowStatusPickerModal/>
         <BoardPickerModal/>
         <NewTopicModal/>

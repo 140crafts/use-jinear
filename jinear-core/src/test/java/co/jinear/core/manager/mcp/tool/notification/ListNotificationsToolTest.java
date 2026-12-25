@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
 class ListNotificationsToolTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private NotificationEventListingManager notificationEventListingManager;
@@ -61,25 +61,25 @@ class ListNotificationsToolTest extends BaseTest {
     }
 
     @Test
-    void should_use_the_team_listing_when_a_team_is_given() {
+    void should_use_the_project_listing_when_a_project_is_given() {
         NotificationEventListingResponse response = new NotificationEventListingResponse();
         response.setEventDtoPage(new PageDto<>(Page.empty()));
-        when(notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, TEAM_ID, 0)).thenReturn(response);
+        when(notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, PROJECT_ID, 0)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1"}
+                {"workspaceId":"workspace-1","projectId":"project-1"}
                 """);
 
         listNotificationsTool.call(context, arguments);
 
-        verify(notificationEventListingManager).retrieveProjectNotifications(WORKSPACE_ID, TEAM_ID, 0);
+        verify(notificationEventListingManager).retrieveProjectNotifications(WORKSPACE_ID, PROJECT_ID, 0);
         verify(notificationEventListingManager, never()).retrieveNotifications(anyString(), anyInt());
         assertThat(context.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    void should_use_the_workspace_listing_when_no_team_is_given() {
+    void should_use_the_workspace_listing_when_no_project_is_given() {
         NotificationEventDto notificationEventDto = new NotificationEventDto();
         notificationEventDto.setNotificationEventId("notification-1");
         notificationEventDto.setNotificationType(NotificationType.TASK_REMINDER);

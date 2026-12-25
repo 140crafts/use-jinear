@@ -22,6 +22,6 @@ public class ProjectInitializeVo {
     private ProjectVisibilityType visibility;
     private ProjectJoinMethodType joinMethod;
     private ProjectTaskVisibilityType taskVisibility;
-    private ProjectStateType teamState = ProjectStateType.ACTIVE;
+    private ProjectStateType projectState = ProjectStateType.ACTIVE;
     private LocaleType locale;
 }

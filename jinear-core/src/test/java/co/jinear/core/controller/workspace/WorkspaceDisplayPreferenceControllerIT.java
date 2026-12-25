@@ -26,11 +26,11 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String OUTSIDER_WORKSPACE_ID = "it-workspace-outsider";
     private static final String OUTSIDER_WORKSPACE_USERNAME = "outsider-it";
-    private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
-    private static final String OUTSIDER_TEAM_USERNAME = "out";
+    private static final String OUTSIDER_PROJECT_ID = "it-project-outsider";
+    private static final String OUTSIDER_PROJECT_USERNAME = "out";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String PREFERENCE_QUERY = "SELECT preferred_workspace_id, preferred_project_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL";
 
@@ -38,7 +38,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_set_preferred_workspace_and_switch_to_first_team_of_that_workspace() {
+    void should_set_preferred_workspace_and_switch_to_first_project_of_that_workspace() {
         EntityExchangeResult<WorkspaceDisplayPreferenceResponse> result = restTestClient.put()
                 .uri(DISPLAY_PREFERENCE_BASE_URL + "/{workspaceId}/set-preferred", OUTSIDER_WORKSPACE_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -50,17 +50,17 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = result.getResponseBody().getWorkspaceDisplayPreferenceDto();
         assertThat(workspaceDisplayPreferenceDto.getAccountId()).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(workspaceDisplayPreferenceDto.getPreferredWorkspaceId()).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(workspaceDisplayPreferenceDto.getPreferredTeamId()).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(workspaceDisplayPreferenceDto.getPreferredProjectId()).isEqualTo(OUTSIDER_PROJECT_ID);
         assertThat(workspaceDisplayPreferenceDto.getWorkspace().getUsername()).isEqualTo(OUTSIDER_WORKSPACE_USERNAME);
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.MEMBER);
-        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(ProjectMemberRoleType.MEMBER);
+        assertThat(workspaceDisplayPreferenceDto.getProjectRole()).isEqualTo(ProjectMemberRoleType.MEMBER);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, MEMBER_ACCOUNT_ID);
         assertThat(storedPreference.get("preferred_workspace_id")).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_PROJECT_ID);
     }
 
     @Test
-    void should_keep_preferred_team_when_preferred_workspace_does_not_change() {
+    void should_keep_preferred_project_when_preferred_workspace_does_not_change() {
         EntityExchangeResult<WorkspaceDisplayPreferenceResponse> result = restTestClient.put()
                 .uri(DISPLAY_PREFERENCE_BASE_URL + "/{workspaceId}/set-preferred", WORKSPACE_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
@@ -71,9 +71,9 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = result.getResponseBody().getWorkspaceDisplayPreferenceDto();
         assertThat(workspaceDisplayPreferenceDto.getPreferredWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceDisplayPreferenceDto.getPreferredTeamId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceDisplayPreferenceDto.getPreferredProjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.OWNER);
-        assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(ProjectMemberRoleType.ADMIN);
+        assertThat(workspaceDisplayPreferenceDto.getProjectRole()).isEqualTo(ProjectMemberRoleType.ADMIN);
     }
 
     @Test
@@ -88,7 +88,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = result.getResponseBody().getWorkspaceDisplayPreferenceDto();
         assertThat(workspaceDisplayPreferenceDto.getPreferredWorkspaceId()).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(workspaceDisplayPreferenceDto.getPreferredTeamId()).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(workspaceDisplayPreferenceDto.getPreferredProjectId()).isEqualTo(OUTSIDER_PROJECT_ID);
     }
 
     @Test
@@ -119,9 +119,9 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
     }
 
     @Test
-    void should_set_preferred_team_and_its_workspace() {
+    void should_set_preferred_project_and_its_workspace() {
         EntityExchangeResult<WorkspaceDisplayPreferenceResponse> result = restTestClient.put()
-                .uri(DISPLAY_PREFERENCE_BASE_URL + "/{workspaceId}/set-preferred-team/{teamId}", OUTSIDER_WORKSPACE_ID, OUTSIDER_TEAM_ID)
+                .uri(DISPLAY_PREFERENCE_BASE_URL + "/{workspaceId}/set-preferred-project/{projectId}", OUTSIDER_WORKSPACE_ID, OUTSIDER_PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(WorkspaceDisplayPreferenceResponse.class)
@@ -130,30 +130,30 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = result.getResponseBody().getWorkspaceDisplayPreferenceDto();
         assertThat(workspaceDisplayPreferenceDto.getPreferredWorkspaceId()).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(workspaceDisplayPreferenceDto.getPreferredTeamId()).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(workspaceDisplayPreferenceDto.getPreferredProjectId()).isEqualTo(OUTSIDER_PROJECT_ID);
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.MEMBER);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, MEMBER_ACCOUNT_ID);
         assertThat(storedPreference.get("preferred_workspace_id")).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_PROJECT_ID);
     }
 
     @Test
-    void should_set_preferred_team_by_workspace_and_team_usernames() {
+    void should_set_preferred_project_by_workspace_and_project_usernames() {
         EntityExchangeResult<WorkspaceDisplayPreferenceResponse> result = restTestClient.put()
-                .uri(DISPLAY_PREFERENCE_BASE_URL + "/with-username/{workspaceUsername}/set-preferred-team/{teamUsername}", OUTSIDER_WORKSPACE_USERNAME, OUTSIDER_TEAM_USERNAME)
+                .uri(DISPLAY_PREFERENCE_BASE_URL + "/with-username/{workspaceUsername}/set-preferred-project/{projectUsername}", OUTSIDER_WORKSPACE_USERNAME, OUTSIDER_PROJECT_USERNAME)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(WorkspaceDisplayPreferenceResponse.class)
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
-        assertThat(result.getResponseBody().getWorkspaceDisplayPreferenceDto().getPreferredTeamId()).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(result.getResponseBody().getWorkspaceDisplayPreferenceDto().getPreferredProjectId()).isEqualTo(OUTSIDER_PROJECT_ID);
     }
 
     @Test
-    void should_refuse_preferred_team_when_account_has_no_team_access() {
+    void should_refuse_preferred_project_when_account_has_no_project_access() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(DISPLAY_PREFERENCE_BASE_URL + "/{workspaceId}/set-preferred-team/{teamId}", WORKSPACE_ID, TEAM_ID)
+                .uri(DISPLAY_PREFERENCE_BASE_URL + "/{workspaceId}/set-preferred-project/{projectId}", WORKSPACE_ID, PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -161,6 +161,6 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, OUTSIDER_ACCOUNT_ID);
-        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_PROJECT_ID);
     }
 }

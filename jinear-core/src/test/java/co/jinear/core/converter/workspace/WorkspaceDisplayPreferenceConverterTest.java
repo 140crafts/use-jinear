@@ -2,7 +2,7 @@ package co.jinear.core.converter.workspace;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectDtoConverter;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.entity.username.Username;
@@ -23,7 +23,7 @@ class WorkspaceDisplayPreferenceConverterTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String WORKSPACE_TITLE = "Jinear";
     private static final String WORKSPACE_USERNAME = "jinear";
 
@@ -51,28 +51,28 @@ class WorkspaceDisplayPreferenceConverterTest extends BaseTest {
         workspace.setUsername(username);
         workspace.setSettings(workspaceSetting);
         Project project = new Project();
-        project.setTeamId(TEAM_ID);
-        TeamDto teamDto = new TeamDto();
+        project.setProjectId(PROJECT_ID);
+        ProjectDto projectDto = new ProjectDto();
         WorkspaceDisplayPreference workspaceDisplayPreference = new WorkspaceDisplayPreference();
         workspaceDisplayPreference.setAccountId(ACCOUNT_ID);
         workspaceDisplayPreference.setPreferredWorkspaceId(WORKSPACE_ID);
-        workspaceDisplayPreference.setPreferredTeamId(TEAM_ID);
+        workspaceDisplayPreference.setPreferredProjectId(PROJECT_ID);
         workspaceDisplayPreference.setWorkspace(workspace);
-        workspaceDisplayPreference.setTeam(project);
-        when(projectDtoConverter.map(project)).thenReturn(teamDto);
+        workspaceDisplayPreference.setProject(project);
+        when(projectDtoConverter.map(project)).thenReturn(projectDto);
 
         WorkspaceDisplayPreferenceDto result = converter.map(workspaceDisplayPreference);
 
         assertThat(result.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(result.getPreferredWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getPreferredTeamId()).isEqualTo(TEAM_ID);
+        assertThat(result.getPreferredProjectId()).isEqualTo(PROJECT_ID);
         assertThat(result.getWorkspace().getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(result.getWorkspace().getTitle()).isEqualTo(WORKSPACE_TITLE);
         assertThat(result.getWorkspace().getTier()).isEqualTo(WorkspaceTier.PRO);
         assertThat(result.getWorkspace().getUsername()).isEqualTo(WORKSPACE_USERNAME);
         assertThat(result.getWorkspace().getSettings().getVisibility()).isEqualTo(WorkspaceVisibilityType.HIDDEN_LISTED);
         assertThat(result.getWorkspace().getSettings().getJoinType()).isEqualTo(WorkspaceJoinType.WITH_REQUEST);
-        assertThat(result.getTeam()).isSameAs(teamDto);
+        assertThat(result.getProject()).isSameAs(projectDto);
     }
 
     @Test
@@ -83,7 +83,7 @@ class WorkspaceDisplayPreferenceConverterTest extends BaseTest {
     }
 
     @Test
-    void should_map_preference_without_workspace_and_team() {
+    void should_map_preference_without_workspace_and_project() {
         WorkspaceDisplayPreference workspaceDisplayPreference = new WorkspaceDisplayPreference();
         workspaceDisplayPreference.setAccountId(ACCOUNT_ID);
 
@@ -91,6 +91,6 @@ class WorkspaceDisplayPreferenceConverterTest extends BaseTest {
 
         assertThat(result.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(result.getWorkspace()).isNull();
-        assertThat(result.getTeam()).isNull();
+        assertThat(result.getProject()).isNull();
     }
 }

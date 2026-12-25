@@ -4,11 +4,11 @@ import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.converter.task.TaskTagConverter;
 import co.jinear.core.converter.workspace.WorkspaceActivityConverter;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
@@ -132,10 +132,10 @@ public class WorkspaceActivityDetailRetrieveService {
     }
 
     private WorkspaceActivityDto retrieveProject(WorkspaceActivityDto workspaceActivityDto) {
-        String teamId = workspaceActivityDto.getTeamId();
-        if (Objects.nonNull(teamId)) {
-            TeamDto teamDto = projectRetrieveService.retrieveProject(teamId);
-            workspaceActivityDto.setTeamDto(teamDto);
+        String projectId = workspaceActivityDto.getProjectId();
+        if (Objects.nonNull(projectId)) {
+            ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+            workspaceActivityDto.setProjectDto(projectDto);
         }
         return workspaceActivityDto;
     }

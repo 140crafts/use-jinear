@@ -11,7 +11,7 @@ import {
   selectNewTaskModalInitialRelatedFeedItemData,
   selectNewTaskModalSubTaskOf,
   selectNewTaskModalSubTaskOfLabel,
-  selectNewTaskModalTeam,
+  selectNewTaskModalProject,
   selectNewTaskModalVisible,
   selectNewTaskModalWorkspace
 } from "@/store/slice/modalSlice";
@@ -43,7 +43,7 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({}) => {
   const subTaskOf = useTypedSelector(selectNewTaskModalSubTaskOf);
   const subTaskOfLabel = useTypedSelector(selectNewTaskModalSubTaskOfLabel);
   const workspace = useTypedSelector(selectNewTaskModalWorkspace);
-  const team = useTypedSelector(selectNewTaskModalTeam);
+  const project = useTypedSelector(selectNewTaskModalProject);
   const initialAssignedDate = useTypedSelector(selectNewTaskModalInitialAssignedDate);
   const initialAssignedDateIsPrecise = useTypedSelector(selectNewTaskModalInitialAssignedDateIsPrecise);
   const initialDueDate = useTypedSelector(selectNewTaskModalInitialDueDate);
@@ -108,10 +108,10 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({}) => {
           />
         </div>}
 
-      {workspaceId && team?.teamId && inputType == "TASK" && (
+      {workspaceId && project?.projectId && inputType == "TASK" && (
         <NewTaskForm
           workspace={workspace}
-          initialTeam={team}
+          initialProject={project}
           subTaskOf={subTaskOf}
           subTaskOfLabel={subTaskOfLabel}
           initialAssignedDate={initialAssignedDate}

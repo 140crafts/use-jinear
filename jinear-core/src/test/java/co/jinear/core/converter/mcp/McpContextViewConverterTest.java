@@ -2,14 +2,14 @@ package co.jinear.core.converter.mcp;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.account.AccountContextDto;
-import co.jinear.core.model.dto.account.AccountContextTeamDto;
+import co.jinear.core.model.dto.account.AccountContextProjectDto;
 import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -21,7 +21,7 @@ import co.jinear.core.model.enumtype.task.TaskCustomFieldType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceTier;
 import co.jinear.core.model.mcp.view.McpContextCustomFieldView;
-import co.jinear.core.model.mcp.view.McpContextTeamView;
+import co.jinear.core.model.mcp.view.McpContextProjectView;
 import co.jinear.core.model.mcp.view.McpContextView;
 import co.jinear.core.model.mcp.view.McpContextWorkspaceView;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +57,7 @@ class McpContextViewConverterTest extends BaseTest {
         assertThat(view.getAccount().getTimeZone()).isEqualTo("Europe/Istanbul");
         assertThat(view.getAccount().getNow()).isEqualTo("2026-12-08T10:15:30+03:00");
         assertThat(view.getDefaults().getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(view.getDefaults().getTeamId()).isEqualTo("team-1");
+        assertThat(view.getDefaults().getProjectId()).isEqualTo("project-1");
         assertThat(view.getGrantedScopes()).containsExactly("notes:read", "tasks:read", "workspace:read");
         assertThat(view.getWorkspaces()).isEmpty();
     }
@@ -74,7 +74,7 @@ class McpContextViewConverterTest extends BaseTest {
     }
 
     @Test
-    void should_convert_each_workspace_with_its_members_and_teams() {
+    void should_convert_each_workspace_with_its_members_and_projects() {
         AccountContextWorkspaceDto workspace = workspace(List.of(member("account-1", "ali"), member("account-2", null)));
         AccountContextDto dto = accountContext(List.of(workspace));
 
@@ -89,15 +89,15 @@ class McpContextViewConverterTest extends BaseTest {
         assertThat(workspaceView.getMemberCount()).isEqualTo(2L);
         assertThat(workspaceView.getMembers()).extracting("accountId", "username")
                 .containsExactly(tuple("account-1", "ali"), tuple("account-2", null));
-        McpContextTeamView teamView = workspaceView.getTeams().getFirst();
-        assertThat(teamView.getTeamId()).isEqualTo("team-1");
-        assertThat(teamView.getName()).isEqualTo("Engineering");
-        assertThat(teamView.getTag()).isEqualTo("ENG");
-        assertThat(teamView.getRole()).isEqualTo("ADMIN");
-        assertThat(teamView.getStatuses()).extracting("workflowStatusId", "name", "stateGroup")
+        McpContextProjectView projectView = workspaceView.getProjects().getFirst();
+        assertThat(projectView.getProjectId()).isEqualTo("project-1");
+        assertThat(projectView.getName()).isEqualTo("Engineering");
+        assertThat(projectView.getTag()).isEqualTo("ENG");
+        assertThat(projectView.getRole()).isEqualTo("ADMIN");
+        assertThat(projectView.getStatuses()).extracting("workflowStatusId", "name", "stateGroup")
                 .containsExactly(tuple("status-1", "Backlog", "BACKLOG"));
-        assertThat(teamView.getTopics()).extracting("topicId", "name").containsExactly(tuple("topic-1", "Bug"));
-        McpContextCustomFieldView field = teamView.getCustomFields().getFirst();
+        assertThat(projectView.getTopics()).extracting("topicId", "name").containsExactly(tuple("topic-1", "Bug"));
+        McpContextCustomFieldView field = projectView.getCustomFields().getFirst();
         assertThat(field.getFieldId()).isEqualTo("field-1");
         assertThat(field.getType()).isEqualTo("NUMBER");
         assertThat(field.getRequired()).isTrue();
@@ -110,14 +110,14 @@ class McpContextViewConverterTest extends BaseTest {
     @Test
     void should_leave_the_members_out_when_they_were_not_asked_for() {
         AccountContextWorkspaceDto workspace = workspace(null);
-        workspace.getTeams().getFirst().setWorkspaceAndTeamCustomFieldsCombined(null);
+        workspace.getProjects().getFirst().setWorkspaceAndProjectCustomFieldsCombined(null);
         AccountContextDto dto = accountContext(List.of(workspace));
 
         McpContextView view = mcpContextViewConverter.context(dto, Set.of());
 
         McpContextWorkspaceView workspaceView = view.getWorkspaces().getFirst();
         assertThat(workspaceView.getMembers()).isNull();
-        assertThat(workspaceView.getTeams().getFirst().getCustomFields()).isEmpty();
+        assertThat(workspaceView.getProjects().getFirst().getCustomFields()).isEmpty();
     }
 
     private AccountContextDto accountContext(List<AccountContextWorkspaceDto> workspaces) {
@@ -128,7 +128,7 @@ class McpContextViewConverterTest extends BaseTest {
         dto.setTimeZone("Europe/Istanbul");
         dto.setNow(ZonedDateTime.parse("2026-12-08T10:15:30.123+03:00[Europe/Istanbul]"));
         dto.setPreferredWorkspaceId("workspace-1");
-        dto.setPreferredTeamId("team-1");
+        dto.setPreferredProjectId("project-1");
         dto.setWorkspaces(workspaces);
         return dto;
     }
@@ -147,20 +147,20 @@ class McpContextViewConverterTest extends BaseTest {
         dto.setMembership(membership);
         dto.setMemberCount(2L);
         dto.setMembers(members);
-        dto.setTeams(List.of(team()));
+        dto.setProjects(List.of(project()));
         return dto;
     }
 
-    private AccountContextTeamDto team() {
-        TeamDto team = new TeamDto();
-        team.setTeamId("team-1");
-        team.setName("Engineering");
-        team.setTag("ENG");
-        TeamMemberDto membership = new TeamMemberDto();
+    private AccountContextProjectDto project() {
+        ProjectDto project = new ProjectDto();
+        project.setProjectId("project-1");
+        project.setName("Engineering");
+        project.setTag("ENG");
+        ProjectMemberDto membership = new ProjectMemberDto();
         membership.setRole(ProjectMemberRoleType.ADMIN);
-        membership.setTeam(team);
-        TeamWorkflowStatusDto status = new TeamWorkflowStatusDto();
-        status.setTeamWorkflowStatusId("status-1");
+        membership.setProject(project);
+        ProjectWorkflowStatusDto status = new ProjectWorkflowStatusDto();
+        status.setProjectWorkflowStatusId("status-1");
         status.setName("Backlog");
         status.setWorkflowStateGroup(ProjectWorkflowStateGroup.BACKLOG);
         TopicDto topic = new TopicDto();
@@ -171,18 +171,18 @@ class McpContextViewConverterTest extends BaseTest {
         option.setLabel("One");
         TaskCustomFieldDto field = new TaskCustomFieldDto();
         field.setTaskCustomFieldId("field-1");
-        field.setTeamId("team-1");
+        field.setProjectId("project-1");
         field.setName("Points");
         field.setFieldType(TaskCustomFieldType.NUMBER);
         field.setRequired(Boolean.TRUE);
         field.setAllowMultipleValues(Boolean.FALSE);
         field.setMaxDecimalPlaces(2);
         field.setActiveOptions(List.of(option));
-        AccountContextTeamDto dto = new AccountContextTeamDto();
+        AccountContextProjectDto dto = new AccountContextProjectDto();
         dto.setMembership(membership);
         dto.setWorkflowStatuses(List.of(status));
         dto.setTopics(List.of(topic));
-        dto.setWorkspaceAndTeamCustomFieldsCombined(List.of(field));
+        dto.setWorkspaceAndProjectCustomFieldsCombined(List.of(field));
         return dto;
     }
 

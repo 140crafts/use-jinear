@@ -8,7 +8,7 @@ import {
     useQueryState,
     useSetQueryState
 } from "@/hooks/useQueryState";
-import type {TeamWorkflowStateGroup} from "@/model/be/jinear-core";
+import type {ProjectWorkflowStateGroup} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import React, {useState} from "react";
@@ -18,19 +18,19 @@ import styles from "./WorkflowStateGroupFilterButton.module.css";
 interface WorkflowStateGroupFilterButtonProps {
 }
 
-const WORKFLOW_STATE_GROUPS_IN_WORKFLOW_ORDER: TeamWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED"];
+const WORKFLOW_STATE_GROUPS_IN_WORKFLOW_ORDER: ProjectWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED"];
 
 const WorkflowStateGroupFilterButton: React.FC<WorkflowStateGroupFilterButtonProps> = ({}) => {
     const {t} = useTranslation();
     const setQueryState = useSetQueryState();
     const [pickerVisible, setPickerVisible] = useState(false);
-    const selectedWorkflowStateGroups = useQueryState<TeamWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
+    const selectedWorkflowStateGroups = useQueryState<ProjectWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
     const selectedWorkflowStateGroupsInWorkflowOrder = WORKFLOW_STATE_GROUPS_IN_WORKFLOW_ORDER.filter(
         (group) => selectedWorkflowStateGroups != null && selectedWorkflowStateGroups.indexOf(group) != -1
     );
     const isEmpty = selectedWorkflowStateGroupsInWorkflowOrder.length == 0;
 
-    const toPickerElement = (group: TeamWorkflowStateGroup): IGenericPickerModalElement => ({
+    const toPickerElement = (group: ProjectWorkflowStateGroup): IGenericPickerModalElement => ({
         id: group,
         label: t(`workflowGroupTitle_${group}`),
         data: group,
@@ -38,7 +38,7 @@ const WorkflowStateGroupFilterButton: React.FC<WorkflowStateGroupFilterButtonPro
     });
 
     const onPick = (pickedList: IGenericPickerModalElement[]) => {
-        const pickedGroups = pickedList.map((element) => element.data as TeamWorkflowStateGroup);
+        const pickedGroups = pickedList.map((element) => element.data as ProjectWorkflowStateGroup);
         setQueryState("workflowStateGroups", queryStateAnyToStringConverter(pickedGroups));
     };
 

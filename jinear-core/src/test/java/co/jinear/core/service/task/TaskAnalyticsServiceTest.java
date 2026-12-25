@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 class TaskAnalyticsServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final ZonedDateTime RELATIVE_DATE = ZonedDateTime.parse("2026-12-08T09:00:00Z");
     private static final List<ProjectWorkflowStateGroup> UNDONE_STATES = List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.NOT_STARTED, ProjectWorkflowStateGroup.STARTED);
     private static final List<ProjectWorkflowStateGroup> CLOSED_STATES = List.of(ProjectWorkflowStateGroup.COMPLETED, ProjectWorkflowStateGroup.CANCELLED);
@@ -37,30 +37,30 @@ class TaskAnalyticsServiceTest extends BaseTest {
     }
 
     @Test
-    void should_count_all_tasks_of_team() {
-        when(taskAnalyticsRepository.countAllByTeamId(TEAM_ID)).thenReturn(9L);
+    void should_count_all_tasks_of_project() {
+        when(taskAnalyticsRepository.countAllByProjectId(PROJECT_ID)).thenReturn(9L);
 
-        Long count = taskAnalyticsService.countAllByTeamId(TEAM_ID);
+        Long count = taskAnalyticsService.countAllByProjectId(PROJECT_ID);
 
         assertThat(count).isEqualTo(9L);
     }
 
     @Test
-    void should_retrieve_max_team_tag_number() {
-        when(taskAnalyticsRepository.getMaxTeamTagNo(TEAM_ID)).thenReturn(Optional.of(41L));
+    void should_retrieve_max_project_tag_number() {
+        when(taskAnalyticsRepository.getMaxProjectTagNo(PROJECT_ID)).thenReturn(Optional.of(41L));
 
-        Long maxTeamTagNo = taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID);
+        Long maxProjectTagNo = taskAnalyticsService.retrieveMaxProjectTagNo(PROJECT_ID);
 
-        assertThat(maxTeamTagNo).isEqualTo(41L);
+        assertThat(maxProjectTagNo).isEqualTo(41L);
     }
 
     @Test
-    void should_retrieve_zero_as_max_team_tag_number_when_team_has_no_task() {
-        when(taskAnalyticsRepository.getMaxTeamTagNo(TEAM_ID)).thenReturn(Optional.empty());
+    void should_retrieve_zero_as_max_project_tag_number_when_project_has_no_task() {
+        when(taskAnalyticsRepository.getMaxProjectTagNo(PROJECT_ID)).thenReturn(Optional.empty());
 
-        Long maxTeamTagNo = taskAnalyticsService.retrieveMaxProjectTagNo(TEAM_ID);
+        Long maxProjectTagNo = taskAnalyticsService.retrieveMaxProjectTagNo(PROJECT_ID);
 
-        assertThat(maxTeamTagNo).isZero();
+        assertThat(maxProjectTagNo).isZero();
     }
 
     @Test
@@ -70,14 +70,14 @@ class TaskAnalyticsServiceTest extends BaseTest {
                 new TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup.BACKLOG, 2L),
                 new TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup.STARTED, 1L),
                 new TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup.BACKLOG, 3L));
-        when(taskAnalyticsRepository.countTasksBeforeDateWithStatus(WORKSPACE_ID, TEAM_ID, UNDONE_STATES, RELATIVE_DATE)).thenReturn(1L);
-        when(taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, TEAM_ID, UNDONE_STATES, RELATIVE_DATE, sightEnd)).thenReturn(2L);
-        when(taskAnalyticsRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, UNDONE_STATES)).thenReturn(6L);
-        when(taskAnalyticsRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, CLOSED_STATES)).thenReturn(4L);
-        when(taskAnalyticsRepository.countAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, ALL_STATES)).thenReturn(10L);
-        when(taskAnalyticsRepository.countTasksByWorkflowStatusGroups(WORKSPACE_ID, TEAM_ID)).thenReturn(statusGroupCounts);
+        when(taskAnalyticsRepository.countTasksBeforeDateWithStatus(WORKSPACE_ID, PROJECT_ID, UNDONE_STATES, RELATIVE_DATE)).thenReturn(1L);
+        when(taskAnalyticsRepository.countTasksWithinDateWithStatus(WORKSPACE_ID, PROJECT_ID, UNDONE_STATES, RELATIVE_DATE, sightEnd)).thenReturn(2L);
+        when(taskAnalyticsRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID, UNDONE_STATES)).thenReturn(6L);
+        when(taskAnalyticsRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID, CLOSED_STATES)).thenReturn(4L);
+        when(taskAnalyticsRepository.countAllByWorkspaceIdAndProjectIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID, ALL_STATES)).thenReturn(10L);
+        when(taskAnalyticsRepository.countTasksByWorkflowStatusGroups(WORKSPACE_ID, PROJECT_ID)).thenReturn(statusGroupCounts);
 
-        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(WORKSPACE_ID, TEAM_ID, RELATIVE_DATE);
+        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(WORKSPACE_ID, PROJECT_ID, RELATIVE_DATE);
 
         assertThat(taskAnalyticNumbersDto.getMissedDeadlineCount()).isEqualTo(1L);
         assertThat(taskAnalyticNumbersDto.getDeadlineComingUpCount()).isEqualTo(2L);
@@ -90,10 +90,10 @@ class TaskAnalyticsServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_empty_status_counts_when_team_has_no_task() {
-        when(taskAnalyticsRepository.countTasksByWorkflowStatusGroups(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of());
+    void should_retrieve_empty_status_counts_when_project_has_no_task() {
+        when(taskAnalyticsRepository.countTasksByWorkflowStatusGroups(WORKSPACE_ID, PROJECT_ID)).thenReturn(List.of());
 
-        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(WORKSPACE_ID, TEAM_ID, RELATIVE_DATE);
+        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(WORKSPACE_ID, PROJECT_ID, RELATIVE_DATE);
 
         assertThat(taskAnalyticNumbersDto.getStatusCounts()).isEmpty();
     }

@@ -1,6 +1,5 @@
 package co.jinear.core.model.enumtype.workspace;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -79,17 +78,11 @@ public enum WorkspaceActivityType {
     TOPIC_TAG_CHANGED(WorkspaceActivityDomain.TOPIC),
     TOPIC_COLOR_CHANGED(WorkspaceActivityDomain.TOPIC),
     TOPIC_DELETED(WorkspaceActivityDomain.TOPIC),
-    @JsonProperty("TEAM_WORKFLOW_STATUS_INITIALIZED")
     PROJECT_WORKFLOW_STATUS_INITIALIZED(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS),
-    @JsonProperty("TEAM_WORKFLOW_STATUS_NAME_CHANGED")
     PROJECT_WORKFLOW_STATUS_NAME_CHANGED(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS),
-    @JsonProperty("TEAM_WORKFLOW_STATUS_ICON_CHANGED")
     PROJECT_WORKFLOW_STATUS_ICON_CHANGED(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS),
-    @JsonProperty("TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED")
     PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS),
-    @JsonProperty("TEAM_WORKFLOW_STATUS_ORDER_CHANGED")
     PROJECT_WORKFLOW_STATUS_ORDER_CHANGED(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS),
-    @JsonProperty("TEAM_WORKFLOW_STATUS_REMOVED")
     PROJECT_WORKFLOW_STATUS_REMOVED(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS),
     TASK_CUSTOM_FIELD_INITIALIZED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
     TASK_CUSTOM_FIELD_NAME_CHANGED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
@@ -107,19 +100,12 @@ public enum WorkspaceActivityType {
     TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
     TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
     TASK_CUSTOM_FIELD_OPTION_REMOVED(WorkspaceActivityDomain.TASK_CUSTOM_FIELD),
-    @JsonProperty("TEAM_INITIALIZED")
     PROJECT_INITIALIZED(WorkspaceActivityDomain.PROJECT),
-    @JsonProperty("TEAM_TASK_VISIBILITY_TYPE_CHANGED")
     PROJECT_TASK_VISIBILITY_TYPE_CHANGED(WorkspaceActivityDomain.PROJECT),
-    @JsonProperty("TEAM_STATE_CHANGED")
     PROJECT_STATE_CHANGED(WorkspaceActivityDomain.PROJECT),
-    @JsonProperty("TEAM_MEMBER_ADDED")
     PROJECT_MEMBER_ADDED(WorkspaceActivityDomain.MEMBER),
-    @JsonProperty("TEAM_MEMBER_JOINED")
     PROJECT_MEMBER_JOINED(WorkspaceActivityDomain.MEMBER),
-    @JsonProperty("TEAM_MEMBER_LEFT")
     PROJECT_MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),
-    @JsonProperty("TEAM_MEMBER_REMOVED")
     PROJECT_MEMBER_REMOVED(WorkspaceActivityDomain.MEMBER),
     WORKSPACE_MEMBER_JOINED(WorkspaceActivityDomain.MEMBER),
     WORKSPACE_MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),

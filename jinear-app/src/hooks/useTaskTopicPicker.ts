@@ -1,6 +1,6 @@
 import type {TaskDto, TopicDto} from "@/model/be/jinear-core";
 import {useRemoveTaskTopicMutation, useUpdateTaskTopicMutation} from "@/store/api/taskTopicApi";
-import {useRetrieveWorkspaceTeamsQuery} from "@/store/api/teamApi";
+import {useRetrieveWorkspaceProjectsQuery} from "@/store/api/projectApi";
 import {selectCurrentAccountsWorkspace} from "@/store/slice/accountSlice";
 import {changeLoadingModalVisibility, popTopicPickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
@@ -13,18 +13,18 @@ export const useTaskTopicPicker = (task?: TaskDto | null) => {
     const [removeTaskTopic] = useRemoveTaskTopicMutation();
 
     const accountsWorkspace = useTypedSelector(selectCurrentAccountsWorkspace(task?.workspaceId));
-    const {data: teamsResponse} = useRetrieveWorkspaceTeamsQuery(task?.workspaceId ?? "", {
-        skip: task == null || task.team != null,
+    const {data: projectsResponse} = useRetrieveWorkspaceProjectsQuery(task?.workspaceId ?? "", {
+        skip: task == null || task.project != null,
     });
     const workspace = task?.workspace ?? accountsWorkspace;
-    const team = task?.team ?? teamsResponse?.data.find((teamDto) => teamDto.teamId == task?.teamId);
+    const project = task?.project ?? projectsResponse?.data.find((projectDto) => projectDto.projectId == task?.projectId);
 
     const hideLoading = () => {
         dispatch(changeLoadingModalVisibility({visible: false}));
     };
 
     const popTopicPicker = () => {
-        if (!task || !workspace || !team) {
+        if (!task || !workspace || !project) {
             return;
         }
         const onPick = (pickedList: TopicDto[]) => {
@@ -44,7 +44,7 @@ export const useTaskTopicPicker = (task?: TaskDto | null) => {
                 visible: true,
                 multiple: false,
                 workspace,
-                team,
+                project,
                 currentTopicId: task.topicId,
                 title: t("topicPickerModalTaskTopicTitle"),
                 onPick,
@@ -53,5 +53,5 @@ export const useTaskTopicPicker = (task?: TaskDto | null) => {
         );
     };
 
-    return {popTopicPicker, isReady: workspace != null && team != null};
+    return {popTopicPicker, isReady: workspace != null && project != null};
 };

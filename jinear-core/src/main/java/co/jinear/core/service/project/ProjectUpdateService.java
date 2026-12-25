@@ -20,17 +20,17 @@ public class ProjectUpdateService {
     private final TaskFtsRefreshService taskFtsRefreshService;
     private final ProjectValidator projectValidator;
 
-    public void updateProjectTaskVisibilityType(String teamId, ProjectTaskVisibilityType taskVisibilityType) {
-        log.info("Update project task visibility type has started. teamId: {}, taskVisibilityType: {}", teamId, taskVisibilityType);
-        Project project = projectRetrieveService.retrieveEntity(teamId);
+    public void updateProjectTaskVisibilityType(String projectId, ProjectTaskVisibilityType taskVisibilityType) {
+        log.info("Update project task visibility type has started. projectId: {}, taskVisibilityType: {}", projectId, taskVisibilityType);
+        Project project = projectRetrieveService.retrieveEntity(projectId);
         project.setTaskVisibility(taskVisibilityType);
         projectRepository.save(project);
         taskFtsRefreshService.markDirty();
     }
 
-    public void updateProjectName(String teamId, String name) {
-        log.info("Update project name has started. teamId: {}, name: {}", teamId, name);
-        Project project = projectRetrieveService.retrieveEntity(teamId);
+    public void updateProjectName(String projectId, String name) {
+        log.info("Update project name has started. projectId: {}, name: {}", projectId, name);
+        Project project = projectRetrieveService.retrieveEntity(projectId);
         if (project.getName().equals(name)) {
             return;
         }
@@ -40,10 +40,10 @@ public class ProjectUpdateService {
         taskFtsRefreshService.markDirty();
     }
 
-    public void updateProjectState(String teamId, ProjectStateType teamState) {
-        log.info("Update project state has started. teamId: {}, teamState: {}", teamId, teamState);
-        Project project = projectRetrieveService.retrieveEntity(teamId);
-        project.setTeamState(teamState);
+    public void updateProjectState(String projectId, ProjectStateType projectState) {
+        log.info("Update project state has started. projectId: {}, projectState: {}", projectId, projectState);
+        Project project = projectRetrieveService.retrieveEntity(projectId);
+        project.setProjectState(projectState);
         projectRepository.save(project);
     }
 }

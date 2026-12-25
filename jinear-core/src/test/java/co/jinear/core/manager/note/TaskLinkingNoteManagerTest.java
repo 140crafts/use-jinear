@@ -6,8 +6,8 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.note.NoteDto;
 import co.jinear.core.model.dto.note.TaskLinkingNoteDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.response.note.TaskLinkingNoteListResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.note.NoteRetrieveService;
@@ -35,7 +35,7 @@ class TaskLinkingNoteManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String TASK_OWNER_ID = "task-owner";
     private static final String TASK_ASSIGNEE_ID = "task-assignee";
@@ -76,7 +76,7 @@ class TaskLinkingNoteManagerTest extends BaseTest {
     @Test
     void should_return_only_readable_notes_linking_the_task() {
         TaskDto taskDto = buildTask();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         NoteDto readableNoteDto = new NoteDto();
         NoteDto hiddenNoteDto = new NoteDto();
         List<NoteDto> linkingNotes = List.of(readableNoteDto, hiddenNoteDto);
@@ -84,7 +84,7 @@ class TaskLinkingNoteManagerTest extends BaseTest {
         TaskLinkingNoteDto taskLinkingNoteDto = new TaskLinkingNoteDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
         when(noteRetrieveService.retrieveAllLinkingTask(TASK_ID, WORKSPACE_ID)).thenReturn(linkingNotes);
         when(noteAccessValidator.filterReadable(ACCOUNT_ID, WORKSPACE_ID, linkingNotes)).thenReturn(readableNotes);
         when(taskLinkingNoteDtoConverter.convert(readableNoteDto)).thenReturn(taskLinkingNoteDto);
@@ -96,8 +96,8 @@ class TaskLinkingNoteManagerTest extends BaseTest {
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(taskRetrieveService).retrievePlain(TASK_ID);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID);
-        inOrder.verify(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, TASK_OWNER_ID, TASK_ASSIGNEE_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
+        inOrder.verify(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, TASK_OWNER_ID, TASK_ASSIGNEE_ID);
         inOrder.verify(noteRetrieveService).retrieveAllLinkingTask(TASK_ID, WORKSPACE_ID);
         inOrder.verify(noteAccessValidator).filterReadable(ACCOUNT_ID, WORKSPACE_ID, linkingNotes);
         inOrder.verify(taskLinkingNoteDtoConverter).convert(readableNoteDto);
@@ -118,11 +118,11 @@ class TaskLinkingNoteManagerTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_without_a_note_query_when_account_is_not_in_task_team() {
+    void should_throw_exception_without_a_note_query_when_account_is_not_in_task_project() {
         TaskDto taskDto = buildTask();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskLinkingNoteManager.retrieveNotesLinkingTask(TASK_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -131,13 +131,13 @@ class TaskLinkingNoteManagerTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_without_a_note_query_when_team_visibility_hides_the_task() {
+    void should_throw_exception_without_a_note_query_when_project_visibility_hides_the_task() {
         TaskDto taskDto = buildTask();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
-        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID)).thenReturn(Optional.of(teamMemberDto));
-        doThrow(new NoAccessException()).when(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, teamMemberDto, TASK_OWNER_ID, TASK_ASSIGNEE_ID);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(projectMemberDto));
+        doThrow(new NoAccessException()).when(projectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, TASK_OWNER_ID, TASK_ASSIGNEE_ID);
 
         assertThatThrownBy(() -> taskLinkingNoteManager.retrieveNotesLinkingTask(TASK_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -149,7 +149,7 @@ class TaskLinkingNoteManagerTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         taskDto.setOwnerId(TASK_OWNER_ID);
         taskDto.setAssignedTo(TASK_ASSIGNEE_ID);
         return taskDto;

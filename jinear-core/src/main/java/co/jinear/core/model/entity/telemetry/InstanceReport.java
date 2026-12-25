@@ -66,7 +66,7 @@ public class InstanceReport extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "projects_bucket")
-    private SizeBucket teamsBucket;
+    private SizeBucket projectsBucket;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tasks_created_last_30_days_bucket")

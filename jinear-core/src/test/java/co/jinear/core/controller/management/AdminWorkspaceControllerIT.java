@@ -95,10 +95,10 @@ class AdminWorkspaceControllerIT extends BaseIT {
         assertThat(workspace.path("username").asString()).isEqualTo("created-by-admin");
         assertThat(workspace.path("tier").asString()).isEqualTo("BASIC");
         String ownerRole = jdbcTemplate.queryForObject("SELECT role FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL", String.class, createdWorkspaceId, OUTSIDER_ACCOUNT_ID);
-        Integer teamCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project WHERE workspace_id = ?", Integer.class, createdWorkspaceId);
+        Integer projectCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project WHERE workspace_id = ?", Integer.class, createdWorkspaceId);
         Integer notebookCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM notebook WHERE workspace_id = ?", Integer.class, createdWorkspaceId);
         assertThat(ownerRole).isEqualTo("OWNER");
-        assertThat(teamCount).isEqualTo(1);
+        assertThat(projectCount).isEqualTo(1);
         assertThat(notebookCount).isEqualTo(1);
     }
 
@@ -277,18 +277,18 @@ class AdminWorkspaceControllerIT extends BaseIT {
     }
 
     @Test
-    void should_delete_workspace_with_its_members_and_teams_for_admin() {
+    void should_delete_workspace_with_its_members_and_projects_for_admin() {
         EntityExchangeResult<JsonNode> result = delete(WORKSPACE_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), WORKSPACE_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         String workspacePassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM workspace WHERE workspace_id = ?", String.class, WORKSPACE_ID);
         Integer activeMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM workspace_member WHERE workspace_id = ? AND passive_id IS NULL", Integer.class, WORKSPACE_ID);
-        Integer activeTeamCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project WHERE workspace_id = ? AND passive_id IS NULL", Integer.class, WORKSPACE_ID);
-        Integer activeTeamMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE workspace_id = ? AND passive_id IS NULL", Integer.class, WORKSPACE_ID);
+        Integer activeProjectCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project WHERE workspace_id = ? AND passive_id IS NULL", Integer.class, WORKSPACE_ID);
+        Integer activeProjectMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE workspace_id = ? AND passive_id IS NULL", Integer.class, WORKSPACE_ID);
         assertThat(workspacePassiveId).isNotNull();
         assertThat(activeMemberCount).isZero();
-        assertThat(activeTeamCount).isZero();
-        assertThat(activeTeamMemberCount).isZero();
+        assertThat(activeProjectCount).isZero();
+        assertThat(activeProjectMemberCount).isZero();
         EntityExchangeResult<JsonNode> listResult = get(WORKSPACE_LIST_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), 0);
         List<String> workspaceIds = listResult.getResponseBody().path("data").path("content").valueStream()
                 .map(workspace -> workspace.path("workspaceId").asString())

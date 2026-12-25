@@ -66,7 +66,7 @@ class TaskSubscriptionControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_subscription_retrieval_when_task_is_hidden_from_team_member() {
+    void should_refuse_task_subscription_retrieval_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(TASK_SUBSCRIPTION_URL, HIDDEN_CHILD_TASK_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -154,7 +154,7 @@ class TaskSubscriptionControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_subscription_when_task_is_hidden_from_team_member() {
+    void should_refuse_task_subscription_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TASK_SUBSCRIPTION_URL, HIDDEN_CHILD_TASK_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))

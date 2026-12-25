@@ -38,16 +38,16 @@ public class TaskMediaRetrieveService {
         return mediaRetrieveService.retrieveMediaWithMediaIdAndRelatedObjectIdIncludingPassive(mediaId, taskId);
     }
 
-    public PageDto<TaskMediaDto> retrieveAllFromWorkspaceAndProject(String workspaceId, String teamId, MediaFileUploadStatusType mediaFileUploadStatusType, int page) {
-        log.info("Retrieve all media from workspace and project has started. workspaceId: {}, teamId: {}, page: {}", workspaceId, teamId, page);
-        Page<TaskMediaDto> result = taskMediaRepository.retrieveAllFromWorkspaceAndProject(workspaceId, teamId, mediaFileUploadStatusType, PageRequest.of(page, PAGE_SIZE))
+    public PageDto<TaskMediaDto> retrieveAllFromWorkspaceAndProject(String workspaceId, String projectId, MediaFileUploadStatusType mediaFileUploadStatusType, int page) {
+        log.info("Retrieve all media from workspace and project has started. workspaceId: {}, projectId: {}, page: {}", workspaceId, projectId, page);
+        Page<TaskMediaDto> result = taskMediaRepository.retrieveAllFromWorkspaceAndProject(workspaceId, projectId, mediaFileUploadStatusType, PageRequest.of(page, PAGE_SIZE))
                 .map(taskMediaDtoConverter::convert);
         return new PageDto<>(result);
     }
 
-    public PageDto<TaskMediaDto> retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(String workspaceId, String teamId, String ownerOrAssigneeId, MediaFileUploadStatusType mediaFileUploadStatusType, int page) {
-        log.info("Retrieve all media from workspace and project has started. workspaceId: {}, teamId: {}, ownerOrAssigneeId: {}, page: {}", workspaceId, teamId, ownerOrAssigneeId, page);
-        Page<TaskMediaDto> result = taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(workspaceId, teamId, ownerOrAssigneeId, mediaFileUploadStatusType, PageRequest.of(page, PAGE_SIZE))
+    public PageDto<TaskMediaDto> retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(String workspaceId, String projectId, String ownerOrAssigneeId, MediaFileUploadStatusType mediaFileUploadStatusType, int page) {
+        log.info("Retrieve all media from workspace and project has started. workspaceId: {}, projectId: {}, ownerOrAssigneeId: {}, page: {}", workspaceId, projectId, ownerOrAssigneeId, page);
+        Page<TaskMediaDto> result = taskMediaRepository.retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(workspaceId, projectId, ownerOrAssigneeId, mediaFileUploadStatusType, PageRequest.of(page, PAGE_SIZE))
                 .map(taskMediaDtoConverter::convert);
         return new PageDto<>(result);
     }

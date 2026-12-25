@@ -56,7 +56,7 @@ class TaskSubscriptionNotificationSendConverterTest extends BaseTest {
 
         assertThat(notificationSendVo.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(notificationSendVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(notificationSendVo.getTeamId()).isEqualTo("team-1");
+        assertThat(notificationSendVo.getProjectId()).isEqualTo("project-1");
         assertThat(notificationSendVo.getTaskId()).isEqualTo("task-1");
         assertThat(notificationSendVo.getTaskTag()).isEqualTo(TASK_TAG);
         assertThat(notificationSendVo.getRelatedTaskTag()).isEqualTo(TASK_TAG);
@@ -121,7 +121,7 @@ class TaskSubscriptionNotificationSendConverterTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId("task-1");
         taskDto.setWorkspaceId("workspace-1");
-        taskDto.setTeamId("team-1");
+        taskDto.setProjectId("project-1");
         taskDto.setTitle("Write release notes");
         taskDto.setWorkspace(workspaceDto);
         return taskDto;

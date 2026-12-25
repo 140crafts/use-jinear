@@ -28,7 +28,7 @@ public class WorkspaceInvitation extends BaseEntity {
     private String workspaceId;
 
     @Column(name = "initial_project_id")
-    private String initialTeamId;
+    private String initialProjectId;
 
     @Column(name = "invited_by")
     private String invitedBy;

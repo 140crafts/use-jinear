@@ -100,12 +100,12 @@ class TaskCustomFieldValueDtoConverterTest extends BaseTest {
     }
 
     @Test
-    void should_order_workspace_fields_before_team_fields_then_by_order() {
-        TaskCustomField teamField = field("team-field", TaskCustomFieldType.MEMBER, 0, "team-1");
+    void should_order_workspace_fields_before_project_fields_then_by_order() {
+        TaskCustomField projectField = field("project-field", TaskCustomFieldType.MEMBER, 0, "project-1");
         TaskCustomField workspaceSecond = field("workspace-second", TaskCustomFieldType.MEMBER, 2, null);
         TaskCustomField workspaceFirst = field("workspace-first", TaskCustomFieldType.MEMBER, 1, null);
         Set<TaskCustomFieldValue> values = new LinkedHashSet<>(List.of(
-                valueOfField(teamField, "account-1"),
+                valueOfField(projectField, "account-1"),
                 valueOfField(workspaceSecond, "account-1"),
                 valueOfField(workspaceFirst, "account-1")));
 
@@ -113,7 +113,7 @@ class TaskCustomFieldValueDtoConverterTest extends BaseTest {
 
         assertThat(grouped)
                 .extracting(fieldWithValues -> fieldWithValues.getTaskCustomField().getTaskCustomFieldId())
-                .containsExactly("workspace-first", "workspace-second", "team-field");
+                .containsExactly("workspace-first", "workspace-second", "project-field");
     }
 
     @Test
@@ -162,12 +162,12 @@ class TaskCustomFieldValueDtoConverterTest extends BaseTest {
         assertThat(accountIdsInDisplayOrder(removedB, alice, removedA)).containsExactly("account-3", "account-1", "account-2");
     }
 
-    private TaskCustomField field(String fieldId, TaskCustomFieldType type, int order, String teamId) {
+    private TaskCustomField field(String fieldId, TaskCustomFieldType type, int order, String projectId) {
         TaskCustomField taskCustomField = new TaskCustomField();
         taskCustomField.setTaskCustomFieldId(fieldId);
         taskCustomField.setFieldType(type);
         taskCustomField.setOrder(order);
-        taskCustomField.setTeamId(teamId);
+        taskCustomField.setProjectId(projectId);
         return taskCustomField;
     }
 

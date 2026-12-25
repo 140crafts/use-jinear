@@ -1,4 +1,4 @@
-import type {CalendarEventDto, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
+import type {CalendarEventDto, ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {createContext, useContext} from "react";
 import type {ICalendarDayRowCell} from "@/components/calendar/calendarUtils.ts";
 
@@ -10,7 +10,7 @@ interface ICalendarContext {
     setSqueezedView?: React.Dispatch<React.SetStateAction<boolean>>;
 
     workspace?: WorkspaceDto;
-    newTasksFromTeam?: TeamDto;
+    newTasksFromProject?: ProjectDto;
 
     draggingEvent?: CalendarEventDto;
     setDraggingEvent?: React.Dispatch<React.SetStateAction<CalendarEventDto | undefined>>;
@@ -33,7 +33,7 @@ const CalendarContext = createContext<ICalendarContext>({
     highlightedEventId: "",
     squeezedView: true,
     workspace: undefined,
-    newTasksFromTeam: undefined,
+    newTasksFromProject: undefined,
     ghostEvent: undefined,
     setGhostEvent: undefined,
     calenderLoading: false,
@@ -73,9 +73,9 @@ export function useCalendarWorkspace() {
     return ctx.workspace;
 }
 
-export function useCalendarNewTaskFromTeam() {
+export function useCalendarNewTaskFromProject() {
     const ctx = useContext(CalendarContext);
-    return ctx.newTasksFromTeam;
+    return ctx.newTasksFromProject;
 }
 
 export function useDraggingEvent() {

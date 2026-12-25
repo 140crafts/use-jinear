@@ -6,14 +6,14 @@ import {
     useSetQueryState
 } from "@/hooks/useQueryState";
 import type {TopicDto} from "@/model/be/jinear-core";
-import {useSearchTeamTopicsQuery} from "@/store/api/topicListingApi";
+import {useSearchProjectTopicsQuery} from "@/store/api/topicListingApi";
 import {popTopicPickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import Logger from "@/util/logger";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {IoPricetag} from "react-icons/io5";
-import {useTeam, useWorkspace} from "../context/TaskListFilterBarContext";
+import {useProject, useWorkspace} from "../context/TaskListFilterBarContext";
 import styles from "./TopicFilterButton.module.css";
 import {LuTag} from "react-icons/lu";
 
@@ -25,15 +25,15 @@ const TopicFilterButton: React.FC<TopicFilterButtonProps> = ({}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const workspace = useWorkspace();
-    const team = useTeam();
+    const project = useProject();
 
     const setQueryState = useSetQueryState();
     const selectedTopicIds = useQueryState<string[]>("topicIds", queryStateArrayParser);
     const isEmpty = selectedTopicIds == null || selectedTopicIds.length == 0;
 
-    const {data: searchResponse} = useSearchTeamTopicsQuery(
-        {teamId: team?.teamId || "", nameOrTag: ""},
-        {skip: team == null}
+    const {data: searchResponse} = useSearchProjectTopicsQuery(
+        {projectId: project?.projectId || "", nameOrTag: ""},
+        {skip: project == null}
     );
     const selectedTopics = searchResponse?.data.filter(
         (topic) => selectedTopicIds && selectedTopicIds.indexOf(topic.topicId) != -1
@@ -48,7 +48,7 @@ const TopicFilterButton: React.FC<TopicFilterButtonProps> = ({}) => {
         dispatch(
             popTopicPickerModal({
                 visible: true,
-                team,
+                project,
                 workspace,
                 multiple: true,
                 initialSelectionOnMultiple: selectedTopics,

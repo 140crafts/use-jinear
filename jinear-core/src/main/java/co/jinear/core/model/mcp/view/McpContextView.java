@@ -15,7 +15,7 @@ public class McpContextView implements McpToolPayload {
     @McpField("The signed in account.")
     private McpContextAccountView account;
 
-    @McpField("The workspace and team this account last worked in. Use them when the person does not name one.")
+    @McpField("The workspace and project this account last worked in. Use them when the person does not name one.")
     private McpContextDefaultsView defaults;
 
     @McpField("OAuth scopes this connection was granted.")

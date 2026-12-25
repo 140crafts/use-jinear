@@ -3,8 +3,8 @@ package co.jinear.core.service.project;
 import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.telemetry.SizeBucket;
@@ -33,7 +33,7 @@ public class ProjectRetrieveService {
     private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final ProjectDtoConverter projectDtoConverter;
 
-    public List<TeamDto> listWorkspaceProjectsByAccountWorkspaceRole(String accountId, String workspaceId) {
+    public List<ProjectDto> listWorkspaceProjectsByAccountWorkspaceRole(String accountId, String workspaceId) {
         log.info("List workspace projects by account role has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
         WorkspaceAccountRoleType workspaceAccountRoleType = workspaceMemberRetrieveService.retrieveAccountWorkspaceRole(accountId, workspaceId);
         log.info("Account's workspace role is: {}", workspaceAccountRoleType);
@@ -45,71 +45,71 @@ public class ProjectRetrieveService {
         throw new BusinessException();
     }
 
-    public List<TeamDto> retrieveWorkspaceProjects(String workspaceId) {
+    public List<ProjectDto> retrieveWorkspaceProjects(String workspaceId) {
         log.info("Retrieve workspace projects has started. workspaceId: {}", workspaceId);
         return projectRepository.findAllByWorkspaceIdAndPassiveIdIsNullOrderByCreatedDateAsc(workspaceId).stream()
                 .map(projectDtoConverter::map)
                 .toList();
     }
 
-    public List<TeamDto> retrieveAccountWorkspaceProjects(String accountId, String workspaceId) {
+    public List<ProjectDto> retrieveAccountWorkspaceProjects(String accountId, String workspaceId) {
         log.info("Retrieve account workspace projects has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
         return projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(accountId, workspaceId).stream()
-                .map(TeamMemberDto::getTeam)
+                .map(ProjectMemberDto::getProject)
                 .toList();
     }
 
-    public Project retrieveEntity(String teamId) {
-        log.info("Retrieve project entity has started. teamId: {}", teamId);
-        return projectRepository.findByTeamIdAndPassiveIdIsNull(teamId)
+    public Project retrieveEntity(String projectId) {
+        log.info("Retrieve project entity has started. projectId: {}", projectId);
+        return projectRepository.findByProjectIdAndPassiveIdIsNull(projectId)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public TeamDto retrieveProject(String teamId) {
-        log.info("Retrieve project has started. teamId: {}", teamId);
-        return projectRepository.findByTeamIdAndPassiveIdIsNull(teamId)
+    public ProjectDto retrieveProject(String projectId) {
+        log.info("Retrieve project has started. projectId: {}", projectId);
+        return projectRepository.findByProjectIdAndPassiveIdIsNull(projectId)
                 .map(projectDtoConverter::map)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public TeamDto retrieveActiveProjectByUsername(String teamUsername, String workspaceId) {
-        log.info("Retrieve active project by name has started. teamUsername: {}, workspaceId: {}", teamUsername, workspaceId);
-        return projectRepository.findByUsernameAndWorkspaceIdAndPassiveIdIsNull(teamUsername, workspaceId)
+    public ProjectDto retrieveActiveProjectByUsername(String projectUsername, String workspaceId) {
+        log.info("Retrieve active project by name has started. projectUsername: {}, workspaceId: {}", projectUsername, workspaceId);
+        return projectRepository.findByUsernameAndWorkspaceIdAndPassiveIdIsNull(projectUsername, workspaceId)
                 .map(projectDtoConverter::map)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public Optional<TeamDto> retrieveProjectIncludingPassivesByNameOptional(String teamName, String workspaceId) {
-        log.info("Retrieve project including passives by name has started. teamName: {}, workspaceId: {}", teamName, workspaceId);
-        return projectRepository.findByNameAndWorkspaceId(teamName, workspaceId)
+    public Optional<ProjectDto> retrieveProjectIncludingPassivesByNameOptional(String projectName, String workspaceId) {
+        log.info("Retrieve project including passives by name has started. projectName: {}, workspaceId: {}", projectName, workspaceId);
+        return projectRepository.findByNameAndWorkspaceId(projectName, workspaceId)
                 .map(projectDtoConverter::map);
     }
 
-    public TeamDto retrieveProjectByTag(String tag, String workspaceId) {
+    public ProjectDto retrieveProjectByTag(String tag, String workspaceId) {
         log.info("Retrieve project by tag has started. tag: {}, workspaceId: {}", tag, workspaceId);
         return retrieveProjectByTagOptional(tag, workspaceId)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public Optional<TeamDto> retrieveProjectByTagOptional(String tag, String workspaceId) {
+    public Optional<ProjectDto> retrieveProjectByTagOptional(String tag, String workspaceId) {
         log.info("Retrieve project by tag has started. tag: {}, workspaceId: {}", tag, workspaceId);
         return projectRepository.findByTagAndWorkspaceIdAndPassiveIdIsNull(tag, workspaceId)
                 .map(projectDtoConverter::map);
     }
 
-    public Optional<TeamDto> retrieveProjectByUsernameOptional(String username, String workspaceId) {
+    public Optional<ProjectDto> retrieveProjectByUsernameOptional(String username, String workspaceId) {
         log.info("Retrieve project by username has started. username: {}, workspaceId: {}", username, workspaceId);
         return projectRepository.findByUsernameAndWorkspaceIdAndPassiveIdIsNull(username, workspaceId)
                 .map(projectDtoConverter::map);
     }
 
-    public boolean checkProjectExistenceWithState(String workspaceId, String teamId, ProjectStateType projectStateType) {
-        return projectRepository.existsByWorkspaceIdAndTeamIdAndTeamStateAndPassiveIdIsNull(workspaceId, teamId, projectStateType);
+    public boolean checkProjectExistenceWithState(String workspaceId, String projectId, ProjectStateType projectStateType) {
+        return projectRepository.existsByWorkspaceIdAndProjectIdAndProjectStateAndPassiveIdIsNull(workspaceId, projectId, projectStateType);
     }
 
-    public boolean checkAllExistsAndActiveWithinSameWorkspace(String workspaceId, List<String> teamIds) {
-        Long count = projectRepository.countAllByWorkspaceIdAndTeamIdIsInAndTeamStateAndPassiveIdIsNull(workspaceId, teamIds, ProjectStateType.ACTIVE);
-        return NumberCompareHelper.isEquals(Long.valueOf(teamIds.size()), count);
+    public boolean checkAllExistsAndActiveWithinSameWorkspace(String workspaceId, List<String> projectIds) {
+        Long count = projectRepository.countAllByWorkspaceIdAndProjectIdIsInAndProjectStateAndPassiveIdIsNull(workspaceId, projectIds, ProjectStateType.ACTIVE);
+        return NumberCompareHelper.isEquals(Long.valueOf(projectIds.size()), count);
     }
 
     public SizeBucket approximateActiveProjects() {

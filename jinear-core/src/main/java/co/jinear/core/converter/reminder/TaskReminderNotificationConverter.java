@@ -54,7 +54,7 @@ public class TaskReminderNotificationConverter {
 
         notificationSendVo.setAccountId(taskSubscriptionWithCommunicationPreferencesDto.getAccountId());
         notificationSendVo.setWorkspaceId(taskDto.getWorkspaceId());
-        notificationSendVo.setTeamId(taskDto.getTeamId());
+        notificationSendVo.setProjectId(taskDto.getProjectId());
         notificationSendVo.setTaskId(taskDto.getTaskId());
         notificationSendVo.setTaskTag(taskTag);
         notificationSendVo.setLocaleType(taskSubscriptionWithCommunicationPreferencesDto.getLocaleType());

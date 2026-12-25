@@ -30,13 +30,13 @@ class NotificationEventRepositoryTest extends BaseJpaTest {
 
         assertThat(page.getContent())
                 .extracting(NotificationEvent::getNotificationEventId)
-                .containsExactly("jpa-notification-new", "jpa-notification-old", "jpa-notification-other-team", "jpa-notification-read");
+                .containsExactly("jpa-notification-new", "jpa-notification-old", "jpa-notification-other-project", "jpa-notification-read");
     }
 
     @Test
-    void should_list_only_the_team_notifications() {
-        Page<NotificationEvent> page = notificationEventRepository.findAllByWorkspaceIdAndTeamIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(
-                "jpa-workspace", "jpa-team", "jpa-account", List.of(NotificationType.MESSAGING_NEW_MESSAGE_THREAD), PageRequest.of(0, 10));
+    void should_list_only_the_project_notifications() {
+        Page<NotificationEvent> page = notificationEventRepository.findAllByWorkspaceIdAndProjectIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(
+                "jpa-workspace", "jpa-project", "jpa-account", List.of(NotificationType.MESSAGING_NEW_MESSAGE_THREAD), PageRequest.of(0, 10));
 
         assertThat(page.getContent())
                 .extracting(NotificationEvent::getNotificationEventId)
@@ -66,14 +66,14 @@ class NotificationEventRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_mark_only_older_notifications_of_the_team_as_read() {
+    void should_mark_only_older_notifications_of_the_project_as_read() {
         Date before = Date.from(LocalDateTime.of(2026, 1, 1, 10, 0, 30).atZone(ZoneId.systemDefault()).toInstant());
 
-        notificationEventRepository.updateAllFromTeamBeforeAsRead("jpa-account", "jpa-workspace", "jpa-team", before);
+        notificationEventRepository.updateAllFromProjectBeforeAsRead("jpa-account", "jpa-workspace", "jpa-project", before);
 
         assertThat(isRead("jpa-notification-old")).isTrue();
         assertThat(isRead("jpa-notification-new")).isTrue();
-        assertThat(isRead("jpa-notification-other-team")).isFalse();
+        assertThat(isRead("jpa-notification-other-project")).isFalse();
         assertThat(isRead("jpa-notification-message")).isFalse();
     }
 

@@ -50,7 +50,7 @@ class WorkspaceDeleteServiceTest extends BaseTest {
     }
 
     @Test
-    void should_mark_workspace_passive_and_remove_memberships_and_teams_with_same_passive() {
+    void should_mark_workspace_passive_and_remove_memberships_and_projects_with_same_passive() {
         Workspace workspace = new Workspace();
         workspace.setWorkspaceId(WORKSPACE_ID);
         when(workspaceRetrieveService.retrieveWorkspaceEntityWithId(WORKSPACE_ID)).thenReturn(workspace);

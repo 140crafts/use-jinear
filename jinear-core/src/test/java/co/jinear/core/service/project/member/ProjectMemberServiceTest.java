@@ -3,8 +3,8 @@ package co.jinear.core.service.project.member;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectMemberConverter;
 import co.jinear.core.exception.NotFoundException;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.entity.project.ProjectMember;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
@@ -29,8 +29,8 @@ import static org.mockito.Mockito.when;
 
 class ProjectMemberServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
-    private static final String TEAM_MEMBER_ID = "team-member-1";
+    private static final String PROJECT_ID = "project-1";
+    private static final String PROJECT_MEMBER_ID = "project-member-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String ACCOUNT_ID = "account-1";
     private static final String OTHER_ACCOUNT_ID = "account-2";
@@ -65,32 +65,32 @@ class ProjectMemberServiceTest extends BaseTest {
     }
 
     @Test
-    void should_save_team_member_with_workspace_of_team() {
+    void should_save_project_member_with_workspace_of_project() {
         ProjectMemberAddVo projectMemberAddVo = new ProjectMemberAddVo();
         projectMemberAddVo.setAccountId(ACCOUNT_ID);
-        projectMemberAddVo.setTeamId(TEAM_ID);
+        projectMemberAddVo.setProjectId(PROJECT_ID);
         projectMemberAddVo.setRole(ProjectMemberRoleType.MEMBER);
         ProjectMember projectMember = new ProjectMember();
         ProjectMember savedProjectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(projectMemberConverter.map(projectMemberAddVo)).thenReturn(projectMember);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(buildTeam());
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(buildProject());
         when(projectMemberRepository.saveAndFlush(projectMember)).thenReturn(savedProjectMember);
-        when(projectMemberConverter.map(savedProjectMember)).thenReturn(teamMemberDto);
+        when(projectMemberConverter.map(savedProjectMember)).thenReturn(projectMemberDto);
 
-        TeamMemberDto result = projectMemberService.addProjectMember(projectMemberAddVo);
+        ProjectMemberDto result = projectMemberService.addProjectMember(projectMemberAddVo);
 
-        assertThat(result).isSameAs(teamMemberDto);
+        assertThat(result).isSameAs(projectMemberDto);
         assertThat(projectMember.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
     }
 
     @Test
-    void should_not_save_team_member_when_team_is_not_found() {
+    void should_not_save_project_member_when_project_is_not_found() {
         ProjectMemberAddVo projectMemberAddVo = new ProjectMemberAddVo();
-        projectMemberAddVo.setTeamId(TEAM_ID);
+        projectMemberAddVo.setProjectId(PROJECT_ID);
         ProjectMember projectMember = new ProjectMember();
         when(projectMemberConverter.map(projectMemberAddVo)).thenReturn(projectMember);
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenThrow(new NotFoundException());
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenThrow(new NotFoundException());
 
         assertThatThrownBy(() -> projectMemberService.addProjectMember(projectMemberAddVo))
                 .isInstanceOf(NotFoundException.class);
@@ -99,12 +99,12 @@ class ProjectMemberServiceTest extends BaseTest {
     }
 
     @Test
-    void should_passivize_team_member_with_new_passive() {
+    void should_passivize_project_member_with_new_passive() {
         ProjectMember projectMember = new ProjectMember();
-        when(projectMemberRetrieveService.retrieveEntity(TEAM_MEMBER_ID)).thenReturn(projectMember);
+        when(projectMemberRetrieveService.retrieveEntity(PROJECT_MEMBER_ID)).thenReturn(projectMember);
         when(passiveService.createUserActionPassive()).thenReturn(PASSIVE_ID);
 
-        String passiveId = projectMemberService.removeProjectMember(TEAM_MEMBER_ID);
+        String passiveId = projectMemberService.removeProjectMember(PROJECT_MEMBER_ID);
 
         assertThat(passiveId).isEqualTo(PASSIVE_ID);
         assertThat(projectMember.getPassiveId()).isEqualTo(PASSIVE_ID);
@@ -113,11 +113,11 @@ class ProjectMemberServiceTest extends BaseTest {
 
     @Test
     void should_add_all_workspace_members_except_excluded_accounts() {
-        TeamMemberDto firstSavedDto = new TeamMemberDto();
-        TeamMemberDto secondSavedDto = new TeamMemberDto();
+        ProjectMemberDto firstSavedDto = new ProjectMemberDto();
+        ProjectMemberDto secondSavedDto = new ProjectMemberDto();
         ProjectMember firstSaved = new ProjectMember();
         ProjectMember secondSaved = new ProjectMember();
-        when(projectRetrieveService.retrieveProject(TEAM_ID)).thenReturn(buildTeam());
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(buildProject());
         when(workspaceMemberListingService.listAllWorkspaceMembers(WORKSPACE_ID)).thenReturn(List.of(
                 buildWorkspaceMember(ACCOUNT_ID),
                 buildWorkspaceMember(OTHER_ACCOUNT_ID),
@@ -126,19 +126,19 @@ class ProjectMemberServiceTest extends BaseTest {
         when(projectMemberConverter.map(firstSaved)).thenReturn(firstSavedDto);
         when(projectMemberConverter.map(secondSaved)).thenReturn(secondSavedDto);
 
-        List<TeamMemberDto> result = projectMemberService.addAllFromWorkspace(TEAM_ID, List.of(ACCOUNT_ID));
+        List<ProjectMemberDto> result = projectMemberService.addAllFromWorkspace(PROJECT_ID, List.of(ACCOUNT_ID));
 
         assertThat(result).containsExactly(firstSavedDto, secondSavedDto);
         ArgumentCaptor<List<ProjectMember>> membersCaptor = ArgumentCaptor.captor();
         verify(projectMemberRepository).saveAll(membersCaptor.capture());
         List<ProjectMember> newMembers = membersCaptor.getValue();
         assertThat(newMembers).extracting(ProjectMember::getAccountId).containsExactly(OTHER_ACCOUNT_ID, THIRD_ACCOUNT_ID);
-        assertThat(newMembers).extracting(ProjectMember::getTeamId).containsOnly(TEAM_ID);
+        assertThat(newMembers).extracting(ProjectMember::getProjectId).containsOnly(PROJECT_ID);
         assertThat(newMembers).extracting(ProjectMember::getWorkspaceId).containsOnly(WORKSPACE_ID);
     }
 
     @Test
-    void should_passivize_all_team_memberships_of_account() {
+    void should_passivize_all_project_memberships_of_account() {
         ProjectMember firstMembership = new ProjectMember();
         ProjectMember secondMembership = new ProjectMember();
         List<ProjectMember> memberships = List.of(firstMembership, secondMembership);
@@ -152,20 +152,20 @@ class ProjectMemberServiceTest extends BaseTest {
     }
 
     @Test
-    void should_passivize_all_members_of_team() {
+    void should_passivize_all_members_of_project() {
         ProjectMember firstMembership = new ProjectMember();
         ProjectMember secondMembership = new ProjectMember();
         List<ProjectMember> memberships = List.of(firstMembership, secondMembership);
-        when(projectMemberRepository.findAllByTeamIdAndPassiveIdIsNull(TEAM_ID)).thenReturn(memberships);
+        when(projectMemberRepository.findAllByProjectIdAndPassiveIdIsNull(PROJECT_ID)).thenReturn(memberships);
 
-        projectMemberService.removeAllProjectMembersOfAProject(TEAM_ID, PASSIVE_ID);
+        projectMemberService.removeAllProjectMembersOfAProject(PROJECT_ID, PASSIVE_ID);
 
         assertThat(memberships).extracting(ProjectMember::getPassiveId).containsOnly(PASSIVE_ID);
         verify(projectMemberRepository).saveAll(memberships);
     }
 
     @Test
-    void should_passivize_all_team_memberships_of_workspace() {
+    void should_passivize_all_project_memberships_of_workspace() {
         ProjectMember firstMembership = new ProjectMember();
         ProjectMember secondMembership = new ProjectMember();
         List<ProjectMember> memberships = List.of(firstMembership, secondMembership);
@@ -177,11 +177,11 @@ class ProjectMemberServiceTest extends BaseTest {
         verify(projectMemberRepository).saveAll(memberships);
     }
 
-    private TeamDto buildTeam() {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
-        teamDto.setWorkspaceId(WORKSPACE_ID);
-        return teamDto;
+    private ProjectDto buildProject() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
+        projectDto.setWorkspaceId(WORKSPACE_ID);
+        return projectDto;
     }
 
     private WorkspaceMemberDto buildWorkspaceMember(String accountId) {

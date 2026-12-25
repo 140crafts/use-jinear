@@ -14,7 +14,7 @@ export const taskTopicApi = api.injectEndpoints({
                 "v1/workspace/search",
                 "v1/calendar/event/filter",
                 "v1/workspace/activity/filter",
-                "v1/task-analytics/{workspaceId}/team/{teamId}",
+                "v1/task-analytics/{workspaceId}/project/{projectId}",
             ],
         }),
         //
@@ -29,7 +29,7 @@ export const taskTopicApi = api.injectEndpoints({
                 "v1/workspace/search",
                 "v1/calendar/event/filter",
                 "v1/workspace/activity/filter",
-                "v1/task-analytics/{workspaceId}/team/{teamId}",
+                "v1/task-analytics/{workspaceId}/project/{projectId}",
             ],
         }),
     }),

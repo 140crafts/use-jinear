@@ -44,13 +44,13 @@ public class NotificationEventListingManager {
         return mapUnreadCountResponse(eventDtoPage);
     }
 
-    public NotificationEventListingResponse retrieveProjectNotifications(String workspaceId, String teamId, Integer page) {
+    public NotificationEventListingResponse retrieveProjectNotifications(String workspaceId, String projectId, Integer page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
-        log.info("Retrieve notifications has started. accountId: {}, workspaceId: {}, teamId: {}, page: {}", currentAccountId, workspaceId, teamId, page);
-        ProjectNotificationEventListingVo projectNotificationEventListingVo = mapVo(workspaceId, teamId, currentAccountId, page);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectId);
+        log.info("Retrieve notifications has started. accountId: {}, workspaceId: {}, projectId: {}, page: {}", currentAccountId, workspaceId, projectId, page);
+        ProjectNotificationEventListingVo projectNotificationEventListingVo = mapVo(workspaceId, projectId, currentAccountId, page);
         Page<NotificationEventDto> eventDtoPage = notificationEventListingService.retrieveProjectNotificationEvents(projectNotificationEventListingVo);
-        notificationEventOperationService.updateAllAsRead(currentAccountId, workspaceId, teamId);
+        notificationEventOperationService.updateAllAsRead(currentAccountId, workspaceId, projectId);
         return mapUnreadCountResponse(eventDtoPage);
     }
 
@@ -84,10 +84,10 @@ public class NotificationEventListingManager {
         return notificationEventListingVo;
     }
 
-    private ProjectNotificationEventListingVo mapVo(String workspaceId, String teamId, String currentAccountId, int page) {
+    private ProjectNotificationEventListingVo mapVo(String workspaceId, String projectId, String currentAccountId, int page) {
         ProjectNotificationEventListingVo projectNotificationEventListingVo = new ProjectNotificationEventListingVo();
         projectNotificationEventListingVo.setWorkspaceId(workspaceId);
-        projectNotificationEventListingVo.setTeamId(teamId);
+        projectNotificationEventListingVo.setProjectId(projectId);
         projectNotificationEventListingVo.setCurrentAccountId(currentAccountId);
         projectNotificationEventListingVo.setPage(page);
         return projectNotificationEventListingVo;

@@ -14,8 +14,8 @@ import java.time.ZonedDateTime;
 public class McpCreateTaskBoardInput extends McpWorkspaceScopedInput {
 
     @NotBlank
-    @McpField(value = McpInputDescriptions.TEAM_ID, hint = "Call list_teams to find it.")
-    private String teamId;
+    @McpField(value = McpInputDescriptions.PROJECT_ID, hint = "Call list_projects to find it.")
+    private String projectId;
 
     @NotBlank
     @McpField("Board name, for example Sprint 14.")

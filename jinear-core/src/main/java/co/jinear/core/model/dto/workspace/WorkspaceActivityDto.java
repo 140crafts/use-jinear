@@ -3,10 +3,10 @@ package co.jinear.core.model.dto.workspace;
 import co.jinear.core.model.dto.BaseDto;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.*;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import lombok.Getter;
@@ -21,7 +21,7 @@ public class WorkspaceActivityDto extends BaseDto {
 
     private String workspaceActivityId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String taskId;
     private WorkspaceActivityType type;
     private String performedBy;
@@ -42,7 +42,7 @@ public class WorkspaceActivityDto extends BaseDto {
     @Nullable
     private WorkspaceDto workspaceDto;
     @Nullable
-    private TeamDto teamDto;
+    private ProjectDto projectDto;
     @Nullable
     private PlainAccountProfileDto relatedAccount;
     @Nullable
@@ -50,9 +50,9 @@ public class WorkspaceActivityDto extends BaseDto {
     @Nullable
     private RichTextDto newDescription;
     @Nullable
-    private TeamWorkflowStatusDto oldWorkflowStatusDto;
+    private ProjectWorkflowStatusDto oldWorkflowStatusDto;
     @Nullable
-    private TeamWorkflowStatusDto newWorkflowStatusDto;
+    private ProjectWorkflowStatusDto newWorkflowStatusDto;
     @Nullable
     private TopicDto oldTopicDto;
     @Nullable

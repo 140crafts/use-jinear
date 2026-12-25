@@ -3,7 +3,7 @@ package co.jinear.core.service.project.member;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectMemberConverter;
 import co.jinear.core.exception.NotFoundException;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.entity.project.ProjectMember;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
@@ -22,12 +22,12 @@ import static org.mockito.Mockito.when;
 
 class ProjectMemberRetrieveServiceTest extends BaseTest {
 
-    private static final String TEAM_MEMBER_ID = "team-member-1";
+    private static final String PROJECT_MEMBER_ID = "project-member-1";
     private static final String ACCOUNT_ID = "account-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final List<String> ACCOUNT_IDS = List.of("account-1", "account-2");
-    private static final List<String> TEAM_IDS = List.of("team-1", "team-2");
+    private static final List<String> PROJECT_IDS = List.of("project-1", "project-2");
 
     @Mock
     private ProjectMemberRepository projectMemberRepository;
@@ -42,212 +42,212 @@ class ProjectMemberRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_team_member_entity() {
+    void should_retrieve_project_member_entity() {
         ProjectMember projectMember = new ProjectMember();
-        when(projectMemberRepository.findByTeamMemberIdAndPassiveIdIsNull(TEAM_MEMBER_ID)).thenReturn(Optional.of(projectMember));
+        when(projectMemberRepository.findByProjectMemberIdAndPassiveIdIsNull(PROJECT_MEMBER_ID)).thenReturn(Optional.of(projectMember));
 
-        ProjectMember result = projectMemberRetrieveService.retrieveEntity(TEAM_MEMBER_ID);
+        ProjectMember result = projectMemberRetrieveService.retrieveEntity(PROJECT_MEMBER_ID);
 
         assertThat(result).isSameAs(projectMember);
     }
 
     @Test
-    void should_throw_exception_when_team_member_entity_is_not_found() {
-        when(projectMemberRepository.findByTeamMemberIdAndPassiveIdIsNull(TEAM_MEMBER_ID)).thenReturn(Optional.empty());
+    void should_throw_exception_when_project_member_entity_is_not_found() {
+        when(projectMemberRepository.findByProjectMemberIdAndPassiveIdIsNull(PROJECT_MEMBER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> projectMemberRetrieveService.retrieveEntity(TEAM_MEMBER_ID))
+        assertThatThrownBy(() -> projectMemberRetrieveService.retrieveEntity(PROJECT_MEMBER_ID))
                 .isInstanceOf(NotFoundException.class);
     }
 
     @Test
-    void should_retrieve_team_member_by_id() {
+    void should_retrieve_project_member_by_id() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findByTeamMemberIdAndPassiveIdIsNull(TEAM_MEMBER_ID)).thenReturn(Optional.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findByProjectMemberIdAndPassiveIdIsNull(PROJECT_MEMBER_ID)).thenReturn(Optional.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        TeamMemberDto result = projectMemberRetrieveService.retrieve(TEAM_MEMBER_ID);
+        ProjectMemberDto result = projectMemberRetrieveService.retrieve(PROJECT_MEMBER_ID);
 
-        assertThat(result).isSameAs(teamMemberDto);
+        assertThat(result).isSameAs(projectMemberDto);
     }
 
     @Test
-    void should_throw_exception_when_team_member_id_is_not_found() {
-        when(projectMemberRepository.findByTeamMemberIdAndPassiveIdIsNull(TEAM_MEMBER_ID)).thenReturn(Optional.empty());
+    void should_throw_exception_when_project_member_id_is_not_found() {
+        when(projectMemberRepository.findByProjectMemberIdAndPassiveIdIsNull(PROJECT_MEMBER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> projectMemberRetrieveService.retrieve(TEAM_MEMBER_ID))
+        assertThatThrownBy(() -> projectMemberRetrieveService.retrieve(PROJECT_MEMBER_ID))
                 .isInstanceOf(NotFoundException.class);
     }
 
     @Test
-    void should_retrieve_team_member_by_account_and_team() {
+    void should_retrieve_project_member_by_account_and_project() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findByAccountIdAndTeamIdAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findByAccountIdAndProjectIdAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID)).thenReturn(Optional.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        TeamMemberDto result = projectMemberRetrieveService.retrieve(ACCOUNT_ID, TEAM_ID);
+        ProjectMemberDto result = projectMemberRetrieveService.retrieve(ACCOUNT_ID, PROJECT_ID);
 
-        assertThat(result).isSameAs(teamMemberDto);
+        assertThat(result).isSameAs(projectMemberDto);
     }
 
     @Test
-    void should_throw_exception_when_account_is_not_in_team() {
-        when(projectMemberRepository.findByAccountIdAndTeamIdAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.empty());
+    void should_throw_exception_when_account_is_not_in_project() {
+        when(projectMemberRepository.findByAccountIdAndProjectIdAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> projectMemberRetrieveService.retrieve(ACCOUNT_ID, TEAM_ID))
+        assertThatThrownBy(() -> projectMemberRetrieveService.retrieve(ACCOUNT_ID, PROJECT_ID))
                 .isInstanceOf(NotFoundException.class);
     }
 
     @Test
-    void should_return_empty_optional_when_account_is_not_in_team() {
-        when(projectMemberRepository.findByAccountIdAndTeamIdAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID)).thenReturn(Optional.empty());
+    void should_return_empty_optional_when_account_is_not_in_project() {
+        when(projectMemberRepository.findByAccountIdAndProjectIdAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID)).thenReturn(Optional.empty());
 
-        Optional<TeamMemberDto> result = projectMemberRetrieveService.retrieveOptional(ACCOUNT_ID, TEAM_ID);
+        Optional<ProjectMemberDto> result = projectMemberRetrieveService.retrieveOptional(ACCOUNT_ID, PROJECT_ID);
 
         assertThat(result).isEmpty();
         verifyNoInteractions(projectMemberConverter);
     }
 
     @Test
-    void should_list_all_memberships_of_account_in_active_teams() {
+    void should_list_all_memberships_of_account_in_active_projects() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findAllByAccountIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID)).thenReturn(List.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findAllByAccountIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID)).thenReturn(List.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        List<TeamMemberDto> result = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID);
+        List<ProjectMemberDto> result = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID);
 
-        assertThat(result).containsExactly(teamMemberDto);
+        assertThat(result).containsExactly(projectMemberDto);
     }
 
     @Test
     void should_list_memberships_of_account_in_workspace() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        List<TeamMemberDto> result = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
+        List<ProjectMemberDto> result = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThat(result).containsExactly(teamMemberDto);
+        assertThat(result).containsExactly(projectMemberDto);
     }
 
     @Test
-    void should_list_team_ids_of_account_in_workspace_without_conversion() {
+    void should_list_project_ids_of_account_in_workspace_without_conversion() {
         ProjectMember firstMembership = new ProjectMember();
-        firstMembership.setTeamId("team-1");
+        firstMembership.setProjectId("project-1");
         ProjectMember secondMembership = new ProjectMember();
-        secondMembership.setTeamId("team-2");
-        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(firstMembership, secondMembership));
+        secondMembership.setProjectId("project-2");
+        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(firstMembership, secondMembership));
 
         List<String> result = projectMemberRetrieveService.retrieveAllProjectIdsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThat(result).containsExactly("team-1", "team-2");
+        assertThat(result).containsExactly("project-1", "project-2");
         verifyNoInteractions(projectMemberConverter);
     }
 
     @Test
-    void should_list_memberships_of_account_in_active_teams_of_workspace() {
+    void should_list_memberships_of_account_in_active_projects_of_workspace() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID, ProjectStateType.ACTIVE)).thenReturn(List.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullAndProject_ProjectStateOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID, ProjectStateType.ACTIVE)).thenReturn(List.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        List<TeamMemberDto> result = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccountInActiveProjects(ACCOUNT_ID, WORKSPACE_ID);
+        List<ProjectMemberDto> result = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccountInActiveProjects(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThat(result).containsExactly(teamMemberDto);
+        assertThat(result).containsExactly(projectMemberDto);
     }
 
     @Test
-    void should_list_team_ids_of_account_in_active_teams_of_workspace_without_conversion() {
+    void should_list_project_ids_of_account_in_active_projects_of_workspace_without_conversion() {
         ProjectMember firstMembership = new ProjectMember();
-        firstMembership.setTeamId("team-1");
+        firstMembership.setProjectId("project-1");
         ProjectMember secondMembership = new ProjectMember();
-        secondMembership.setTeamId("team-2");
-        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndTeam_PassiveIdIsNullAndTeam_TeamStateOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID, ProjectStateType.ACTIVE)).thenReturn(List.of(firstMembership, secondMembership));
+        secondMembership.setProjectId("project-2");
+        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullAndProject_ProjectStateOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID, ProjectStateType.ACTIVE)).thenReturn(List.of(firstMembership, secondMembership));
 
         List<String> result = projectMemberRetrieveService.retrieveAllProjectIdsOfAnAccountInActiveProjects(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThat(result).containsExactly("team-1", "team-2");
+        assertThat(result).containsExactly("project-1", "project-2");
         verifyNoInteractions(projectMemberConverter);
     }
 
     @Test
-    void should_report_team_member_when_membership_count_is_positive() {
-        when(projectMemberRepository.countAllByAccountIdAndTeamIdAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID)).thenReturn(1L);
+    void should_report_project_member_when_membership_count_is_positive() {
+        when(projectMemberRepository.countAllByAccountIdAndProjectIdAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID)).thenReturn(1L);
 
-        boolean member = projectMemberRetrieveService.isAccountProjectMember(ACCOUNT_ID, TEAM_ID);
+        boolean member = projectMemberRetrieveService.isAccountProjectMember(ACCOUNT_ID, PROJECT_ID);
 
         assertThat(member).isTrue();
     }
 
     @Test
-    void should_report_not_team_member_when_membership_count_is_zero() {
-        when(projectMemberRepository.countAllByAccountIdAndTeamIdAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID)).thenReturn(0L);
+    void should_report_not_project_member_when_membership_count_is_zero() {
+        when(projectMemberRepository.countAllByAccountIdAndProjectIdAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID)).thenReturn(0L);
 
-        boolean member = projectMemberRetrieveService.isAccountProjectMember(ACCOUNT_ID, TEAM_ID);
+        boolean member = projectMemberRetrieveService.isAccountProjectMember(ACCOUNT_ID, PROJECT_ID);
 
         assertThat(member).isFalse();
     }
 
     @Test
-    void should_confirm_all_accounts_are_team_members_when_counts_match() {
-        when(projectMemberRepository.countAllByAccountIdIsInAndTeamIdAndPassiveIdIsNull(ACCOUNT_IDS, TEAM_ID)).thenReturn(2L);
+    void should_confirm_all_accounts_are_project_members_when_counts_match() {
+        when(projectMemberRepository.countAllByAccountIdIsInAndProjectIdAndPassiveIdIsNull(ACCOUNT_IDS, PROJECT_ID)).thenReturn(2L);
 
-        boolean allMembers = projectMemberRetrieveService.isAllProjectMember(ACCOUNT_IDS, TEAM_ID);
+        boolean allMembers = projectMemberRetrieveService.isAllProjectMember(ACCOUNT_IDS, PROJECT_ID);
 
         assertThat(allMembers).isTrue();
     }
 
     @Test
-    void should_refuse_when_any_account_is_not_team_member() {
-        when(projectMemberRepository.countAllByAccountIdIsInAndTeamIdAndPassiveIdIsNull(ACCOUNT_IDS, TEAM_ID)).thenReturn(1L);
+    void should_refuse_when_any_account_is_not_project_member() {
+        when(projectMemberRepository.countAllByAccountIdIsInAndProjectIdAndPassiveIdIsNull(ACCOUNT_IDS, PROJECT_ID)).thenReturn(1L);
 
-        boolean allMembers = projectMemberRetrieveService.isAllProjectMember(ACCOUNT_IDS, TEAM_ID);
+        boolean allMembers = projectMemberRetrieveService.isAllProjectMember(ACCOUNT_IDS, PROJECT_ID);
 
         assertThat(allMembers).isFalse();
     }
 
     @Test
-    void should_report_role_in_team_when_role_count_is_positive() {
-        when(projectMemberRepository.countAllByAccountIdAndTeamIdAndRoleAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID, ProjectMemberRoleType.ADMIN)).thenReturn(1L);
+    void should_report_role_in_project_when_role_count_is_positive() {
+        when(projectMemberRepository.countAllByAccountIdAndProjectIdAndRoleAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID, ProjectMemberRoleType.ADMIN)).thenReturn(1L);
 
-        boolean hasRole = projectMemberRetrieveService.isAccountHasRoleInProject(ACCOUNT_ID, TEAM_ID, ProjectMemberRoleType.ADMIN);
+        boolean hasRole = projectMemberRetrieveService.isAccountHasRoleInProject(ACCOUNT_ID, PROJECT_ID, ProjectMemberRoleType.ADMIN);
 
         assertThat(hasRole).isTrue();
     }
 
     @Test
-    void should_report_no_role_in_team_when_role_count_is_zero() {
-        when(projectMemberRepository.countAllByAccountIdAndTeamIdAndRoleAndPassiveIdIsNull(ACCOUNT_ID, TEAM_ID, ProjectMemberRoleType.ADMIN)).thenReturn(0L);
+    void should_report_no_role_in_project_when_role_count_is_zero() {
+        when(projectMemberRepository.countAllByAccountIdAndProjectIdAndRoleAndPassiveIdIsNull(ACCOUNT_ID, PROJECT_ID, ProjectMemberRoleType.ADMIN)).thenReturn(0L);
 
-        boolean hasRole = projectMemberRetrieveService.isAccountHasRoleInProject(ACCOUNT_ID, TEAM_ID, ProjectMemberRoleType.ADMIN);
+        boolean hasRole = projectMemberRetrieveService.isAccountHasRoleInProject(ACCOUNT_ID, PROJECT_ID, ProjectMemberRoleType.ADMIN);
 
         assertThat(hasRole).isFalse();
     }
 
     @Test
-    void should_list_memberships_of_account_in_given_teams() {
+    void should_list_memberships_of_account_in_given_projects() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findAllByWorkspaceIdAndAccountIdAndTeamIdInAndPassiveIdIsNull(WORKSPACE_ID, ACCOUNT_ID, TEAM_IDS)).thenReturn(List.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findAllByWorkspaceIdAndAccountIdAndProjectIdInAndPassiveIdIsNull(WORKSPACE_ID, ACCOUNT_ID, PROJECT_IDS)).thenReturn(List.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        List<TeamMemberDto> result = projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, TEAM_IDS);
+        List<ProjectMemberDto> result = projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, PROJECT_IDS);
 
-        assertThat(result).containsExactly(teamMemberDto);
+        assertThat(result).containsExactly(projectMemberDto);
     }
 
     @Test
-    void should_retrieve_membership_in_team_of_workspace() {
+    void should_retrieve_membership_in_project_of_workspace() {
         ProjectMember projectMember = new ProjectMember();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        when(projectMemberRepository.findByAccountIdAndWorkspaceIdAndTeamIdAndPassiveIdIsNull(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID)).thenReturn(Optional.of(projectMember));
-        when(projectMemberConverter.map(projectMember)).thenReturn(teamMemberDto);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        when(projectMemberRepository.findByAccountIdAndWorkspaceIdAndProjectIdAndPassiveIdIsNull(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID)).thenReturn(Optional.of(projectMember));
+        when(projectMemberConverter.map(projectMember)).thenReturn(projectMemberDto);
 
-        Optional<TeamMemberDto> result = projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID);
+        Optional<ProjectMemberDto> result = projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
 
-        assertThat(result).containsSame(teamMemberDto);
+        assertThat(result).containsSame(projectMemberDto);
     }
 }

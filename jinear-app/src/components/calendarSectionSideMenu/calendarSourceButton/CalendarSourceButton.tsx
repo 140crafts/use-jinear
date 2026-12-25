@@ -13,15 +13,15 @@ import {LuEye, LuEyeOff} from "react-icons/lu";
 import styles from "./CalendarSourceButton.module.css";
 
 interface CalendarSourceButtonProps {
-    teamId?: string;
+    projectId?: string;
     calendarId?: string;
     calendarSourceId?: string;
     label: string;
-    type: "TEAM" | "EXTERNAL-CAL";
+    type: "PROJECT" | "EXTERNAL-CAL";
 }
 
 const CalendarSourceButton: React.FC<CalendarSourceButtonProps> = ({
-                                                                       teamId,
+                                                                       projectId,
                                                                        calendarId,
                                                                        calendarSourceId,
                                                                        label,
@@ -29,8 +29,8 @@ const CalendarSourceButton: React.FC<CalendarSourceButtonProps> = ({
                                                                    }) => {
     const {t} = useTranslation();
     const setQueryState = useSetQueryState();
-    const lookUpParam = type == "EXTERNAL-CAL" ? "hiddenCalendars" : "hiddenTeams";
-    const lookUpValue = type == "EXTERNAL-CAL" ? calendarSourceId : teamId;
+    const lookUpParam = type == "EXTERNAL-CAL" ? "hiddenCalendars" : "hiddenProjects";
+    const lookUpValue = type == "EXTERNAL-CAL" ? calendarSourceId : projectId;
     const hiddenList = useQueryState<string[]>(lookUpParam, queryStateArrayParser) || [];
     const isHidden = hiddenList?.findIndex((val) => val == lookUpValue) != -1;
 
@@ -47,7 +47,7 @@ const CalendarSourceButton: React.FC<CalendarSourceButtonProps> = ({
             onClick={toggleHidden}
         >
       <span
-          className={cn(styles.calendarSourceName, "single-line", type == "TEAM" && "bold", isHidden && styles.hidden)}>
+          className={cn(styles.calendarSourceName, "single-line", type == "PROJECT" && "bold", isHidden && styles.hidden)}>
         {shortenStringIfMoreThanMaxLength({
             text: label,
             maxLength: 29,

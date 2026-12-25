@@ -33,9 +33,9 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String OUTSIDER_EMAIL = "outsider@jinear.test";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String OUTSIDER_WORKSPACE_ID = "it-workspace-outsider";
-    private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
+    private static final String OUTSIDER_PROJECT_ID = "it-project-outsider";
     private static final String GUEST_INVITATION_ID = "it-invitation-guest";
     private static final String GUEST_EMAIL = "guest@jinear.test";
     private static final String GUEST_INVITATION_TOKEN = "it-unique-token-guest";
@@ -97,7 +97,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_invite_existing_account_by_email_with_a_valid_token() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, OUTSIDER_EMAIL, WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, OUTSIDER_EMAIL, WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -111,7 +111,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
         Map<String, Object> invitation = jdbcTemplate.queryForMap("SELECT workspace_invitation_id, account_id, invited_by, initial_project_id, for_role, status FROM workspace_invitation WHERE workspace_id = ? AND email = ?", WORKSPACE_ID, OUTSIDER_EMAIL);
         assertThat(invitation.get("account_id")).isEqualTo(OUTSIDER_ACCOUNT_ID);
         assertThat(invitation.get("invited_by")).isEqualTo(OWNER_ACCOUNT_ID);
-        assertThat(invitation.get("initial_project_id")).isEqualTo(TEAM_ID);
+        assertThat(invitation.get("initial_project_id")).isEqualTo(PROJECT_ID);
         assertThat(invitation.get("for_role")).isEqualTo(WorkspaceAccountRoleType.MEMBER.getValue());
         assertThat(invitation.get("status")).isEqualTo(WorkspaceInvitationStatusType.WAITING_FOR_ANSWER.getValue());
         Long expiresAt = jdbcTemplate.queryForObject("SELECT expires_at FROM token WHERE related_object = ? AND token_type = 'WORKSPACE_INVITATION'", Long.class, invitation.get("workspace_invitation_id"));
@@ -119,8 +119,8 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
     }
 
     @Test
-    void should_accept_invitation_and_join_workspace_and_initial_team() {
-        WorkspaceMemberInviteRequest inviteRequest = buildInviteRequest(WORKSPACE_ID, TEAM_ID, OUTSIDER_EMAIL, WorkspaceAccountRoleType.ADMIN);
+    void should_accept_invitation_and_join_workspace_and_initial_project() {
+        WorkspaceMemberInviteRequest inviteRequest = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, OUTSIDER_EMAIL, WorkspaceAccountRoleType.ADMIN);
         restTestClient.post()
                 .uri(INVITATION_BASE_URL)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
@@ -142,13 +142,13 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         String workspaceRole = jdbcTemplate.queryForObject("SELECT role FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL", String.class, WORKSPACE_ID, OUTSIDER_ACCOUNT_ID);
         assertThat(workspaceRole).isEqualTo(WorkspaceAccountRoleType.ADMIN.name());
-        Integer teamMembershipCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE project_id = ? AND account_id = ? AND passive_id IS NULL", Integer.class, TEAM_ID, OUTSIDER_ACCOUNT_ID);
-        assertThat(teamMembershipCount).isEqualTo(1);
+        Integer projectMembershipCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE project_id = ? AND account_id = ? AND passive_id IS NULL", Integer.class, PROJECT_ID, OUTSIDER_ACCOUNT_ID);
+        assertThat(projectMembershipCount).isEqualTo(1);
         Integer invitationStatus = jdbcTemplate.queryForObject("SELECT status FROM workspace_invitation WHERE workspace_id = ? AND email = ?", Integer.class, WORKSPACE_ID, OUTSIDER_EMAIL);
         assertThat(invitationStatus).isEqualTo(WorkspaceInvitationStatusType.ACCEPTED.getValue());
         Map<String, Object> displayPreference = jdbcTemplate.queryForMap("SELECT preferred_workspace_id, preferred_project_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL", OUTSIDER_ACCOUNT_ID);
         assertThat(displayPreference.get("preferred_workspace_id")).isEqualTo(WORKSPACE_ID);
-        assertThat(displayPreference.get("preferred_project_id")).isEqualTo(TEAM_ID);
+        assertThat(displayPreference.get("preferred_project_id")).isEqualTo(PROJECT_ID);
         Map<String, Object> workspaceMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "WORKSPACE_MEMBER_JOINED");
         assertThat(workspaceMemberActivity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
@@ -157,10 +157,10 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
                 .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "ADMIN");
-        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "PROJECT_MEMBER_JOINED");
-        assertThat(teamMemberActivity)
+        Map<String, Object> projectMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "PROJECT_MEMBER_JOINED");
+        assertThat(projectMemberActivity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("performed_by", OUTSIDER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
                 .containsEntry("old_state", null)
@@ -189,10 +189,10 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
                 .containsEntry("performed_by_session_id", null)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "MEMBER");
-        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, guestAccountId, "PROJECT_MEMBER_JOINED");
-        assertThat(teamMemberActivity)
+        Map<String, Object> projectMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, guestAccountId, "PROJECT_MEMBER_JOINED");
+        assertThat(projectMemberActivity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("performed_by", guestAccountId)
                 .containsEntry("performed_by_session_id", null)
                 .containsEntry("old_state", null)
@@ -326,7 +326,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_when_account_is_not_workspace_admin_or_owner() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "new@jinear.test", WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, "new@jinear.test", WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -343,7 +343,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_when_active_invitation_exists_for_email() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, GUEST_EMAIL, WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, GUEST_EMAIL, WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -360,7 +360,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_when_active_invitation_exists_for_email_in_other_letter_case_with_spaces() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, " GUEST@Jinear.test ", WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, " GUEST@Jinear.test ", WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -378,7 +378,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_store_invited_email_in_lower_case_without_spaces() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "  New@Jinear.TEST ", WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, "  New@Jinear.TEST ", WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -394,7 +394,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_when_account_is_already_workspace_member() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "member@jinear.test", WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, "member@jinear.test", WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -411,7 +411,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_for_owner_role() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "new@jinear.test", WorkspaceAccountRoleType.OWNER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, "new@jinear.test", WorkspaceAccountRoleType.OWNER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -428,7 +428,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_when_basic_workspace_reached_member_limit() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(OUTSIDER_WORKSPACE_ID, OUTSIDER_TEAM_ID, "new@jinear.test", WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(OUTSIDER_WORKSPACE_ID, OUTSIDER_PROJECT_ID, "new@jinear.test", WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -445,7 +445,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
 
     @Test
     void should_refuse_invite_when_email_is_blank() {
-        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, TEAM_ID, "", WorkspaceAccountRoleType.MEMBER);
+        WorkspaceMemberInviteRequest request = buildInviteRequest(WORKSPACE_ID, PROJECT_ID, "", WorkspaceAccountRoleType.MEMBER);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(INVITATION_BASE_URL)
@@ -458,10 +458,10 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    private WorkspaceMemberInviteRequest buildInviteRequest(String workspaceId, String initialTeamId, String email, WorkspaceAccountRoleType forRole) {
+    private WorkspaceMemberInviteRequest buildInviteRequest(String workspaceId, String initialProjectId, String email, WorkspaceAccountRoleType forRole) {
         WorkspaceMemberInviteRequest request = new WorkspaceMemberInviteRequest();
         request.setWorkspaceId(workspaceId);
-        request.setInitialTeamId(initialTeamId);
+        request.setInitialProjectId(initialProjectId);
         request.setEmail(email);
         request.setForRole(forRole);
         return request;

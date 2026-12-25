@@ -4,7 +4,7 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectConverter;
 import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.exception.BusinessException;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.entity.project.Project;
 import co.jinear.core.model.enumtype.localestring.LocaleStringType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
@@ -40,10 +40,10 @@ import static org.mockito.Mockito.when;
 
 class ProjectInitializeServiceTest extends BaseTest {
 
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String ACCOUNT_ID = "account-1";
-    private static final String TEAM_NAME = "Core Team";
+    private static final String PROJECT_NAME = "Core Project";
 
     @Mock
     private ProjectRepository projectRepository;
@@ -83,42 +83,42 @@ class ProjectInitializeServiceTest extends BaseTest {
 
     @Test
     void should_sanitize_tag_and_username_before_validation_and_mapping() {
-        ProjectInitializeVo projectInitializeVo = buildInitializeVo("Qa Team", "Çore Team!");
+        ProjectInitializeVo projectInitializeVo = buildInitializeVo("Qa Project", "Çore Project!");
         stubSaveAndWorkflow(projectInitializeVo, ProjectJoinMethodType.ON_DEMAND);
 
         projectInitializeService.initializeProject(projectInitializeVo);
 
-        assertThat(projectInitializeVo.getTag()).isEqualTo("qa-team");
-        assertThat(projectInitializeVo.getUsername()).isEqualTo("core-team");
-        verify(projectValidator).validateProjectNameIsNotUsedInWorkspace(TEAM_NAME, WORKSPACE_ID);
-        verify(projectValidator).validateProjectTagIsNotUsedInWorkspace("qa-team", WORKSPACE_ID);
-        verify(projectValidator).validateProjectUsernameIsNotUsedInWorkspace("core-team", WORKSPACE_ID);
+        assertThat(projectInitializeVo.getTag()).isEqualTo("qa-project");
+        assertThat(projectInitializeVo.getUsername()).isEqualTo("core-project");
+        verify(projectValidator).validateProjectNameIsNotUsedInWorkspace(PROJECT_NAME, WORKSPACE_ID);
+        verify(projectValidator).validateProjectTagIsNotUsedInWorkspace("qa-project", WORKSPACE_ID);
+        verify(projectValidator).validateProjectUsernameIsNotUsedInWorkspace("core-project", WORKSPACE_ID);
     }
 
     @Test
-    void should_add_initializer_as_admin_and_skip_sync_for_on_demand_team() {
+    void should_add_initializer_as_admin_and_skip_sync_for_on_demand_project() {
         ProjectInitializeVo projectInitializeVo = buildInitializeVo("QA", "core");
         stubSaveAndWorkflow(projectInitializeVo, ProjectJoinMethodType.ON_DEMAND);
 
         projectInitializeService.initializeProject(projectInitializeVo);
 
-        ArgumentCaptor<ProjectMemberAddVo> teamMemberCaptor = ArgumentCaptor.forClass(ProjectMemberAddVo.class);
-        verify(projectMemberService).addProjectMember(teamMemberCaptor.capture());
-        ProjectMemberAddVo projectMemberAddVo = teamMemberCaptor.getValue();
+        ArgumentCaptor<ProjectMemberAddVo> projectMemberCaptor = ArgumentCaptor.forClass(ProjectMemberAddVo.class);
+        verify(projectMemberService).addProjectMember(projectMemberCaptor.capture());
+        ProjectMemberAddVo projectMemberAddVo = projectMemberCaptor.getValue();
         assertThat(projectMemberAddVo.getAccountId()).isEqualTo(ACCOUNT_ID);
-        assertThat(projectMemberAddVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(projectMemberAddVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(projectMemberAddVo.getRole()).isEqualTo(ProjectMemberRoleType.ADMIN);
         verify(projectMemberSyncService, never()).syncProjectMembersWithWorkspace(anyString(), anyString());
     }
 
     @Test
-    void should_sync_members_with_workspace_for_sync_team() {
+    void should_sync_members_with_workspace_for_sync_project() {
         ProjectInitializeVo projectInitializeVo = buildInitializeVo("QA", "core");
         stubSaveAndWorkflow(projectInitializeVo, ProjectJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
 
         projectInitializeService.initializeProject(projectInitializeVo);
 
-        verify(projectMemberSyncService).syncProjectMembersWithWorkspace(TEAM_ID, ACCOUNT_ID);
+        verify(projectMemberSyncService).syncProjectMembersWithWorkspace(PROJECT_ID, ACCOUNT_ID);
     }
 
     @Test
@@ -139,18 +139,18 @@ class ProjectInitializeServiceTest extends BaseTest {
                 ProjectWorkflowStateGroup.CANCELLED);
         assertThat(statuses).extracting(InitializeProjectWorkflowStatusVo::getName).containsExactly(
                 "Birikmis", "Baslanmadi", "Baslandi", "Tamamlandi", "Iptal");
-        assertThat(statuses).extracting(InitializeProjectWorkflowStatusVo::getTeamId).containsOnly(TEAM_ID);
+        assertThat(statuses).extracting(InitializeProjectWorkflowStatusVo::getProjectId).containsOnly(PROJECT_ID);
         assertThat(statuses).extracting(InitializeProjectWorkflowStatusVo::getWorkspaceId).containsOnly(WORKSPACE_ID);
     }
 
     @Test
-    void should_send_slack_message_and_return_saved_team() {
+    void should_send_slack_message_and_return_saved_project() {
         ProjectInitializeVo projectInitializeVo = buildInitializeVo("QA", "core");
-        TeamDto teamDto = stubSaveAndWorkflow(projectInitializeVo, ProjectJoinMethodType.ON_DEMAND);
+        ProjectDto projectDto = stubSaveAndWorkflow(projectInitializeVo, ProjectJoinMethodType.ON_DEMAND);
 
-        TeamDto result = projectInitializeService.initializeProject(projectInitializeVo);
+        ProjectDto result = projectInitializeService.initializeProject(projectInitializeVo);
 
-        assertThat(result).isSameAs(teamDto);
+        assertThat(result).isSameAs(projectDto);
         verify(slackService).sendEventMessage("New Project with username: core");
     }
 
@@ -176,14 +176,14 @@ class ProjectInitializeServiceTest extends BaseTest {
     }
 
     @Test
-    void should_not_save_when_team_name_is_taken() {
+    void should_not_save_when_project_name_is_taken() {
         ProjectInitializeVo projectInitializeVo = buildInitializeVo("QA", "core");
-        doThrow(new BusinessException("workspace.team.team-name-is-taken"))
-                .when(projectValidator).validateProjectNameIsNotUsedInWorkspace(TEAM_NAME, WORKSPACE_ID);
+        doThrow(new BusinessException("workspace.project.project-name-is-taken"))
+                .when(projectValidator).validateProjectNameIsNotUsedInWorkspace(PROJECT_NAME, WORKSPACE_ID);
 
         assertThatThrownBy(() -> projectInitializeService.initializeProject(projectInitializeVo))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.team-name-is-taken");
+                .hasMessage("workspace.project.project-name-is-taken");
 
         verifyNoInteractions(projectConverter, projectRepository, projectMemberService);
     }
@@ -192,22 +192,22 @@ class ProjectInitializeServiceTest extends BaseTest {
         ProjectInitializeVo projectInitializeVo = new ProjectInitializeVo();
         projectInitializeVo.setInitializedBy(ACCOUNT_ID);
         projectInitializeVo.setWorkspaceId(WORKSPACE_ID);
-        projectInitializeVo.setName(TEAM_NAME);
+        projectInitializeVo.setName(PROJECT_NAME);
         projectInitializeVo.setTag(tag);
         projectInitializeVo.setUsername(username);
         projectInitializeVo.setLocale(LocaleType.TR);
         return projectInitializeVo;
     }
 
-    private TeamDto stubSaveAndWorkflow(ProjectInitializeVo projectInitializeVo, ProjectJoinMethodType joinMethod) {
+    private ProjectDto stubSaveAndWorkflow(ProjectInitializeVo projectInitializeVo, ProjectJoinMethodType joinMethod) {
         Project project = new Project();
         project.setUsername(projectInitializeVo.getUsername());
         Project savedProject = new Project();
-        savedProject.setTeamId(TEAM_ID);
+        savedProject.setProjectId(PROJECT_ID);
         savedProject.setWorkspaceId(WORKSPACE_ID);
         savedProject.setInitializedBy(ACCOUNT_ID);
         savedProject.setJoinMethod(joinMethod);
-        TeamDto teamDto = new TeamDto();
+        ProjectDto projectDto = new ProjectDto();
         when(projectConverter.map(projectInitializeVo)).thenReturn(project);
         when(projectRepository.saveAndFlush(project)).thenReturn(savedProject);
         when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_BACKLOG, LocaleType.TR)).thenReturn("Birikmis");
@@ -215,7 +215,7 @@ class ProjectInitializeServiceTest extends BaseTest {
         when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_STARTED, LocaleType.TR)).thenReturn("Baslandi");
         when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_COMPLETED, LocaleType.TR)).thenReturn("Tamamlandi");
         when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_CANCELLED, LocaleType.TR)).thenReturn("Iptal");
-        when(projectDtoConverter.map(savedProject)).thenReturn(teamDto);
-        return teamDto;
+        when(projectDtoConverter.map(savedProject)).thenReturn(projectDto);
+        return projectDto;
     }
 }

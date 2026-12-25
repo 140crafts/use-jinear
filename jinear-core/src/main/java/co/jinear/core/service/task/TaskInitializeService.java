@@ -1,7 +1,7 @@
 package co.jinear.core.service.task;
 
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
@@ -83,14 +83,14 @@ public class TaskInitializeService {
     }
 
     private void assignLocks(TaskInitializeVo taskInitializeVo) {
-        projectLockService.lockProjectForTaskInitialization(taskInitializeVo.getTeamId());
+        projectLockService.lockProjectForTaskInitialization(taskInitializeVo.getProjectId());
         Optional.of(taskInitializeVo)
                 .map(TaskInitializeVo::getTopicId)
                 .ifPresent(taskLockService::lockTopicForTaskInitialization);
     }
 
     private void releaseLocks(TaskInitializeVo taskInitializeVo) {
-        projectLockService.unlockProjectForTaskInitialization(taskInitializeVo.getTeamId());
+        projectLockService.unlockProjectForTaskInitialization(taskInitializeVo.getProjectId());
         Optional.of(taskInitializeVo)
                 .map(TaskInitializeVo::getTopicId)
                 .ifPresent(taskLockService::unlockTopicForTaskInitialization);
@@ -105,13 +105,13 @@ public class TaskInitializeService {
     }
 
     private void assignProjectTaskNo(Task task) {
-        Long count = taskAnalyticsService.retrieveMaxProjectTagNo(task.getTeamId());
-        task.setTeamTagNo(count.intValue() + 1);
+        Long count = taskAnalyticsService.retrieveMaxProjectTagNo(task.getProjectId());
+        task.setProjectTagNo(count.intValue() + 1);
     }
 
     private void assignInitialWorkflowStatus(Task task) {
-        TeamWorkflowStatusDto teamWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(task.getTeamId(), ProjectWorkflowStateGroup.BACKLOG);
-        task.setWorkflowStatusId(teamWorkflowStatusDto.getTeamWorkflowStatusId());
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(task.getProjectId(), ProjectWorkflowStateGroup.BACKLOG);
+        task.setWorkflowStatusId(projectWorkflowStatusDto.getProjectWorkflowStatusId());
     }
 
     private void initializeDescriptionRichText(TaskInitializeVo taskInitializeVo, String taskId) {
@@ -133,7 +133,7 @@ public class TaskInitializeService {
         Task task = new Task();
         task.setTopicId(taskInitializeVo.getTopicId());
         task.setWorkspaceId(taskInitializeVo.getWorkspaceId());
-        task.setTeamId(taskInitializeVo.getTeamId());
+        task.setProjectId(taskInitializeVo.getProjectId());
         task.setOwnerId(taskInitializeVo.getOwnerId());
         task.setAssignedTo(taskInitializeVo.getAssignedTo());
         task.setAssignedDate(taskInitializeVo.getAssignedDate());
@@ -152,7 +152,7 @@ public class TaskInitializeService {
             taskRelationInitializeVo.setRelatedTaskId(subTaskOf);
             taskRelationInitializeVo.setRelation(TaskRelationType.SUBTASK);
             taskRelationInitializeVo.setWorkspaceId(saved.getWorkspaceId());
-            taskRelationInitializeVo.setTeamId(saved.getTeamId());
+            taskRelationInitializeVo.setProjectId(saved.getProjectId());
             taskRelationInitializeVo.setPerformedBy(taskInitializeVo.getOwnerId());
             taskRelationInitializeVo.setPerformedBySessionId(taskInitializeVo.getOwnerSessionId());
             taskRelationInitializeService.initializeTaskRelation(taskRelationInitializeVo);

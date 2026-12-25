@@ -81,7 +81,7 @@ const TaskContextMenu: React.FC = () => {
         return null;
     }
 
-    const taskPath = `/${task.workspace?.username}/task/${task.team?.tag}-${task.teamTagNo}`;
+    const taskPath = `/${task.workspace?.username}/task/${task.project?.tag}-${task.projectTagNo}`;
 
     const close = () => dispatch(closeTaskContextMenu());
 
@@ -96,7 +96,7 @@ const TaskContextMenu: React.FC = () => {
             return;
         }
         dispatch(popTaskOverviewModal({
-            taskTag: `${task.team?.tag}-${task.teamTagNo}`,
+            taskTag: `${task.project?.tag}-${task.projectTagNo}`,
             workspaceName: task.workspace?.username,
             task,
             visible: true

@@ -5,19 +5,19 @@ import type {
     AccountTourStateUpdateRequest,
     AdminAccountCreateRequest,
     AdminAccountListingResponse,
-    AdminTeamMemberAddRequest,
+    AdminProjectMemberAddRequest,
     AdminWorkspaceInitializeRequest,
     AdminWorkspaceListingResponse,
     AdminWorkspaceMemberAddRequest,
     BaseResponse,
     PageDto,
     SetCommunicationPermissionsRequest,
-    TeamDto,
-    TeamInitializeRequest,
-    TeamListingResponse,
-    TeamMemberListingResponse,
-    TeamMemberRoleType,
-    TeamResponse,
+    ProjectDto,
+    ProjectInitializeRequest,
+    ProjectListingResponse,
+    ProjectMemberListingResponse,
+    ProjectMemberRoleType,
+    ProjectResponse,
     UpdatePasswordRequest,
     WorkspaceAccountRoleType,
     WorkspaceBaseResponse,
@@ -25,15 +25,15 @@ import type {
 } from "@jinear-core/types";
 import type {Company, CompanyPerson} from "./company";
 import {JinearRequestError, type JinearSession, logIn} from "./jinearSession";
-import type {PersonRole, Scenario, ScenarioTeam} from "./scenario";
+import type {PersonRole, Scenario, ScenarioProject} from "./scenario";
 
 export interface SeededPerson extends CompanyPerson {
     password: string;
     accountId: string;
 }
 
-export interface SeededTeam {
-    teamId: string;
+export interface SeededProject {
+    projectId: string;
     name: string;
     username: string;
     tag: string;
@@ -47,8 +47,8 @@ export interface SeedResult {
         handle: string;
     };
     people: SeededPerson[];
-    companyTeam: SeededTeam;
-    teams: SeededTeam[];
+    companyProject: SeededProject;
+    projects: SeededProject[];
 }
 
 export interface SeededWorkspace {
@@ -187,7 +187,7 @@ const ownerOf = (people: SeededPerson[]): SeededPerson => {
 const personWithRole = (people: SeededPerson[], role: PersonRole): SeededPerson => {
     const person = people.find((seededPerson) => seededPerson.role === role);
     if (!person) {
-        throw new Error(`A team in the scenario uses the role ${role}, but no person has that role.`);
+        throw new Error(`A project in the scenario uses the role ${role}, but no person has that role.`);
     }
     return person;
 };
@@ -214,83 +214,83 @@ const addPeopleToWorkspace = async ({admin}: SeedContext, workspace: WorkspaceDt
     }
 };
 
-const TEAM_ROLE_BY_WORKSPACE_ROLE: Record<WorkspaceAccountRoleType, TeamMemberRoleType> = {
+const PROJECT_ROLE_BY_WORKSPACE_ROLE: Record<WorkspaceAccountRoleType, ProjectMemberRoleType> = {
     OWNER: "ADMIN",
     ADMIN: "ADMIN",
     MEMBER: "MEMBER",
     GUEST: "GUEST"
 };
 
-const retrieveTeamMemberAccountIds = async (owner: JinearSession, teamId: string): Promise<Set<string>> => {
-    const teamMembers = await retrieveAllPages(async (page) => {
-        const response = await owner.send<TeamMemberListingResponse>("GET", `v1/team/member/list/${teamId}?page=${page}`);
+const retrieveProjectMemberAccountIds = async (owner: JinearSession, projectId: string): Promise<Set<string>> => {
+    const projectMembers = await retrieveAllPages(async (page) => {
+        const response = await owner.send<ProjectMemberListingResponse>("GET", `v1/project/member/list/${projectId}?page=${page}`);
         return response.data;
     });
-    return new Set(teamMembers.map((teamMember) => teamMember.accountId));
+    return new Set(projectMembers.map((projectMember) => projectMember.accountId));
 };
 
-const retrieveTeamsThatSyncWithWorkspace = async (owner: JinearSession, workspace: WorkspaceDto): Promise<TeamDto[]> => {
-    const response = await owner.send<TeamListingResponse>("GET", `v1/team/from-workspace/${workspace.workspaceId}`);
-    return response.data.filter((team) => team.joinMethod === "SYNC_MEMBERS_WITH_WORKSPACE");
+const retrieveProjectsThatSyncWithWorkspace = async (owner: JinearSession, workspace: WorkspaceDto): Promise<ProjectDto[]> => {
+    const response = await owner.send<ProjectListingResponse>("GET", `v1/project/from-workspace/${workspace.workspaceId}`);
+    return response.data.filter((project) => project.joinMethod === "SYNC_MEMBERS_WITH_WORKSPACE");
 };
 
-const addMissingPeopleToTeam = async ({admin}: SeedContext, owner: JinearSession, team: TeamDto, people: SeededPerson[]) => {
-    const memberAccountIds = await retrieveTeamMemberAccountIds(owner, team.teamId);
+const addMissingPeopleToProject = async ({admin}: SeedContext, owner: JinearSession, project: ProjectDto, people: SeededPerson[]) => {
+    const memberAccountIds = await retrieveProjectMemberAccountIds(owner, project.projectId);
     const missingPeople = people.filter((person) => !memberAccountIds.has(person.accountId));
     for (const person of missingPeople) {
-        const memberRequest: AdminTeamMemberAddRequest = {
+        const memberRequest: AdminProjectMemberAddRequest = {
             accountId: person.accountId,
-            role: TEAM_ROLE_BY_WORKSPACE_ROLE[person.workspaceRole]
+            role: PROJECT_ROLE_BY_WORKSPACE_ROLE[person.workspaceRole]
         };
-        await admin.send<BaseResponse>("POST", `v1/admin/team/${team.teamId}/member`, memberRequest);
+        await admin.send<BaseResponse>("POST", `v1/admin/project/${project.projectId}/member`, memberRequest);
     }
 };
 
-const seededTeamOf = ({teamId, name, username, tag}: TeamDto): SeededTeam => ({teamId, name, username, tag});
+const seededProjectOf = ({projectId, name, username, tag}: ProjectDto): SeededProject => ({projectId, name, username, tag});
 
-// jinear-core syncs a team with the workspace only when the team is created, not when a member joins the workspace later.
-const addPeopleToCompanyTeam = async (context: SeedContext, owner: JinearSession, workspace: WorkspaceDto, people: SeededPerson[]): Promise<SeededTeam> => {
-    const [companyTeam] = await retrieveTeamsThatSyncWithWorkspace(owner, workspace);
-    if (!companyTeam) {
-        throw new Error("jinear-core did not create the default team of the workspace.");
+// jinear-core syncs a project with the workspace only when the project is created, not when a member joins the workspace later.
+const addPeopleToCompanyProject = async (context: SeedContext, owner: JinearSession, workspace: WorkspaceDto, people: SeededPerson[]): Promise<SeededProject> => {
+    const [companyProject] = await retrieveProjectsThatSyncWithWorkspace(owner, workspace);
+    if (!companyProject) {
+        throw new Error("jinear-core did not create the default project of the workspace.");
     }
-    await addMissingPeopleToTeam(context, owner, companyTeam, people);
-    return seededTeamOf(companyTeam);
+    await addMissingPeopleToProject(context, owner, companyProject, people);
+    return seededProjectOf(companyProject);
 };
 
-const createTeam = async (scenario: Scenario, owner: JinearSession, workspace: WorkspaceDto, team: ScenarioTeam): Promise<SeededTeam> => {
-    const teamRequest: TeamInitializeRequest = {
+const createProject = async (scenario: Scenario, owner: JinearSession, workspace: WorkspaceDto, project: ScenarioProject): Promise<SeededProject> => {
+    const projectRequest: ProjectInitializeRequest = {
         workspaceId: workspace.workspaceId,
-        name: team.name,
-        username: team.username,
-        tag: team.tag,
+        name: project.name,
+        username: project.username,
+        tag: project.tag,
         visibility: "VISIBLE",
-        joinMethod: "FROM_TEAM_ADMIN",
-        taskVisibility: "VISIBLE_TO_ALL_TEAM_MEMBERS",
+        joinMethod: "FROM_PROJECT_ADMIN",
+        taskVisibility: "VISIBLE_TO_ALL_PROJECT_MEMBERS",
         locale: scenario.locale
     };
-    const response = await owner.send<TeamResponse>("POST", "v1/team", teamRequest);
-    return seededTeamOf(response.data);
+    const response = await owner.send<ProjectResponse>("POST", "v1/project", projectRequest);
+    return seededProjectOf(response.data);
 };
 
-const addPeopleToTeam = async ({admin}: SeedContext, seededTeam: SeededTeam, team: ScenarioTeam, people: SeededPerson[]) => {
-    for (const member of team.members) {
-        const memberRequest: AdminTeamMemberAddRequest = {
+const addPeopleToProject = async ({admin}: SeedContext, seededProject: SeededProject, project: ScenarioProject, people: SeededPerson[]) => {
+    for (const member of project.members) {
+        const memberRequest: AdminProjectMemberAddRequest = {
             accountId: personWithRole(people, member.role).accountId,
-            role: member.teamRole
+            role: member.projectRole
         };
-        await admin.send<BaseResponse>("POST", `v1/admin/team/${seededTeam.teamId}/member`, memberRequest);
+        await admin.send<BaseResponse>("POST", `v1/admin/project/${seededProject.projectId}/member`, memberRequest);
     }
 };
 
-const createTeamsWithMembers = async (context: SeedContext, owner: JinearSession, workspace: WorkspaceDto, people: SeededPerson[]): Promise<SeededTeam[]> => {
-    const seededTeams: SeededTeam[] = [];
-    for (const team of context.scenario.teams) {
-        const seededTeam = await createTeam(context.scenario, owner, workspace, team);
-        await addPeopleToTeam(context, seededTeam, team, people);
-        seededTeams.push(seededTeam);
+const createProjectsWithMembers = async (context: SeedContext, owner: JinearSession, workspace: WorkspaceDto, people: SeededPerson[]): Promise<SeededProject[]> => {
+    const seededProjects: SeededProject[] = [];
+    for (const project of context.scenario.projects) {
+        const seededProject = await createProject(context.scenario, owner, workspace, project);
+        await addPeopleToProject(context, seededProject, project, people);
+        seededProjects.push(seededProject);
     }
-    return seededTeams;
+    return seededProjects;
 };
 
 export const seedWorkspace = async (
@@ -312,16 +312,16 @@ export const seedWorkspace = async (
     const owner = sessionOf(sessionsByRole, ownerOf(people));
     const workspace = await createWorkspace(context, people);
     await addPeopleToWorkspace(context, workspace, people);
-    const companyTeam = await addPeopleToCompanyTeam(context, owner, workspace, people);
+    const companyProject = await addPeopleToCompanyProject(context, owner, workspace, people);
     console.log(`Created the workspace ${workspace.username} with ${people.length} members.`);
-    const teams = await createTeamsWithMembers(context, owner, workspace, people);
-    console.log(`Created ${teams.length} teams: ${teams.map((team) => team.name).join(", ")}.`);
+    const projects = await createProjectsWithMembers(context, owner, workspace, people);
+    console.log(`Created ${projects.length} projects: ${projects.map((project) => project.name).join(", ")}.`);
     const result: SeedResult = {
         apiUrl,
         workspace: {workspaceId: workspace.workspaceId, title: workspace.title, handle: workspace.username},
         people,
-        companyTeam,
-        teams
+        companyProject,
+        projects
     };
     return {result, admin, sessionsByRole};
 };

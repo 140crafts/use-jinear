@@ -23,12 +23,12 @@ public class NotificationEventController {
         return notificationEventListingManager.retrieveNotifications(workspaceId, page);
     }
 
-    @GetMapping("/{workspaceId}/team/{teamId}")
+    @GetMapping("/{workspaceId}/project/{projectId}")
     @ResponseStatus(HttpStatus.OK)
     public NotificationEventListingResponse retrieveProjectNotifications(@PathVariable String workspaceId,
-                                                                      @PathVariable String teamId,
-                                                                      @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return notificationEventListingManager.retrieveProjectNotifications(workspaceId, teamId, page);
+                                                                         @PathVariable String projectId,
+                                                                         @RequestParam(required = false, defaultValue = "0") Integer page) {
+        return notificationEventListingManager.retrieveProjectNotifications(workspaceId, projectId, page);
     }
 
     @GetMapping("/{workspaceId}/unread-count")

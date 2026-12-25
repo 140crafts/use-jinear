@@ -24,7 +24,7 @@ class NotificationEventListingServiceTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final List<NotificationType> EXCLUDED_TYPES = List.of(NotificationType.MESSAGING_NEW_MESSAGE_THREAD, NotificationType.MESSAGING_NEW_MESSAGE_CONVERSATION);
 
     @Mock
@@ -57,16 +57,16 @@ class NotificationEventListingServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_team_notifications_without_messaging_types_in_pages_of_150() {
+    void should_retrieve_project_notifications_without_messaging_types_in_pages_of_150() {
         ProjectNotificationEventListingVo listingVo = new ProjectNotificationEventListingVo();
         listingVo.setWorkspaceId(WORKSPACE_ID);
-        listingVo.setTeamId(TEAM_ID);
+        listingVo.setProjectId(PROJECT_ID);
         listingVo.setCurrentAccountId(ACCOUNT_ID);
         listingVo.setPage(0);
         NotificationEvent notificationEvent = new NotificationEvent();
         NotificationEventDto eventDto = new NotificationEventDto();
         Page<NotificationEvent> eventPage = new PageImpl<>(List.of(notificationEvent));
-        when(notificationEventRepository.findAllByWorkspaceIdAndTeamIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, ACCOUNT_ID, EXCLUDED_TYPES, PageRequest.of(0, 150))).thenReturn(eventPage);
+        when(notificationEventRepository.findAllByWorkspaceIdAndProjectIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID, EXCLUDED_TYPES, PageRequest.of(0, 150))).thenReturn(eventPage);
         when(notificationEventDtoConverter.convert(notificationEvent)).thenReturn(eventDto);
 
         Page<NotificationEventDto> result = notificationEventListingService.retrieveProjectNotificationEvents(listingVo);

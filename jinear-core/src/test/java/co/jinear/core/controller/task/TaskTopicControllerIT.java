@@ -26,7 +26,7 @@ class TaskTopicControllerIT extends BaseIT {
     private static final String FIRST_TASK_ID = "it-task-first";
     private static final String SECOND_TASK_ID = "it-task-second";
     private static final String TOPIC_ID = "it-task-topic";
-    private static final String TOPIC_OF_PRIVATE_TEAM_ID = "it-task-topic-private";
+    private static final String TOPIC_OF_PRIVATE_PROJECT_ID = "it-task-topic-private";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
 
@@ -55,9 +55,9 @@ class TaskTopicControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_topic_update_when_topic_is_in_another_team() {
+    void should_refuse_task_topic_update_when_topic_is_in_another_project() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TASK_TOPIC_URL + "/{topicId}", SECOND_TASK_ID, TOPIC_OF_PRIVATE_TEAM_ID)
+                .uri(TASK_TOPIC_URL + "/{topicId}", SECOND_TASK_ID, TOPIC_OF_PRIVATE_PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -113,7 +113,7 @@ class TaskTopicControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_topic_removal_when_task_is_hidden_from_team_member() {
+    void should_refuse_task_topic_removal_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
                 .uri(TASK_TOPIC_URL, "it-task-hidden-child")
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))

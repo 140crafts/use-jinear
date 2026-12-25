@@ -4,9 +4,9 @@ import co.jinear.core.converter.task.TaskDatesUpdateVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.request.task.*;
 import co.jinear.core.model.response.BaseResponse;
@@ -159,25 +159,25 @@ public class TaskUpdateManager {
         TaskDto taskDto = taskRetrieveService.retrieve(taskId);
         if (Objects.nonNull(accountIds) && !accountIds.isEmpty()) {
             workspaceValidator.validateAllHasAccess(accountIds, taskDto.getWorkspaceId());
-            projectAccessValidator.validateAllHasProjectAccess(accountIds, taskDto.getTeamId());
+            projectAccessValidator.validateAllHasProjectAccess(accountIds, taskDto.getProjectId());
         }
         return taskDto;
     }
 
     private void validateWorkflowStatusIsInTaskProject(TaskDto taskDto, String workflowStatusId) {
-        TeamWorkflowStatusDto workflowStatus = projectWorkflowStatusRetrieveService.retrieve(workflowStatusId);
-        boolean isInTaskProject = taskDto.getTeamId().equals(workflowStatus.getTeamId());
+        ProjectWorkflowStatusDto workflowStatus = projectWorkflowStatusRetrieveService.retrieve(workflowStatusId);
+        boolean isInTaskProject = taskDto.getProjectId().equals(workflowStatus.getProjectId());
         if (!isInTaskProject) {
-            throw new BusinessException("task.workflow-status.not-in-task-team");
+            throw new BusinessException("task.workflow-status.not-in-task-project");
         }
     }
 
     private void validateTaskAndTopicIsInSameProject(TaskDto taskDto, String topicId) {
-        String taskTeamId = taskDto.getTeamId();
+        String taskProjectId = taskDto.getProjectId();
         if (Objects.nonNull(topicId)) {
             topicRetrieveService.retrieveOptional(topicId)
-                    .map(TopicDto::getTeamId)
-                    .filter(taskTeamId::equalsIgnoreCase)
+                    .map(TopicDto::getProjectId)
+                    .filter(taskProjectId::equalsIgnoreCase)
                     .orElseThrow(NoAccessException::new);
         }
     }
@@ -211,7 +211,7 @@ public class TaskUpdateManager {
 
     private void validateIsWorkspaceMemberAndProjectMember(TaskDto taskDto, String accountId) {
         workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
-        projectAccessValidator.validateProjectMember(accountId, taskDto.getTeamId());
+        projectAccessValidator.validateProjectMember(accountId, taskDto.getProjectId());
     }
 
     private void validateDueDateIsAfterAssignedDate(TaskDateUpdateRequest taskDateUpdateRequest, String timeZone) {

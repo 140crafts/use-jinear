@@ -1,10 +1,10 @@
 package co.jinear.core.manager.project;
 
 import co.jinear.core.converter.project.ProjectInitializeVoConverter;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
-import co.jinear.core.model.request.team.TeamInitializeRequest;
-import co.jinear.core.model.response.team.TeamResponse;
+import co.jinear.core.model.request.project.ProjectInitializeRequest;
+import co.jinear.core.model.response.project.ProjectResponse;
 import co.jinear.core.model.vo.project.ProjectInitializeVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.ProjectActivityService;
@@ -29,30 +29,30 @@ public class ProjectInitializeManager {
     private final ProjectInitializeVoConverter projectInitializeVoConverter;
     private final ProjectActivityService projectActivityService;
 
-    public TeamResponse initializeProject(TeamInitializeRequest teamInitializeRequest) {
+    public ProjectResponse initializeProject(ProjectInitializeRequest projectInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
-        String workspaceId = teamInitializeRequest.getWorkspaceId();
+        String workspaceId = projectInitializeRequest.getWorkspaceId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
-        validateProjectVisibilityTypeAccess(teamInitializeRequest, workspaceId);
+        validateProjectVisibilityTypeAccess(projectInitializeRequest, workspaceId);
         log.info("Initialize project has started. currentAccountId: {}", currentAccountId);
-        ProjectInitializeVo projectInitializeVo = projectInitializeVoConverter.map(teamInitializeRequest, currentAccountId);
-        TeamDto teamDto = projectInitializeService.initializeProject(projectInitializeVo);
-        projectActivityService.initializeProjectInitializedActivity(currentAccountId, currentAccountSessionId, teamDto);
+        ProjectInitializeVo projectInitializeVo = projectInitializeVoConverter.map(projectInitializeRequest, currentAccountId);
+        ProjectDto projectDto = projectInitializeService.initializeProject(projectInitializeVo);
+        projectActivityService.initializeProjectInitializedActivity(currentAccountId, currentAccountSessionId, projectDto);
         log.info("Initialize project has finished.");
-        return mapResponse(teamDto);
+        return mapResponse(projectDto);
     }
 
-    private void validateProjectVisibilityTypeAccess(TeamInitializeRequest teamInitializeRequest, String workspaceId) {
-        ProjectTaskVisibilityType taskVisibility = teamInitializeRequest.getTaskVisibility();
+    private void validateProjectVisibilityTypeAccess(ProjectInitializeRequest projectInitializeRequest, String workspaceId) {
+        ProjectTaskVisibilityType taskVisibility = projectInitializeRequest.getTaskVisibility();
         if (OWNER_ASSIGNEE_AND_ADMINS.equals(taskVisibility)) {
             workspaceTierValidator.validateWorkspaceHasAdvancedProjectTaskVisibilityTypesAccess(workspaceId);
         }
     }
 
-    private TeamResponse mapResponse(TeamDto teamDto) {
-        TeamResponse teamResponse = new TeamResponse();
-        teamResponse.setTeamDto(teamDto);
-        return teamResponse;
+    private ProjectResponse mapResponse(ProjectDto projectDto) {
+        ProjectResponse projectResponse = new ProjectResponse();
+        projectResponse.setProjectDto(projectDto);
+        return projectResponse;
     }
 }

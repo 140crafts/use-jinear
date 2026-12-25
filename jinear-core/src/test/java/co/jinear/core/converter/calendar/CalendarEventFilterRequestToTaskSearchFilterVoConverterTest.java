@@ -2,7 +2,7 @@ package co.jinear.core.converter.calendar;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.project.ProjectMembershipProjectVisibilityTypeMapConverter;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.calendar.CalendarEventFilterRequest;
 import co.jinear.core.model.vo.calendar.CalendarEventSearchFilterVo;
@@ -39,7 +39,7 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
     void should_map_request_with_copied_lists_and_membership_map() {
         CalendarEventFilterRequest request = new CalendarEventFilterRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setExcludingTeamIdList(List.of("team-excluded"));
+        request.setExcludingProjectIdList(List.of("project-excluded"));
         request.setCalendarIdList(List.of("calendar-1", "calendar-2"));
         request.setTaskboardIds(List.of("board-1"));
         request.setTimespanStart(TIMESPAN_START);
@@ -47,14 +47,14 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         request.setAssigneeIds(List.of("assignee-1"));
         request.setCollaboratorIds(List.of("collaborator-1"));
         request.setWorkflowStatusIdList(List.of("status-1"));
-        List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        List<ProjectMemberDto> memberships = List.of(new ProjectMemberDto());
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         CalendarEventSearchFilterVo result = converter.convert(request, memberships);
 
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getExcludingTeamIdList()).containsExactly("team-excluded");
+        assertThat(result.getExcludingProjectIdList()).containsExactly("project-excluded");
         assertThat(result.getCalendarIdList()).containsExactly("calendar-1", "calendar-2");
         assertThat(result.getTaskboardIds()).containsExactly("board-1");
         assertThat(result.getTimespanStart()).isEqualTo(TIMESPAN_START);
@@ -62,7 +62,7 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         assertThat(result.getAssigneeIds()).containsExactly("assignee-1");
         assertThat(result.getCollaboratorIds()).containsExactly("collaborator-1");
         assertThat(result.getWorkflowStatusIdList()).containsExactly("status-1");
-        assertThat(result.getTeamMemberMap()).isSameAs(membershipMap);
+        assertThat(result.getProjectMemberMap()).isSameAs(membershipMap);
     }
 
     @Test
@@ -71,7 +71,7 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         request.setWorkspaceId(WORKSPACE_ID);
         request.setTimespanStart(TIMESPAN_START);
         request.setTimespanEnd(TIMESPAN_END);
-        List<TeamMemberDto> memberships = List.of();
+        List<ProjectMemberDto> memberships = List.of();
 
         CalendarEventSearchFilterVo result = converter.convert(request, memberships);
 
@@ -79,14 +79,14 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         assertThat(result.getAssigneeIds()).isNull();
         assertThat(result.getCollaboratorIds()).isNull();
         assertThat(result.getWorkflowStatusIdList()).isNull();
-        assertThat(result.getExcludingTeamIdList()).isNull();
+        assertThat(result.getExcludingProjectIdList()).isNull();
         assertThat(result.getTaskboardIds()).isNull();
     }
 
     @Test
     void should_map_workspace_and_timespan_with_membership_map() {
-        List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
+        List<ProjectMemberDto> memberships = List.of(new ProjectMemberDto());
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> membershipMap = Map.of(ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         when(projectMembershipProjectVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         CalendarEventSearchFilterVo result = converter.convert(WORKSPACE_ID, TIMESPAN_START, TIMESPAN_END, memberships);
@@ -94,7 +94,7 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(result.getTimespanStart()).isEqualTo(TIMESPAN_START);
         assertThat(result.getTimespanEnd()).isEqualTo(TIMESPAN_END);
-        assertThat(result.getTeamMemberMap()).isSameAs(membershipMap);
+        assertThat(result.getProjectMemberMap()).isSameAs(membershipMap);
         assertThat(result.getCalendarIdList()).isNull();
     }
 }

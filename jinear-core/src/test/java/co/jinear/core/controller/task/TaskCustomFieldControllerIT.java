@@ -40,15 +40,15 @@ class TaskCustomFieldControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String WORKSPACE_TEXT_FIELD_ID = "it-cf-ws-text";
     private static final String WORKSPACE_NUMBER_FIELD_ID = "it-cf-ws-number";
     private static final String WORKSPACE_DATE_FIELD_ID = "it-cf-ws-date";
     private static final String DELETED_FIELD_ID = "it-cf-ws-deleted";
-    private static final String TEAM_SELECT_FIELD_ID = "it-cf-team-select";
-    private static final String TEAM_MEMBER_FIELD_ID = "it-cf-team-member";
-    private static final String TEAM_CHECKBOX_FIELD_ID = "it-cf-team-checkbox";
-    private static final String TEAM_TAGS_FIELD_ID = "it-cf-team-tags";
+    private static final String PROJECT_SELECT_FIELD_ID = "it-cf-project-select";
+    private static final String PROJECT_MEMBER_FIELD_ID = "it-cf-project-member";
+    private static final String PROJECT_CHECKBOX_FIELD_ID = "it-cf-project-checkbox";
+    private static final String PROJECT_TAGS_FIELD_ID = "it-cf-project-tags";
     private static final String HIGH_OPTION_ID = "it-cf-option-high";
     private static final String LOW_OPTION_ID = "it-cf-option-low";
     private static final String BACKEND_OPTION_ID = "it-cf-option-backend";
@@ -66,8 +66,8 @@ class TaskCustomFieldControllerIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_list_workspace_fields_first_then_team_own_fields_in_order() {
-        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndTeamFields();
+    void should_list_workspace_fields_first_then_project_own_fields_in_order() {
+        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndProjectFields();
 
         assertThat(fields)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId, TaskCustomFieldDto::getName, TaskCustomFieldDto::getFieldType)
@@ -75,10 +75,10 @@ class TaskCustomFieldControllerIT extends BaseIT {
                         tuple(WORKSPACE_TEXT_FIELD_ID, "Customer", TaskCustomFieldType.TEXT),
                         tuple(WORKSPACE_NUMBER_FIELD_ID, "Estimate", TaskCustomFieldType.NUMBER),
                         tuple(WORKSPACE_DATE_FIELD_ID, "Launch date", TaskCustomFieldType.DATE),
-                        tuple(TEAM_SELECT_FIELD_ID, "Priority", TaskCustomFieldType.SELECT),
-                        tuple(TEAM_MEMBER_FIELD_ID, "Reviewers", TaskCustomFieldType.MEMBER),
-                        tuple(TEAM_CHECKBOX_FIELD_ID, "Approved", TaskCustomFieldType.CHECKBOX),
-                        tuple(TEAM_TAGS_FIELD_ID, "Tags", TaskCustomFieldType.SELECT));
+                        tuple(PROJECT_SELECT_FIELD_ID, "Priority", TaskCustomFieldType.SELECT),
+                        tuple(PROJECT_MEMBER_FIELD_ID, "Reviewers", TaskCustomFieldType.MEMBER),
+                        tuple(PROJECT_CHECKBOX_FIELD_ID, "Approved", TaskCustomFieldType.CHECKBOX),
+                        tuple(PROJECT_TAGS_FIELD_ID, "Tags", TaskCustomFieldType.SELECT));
         TaskCustomFieldDto selectField = fields.get(3);
         assertThat(selectField.getActiveOptions())
                 .extracting(TaskCustomFieldOptionDto::getTaskCustomFieldOptionId, TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getColor)
@@ -86,9 +86,9 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_combined_field_listing_when_account_is_not_team_member() {
+    void should_refuse_combined_field_listing_when_account_is_not_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}/workspace-and-team-fields", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}/workspace-and-project-fields", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -139,7 +139,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         TaskCustomFieldDto createdField = result.getResponseBody().getTaskCustomFieldDto();
         assertThat(createdField.getName()).isEqualTo("Contract id");
         assertThat(createdField.getDescription()).isNull();
-        assertThat(createdField.getTeamId()).isNull();
+        assertThat(createdField.getProjectId()).isNull();
         assertThat(createdField.getOrder()).isEqualTo(3);
         assertThat(createdField.getShowOnCard()).isTrue();
         assertThat(createdField.getRequired()).isFalse();
@@ -159,7 +159,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     @Test
-    void should_define_team_select_field_with_initial_options() {
+    void should_define_project_select_field_with_initial_options() {
         TaskCustomFieldOptionRequest alphaOption = new TaskCustomFieldOptionRequest();
         alphaOption.setLabel("Alpha");
         TaskCustomFieldOptionRequest betaOption = new TaskCustomFieldOptionRequest();
@@ -174,7 +174,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setInitialOptions(initialOptions);
 
         EntityExchangeResult<TaskCustomFieldResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -183,14 +183,14 @@ class TaskCustomFieldControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         TaskCustomFieldDto createdField = result.getResponseBody().getTaskCustomFieldDto();
-        assertThat(createdField.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(createdField.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(createdField.getOrder()).isEqualTo(4);
         assertThat(createdField.getAllowMultipleValues()).isTrue();
         assertThat(createdField.getMembersCanAddOptions()).isTrue();
         assertThat(createdField.getActiveOptions())
                 .extracting(TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getColor, TaskCustomFieldOptionDto::getOrder)
                 .containsExactly(tuple("Alpha", null, 0), tuple("Beta", "1C7ED6", 1));
-        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndTeamFields();
+        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndProjectFields();
         assertThat(fields)
                 .extracting(TaskCustomFieldDto::getName)
                 .endsWith("Tags", "Stage");
@@ -199,7 +199,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("new_state", "Stage");
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
         assertThat(activityCount).isEqualTo(1);
@@ -214,7 +214,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setRequired(true);
 
         EntityExchangeResult<TaskCustomFieldResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -249,13 +249,13 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_field_definition_when_account_is_not_team_admin() {
+    void should_refuse_project_field_definition_when_account_is_not_project_admin() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
         request.setName("Stage");
         request.setFieldType(TaskCustomFieldType.TEXT);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -266,13 +266,13 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_field_with_name_of_workspace_field_ignoring_case() {
+    void should_refuse_project_field_with_name_of_workspace_field_ignoring_case() {
         TaskCustomFieldInitializeRequest request = new TaskCustomFieldInitializeRequest();
         request.setName("CUSTOMER");
         request.setFieldType(TaskCustomFieldType.TEXT);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -309,7 +309,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setAllowMultipleValues(true);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -333,7 +333,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setInitialOptions(initialOptions);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -352,7 +352,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setMaxDecimalPlaces(7);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -368,7 +368,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setName("Budget");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -660,13 +660,13 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     @Test
-    void should_reorder_team_own_fields() {
+    void should_reorder_project_own_fields() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
-        List<String> orderedFieldIds = List.of(TEAM_TAGS_FIELD_ID, TEAM_SELECT_FIELD_ID, TEAM_MEMBER_FIELD_ID, TEAM_CHECKBOX_FIELD_ID);
+        List<String> orderedFieldIds = List.of(PROJECT_TAGS_FIELD_ID, PROJECT_SELECT_FIELD_ID, PROJECT_MEMBER_FIELD_ID, PROJECT_CHECKBOX_FIELD_ID);
         request.setOrderedTaskCustomFieldIds(orderedFieldIds);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}/reorder-team-own-fields", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}/reorder-project-own-fields", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -674,27 +674,27 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndTeamFields();
+        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndProjectFields();
         assertThat(fields)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId)
                 .containsExactly(WORKSPACE_TEXT_FIELD_ID, WORKSPACE_NUMBER_FIELD_ID, WORKSPACE_DATE_FIELD_ID,
-                        TEAM_TAGS_FIELD_ID, TEAM_SELECT_FIELD_ID, TEAM_MEMBER_FIELD_ID, TEAM_CHECKBOX_FIELD_ID);
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, TEAM_ID, "TASK_CUSTOM_FIELD_ORDER_CHANGED");
+                        PROJECT_TAGS_FIELD_ID, PROJECT_SELECT_FIELD_ID, PROJECT_MEMBER_FIELD_ID, PROJECT_CHECKBOX_FIELD_ID);
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PROJECT_ID, "TASK_CUSTOM_FIELD_ORDER_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID);
+                .containsEntry("project_id", PROJECT_ID);
     }
 
     @Test
-    void should_refuse_team_field_reorder_when_account_is_not_team_admin() {
+    void should_refuse_project_field_reorder_when_account_is_not_project_admin() {
         TaskCustomFieldReorderRequest request = new TaskCustomFieldReorderRequest();
-        List<String> orderedFieldIds = List.of(TEAM_TAGS_FIELD_ID, TEAM_SELECT_FIELD_ID, TEAM_MEMBER_FIELD_ID, TEAM_CHECKBOX_FIELD_ID);
+        List<String> orderedFieldIds = List.of(PROJECT_TAGS_FIELD_ID, PROJECT_SELECT_FIELD_ID, PROJECT_MEMBER_FIELD_ID, PROJECT_CHECKBOX_FIELD_ID);
         request.setOrderedTaskCustomFieldIds(orderedFieldIds);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}/reorder-team-own-fields", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}/reorder-project-own-fields", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -707,29 +707,29 @@ class TaskCustomFieldControllerIT extends BaseIT {
     @Test
     void should_delete_field_with_its_values_and_close_order_gap() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndTeamFields();
+        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndProjectFields();
         assertThat(fields)
-                .filteredOn(TaskCustomFieldDto::getTeamId, TEAM_ID)
+                .filteredOn(TaskCustomFieldDto::getProjectId, PROJECT_ID)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId, TaskCustomFieldDto::getOrder)
-                .containsExactly(tuple(TEAM_MEMBER_FIELD_ID, 0), tuple(TEAM_CHECKBOX_FIELD_ID, 1), tuple(TEAM_TAGS_FIELD_ID, 2));
+                .containsExactly(tuple(PROJECT_MEMBER_FIELD_ID, 0), tuple(PROJECT_CHECKBOX_FIELD_ID, 1), tuple(PROJECT_TAGS_FIELD_ID, 2));
         TaskDto taskDto = retrieveTask();
         assertThat(taskDto.getCustomFieldsWithValues())
                 .extracting(TaskCustomFieldWithValuesDto::getTaskCustomField)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId)
                 .containsExactly(WORKSPACE_DATE_FIELD_ID);
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, TEAM_SELECT_FIELD_ID, "TASK_CUSTOM_FIELD_REMOVED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PROJECT_SELECT_FIELD_ID, "TASK_CUSTOM_FIELD_REMOVED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("old_state", "Priority")
                 .containsEntry("new_state", null);
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
@@ -737,16 +737,16 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_field_deletion_when_account_is_not_team_admin() {
+    void should_refuse_field_deletion_when_account_is_not_project_admin() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndTeamFields();
+        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndProjectFields();
         assertThat(fields).hasSize(7);
     }
 
@@ -757,7 +757,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setColor("F59F00");
 
         EntityExchangeResult<TaskCustomFieldOptionResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -768,7 +768,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         TaskCustomFieldOptionDto createdOption = result.getResponseBody().getTaskCustomFieldOptionDto();
         assertThat(createdOption.getLabel()).isEqualTo("Medium");
         assertThat(createdOption.getOrder()).isEqualTo(2);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_SELECT_FIELD_ID);
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getColor)
                 .containsExactly(tuple("High", "E03131"), tuple("Low", null), tuple("Medium", "F59F00"));
@@ -777,7 +777,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "Medium");
     }
@@ -788,7 +788,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setLabel("Medium");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -804,7 +804,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setLabel("Frontend");
 
         EntityExchangeResult<TaskCustomFieldOptionResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_TAGS_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_TAGS_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -812,7 +812,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_TAGS_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_TAGS_FIELD_ID);
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getLabel)
                 .containsExactly("Backend", "Frontend");
@@ -830,7 +830,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setLabel("HIGH");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -847,7 +847,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setLabel("Old");
 
         EntityExchangeResult<TaskCustomFieldOptionResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -882,7 +882,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setColor("orange");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -899,7 +899,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setLabel("Urgent");
 
         EntityExchangeResult<TaskCustomFieldOptionResponse> result = restTestClient.put()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", TEAM_SELECT_FIELD_ID, HIGH_OPTION_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", PROJECT_SELECT_FIELD_ID, HIGH_OPTION_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -907,7 +907,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_SELECT_FIELD_ID);
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getTaskCustomFieldOptionId, TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getColor)
                 .containsExactly(tuple(HIGH_OPTION_ID, "Urgent", null), tuple(LOW_OPTION_ID, "Low", null));
@@ -916,7 +916,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("old_state", "High")
                 .containsEntry("new_state", "Urgent");
         Map<String, Object> colorActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, HIGH_OPTION_ID, "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED");
@@ -931,7 +931,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setLabel("Urgent");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", TEAM_SELECT_FIELD_ID, BACKEND_OPTION_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", PROJECT_SELECT_FIELD_ID, BACKEND_OPTION_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -939,7 +939,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_TAGS_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_TAGS_FIELD_ID);
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getLabel)
                 .containsExactly("Backend");
@@ -948,13 +948,13 @@ class TaskCustomFieldControllerIT extends BaseIT {
     @Test
     void should_remove_option_and_keep_task_values_that_use_it() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", TEAM_SELECT_FIELD_ID, HIGH_OPTION_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", PROJECT_SELECT_FIELD_ID, HIGH_OPTION_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
         EntityExchangeResult<BaseResponse> removeUsedOptionResult = restTestClient.delete()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", TEAM_SELECT_FIELD_ID, LOW_OPTION_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", PROJECT_SELECT_FIELD_ID, LOW_OPTION_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -962,11 +962,11 @@ class TaskCustomFieldControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(removeUsedOptionResult.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_SELECT_FIELD_ID);
         assertThat(activeOptions).isEmpty();
         TaskDto taskDto = retrieveTask();
         List<TaskCustomFieldValueDto> selectValues = taskDto.getCustomFieldsWithValues().stream()
-                .filter(fieldWithValues -> TEAM_SELECT_FIELD_ID.equals(fieldWithValues.getTaskCustomField().getTaskCustomFieldId()))
+                .filter(fieldWithValues -> PROJECT_SELECT_FIELD_ID.equals(fieldWithValues.getTaskCustomField().getTaskCustomFieldId()))
                 .flatMap(fieldWithValues -> fieldWithValues.getValues().stream())
                 .toList();
         assertThat(selectValues)
@@ -977,7 +977,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("old_state", "High")
                 .containsEntry("new_state", null);
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
@@ -989,7 +989,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         TaskCustomFieldOptionRequest request = new TaskCustomFieldOptionRequest();
         request.setLabel("Medium");
         restTestClient.post()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -997,14 +997,14 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .isCreated();
 
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", TEAM_SELECT_FIELD_ID, HIGH_OPTION_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/option/{taskCustomFieldOptionId}", PROJECT_SELECT_FIELD_ID, HIGH_OPTION_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_SELECT_FIELD_ID);
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getLabel, TaskCustomFieldOptionDto::getOrder)
                 .containsExactly(tuple("Low", 0), tuple("Medium", 1));
@@ -1017,7 +1017,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setOrderedTaskCustomFieldOptionIds(orderedOptionIds);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/reorder-options", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/reorder-options", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -1025,16 +1025,16 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldOptionDto> activeOptions = retrieveActiveOptionsOf(PROJECT_SELECT_FIELD_ID);
         assertThat(activeOptions)
                 .extracting(TaskCustomFieldOptionDto::getTaskCustomFieldOptionId, TaskCustomFieldOptionDto::getOrder)
                 .containsExactly(tuple(LOW_OPTION_ID, 0), tuple(HIGH_OPTION_ID, 1));
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, TEAM_SELECT_FIELD_ID, "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PROJECT_SELECT_FIELD_ID, "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("project_id", TEAM_ID);
+                .containsEntry("project_id", PROJECT_ID);
     }
 
     @Test
@@ -1044,7 +1044,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
         request.setOrderedTaskCustomFieldOptionIds(orderedOptionIds);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/reorder-options", TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/{taskCustomFieldId}/reorder-options", PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
@@ -1055,9 +1055,9 @@ class TaskCustomFieldControllerIT extends BaseIT {
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(OPTION_REORDER_LIST_MISMATCH_ERROR_CODE);
     }
 
-    private List<TaskCustomFieldDto> retrieveWorkspaceAndTeamFields() {
+    private List<TaskCustomFieldDto> retrieveWorkspaceAndProjectFields() {
         EntityExchangeResult<TaskCustomFieldListingResponse> result = restTestClient.get()
-                .uri(CUSTOM_FIELD_BASE_URL + "/team/{teamId}/workspace-and-team-fields", TEAM_ID)
+                .uri(CUSTOM_FIELD_BASE_URL + "/project/{projectId}/workspace-and-project-fields", PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(TaskCustomFieldListingResponse.class)
@@ -1078,7 +1078,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
     }
 
     private List<TaskCustomFieldOptionDto> retrieveActiveOptionsOf(String taskCustomFieldId) {
-        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndTeamFields();
+        List<TaskCustomFieldDto> fields = retrieveWorkspaceAndProjectFields();
         return fields.stream()
                 .filter(field -> taskCustomFieldId.equals(field.getTaskCustomFieldId()))
                 .findFirst()
@@ -1088,7 +1088,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
 
     private TaskDto retrieveTask() {
         EntityExchangeResult<TaskResponse> result = restTestClient.get()
-                .uri("/v1/task/from-workspace/{workspaceName}/{teamTag}-{tagNo}", "jinear-it", "jit", 1)
+                .uri("/v1/task/from-workspace/{workspaceName}/{projectTag}-{tagNo}", "jinear-it", "jit", 1)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(TaskResponse.class)

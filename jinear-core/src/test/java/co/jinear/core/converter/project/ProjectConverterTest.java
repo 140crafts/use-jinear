@@ -33,7 +33,7 @@ class ProjectConverterTest extends BaseTest {
         projectInitializeVo.setVisibility(ProjectVisibilityType.HIDDEN);
         projectInitializeVo.setJoinMethod(ProjectJoinMethodType.ON_DEMAND);
         projectInitializeVo.setTaskVisibility(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        projectInitializeVo.setTeamState(ProjectStateType.ARCHIVED);
+        projectInitializeVo.setProjectState(ProjectStateType.ARCHIVED);
 
         Project result = converter.map(projectInitializeVo);
 
@@ -45,17 +45,17 @@ class ProjectConverterTest extends BaseTest {
         assertThat(result.getVisibility()).isEqualTo(ProjectVisibilityType.HIDDEN);
         assertThat(result.getJoinMethod()).isEqualTo(ProjectJoinMethodType.ON_DEMAND);
         assertThat(result.getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        assertThat(result.getTeamState()).isEqualTo(ProjectStateType.ARCHIVED);
-        assertThat(result.getTeamId()).isNull();
+        assertThat(result.getProjectState()).isEqualTo(ProjectStateType.ARCHIVED);
+        assertThat(result.getProjectId()).isNull();
     }
 
     @Test
-    void should_map_team_state_active_by_default() {
+    void should_map_project_state_active_by_default() {
         ProjectInitializeVo projectInitializeVo = new ProjectInitializeVo();
 
         Project result = converter.map(projectInitializeVo);
 
-        assertThat(result.getTeamState()).isEqualTo(ProjectStateType.ACTIVE);
+        assertThat(result.getProjectState()).isEqualTo(ProjectStateType.ACTIVE);
     }
 
     @Test

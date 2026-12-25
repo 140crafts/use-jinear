@@ -1,7 +1,7 @@
 package co.jinear.core.converter.project;
 
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Named;
@@ -17,15 +17,15 @@ import java.util.Map;
 public class ProjectMembershipProjectVisibilityTypeMapConverter {
 
     @Named("membershipsToVisibilityTypeMap")
-    public Map<ProjectTaskVisibilityType, List<TeamMemberDto>> convert(List<TeamMemberDto> memberships) {
-        Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = new HashMap<>();
-        memberships.forEach(teamMemberDto -> {
-            TeamDto teamDto = teamMemberDto.getTeam();
-            ProjectTaskVisibilityType taskVisibility = teamDto.getTaskVisibility();
-            List<TeamMemberDto> teamMembershipList = teamMemberMap.getOrDefault(taskVisibility, new ArrayList<>());
-            teamMembershipList.add(teamMemberDto);
-            teamMemberMap.put(taskVisibility, teamMembershipList);
+    public Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> convert(List<ProjectMemberDto> memberships) {
+        Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap = new HashMap<>();
+        memberships.forEach(projectMemberDto -> {
+            ProjectDto projectDto = projectMemberDto.getProject();
+            ProjectTaskVisibilityType taskVisibility = projectDto.getTaskVisibility();
+            List<ProjectMemberDto> projectMembershipList = projectMemberMap.getOrDefault(taskVisibility, new ArrayList<>());
+            projectMembershipList.add(projectMemberDto);
+            projectMemberMap.put(taskVisibility, projectMembershipList);
         });
-        return teamMemberMap;
+        return projectMemberMap;
     }
 }

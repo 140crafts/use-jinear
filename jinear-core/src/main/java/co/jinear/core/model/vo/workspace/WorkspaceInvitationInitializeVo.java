@@ -13,7 +13,7 @@ public class WorkspaceInvitationInitializeVo {
 
     private String email;
     private String workspaceId;
-    private String initialTeamId;
+    private String initialProjectId;
     private LocaleType preferredLocale;
     private String invitedBy;
     private WorkspaceAccountRoleType forRole;

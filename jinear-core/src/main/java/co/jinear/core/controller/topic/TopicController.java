@@ -23,12 +23,12 @@ public class TopicController {
         return topicManager.retrieveTopic(topicId);
     }
 
-    @GetMapping("/tag/{topicTag}/workspace/{workspaceId}/team/{teamId}")
+    @GetMapping("/tag/{topicTag}/workspace/{workspaceId}/project/{projectId}")
     @ResponseStatus(HttpStatus.OK)
     public TopicResponse retrieveTopicByTag(@PathVariable String topicTag,
                                             @PathVariable String workspaceId,
-                                            @PathVariable String teamId) {
-        return topicManager.retrieveTopicByTag(teamId, workspaceId, topicTag);
+                                            @PathVariable String projectId) {
+        return topicManager.retrieveTopicByTag(projectId, workspaceId, topicTag);
     }
 
     @PostMapping

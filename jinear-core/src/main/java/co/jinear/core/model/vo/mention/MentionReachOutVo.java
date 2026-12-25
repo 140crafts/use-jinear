@@ -14,7 +14,7 @@ public class MentionReachOutVo {
     private MentionSourceType sourceType;
     private String workspaceId;
     @Nullable
-    private String teamId;
+    private String projectId;
     @Nullable
     private String taskId;
     @Nullable

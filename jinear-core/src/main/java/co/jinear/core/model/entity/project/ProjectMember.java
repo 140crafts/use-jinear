@@ -22,7 +22,7 @@ public class ProjectMember extends BaseEntity {
             name = "ULID",
             strategy = "co.jinear.core.config.idgenerator.ULIDIdGenerator")
     @Column(name = "project_member_id")
-    private String teamMemberId;
+    private String projectMemberId;
 
     @Column(name = "account_id")
     private String accountId;
@@ -31,7 +31,7 @@ public class ProjectMember extends BaseEntity {
     private String workspaceId;
 
     @Column(name = "project_id")
-    private String teamId;
+    private String projectId;
 
     @Convert(converter = ProjectMemberRoleTypeConverter.class)
     @Column(name = "role")
@@ -47,6 +47,6 @@ public class ProjectMember extends BaseEntity {
 
     @ManyToOne
     @JoinColumn(name = "project_id", insertable = false, updatable = false)
-    private Project team;
+    private Project project;
 
 }

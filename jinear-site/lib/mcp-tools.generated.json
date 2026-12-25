@@ -214,7 +214,7 @@
   }, {
     "name" : "add_task_relation",
     "title" : "Relate two tasks",
-    "description" : "Links two tasks of the same team. SUBTASK makes taskId a subtask of relatedTaskId. Returns the relation with its id.",
+    "description" : "Links two tasks of the same project. SUBTASK makes taskId a subtask of relatedTaskId. Returns the relation with its id.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -224,7 +224,7 @@
         },
         "relatedTaskId" : {
           "type" : "string",
-          "description" : "Task id of the right side of the relation. It must be in the same team as taskId."
+          "description" : "Task id of the right side of the relation. It must be in the same project as taskId."
         },
         "relationType" : {
           "type" : "string",
@@ -377,7 +377,7 @@
   }, {
     "name" : "add_task_to_board",
     "title" : "Add a task to a board",
-    "description" : "Puts an existing task onto a board. The task keeps its team, status and assignee; only its board membership changes.",
+    "description" : "Puts an existing task onto a board. The task keeps its project, status and assignee; only its board membership changes.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -715,7 +715,7 @@
   }, {
     "name" : "create_task",
     "title" : "Create a task",
-    "description" : "Creates a task in a team. Only workspaceId, teamId and title are required. Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. Give it a parentTaskId to make it a subtask. When the team has a custom field with required true in get_context, give it a value in customFieldValues. Returns the created task, including its reference such as ENG-42.",
+    "description" : "Creates a task in a project. Only workspaceId, projectId and title are required. Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. Give it a parentTaskId to make it a subtask. When the project has a custom field with required true in get_context, give it a value in customFieldValues. Returns the created task, including its reference such as ENG-42.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -723,9 +723,9 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Team id, from list_teams."
+          "description" : "Project id, from list_projects."
         },
         "title" : {
           "type" : "string",
@@ -737,7 +737,7 @@
         },
         "assignedTo" : {
           "type" : "string",
-          "description" : "Account id of the assignee, from list_team_members. The assignee must be a member of the task's team."
+          "description" : "Account id of the assignee, from list_project_members. The assignee must be a member of the task's project."
         },
         "startDate" : {
           "type" : "string",
@@ -751,7 +751,7 @@
         },
         "topicId" : {
           "type" : "string",
-          "description" : "Label to apply, from list_topics on the team."
+          "description" : "Label to apply, from list_topics on the project."
         },
         "boardId" : {
           "type" : "string",
@@ -759,24 +759,24 @@
         },
         "parentTaskId" : {
           "type" : "string",
-          "description" : "Task id of the parent task. The new task becomes its subtask. The parent must be in the same team."
+          "description" : "Task id of the parent task. The new task becomes its subtask. The parent must be in the same project."
         },
         "collaboratorIds" : {
           "type" : "array",
-          "description" : "Account ids of the collaborators, from list_team_members. Each collaborator must be a member of the task's team.",
+          "description" : "Account ids of the collaborators, from list_project_members. Each collaborator must be a member of the task's project.",
           "items" : {
             "type" : "string"
           }
         },
         "customFieldValues" : {
           "type" : "array",
-          "description" : "Values for the custom fields of the team, from get_context. Supply one entry for each field that has required true.",
+          "description" : "Values for the custom fields of the project, from get_context. Supply one entry for each field that has required true.",
           "items" : {
             "type" : "object",
             "properties" : {
               "fieldId" : {
                 "type" : "string",
-                "description" : "Custom field id, from the customFields of the team in get_context."
+                "description" : "Custom field id, from the customFields of the project in get_context."
               },
               "text" : {
                 "type" : "string",
@@ -804,7 +804,7 @@
               },
               "accountIds" : {
                 "type" : "array",
-                "description" : "Account ids of a MEMBER field. Each one must be a member of the task's team. One id unless allowMultipleValues is true.",
+                "description" : "Account ids of a MEMBER field. Each one must be a member of the task's project. One id unless allowMultipleValues is true.",
                 "items" : {
                   "type" : "string"
                 }
@@ -815,7 +815,7 @@
           }
         }
       },
-      "required" : [ "workspaceId", "teamId", "title" ],
+      "required" : [ "workspaceId", "projectId", "title" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -833,9 +833,9 @@
               "type" : "string",
               "description" : "Workspace this task belongs to."
             },
-            "teamId" : {
+            "projectId" : {
               "type" : "string",
-              "description" : "Team this task belongs to."
+              "description" : "Project this task belongs to."
             },
             "title" : {
               "type" : "string",
@@ -898,7 +898,7 @@
   }, {
     "name" : "create_task_board",
     "title" : "Create a board",
-    "description" : "Creates an empty board in a team. Add tasks to it afterwards with add_task_to_board.",
+    "description" : "Creates an empty board in a project. Add tasks to it afterwards with add_task_to_board.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -906,9 +906,9 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Team id, from list_teams."
+          "description" : "Project id, from list_projects."
         },
         "title" : {
           "type" : "string",
@@ -920,7 +920,7 @@
           "description" : "Instant the board's work is due."
         }
       },
-      "required" : [ "workspaceId", "teamId", "title" ],
+      "required" : [ "workspaceId", "projectId", "title" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -938,9 +938,9 @@
               "type" : "string",
               "description" : "Workspace this board belongs to."
             },
-            "teamId" : {
+            "projectId" : {
               "type" : "string",
-              "description" : "Team this board belongs to."
+              "description" : "Project this board belongs to."
             },
             "title" : {
               "type" : "string",
@@ -1053,7 +1053,7 @@
   }, {
     "name" : "create_topic",
     "title" : "Create a topic",
-    "description" : "Creates a topic in a team, the label create_task and update_task take as topicId. Returns the topic with its id.",
+    "description" : "Creates a topic in a project, the label create_task and update_task take as topicId. Returns the topic with its id.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -1061,9 +1061,9 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Team id, from list_teams."
+          "description" : "Project id, from list_projects."
         },
         "name" : {
           "type" : "string",
@@ -1078,7 +1078,7 @@
           "description" : "Color as six hex digits without #, for example FF6600."
         }
       },
-      "required" : [ "workspaceId", "teamId", "name", "tag" ],
+      "required" : [ "workspaceId", "projectId", "name", "tag" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -1092,9 +1092,9 @@
               "type" : "string",
               "description" : "Topic id, the value create_task takes as topicId."
             },
-            "teamId" : {
+            "projectId" : {
               "type" : "string",
-              "description" : "Team this topic belongs to."
+              "description" : "Project this topic belongs to."
             },
             "name" : {
               "type" : "string",
@@ -1317,7 +1317,7 @@
   }, {
     "name" : "get_context",
     "title" : "Get the account's working context",
-    "description" : "Returns the signed in account, its default workspace and team, every workspace it belongs to with teams, workflow statuses and topics, and the scopes this connection was granted. Call this first, before any other Jinear tool. Use the ids from here directly instead of calling list_workspaces, list_teams, list_workflow_statuses or list_topics.",
+    "description" : "Returns the signed in account, its default workspace and project, every workspace it belongs to with projects, workflow statuses and topics, and the scopes this connection was granted. Call this first, before any other Jinear tool. Use the ids from here directly instead of calling list_workspaces, list_projects, list_workflow_statuses or list_topics.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -1364,15 +1364,15 @@
         },
         "defaults" : {
           "type" : "object",
-          "description" : "The workspace and team this account last worked in. Use them when the person does not name one.",
+          "description" : "The workspace and project this account last worked in. Use them when the person does not name one.",
           "properties" : {
             "workspaceId" : {
               "type" : "string",
               "description" : "Default workspace id, or null when none is set."
             },
-            "teamId" : {
+            "projectId" : {
               "type" : "string",
-              "description" : "Default team id, or null when none is set."
+              "description" : "Default project id, or null when none is set."
             }
           },
           "additionalProperties" : false
@@ -1432,15 +1432,15 @@
                   "additionalProperties" : false
                 }
               },
-              "teams" : {
+              "projects" : {
                 "type" : "array",
-                "description" : "Teams in this workspace the caller is a member of. Archived teams are left out.",
+                "description" : "Projects in this workspace the caller is a member of. Archived projects are left out.",
                 "items" : {
                   "type" : "object",
                   "properties" : {
-                    "teamId" : {
+                    "projectId" : {
                       "type" : "string",
-                      "description" : "Team id. Required by every task tool."
+                      "description" : "Project id. Required by every task tool."
                     },
                     "name" : {
                       "type" : "string",
@@ -1452,11 +1452,11 @@
                     },
                     "role" : {
                       "type" : "string",
-                      "description" : "The caller's role in this team."
+                      "description" : "The caller's role in this project."
                     },
                     "statuses" : {
                       "type" : "array",
-                      "description" : "Statuses this team's tasks can be in, in board order: BACKLOG, NOT_STARTED, STARTED, COMPLETED, CANCELLED.",
+                      "description" : "Statuses this project's tasks can be in, in board order: BACKLOG, NOT_STARTED, STARTED, COMPLETED, CANCELLED.",
                       "items" : {
                         "type" : "object",
                         "properties" : {
@@ -1478,7 +1478,7 @@
                     },
                     "topics" : {
                       "type" : "array",
-                      "description" : "Topics this team uses to label its tasks.",
+                      "description" : "Topics this project uses to label its tasks.",
                       "items" : {
                         "type" : "object",
                         "properties" : {
@@ -1496,7 +1496,7 @@
                     },
                     "customFields" : {
                       "type" : "array",
-                      "description" : "Custom fields of this team's tasks: the workspace fields first, then the team's own fields. Set their values with customFieldValues on create_task and update_task.",
+                      "description" : "Custom fields of this project's tasks: the workspace fields first, then the project's own fields. Set their values with customFieldValues on create_task and update_task.",
                       "items" : {
                         "type" : "object",
                         "properties" : {
@@ -1526,7 +1526,7 @@
                           },
                           "workspaceField" : {
                             "type" : "boolean",
-                            "description" : "True for a field of the whole workspace, false for a field of this team only."
+                            "description" : "True for a field of the whole workspace, false for a field of this project only."
                           },
                           "activeOptions" : {
                             "type" : "array",
@@ -1759,16 +1759,16 @@
           "type" : "string",
           "description" : "Workspace handle, the username field from list_workspaces."
         },
-        "teamTag" : {
+        "projectTag" : {
           "type" : "string",
-          "description" : "Team tag, the part before the dash in a reference such as ENG-42."
+          "description" : "Project tag, the part before the dash in a reference such as ENG-42."
         },
         "taskNumber" : {
           "type" : "integer",
           "description" : "Task number, the part after the dash in a reference such as ENG-42."
         }
       },
-      "required" : [ "workspaceUsername", "teamTag", "taskNumber" ],
+      "required" : [ "workspaceUsername", "projectTag", "taskNumber" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -1786,9 +1786,9 @@
               "type" : "string",
               "description" : "Workspace this task belongs to."
             },
-            "teamId" : {
+            "projectId" : {
               "type" : "string",
-              "description" : "Team this task belongs to."
+              "description" : "Project this task belongs to."
             },
             "title" : {
               "type" : "string",
@@ -2000,7 +2000,7 @@
             },
             "customFieldsWithValues" : {
               "type" : "array",
-              "description" : "Custom fields that have a value on this task. get_context lists all the fields of the team.",
+              "description" : "Custom fields that have a value on this task. get_context lists all the fields of the project.",
               "items" : {
                 "type" : "object",
                 "properties" : {
@@ -2150,7 +2150,7 @@
   }, {
     "name" : "list_activity",
     "title" : "List activity",
-    "description" : "Lists what happened in a workspace, newest first: tasks created, renamed, moved between statuses, reassigned, commented on, checklist and board changes, attachments and members joining. Narrow it to teams or to tasks. This is the tool for questions like what changed this week or what someone did yesterday.",
+    "description" : "Lists what happened in a workspace, newest first: tasks created, renamed, moved between statuses, reassigned, commented on, checklist and board changes, attachments and members joining. Narrow it to projects or to tasks. This is the tool for questions like what changed this week or what someone did yesterday.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -2158,9 +2158,9 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamIds" : {
+        "projectIds" : {
           "type" : "array",
-          "description" : "Restrict to these teams, from list_teams. Leave out for every team the account can see.",
+          "description" : "Restrict to these projects, from list_projects. Leave out for every project the account can see.",
           "items" : {
             "type" : "string"
           }
@@ -2220,9 +2220,9 @@
                 "type" : "string",
                 "description" : "Workspace it happened in."
               },
-              "teamId" : {
+              "projectId" : {
                 "type" : "string",
-                "description" : "Team it happened in."
+                "description" : "Project it happened in."
               },
               "taskId" : {
                 "type" : "string",
@@ -2304,9 +2304,9 @@
           "format" : "date-time",
           "description" : "End of the window."
         },
-        "teamIds" : {
+        "projectIds" : {
           "type" : "array",
-          "description" : "Restrict to the calendars of these teams.",
+          "description" : "Restrict to the calendars of these projects.",
           "items" : {
             "type" : "string"
           }
@@ -2866,7 +2866,7 @@
   }, {
     "name" : "list_notifications",
     "title" : "List notifications",
-    "description" : "Lists the signed in account's notifications in a workspace, newest first: assignments, comments, status changes and reminders on tasks the account follows, and mentions of the account. Like opening the inbox in the Jinear app, this marks the listed workspace's or team's notifications as read. Use get_unread_notification_count to check for new ones without reading them.",
+    "description" : "Lists the signed in account's notifications in a workspace, newest first: assignments, comments, status changes and reminders on tasks the account follows, and mentions of the account. Like opening the inbox in the Jinear app, this marks the listed workspace's or project's notifications as read. Use get_unread_notification_count to check for new ones without reading them.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -2874,9 +2874,9 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Restrict to one team, from list_teams. Leave out for the whole workspace."
+          "description" : "Restrict to one project, from list_projects. Leave out for the whole workspace."
         },
         "page" : {
           "type" : "integer",
@@ -2960,6 +2960,161 @@
       "openWorldHint" : false
     }
   }, {
+    "name" : "list_project_members",
+    "title" : "List project members",
+    "description" : "Lists project members with their account ids, one row for each membership, sorted by project and then by username. With a projectId it lists that one project, for example the project of a task from get_task; without it, every project the signed in account is in. The assignee and the collaborators of a task must be members of its project.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "projectId" : {
+          "type" : "string",
+          "description" : "Project id, for example the projectId of a task from get_task. Leave it out to list the members of every project the signed in account is in."
+        },
+        "page" : {
+          "type" : "integer",
+          "description" : "Zero based page number. Defaults to 0.",
+          "minimum" : 0
+        }
+      },
+      "required" : [ "workspaceId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "items" : {
+          "type" : "array",
+          "description" : "Project memberships, sorted by project and then by username.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "projectId" : {
+                "type" : "string",
+                "description" : "Project this membership belongs to."
+              },
+              "accountId" : {
+                "type" : "string",
+                "description" : "Account id. The assignee and the collaborators of a task in this project take this value."
+              },
+              "username" : {
+                "type" : "string",
+                "description" : "Account handle."
+              },
+              "role" : {
+                "type" : "string",
+                "description" : "Role in the project: ADMIN, MEMBER or GUEST."
+              }
+            },
+            "additionalProperties" : false
+          }
+        },
+        "page" : {
+          "type" : "integer",
+          "description" : "Zero based page number of this result."
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "description" : "Items per page."
+        },
+        "totalElements" : {
+          "type" : "integer",
+          "description" : "Total matching items across all pages."
+        },
+        "totalPages" : {
+          "type" : "integer",
+          "description" : "Total number of pages."
+        },
+        "hasNext" : {
+          "type" : "boolean",
+          "description" : "True when another page is available."
+        }
+      },
+      "required" : [ "items" ],
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "List project members",
+      "readOnlyHint" : true,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "list_projects",
+    "title" : "List projects in a workspace",
+    "description" : "Lists the projects inside a workspace. Tasks and boards belong to a project, so a projectId from here is needed before creating a task or reading a project's board.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        }
+      },
+      "required" : [ "workspaceId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "items" : {
+          "type" : "array",
+          "description" : "Projects in this workspace.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "projectId" : {
+                "type" : "string",
+                "description" : "Project id. Required by every task tool."
+              },
+              "workspaceId" : {
+                "type" : "string",
+                "description" : "Workspace this project belongs to."
+              },
+              "name" : {
+                "type" : "string",
+                "description" : "Display name."
+              },
+              "username" : {
+                "type" : "string",
+                "description" : "Short project handle used in Jinear URLs."
+              },
+              "tag" : {
+                "type" : "string",
+                "description" : "Short prefix used in task references, as in ENG-42."
+              },
+              "taskVisibility" : {
+                "type" : "string",
+                "description" : "Who can see this project's tasks."
+              },
+              "projectState" : {
+                "type" : "string",
+                "description" : "ACTIVE or ARCHIVED."
+              }
+            },
+            "additionalProperties" : false
+          }
+        },
+        "count" : {
+          "type" : "integer",
+          "description" : "Number of items returned."
+        }
+      },
+      "required" : [ "items" ],
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "List projects in a workspace",
+      "readOnlyHint" : true,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
     "name" : "list_task_attachments",
     "title" : "List a task's attachments",
     "description" : "Lists the files attached to a task, oldest first. Each item carries a downloadUrl for the person to click. Opening it uses the reader's own Jinear session, so it works in a browser signed in to an account that can see the task. It does not return the files' contents.",
@@ -3036,8 +3191,8 @@
     }
   }, {
     "name" : "list_task_boards",
-    "title" : "List a team's boards",
-    "description" : "Lists the boards belonging to a team, newest first. A board groups tasks for a sprint, a release or any other batch of work.",
+    "title" : "List a project's boards",
+    "description" : "Lists the boards belonging to a project, newest first. A board groups tasks for a sprint, a release or any other batch of work.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -3045,9 +3200,9 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Team id, from list_teams."
+          "description" : "Project id, from list_projects."
         },
         "page" : {
           "type" : "integer",
@@ -3055,7 +3210,7 @@
           "minimum" : 0
         }
       },
-      "required" : [ "workspaceId", "teamId" ],
+      "required" : [ "workspaceId", "projectId" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -3063,7 +3218,7 @@
       "properties" : {
         "items" : {
           "type" : "array",
-          "description" : "Boards in this team.",
+          "description" : "Boards in this project.",
           "items" : {
             "type" : "object",
             "properties" : {
@@ -3075,9 +3230,9 @@
                 "type" : "string",
                 "description" : "Workspace this board belongs to."
               },
-              "teamId" : {
+              "projectId" : {
                 "type" : "string",
-                "description" : "Team this board belongs to."
+                "description" : "Project this board belongs to."
               },
               "title" : {
                 "type" : "string",
@@ -3120,7 +3275,7 @@
       "additionalProperties" : false
     },
     "annotations" : {
-      "title" : "List a team's boards",
+      "title" : "List a project's boards",
       "readOnlyHint" : true,
       "destructiveHint" : false,
       "idempotentHint" : true,
@@ -3292,7 +3447,7 @@
   }, {
     "name" : "list_tasks",
     "title" : "List tasks with filters",
-    "description" : "Lists tasks in a workspace, optionally narrowed by team, board, topic, creator, assignee, collaborator, workflow status, state group or a date range. This is the tool for questions like what is in progress, what is assigned to someone, what is due this week, or what is on a board.",
+    "description" : "Lists tasks in a workspace, optionally narrowed by project, board, topic, creator, assignee, collaborator, workflow status, state group or a date range. This is the tool for questions like what is in progress, what is assigned to someone, what is due this week, or what is on a board.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -3300,16 +3455,16 @@
           "type" : "string",
           "description" : "Workspace id, from list_workspaces."
         },
-        "teamIds" : {
+        "projectIds" : {
           "type" : "array",
-          "description" : "Restrict to these teams, from list_teams. Leave out for every active team of the account; the tasks of an archived team come only when its id is given here.",
+          "description" : "Restrict to these projects, from list_projects. Leave out for every active project of the account; the tasks of an archived project come only when its id is given here.",
           "items" : {
             "type" : "string"
           }
         },
-        "excludingTeamIds" : {
+        "excludingProjectIds" : {
           "type" : "array",
-          "description" : "Leave out the tasks of these teams.",
+          "description" : "Leave out the tasks of these projects.",
           "items" : {
             "type" : "string"
           }
@@ -3411,9 +3566,9 @@
                 "type" : "string",
                 "description" : "Workspace this task belongs to."
               },
-              "teamId" : {
+              "projectId" : {
                 "type" : "string",
-                "description" : "Team this task belongs to."
+                "description" : "Project this task belongs to."
               },
               "title" : {
                 "type" : "string",
@@ -3495,170 +3650,15 @@
       "openWorldHint" : false
     }
   }, {
-    "name" : "list_team_members",
-    "title" : "List team members",
-    "description" : "Lists team members with their account ids, one row for each membership, sorted by team and then by username. With a teamId it lists that one team, for example the team of a task from get_task; without it, every team the signed in account is in. The assignee and the collaborators of a task must be members of its team.",
-    "inputSchema" : {
-      "type" : "object",
-      "properties" : {
-        "workspaceId" : {
-          "type" : "string",
-          "description" : "Workspace id, from list_workspaces."
-        },
-        "teamId" : {
-          "type" : "string",
-          "description" : "Team id, for example the teamId of a task from get_task. Leave it out to list the members of every team the signed in account is in."
-        },
-        "page" : {
-          "type" : "integer",
-          "description" : "Zero based page number. Defaults to 0.",
-          "minimum" : 0
-        }
-      },
-      "required" : [ "workspaceId" ],
-      "additionalProperties" : false
-    },
-    "outputSchema" : {
-      "type" : "object",
-      "properties" : {
-        "items" : {
-          "type" : "array",
-          "description" : "Team memberships, sorted by team and then by username.",
-          "items" : {
-            "type" : "object",
-            "properties" : {
-              "teamId" : {
-                "type" : "string",
-                "description" : "Team this membership belongs to."
-              },
-              "accountId" : {
-                "type" : "string",
-                "description" : "Account id. The assignee and the collaborators of a task in this team take this value."
-              },
-              "username" : {
-                "type" : "string",
-                "description" : "Account handle."
-              },
-              "role" : {
-                "type" : "string",
-                "description" : "Role in the team: ADMIN, MEMBER or GUEST."
-              }
-            },
-            "additionalProperties" : false
-          }
-        },
-        "page" : {
-          "type" : "integer",
-          "description" : "Zero based page number of this result."
-        },
-        "pageSize" : {
-          "type" : "integer",
-          "description" : "Items per page."
-        },
-        "totalElements" : {
-          "type" : "integer",
-          "description" : "Total matching items across all pages."
-        },
-        "totalPages" : {
-          "type" : "integer",
-          "description" : "Total number of pages."
-        },
-        "hasNext" : {
-          "type" : "boolean",
-          "description" : "True when another page is available."
-        }
-      },
-      "required" : [ "items" ],
-      "additionalProperties" : false
-    },
-    "annotations" : {
-      "title" : "List team members",
-      "readOnlyHint" : true,
-      "destructiveHint" : false,
-      "idempotentHint" : true,
-      "openWorldHint" : false
-    }
-  }, {
-    "name" : "list_teams",
-    "title" : "List teams in a workspace",
-    "description" : "Lists the teams inside a workspace. Tasks and boards belong to a team, so a teamId from here is needed before creating a task or reading a team's board.",
-    "inputSchema" : {
-      "type" : "object",
-      "properties" : {
-        "workspaceId" : {
-          "type" : "string",
-          "description" : "Workspace id, from list_workspaces."
-        }
-      },
-      "required" : [ "workspaceId" ],
-      "additionalProperties" : false
-    },
-    "outputSchema" : {
-      "type" : "object",
-      "properties" : {
-        "items" : {
-          "type" : "array",
-          "description" : "Teams in this workspace.",
-          "items" : {
-            "type" : "object",
-            "properties" : {
-              "teamId" : {
-                "type" : "string",
-                "description" : "Team id. Required by every task tool."
-              },
-              "workspaceId" : {
-                "type" : "string",
-                "description" : "Workspace this team belongs to."
-              },
-              "name" : {
-                "type" : "string",
-                "description" : "Display name."
-              },
-              "username" : {
-                "type" : "string",
-                "description" : "Short team handle used in Jinear URLs."
-              },
-              "tag" : {
-                "type" : "string",
-                "description" : "Short prefix used in task references, as in ENG-42."
-              },
-              "taskVisibility" : {
-                "type" : "string",
-                "description" : "Who can see this team's tasks."
-              },
-              "teamState" : {
-                "type" : "string",
-                "description" : "ACTIVE or ARCHIVED."
-              }
-            },
-            "additionalProperties" : false
-          }
-        },
-        "count" : {
-          "type" : "integer",
-          "description" : "Number of items returned."
-        }
-      },
-      "required" : [ "items" ],
-      "additionalProperties" : false
-    },
-    "annotations" : {
-      "title" : "List teams in a workspace",
-      "readOnlyHint" : true,
-      "destructiveHint" : false,
-      "idempotentHint" : true,
-      "openWorldHint" : false
-    }
-  }, {
     "name" : "list_topics",
-    "title" : "List a team's topics",
-    "description" : "Lists the topics a team uses to label its tasks. Read this to turn a label a person named into the topicId create_task takes.",
+    "title" : "List a project's topics",
+    "description" : "Lists the topics a project uses to label its tasks. Read this to turn a label a person named into the topicId create_task takes.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Team id, from list_teams."
+          "description" : "Project id, from list_projects."
         },
         "page" : {
           "type" : "integer",
@@ -3666,7 +3666,7 @@
           "minimum" : 0
         }
       },
-      "required" : [ "teamId" ],
+      "required" : [ "projectId" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -3674,7 +3674,7 @@
       "properties" : {
         "items" : {
           "type" : "array",
-          "description" : "Topics in this team.",
+          "description" : "Topics in this project.",
           "items" : {
             "type" : "object",
             "properties" : {
@@ -3682,9 +3682,9 @@
                 "type" : "string",
                 "description" : "Topic id, the value create_task takes as topicId."
               },
-              "teamId" : {
+              "projectId" : {
                 "type" : "string",
-                "description" : "Team this topic belongs to."
+                "description" : "Project this topic belongs to."
               },
               "name" : {
                 "type" : "string",
@@ -3727,7 +3727,7 @@
       "additionalProperties" : false
     },
     "annotations" : {
-      "title" : "List a team's topics",
+      "title" : "List a project's topics",
       "readOnlyHint" : true,
       "destructiveHint" : false,
       "idempotentHint" : true,
@@ -3735,17 +3735,17 @@
     }
   }, {
     "name" : "list_workflow_statuses",
-    "title" : "List a team's workflow statuses",
-    "description" : "Lists the workflow statuses a team's tasks can be in, such as Backlog, In Progress or Done. Statuses are defined per team and referenced by id, so read this before calling set_task_status.",
+    "title" : "List a project's workflow statuses",
+    "description" : "Lists the workflow statuses a project's tasks can be in, such as Backlog, In Progress or Done. Statuses are defined per project and referenced by id, so read this before calling set_task_status.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
-        "teamId" : {
+        "projectId" : {
           "type" : "string",
-          "description" : "Team id, from list_teams."
+          "description" : "Project id, from list_projects."
         }
       },
-      "required" : [ "teamId" ],
+      "required" : [ "projectId" ],
       "additionalProperties" : false
     },
     "outputSchema" : {
@@ -3753,7 +3753,7 @@
       "properties" : {
         "items" : {
           "type" : "array",
-          "description" : "Statuses this team's tasks can be in, in board order.",
+          "description" : "Statuses this project's tasks can be in, in board order.",
           "items" : {
             "type" : "object",
             "properties" : {
@@ -3761,9 +3761,9 @@
                 "type" : "string",
                 "description" : "Status id. This is what set_task_status takes."
               },
-              "teamId" : {
+              "projectId" : {
                 "type" : "string",
-                "description" : "Team this status belongs to."
+                "description" : "Project this status belongs to."
               },
               "name" : {
                 "type" : "string",
@@ -3775,7 +3775,7 @@
               },
               "order" : {
                 "type" : "integer",
-                "description" : "Position in the team's board, left to right."
+                "description" : "Position in the project's board, left to right."
               }
             },
             "additionalProperties" : false
@@ -3790,7 +3790,7 @@
       "additionalProperties" : false
     },
     "annotations" : {
-      "title" : "List a team's workflow statuses",
+      "title" : "List a project's workflow statuses",
       "readOnlyHint" : true,
       "destructiveHint" : false,
       "idempotentHint" : true,
@@ -3799,7 +3799,7 @@
   }, {
     "name" : "list_workspace_members",
     "title" : "List workspace members",
-    "description" : "Lists the people in a workspace with their account ids and workspace roles. Use it to turn a person's name into an accountId for filters such as the creator or assignee filters of list_tasks, or for a mention in a task, a comment or a note. The assignee and the collaborators of a task come from list_team_members, because they must be members of the task's team.",
+    "description" : "Lists the people in a workspace with their account ids and workspace roles. Use it to turn a person's name into an accountId for filters such as the creator or assignee filters of list_tasks, or for a mention in a task, a comment or a note. The assignee and the collaborators of a task come from list_project_members, because they must be members of the task's project.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -3883,7 +3883,7 @@
   }, {
     "name" : "list_workspaces",
     "title" : "List workspaces",
-    "description" : "Lists every Jinear workspace the signed in account belongs to, with the account's role in each. get_context returns the same workspaces together with their teams, statuses and topics.",
+    "description" : "Lists every Jinear workspace the signed in account belongs to, with the account's role in each. get_context returns the same workspaces together with their projects, statuses and topics.",
     "inputSchema" : {
       "type" : "object",
       "properties" : { },
@@ -4144,7 +4144,7 @@
   }, {
     "name" : "remove_task_from_board",
     "title" : "Remove a task from a board",
-    "description" : "Takes a task off a board. The task itself is not deleted and keeps its team, status and assignee.",
+    "description" : "Takes a task off a board. The task itself is not deleted and keeps its project, status and assignee.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -4696,9 +4696,9 @@
           "type" : "string",
           "description" : "Keywords to find in task titles and bodies. Every word must appear as a whole word or as the start of a word."
         },
-        "teamIds" : {
+        "projectIds" : {
           "type" : "array",
-          "description" : "Restrict the search to these teams. Omit to search the whole workspace.",
+          "description" : "Restrict the search to these projects. Omit to search the whole workspace.",
           "items" : {
             "type" : "string"
           }
@@ -4729,9 +4729,9 @@
                 "type" : "string",
                 "description" : "Workspace this task belongs to."
               },
-              "teamId" : {
+              "projectId" : {
                 "type" : "string",
-                "description" : "Team this task belongs to."
+                "description" : "Project this task belongs to."
               },
               "title" : {
                 "type" : "string",
@@ -4884,7 +4884,7 @@
   }, {
     "name" : "set_task_status",
     "title" : "Move a task to a workflow status",
-    "description" : "Moves a task into one of its team's workflow statuses, for example from In Progress to Done. Statuses are per team and referenced by id, so call list_workflow_statuses for the task's team first. Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group.",
+    "description" : "Moves a task into one of its project's workflow statuses, for example from In Progress to Done. Statuses are per project and referenced by id, so call list_workflow_statuses for the task's project first. Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -4894,7 +4894,7 @@
         },
         "workflowStatusId" : {
           "type" : "string",
-          "description" : "Status id, from list_workflow_statuses for the task's team."
+          "description" : "Status id, from list_workflow_statuses for the task's project."
         }
       },
       "required" : [ "taskId", "workflowStatusId" ],
@@ -4915,9 +4915,9 @@
               "type" : "string",
               "description" : "Workspace this task belongs to."
             },
-            "teamId" : {
+            "projectId" : {
               "type" : "string",
-              "description" : "Team this task belongs to."
+              "description" : "Project this task belongs to."
             },
             "title" : {
               "type" : "string",
@@ -5265,7 +5265,7 @@
         },
         "assignedTo" : {
           "type" : "string",
-          "description" : "Account id of the new assignee, from list_team_members. The assignee must be a member of the task's team. Pass an empty string to unassign."
+          "description" : "Account id of the new assignee, from list_project_members. The assignee must be a member of the task's project. Pass an empty string to unassign."
         },
         "startDate" : {
           "type" : "string",
@@ -5279,11 +5279,11 @@
         },
         "topicId" : {
           "type" : "string",
-          "description" : "New topic id, from list_topics on the task's team. Pass an empty string to remove the topic."
+          "description" : "New topic id, from list_topics on the task's project. Pass an empty string to remove the topic."
         },
         "collaboratorIds" : {
           "type" : "array",
-          "description" : "Account ids of the collaborators, from list_team_members. Each collaborator must be a member of the task's team. Replaces the whole list; pass an empty list to remove every collaborator.",
+          "description" : "Account ids of the collaborators, from list_project_members. Each collaborator must be a member of the task's project. Replaces the whole list; pass an empty list to remove every collaborator.",
           "items" : {
             "type" : "string"
           }
@@ -5296,7 +5296,7 @@
             "properties" : {
               "fieldId" : {
                 "type" : "string",
-                "description" : "Custom field id, from the customFields of the team in get_context."
+                "description" : "Custom field id, from the customFields of the project in get_context."
               },
               "text" : {
                 "type" : "string",
@@ -5324,7 +5324,7 @@
               },
               "accountIds" : {
                 "type" : "array",
-                "description" : "Account ids of a MEMBER field. Each one must be a member of the task's team. One id unless allowMultipleValues is true.",
+                "description" : "Account ids of a MEMBER field. Each one must be a member of the task's project. One id unless allowMultipleValues is true.",
                 "items" : {
                   "type" : "string"
                 }
@@ -5362,7 +5362,7 @@
   }, {
     "name" : "update_task_board",
     "title" : "Update a board",
-    "description" : "Changes a board's title, due date, state or color, or removes its due date with clearDueDate. Set state to CLOSED when the work on the board is done. Changing the state or the color needs a team admin, a workspace admin or the workspace owner. Supply only the fields to change.",
+    "description" : "Changes a board's title, due date, state or color, or removes its due date with clearDueDate. Set state to CLOSED when the work on the board is done. Changing the state or the color needs a project admin, a workspace admin or the workspace owner. Supply only the fields to change.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -5455,13 +5455,13 @@
     "list_notebooks" : [ "notes:read" ],
     "list_notes" : [ "notes:read" ],
     "list_notifications" : [ "tasks:read" ],
+    "list_project_members" : [ "workspace:read" ],
+    "list_projects" : [ "workspace:read" ],
     "list_task_attachments" : [ "tasks:read" ],
     "list_task_boards" : [ "tasks:read" ],
     "list_task_comments" : [ "tasks:read" ],
     "list_task_reminders" : [ "tasks:read" ],
     "list_tasks" : [ "tasks:read" ],
-    "list_team_members" : [ "workspace:read" ],
-    "list_teams" : [ "workspace:read" ],
     "list_topics" : [ "workspace:read" ],
     "list_workflow_statuses" : [ "workspace:read" ],
     "list_workspace_members" : [ "workspace:read" ],

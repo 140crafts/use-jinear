@@ -12,7 +12,7 @@ import java.time.ZonedDateTime;
 public class InitializeTaskBoardVo {
 
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String ownerId;
     private String ownerSessionId;
     private String title;

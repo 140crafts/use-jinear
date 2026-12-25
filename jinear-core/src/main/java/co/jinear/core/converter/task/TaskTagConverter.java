@@ -1,7 +1,7 @@
 package co.jinear.core.converter.task;
 
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.system.NormalizeHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -15,11 +15,11 @@ public class TaskTagConverter {
     public String retrieveTaskTag(TaskDto taskDto) {
         StringBuilder taskTagSb = new StringBuilder();
         Optional.of(taskDto)
-                .map(TaskDto::getTeam)
-                .map(TeamDto::getTag)
-                .ifPresent(teamTag -> taskTagSb.append(teamTag).append(NormalizeHelper.HYPHEN));
+                .map(TaskDto::getProject)
+                .map(ProjectDto::getTag)
+                .ifPresent(projectTag -> taskTagSb.append(projectTag).append(NormalizeHelper.HYPHEN));
         Optional.of(taskDto)
-                .map(TaskDto::getTeamTagNo)
+                .map(TaskDto::getProjectTagNo)
                 .map(Object::toString)
                 .ifPresent(taskTagSb::append);
         return taskTagSb.toString();

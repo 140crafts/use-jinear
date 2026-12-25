@@ -23,9 +23,9 @@ public class WorkspaceActivityRetrieveService {
     private final WorkspaceActivityRepository workspaceActivityRepository;
     private final WorkspaceActivityConverter workspaceActivityConverter;
 
-    public WorkspaceActivityDto retrieveWorkspaceLatestActivity(String workspaceId, List<String> teamIdList) {
-        log.info("Retrieve workspace latest activity has started. workspaceId: {}, teamIdList: {}", workspaceId, NormalizeHelper.listToString(teamIdList));
-        return workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, teamIdList)
+    public WorkspaceActivityDto retrieveWorkspaceLatestActivity(String workspaceId, List<String> projectIdList) {
+        log.info("Retrieve workspace latest activity has started. workspaceId: {}, projectIdList: {}", workspaceId, NormalizeHelper.listToString(projectIdList));
+        return workspaceActivityRepository.findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(workspaceId, projectIdList)
                 .map(workspaceActivityConverter::map)
                 .orElseThrow(NotFoundException::new);
     }

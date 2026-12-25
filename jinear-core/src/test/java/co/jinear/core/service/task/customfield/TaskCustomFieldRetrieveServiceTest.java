@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 class TaskCustomFieldRetrieveServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private TaskCustomFieldRepository taskCustomFieldRepository;
@@ -97,7 +97,7 @@ class TaskCustomFieldRetrieveServiceTest extends BaseTest {
 
     @Test
     void should_retrieve_workspace_fields_only_and_leave_out_unknown_types() {
-        when(taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID)).thenReturn(List.of(
+        when(taskCustomFieldRepository.findAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID)).thenReturn(List.of(
                 field("a", "A", TaskCustomFieldType.TEXT),
                 field("later", "Later", null),
                 field("b", "B", TaskCustomFieldType.NUMBER)));
@@ -106,26 +106,26 @@ class TaskCustomFieldRetrieveServiceTest extends BaseTest {
         List<TaskCustomFieldDto> result = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceFieldsOnly(WORKSPACE_ID);
 
         assertThat(result).extracting(TaskCustomFieldDto::getTaskCustomFieldId).containsExactly("a", "b");
-        Mockito.verify(taskCustomFieldRepository, Mockito.never()).findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(taskCustomFieldRepository, Mockito.never()).findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID, PROJECT_ID);
     }
 
     @Test
-    void should_retrieve_workspace_fields_before_team_fields_combined() {
-        when(taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID)).thenReturn(List.of(field("workspace-field", "Client", TaskCustomFieldType.TEXT)));
-        when(taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID, TEAM_ID)).thenReturn(List.of(field("team-field", "Size", TaskCustomFieldType.SELECT)));
+    void should_retrieve_workspace_fields_before_project_fields_combined() {
+        when(taskCustomFieldRepository.findAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID)).thenReturn(List.of(field("workspace-field", "Client", TaskCustomFieldType.TEXT)));
+        when(taskCustomFieldRepository.findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID, PROJECT_ID)).thenReturn(List.of(field("project-field", "Size", TaskCustomFieldType.SELECT)));
         TaskCustomFieldOptionDto optionDto = new TaskCustomFieldOptionDto();
-        when(taskCustomFieldOptionRetrieveService.retrieveActiveOptionsGroupedByFieldId(List.of("workspace-field", "team-field"))).thenReturn(Map.of("team-field", List.of(optionDto)));
+        when(taskCustomFieldOptionRetrieveService.retrieveActiveOptionsGroupedByFieldId(List.of("workspace-field", "project-field"))).thenReturn(Map.of("project-field", List.of(optionDto)));
 
-        List<TaskCustomFieldDto> result = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, TEAM_ID);
+        List<TaskCustomFieldDto> result = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(WORKSPACE_ID, PROJECT_ID);
 
-        assertThat(result).extracting(TaskCustomFieldDto::getTaskCustomFieldId).containsExactly("workspace-field", "team-field");
+        assertThat(result).extracting(TaskCustomFieldDto::getTaskCustomFieldId).containsExactly("workspace-field", "project-field");
         assertThat(result.get(0).getActiveOptions()).isEmpty();
         assertThat(result.get(1).getActiveOptions()).containsExactly(optionDto);
     }
 
     @Test
     void should_retrieve_empty_list_when_scope_has_no_fields() {
-        when(taskCustomFieldRepository.findAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID)).thenReturn(List.of());
+        when(taskCustomFieldRepository.findAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderAsc(WORKSPACE_ID)).thenReturn(List.of());
         when(taskCustomFieldOptionRetrieveService.retrieveActiveOptionsGroupedByFieldId(List.<String>of())).thenReturn(Map.of());
 
         List<TaskCustomFieldDto> result = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceFieldsOnly(WORKSPACE_ID);
@@ -134,20 +134,20 @@ class TaskCustomFieldRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_count_workspace_scope_fields_when_team_is_null() {
-        when(taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNull(WORKSPACE_ID)).thenReturn(3L);
+    void should_count_workspace_scope_fields_when_project_is_null() {
+        when(taskCustomFieldRepository.countAllByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNull(WORKSPACE_ID)).thenReturn(3L);
 
         long count = taskCustomFieldRetrieveService.countActiveFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, null);
 
         assertThat(count).isEqualTo(3L);
-        verify(taskCustomFieldRepository, Mockito.never()).countAllByWorkspaceIdAndTeamIdAndPassiveIdIsNull(Mockito.anyString(), Mockito.anyString());
+        verify(taskCustomFieldRepository, Mockito.never()).countAllByWorkspaceIdAndProjectIdAndPassiveIdIsNull(Mockito.anyString(), Mockito.anyString());
     }
 
     @Test
-    void should_count_team_scope_fields_when_team_is_given() {
-        when(taskCustomFieldRepository.countAllByWorkspaceIdAndTeamIdAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID)).thenReturn(4L);
+    void should_count_project_scope_fields_when_project_is_given() {
+        when(taskCustomFieldRepository.countAllByWorkspaceIdAndProjectIdAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID)).thenReturn(4L);
 
-        long count = taskCustomFieldRetrieveService.countActiveFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID);
+        long count = taskCustomFieldRetrieveService.countActiveFieldsOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(count).isEqualTo(4L);
     }
@@ -156,7 +156,7 @@ class TaskCustomFieldRetrieveServiceTest extends BaseTest {
     void should_give_next_order_after_last_workspace_field() {
         TaskCustomField last = field("last", "Last", TaskCustomFieldType.TEXT);
         last.setOrder(6);
-        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID)).thenReturn(Optional.of(last));
+        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID)).thenReturn(Optional.of(last));
 
         int order = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(WORKSPACE_ID, null);
 
@@ -164,43 +164,43 @@ class TaskCustomFieldRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_give_next_order_after_last_team_field() {
+    void should_give_next_order_after_last_project_field() {
         TaskCustomField last = field("last", "Last", TaskCustomFieldType.TEXT);
         last.setOrder(1);
-        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID, TEAM_ID)).thenReturn(Optional.of(last));
+        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID, PROJECT_ID)).thenReturn(Optional.of(last));
 
-        int order = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID);
+        int order = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(order).isEqualTo(2);
     }
 
     @Test
     void should_give_order_zero_when_scope_has_no_field() {
-        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndTeamIdIsNullAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID)).thenReturn(Optional.empty());
-        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID, TEAM_ID)).thenReturn(Optional.empty());
+        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndProjectIdIsNullAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID)).thenReturn(Optional.empty());
+        when(taskCustomFieldRepository.findFirstByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByOrderDesc(WORKSPACE_ID, PROJECT_ID)).thenReturn(Optional.empty());
 
         int workspaceOrder = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(WORKSPACE_ID, null);
-        int teamOrder = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(WORKSPACE_ID, TEAM_ID);
+        int projectOrder = taskCustomFieldRetrieveService.retrieveNextAvailableOrderNoOfWorkspaceOrProjectScope(WORKSPACE_ID, PROJECT_ID);
 
         assertThat(workspaceOrder).isZero();
-        assertThat(teamOrder).isZero();
+        assertThat(projectOrder).isZero();
     }
 
     @Test
-    void should_check_name_in_whole_workspace_when_team_is_null() {
+    void should_check_name_in_whole_workspace_when_project_is_null() {
         when(taskCustomFieldRepository.findAllActiveIdsWithNameIgnoringCaseInWholeWorkspace(WORKSPACE_ID, "Client")).thenReturn(List.of("field-1"));
 
         boolean taken = taskCustomFieldRetrieveService.isNameTakenIgnoringCaseByAnotherFieldInTheSameProjectList(WORKSPACE_ID, null, "Client", null);
 
         assertThat(taken).isTrue();
-        verify(taskCustomFieldRepository, Mockito.never()).findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrTeamOwnFields(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
+        verify(taskCustomFieldRepository, Mockito.never()).findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrProjectOwnFields(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
     }
 
     @Test
-    void should_check_name_in_workspace_fields_and_team_fields_when_team_is_given() {
-        when(taskCustomFieldRepository.findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrTeamOwnFields(WORKSPACE_ID, TEAM_ID, "Client")).thenReturn(List.of("field-1"));
+    void should_check_name_in_workspace_fields_and_project_fields_when_project_is_given() {
+        when(taskCustomFieldRepository.findAllActiveIdsWithNameIgnoringCaseInWorkspaceFieldsOrProjectOwnFields(WORKSPACE_ID, PROJECT_ID, "Client")).thenReturn(List.of("field-1"));
 
-        boolean taken = taskCustomFieldRetrieveService.isNameTakenIgnoringCaseByAnotherFieldInTheSameProjectList(WORKSPACE_ID, TEAM_ID, "Client", null);
+        boolean taken = taskCustomFieldRetrieveService.isNameTakenIgnoringCaseByAnotherFieldInTheSameProjectList(WORKSPACE_ID, PROJECT_ID, "Client", null);
 
         assertThat(taken).isTrue();
     }

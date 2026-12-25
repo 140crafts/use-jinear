@@ -1,11 +1,11 @@
 import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import type ModalState from "@/model/app/store/modal/modalState";
 import type {
-    AddMemberToTeamModalState,
+    AddMemberToProjectModalState,
     AdminAccountPickerModalState,
-    AdminAccountTeamsModalState,
+    AdminAccountProjectsModalState,
     AdminAccountWorkspacesModalState,
-    AdminTeamMembersModalState,
+    AdminProjectMembersModalState,
     AdminWorkspaceMembersModalState,
     AdminWorkspacePickerModalState,
     AdminWorkspaceTierModalState,
@@ -30,7 +30,7 @@ import type {
     NewReminderModalState,
     NewTaskBoardModalState,
     NewTaskModalState,
-    NewTeamModalState,
+    NewProjectModalState,
     NewTopicModalState,
     NotebookInitializeModalState,
     NotebookPickerModalState,
@@ -49,10 +49,10 @@ import type {
     TaskOverviewModalState,
     TaskContextMenuState,
     TaskTaskBoardAssignModalState,
-    TeamMemberPickerModalState,
-    TeamPickerModalState,
-    TeamPickerModalV2State,
-    TeamWorkflowStatusPickerModalState,
+    ProjectMemberPickerModalState,
+    ProjectPickerModalState,
+    ProjectPickerModalV2State,
+    ProjectWorkflowStatusPickerModalState,
     TopicPickerModalState,
     TourModalState,
     UpgradeWorkspacePlanModalState,
@@ -101,7 +101,7 @@ const initialState = {
     newWorkspaceModal: {
         visible: false
     },
-    newTeamModal: {
+    newProjectModal: {
         visible: false,
         workspace: undefined
     },
@@ -130,7 +130,7 @@ const initialState = {
     workspaceMemberInviteModal: {
         visible: false
     },
-    addMemberToTeamModal: {
+    addMemberToProjectModal: {
         visible: false
     },
     notificationPermissionModal: {
@@ -143,7 +143,7 @@ const initialState = {
     taskContextMenu: {
         visible: false
     },
-    teamPickerModal: {
+    projectPickerModal: {
         visible: false
     },
     workspacePickerModal: {
@@ -164,10 +164,10 @@ const initialState = {
     topicPickerModal: {
         visible: false
     },
-    teamMemberPickerModal: {
+    projectMemberPickerModal: {
         visible: false
     },
-    teamWorkflowStatusPickerModal: {
+    projectWorkflowStatusPickerModal: {
         visible: false
     },
     workspaceWideWorkflowStatusPickerModal: {
@@ -227,7 +227,7 @@ const initialState = {
     installPwaInstructionsModal: {
         visible: false
     },
-    teamPickerModalV2: {
+    projectPickerModalV2: {
         visible: false
     },
     passwordChangeModal: {
@@ -283,10 +283,10 @@ const initialState = {
     adminWorkspaceTierModal: {
         visible: false
     },
-    adminCreateTeamModal: {
+    adminCreateProjectModal: {
         visible: false
     },
-    adminTeamMembersModal: {
+    adminProjectMembersModal: {
         visible: false
     },
     adminCreateAccountModal: {
@@ -295,7 +295,7 @@ const initialState = {
     adminAccountWorkspacesModal: {
         visible: false
     },
-    adminAccountTeamsModal: {
+    adminAccountProjectsModal: {
         visible: false
     }
 } as {
@@ -308,7 +308,7 @@ const initialState = {
     changeTaskDateModal: null | ChangeTaskDateModalState;
     changeTaskAssigneeModal: null | ChangeTaskAssigneeModalState;
     newWorkspaceModal: null | ModalState;
-    newTeamModal: null | NewTeamModalState;
+    newProjectModal: null | NewProjectModalState;
     notebookInitializeModal: null | NotebookInitializeModalState;
     searchTaskModal: null | SearchTaskModalState;
     globalSearchModal: null | GlobalSearchModalState;
@@ -317,19 +317,19 @@ const initialState = {
     newReminderModal: null | NewReminderModalState;
     datePickerModal: null | DatePickerModalState;
     workspaceMemberInviteModal: null | WorkspaceMemberInviteModalState;
-    addMemberToTeamModal: null | AddMemberToTeamModalState;
+    addMemberToProjectModal: null | AddMemberToProjectModalState;
     notificationPermissionModal: null | NotificationPermissionModalState;
     taskOverviewModal: null | TaskOverviewModalState;
     taskContextMenu: null | TaskContextMenuState;
-    teamPickerModal: null | TeamPickerModalState;
+    projectPickerModal: null | ProjectPickerModalState;
     workspacePickerModal: null | WorkspacePickerModalState;
     newTaskBoardModal: null | NewTaskBoardModalState;
     basicTextInputModal: null | BasicTextInputModalState;
     confirmEmailCodeModal: null | ConfirmEmailCodeModalState;
     taskTaskBoardAssignModal: null | TaskTaskBoardAssignModalState;
     topicPickerModal: null | TopicPickerModalState;
-    teamMemberPickerModal: null | TeamMemberPickerModalState;
-    teamWorkflowStatusPickerModal: null | TeamWorkflowStatusPickerModalState;
+    projectMemberPickerModal: null | ProjectMemberPickerModalState;
+    projectWorkflowStatusPickerModal: null | ProjectWorkflowStatusPickerModalState;
     workspaceWideWorkflowStatusPickerModal: null | WorkspaceWideWorkflowStatusPickerModalState;
     taskBoardPickerModal: null | TaskBoardPickerModalState;
     upgradeWorkspacePlanModal: null | UpgradeWorkspacePlanModalState;
@@ -349,7 +349,7 @@ const initialState = {
     channelListModal: null | ChannelListModalState;
     newConversationModal: null | NewConversationModalState;
     installPwaInstructionsModal: null | ModalState;
-    teamPickerModalV2: null | TeamPickerModalV2State;
+    projectPickerModalV2: null | ProjectPickerModalV2State;
     passwordChangeModal: null | PasswordChangeModalState,
     tourModal: null | TourModalState,
     feedbackModal: null | ModalState,
@@ -367,11 +367,11 @@ const initialState = {
     adminCreateWorkspaceModal: null | ModalState;
     adminWorkspaceMembersModal: null | AdminWorkspaceMembersModalState;
     adminWorkspaceTierModal: null | AdminWorkspaceTierModalState;
-    adminCreateTeamModal: null | ModalState;
-    adminTeamMembersModal: null | AdminTeamMembersModalState;
+    adminCreateProjectModal: null | ModalState;
+    adminProjectMembersModal: null | AdminProjectMembersModalState;
     adminCreateAccountModal: null | ModalState;
     adminAccountWorkspacesModal: null | AdminAccountWorkspacesModalState;
-    adminAccountTeamsModal: null | AdminAccountTeamsModalState;
+    adminAccountProjectsModal: null | AdminAccountProjectsModalState;
 };
 
 const toQueuedUploadItem = (uploadData: IPresignedUploadData): IUploadQueueItem => ({...uploadData, status: "QUEUED"});
@@ -443,11 +443,11 @@ const slice = createSlice({
             state.newWorkspaceModal = initialState.newWorkspaceModal;
         },
 
-        popNewTeamModal: (state, action: PayloadAction<NewTeamModalState>) => {
-            state.newTeamModal = {visible: true, workspace: action.payload.workspace};
+        popNewProjectModal: (state, action: PayloadAction<NewProjectModalState>) => {
+            state.newProjectModal = {visible: true, workspace: action.payload.workspace};
         },
-        closeNewTeamModal: (state, action: PayloadAction<void>) => {
-            state.newTeamModal = initialState.newTeamModal;
+        closeNewProjectModal: (state, action: PayloadAction<void>) => {
+            state.newProjectModal = initialState.newProjectModal;
         },
         popNotebookInitializeModal: (state, action: PayloadAction<NotebookInitializeModalState>) => {
             state.notebookInitializeModal = {visible: true, workspace: action.payload.workspace};
@@ -505,11 +505,11 @@ const slice = createSlice({
             state.workspaceMemberInviteModal = initialState.workspaceMemberInviteModal;
         },
 
-        popAddMemberToTeamModal: (state, action: PayloadAction<AddMemberToTeamModalState>) => {
-            state.addMemberToTeamModal = {...action.payload, visible: true};
+        popAddMemberToProjectModal: (state, action: PayloadAction<AddMemberToProjectModalState>) => {
+            state.addMemberToProjectModal = {...action.payload, visible: true};
         },
-        closeAddMemberToTeamModal: (state, action: PayloadAction<void>) => {
-            state.addMemberToTeamModal = initialState.addMemberToTeamModal;
+        closeAddMemberToProjectModal: (state, action: PayloadAction<void>) => {
+            state.addMemberToProjectModal = initialState.addMemberToProjectModal;
         },
         popNotificationPermissionModal: (state, action: PayloadAction<NotificationPermissionModalState>) => {
             state.notificationPermissionModal = {...action.payload, visible: true};
@@ -532,11 +532,11 @@ const slice = createSlice({
             state.taskContextMenu = initialState.taskContextMenu;
         },
 
-        popTeamPickerModal: (state, action: PayloadAction<TeamPickerModalState>) => {
-            state.teamPickerModal = {...action.payload, visible: true};
+        popProjectPickerModal: (state, action: PayloadAction<ProjectPickerModalState>) => {
+            state.projectPickerModal = {...action.payload, visible: true};
         },
-        closeTeamPickerModal: (state, action: PayloadAction<void>) => {
-            state.teamPickerModal = initialState.teamPickerModal;
+        closeProjectPickerModal: (state, action: PayloadAction<void>) => {
+            state.projectPickerModal = initialState.projectPickerModal;
         },
 
         popWorkspacePickerModal: (state, action: PayloadAction<WorkspacePickerModalState>) => {
@@ -581,18 +581,18 @@ const slice = createSlice({
             state.topicPickerModal = initialState.topicPickerModal;
         },
 
-        popTeamMemberPickerModal: (state, action: PayloadAction<TeamMemberPickerModalState>) => {
-            state.teamMemberPickerModal = {...action.payload, visible: true};
+        popProjectMemberPickerModal: (state, action: PayloadAction<ProjectMemberPickerModalState>) => {
+            state.projectMemberPickerModal = {...action.payload, visible: true};
         },
-        closeTeamMemberPickerModal: (state, action: PayloadAction<void>) => {
-            state.teamMemberPickerModal = initialState.teamMemberPickerModal;
+        closeProjectMemberPickerModal: (state, action: PayloadAction<void>) => {
+            state.projectMemberPickerModal = initialState.projectMemberPickerModal;
         },
 
-        popTeamWorkflowStatusPickerModal: (state, action: PayloadAction<TeamWorkflowStatusPickerModalState>) => {
-            state.teamWorkflowStatusPickerModal = {...action.payload, visible: true};
+        popProjectWorkflowStatusPickerModal: (state, action: PayloadAction<ProjectWorkflowStatusPickerModalState>) => {
+            state.projectWorkflowStatusPickerModal = {...action.payload, visible: true};
         },
-        closeTeamWorkflowStatusPickerModal: (state, action: PayloadAction<void>) => {
-            state.teamWorkflowStatusPickerModal = initialState.teamWorkflowStatusPickerModal;
+        closeProjectWorkflowStatusPickerModal: (state, action: PayloadAction<void>) => {
+            state.projectWorkflowStatusPickerModal = initialState.projectWorkflowStatusPickerModal;
         },
 
         popWorkspaceWideWorkflowStatusPickerModal: (state, action: PayloadAction<WorkspaceWideWorkflowStatusPickerModalState>) => {
@@ -728,11 +728,11 @@ const slice = createSlice({
             state.installPwaInstructionsModal = initialState.installPwaInstructionsModal;
         },
 
-        popTeamPickerModalV2: (state, action: PayloadAction<TeamPickerModalV2State>) => {
-            state.teamPickerModalV2 = {...action.payload, visible: true};
+        popProjectPickerModalV2: (state, action: PayloadAction<ProjectPickerModalV2State>) => {
+            state.projectPickerModalV2 = {...action.payload, visible: true};
         },
-        closeTeamPickerModalV2: (state, action: PayloadAction<void>) => {
-            state.teamPickerModalV2 = initialState.teamPickerModalV2;
+        closeProjectPickerModalV2: (state, action: PayloadAction<void>) => {
+            state.projectPickerModalV2 = initialState.projectPickerModalV2;
         },
 
         popPasswordChangeModal: (state, action: PayloadAction<PasswordChangeModalState>) => {
@@ -885,18 +885,18 @@ const slice = createSlice({
             state.adminWorkspaceTierModal = initialState.adminWorkspaceTierModal;
         },
 
-        popAdminCreateTeamModal: (state, action: PayloadAction<ModalState>) => {
-            state.adminCreateTeamModal = {...action.payload, visible: true};
+        popAdminCreateProjectModal: (state, action: PayloadAction<ModalState>) => {
+            state.adminCreateProjectModal = {...action.payload, visible: true};
         },
-        closeAdminCreateTeamModal: (state, action: PayloadAction<void>) => {
-            state.adminCreateTeamModal = initialState.adminCreateTeamModal;
+        closeAdminCreateProjectModal: (state, action: PayloadAction<void>) => {
+            state.adminCreateProjectModal = initialState.adminCreateProjectModal;
         },
 
-        popAdminTeamMembersModal: (state, action: PayloadAction<AdminTeamMembersModalState>) => {
-            state.adminTeamMembersModal = {...action.payload, visible: true};
+        popAdminProjectMembersModal: (state, action: PayloadAction<AdminProjectMembersModalState>) => {
+            state.adminProjectMembersModal = {...action.payload, visible: true};
         },
-        closeAdminTeamMembersModal: (state, action: PayloadAction<void>) => {
-            state.adminTeamMembersModal = initialState.adminTeamMembersModal;
+        closeAdminProjectMembersModal: (state, action: PayloadAction<void>) => {
+            state.adminProjectMembersModal = initialState.adminProjectMembersModal;
         },
 
         popAdminCreateAccountModal: (state, action: PayloadAction<ModalState>) => {
@@ -913,11 +913,11 @@ const slice = createSlice({
             state.adminAccountWorkspacesModal = initialState.adminAccountWorkspacesModal;
         },
 
-        popAdminAccountTeamsModal: (state, action: PayloadAction<AdminAccountTeamsModalState>) => {
-            state.adminAccountTeamsModal = {...action.payload, visible: true};
+        popAdminAccountProjectsModal: (state, action: PayloadAction<AdminAccountProjectsModalState>) => {
+            state.adminAccountProjectsModal = {...action.payload, visible: true};
         },
-        closeAdminAccountTeamsModal: (state, action: PayloadAction<void>) => {
-            state.adminAccountTeamsModal = initialState.adminAccountTeamsModal;
+        closeAdminAccountProjectsModal: (state, action: PayloadAction<void>) => {
+            state.adminAccountProjectsModal = initialState.adminAccountProjectsModal;
         },
 
         resetModals: () => initialState
@@ -954,8 +954,8 @@ export const {
     closeChangeTaskAssigneeModal,
     popNewWorkspaceModal,
     closeNewWorkspaceModal,
-    popNewTeamModal,
-    closeNewTeamModal,
+    popNewProjectModal,
+    closeNewProjectModal,
     popNotebookInitializeModal,
     closeNotebookInitializeModal,
     popSearchTaskModal,
@@ -972,16 +972,16 @@ export const {
     closeDatePickerModal,
     popWorkspaceMemberInviteModal,
     closeWorkspaceMemberInviteModal,
-    popAddMemberToTeamModal,
-    closeAddMemberToTeamModal,
+    popAddMemberToProjectModal,
+    closeAddMemberToProjectModal,
     popNotificationPermissionModal,
     closeNotificationPermissionModal,
     popTaskOverviewModal,
     closeTaskOverviewModal,
     popTaskContextMenu,
     closeTaskContextMenu,
-    popTeamPickerModal,
-    closeTeamPickerModal,
+    popProjectPickerModal,
+    closeProjectPickerModal,
     popWorkspacePickerModal,
     closeWorkspacePickerModal,
     popNewTaskBoardModal,
@@ -994,10 +994,10 @@ export const {
     closeTaskTaskBoardAssignModal,
     popTopicPickerModal,
     closeTopicPickerModal,
-    popTeamMemberPickerModal,
-    closeTeamMemberPickerModal,
-    popTeamWorkflowStatusPickerModal,
-    closeTeamWorkflowStatusPickerModal,
+    popProjectMemberPickerModal,
+    closeProjectMemberPickerModal,
+    popProjectWorkflowStatusPickerModal,
+    closeProjectWorkflowStatusPickerModal,
     popWorkspaceWideWorkflowStatusPickerModal,
     closeWorkspaceWideWorkflowStatusPickerModal,
     popBoardPickerModal,
@@ -1036,8 +1036,8 @@ export const {
     closeNewConversationModal,
     popInstallPwaInstructionsModal,
     closeInstallPwaInstructionsModal,
-    popTeamPickerModalV2,
-    closeTeamPickerModalV2,
+    popProjectPickerModalV2,
+    closeProjectPickerModalV2,
     popPasswordChangeModal,
     closePasswordChangeModal,
     popTourModal,
@@ -1076,16 +1076,16 @@ export const {
     closeAdminWorkspaceMembersModal,
     popAdminWorkspaceTierModal,
     closeAdminWorkspaceTierModal,
-    popAdminCreateTeamModal,
-    closeAdminCreateTeamModal,
-    popAdminTeamMembersModal,
-    closeAdminTeamMembersModal,
+    popAdminCreateProjectModal,
+    closeAdminCreateProjectModal,
+    popAdminProjectMembersModal,
+    closeAdminProjectMembersModal,
     popAdminCreateAccountModal,
     closeAdminCreateAccountModal,
     popAdminAccountWorkspacesModal,
     closeAdminAccountWorkspacesModal,
-    popAdminAccountTeamsModal,
-    closeAdminAccountTeamsModal,
+    popAdminAccountProjectsModal,
+    closeAdminAccountProjectsModal,
     resetModals
 } = slice.actions;
 export default slice.reducer;
@@ -1121,7 +1121,7 @@ export const selectNewTaskModalVisible = (state: RootState) => state.modal.newTa
 export const selectNewTaskModalSubTaskOf = (state: RootState) => state.modal.newTaskModal?.subTaskOf;
 export const selectNewTaskModalSubTaskOfLabel = (state: RootState) => state.modal.newTaskModal?.subTaskOfLabel;
 export const selectNewTaskModalWorkspace = (state: RootState) => state.modal.newTaskModal?.workspace;
-export const selectNewTaskModalTeam = (state: RootState) => state.modal.newTaskModal?.team;
+export const selectNewTaskModalProject = (state: RootState) => state.modal.newTaskModal?.project;
 export const selectNewTaskModalInitialAssignedDate = (state: RootState) => state.modal.newTaskModal?.initialAssignedDate;
 export const selectNewTaskModalInitialAssignedDateIsPrecise = (state: RootState) =>
     state.modal.newTaskModal?.initialAssignedDateIsPrecise;
@@ -1134,7 +1134,7 @@ export const selectNewTaskModalInitialBoard = (state: RootState) =>
 
 export const selectNewTopicModalVisible = (state: RootState) => state.modal.newTopicModal?.visible;
 export const selectNewTopicModalWorkspace = (state: RootState) => state.modal.newTopicModal?.workspace;
-export const selectNewTopicModalTeam = (state: RootState) => state.modal.newTopicModal?.team;
+export const selectNewTopicModalProject = (state: RootState) => state.modal.newTopicModal?.project;
 export const selectNewTopicModalInitialName = (state: RootState) => state.modal.newTopicModal?.initialName;
 
 export const selectChangeTaskWorkflowStatusModalVisible = (state: RootState) =>
@@ -1156,19 +1156,19 @@ export const selectChangeTaskAssigneeModalVisible = (state: RootState) => state.
 export const selectChangeTaskAssigneeModalTaskId = (state: RootState) => state.modal.changeTaskAssigneeModal?.task?.taskId;
 export const selectChangeTaskAssigneeModalTaskCurrentAssigneeId = (state: RootState) =>
     state.modal.changeTaskAssigneeModal?.task?.assignedTo;
-export const selectChangeTaskAssigneeModalTaskCurrentTeamId = (state: RootState) =>
-    state.modal.changeTaskAssigneeModal?.task?.teamId;
+export const selectChangeTaskAssigneeModalTaskCurrentProjectId = (state: RootState) =>
+    state.modal.changeTaskAssigneeModal?.task?.projectId;
 
 export const selectNewWorkspaceModalVisible = (state: RootState) => state.modal.newWorkspaceModal?.visible;
 
-export const selectNewTeamModalVisible = (state: RootState) => state.modal.newTeamModal?.visible;
-export const selectNewTeamModalWorkspace = (state: RootState) => state.modal.newTeamModal?.workspace;
+export const selectNewProjectModalVisible = (state: RootState) => state.modal.newProjectModal?.visible;
+export const selectNewProjectModalWorkspace = (state: RootState) => state.modal.newProjectModal?.workspace;
 export const selectNotebookInitializeModalVisible = (state: RootState) => state.modal.notebookInitializeModal?.visible;
 export const selectNotebookInitializeModalWorkspace = (state: RootState) => state.modal.notebookInitializeModal?.workspace;
 
 export const selectSearchTaskModalVisible = (state: RootState) => state.modal.searchTaskModal?.visible;
 export const selectSearchTaskModalWorkspaceId = (state: RootState) => state.modal.searchTaskModal?.workspaceId;
-export const selectSearchTaskModalTeamIds = (state: RootState) => state.modal.searchTaskModal?.teamIds;
+export const selectSearchTaskModalProjectIds = (state: RootState) => state.modal.searchTaskModal?.projectIds;
 export const selectSearchTaskModalOnSelect = (state: RootState) => state.modal.searchTaskModal?.onSelect;
 
 export const selectGlobalSearchModalVisible = (state: RootState) => state.modal.globalSearchModal?.visible;
@@ -1206,9 +1206,9 @@ export const selectWorkspaceMemberInviteModalVisible = (state: RootState) => sta
 export const selectWorkspaceMemberInviteModalWorkspaceId = (state: RootState) =>
     state.modal.workspaceMemberInviteModal?.workspaceId;
 
-export const selectAddMemberToTeamModalVisible = (state: RootState) => state.modal.addMemberToTeamModal?.visible;
-export const selectAddMemberToTeamModalWorkspace = (state: RootState) => state.modal.addMemberToTeamModal?.workspace;
-export const selectAddMemberToTeamModalTeam = (state: RootState) => state.modal.addMemberToTeamModal?.team;
+export const selectAddMemberToProjectModalVisible = (state: RootState) => state.modal.addMemberToProjectModal?.visible;
+export const selectAddMemberToProjectModalWorkspace = (state: RootState) => state.modal.addMemberToProjectModal?.workspace;
+export const selectAddMemberToProjectModalProject = (state: RootState) => state.modal.addMemberToProjectModal?.project;
 
 export const selectNotificationPermissionModalVisible = (state: RootState) => state.modal.notificationPermissionModal?.visible;
 export const selectNotificationPermissionModalPlatform = (state: RootState) => state.modal.notificationPermissionModal?.platform;
@@ -1220,10 +1220,10 @@ export const selectTaskOverviewModalTask = (state: RootState) => state.modal.tas
 
 export const selectTaskContextMenu = (state: RootState) => state.modal.taskContextMenu;
 
-export const selectTeamPickerModalVisible = (state: RootState) => state.modal.teamPickerModal?.visible;
-export const selectTeamPickerModalWorkspaceId = (state: RootState) => state.modal.teamPickerModal?.workspaceId;
-export const selectTeamPickerModalFilterActiveTeams = (state: RootState) => state.modal.teamPickerModal?.filterActiveTeams;
-export const selectTeamPickerModalOnPick = (state: RootState) => state.modal.teamPickerModal?.onPick;
+export const selectProjectPickerModalVisible = (state: RootState) => state.modal.projectPickerModal?.visible;
+export const selectProjectPickerModalWorkspaceId = (state: RootState) => state.modal.projectPickerModal?.workspaceId;
+export const selectProjectPickerModalFilterActiveProjects = (state: RootState) => state.modal.projectPickerModal?.filterActiveProjects;
+export const selectProjectPickerModalOnPick = (state: RootState) => state.modal.projectPickerModal?.onPick;
 
 export const selectWorkspacePickerModalVisible = (state: RootState) => state.modal.workspacePickerModal?.visible;
 export const selectWorkspacePickerModalCurrentWorkspaceId = (state: RootState) =>
@@ -1232,7 +1232,7 @@ export const selectWorkspacePickerModalOnPick = (state: RootState) => state.moda
 
 export const selectNewTaskBoardModalVisible = (state: RootState) => state.modal.newTaskBoardModal?.visible;
 export const selectNewTaskBoardModalWorkspace = (state: RootState) => state.modal.newTaskBoardModal?.workspace;
-export const selectNewTaskBoardModalTeam = (state: RootState) => state.modal.newTaskBoardModal?.team;
+export const selectNewTaskBoardModalProject = (state: RootState) => state.modal.newTaskBoardModal?.project;
 
 export const selectConfirmEmailCodeModalVisible = (state: RootState) => state.modal.confirmEmailCodeModal?.visible;
 export const selectConfirmEmailCodeModalEmail = (state: RootState) => state.modal.confirmEmailCodeModal?.email;
@@ -1251,7 +1251,7 @@ export const selectTaskTaskBoardAssignModalTaskId = (state: RootState) => state.
 
 export const selectTopicPickerModalVisible = (state: RootState) => state.modal.topicPickerModal?.visible;
 export const selectTopicPickerModalWorkspace = (state: RootState) => state.modal.topicPickerModal?.workspace;
-export const selectTopicPickerModalTeam = (state: RootState) => state.modal.topicPickerModal?.team;
+export const selectTopicPickerModalProject = (state: RootState) => state.modal.topicPickerModal?.project;
 export const selectTopicPickerModalMultiple = (state: RootState) => state.modal.topicPickerModal?.multiple;
 export const selectTopicPickerModalInitialSelectionOnMultiple = (state: RootState) =>
     state.modal.topicPickerModal?.initialSelectionOnMultiple;
@@ -1260,41 +1260,41 @@ export const selectTopicPickerModalCurrentTopicId = (state: RootState) => state.
 export const selectTopicPickerModalOnRemove = (state: RootState) => state.modal.topicPickerModal?.onRemove;
 export const selectTopicPickerModalTitle = (state: RootState) => state.modal.topicPickerModal?.title;
 
-export const selectTeamMemberPickerModalVisible = (state: RootState) => state.modal.teamMemberPickerModal?.visible;
-export const selectTeamMemberPickerModalTeamId = (state: RootState) => state.modal.teamMemberPickerModal?.teamId;
-export const selectTeamMemberPickerModalWorkspaceId = (state: RootState) => state.modal.teamMemberPickerModal?.workspaceId;
-export const selectTeamMemberPickerModalMultiple = (state: RootState) => state.modal.teamMemberPickerModal?.multiple;
-export const selectTeamMemberPickerModalInitialSelectionOnMultiple = (state: RootState) =>
-    state.modal.teamMemberPickerModal?.initialSelectionOnMultiple;
-export const selectTeamMemberPickerModalCurrentAccountId = (state: RootState) => state.modal.teamMemberPickerModal?.currentAccountId;
-export const selectTeamMemberPickerModalOnPick = (state: RootState) => state.modal.teamMemberPickerModal?.onPick;
-export const selectTeamMemberPickerModalTitle = (state: RootState) => state.modal.teamMemberPickerModal?.title;
-export const selectTeamMemberPickerModalOnRemove = (state: RootState) => state.modal.teamMemberPickerModal?.onRemove;
+export const selectProjectMemberPickerModalVisible = (state: RootState) => state.modal.projectMemberPickerModal?.visible;
+export const selectProjectMemberPickerModalProjectId = (state: RootState) => state.modal.projectMemberPickerModal?.projectId;
+export const selectProjectMemberPickerModalWorkspaceId = (state: RootState) => state.modal.projectMemberPickerModal?.workspaceId;
+export const selectProjectMemberPickerModalMultiple = (state: RootState) => state.modal.projectMemberPickerModal?.multiple;
+export const selectProjectMemberPickerModalInitialSelectionOnMultiple = (state: RootState) =>
+    state.modal.projectMemberPickerModal?.initialSelectionOnMultiple;
+export const selectProjectMemberPickerModalCurrentAccountId = (state: RootState) => state.modal.projectMemberPickerModal?.currentAccountId;
+export const selectProjectMemberPickerModalOnPick = (state: RootState) => state.modal.projectMemberPickerModal?.onPick;
+export const selectProjectMemberPickerModalTitle = (state: RootState) => state.modal.projectMemberPickerModal?.title;
+export const selectProjectMemberPickerModalOnRemove = (state: RootState) => state.modal.projectMemberPickerModal?.onRemove;
 
-export const selectTeamWorkflowStatusPickerModalVisible = (state: RootState) =>
-    state.modal.teamWorkflowStatusPickerModal?.visible;
-export const selectTeamWorkflowStatusPickerModalTeamId = (state: RootState) => state.modal.teamWorkflowStatusPickerModal?.teamId;
-export const selectTeamWorkflowStatusPickerModalWorkspaceId = (state: RootState) =>
-    state.modal.teamWorkflowStatusPickerModal?.workspaceId;
-export const selectTeamWorkflowStatusPickerModalMultiple = (state: RootState) =>
-    state.modal.teamWorkflowStatusPickerModal?.multiple;
-export const selectTeamWorkflowStatusPickerModalInitialSelectionOnMultiple = (state: RootState) =>
-    state.modal.teamWorkflowStatusPickerModal?.initialSelectionOnMultiple;
-export const selectTeamWorkflowStatusPickerModalOnPick = (state: RootState) => state.modal.teamWorkflowStatusPickerModal?.onPick;
+export const selectProjectWorkflowStatusPickerModalVisible = (state: RootState) =>
+    state.modal.projectWorkflowStatusPickerModal?.visible;
+export const selectProjectWorkflowStatusPickerModalProjectId = (state: RootState) => state.modal.projectWorkflowStatusPickerModal?.projectId;
+export const selectProjectWorkflowStatusPickerModalWorkspaceId = (state: RootState) =>
+    state.modal.projectWorkflowStatusPickerModal?.workspaceId;
+export const selectProjectWorkflowStatusPickerModalMultiple = (state: RootState) =>
+    state.modal.projectWorkflowStatusPickerModal?.multiple;
+export const selectProjectWorkflowStatusPickerModalInitialSelectionOnMultiple = (state: RootState) =>
+    state.modal.projectWorkflowStatusPickerModal?.initialSelectionOnMultiple;
+export const selectProjectWorkflowStatusPickerModalOnPick = (state: RootState) => state.modal.projectWorkflowStatusPickerModal?.onPick;
 
 export const selectWorkspaceWideWorkflowStatusPickerModalVisible = (state: RootState) =>
     state.modal.workspaceWideWorkflowStatusPickerModal?.visible;
 export const selectWorkspaceWideWorkflowStatusPickerModalWorkspaceId = (state: RootState) =>
     state.modal.workspaceWideWorkflowStatusPickerModal?.workspaceId;
-export const selectWorkspaceWideWorkflowStatusPickerModalOnlyForTeamIds = (state: RootState) =>
-    state.modal.workspaceWideWorkflowStatusPickerModal?.onlyForTeamIds;
+export const selectWorkspaceWideWorkflowStatusPickerModalOnlyForProjectIds = (state: RootState) =>
+    state.modal.workspaceWideWorkflowStatusPickerModal?.onlyForProjectIds;
 export const selectWorkspaceWideWorkflowStatusPickerModalInitialSelectionIds = (state: RootState) =>
     state.modal.workspaceWideWorkflowStatusPickerModal?.initialSelectionIds;
 export const selectWorkspaceWideWorkflowStatusPickerModalOnPick = (state: RootState) =>
     state.modal.workspaceWideWorkflowStatusPickerModal?.onPick;
 
 export const selectTaskBoardPickerModalVisible = (state: RootState) => state.modal.taskBoardPickerModal?.visible;
-export const selectTaskBoardPickerModalTeamId = (state: RootState) => state.modal.taskBoardPickerModal?.teamId;
+export const selectTaskBoardPickerModalProjectId = (state: RootState) => state.modal.taskBoardPickerModal?.projectId;
 export const selectTaskBoardPickerModalWorkspaceId = (state: RootState) => state.modal.taskBoardPickerModal?.workspaceId;
 export const selectTaskBoardPickerModalMultiple = (state: RootState) => state.modal.taskBoardPickerModal?.multiple;
 export const selectTaskBoardPickerModalInitialSelectionOnMultiple = (state: RootState) =>
@@ -1369,12 +1369,12 @@ export const selectNewConversationModalWorkspaceName = (state: RootState) => sta
 
 export const selectInstallPwaInstructionsModalVisible = (state: RootState) => state.modal.installPwaInstructionsModal?.visible;
 
-export const selectTeamPickerModalV2Visible = (state: RootState) => state.modal.teamPickerModalV2?.visible;
-export const selectTeamPickerModalV2WorkspaceId = (state: RootState) => state.modal.teamPickerModalV2?.workspaceId;
-export const selectTeamPickerModalV2Multiple = (state: RootState) => state.modal.teamPickerModalV2?.multiple;
-export const selectTeamPickerModalV2ModalData = (state: RootState) => state.modal.teamPickerModalV2?.modalData;
-export const selectTeamPickerModalV2InitialSelectionOnMultiple = (state: RootState) => state.modal.teamPickerModalV2?.initialSelectionOnMultiple;
-export const selectTeamPickerModalV2OnPick = (state: RootState) => state.modal.teamPickerModalV2?.onPick;
+export const selectProjectPickerModalV2Visible = (state: RootState) => state.modal.projectPickerModalV2?.visible;
+export const selectProjectPickerModalV2WorkspaceId = (state: RootState) => state.modal.projectPickerModalV2?.workspaceId;
+export const selectProjectPickerModalV2Multiple = (state: RootState) => state.modal.projectPickerModalV2?.multiple;
+export const selectProjectPickerModalV2ModalData = (state: RootState) => state.modal.projectPickerModalV2?.modalData;
+export const selectProjectPickerModalV2InitialSelectionOnMultiple = (state: RootState) => state.modal.projectPickerModalV2?.initialSelectionOnMultiple;
+export const selectProjectPickerModalV2OnPick = (state: RootState) => state.modal.projectPickerModalV2?.onPick;
 
 export const selectPasswordChangeModalVisible = (state: RootState) => state.modal.passwordChangeModal?.visible;
 export const selectPasswordChangeModalForced = (state: RootState) => state.modal.passwordChangeModal?.forced;
@@ -1406,11 +1406,11 @@ export const selectNoteHistoryModalOnRestore = (state: RootState) => state.modal
 
 export const selectTaskCustomFieldEditorModalVisible = (state: RootState) => state.modal.taskCustomFieldEditorModal?.visible;
 export const selectTaskCustomFieldEditorModalWorkspace = (state: RootState) => state.modal.taskCustomFieldEditorModal?.workspace;
-export const selectTaskCustomFieldEditorModalTeamOrUndefinedForWorkspaceFields = (state: RootState) => state.modal.taskCustomFieldEditorModal?.teamOrUndefinedForWorkspaceFields;
+export const selectTaskCustomFieldEditorModalProjectOrUndefinedForWorkspaceFields = (state: RootState) => state.modal.taskCustomFieldEditorModal?.projectOrUndefinedForWorkspaceFields;
 export const selectTaskCustomFieldEditorModalTaskCustomFieldIdToEdit = (state: RootState) => state.modal.taskCustomFieldEditorModal?.taskCustomFieldIdToEdit;
 
 export const selectTaskCustomFieldOptionPickerModalVisible = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.visible;
-export const selectTaskCustomFieldOptionPickerModalTeamIdOfTask = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.teamIdOfTask;
+export const selectTaskCustomFieldOptionPickerModalProjectIdOfTask = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.projectIdOfTask;
 export const selectTaskCustomFieldOptionPickerModalTaskCustomFieldId = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.taskCustomFieldId;
 export const selectTaskCustomFieldOptionPickerModalInitiallyPickedOptionIds = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.initiallyPickedOptionIds;
 export const selectTaskCustomFieldOptionPickerModalOnSubmitPickedOptions = (state: RootState) => state.modal.taskCustomFieldOptionPickerModal?.onSubmitPickedOptions;
@@ -1453,10 +1453,10 @@ export const selectAdminWorkspaceTierModalVisible = (state: RootState) => state.
 export const selectAdminWorkspaceTierModalWorkspace = (state: RootState) =>
     state.modal.adminWorkspaceTierModal?.workspace;
 
-export const selectAdminCreateTeamModalVisible = (state: RootState) => state.modal.adminCreateTeamModal?.visible;
+export const selectAdminCreateProjectModalVisible = (state: RootState) => state.modal.adminCreateProjectModal?.visible;
 
-export const selectAdminTeamMembersModalVisible = (state: RootState) => state.modal.adminTeamMembersModal?.visible;
-export const selectAdminTeamMembersModalTeam = (state: RootState) => state.modal.adminTeamMembersModal?.team;
+export const selectAdminProjectMembersModalVisible = (state: RootState) => state.modal.adminProjectMembersModal?.visible;
+export const selectAdminProjectMembersModalProject = (state: RootState) => state.modal.adminProjectMembersModal?.project;
 
 export const selectAdminCreateAccountModalVisible = (state: RootState) => state.modal.adminCreateAccountModal?.visible;
 
@@ -1465,5 +1465,5 @@ export const selectAdminAccountWorkspacesModalVisible = (state: RootState) =>
 export const selectAdminAccountWorkspacesModalAccount = (state: RootState) =>
     state.modal.adminAccountWorkspacesModal?.account;
 
-export const selectAdminAccountTeamsModalVisible = (state: RootState) => state.modal.adminAccountTeamsModal?.visible;
-export const selectAdminAccountTeamsModalAccount = (state: RootState) => state.modal.adminAccountTeamsModal?.account;
+export const selectAdminAccountProjectsModalVisible = (state: RootState) => state.modal.adminAccountProjectsModal?.visible;
+export const selectAdminAccountProjectsModalAccount = (state: RootState) => state.modal.adminAccountProjectsModal?.account;

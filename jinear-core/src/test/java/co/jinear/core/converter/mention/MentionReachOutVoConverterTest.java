@@ -34,7 +34,7 @@ class MentionReachOutVoConverterTest extends BaseTest {
     void should_map_a_task_mention() {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId("task-1");
-        taskDto.setTeamId("team-1");
+        taskDto.setProjectId("project-1");
         taskDto.setWorkspaceId("workspace-1");
         taskDto.setTitle("Write release notes");
         TaskMentionVo taskMentionVo = new TaskMentionVo();
@@ -49,7 +49,7 @@ class MentionReachOutVoConverterTest extends BaseTest {
 
         assertThat(mentionReachOutVo.getSourceType()).isEqualTo(MentionSourceType.TASK_COMMENT);
         assertThat(mentionReachOutVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(mentionReachOutVo.getTeamId()).isEqualTo("team-1");
+        assertThat(mentionReachOutVo.getProjectId()).isEqualTo("project-1");
         assertThat(mentionReachOutVo.getTaskId()).isEqualTo("task-1");
         assertThat(mentionReachOutVo.getTaskTag()).isEqualTo("jit-12");
         assertThat(mentionReachOutVo.getText()).isEqualTo("[jit-12] Write release notes");
@@ -74,7 +74,7 @@ class MentionReachOutVoConverterTest extends BaseTest {
         assertThat(mentionReachOutVo.getSourceType()).isEqualTo(MentionSourceType.NOTE);
         assertThat(mentionReachOutVo.getWorkspaceId()).isEqualTo("workspace-1");
         assertThat(mentionReachOutVo.getTaskId()).isNull();
-        assertThat(mentionReachOutVo.getTeamId()).isNull();
+        assertThat(mentionReachOutVo.getProjectId()).isNull();
         assertThat(mentionReachOutVo.getText()).isEqualTo("Roadmap");
         assertThat(mentionReachOutVo.getUrl()).isEqualTo("https://app.jinear.test/jinear-it/notebooks/note-1");
         assertThat(mentionReachOutVo.getMentionedByAccountId()).isEqualTo("account-ada");

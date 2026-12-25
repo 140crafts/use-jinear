@@ -19,11 +19,11 @@ const TaskBreadcrumb: React.FC<TaskBreadcrumbProps> = ({withGoToTaskButton, onGo
         <div className={styles.container}>
             <Button
                 variant={ButtonVariants.link}
-                href={`/${task?.workspace?.username}/tasks/${task?.team?.username}`}
+                href={`/${task?.workspace?.username}/tasks/${task?.project?.username}`}
                 className={styles.workspaceButton}
                 heightVariant={ButtonHeight.short}
             >
-                {task?.team?.name}
+                {task?.project?.name}
             </Button>
             <LuChevronRight className={'icon'}/>
             <TaskTagNoButton className={styles.tagButton}/>
@@ -35,7 +35,7 @@ const TaskBreadcrumb: React.FC<TaskBreadcrumbProps> = ({withGoToTaskButton, onGo
                     heightVariant={ButtonHeight.short}
                     variant={ButtonVariants.outline}
                     onClick={onGoToTaskButtonClick}
-                    href={`/${task?.workspace?.username}/task/${task?.team?.tag}-${task?.teamTagNo}`}
+                    href={`/${task?.workspace?.username}/task/${task?.project?.tag}-${task?.projectTagNo}`}
                 >
                     {/*<IoResize/>*/}
                     <b>{t("taskOverviewModalGoToTask")}</b>

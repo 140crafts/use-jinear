@@ -66,8 +66,8 @@ Copy `.env.example` to `.env` and fill it in. Git ignores all `.env` files excep
 The seed uses the same REST API as jinear-app. It creates:
 
 - one person for each role in `src/seed/scenario.ts`, with a random password;
-- the workspace, with all people as members of the workspace and of its default team;
-- the teams, with their members;
+- the workspace, with all people as members of the workspace and of its default project;
+- the projects, with their members;
 - the statuses, topics, boards and custom fields;
 - the tasks, with comments, checklists, attachments and dates near today;
 - the notebooks and notes;
@@ -101,7 +101,7 @@ The seed result file holds the passwords of the demo people. Do not commit it.
 - For asset runs, use a fresh instance with the default company.
 - The seed waits between requests, so it stays under the rate limit of the instance
   (`RATE_LIMIT_AUTH_CAPACITY` per account per minute).
-- To change the roles and teams, edit `src/seed/scenario.ts`. Later seed steps refer to
+- To change the roles and projects, edit `src/seed/scenario.ts`. Later seed steps refer to
   people by role, not by name, so the same content works for each company.
 
 ## Screenshots
@@ -179,7 +179,7 @@ first, on this computer, because the command reads `out/recordings/`.
 ## Tour
 
 `src/tour/tourSteps.ts` lists the steps of the tour that explains how Jinear is organized: the
-workspace, teams, a new task, the inside of a task, subtasks, topics, boards, notes, and the
+workspace, projects, a new task, the inside of a task, subtasks, topics, boards, notes, and the
 calendar and files. Each step has a title and a short explanation for the step modal, the
 captions in English and Turkish, and a recording in the real app with zooms and a spotlight on
 the part that the caption names.
@@ -208,7 +208,7 @@ the folder to check it: `npx -y http-server out/tour -p 8090`, then open `http:/
 
 ```bash
 yarn tour --check
-yarn tour --only teams,boards --appearance light
+yarn tour --only projects,boards --appearance light
 yarn tour --render-only
 yarn tour --captions-only
 ```
@@ -364,6 +364,6 @@ is the file name without the extension.
 | Video | Guide |
 |---|---|
 | `introduction` | `get-started-with-jinear.mdx` |
-| `team-workflow` | `give-each-team-its-own-workflow.mdx` |
+| `team-workflow` | `give-each-project-its-own-workflow.mdx` |
 | `custom-fields` | `add-custom-fields-to-tasks.mdx` |
 | `instance-settings` | `manage-your-jinear-instance.mdx` |

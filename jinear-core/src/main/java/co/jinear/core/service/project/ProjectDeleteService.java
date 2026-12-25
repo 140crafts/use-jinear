@@ -22,14 +22,14 @@ public class ProjectDeleteService {
     private final PassiveService passiveService;
 
     @Transactional
-    public String deleteProject(String teamId, String responsibleAccountId) {
-        log.info("Delete project has started. teamId: {}, responsibleAccountId: {}", teamId, responsibleAccountId);
-        Project project = projectRetrieveService.retrieveEntity(teamId);
+    public String deleteProject(String projectId, String responsibleAccountId) {
+        log.info("Delete project has started. projectId: {}, responsibleAccountId: {}", projectId, responsibleAccountId);
+        Project project = projectRetrieveService.retrieveEntity(projectId);
         String passiveId = passiveService.createUserActionPassive(responsibleAccountId);
         project.setPassiveId(passiveId);
         projectRepository.save(project);
-        projectMemberService.removeAllProjectMembersOfAProject(teamId, passiveId);
-        log.info("Delete project has completed. teamId: {}, passiveId: {}", teamId, passiveId);
+        projectMemberService.removeAllProjectMembersOfAProject(projectId, passiveId);
+        log.info("Delete project has completed. projectId: {}, passiveId: {}", projectId, passiveId);
         return passiveId;
     }
 

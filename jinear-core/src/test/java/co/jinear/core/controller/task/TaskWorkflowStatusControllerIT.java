@@ -29,12 +29,12 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
     private static final String BACKLOG_STATUS_ID = "it-status-backlog";
     private static final String STARTED_STATUS_ID = "it-status-started";
     private static final String COMPLETED_STATUS_ID = "it-status-completed";
-    private static final String OTHER_TEAM_STATUS_ID = "it-task-hidden-status-backlog";
+    private static final String OTHER_PROJECT_STATUS_ID = "it-task-hidden-status-backlog";
     private static final String OTHER_WORKSPACE_STATUS_ID = "it-outsider-status-started";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String NOT_FOUND_ERROR_CODE = "001";
-    private static final String STATUS_NOT_IN_TASK_TEAM_ERROR_CODE = "18501";
+    private static final String STATUS_NOT_IN_TASK_PROJECT_ERROR_CODE = "18501";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -75,7 +75,7 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_workflow_status_update_when_task_is_hidden_from_team_member() {
+    void should_refuse_workflow_status_update_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
                 .uri(TASK_WORKFLOW_STATUS_URL, HIDDEN_CHILD_TASK_ID, STARTED_STATUS_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -117,16 +117,16 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_workflow_status_of_another_team_in_the_same_workspace() {
+    void should_refuse_workflow_status_of_another_project_in_the_same_workspace() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TASK_WORKFLOW_STATUS_URL, FIRST_TASK_ID, OTHER_TEAM_STATUS_ID)
+                .uri(TASK_WORKFLOW_STATUS_URL, FIRST_TASK_ID, OTHER_PROJECT_STATUS_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_TEAM_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_PROJECT_ERROR_CODE);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(BACKLOG_STATUS_ID);
         assertThat(countStatusUpdateActivities(FIRST_TASK_ID)).isZero();
     }
@@ -141,7 +141,7 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_TEAM_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_PROJECT_ERROR_CODE);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(BACKLOG_STATUS_ID);
         assertThat(countStatusUpdateActivities(FIRST_TASK_ID)).isZero();
     }

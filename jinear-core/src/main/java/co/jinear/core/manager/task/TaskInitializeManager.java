@@ -97,8 +97,8 @@ public class TaskInitializeManager {
     private void validateCustomFieldValuesAndRequiredFields(TaskInitializeRequest taskInitializeRequest) {
         List<TaskInitializeCustomFieldValueRequest> customFieldValueRequests = Optional.ofNullable(taskInitializeRequest.getCustomFieldValues()).orElseGet(List::of);
         List<TaskCustomFieldValueVo> customFieldValues = taskCustomFieldVoConverter.mapAll(customFieldValueRequests);
-        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
-        taskCustomFieldValueValidator.validateValuesAndRequiredFieldsOfNewTask(workspaceAndProjectFieldsCombined, customFieldValues, taskInitializeRequest.getTeamId());
+        List<TaskCustomFieldDto> workspaceAndProjectFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getProjectId());
+        taskCustomFieldValueValidator.validateValuesAndRequiredFieldsOfNewTask(workspaceAndProjectFieldsCombined, customFieldValues, taskInitializeRequest.getProjectId());
     }
 
     private void validateReminderHasItsTaskDates(TaskInitializeRequest taskInitializeRequest) {
@@ -116,21 +116,21 @@ public class TaskInitializeManager {
 
     private void validateAllCollaboratorsHasProjectAndWorkspaceAccess(TaskInitializeRequest taskInitializeRequest) {
         String workspaceId = taskInitializeRequest.getWorkspaceId();
-        String teamId = taskInitializeRequest.getTeamId();
+        String projectId = taskInitializeRequest.getProjectId();
         List<String> collaboratorIds = taskInitializeRequest.getCollaboratorIds();
         if (Objects.nonNull(collaboratorIds) && !collaboratorIds.isEmpty()) {
             workspaceValidator.validateAllHasAccess(collaboratorIds, workspaceId);
-            projectAccessValidator.validateAllHasProjectAccess(collaboratorIds, teamId);
+            projectAccessValidator.validateAllHasProjectAccess(collaboratorIds, projectId);
         }
     }
 
     private void validateAssigneeIsWorkspaceMemberAndProjectMember(TaskInitializeRequest taskInitializeRequest) {
         String workspaceId = taskInitializeRequest.getWorkspaceId();
-        String teamId = taskInitializeRequest.getTeamId();
+        String projectId = taskInitializeRequest.getProjectId();
         String assignedTo = taskInitializeRequest.getAssignedTo();
         if (StringUtils.isNotBlank(assignedTo)) {
             workspaceValidator.validateHasAccess(assignedTo, workspaceId);
-            projectAccessValidator.validateProjectMember(assignedTo, teamId);
+            projectAccessValidator.validateProjectMember(assignedTo, projectId);
         }
     }
 
@@ -138,7 +138,7 @@ public class TaskInitializeManager {
         String topicId = taskInitializeRequest.getTopicId();
         if (Objects.nonNull(topicId)) {
             TopicDto topicDto = topicRetrieveService.retrieve(topicId);
-            if (!taskInitializeRequest.getTeamId().equalsIgnoreCase(topicDto.getTeamId()) || !taskInitializeRequest.getWorkspaceId().equalsIgnoreCase(topicDto.getWorkspaceId())) {
+            if (!taskInitializeRequest.getProjectId().equalsIgnoreCase(topicDto.getProjectId()) || !taskInitializeRequest.getWorkspaceId().equalsIgnoreCase(topicDto.getWorkspaceId())) {
                 throw new NotValidException();
             }
         }
@@ -148,7 +148,7 @@ public class TaskInitializeManager {
         String subTaskOf = taskInitializeRequest.getSubTaskOf();
         if (Objects.nonNull(subTaskOf)) {
             TaskDto parentTaskDto = taskRetrieveService.retrievePlain(subTaskOf);
-            if (!taskInitializeRequest.getTeamId().equalsIgnoreCase(parentTaskDto.getTeamId()) || !taskInitializeRequest.getWorkspaceId().equalsIgnoreCase(parentTaskDto.getWorkspaceId())) {
+            if (!taskInitializeRequest.getProjectId().equalsIgnoreCase(parentTaskDto.getProjectId()) || !taskInitializeRequest.getWorkspaceId().equalsIgnoreCase(parentTaskDto.getWorkspaceId())) {
                 throw new NotValidException();
             }
             taskAccessValidator.validateTaskAccess(currentAccount, parentTaskDto);
@@ -172,11 +172,11 @@ public class TaskInitializeManager {
     }
 
     private void validateProjectAccess(String currentAccount, TaskInitializeRequest taskInitializeRequest) {
-        projectAccessValidator.validateProjectAccess(currentAccount, taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId());
+        projectAccessValidator.validateProjectAccess(currentAccount, taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getProjectId());
     }
 
     private void validateProjectExistenceAndState(TaskInitializeRequest taskInitializeRequest) {
-        boolean existsAndActive = projectRetrieveService.checkProjectExistenceWithState(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getTeamId(), ProjectStateType.ACTIVE);
+        boolean existsAndActive = projectRetrieveService.checkProjectExistenceWithState(taskInitializeRequest.getWorkspaceId(), taskInitializeRequest.getProjectId(), ProjectStateType.ACTIVE);
         if (Boolean.FALSE.equals(existsAndActive)) {
             throw new BusinessException();
         }

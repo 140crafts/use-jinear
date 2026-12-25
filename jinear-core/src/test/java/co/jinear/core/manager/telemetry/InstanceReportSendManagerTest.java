@@ -180,7 +180,7 @@ class InstanceReportSendManagerTest extends BaseTest {
         assertThat(usage.getMailConfigured()).isFalse();
         assertThat(usage.getAccounts()).isEqualTo(SizeBucket.TWO_TO_FIVE);
         assertThat(usage.getWorkspaces()).isEqualTo(SizeBucket.ONE);
-        assertThat(usage.getTeams()).isEqualTo(SizeBucket.TWENTY_SIX_TO_HUNDRED);
+        assertThat(usage.getProjects()).isEqualTo(SizeBucket.TWENTY_SIX_TO_HUNDRED);
         assertThat(usage.getTasksCreatedLast30Days()).isEqualTo(SizeBucket.ZERO);
         assertThat(usage.getJavaVersion()).isNotBlank();
         assertThat(usage.getPostgresVersion()).isEqualTo("16");

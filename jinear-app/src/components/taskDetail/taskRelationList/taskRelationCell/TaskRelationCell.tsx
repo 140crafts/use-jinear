@@ -29,7 +29,7 @@ const TaskRelationCell: React.FC<TaskRelationCellProps> = ({
                                                            }) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
-    const tag = `${relatedTask?.team?.tag}-${relatedTask?.teamTagNo}`;
+    const tag = `${relatedTask?.project?.tag}-${relatedTask?.projectTagNo}`;
     const {isMobile} = useWindowSize();
 
     const onLinkClick = (event: React.MouseEvent<HTMLAnchorElement> | undefined) => {
@@ -46,7 +46,7 @@ const TaskRelationCell: React.FC<TaskRelationCellProps> = ({
     const openTaskOverviewModal = () => {
         const task = relatedTask;
         const workspaceName = task?.workspace?.username;
-        const taskTag = `${task?.team?.tag}-${task?.teamTagNo}`;
+        const taskTag = `${task?.project?.tag}-${task?.projectTagNo}`;
         dispatch(popTaskOverviewModal({taskTag, workspaceName, task: task ?? undefined, visible: true}));
     };
 

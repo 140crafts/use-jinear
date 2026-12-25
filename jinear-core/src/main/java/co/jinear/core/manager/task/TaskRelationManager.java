@@ -59,7 +59,7 @@ public class TaskRelationManager {
     }
 
     private void validateTasksSameProjectAndWorkspace(TaskDto relatedTaskDto, TaskDto taskDto) {
-        if (!Objects.equals(relatedTaskDto.getTeamId(), taskDto.getTeamId()) || !Objects.equals(relatedTaskDto.getWorkspaceId(), taskDto.getWorkspaceId())) {
+        if (!Objects.equals(relatedTaskDto.getProjectId(), taskDto.getProjectId()) || !Objects.equals(relatedTaskDto.getWorkspaceId(), taskDto.getWorkspaceId())) {
             throw new BusinessException();
         }
     }

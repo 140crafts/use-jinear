@@ -42,10 +42,10 @@ public class NotificationEventOperationService {
     }
 
     @Transactional
-    public void updateAllAsRead(String accountId, String workspaceId, String teamId) {
+    public void updateAllAsRead(String accountId, String workspaceId, String projectId) {
         Date before = DateHelper.now();
-        log.info("Update all notification events as read has started. accountId: {}, workspaceId: {}, teamId: {}, before: {}", accountId, workspaceId, teamId, before);
-        notificationEventRepository.updateAllFromTeamBeforeAsRead(accountId, workspaceId, teamId, before);
+        log.info("Update all notification events as read has started. accountId: {}, workspaceId: {}, projectId: {}, before: {}", accountId, workspaceId, projectId, before);
+        notificationEventRepository.updateAllFromProjectBeforeAsRead(accountId, workspaceId, projectId, before);
     }
 
     private NotificationEvent saveInitialEntry(NotificationSendVo notificationSendVo) {
@@ -54,7 +54,7 @@ public class NotificationEventOperationService {
         notificationEvent.setAccountId(notificationSendVo.getAccountId());
         notificationEvent.setSenderSessionId(notificationSendVo.getSenderSessionId());
         notificationEvent.setWorkspaceId(notificationSendVo.getWorkspaceId());
-        notificationEvent.setTeamId(notificationSendVo.getTeamId());
+        notificationEvent.setProjectId(notificationSendVo.getProjectId());
         notificationEvent.setTaskId(notificationSendVo.getTaskId());
         notificationEvent.setThreadId(notificationSendVo.getThreadId());
         notificationEvent.setIsRead(Boolean.FALSE);

@@ -13,22 +13,22 @@ import type {
 import {api} from "./api";
 
 const WORKSPACE_FIELDS_ONLY_TAG = "v1/task/custom-field/workspace/{workspaceId}/workspace-fields-only";
-const WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG = "v1/task/custom-field/team/{teamId}/workspace-and-team-fields";
+const WORKSPACE_AND_PROJECT_FIELDS_COMBINED_TAG = "v1/task/custom-field/project/{projectId}/workspace-and-project-fields";
 
 export interface TaskCustomFieldScope {
     workspaceId: string;
-    teamIdOrNullForWorkspaceFields: string | null;
+    projectIdOrNullForWorkspaceFields: string | null;
 }
 
 export const scopeOfTaskCustomField = (taskCustomField: TaskCustomFieldDto): TaskCustomFieldScope => ({
     workspaceId: taskCustomField.workspaceId,
-    teamIdOrNullForWorkspaceFields: taskCustomField.teamId ?? null
+    projectIdOrNullForWorkspaceFields: taskCustomField.projectId ?? null
 });
 
-const tagsOfFieldListsThatShowScope = ({workspaceId, teamIdOrNullForWorkspaceFields}: TaskCustomFieldScope) =>
-    teamIdOrNullForWorkspaceFields
-        ? [{type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamIdOrNullForWorkspaceFields} as const]
-        : [{type: WORKSPACE_FIELDS_ONLY_TAG, id: workspaceId} as const, WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG];
+const tagsOfFieldListsThatShowScope = ({workspaceId, projectIdOrNullForWorkspaceFields}: TaskCustomFieldScope) =>
+    projectIdOrNullForWorkspaceFields
+        ? [{type: WORKSPACE_AND_PROJECT_FIELDS_COMBINED_TAG, id: projectIdOrNullForWorkspaceFields} as const]
+        : [{type: WORKSPACE_FIELDS_ONLY_TAG, id: workspaceId} as const, WORKSPACE_AND_PROJECT_FIELDS_COMBINED_TAG];
 
 const TAGS_OF_TASKS_THAT_SHOW_FIELD_VALUES = [
     "v1/task/from-workspace/{workspaceName}/{taskTag}",
@@ -61,12 +61,12 @@ const placeItemsInRequestedOrderOrNullOnMismatch = <ITEM extends { order: number
 };
 
 const patchOfCachedFieldListOfScope = (
-    {workspaceId, teamIdOrNullForWorkspaceFields}: TaskCustomFieldScope,
+    {workspaceId, projectIdOrNullForWorkspaceFields}: TaskCustomFieldScope,
     patchFieldList: (fieldListResponse: TaskCustomFieldListingResponse) => void
-) => teamIdOrNullForWorkspaceFields
+) => projectIdOrNullForWorkspaceFields
     ? taskCustomFieldApi.util.updateQueryData(
-        "retrieveCustomFieldsWorkspaceAndTeamFieldsCombined",
-        {teamId: teamIdOrNullForWorkspaceFields},
+        "retrieveCustomFieldsWorkspaceAndProjectFieldsCombined",
+        {projectId: projectIdOrNullForWorkspaceFields},
         patchFieldList
     )
     : taskCustomFieldApi.util.updateQueryData(
@@ -83,9 +83,9 @@ export const taskCustomFieldApi = api.injectEndpoints({
             providesTags: (_result, _err, {workspaceId}) => [{type: WORKSPACE_FIELDS_ONLY_TAG, id: workspaceId}]
         }),
         //
-        retrieveCustomFieldsWorkspaceAndTeamFieldsCombined: build.query<TaskCustomFieldListingResponse, { teamId: string }>({
-            query: ({teamId}) => `v1/task/custom-field/team/${teamId}/workspace-and-team-fields`,
-            providesTags: (_result, _err, {teamId}) => [{type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamId}]
+        retrieveCustomFieldsWorkspaceAndProjectFieldsCombined: build.query<TaskCustomFieldListingResponse, { projectId: string }>({
+            query: ({projectId}) => `v1/task/custom-field/project/${projectId}/workspace-and-project-fields`,
+            providesTags: (_result, _err, {projectId}) => [{type: WORKSPACE_AND_PROJECT_FIELDS_COMBINED_TAG, id: projectId}]
         }),
         //
         initializeWorkspaceCustomField: build.mutation<TaskCustomFieldResponse, {
@@ -98,19 +98,19 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 body: taskCustomFieldInitializeRequest
             }),
             invalidatesTags: (_result, _err, {workspaceId}) =>
-                tagsOfFieldListsThatShowScope({workspaceId, teamIdOrNullForWorkspaceFields: null})
+                tagsOfFieldListsThatShowScope({workspaceId, projectIdOrNullForWorkspaceFields: null})
         }),
         //
-        initializeTeamOwnCustomField: build.mutation<TaskCustomFieldResponse, {
-            teamId: string;
+        initializeProjectOwnCustomField: build.mutation<TaskCustomFieldResponse, {
+            projectId: string;
             taskCustomFieldInitializeRequest: TaskCustomFieldInitializeRequest;
         }>({
-            query: ({teamId, taskCustomFieldInitializeRequest}) => ({
-                url: `v1/task/custom-field/team/${teamId}`,
+            query: ({projectId, taskCustomFieldInitializeRequest}) => ({
+                url: `v1/task/custom-field/project/${projectId}`,
                 method: "POST",
                 body: taskCustomFieldInitializeRequest
             }),
-            invalidatesTags: (_result, _err, {teamId}) => [{type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamId}]
+            invalidatesTags: (_result, _err, {projectId}) => [{type: WORKSPACE_AND_PROJECT_FIELDS_COMBINED_TAG, id: projectId}]
         }),
         //
         reorderWorkspaceCustomFields: build.mutation<BaseResponse, {
@@ -123,10 +123,10 @@ export const taskCustomFieldApi = api.injectEndpoints({
                 body: taskCustomFieldReorderRequest
             }),
             invalidatesTags: (_result, _err, {workspaceId}) =>
-                tagsOfFieldListsAndTasksThatShowScope({workspaceId, teamIdOrNullForWorkspaceFields: null}),
+                tagsOfFieldListsAndTasksThatShowScope({workspaceId, projectIdOrNullForWorkspaceFields: null}),
             async onQueryStarted({workspaceId, taskCustomFieldReorderRequest}, {dispatch, queryFulfilled}) {
                 const optimisticReorderPatch = dispatch(patchOfCachedFieldListOfScope(
-                    {workspaceId, teamIdOrNullForWorkspaceFields: null},
+                    {workspaceId, projectIdOrNullForWorkspaceFields: null},
                     (draft) => {
                         const reorderedWorkspaceFields = placeItemsInRequestedOrderOrNullOnMismatch(
                             draft.data,
@@ -146,32 +146,32 @@ export const taskCustomFieldApi = api.injectEndpoints({
             }
         }),
         //
-        reorderTeamOwnCustomFields: build.mutation<BaseResponse, {
+        reorderProjectOwnCustomFields: build.mutation<BaseResponse, {
             workspaceId: string;
-            teamId: string;
+            projectId: string;
             taskCustomFieldReorderRequest: TaskCustomFieldReorderRequest;
         }>({
-            query: ({teamId, taskCustomFieldReorderRequest}) => ({
-                url: `v1/task/custom-field/team/${teamId}/reorder-team-own-fields`,
+            query: ({projectId, taskCustomFieldReorderRequest}) => ({
+                url: `v1/task/custom-field/project/${projectId}/reorder-project-own-fields`,
                 method: "PUT",
                 body: taskCustomFieldReorderRequest
             }),
-            invalidatesTags: (_result, _err, {teamId}) => [
-                {type: WORKSPACE_AND_TEAM_FIELDS_COMBINED_TAG, id: teamId},
+            invalidatesTags: (_result, _err, {projectId}) => [
+                {type: WORKSPACE_AND_PROJECT_FIELDS_COMBINED_TAG, id: projectId},
                 ...TAGS_OF_TASKS_THAT_SHOW_FIELD_VALUES
             ],
-            async onQueryStarted({workspaceId, teamId, taskCustomFieldReorderRequest}, {dispatch, queryFulfilled}) {
+            async onQueryStarted({workspaceId, projectId, taskCustomFieldReorderRequest}, {dispatch, queryFulfilled}) {
                 const optimisticReorderPatch = dispatch(patchOfCachedFieldListOfScope(
-                    {workspaceId, teamIdOrNullForWorkspaceFields: teamId},
+                    {workspaceId, projectIdOrNullForWorkspaceFields: projectId},
                     (draft) => {
-                        const workspaceFields = draft.data.filter((taskCustomField) => taskCustomField.teamId == null);
-                        const reorderedTeamOwnFields = placeItemsInRequestedOrderOrNullOnMismatch(
-                            draft.data.filter((taskCustomField) => taskCustomField.teamId != null),
+                        const workspaceFields = draft.data.filter((taskCustomField) => taskCustomField.projectId == null);
+                        const reorderedProjectOwnFields = placeItemsInRequestedOrderOrNullOnMismatch(
+                            draft.data.filter((taskCustomField) => taskCustomField.projectId != null),
                             (taskCustomField) => taskCustomField.taskCustomFieldId,
                             taskCustomFieldReorderRequest.orderedTaskCustomFieldIds
                         );
-                        if (reorderedTeamOwnFields) {
-                            draft.data = [...workspaceFields, ...reorderedTeamOwnFields];
+                        if (reorderedProjectOwnFields) {
+                            draft.data = [...workspaceFields, ...reorderedProjectOwnFields];
                         }
                     }
                 ));
@@ -299,11 +299,11 @@ export const taskCustomFieldApi = api.injectEndpoints({
 
 export const {
     useRetrieveCustomFieldsWorkspaceFieldsOnlyQuery,
-    useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery,
+    useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery,
     useInitializeWorkspaceCustomFieldMutation,
-    useInitializeTeamOwnCustomFieldMutation,
+    useInitializeProjectOwnCustomFieldMutation,
     useReorderWorkspaceCustomFieldsMutation,
-    useReorderTeamOwnCustomFieldsMutation,
+    useReorderProjectOwnCustomFieldsMutation,
     useUpdateCustomFieldNameAndSettingsMutation,
     useRemoveCustomFieldAndItsValuesMutation,
     useInitializeCustomFieldOptionMutation,
@@ -315,11 +315,11 @@ export const {
 export const {
     endpoints: {
         retrieveCustomFieldsWorkspaceFieldsOnly,
-        retrieveCustomFieldsWorkspaceAndTeamFieldsCombined,
+        retrieveCustomFieldsWorkspaceAndProjectFieldsCombined,
         initializeWorkspaceCustomField,
-        initializeTeamOwnCustomField,
+        initializeProjectOwnCustomField,
         reorderWorkspaceCustomFields,
-        reorderTeamOwnCustomFields,
+        reorderProjectOwnCustomFields,
         updateCustomFieldNameAndSettings,
         removeCustomFieldAndItsValues,
         initializeCustomFieldOption,

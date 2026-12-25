@@ -9,7 +9,7 @@ import co.jinear.core.converter.workspace.WorkspaceInvitationMailVoConverter;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.token.TokenDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationInfoDto;
@@ -58,7 +58,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
 
     private static final String INVITATION_ID = "invitation-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String EMAIL = "guest@jinear.test";
@@ -252,34 +252,34 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_accept_invitation_of_existing_account_join_workspace_and_team_and_initialize_activities() {
+    void should_accept_invitation_of_existing_account_join_workspace_and_project_and_initialize_activities() {
         WorkspaceInvitation workspaceInvitation = buildInvitation(ACCOUNT_ID);
         workspaceInvitation.setForRole(WorkspaceAccountRoleType.ADMIN);
         WorkspaceInvitationRespondVo workspaceInvitationRespondVo = buildRespondVo(Boolean.TRUE, EMAIL);
         workspaceInvitationRespondVo.setCurrentAccountSessionId(SESSION_ID);
         InitializeWorkspaceMemberVo initializeWorkspaceMemberVo = new InitializeWorkspaceMemberVo();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(tokenService.retrieveValidToken(TOKEN, TokenType.WORKSPACE_INVITATION)).thenReturn(buildToken());
         when(workspaceInvitationRetrieveService.retrieveEntity(INVITATION_ID)).thenReturn(workspaceInvitation);
         when(initializeWorkspaceMemberVoConverter.convert(workspaceInvitation, ACCOUNT_ID)).thenReturn(initializeWorkspaceMemberVo);
-        when(projectMemberService.addProjectMember(any(ProjectMemberAddVo.class))).thenReturn(teamMemberDto);
+        when(projectMemberService.addProjectMember(any(ProjectMemberAddVo.class))).thenReturn(projectMemberDto);
 
         workspaceInvitationOperationService.decideAndFinalizeInvitation(workspaceInvitationRespondVo);
 
         assertThat(workspaceInvitation.getStatus()).isEqualTo(WorkspaceInvitationStatusType.ACCEPTED);
-        ArgumentCaptor<ProjectMemberAddVo> teamMemberCaptor = ArgumentCaptor.forClass(ProjectMemberAddVo.class);
+        ArgumentCaptor<ProjectMemberAddVo> projectMemberCaptor = ArgumentCaptor.forClass(ProjectMemberAddVo.class);
         InOrder inOrder = Mockito.inOrder(workspaceInvitationRepository, accountEmailOwnershipService, workspaceMemberService, workspaceMemberActivityService, projectMemberService, projectMemberActivityService, workspaceDisplayPreferenceService);
         inOrder.verify(workspaceInvitationRepository).save(workspaceInvitation);
         inOrder.verify(accountEmailOwnershipService).confirmEmailOwnership(ACCOUNT_ID);
         inOrder.verify(workspaceMemberService).initializeWorkspaceMember(initializeWorkspaceMemberVo);
         inOrder.verify(workspaceMemberActivityService).initializeWorkspaceMemberJoinedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, ACCOUNT_ID, WorkspaceAccountRoleType.ADMIN);
-        inOrder.verify(projectMemberService).addProjectMember(teamMemberCaptor.capture());
-        inOrder.verify(projectMemberActivityService).initializeProjectMemberJoinedActivity(ACCOUNT_ID, SESSION_ID, teamMemberDto);
+        inOrder.verify(projectMemberService).addProjectMember(projectMemberCaptor.capture());
+        inOrder.verify(projectMemberActivityService).initializeProjectMemberJoinedActivity(ACCOUNT_ID, SESSION_ID, projectMemberDto);
         inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredWorkspace(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(ACCOUNT_ID, TEAM_ID);
-        ProjectMemberAddVo projectMemberAddVo = teamMemberCaptor.getValue();
+        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID);
+        ProjectMemberAddVo projectMemberAddVo = projectMemberCaptor.getValue();
         assertThat(projectMemberAddVo.getAccountId()).isEqualTo(ACCOUNT_ID);
-        assertThat(projectMemberAddVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(projectMemberAddVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(projectMemberAddVo.getRole()).isEqualTo(ProjectMemberRoleType.MEMBER);
         verifyNoInteractions(accountRetrieveService, accountInitializeService);
     }
@@ -392,7 +392,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
         WorkspaceInvitationInitializeVo workspaceInvitationInitializeVo = new WorkspaceInvitationInitializeVo();
         workspaceInvitationInitializeVo.setEmail(EMAIL);
         workspaceInvitationInitializeVo.setWorkspaceId(WORKSPACE_ID);
-        workspaceInvitationInitializeVo.setInitialTeamId(TEAM_ID);
+        workspaceInvitationInitializeVo.setInitialProjectId(PROJECT_ID);
         return workspaceInvitationInitializeVo;
     }
 
@@ -400,7 +400,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
         WorkspaceInvitation workspaceInvitation = new WorkspaceInvitation();
         workspaceInvitation.setWorkspaceInvitationId(INVITATION_ID);
         workspaceInvitation.setWorkspaceId(WORKSPACE_ID);
-        workspaceInvitation.setInitialTeamId(TEAM_ID);
+        workspaceInvitation.setInitialProjectId(PROJECT_ID);
         workspaceInvitation.setEmail(EMAIL);
         workspaceInvitation.setAccountId(accountId);
         workspaceInvitation.setStatus(WorkspaceInvitationStatusType.WAITING_FOR_ANSWER);

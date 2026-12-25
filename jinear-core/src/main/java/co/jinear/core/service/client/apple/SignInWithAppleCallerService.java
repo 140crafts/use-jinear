@@ -83,7 +83,7 @@ public class SignInWithAppleCallerService {
         Instant now = Instant.now();
         return Jwts.builder()
                 .setHeaderParam(JwsHeader.KEY_ID, signInWithAppleProperties.getKeyId())
-                .setIssuer(signInWithAppleProperties.getTeamId())
+                .setIssuer(signInWithAppleProperties.getProjectId())
                 .setAudience("https://appleid.apple.com")
                 .setSubject(clientId)
                 .setExpiration(Date.from(now.plus(5, ChronoUnit.MINUTES)))
@@ -96,7 +96,7 @@ public class SignInWithAppleCallerService {
     private String generateJWT() {
         return Jwts.builder()
                 .setHeaderParam(JwsHeader.KEY_ID, signInWithAppleProperties.getKeyId())
-                .setIssuer(signInWithAppleProperties.getTeamId())
+                .setIssuer(signInWithAppleProperties.getProjectId())
                 .setAudience("https://appleid.apple.com")
                 .setSubject(signInWithAppleProperties.getClientId())
                 .setExpiration(DateHelper.addMinutes(DateHelper.now(), 5))
@@ -108,7 +108,7 @@ public class SignInWithAppleCallerService {
     private String generateWebJWT() {
         return Jwts.builder()
                 .setHeaderParam(JwsHeader.KEY_ID, signInWithAppleProperties.getKeyId())
-                .setIssuer(signInWithAppleProperties.getTeamId())
+                .setIssuer(signInWithAppleProperties.getProjectId())
                 .setAudience("https://appleid.apple.com")
                 .setSubject(signInWithAppleProperties.getWebClientId())
                 .setExpiration(DateHelper.addMinutes(DateHelper.now(), 5))

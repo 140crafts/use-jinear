@@ -30,7 +30,7 @@ class AccountFlagControllerIT extends BaseIT {
     private static final String ACCOUNT_URL = "/v1/account";
     private static final String TOUR_STATE_URL = "/v1/account/flag/tour-state";
     private static final String WORKSPACE_MEMBERS_URL = "/v1/workspace/member/it-workspace/list";
-    private static final String TEAM_MEMBERS_URL = "/v1/team/member/list/it-team";
+    private static final String PROJECT_MEMBERS_URL = "/v1/project/member/list/it-project";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String INSERT_FLAG_SQL = "INSERT INTO account_flag (account_flag_id, account_id, flag_type, flag_value, idate) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)";
@@ -66,7 +66,7 @@ class AccountFlagControllerIT extends BaseIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {WORKSPACE_MEMBERS_URL, TEAM_MEMBERS_URL})
+    @ValueSource(strings = {WORKSPACE_MEMBERS_URL, PROJECT_MEMBERS_URL})
     void should_not_show_the_flags_of_an_account_to_other_members(String memberListUrl) {
         jdbcTemplate.update(INSERT_FLAG_SQL, "it-flag-owner", OWNER_ACCOUNT_ID, 0, AccountTourState.WAITING.getValue());
 

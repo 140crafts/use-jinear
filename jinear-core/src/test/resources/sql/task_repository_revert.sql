@@ -10,7 +10,7 @@ DELETE FROM task_subscription WHERE task_subscription_id IN ('jpa-task-subscript
 DELETE FROM task WHERE task_id IN ('jpa-task-open-1', 'jpa-task-open-2', 'jpa-task-open-3', 'jpa-task-open-deleted', 'jpa-task-open-4', 'jpa-task-closed-owned-by-member', 'jpa-task-closed-assigned-to-member', 'jpa-task-closed-other');
 DELETE FROM project_workflow_status WHERE project_workflow_status_id IN ('jpa-task-status-backlog', 'jpa-task-status-started', 'jpa-task-status-completed');
 DELETE FROM feed WHERE feed_id IN ('jpa-task-feed', 'jpa-task-feed-other');
-DELETE FROM project WHERE project_id IN ('jpa-task-team-open', 'jpa-task-team-closed');
+DELETE FROM project WHERE project_id IN ('jpa-task-project-open', 'jpa-task-project-closed');
 DELETE FROM account_communication_permission WHERE account_communication_permission_id IN ('jpa-task-permission-owner', 'jpa-task-permission-member', 'jpa-task-permission-deleted', 'jpa-task-permission-unsubscribed', 'jpa-task-permission-no-permission');
 DELETE FROM account WHERE account_id IN ('jpa-task-account-owner', 'jpa-task-account-member', 'jpa-task-account-deleted', 'jpa-task-account-unsubscribed', 'jpa-task-account-no-permission');
 

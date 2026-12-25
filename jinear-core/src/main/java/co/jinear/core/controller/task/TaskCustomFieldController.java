@@ -22,10 +22,10 @@ public class TaskCustomFieldController {
 
     private final TaskCustomFieldManager taskCustomFieldManager;
 
-    @GetMapping("/team/{teamId}/workspace-and-team-fields")
+    @GetMapping("/project/{projectId}/workspace-and-project-fields")
     @ResponseStatus(HttpStatus.OK)
-    public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(@PathVariable String teamId) {
-        return taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(teamId);
+    public TaskCustomFieldListingResponse retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(@PathVariable String projectId) {
+        return taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(projectId);
     }
 
     @GetMapping("/workspace/{workspaceId}/workspace-fields-only")
@@ -34,11 +34,11 @@ public class TaskCustomFieldController {
         return taskCustomFieldManager.retrieveCustomFieldsWorkspaceFieldsOnly(workspaceId);
     }
 
-    @PostMapping("/team/{teamId}")
+    @PostMapping("/project/{projectId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public TaskCustomFieldResponse initializeProjectOwnField(@PathVariable String teamId,
-                                                          @Valid @RequestBody TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
-        return taskCustomFieldManager.initializeProjectOwnField(teamId, taskCustomFieldInitializeRequest);
+    public TaskCustomFieldResponse initializeProjectOwnField(@PathVariable String projectId,
+                                                             @Valid @RequestBody TaskCustomFieldInitializeRequest taskCustomFieldInitializeRequest) {
+        return taskCustomFieldManager.initializeProjectOwnField(projectId, taskCustomFieldInitializeRequest);
     }
 
     @PostMapping("/workspace/{workspaceId}")
@@ -48,11 +48,11 @@ public class TaskCustomFieldController {
         return taskCustomFieldManager.initializeWorkspaceField(workspaceId, taskCustomFieldInitializeRequest);
     }
 
-    @PutMapping("/team/{teamId}/reorder-team-own-fields")
+    @PutMapping("/project/{projectId}/reorder-project-own-fields")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse reorderProjectOwnFields(@PathVariable String teamId,
-                                             @Valid @RequestBody TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
-        return taskCustomFieldManager.reorderProjectOwnFields(teamId, taskCustomFieldReorderRequest);
+    public BaseResponse reorderProjectOwnFields(@PathVariable String projectId,
+                                                @Valid @RequestBody TaskCustomFieldReorderRequest taskCustomFieldReorderRequest) {
+        return taskCustomFieldManager.reorderProjectOwnFields(projectId, taskCustomFieldReorderRequest);
     }
 
     @PutMapping("/workspace/{workspaceId}/reorder-workspace-fields")

@@ -42,7 +42,7 @@ class TaskInitializeVoConverterTest extends BaseTest {
         customFieldValueRequest.setAccountIds(List.of("account-1"));
         TaskInitializeRequest taskInitializeRequest = new TaskInitializeRequest();
         taskInitializeRequest.setWorkspaceId("workspace-1");
-        taskInitializeRequest.setTeamId("team-1");
+        taskInitializeRequest.setProjectId("project-1");
         taskInitializeRequest.setTopicId("topic-1");
         taskInitializeRequest.setAssignedTo("account-member");
         taskInitializeRequest.setAssignedDate(ASSIGNED_DATE);
@@ -61,7 +61,7 @@ class TaskInitializeVoConverterTest extends BaseTest {
         TaskInitializeVo taskInitializeVo = taskInitializeVoConverter.map(taskInitializeRequest);
 
         assertThat(taskInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(taskInitializeVo.getTeamId()).isEqualTo("team-1");
+        assertThat(taskInitializeVo.getProjectId()).isEqualTo("project-1");
         assertThat(taskInitializeVo.getTopicId()).isEqualTo("topic-1");
         assertThat(taskInitializeVo.getOwnerId()).isNull();
         assertThat(taskInitializeVo.getAssignedTo()).isEqualTo("account-member");

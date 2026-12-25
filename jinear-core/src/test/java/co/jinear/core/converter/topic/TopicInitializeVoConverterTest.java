@@ -12,7 +12,7 @@ class TopicInitializeVoConverterTest extends BaseTest {
 
     private static final String OWNER_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String COLOR = "1C7ED6";
     private static final String NAME = "Backend";
 
@@ -22,7 +22,7 @@ class TopicInitializeVoConverterTest extends BaseTest {
     void should_map_and_normalize_tag() {
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName(NAME);
         request.setColor(COLOR);
         request.setTag("QA1");
@@ -31,7 +31,7 @@ class TopicInitializeVoConverterTest extends BaseTest {
 
         assertThat(result.getOwnerId()).isEqualTo(OWNER_ID);
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(result.getName()).isEqualTo(NAME);
         assertThat(result.getColor()).isEqualTo(COLOR);
         assertThat(result.getTag()).isEqualTo("qa1");

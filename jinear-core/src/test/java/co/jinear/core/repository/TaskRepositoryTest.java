@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TaskRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-task-workspace";
-    private static final String TEAM_ID = "jpa-task-team-open";
+    private static final String PROJECT_ID = "jpa-task-project-open";
     private static final int TASK_COUNT_ON_PAGE = 50;
 
     @Autowired
@@ -37,23 +37,23 @@ class TaskRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_find_task_by_team_tag_no_without_deleted_tasks() {
-        Optional<Task> activeTask = taskRepository.findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, 1);
-        Optional<Task> deletedTask = taskRepository.findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(WORKSPACE_ID, TEAM_ID, 5);
-        Optional<Task> taskOfOtherTeam = taskRepository.findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(WORKSPACE_ID, "jpa-task-team-closed", 4);
+    void should_find_task_by_project_tag_no_without_deleted_tasks() {
+        Optional<Task> activeTask = taskRepository.findByWorkspaceIdAndProjectIdAndProjectTagNoAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID, 1);
+        Optional<Task> deletedTask = taskRepository.findByWorkspaceIdAndProjectIdAndProjectTagNoAndPassiveIdIsNull(WORKSPACE_ID, PROJECT_ID, 5);
+        Optional<Task> taskOfOtherProject = taskRepository.findByWorkspaceIdAndProjectIdAndProjectTagNoAndPassiveIdIsNull(WORKSPACE_ID, "jpa-task-project-closed", 4);
 
         assertThat(activeTask).map(Task::getTaskId).contains("jpa-task-open-1");
         assertThat(deletedTask).isEmpty();
-        assertThat(taskOfOtherTeam).isEmpty();
+        assertThat(taskOfOtherProject).isEmpty();
     }
 
     @Test
-    void should_retrieve_team_tasks_of_state_groups_oldest_first_page_by_page() {
+    void should_retrieve_project_tasks_of_state_groups_oldest_first_page_by_page() {
         List<ProjectWorkflowStateGroup> workflowStateGroups = List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.STARTED);
         PageRequest firstPageRequest = PageRequest.of(0, 2);
 
-        Page<Task> firstPage = taskRepository.findAllByWorkspaceIdAndTeamIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(
-                WORKSPACE_ID, TEAM_ID, workflowStateGroups, firstPageRequest);
+        Page<Task> firstPage = taskRepository.findAllByWorkspaceIdAndProjectIdAndWorkflowStatus_WorkflowStateGroupIsInAndPassiveIdIsNullOrderByCreatedDateAsc(
+                WORKSPACE_ID, PROJECT_ID, workflowStateGroups, firstPageRequest);
 
         assertThat(firstPage.getContent())
                 .extracting(Task::getTaskId)

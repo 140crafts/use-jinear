@@ -50,7 +50,7 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
     dispatch(
       popSearchTaskModal({
         workspaceId: task.workspaceId,
-        teamIds: [task.teamId],
+        projectIds: [task.projectId],
         onSelect: onExistingTaskSelect,
         visible: true
       })
@@ -59,15 +59,15 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
 
   const popNewTaskModalWithRelation = () => {
     const workspace = task.workspace;
-    const team = task.team;
-    if (workspace && team) {
+    const project = task.project;
+    if (workspace && project) {
       dispatch(
         popNewTaskWithSubtaskRelationModal({
           visible: true,
           subTaskOf: task.taskId,
           workspace,
-          team,
-          subTaskOfLabel: `[${task.team?.tag}-${task.teamTagNo}] ${task.title}`
+          project,
+          subTaskOfLabel: `[${task.project?.tag}-${task.projectTagNo}] ${task.title}`
         })
       );
     }

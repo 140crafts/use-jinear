@@ -7,12 +7,12 @@ import {useSaveOrClearTaskCustomFieldValue} from "../useSaveOrClearTaskCustomFie
 
 interface TaskCustomFieldSelectValueProps {
     taskId: string;
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     values: TaskCustomFieldValueDto[];
 }
 
-const TaskCustomFieldSelectValue: React.FC<TaskCustomFieldSelectValueProps> = ({taskId, teamIdOfTask, taskCustomField, values}) => {
+const TaskCustomFieldSelectValue: React.FC<TaskCustomFieldSelectValueProps> = ({taskId, projectIdOfTask, taskCustomField, values}) => {
     const {saveOrClearAndReturnSuccess, isSaving} = useSaveOrClearTaskCustomFieldValue({
         taskId,
         taskCustomFieldId: taskCustomField.taskCustomFieldId
@@ -34,7 +34,7 @@ const TaskCustomFieldSelectValue: React.FC<TaskCustomFieldSelectValueProps> = ({
 
     return (
         <TaskCustomFieldSelectEditor
-            teamIdOfTask={teamIdOfTask}
+            projectIdOfTask={projectIdOfTask}
             taskCustomField={taskCustomField}
             pickedOptions={shownOptions}
             markOptionsMissingFromFieldAsDeleted={!shownValueIsPending}

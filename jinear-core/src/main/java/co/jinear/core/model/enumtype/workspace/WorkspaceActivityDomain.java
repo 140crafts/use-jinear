@@ -1,7 +1,5 @@
 package co.jinear.core.model.enumtype.workspace;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 public enum WorkspaceActivityDomain {
     MEMBER,
     TASK,
@@ -10,9 +8,7 @@ public enum WorkspaceActivityDomain {
     NOTEBOOK,
     MATERIAL,
     TOPIC,
-    @JsonProperty("TEAM_WORKFLOW_STATUS")
     PROJECT_WORKFLOW_STATUS,
     TASK_CUSTOM_FIELD,
-    @JsonProperty("TEAM")
     PROJECT
 }

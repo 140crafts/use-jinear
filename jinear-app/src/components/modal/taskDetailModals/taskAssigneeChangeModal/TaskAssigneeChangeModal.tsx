@@ -1,6 +1,6 @@
 import {
   closeChangeTaskAssigneeModal,
-  selectChangeTaskAssigneeModalTaskCurrentTeamId,
+  selectChangeTaskAssigneeModalTaskCurrentProjectId,
   selectChangeTaskAssigneeModalVisible,
 } from "@/store/slice/modalSlice";
 import { useAppDispatch, useTypedSelector } from "@/store";
@@ -9,7 +9,7 @@ import React, { type ChangeEvent, useEffect, useRef, useState } from "react";
 import Modal from "../../modal/Modal";
 import RemoveCurrentAssignee from "./removeCurrentAssignee/RemoveCurrentAssignee";
 import styles from "./TaskAssigneeChangeModal.module.css";
-import TeamMemberList from "./teamMemberList/TeamMemberList";
+import ProjectMemberList from "./projectMemberList/ProjectMemberList";
 
 interface TaskAssigneeChangeModalProps {}
 
@@ -17,7 +17,7 @@ const TaskAssigneeChangeModal: React.FC<TaskAssigneeChangeModalProps> = ({}) => 
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const visible = useTypedSelector(selectChangeTaskAssigneeModalVisible);
-  const teamId = useTypedSelector(selectChangeTaskAssigneeModalTaskCurrentTeamId);
+  const projectId = useTypedSelector(selectChangeTaskAssigneeModalTaskCurrentProjectId);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
   const [filterValue, setFilterValue] = useState<string>("");
 
@@ -51,7 +51,7 @@ const TaskAssigneeChangeModal: React.FC<TaskAssigneeChangeModalProps> = ({}) => 
         <input ref={filterInputRef} id={"assignee-filter"} type={"text"} onChange={onFilterValue} />
       </label>
 
-      {teamId && <TeamMemberList teamId={teamId} filter={filterValue} close={close} />}
+      {projectId && <ProjectMemberList projectId={projectId} filter={filterValue} close={close} />}
       <RemoveCurrentAssignee close={close} />
     </Modal>
   );

@@ -16,15 +16,15 @@ public class ProjectLockService {
     private final LockService lockService;
 
     @Retryable(includes = LockedException.class, maxRetries = 7, delay = 200, multiplier = 2, maxDelay = 3000)
-    public void lockProjectForTaskInitialization(String teamId) {
-        log.info("Lock project for task initialization has started for topicId: {}", teamId);
-        lockService.lock(teamId, LockSourceType.PROJECT_TASK_INIT);
-        log.info("Lock project for task initialization has ended for topicId: {}", teamId);
+    public void lockProjectForTaskInitialization(String projectId) {
+        log.info("Lock project for task initialization has started for topicId: {}", projectId);
+        lockService.lock(projectId, LockSourceType.PROJECT_TASK_INIT);
+        log.info("Lock project for task initialization has ended for topicId: {}", projectId);
     }
 
-    public void unlockProjectForTaskInitialization(String teamId) {
-        log.info("Unlock project for task initialization has started for topicId: {}", teamId);
-        lockService.unlock(teamId, LockSourceType.PROJECT_TASK_INIT);
-        log.info("Unlock project for task initialization has ended for topicId: {}", teamId);
+    public void unlockProjectForTaskInitialization(String projectId) {
+        log.info("Unlock project for task initialization has started for topicId: {}", projectId);
+        lockService.unlock(projectId, LockSourceType.PROJECT_TASK_INIT);
+        log.info("Unlock project for task initialization has ended for topicId: {}", projectId);
     }
 }

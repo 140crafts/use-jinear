@@ -41,7 +41,7 @@ class NotebookActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_notebook_initialized_activity_with_title_as_new_state() {
-        NotebookDto notebookDto = buildNotebook("Engineering", "Team notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDto = buildNotebook("Engineering", "Project notes", NotebookVisibilityType.SHARED);
 
         notebookActivityService.initializeNotebookInitializedActivity(PERFORMED_BY, SESSION_ID, notebookDto);
 
@@ -67,8 +67,8 @@ class NotebookActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_only_title_changed_activity_when_only_title_changes() {
-        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Old title", "Team notes", NotebookVisibilityType.SHARED);
-        NotebookDto notebookDtoAfterUpdate = buildNotebook("New title", "Team notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Old title", "Project notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoAfterUpdate = buildNotebook("New title", "Project notes", NotebookVisibilityType.SHARED);
 
         notebookActivityService.initializeNotebookTitleDescriptionAndVisibilityChangedActivities(PERFORMED_BY, SESSION_ID, notebookDtoBeforeUpdate, notebookDtoAfterUpdate);
 
@@ -78,19 +78,19 @@ class NotebookActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_description_changed_activity_without_new_state_when_description_is_removed() {
-        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Engineering", "Team notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Engineering", "Project notes", NotebookVisibilityType.SHARED);
         NotebookDto notebookDtoAfterUpdate = buildNotebook("Engineering", null, NotebookVisibilityType.SHARED);
 
         notebookActivityService.initializeNotebookTitleDescriptionAndVisibilityChangedActivities(PERFORMED_BY, SESSION_ID, notebookDtoBeforeUpdate, notebookDtoAfterUpdate);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertNotebookActivity(workspaceActivityCreateVo, WorkspaceActivityType.NOTEBOOK_DESCRIPTION_CHANGED, NOTEBOOK_ID, "Team notes", null);
+        assertNotebookActivity(workspaceActivityCreateVo, WorkspaceActivityType.NOTEBOOK_DESCRIPTION_CHANGED, NOTEBOOK_ID, "Project notes", null);
     }
 
     @Test
     void should_create_visibility_changed_activity_without_old_state_when_notebook_had_no_visibility() {
-        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Engineering", "Team notes", null);
-        NotebookDto notebookDtoAfterUpdate = buildNotebook("Engineering", "Team notes", NotebookVisibilityType.PRIVATE);
+        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Engineering", "Project notes", null);
+        NotebookDto notebookDtoAfterUpdate = buildNotebook("Engineering", "Project notes", NotebookVisibilityType.PRIVATE);
 
         notebookActivityService.initializeNotebookTitleDescriptionAndVisibilityChangedActivities(PERFORMED_BY, SESSION_ID, notebookDtoBeforeUpdate, notebookDtoAfterUpdate);
 
@@ -100,8 +100,8 @@ class NotebookActivityServiceTest extends BaseTest {
 
     @Test
     void should_not_create_any_activity_when_update_changes_nothing() {
-        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Engineering", "Team notes", NotebookVisibilityType.SHARED);
-        NotebookDto notebookDtoAfterUpdate = buildNotebook("Engineering", "Team notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoBeforeUpdate = buildNotebook("Engineering", "Project notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoAfterUpdate = buildNotebook("Engineering", "Project notes", NotebookVisibilityType.SHARED);
 
         notebookActivityService.initializeNotebookTitleDescriptionAndVisibilityChangedActivities(PERFORMED_BY, SESSION_ID, notebookDtoBeforeUpdate, notebookDtoAfterUpdate);
 
@@ -110,7 +110,7 @@ class NotebookActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_notebook_deleted_activity_with_title_as_old_state() {
-        NotebookDto notebookDtoBeforeDelete = buildNotebook("Engineering", "Team notes", NotebookVisibilityType.SHARED);
+        NotebookDto notebookDtoBeforeDelete = buildNotebook("Engineering", "Project notes", NotebookVisibilityType.SHARED);
 
         notebookActivityService.initializeNotebookDeletedActivity(PERFORMED_BY, SESSION_ID, notebookDtoBeforeDelete);
 
@@ -154,7 +154,7 @@ class NotebookActivityServiceTest extends BaseTest {
         assertThat(workspaceActivityCreateVo.getOldState()).isEqualTo(oldState);
         assertThat(workspaceActivityCreateVo.getNewState()).isEqualTo(newState);
         assertThat(workspaceActivityCreateVo.getNoteId()).isNull();
-        assertThat(workspaceActivityCreateVo.getTeamId()).isNull();
+        assertThat(workspaceActivityCreateVo.getProjectId()).isNull();
         assertThat(workspaceActivityCreateVo.getTaskId()).isNull();
     }
 

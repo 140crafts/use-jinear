@@ -8,6 +8,6 @@ import lombok.Setter;
 @Setter
 public class TaskRetrieveAllRequest extends BaseRequest {
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private int page;
 }

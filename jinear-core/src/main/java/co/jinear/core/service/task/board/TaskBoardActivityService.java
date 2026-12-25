@@ -70,7 +70,7 @@ public class TaskBoardActivityService {
         return WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskBoardDto.getWorkspaceId())
-                .teamId(taskBoardDto.getTeamId())
+                .projectId(taskBoardDto.getProjectId())
                 .boardId(taskBoardDto.getTaskBoardId())
                 .performedBy(performedBy)
                 .performedBySessionId(performedBySessionId)

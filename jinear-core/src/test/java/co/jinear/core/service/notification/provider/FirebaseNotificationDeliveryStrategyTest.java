@@ -68,7 +68,7 @@ class FirebaseNotificationDeliveryStrategyTest extends BaseTest {
             assertThat(data)
                     .containsEntry("launchUrl", "https://app.example/task")
                     .containsEntry("workspaceId", "workspace-1")
-                    .containsEntry("teamId", "team-1")
+                    .containsEntry("projectId", "project-1")
                     .containsEntry("taskId", "task-1")
                     .containsEntry("taskTag", "JIT-1")
                     .containsEntry("notificationType", "TASK_INITIALIZED")
@@ -114,7 +114,7 @@ class FirebaseNotificationDeliveryStrategyTest extends BaseTest {
     private NotificationMessageVo buildMessage() {
         NotificationMessageExternalDataDto data = new NotificationMessageExternalDataDto();
         data.setWorkspaceId("workspace-1");
-        data.setTeamId("team-1");
+        data.setProjectId("project-1");
         data.setTaskId("task-1");
         data.setTaskTag("JIT-1");
         data.setNotificationType(NotificationType.TASK_INITIALIZED);

@@ -26,8 +26,8 @@ import static org.mockito.Mockito.when;
 class TopicRetrieveServiceTest extends BaseTest {
 
     private static final String TOPIC_ID = "topic-1";
-    private static final String TEAM_ID = "team-1";
-    private static final String OTHER_TEAM_ID = "team-2";
+    private static final String PROJECT_ID = "project-1";
+    private static final String OTHER_PROJECT_ID = "project-2";
     private static final String WORKSPACE_ID = "workspace-1";
 
     @Mock
@@ -78,82 +78,82 @@ class TopicRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_topic_by_tag_within_team_and_workspace() {
+    void should_retrieve_topic_by_tag_within_project_and_workspace() {
         Topic topic = new Topic();
         TopicDto topicDto = new TopicDto();
-        when(topicRepository.findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(TEAM_ID, WORKSPACE_ID, "be")).thenReturn(Optional.of(topic));
+        when(topicRepository.findByProjectIdAndWorkspaceIdAndTagAndPassiveIdIsNull(PROJECT_ID, WORKSPACE_ID, "be")).thenReturn(Optional.of(topic));
         when(topicDtoConverter.map(topic)).thenReturn(topicDto);
 
-        TopicDto retrieved = topicRetrieveService.retrieveByTag(TEAM_ID, WORKSPACE_ID, "be");
+        TopicDto retrieved = topicRetrieveService.retrieveByTag(PROJECT_ID, WORKSPACE_ID, "be");
 
         assertThat(retrieved).isSameAs(topicDto);
     }
 
     @Test
-    void should_retrieve_team_topic_page_with_page_size_of_two_hundred_fifty() {
+    void should_retrieve_project_topic_page_with_page_size_of_two_hundred_fifty() {
         Topic topic = new Topic();
         TopicDto topicDto = new TopicDto();
         Page<Topic> topicPage = new PageImpl<>(List.of(topic));
-        when(topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(TEAM_ID, PageRequest.of(2, 250))).thenReturn(topicPage);
+        when(topicRepository.findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(PROJECT_ID, PageRequest.of(2, 250))).thenReturn(topicPage);
         when(topicDtoConverter.map(topic)).thenReturn(topicDto);
 
-        Page<TopicDto> retrieved = topicRetrieveService.retrieveProjectTopics(TEAM_ID, 2);
+        Page<TopicDto> retrieved = topicRetrieveService.retrieveProjectTopics(PROJECT_ID, 2);
 
         assertThat(retrieved.getContent()).containsExactly(topicDto);
     }
 
     @Test
-    void should_retrieve_topics_of_teams_grouped_by_team_id_keeping_newest_first_order() {
-        Topic newestTopicOfTeam = new Topic();
-        Topic topicOfOtherTeam = new Topic();
-        Topic oldestTopicOfTeam = new Topic();
-        TopicDto newestTopicDtoOfTeam = buildTopicDtoOfTeam(TEAM_ID);
-        TopicDto topicDtoOfOtherTeam = buildTopicDtoOfTeam(OTHER_TEAM_ID);
-        TopicDto oldestTopicDtoOfTeam = buildTopicDtoOfTeam(TEAM_ID);
-        List<String> teamIds = List.of(TEAM_ID, OTHER_TEAM_ID);
-        List<Topic> topicsNewestFirst = List.of(newestTopicOfTeam, topicOfOtherTeam, oldestTopicOfTeam);
-        when(topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, teamIds)).thenReturn(topicsNewestFirst);
-        when(topicDtoConverter.map(newestTopicOfTeam)).thenReturn(newestTopicDtoOfTeam);
-        when(topicDtoConverter.map(topicOfOtherTeam)).thenReturn(topicDtoOfOtherTeam);
-        when(topicDtoConverter.map(oldestTopicOfTeam)).thenReturn(oldestTopicDtoOfTeam);
+    void should_retrieve_topics_of_projects_grouped_by_project_id_keeping_newest_first_order() {
+        Topic newestTopicOfProject = new Topic();
+        Topic topicOfOtherProject = new Topic();
+        Topic oldestTopicOfProject = new Topic();
+        TopicDto newestTopicDtoOfProject = buildTopicDtoOfProject(PROJECT_ID);
+        TopicDto topicDtoOfOtherProject = buildTopicDtoOfProject(OTHER_PROJECT_ID);
+        TopicDto oldestTopicDtoOfProject = buildTopicDtoOfProject(PROJECT_ID);
+        List<String> projectIds = List.of(PROJECT_ID, OTHER_PROJECT_ID);
+        List<Topic> topicsNewestFirst = List.of(newestTopicOfProject, topicOfOtherProject, oldestTopicOfProject);
+        when(topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, projectIds)).thenReturn(topicsNewestFirst);
+        when(topicDtoConverter.map(newestTopicOfProject)).thenReturn(newestTopicDtoOfProject);
+        when(topicDtoConverter.map(topicOfOtherProject)).thenReturn(topicDtoOfOtherProject);
+        when(topicDtoConverter.map(oldestTopicOfProject)).thenReturn(oldestTopicDtoOfProject);
 
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, teamIds);
+        Map<String, List<TopicDto>> topicDtoListGroupedByProjectId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, projectIds);
 
-        assertThat(topicDtoListGroupedByTeamId).containsOnlyKeys(TEAM_ID, OTHER_TEAM_ID);
-        assertThat(topicDtoListGroupedByTeamId.get(TEAM_ID)).containsExactly(newestTopicDtoOfTeam, oldestTopicDtoOfTeam);
-        assertThat(topicDtoListGroupedByTeamId.get(OTHER_TEAM_ID)).containsExactly(topicDtoOfOtherTeam);
+        assertThat(topicDtoListGroupedByProjectId).containsOnlyKeys(PROJECT_ID, OTHER_PROJECT_ID);
+        assertThat(topicDtoListGroupedByProjectId.get(PROJECT_ID)).containsExactly(newestTopicDtoOfProject, oldestTopicDtoOfProject);
+        assertThat(topicDtoListGroupedByProjectId.get(OTHER_PROJECT_ID)).containsExactly(topicDtoOfOtherProject);
     }
 
     @Test
-    void should_give_empty_topic_list_to_team_without_topics() {
-        Topic topicOfTeam = new Topic();
-        TopicDto topicDtoOfTeam = buildTopicDtoOfTeam(TEAM_ID);
-        List<String> teamIds = List.of(TEAM_ID, OTHER_TEAM_ID);
-        when(topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, teamIds)).thenReturn(List.of(topicOfTeam));
-        when(topicDtoConverter.map(topicOfTeam)).thenReturn(topicDtoOfTeam);
+    void should_give_empty_topic_list_to_project_without_topics() {
+        Topic topicOfProject = new Topic();
+        TopicDto topicDtoOfProject = buildTopicDtoOfProject(PROJECT_ID);
+        List<String> projectIds = List.of(PROJECT_ID, OTHER_PROJECT_ID);
+        when(topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, projectIds)).thenReturn(List.of(topicOfProject));
+        when(topicDtoConverter.map(topicOfProject)).thenReturn(topicDtoOfProject);
 
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, teamIds);
+        Map<String, List<TopicDto>> topicDtoListGroupedByProjectId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, projectIds);
 
-        assertThat(topicDtoListGroupedByTeamId).containsOnlyKeys(TEAM_ID, OTHER_TEAM_ID);
-        assertThat(topicDtoListGroupedByTeamId.get(TEAM_ID)).containsExactly(topicDtoOfTeam);
-        assertThat(topicDtoListGroupedByTeamId.get(OTHER_TEAM_ID)).isEmpty();
+        assertThat(topicDtoListGroupedByProjectId).containsOnlyKeys(PROJECT_ID, OTHER_PROJECT_ID);
+        assertThat(topicDtoListGroupedByProjectId.get(PROJECT_ID)).containsExactly(topicDtoOfProject);
+        assertThat(topicDtoListGroupedByProjectId.get(OTHER_PROJECT_ID)).isEmpty();
     }
 
     @Test
-    void should_retrieve_empty_map_when_team_list_is_empty() {
-        List<String> teamIds = List.of();
-        when(topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, teamIds)).thenReturn(List.of());
+    void should_retrieve_empty_map_when_project_list_is_empty() {
+        List<String> projectIds = List.of();
+        when(topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, projectIds)).thenReturn(List.of());
 
-        Map<String, List<TopicDto>> topicDtoListGroupedByTeamId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, teamIds);
+        Map<String, List<TopicDto>> topicDtoListGroupedByProjectId = topicRetrieveService.retrieveTopicsOfProjectsGroupedByProjectId(WORKSPACE_ID, projectIds);
 
-        assertThat(topicDtoListGroupedByTeamId).isEmpty();
+        assertThat(topicDtoListGroupedByProjectId).isEmpty();
     }
 
     @Test
-    void should_count_active_topics_of_team() {
-        when(topicRepository.countAllByTeamIdAndPassiveIdIsNull(TEAM_ID)).thenReturn(3L);
+    void should_count_active_topics_of_project() {
+        when(topicRepository.countAllByProjectIdAndPassiveIdIsNull(PROJECT_ID)).thenReturn(3L);
 
-        long activeTopicCount = topicRetrieveService.countActiveTopicsOfProject(TEAM_ID);
+        long activeTopicCount = topicRetrieveService.countActiveTopicsOfProject(PROJECT_ID);
 
         assertThat(activeTopicCount).isEqualTo(3L);
     }
@@ -174,9 +174,9 @@ class TopicRetrieveServiceTest extends BaseTest {
         topicRetrieveService.validateTagNotExists(WORKSPACE_ID, "be");
     }
 
-    private TopicDto buildTopicDtoOfTeam(String teamId) {
+    private TopicDto buildTopicDtoOfProject(String projectId) {
         TopicDto topicDto = new TopicDto();
-        topicDto.setTeamId(teamId);
+        topicDto.setProjectId(projectId);
         return topicDto;
     }
 }

@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 class TopicInitializeServiceTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String OWNER_ID = "account-1";
 
     @Mock
@@ -58,7 +58,7 @@ class TopicInitializeServiceTest extends BaseTest {
         Topic topic = topicCaptor.getValue();
         assertThat(topic.getOwnerId()).isEqualTo(OWNER_ID);
         assertThat(topic.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(topic.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(topic.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(topic.getColor()).isEqualTo("A1B2C3");
         assertThat(topic.getName()).isEqualTo("Quality");
         assertThat(topic.getTag()).isEqualTo("qa1");
@@ -78,11 +78,11 @@ class TopicInitializeServiceTest extends BaseTest {
     }
 
     @Test
-    void should_save_topic_when_team_has_one_topic_fewer_than_max() {
+    void should_save_topic_when_project_has_one_topic_fewer_than_max() {
         TopicInitializeVo topicInitializeVo = buildInitializeVo("qa1");
         Topic savedTopic = new Topic();
         TopicDto topicDto = new TopicDto();
-        when(topicRetrieveService.countActiveTopicsOfProject(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT - 1);
+        when(topicRetrieveService.countActiveTopicsOfProject(PROJECT_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT - 1);
         when(topicRepository.save(any(Topic.class))).thenReturn(savedTopic);
         when(topicDtoConverter.map(savedTopic)).thenReturn(topicDto);
 
@@ -92,9 +92,9 @@ class TopicInitializeServiceTest extends BaseTest {
     }
 
     @Test
-    void should_not_save_when_team_has_max_topics() {
+    void should_not_save_when_project_has_max_topics() {
         TopicInitializeVo topicInitializeVo = buildInitializeVo("qa1");
-        when(topicRetrieveService.countActiveTopicsOfProject(TEAM_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT);
+        when(topicRetrieveService.countActiveTopicsOfProject(PROJECT_ID)).thenReturn((long) TopicInitializeService.MAX_TOPIC_COUNT_OF_PROJECT);
 
         assertThatThrownBy(() -> topicInitializeService.initializeTopic(topicInitializeVo))
                 .isInstanceOf(BusinessException.class)
@@ -120,7 +120,7 @@ class TopicInitializeServiceTest extends BaseTest {
         TopicInitializeVo topicInitializeVo = new TopicInitializeVo();
         topicInitializeVo.setOwnerId(OWNER_ID);
         topicInitializeVo.setWorkspaceId(WORKSPACE_ID);
-        topicInitializeVo.setTeamId(TEAM_ID);
+        topicInitializeVo.setProjectId(PROJECT_ID);
         topicInitializeVo.setColor("A1B2C3");
         topicInitializeVo.setName("Quality");
         topicInitializeVo.setTag(tag);

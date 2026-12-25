@@ -100,7 +100,7 @@ class TaskBoardEntryControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_adding_task_when_account_is_not_team_member() {
+    void should_refuse_adding_task_when_account_is_not_project_member() {
         TaskBoardEntryInitializeRequest request = new TaskBoardEntryInitializeRequest();
         request.setTaskBoardId(SPRINT_BOARD_ID);
         request.setTaskId(FREE_TASK_ID);
@@ -166,7 +166,7 @@ class TaskBoardEntryControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_removing_task_when_account_is_not_team_member() {
+    void should_refuse_removing_task_when_account_is_not_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
                 .uri(TASK_BOARD_ENTRY_BASE_URL + "/{taskBoardEntryId}", API_ENTRY_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
@@ -371,7 +371,7 @@ class TaskBoardEntryControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_board_entry_filter_when_account_is_not_team_member() {
+    void should_refuse_task_board_entry_filter_when_account_is_not_project_member() {
         TaskBoardEntryFilterRequest request = new TaskBoardEntryFilterRequest();
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()

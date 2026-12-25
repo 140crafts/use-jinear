@@ -3,7 +3,7 @@ package co.jinear.core.validator.project;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,10 +18,10 @@ import static org.mockito.Mockito.when;
 class ProjectValidatorTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_NAME = "Jinear IT";
-    private static final String TEAM_TAG = "jit";
-    private static final String TEAM_USERNAME = "jit";
-    private static final List<String> TEAM_IDS = List.of("team-1", "team-2");
+    private static final String PROJECT_NAME = "Jinear IT";
+    private static final String PROJECT_TAG = "jit";
+    private static final String PROJECT_USERNAME = "jit";
+    private static final List<String> PROJECT_IDS = List.of("project-1", "project-2");
 
     @Mock
     private ProjectRetrieveService projectRetrieveService;
@@ -34,65 +34,65 @@ class ProjectValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_pass_when_team_name_is_free() {
-        when(projectRetrieveService.retrieveProjectIncludingPassivesByNameOptional(TEAM_NAME, WORKSPACE_ID)).thenReturn(Optional.empty());
+    void should_pass_when_project_name_is_free() {
+        when(projectRetrieveService.retrieveProjectIncludingPassivesByNameOptional(PROJECT_NAME, WORKSPACE_ID)).thenReturn(Optional.empty());
 
-        projectValidator.validateProjectNameIsNotUsedInWorkspace(TEAM_NAME, WORKSPACE_ID);
+        projectValidator.validateProjectNameIsNotUsedInWorkspace(PROJECT_NAME, WORKSPACE_ID);
     }
 
     @Test
-    void should_throw_exception_when_team_name_is_taken() {
-        when(projectRetrieveService.retrieveProjectIncludingPassivesByNameOptional(TEAM_NAME, WORKSPACE_ID)).thenReturn(Optional.of(new TeamDto()));
+    void should_throw_exception_when_project_name_is_taken() {
+        when(projectRetrieveService.retrieveProjectIncludingPassivesByNameOptional(PROJECT_NAME, WORKSPACE_ID)).thenReturn(Optional.of(new ProjectDto()));
 
-        assertThatThrownBy(() -> projectValidator.validateProjectNameIsNotUsedInWorkspace(TEAM_NAME, WORKSPACE_ID))
+        assertThatThrownBy(() -> projectValidator.validateProjectNameIsNotUsedInWorkspace(PROJECT_NAME, WORKSPACE_ID))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.team-name-is-taken");
+                .hasMessage("workspace.project.project-name-is-taken");
     }
 
     @Test
-    void should_pass_when_team_tag_is_free() {
-        when(projectRetrieveService.retrieveProjectByTagOptional(TEAM_TAG, WORKSPACE_ID)).thenReturn(Optional.empty());
+    void should_pass_when_project_tag_is_free() {
+        when(projectRetrieveService.retrieveProjectByTagOptional(PROJECT_TAG, WORKSPACE_ID)).thenReturn(Optional.empty());
 
-        projectValidator.validateProjectTagIsNotUsedInWorkspace(TEAM_TAG, WORKSPACE_ID);
+        projectValidator.validateProjectTagIsNotUsedInWorkspace(PROJECT_TAG, WORKSPACE_ID);
     }
 
     @Test
-    void should_throw_exception_when_team_tag_is_taken() {
-        when(projectRetrieveService.retrieveProjectByTagOptional(TEAM_TAG, WORKSPACE_ID)).thenReturn(Optional.of(new TeamDto()));
+    void should_throw_exception_when_project_tag_is_taken() {
+        when(projectRetrieveService.retrieveProjectByTagOptional(PROJECT_TAG, WORKSPACE_ID)).thenReturn(Optional.of(new ProjectDto()));
 
-        assertThatThrownBy(() -> projectValidator.validateProjectTagIsNotUsedInWorkspace(TEAM_TAG, WORKSPACE_ID))
+        assertThatThrownBy(() -> projectValidator.validateProjectTagIsNotUsedInWorkspace(PROJECT_TAG, WORKSPACE_ID))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.team-tag-is-taken");
+                .hasMessage("workspace.project.project-tag-is-taken");
     }
 
     @Test
-    void should_pass_when_team_username_is_free() {
-        when(projectRetrieveService.retrieveProjectByUsernameOptional(TEAM_USERNAME, WORKSPACE_ID)).thenReturn(Optional.empty());
+    void should_pass_when_project_username_is_free() {
+        when(projectRetrieveService.retrieveProjectByUsernameOptional(PROJECT_USERNAME, WORKSPACE_ID)).thenReturn(Optional.empty());
 
-        projectValidator.validateProjectUsernameIsNotUsedInWorkspace(TEAM_USERNAME, WORKSPACE_ID);
+        projectValidator.validateProjectUsernameIsNotUsedInWorkspace(PROJECT_USERNAME, WORKSPACE_ID);
     }
 
     @Test
-    void should_throw_exception_when_team_username_is_taken() {
-        when(projectRetrieveService.retrieveProjectByUsernameOptional(TEAM_USERNAME, WORKSPACE_ID)).thenReturn(Optional.of(new TeamDto()));
+    void should_throw_exception_when_project_username_is_taken() {
+        when(projectRetrieveService.retrieveProjectByUsernameOptional(PROJECT_USERNAME, WORKSPACE_ID)).thenReturn(Optional.of(new ProjectDto()));
 
-        assertThatThrownBy(() -> projectValidator.validateProjectUsernameIsNotUsedInWorkspace(TEAM_USERNAME, WORKSPACE_ID))
+        assertThatThrownBy(() -> projectValidator.validateProjectUsernameIsNotUsedInWorkspace(PROJECT_USERNAME, WORKSPACE_ID))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("workspace.team.team-username-is-taken");
+                .hasMessage("workspace.project.project-username-is-taken");
     }
 
     @Test
-    void should_pass_when_all_teams_exist_and_are_active_in_workspace() {
-        when(projectRetrieveService.checkAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, TEAM_IDS)).thenReturn(true);
+    void should_pass_when_all_projects_exist_and_are_active_in_workspace() {
+        when(projectRetrieveService.checkAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, PROJECT_IDS)).thenReturn(true);
 
-        projectValidator.validateAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, TEAM_IDS);
+        projectValidator.validateAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, PROJECT_IDS);
     }
 
     @Test
-    void should_throw_exception_when_any_team_is_missing_or_not_active() {
-        when(projectRetrieveService.checkAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, TEAM_IDS)).thenReturn(false);
+    void should_throw_exception_when_any_project_is_missing_or_not_active() {
+        when(projectRetrieveService.checkAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, PROJECT_IDS)).thenReturn(false);
 
-        assertThatThrownBy(() -> projectValidator.validateAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, TEAM_IDS))
+        assertThatThrownBy(() -> projectValidator.validateAllExistsAndActiveWithinSameWorkspace(WORKSPACE_ID, PROJECT_IDS))
                 .isInstanceOf(NotFoundException.class);
     }
 }

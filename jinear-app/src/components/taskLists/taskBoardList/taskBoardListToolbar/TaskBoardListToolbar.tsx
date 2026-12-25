@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import Line from "@/components/line/Line";
-import type {TeamDto} from "@/be/jinear-core";
+import type {ProjectDto} from "@/be/jinear-core";
 import useTranslation from "@/locals/useTranslation";
 import type {
     TaskBoardQuickFilter,
@@ -14,7 +14,7 @@ import TaskBoardQuickFilterBar from "./taskBoardQuickFilterBar/TaskBoardQuickFil
 import styles from "./TaskBoardListToolbar.module.css";
 
 interface TaskBoardListToolbarProps {
-    team: TeamDto;
+    project: ProjectDto;
     viewType: TaskBoardViewType;
     onViewTypeChange: (nextViewType: TaskBoardViewType) => void;
     filter: TaskBoardQuickFilter;
@@ -23,7 +23,7 @@ interface TaskBoardListToolbarProps {
 }
 
 const TaskBoardListToolbar: React.FC<TaskBoardListToolbarProps> = ({
-                                                                       team,
+                                                                       project,
                                                                        viewType,
                                                                        onViewTypeChange,
                                                                        filter,
@@ -71,7 +71,7 @@ const TaskBoardListToolbar: React.FC<TaskBoardListToolbarProps> = ({
                     </Button>
                 </div>
             </div>
-            <TaskBoardQuickFilterBar team={team} filter={filter} onFilterChange={onFilterChange}/>
+            <TaskBoardQuickFilterBar project={project} filter={filter} onFilterChange={onFilterChange}/>
             <Line/>
         </div>
     );

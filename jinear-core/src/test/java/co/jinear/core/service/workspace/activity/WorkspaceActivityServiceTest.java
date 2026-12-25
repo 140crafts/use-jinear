@@ -29,7 +29,7 @@ class WorkspaceActivityServiceTest extends BaseTest {
     void should_save_activity_with_every_field_of_create_vo() {
         WorkspaceActivityCreateVo workspaceActivityCreateVo = WorkspaceActivityCreateVo.builder()
                 .workspaceId("workspace-1")
-                .teamId("team-1")
+                .projectId("project-1")
                 .taskId("task-1")
                 .boardId("board-1")
                 .notebookId("notebook-1")
@@ -49,7 +49,7 @@ class WorkspaceActivityServiceTest extends BaseTest {
         verify(workspaceActivityRepository).save(activityCaptor.capture());
         WorkspaceActivity workspaceActivity = activityCaptor.getValue();
         assertThat(workspaceActivity.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(workspaceActivity.getTeamId()).isEqualTo("team-1");
+        assertThat(workspaceActivity.getProjectId()).isEqualTo("project-1");
         assertThat(workspaceActivity.getTaskId()).isEqualTo("task-1");
         assertThat(workspaceActivity.getBoardId()).isEqualTo("board-1");
         assertThat(workspaceActivity.getNotebookId()).isEqualTo("notebook-1");

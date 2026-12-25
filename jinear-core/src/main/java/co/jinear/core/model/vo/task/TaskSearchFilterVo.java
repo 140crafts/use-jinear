@@ -1,7 +1,7 @@
 package co.jinear.core.model.vo.task;
 
 
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
@@ -23,8 +23,8 @@ public class TaskSearchFilterVo {
     private int page = 0;
     private int size = 250;
     private String workspaceId;
-    private Map<ProjectTaskVisibilityType, List<TeamMemberDto>> teamMemberMap;
-    private List<String> excludingTeamIdList;
+    private Map<ProjectTaskVisibilityType, List<ProjectMemberDto>> projectMemberMap;
+    private List<String> excludingProjectIdList;
     private List<String> topicIds;
     private List<String> ownerIds;
     private List<String> assigneeIds;

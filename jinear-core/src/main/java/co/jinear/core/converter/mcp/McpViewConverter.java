@@ -29,9 +29,9 @@ import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldValueDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
 import co.jinear.core.model.enumtype.task.TaskReminderType;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -61,8 +61,8 @@ import co.jinear.core.model.mcp.view.McpTaskReminderView;
 import co.jinear.core.model.mcp.view.McpNoteEditView;
 import co.jinear.core.model.mcp.view.McpTaskDetailView;
 import co.jinear.core.model.mcp.view.McpTaskView;
-import co.jinear.core.model.mcp.view.McpTeamMemberView;
-import co.jinear.core.model.mcp.view.McpTeamView;
+import co.jinear.core.model.mcp.view.McpProjectMemberView;
+import co.jinear.core.model.mcp.view.McpProjectView;
 import co.jinear.core.model.mcp.view.McpTopicView;
 import co.jinear.core.model.mcp.view.McpWorkflowStatusView;
 import co.jinear.core.model.mcp.view.McpWorkspaceMembershipView;
@@ -113,9 +113,9 @@ public class McpViewConverter {
         return view;
     }
 
-    public McpTeamMemberView teamMember(TeamMemberDto dto) {
-        McpTeamMemberView view = new McpTeamMemberView();
-        view.setTeamId(dto.getTeamId());
+    public McpProjectMemberView projectMember(ProjectMemberDto dto) {
+        McpProjectMemberView view = new McpProjectMemberView();
+        view.setProjectId(dto.getProjectId());
         view.setAccountId(dto.getAccountId());
         view.setRole(name(dto.getRole()));
         if (Objects.nonNull(dto.getAccount())) {
@@ -124,22 +124,22 @@ public class McpViewConverter {
         return view;
     }
 
-    public McpTeamView team(TeamDto dto) {
-        McpTeamView view = new McpTeamView();
-        view.setTeamId(dto.getTeamId());
+    public McpProjectView project(ProjectDto dto) {
+        McpProjectView view = new McpProjectView();
+        view.setProjectId(dto.getProjectId());
         view.setWorkspaceId(dto.getWorkspaceId());
         view.setName(dto.getName());
         view.setUsername(dto.getUsername());
         view.setTag(dto.getTag());
         view.setTaskVisibility(name(dto.getTaskVisibility()));
-        view.setTeamState(name(dto.getTeamState()));
+        view.setProjectState(name(dto.getProjectState()));
         return view;
     }
 
-    public McpWorkflowStatusView workflowStatus(TeamWorkflowStatusDto dto) {
+    public McpWorkflowStatusView workflowStatus(ProjectWorkflowStatusDto dto) {
         McpWorkflowStatusView view = new McpWorkflowStatusView();
-        view.setWorkflowStatusId(dto.getTeamWorkflowStatusId());
-        view.setTeamId(dto.getTeamId());
+        view.setWorkflowStatusId(dto.getProjectWorkflowStatusId());
+        view.setProjectId(dto.getProjectId());
         view.setName(dto.getName());
         view.setStateGroup(name(dto.getWorkflowStateGroup()));
         view.setOrder(dto.getOrder());
@@ -149,7 +149,7 @@ public class McpViewConverter {
     public McpTopicView topic(TopicDto dto) {
         McpTopicView view = new McpTopicView();
         view.setTopicId(dto.getTopicId());
-        view.setTeamId(dto.getTeamId());
+        view.setProjectId(dto.getProjectId());
         view.setName(dto.getName());
         view.setTag(dto.getTag());
         view.setColor(dto.getColor());
@@ -232,7 +232,7 @@ public class McpViewConverter {
         McpBoardView view = new McpBoardView();
         view.setTaskBoardId(dto.getTaskBoardId());
         view.setWorkspaceId(dto.getWorkspaceId());
-        view.setTeamId(dto.getTeamId());
+        view.setProjectId(dto.getProjectId());
         view.setTitle(dto.getTitle());
         view.setState(name(dto.getState()));
         view.setDueDate(instant(dto.getDueDate()));
@@ -435,7 +435,7 @@ public class McpViewConverter {
     private void fillTask(McpTaskView view, TaskDto dto) {
         view.setTaskId(dto.getTaskId());
         view.setWorkspaceId(dto.getWorkspaceId());
-        view.setTeamId(dto.getTeamId());
+        view.setProjectId(dto.getProjectId());
         view.setTitle(dto.getTitle());
         view.setReference(reference(dto));
         view.setUrl(dto.getUrl());
@@ -462,10 +462,10 @@ public class McpViewConverter {
     }
 
     private String reference(TaskDto dto) {
-        if (Objects.isNull(dto.getTeam()) || Objects.isNull(dto.getTeamTagNo())) {
+        if (Objects.isNull(dto.getProject()) || Objects.isNull(dto.getProjectTagNo())) {
             return null;
         }
-        return dto.getTeam().getTag() + "-" + dto.getTeamTagNo();
+        return dto.getProject().getTag() + "-" + dto.getProjectTagNo();
     }
 
     private void fillNoteVersion(McpNoteVersionView view, RichTextVersionDto dto) {

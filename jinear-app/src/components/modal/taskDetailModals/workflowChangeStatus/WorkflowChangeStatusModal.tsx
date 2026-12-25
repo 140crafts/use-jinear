@@ -8,7 +8,7 @@ import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import Modal from "../../modal/Modal";
 import styles from "./WorkflowChangeStatusModal.module.css";
-import TeamWorkflowStatusList from "./teamWorkflowStatusList/TeamWorkflowStatusList";
+import ProjectWorkflowStatusList from "./projectWorkflowStatusList/ProjectWorkflowStatusList";
 
 interface WorkflowChangeStatusModalProps {}
 
@@ -17,7 +17,7 @@ const WorkflowChangeStatusModal: React.FC<WorkflowChangeStatusModalProps> = ({})
   const dispatch = useAppDispatch();
   const visible = useTypedSelector(selectChangeTaskWorkflowStatusModalVisible);
   const task = useTypedSelector(selectChangeTaskWorkflowStatusModalTask);
-  const teamId = task?.teamId;
+  const projectId = task?.projectId;
 
   const close = () => {
     dispatch(closeChangeTaskWorkflowStatusModal());
@@ -32,7 +32,7 @@ const WorkflowChangeStatusModal: React.FC<WorkflowChangeStatusModalProps> = ({})
       requestClose={close}
       width={"small"}
     >
-      {teamId && task && <TeamWorkflowStatusList teamId={teamId} />}
+      {projectId && task && <ProjectWorkflowStatusList projectId={projectId} />}
     </Modal>
   );
 };

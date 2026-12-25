@@ -4,7 +4,7 @@ import useTranslation from "@/locales/useTranslation";
 import {useAppDispatch} from "@/store";
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import cn from "classnames";
-import type {TeamWorkflowStatusDto, WorkspaceDto} from "@/model/be/jinear-core";
+import type {ProjectWorkflowStatusDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {popWorkspaceWideWorkflowStatusPickerModal} from "@/store/slice/modalSlice";
 import {
     queryStateAnyToStringConverter,
@@ -26,8 +26,8 @@ const CalendarWorkflowStatusesList: React.FC<CalendarWorkflowStatusesListProps> 
     const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser) || EMPTY_ARRAY;
     const hasSelection = workflowStatusIdList.length != 0;
 
-    const onPick = (pickedList: TeamWorkflowStatusDto[]) => {
-        const nextList = pickedList?.map((teamWorkflowStatusDto) => teamWorkflowStatusDto.teamWorkflowStatusId);
+    const onPick = (pickedList: ProjectWorkflowStatusDto[]) => {
+        const nextList = pickedList?.map((projectWorkflowStatusDto) => projectWorkflowStatusDto.projectWorkflowStatusId);
         setQueryState("workflowStatusIdList", queryStateAnyToStringConverter(nextList));
     };
 

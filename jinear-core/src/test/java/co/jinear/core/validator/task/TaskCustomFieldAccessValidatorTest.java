@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 class TaskCustomFieldAccessValidatorTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String CALLER = "caller";
 
     @Mock
@@ -42,20 +42,20 @@ class TaskCustomFieldAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_require_team_admin_or_workspace_admin_to_change_definition_of_team_field() {
-        validator.validateCanChangeFieldDefinition(CALLER, WORKSPACE_ID, TEAM_ID);
+    void should_require_project_admin_or_workspace_admin_to_change_definition_of_project_field() {
+        validator.validateCanChangeFieldDefinition(CALLER, WORKSPACE_ID, PROJECT_ID);
 
-        Mockito.verify(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, PROJECT_ID);
         Mockito.verify(workspaceValidator, Mockito.never()).validateHasAdminAccess(CALLER, WORKSPACE_ID);
     }
 
     @Test
     void should_use_scope_of_field_when_changing_definition_with_field_dto() {
-        TaskCustomFieldDto teamField = field(TEAM_ID, false);
+        TaskCustomFieldDto projectField = field(PROJECT_ID, false);
 
-        validator.validateCanChangeFieldDefinition(CALLER, teamField);
+        validator.validateCanChangeFieldDefinition(CALLER, projectField);
 
-        Mockito.verify(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, PROJECT_ID);
     }
 
     @Test
@@ -77,28 +77,28 @@ class TaskCustomFieldAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_require_team_access_to_read_team_field() {
-        TaskCustomFieldDto teamField = field(TEAM_ID, false);
+    void should_require_project_access_to_read_project_field() {
+        TaskCustomFieldDto projectField = field(PROJECT_ID, false);
 
-        validator.validateCanReadField(CALLER, teamField);
+        validator.validateCanReadField(CALLER, projectField);
 
-        Mockito.verify(projectAccessValidator).validateProjectAccess(CALLER, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAccess(CALLER, WORKSPACE_ID, PROJECT_ID);
         Mockito.verifyNoInteractions(workspaceValidator);
     }
 
     @Test
     void should_throw_exception_when_member_adds_option_to_fixed_list() {
-        TaskCustomFieldDto fixedList = field(TEAM_ID, false);
+        TaskCustomFieldDto fixedList = field(PROJECT_ID, false);
 
         assertThatThrownBy(() -> validator.validateCanAddOption(CALLER, fixedList)).isInstanceOf(NoAccessException.class);
     }
 
     @Test
-    void should_accept_team_member_adding_option_to_open_team_field() {
-        TaskCustomFieldDto openList = field(TEAM_ID, true);
+    void should_accept_project_member_adding_option_to_open_project_field() {
+        TaskCustomFieldDto openList = field(PROJECT_ID, true);
 
         assertThatCode(() -> validator.validateCanAddOption(CALLER, openList)).doesNotThrowAnyException();
-        Mockito.verify(projectAccessValidator).validateProjectAccess(CALLER, WORKSPACE_ID, TEAM_ID);
+        Mockito.verify(projectAccessValidator).validateProjectAccess(CALLER, WORKSPACE_ID, PROJECT_ID);
     }
 
     @Test
@@ -110,9 +110,9 @@ class TaskCustomFieldAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_accept_team_admin_adding_option_to_fixed_list() {
-        TaskCustomFieldDto fixedList = field(TEAM_ID, false);
-        when(projectAccessValidator.checkProjectAdminAccess(CALLER, WORKSPACE_ID, TEAM_ID)).thenReturn(true);
+    void should_accept_project_admin_adding_option_to_fixed_list() {
+        TaskCustomFieldDto fixedList = field(PROJECT_ID, false);
+        when(projectAccessValidator.checkProjectAdminAccess(CALLER, WORKSPACE_ID, PROJECT_ID)).thenReturn(true);
 
         assertThatCode(() -> validator.validateCanAddOption(CALLER, fixedList)).doesNotThrowAnyException();
     }
@@ -126,18 +126,18 @@ class TaskCustomFieldAccessValidatorTest extends BaseTest {
     }
 
     @Test
-    void should_throw_exception_when_outsider_adds_option_to_open_team_field() {
-        TaskCustomFieldDto openList = field(TEAM_ID, true);
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(CALLER, WORKSPACE_ID, TEAM_ID);
+    void should_throw_exception_when_outsider_adds_option_to_open_project_field() {
+        TaskCustomFieldDto openList = field(PROJECT_ID, true);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(CALLER, WORKSPACE_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> validator.validateCanAddOption(CALLER, openList)).isInstanceOf(NoAccessException.class);
     }
 
-    private TaskCustomFieldDto field(String teamId, boolean membersCanAddOptions) {
+    private TaskCustomFieldDto field(String projectId, boolean membersCanAddOptions) {
         TaskCustomFieldDto field = new TaskCustomFieldDto();
         field.setTaskCustomFieldId("field-1");
         field.setWorkspaceId(WORKSPACE_ID);
-        field.setTeamId(teamId);
+        field.setProjectId(projectId);
         field.setMembersCanAddOptions(membersCanAddOptions);
         return field;
     }

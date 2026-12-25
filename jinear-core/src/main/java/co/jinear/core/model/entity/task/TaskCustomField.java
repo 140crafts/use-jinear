@@ -26,7 +26,7 @@ public class TaskCustomField extends BaseEntity {
     private String workspaceId;
 
     @Column(name = "project_id")
-    private String teamId;
+    private String projectId;
 
     @Column(name = "name")
     private String name;

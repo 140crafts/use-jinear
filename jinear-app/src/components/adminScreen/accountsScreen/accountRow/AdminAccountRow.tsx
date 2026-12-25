@@ -4,7 +4,7 @@ import {useAdminUpdateAccountEmailMutation, useAdminUpdateAccountPasswordMutatio
 import {
     changeLoadingModalVisibility,
     closeBasicTextInputModal,
-    popAdminAccountTeamsModal,
+    popAdminAccountProjectsModal,
     popAdminAccountWorkspacesModal,
     popBasicTextInputModal
 } from "@/store/slice/modalSlice";
@@ -90,8 +90,8 @@ const AdminAccountRow: React.FC<AdminAccountRowProps> = ({account}) => {
         dispatch(popAdminAccountWorkspacesModal({visible: true, account}));
     };
 
-    const popTeamsModal = () => {
-        dispatch(popAdminAccountTeamsModal({visible: true, account}));
+    const popProjectsModal = () => {
+        dispatch(popAdminAccountProjectsModal({visible: true, account}));
     };
 
     return (
@@ -113,8 +113,8 @@ const AdminAccountRow: React.FC<AdminAccountRowProps> = ({account}) => {
                         {t("adminAccountRowWorkspaces")}
                     </Button>
                     <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled}
-                            onClick={popTeamsModal}>
-                        {t("adminAccountRowTeams")}
+                            onClick={popProjectsModal}>
+                        {t("adminAccountRowProjects")}
                     </Button>
                 </div>
             </td>

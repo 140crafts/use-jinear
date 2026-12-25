@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 class ListTaskBoardsToolTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private TaskBoardListingManager taskBoardListingManager;
@@ -55,19 +55,19 @@ class ListTaskBoardsToolTest extends BaseTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void should_list_the_requested_page_of_team_boards() {
+    void should_list_the_requested_page_of_project_boards() {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         taskBoardDto.setTaskBoardId("board-1");
-        taskBoardDto.setTeamId(TEAM_ID);
+        taskBoardDto.setProjectId(PROJECT_ID);
         taskBoardDto.setTitle("Sprint 14");
         taskBoardDto.setState(TaskBoardStateType.CLOSED);
         PageImpl<TaskBoardDto> taskBoardPage = new PageImpl<>(List.of(taskBoardDto), PageRequest.of(2, 20), 41);
         TaskBoardListingPaginatedResponse response = new TaskBoardListingPaginatedResponse();
         response.setTaskListDetailedDtoPageDto(new PageDto<>(taskBoardPage));
-        when(taskBoardListingManager.retrieveAllByProject(WORKSPACE_ID, TEAM_ID, 2)).thenReturn(response);
+        when(taskBoardListingManager.retrieveAllByProject(WORKSPACE_ID, PROJECT_ID, 2)).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1","page":2}
+                {"workspaceId":"workspace-1","projectId":"project-1","page":2}
                 """);
 
         McpToolResult result = listTaskBoardsTool.call(context, arguments);
@@ -85,7 +85,7 @@ class ListTaskBoardsToolTest extends BaseTest {
     void should_throw_mcp_tool_exception_when_page_is_negative() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1","page":-1}
+                {"workspaceId":"workspace-1","projectId":"project-1","page":-1}
                 """);
 
         assertThatThrownBy(() -> listTaskBoardsTool.call(context, arguments))
@@ -96,7 +96,7 @@ class ListTaskBoardsToolTest extends BaseTest {
     }
 
     @Test
-    void should_throw_mcp_tool_exception_when_team_id_is_missing() {
+    void should_throw_mcp_tool_exception_when_project_id_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"workspace-1"}
@@ -105,7 +105,7 @@ class ListTaskBoardsToolTest extends BaseTest {
         assertThatThrownBy(() -> listTaskBoardsTool.call(context, arguments))
                 .isInstanceOfSatisfying(McpToolException.class, exception -> {
                     assertThat(exception.getMessage()).isEqualTo("mcp.error.argument.constraint");
-                    assertThat(exception.getArguments()[0]).isEqualTo("teamId");
+                    assertThat(exception.getArguments()[0]).isEqualTo("projectId");
                 });
 
         verifyNoInteractions(taskBoardListingManager);

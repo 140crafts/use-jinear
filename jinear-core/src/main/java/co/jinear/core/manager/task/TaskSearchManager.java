@@ -2,9 +2,9 @@ package co.jinear.core.manager.task;
 
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.PageDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.task.TaskSearchRequest;
@@ -40,31 +40,31 @@ public class TaskSearchManager {
 
     public TaskSearchResponse searchTask(TaskSearchRequest taskSearchRequest, int page) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        List<TeamMemberDto> teamMemberDtos = validateAccess(currentAccountId, taskSearchRequest);
+        List<ProjectMemberDto> projectMemberDtos = validateAccess(currentAccountId, taskSearchRequest);
         log.info("Search task has begun. accountId: {}", currentAccountId);
-        Page<TaskDto> taskDtoPage = searchTasks(taskSearchRequest, teamMemberDtos, currentAccountId, page);
-        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, teamMemberDtos, taskDtoPage);
+        Page<TaskDto> taskDtoPage = searchTasks(taskSearchRequest, projectMemberDtos, currentAccountId, page);
+        return mapResponseWithRelationsHiddenFromAccountMasked(currentAccountId, projectMemberDtos, taskDtoPage);
     }
 
-    private Page<TaskDto> searchTasks(TaskSearchRequest taskSearchRequest, List<TeamMemberDto> teamMemberDtos, String currentAccountId, int page) {
-        List<String> visibleToAllTeamIds = new ArrayList<>();
-        List<String> ownerAndAssigneeTeamIds = new ArrayList<>();
+    private Page<TaskDto> searchTasks(TaskSearchRequest taskSearchRequest, List<ProjectMemberDto> projectMemberDtos, String currentAccountId, int page) {
+        List<String> visibleToAllProjectIds = new ArrayList<>();
+        List<String> ownerAndAssigneeProjectIds = new ArrayList<>();
 
-        teamMemberDtos.forEach(teamMemberDto -> {
-            TeamDto teamDto = teamMemberDto.getTeam();
-            String teamId = teamDto.getTeamId();
-            if (ProjectMemberRoleType.ADMIN.equals(teamMemberDto.getRole()) || ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(teamDto.getTaskVisibility())) {
-                visibleToAllTeamIds.add(teamId);
+        projectMemberDtos.forEach(projectMemberDto -> {
+            ProjectDto projectDto = projectMemberDto.getProject();
+            String projectId = projectDto.getProjectId();
+            if (ProjectMemberRoleType.ADMIN.equals(projectMemberDto.getRole()) || ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(projectDto.getTaskVisibility())) {
+                visibleToAllProjectIds.add(projectId);
             } else {
-                ownerAndAssigneeTeamIds.add(teamId);
+                ownerAndAssigneeProjectIds.add(projectId);
             }
         });
 
-        TaskFtsSearchVo taskFtsSearchVo = mapVo(taskSearchRequest, visibleToAllTeamIds, ownerAndAssigneeTeamIds, currentAccountId, page);
+        TaskFtsSearchVo taskFtsSearchVo = mapVo(taskSearchRequest, visibleToAllProjectIds, ownerAndAssigneeProjectIds, currentAccountId, page);
         return taskSearchService.search(taskFtsSearchVo);
     }
 
-    private List<TeamMemberDto> validateAccess(String currentAccountId, TaskSearchRequest taskSearchRequest) {
+    private List<ProjectMemberDto> validateAccess(String currentAccountId, TaskSearchRequest taskSearchRequest) {
         workspaceValidator.validateHasAccess(currentAccountId, taskSearchRequest.getWorkspaceId());
         validateProjectIdListHasNoBlankElement(taskSearchRequest);
         return retrieveMemberships(taskSearchRequest, currentAccountId);
@@ -72,38 +72,38 @@ public class TaskSearchManager {
 
     private void validateProjectIdListHasNoBlankElement(TaskSearchRequest taskSearchRequest) {
         Optional.of(taskSearchRequest)
-                .map(TaskSearchRequest::getTeamIdList)
+                .map(TaskSearchRequest::getProjectIdList)
                 .map(Collection::stream)
-                .filter(teamIdStream -> teamIdStream.anyMatch(StringUtils::isBlank))
-                .ifPresent(teamIdStream -> {
+                .filter(projectIdStream -> projectIdStream.anyMatch(StringUtils::isBlank))
+                .ifPresent(projectIdStream -> {
                     throw new NotValidException();
                 });
     }
 
-    private List<TeamMemberDto> retrieveMemberships(TaskSearchRequest taskSearchRequest, String currentAccount) {
+    private List<ProjectMemberDto> retrieveMemberships(TaskSearchRequest taskSearchRequest, String currentAccount) {
         String workspaceId = taskSearchRequest.getWorkspaceId();
         return Optional.of(taskSearchRequest)
-                .map(TaskSearchRequest::getTeamIdList)
-                .filter(teamIds -> !teamIds.isEmpty())
-                .map(teamIds -> projectMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, teamIds))
+                .map(TaskSearchRequest::getProjectIdList)
+                .filter(projectIds -> !projectIds.isEmpty())
+                .map(projectIds -> projectMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, projectIds))
                 .orElseGet(() -> projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccount, workspaceId));
 
     }
 
-    private TaskFtsSearchVo mapVo(TaskSearchRequest taskSearchRequest, List<String> visibleToAllTeamIds, List<String> ownerAndAssigneeTeamIds, String currentAccountId, int page) {
+    private TaskFtsSearchVo mapVo(TaskSearchRequest taskSearchRequest, List<String> visibleToAllProjectIds, List<String> ownerAndAssigneeProjectIds, String currentAccountId, int page) {
         TaskFtsSearchVo taskFtsSearchVo = new TaskFtsSearchVo();
         taskFtsSearchVo.setQuery(taskSearchRequest.getQuery());
         taskFtsSearchVo.setWorkspaceId(taskSearchRequest.getWorkspaceId());
-        taskFtsSearchVo.setVisibleToAllTeamIds(visibleToAllTeamIds);
-        taskFtsSearchVo.setOwnerOrAssigneeTeamIds(ownerAndAssigneeTeamIds);
+        taskFtsSearchVo.setVisibleToAllProjectIds(visibleToAllProjectIds);
+        taskFtsSearchVo.setOwnerOrAssigneeProjectIds(ownerAndAssigneeProjectIds);
         taskFtsSearchVo.setAssignedTo(currentAccountId);
         taskFtsSearchVo.setOwnerId(currentAccountId);
         taskFtsSearchVo.setPage(page);
         return taskFtsSearchVo;
     }
 
-    private TaskSearchResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<TaskDto> taskDtoPage) {
-        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, teamMembershipsOfAccount, taskDtoPage.getContent());
+    private TaskSearchResponse mapResponseWithRelationsHiddenFromAccountMasked(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, Page<TaskDto> taskDtoPage) {
+        List<TaskDto> tasksWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(accountId, projectMembershipsOfAccount, taskDtoPage.getContent());
         Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = new PageImpl<>(tasksWithHiddenRelationsMasked, taskDtoPage.getPageable(), taskDtoPage.getTotalElements());
         PageDto<TaskDto> data = new PageDto<>(taskDtoPageWithHiddenRelationsMasked);
         TaskSearchResponse response = new TaskSearchResponse();

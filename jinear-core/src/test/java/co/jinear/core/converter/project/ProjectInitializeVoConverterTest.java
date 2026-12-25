@@ -6,7 +6,7 @@ import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectVisibilityType;
-import co.jinear.core.model.request.team.TeamInitializeRequest;
+import co.jinear.core.model.request.project.ProjectInitializeRequest;
 import co.jinear.core.model.vo.project.ProjectInitializeVo;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -25,7 +25,7 @@ class ProjectInitializeVoConverterTest extends BaseTest {
 
     @Test
     void should_map() {
-        TeamInitializeRequest request = new TeamInitializeRequest();
+        ProjectInitializeRequest request = new ProjectInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
         request.setName(NAME);
         request.setUsername(USERNAME);
@@ -46,12 +46,12 @@ class ProjectInitializeVoConverterTest extends BaseTest {
         assertThat(result.getJoinMethod()).isEqualTo(ProjectJoinMethodType.ON_DEMAND);
         assertThat(result.getTaskVisibility()).isEqualTo(ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         assertThat(result.getLocale()).isEqualTo(LocaleType.TR);
-        assertThat(result.getTeamState()).isEqualTo(ProjectStateType.ACTIVE);
+        assertThat(result.getProjectState()).isEqualTo(ProjectStateType.ACTIVE);
     }
 
     @Test
     void should_map_request_defaults() {
-        TeamInitializeRequest request = new TeamInitializeRequest();
+        ProjectInitializeRequest request = new ProjectInitializeRequest();
 
         ProjectInitializeVo result = converter.map(request, CURRENT_ACCOUNT_ID);
 

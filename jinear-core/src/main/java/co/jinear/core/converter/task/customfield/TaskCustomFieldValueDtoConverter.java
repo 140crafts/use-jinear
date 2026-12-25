@@ -77,7 +77,7 @@ public interface TaskCustomFieldValueDtoConverter {
     }
 
     private boolean isProjectOwnField(TaskCustomField taskCustomField) {
-        return Objects.nonNull(taskCustomField.getTeamId());
+        return Objects.nonNull(taskCustomField.getProjectId());
     }
 
     private boolean isActiveFieldWithKnownType(TaskCustomField taskCustomField) {

@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/task_custom_field_repository_revert.sql")
 class TaskCustomFieldOptionRepositoryTest extends BaseJpaTest {
 
-    private static final String FIELD_ID = "jpa-cfr-team-priority";
+    private static final String FIELD_ID = "jpa-cfr-project-priority";
 
     @Autowired
     private TaskCustomFieldOptionRepository taskCustomFieldOptionRepository;
@@ -49,7 +49,7 @@ class TaskCustomFieldOptionRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_retrieve_active_options_of_many_fields() {
-        List<TaskCustomFieldOption> options = taskCustomFieldOptionRepository.findAllByTaskCustomFieldIdInAndPassiveIdIsNullOrderByOrderAsc(List.of(FIELD_ID, "jpa-cfr-other-team-field"));
+        List<TaskCustomFieldOption> options = taskCustomFieldOptionRepository.findAllByTaskCustomFieldIdInAndPassiveIdIsNullOrderByOrderAsc(List.of(FIELD_ID, "jpa-cfr-other-project-field"));
 
         assertThat(options)
                 .extracting(TaskCustomFieldOption::getTaskCustomFieldOptionId)
@@ -66,7 +66,7 @@ class TaskCustomFieldOptionRepositoryTest extends BaseJpaTest {
     @Test
     void should_retrieve_last_active_option_of_field() {
         Optional<TaskCustomFieldOption> last = taskCustomFieldOptionRepository.findFirstByTaskCustomFieldIdAndPassiveIdIsNullOrderByOrderDesc(FIELD_ID);
-        Optional<TaskCustomFieldOption> noOptions = taskCustomFieldOptionRepository.findFirstByTaskCustomFieldIdAndPassiveIdIsNullOrderByOrderDesc("jpa-cfr-team-reviewers");
+        Optional<TaskCustomFieldOption> noOptions = taskCustomFieldOptionRepository.findFirstByTaskCustomFieldIdAndPassiveIdIsNullOrderByOrderDesc("jpa-cfr-project-reviewers");
 
         assertThat(last).map(TaskCustomFieldOption::getTaskCustomFieldOptionId).contains("jpa-cfr-option-low");
         assertThat(noOptions).isEmpty();
@@ -82,7 +82,7 @@ class TaskCustomFieldOptionRepositoryTest extends BaseJpaTest {
     @Test
     void should_find_ids_with_label_ignoring_case_inside_the_field_only() {
         List<String> upperCase = taskCustomFieldOptionRepository.findAllActiveIdsWithLabelIgnoringCase(FIELD_ID, "HIGH");
-        List<String> otherField = taskCustomFieldOptionRepository.findAllActiveIdsWithLabelIgnoringCase("jpa-cfr-other-team-field", "high");
+        List<String> otherField = taskCustomFieldOptionRepository.findAllActiveIdsWithLabelIgnoringCase("jpa-cfr-other-project-field", "high");
         List<String> deletedLabel = taskCustomFieldOptionRepository.findAllActiveIdsWithLabelIgnoringCase(FIELD_ID, "old");
 
         assertThat(upperCase).containsExactly("jpa-cfr-option-high");

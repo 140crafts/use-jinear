@@ -35,7 +35,7 @@ class NotificationEventListingManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private SessionInfoService sessionInfoService;
@@ -104,30 +104,30 @@ class NotificationEventListingManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_team_notifications_after_team_access_check_then_mark_them_as_read() {
+    void should_retrieve_project_notifications_after_project_access_check_then_mark_them_as_read() {
         NotificationEventDto eventDto = new NotificationEventDto();
         when(notificationEventListingService.retrieveProjectNotificationEvents(any(ProjectNotificationEventListingVo.class))).thenReturn(new PageImpl<>(List.of(eventDto)));
 
-        NotificationEventListingResponse response = notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, TEAM_ID, 1);
+        NotificationEventListingResponse response = notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, PROJECT_ID, 1);
 
         ArgumentCaptor<ProjectNotificationEventListingVo> captor = ArgumentCaptor.forClass(ProjectNotificationEventListingVo.class);
         InOrder inOrder = inOrder(projectAccessValidator, notificationEventListingService, notificationEventOperationService);
-        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
         inOrder.verify(notificationEventListingService).retrieveProjectNotificationEvents(captor.capture());
-        inOrder.verify(notificationEventOperationService).updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        inOrder.verify(notificationEventOperationService).updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
         inOrder.verifyNoMoreInteractions();
         assertThat(captor.getValue().getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(captor.getValue().getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(captor.getValue().getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(captor.getValue().getCurrentAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(captor.getValue().getPage()).isEqualTo(1);
         assertThat(response.getEventDtoPage().getContent()).containsExactly(eventDto);
     }
 
     @Test
-    void should_not_retrieve_team_notifications_when_account_has_no_team_access() {
-        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, TEAM_ID);
+    void should_not_retrieve_project_notifications_when_account_has_no_project_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, TEAM_ID, 0))
+        assertThatThrownBy(() -> notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, PROJECT_ID, 0))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(notificationEventListingService, notificationEventOperationService);

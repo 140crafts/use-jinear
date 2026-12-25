@@ -40,9 +40,9 @@ public class NotificationEventListingService {
     public Page<NotificationEventDto> retrieveProjectNotificationEvents(ProjectNotificationEventListingVo projectNotificationEventListingVo) {
         log.info("Retrieve project notification events has started. projectNotificationEventListingVo: {}", projectNotificationEventListingVo);
         return notificationEventRepository
-                .findAllByWorkspaceIdAndTeamIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(
+                .findAllByWorkspaceIdAndProjectIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(
                         projectNotificationEventListingVo.getWorkspaceId(),
-                        projectNotificationEventListingVo.getTeamId(),
+                        projectNotificationEventListingVo.getProjectId(),
                         projectNotificationEventListingVo.getCurrentAccountId(),
                         List.of(MESSAGING_NEW_MESSAGE_THREAD, MESSAGING_NEW_MESSAGE_CONVERSATION),
                         PageRequest.of(projectNotificationEventListingVo.getPage(), PAGE_SIZE))

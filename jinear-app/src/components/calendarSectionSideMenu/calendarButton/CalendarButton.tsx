@@ -1,5 +1,5 @@
 import Button, { ButtonVariants } from "@/components/button";
-import type { CalendarDto, TeamDto, WorkspaceDto } from "@/model/be/jinear-core";
+import type { CalendarDto, ProjectDto, WorkspaceDto } from "@/model/be/jinear-core";
 import { selectCurrentAccountsWorkspaceRoleIsAdminOrOwnerWithPlainWorkspaceDto } from "@/store/slice/accountSlice";
 import { useTypedSelector } from "@/store";
 import { shortenStringIfMoreThanMaxLength } from "@/util/textUtil";
@@ -13,27 +13,27 @@ import {useLocation} from "react-router-dom";
 interface CalendarButtonProps {
   workspace: WorkspaceDto;
   calendar?: CalendarDto;
-  team?: TeamDto;
+  project?: ProjectDto;
 }
 
-const CalendarButton: React.FC<CalendarButtonProps> = ({ workspace, calendar, team }) => {
+const CalendarButton: React.FC<CalendarButtonProps> = ({ workspace, calendar, project }) => {
   const { t } = useTranslation();
   const isAdmin = useTypedSelector(selectCurrentAccountsWorkspaceRoleIsAdminOrOwnerWithPlainWorkspaceDto(workspace));
 
   const {pathname} = useLocation();
 
-  const calendarName = calendar ? calendar.name : team ? team.name : "";
+  const calendarName = calendar ? calendar.name : project ? project.name : "";
 
   const membersPath = calendar
     ? `/${workspace?.username}/calendar/${calendar.calendarId}/members`
-    : team
-    ? `/${workspace?.username}/tasks/${team.username}/members`
+    : project
+    ? `/${workspace?.username}/tasks/${project.username}/members`
     : undefined;
 
   const settingsPath = calendar
     ? `/${workspace?.username}/calendar/${calendar.calendarId}/settings`
-    : team
-    ? `/${workspace?.username}/tasks/${team.username}/settings`
+    : project
+    ? `/${workspace?.username}/tasks/${project.username}/settings`
     : undefined;
 
   return (

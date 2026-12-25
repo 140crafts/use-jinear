@@ -22,17 +22,17 @@ public class TaskAnalyticsManager {
     private final WorkspaceValidator workspaceValidator;
     private final ProjectAccessValidator projectAccessValidator;
 
-    public TaskNumbersResponse retrieveTaskNumbers(String workspaceId, String teamId) {
+    public TaskNumbersResponse retrieveTaskNumbers(String workspaceId, String projectId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        log.info("Retrieve task numbers has started. workspaceId: {}, teamId: {}", workspaceId, teamId);
-        validateAccess(workspaceId, teamId, currentAccountId);
-        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(workspaceId,teamId, ZonedDateTime.now());
+        log.info("Retrieve task numbers has started. workspaceId: {}, projectId: {}", workspaceId, projectId);
+        validateAccess(workspaceId, projectId, currentAccountId);
+        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(workspaceId,projectId, ZonedDateTime.now());
         return mapResponse(taskAnalyticNumbersDto);
     }
 
-    private void validateAccess(String workspaceId, String teamId, String currentAccountId) {
+    private void validateAccess(String workspaceId, String projectId, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
-        projectAccessValidator.validateProjectAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectId);
     }
 
     private TaskNumbersResponse mapResponse(TaskAnalyticNumbersDto taskAnalyticNumbersDto) {

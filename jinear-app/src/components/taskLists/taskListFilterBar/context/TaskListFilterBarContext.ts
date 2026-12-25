@@ -1,16 +1,16 @@
-import type {TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
+import type {ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {createContext, useContext} from "react";
 
 interface ITaskListFilterBarContext {
     workspace?: WorkspaceDto;
-    team?: TeamDto;
-    listsTasksOfMultipleTeams?: boolean;
+    project?: ProjectDto;
+    listsTasksOfMultipleProjects?: boolean;
 }
 
 const TaskListFilterBarContext = createContext<ITaskListFilterBarContext>({
     workspace: undefined,
-    team: undefined,
-    listsTasksOfMultipleTeams: false,
+    project: undefined,
+    listsTasksOfMultipleProjects: false,
 });
 
 export default TaskListFilterBarContext;
@@ -20,12 +20,12 @@ export function useWorkspace() {
     return ctx.workspace;
 }
 
-export function useTeam() {
+export function useProject() {
     const ctx = useContext(TaskListFilterBarContext);
-    return ctx.team;
+    return ctx.project;
 }
 
-export function useListsTasksOfMultipleTeams() {
+export function useListsTasksOfMultipleProjects() {
     const ctx = useContext(TaskListFilterBarContext);
-    return ctx.listsTasksOfMultipleTeams == true;
+    return ctx.listsTasksOfMultipleProjects == true;
 }
