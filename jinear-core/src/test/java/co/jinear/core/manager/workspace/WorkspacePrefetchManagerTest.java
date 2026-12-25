@@ -308,7 +308,7 @@ class WorkspacePrefetchManagerTest extends BaseTest {
         when(workspacePrefetchRequestConverter.mapAssignedTaskFilter(WORKSPACE_ID, ACCOUNT_ID)).thenReturn(assignedTaskFilterRequest);
         when(taskListingManager.filterTasks(assignedTaskFilterRequest)).thenReturn(assignedTasks);
         when(topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(WORKSPACE_ID)).thenReturn(topicsOfAccountActiveTeamsGroupedByTeamId);
-        when(notificationEventListingManager.retrieveNotifications(WORKSPACE_ID, 0)).thenReturn(notifications);
+        when(notificationEventListingManager.retrieveNotificationsWithoutMarkingAsRead(WORKSPACE_ID, 0)).thenReturn(notifications);
         when(notificationEventListingManager.retrieveUnreadNotificationCount(WORKSPACE_ID)).thenReturn(unreadNotificationCount);
         when(calendarMemberManager.retrieveMemberCalendars(WORKSPACE_ID)).thenReturn(calendarMemberships);
         when(workspaceMediaManager.retrieveLimits(WORKSPACE_ID)).thenReturn(workspaceMediaLimits);

@@ -126,7 +126,7 @@ public class WorkspacePrefetchManager {
     }
 
     private void populateNotifications(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
-        NotificationEventListingResponse notifications = notificationEventListingManager.retrieveNotifications(workspaceId, 0);
+        NotificationEventListingResponse notifications = notificationEventListingManager.retrieveNotificationsWithoutMarkingAsRead(workspaceId, 0);
         RetrieveUnreadNotificationEventCountResponse unreadNotificationCount = notificationEventListingManager.retrieveUnreadNotificationCount(workspaceId);
         workspacePrefetchDto.setNotifications(notifications);
         workspacePrefetchDto.setUnreadNotificationCount(unreadNotificationCount);

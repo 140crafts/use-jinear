@@ -30,11 +30,17 @@ public class NotificationEventListingManager {
 
     public NotificationEventListingResponse retrieveNotifications(String workspaceId, int page) {
         String currentAccountId = sessionInfoService.currentAccountId();
+        NotificationEventListingResponse notificationEventListingResponse = retrieveNotificationsWithoutMarkingAsRead(workspaceId, page);
+        notificationEventOperationService.updateAllAsRead(currentAccountId, workspaceId);
+        return notificationEventListingResponse;
+    }
+
+    public NotificationEventListingResponse retrieveNotificationsWithoutMarkingAsRead(String workspaceId, int page) {
+        String currentAccountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         log.info("Retrieve notifications has started. accountId: {}, workspaceId: {}, page: {}", currentAccountId, workspaceId, page);
         NotificationEventListingVo notificationEventListingVo = mapVo(workspaceId, currentAccountId, page);
         Page<NotificationEventDto> eventDtoPage = notificationEventListingService.retrieveNotificationEvents(notificationEventListingVo);
-        notificationEventOperationService.updateAllAsRead(currentAccountId, workspaceId);
         return mapUnreadCountResponse(eventDtoPage);
     }
 

@@ -82,6 +82,18 @@ class NotificationEventListingManagerTest extends BaseTest {
     }
 
     @Test
+    void should_retrieve_notifications_without_marking_them_as_read() {
+        NotificationEventDto eventDto = new NotificationEventDto();
+        when(notificationEventListingService.retrieveNotificationEvents(any(NotificationEventListingVo.class))).thenReturn(new PageImpl<>(List.of(eventDto)));
+
+        NotificationEventListingResponse response = notificationEventListingManager.retrieveNotificationsWithoutMarkingAsRead(WORKSPACE_ID, 0);
+
+        assertThat(response.getEventDtoPage().getContent()).containsExactly(eventDto);
+        verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+        verifyNoInteractions(notificationEventOperationService);
+    }
+
+    @Test
     void should_not_retrieve_notifications_when_account_is_not_in_workspace() {
         doThrow(new NoAccessException()).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 

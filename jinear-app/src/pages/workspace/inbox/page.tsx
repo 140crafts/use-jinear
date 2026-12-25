@@ -27,7 +27,11 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
         fulfilledTimeStamp: workspaceNotificationsFulfilledTimeStamp,
         isLoading: isWorkspaceNotificationsLoading,
         isFetching: isWorkspaceNotificationsFetching,
-    } = useRetrieveNotificationsQuery({workspaceId: workspace?.workspaceId || "", page}, {skip: workspace == null});
+    } = useRetrieveNotificationsQuery(
+        {workspaceId: workspace?.workspaceId || "", page},
+        // The fetch marks the notifications as read, so prefetched data must not replace it.
+        {skip: workspace == null, refetchOnMountOrArgChange: true}
+    );
     // Args only change by page here, so keeping the previous page visible while the next loads is safe.
     const workspaceNotificationsResponse = currentWorkspaceNotificationsResponse ?? retainedWorkspaceNotificationsResponse;
 
