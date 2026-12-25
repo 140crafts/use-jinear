@@ -2,7 +2,8 @@ import {join} from "node:path";
 import type {DemoBrowser} from "../browser/demoBrowser";
 import {demoPathsOf} from "../browser/demoPaths";
 import type {Point} from "../record/performer";
-import {recordScene, type RecordedScene} from "../record/recordScene";
+import {recordScene} from "../record/recordScene";
+import type {RecordedScene} from "../record/videoEncoding";
 import type {ScreenArea} from "../record/screenRecorder";
 import {
     boxOf,

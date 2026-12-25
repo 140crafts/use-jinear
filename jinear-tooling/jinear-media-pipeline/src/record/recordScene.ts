@@ -4,14 +4,9 @@ import type {Page} from "playwright";
 import {packageFile} from "../pipelineEnvironment";
 import {createPerformer, type Performer, type Point} from "./performer";
 import {type ScreenArea, type ScreenRecording, startScreenRecording} from "./screenRecorder";
-import {durationSecondsOf, encodeMasterVideo} from "./videoEncoding";
+import {durationSecondsOf, encodeMasterVideo, type RecordedScene} from "./videoEncoding";
 
 export const RECORDING_PLAYBACK_RATE = 0.2;
-
-export interface RecordedScene {
-    masterFile: string;
-    durationSeconds: number;
-}
 
 export const recordingFolderOf = (sceneName: string) => packageFile(`out/recordings/${sceneName}`);
 

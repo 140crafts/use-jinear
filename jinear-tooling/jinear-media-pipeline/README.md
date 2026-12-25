@@ -30,12 +30,13 @@ Each command reads `.env`. Add a profile name to read `.env.<profile>` instead, 
 | `yarn capture`          | Takes the product screenshots.                                        | `out/site-assets/images/`    |
 | `yarn clips`            | Records the short looping clips for the site.                         | `out/site-assets/videos/`    |
 | `yarn appearance-clips` | Makes the square close-up clips of themes, fonts and mouse pointers.  | `out/site-assets/videos/`    |
+| `yarn blog-clips`       | Records the clips of a release post, also with a phone or a second person. | `out/blog/`             |
 | `yarn tutorials`        | Records and renders the tutorial videos.                              | `out/tutorials/`             |
 | `yarn tour`             | Records the steps of the tour that explains how Jinear is organized.  | `out/tour/`                  |
 | `yarn mcp-call`         | Calls one MCP tool as the demo owner, for the MCP chat demo.          | `out/mcp-calls.<profile>.jsonl` |
 | `yarn mcp-capture`      | Takes a wide and a phone screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
 
-`capture`, `clips`, `appearance-clips`, `tutorials` and `tour` accept `--only` with a list of names, for example
+`capture`, `clips`, `blog-clips`, `appearance-clips`, `tutorials` and `tour` accept `--only` with a list of names, for example
 `yarn clips --only search,board-drag`. `yarn tutorials --render-only` renders the videos again
 from the last recordings, without the browser. Use it after a change in `src/video/`.
 
@@ -115,6 +116,20 @@ screenshots.
 The browser records in slow motion (CSS animations at 0.2 speed), and the video is assembled
 at normal speed. This gives smooth 30 fps video at 2x on a normal computer. A clip puts the
 workspace back as it was before and after the recording.
+
+## Clips for a release post
+
+`src/blog/blogClips.ts` lists the clips. A clip has one or more scenes. Each scene has its own
+person and device (`computer` or `phone`), and the scenes fade into each other. For each name,
+`blog-clips` writes `<name>.mp4`, `<name>.webm` and `<name>-poster.png` at 1920 x 1200.
+
+`yarn blog-clips --check` plays each scene at normal speed and records nothing. When a scene does
+not work any more, the command keeps a screenshot in `out/blog-check/`.
+
+The `assistant-label` and `sessions` clips connect an MCP client with the name Claude. The
+`assistant-label` clip creates its task and comment with this client, and cancels the task after
+the recording. The `sessions` clip ends the other browser sessions of the demo owner, so do not
+run it at the same time as another command that uses the owner.
 
 ## Appearance clips
 

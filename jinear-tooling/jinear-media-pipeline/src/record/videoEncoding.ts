@@ -50,6 +50,38 @@ const loopFilterOf = (width: number, durationSeconds: number, crossfadeSeconds: 
         + `[clip][firstFrame]xfade=transition=fade:duration=${crossfadeSeconds}:offset=${fadeStartSeconds},format=yuv420p[looped]`;
 };
 
+export interface RecordedScene {
+    masterFile: string;
+    durationSeconds: number;
+}
+
+const SCENE_BACKGROUND_COLOR = "0xE9E9EC";
+
+const sceneOnCanvasFilterOf = (index: number, width: number, height: number) =>
+    `[${index}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease:flags=lanczos,`
+        + `pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=${SCENE_BACKGROUND_COLOR},setsar=1,fps=${OUTPUT_FRAMES_PER_SECOND},format=yuv420p[scene${index}]`;
+
+export const joinVideoScenes = async (scenes: RecordedScene[], outputFile: string, width: number, height: number, crossfadeSeconds: number): Promise<RecordedScene> => {
+    const scaledScenes = scenes.map((_, index) => sceneOnCanvasFilterOf(index, width, height));
+    let joinedSeconds = scenes[0].durationSeconds;
+    let joinedLabel = "[scene0]";
+    const fades = scenes.slice(1).map((scene, index) => {
+        const fadedLabel = `[joined${index + 1}]`;
+        const fade = `${joinedLabel}[scene${index + 1}]xfade=transition=fade:duration=${crossfadeSeconds}:offset=${(joinedSeconds - crossfadeSeconds).toFixed(3)}${fadedLabel}`;
+        joinedSeconds += scene.durationSeconds - crossfadeSeconds;
+        joinedLabel = fadedLabel;
+        return fade;
+    });
+    await mkdir(dirname(outputFile), {recursive: true});
+    await runFfmpeg([
+        ...scenes.flatMap((scene) => ["-i", scene.masterFile]),
+        "-filter_complex", [...scaledScenes, ...fades].join(";"), "-map", joinedLabel, "-an",
+        "-c:v", "libx264", "-preset", "slow", "-crf", String(MASTER_CRF), "-movflags", "+faststart",
+        outputFile
+    ]);
+    return {masterFile: outputFile, durationSeconds: joinedSeconds};
+};
+
 export interface LoopingClipFiles {
     mp4File: string;
     webmFile: string;
