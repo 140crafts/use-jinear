@@ -3,12 +3,8 @@ import type {
     AppIconEnumType,
     CalendarEventDto,
     IntegrationProvider,
-    MilestoneDto,
     NotebookDto,
     NoteTagDto,
-    ProjectDto,
-    ProjectPriorityType,
-    ProjectStateType,
     TaskBoardDto,
     TaskCustomFieldOptionDto,
     TaskDto,
@@ -304,40 +300,12 @@ export interface NewConversationModalState extends ModalState {
     workspaceName?: string;
 }
 
-export interface NewProjectModalState extends ModalState {
-    workspace?: WorkspaceDto;
-}
-
 export interface TeamPickerModalV2State extends ModalState {
     workspaceId?: string;
     multiple?: boolean;
     modalData?: TeamDto[],
     initialSelectionOnMultiple?: TeamDto[];
     onPick?: (pickedList: TeamDto[]) => void;
-}
-
-export interface ProjectPrioritySelectModalState extends ModalState {
-    onPick?: (picked: ProjectPriorityType) => void;
-}
-
-export interface ProjectStateSelectModalState extends ModalState {
-    onPick?: (picked: ProjectStateType) => void;
-}
-
-export interface ProjectAndMilestonePickerModalState extends ModalState {
-    workspaceId?: string,
-    initialProject?: ProjectDto | null,
-    initialMilestone?: MilestoneDto | null,
-    onPick?: ({project, milestone}: { project: ProjectDto, milestone: MilestoneDto }) => void;
-    onUnpick?: (projectUnpicked: boolean, milestoneUnpicked: boolean) => void
-}
-
-export interface NewMilestoneModalState extends ModalState {
-    project?: ProjectDto,
-}
-
-export interface NewCustomProjectDomainModalState extends ModalState {
-    projectId?: string,
 }
 
 export interface PasswordChangeModalState extends ModalState {

@@ -3,7 +3,6 @@ import type {
     TaskCollaboratorUpdateRequest,
     TaskCustomFieldValueRequest,
     TaskDateUpdateRequest,
-    TaskProjectAndMilestoneUpdateRequest,
     TaskResponse,
     TaskUpdateDescriptionRequest,
     TaskUpdateTitleRequest
@@ -141,25 +140,6 @@ export const taskUpdateApi = api.injectEndpoints({
             ]
         }),
         //
-        updateTaskProjectAnMilestone: build.mutation<TaskResponse, {
-            taskId: string;
-            body: TaskProjectAndMilestoneUpdateRequest
-        }>({
-            query: (req: { taskId: string; body: TaskProjectAndMilestoneUpdateRequest }) => ({
-                url: `v1/task/update/${req.taskId}/project-milestone`,
-                method: "PUT",
-                body: req.body
-            }),
-            invalidatesTags: (_result, _err, req) => [
-                {type: "v1/task/from-workspace/{workspaceName}/{taskTag}"},
-                {type: "v1/workspace/activity/filter"},
-                {type: "v1/task/list/filter"},
-                {type: "v1/workspace/search"},
-                {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
-            ]
-        }),
-        //
         replaceTaskCustomFieldValues: build.mutation<TaskResponse, {
             taskId: string;
             taskCustomFieldId: string;
@@ -206,7 +186,6 @@ export const {
     useUpdateTaskDatesMutation,
     useUpdateTaskAssigneeMutation,
     useUpdateTaskCollaboratorsMutation,
-    useUpdateTaskProjectAnMilestoneMutation,
     useReplaceTaskCustomFieldValuesMutation,
     useClearTaskCustomFieldValuesMutation
 } = taskUpdateApi;
@@ -217,7 +196,6 @@ export const {
         updateTaskTitle,
         updateTaskDates,
         updateTaskAssignee,
-        updateTaskProjectAnMilestone,
         replaceTaskCustomFieldValues,
         clearTaskCustomFieldValues
     }

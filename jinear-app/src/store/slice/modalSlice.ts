@@ -26,10 +26,7 @@ import type {
     NewCalendarIntegrationModalState,
     NewChannelModalState,
     NewConversationModalState,
-    NewCustomProjectDomainModalState,
     NewMailIntegrationModalState,
-    NewMilestoneModalState,
-    NewProjectModalState,
     NewReminderModalState,
     NewTaskBoardModalState,
     NewTaskModalState,
@@ -45,9 +42,6 @@ import type {
     NotFoundModalState,
     NotificationPermissionModalState,
     PasswordChangeModalState,
-    ProjectAndMilestonePickerModalState,
-    ProjectPrioritySelectModalState,
-    ProjectStateSelectModalState,
     ReminderListModalState,
     GlobalSearchModalState,
     SearchTaskModalState,
@@ -233,25 +227,7 @@ const initialState = {
     installPwaInstructionsModal: {
         visible: false
     },
-    newProjectModal: {
-        visible: false
-    },
     teamPickerModalV2: {
-        visible: false
-    },
-    projectPrioritySelectModal: {
-        visible: false
-    },
-    projectStateSelectModal: {
-        visible: false
-    },
-    projectAndMilestonePickerModal: {
-        visible: false
-    },
-    newMilestoneModal: {
-        visible: false
-    },
-    newCustomProjectDomainModal: {
         visible: false
     },
     passwordChangeModal: {
@@ -373,13 +349,7 @@ const initialState = {
     channelListModal: null | ChannelListModalState;
     newConversationModal: null | NewConversationModalState;
     installPwaInstructionsModal: null | ModalState;
-    newProjectModal: null | NewProjectModalState;
     teamPickerModalV2: null | TeamPickerModalV2State;
-    projectPrioritySelectModal: null | ProjectPrioritySelectModalState;
-    projectStateSelectModal: null | ProjectStateSelectModalState;
-    projectAndMilestonePickerModal: null | ProjectAndMilestonePickerModalState;
-    newMilestoneModal: null | NewMilestoneModalState,
-    newCustomProjectDomainModal: null | NewCustomProjectDomainModalState,
     passwordChangeModal: null | PasswordChangeModalState,
     tourModal: null | TourModalState,
     feedbackModal: null | ModalState,
@@ -758,53 +728,11 @@ const slice = createSlice({
             state.installPwaInstructionsModal = initialState.installPwaInstructionsModal;
         },
 
-        popNewProjectModal: (state, action: PayloadAction<NewProjectModalState>) => {
-            state.newProjectModal = {...action.payload, visible: true};
-        },
-        closeNewProjectModal: (state, action: PayloadAction<void>) => {
-            state.newProjectModal = initialState.newProjectModal;
-        },
-
         popTeamPickerModalV2: (state, action: PayloadAction<TeamPickerModalV2State>) => {
             state.teamPickerModalV2 = {...action.payload, visible: true};
         },
         closeTeamPickerModalV2: (state, action: PayloadAction<void>) => {
             state.teamPickerModalV2 = initialState.teamPickerModalV2;
-        },
-
-        popProjectPrioritySelectModal: (state, action: PayloadAction<ProjectPrioritySelectModalState>) => {
-            state.projectPrioritySelectModal = {...action.payload, visible: true};
-        },
-        closeProjectPrioritySelectModal: (state, action: PayloadAction<void>) => {
-            state.projectPrioritySelectModal = initialState.projectPrioritySelectModal;
-        },
-
-        popProjectStateSelectModal: (state, action: PayloadAction<ProjectStateSelectModalState>) => {
-            state.projectStateSelectModal = {...action.payload, visible: true};
-        },
-        closeProjectStateSelectModal: (state, action: PayloadAction<void>) => {
-            state.projectStateSelectModal = initialState.projectStateSelectModal;
-        },
-
-        popProjectAndMilestonePickerModal: (state, action: PayloadAction<ProjectAndMilestonePickerModalState>) => {
-            state.projectAndMilestonePickerModal = {...action.payload, visible: true};
-        },
-        closeProjectAndMilestonePickerModal: (state, action: PayloadAction<void>) => {
-            state.projectAndMilestonePickerModal = initialState.projectAndMilestonePickerModal;
-        },
-
-        popNewMilestoneModal: (state, action: PayloadAction<NewMilestoneModalState>) => {
-            state.newMilestoneModal = {...action.payload, visible: true};
-        },
-        closeNewMilestoneModal: (state, action: PayloadAction<void>) => {
-            state.newMilestoneModal = initialState.newMilestoneModal;
-        },
-
-        popNewCustomProjectDomainModal: (state, action: PayloadAction<NewCustomProjectDomainModalState>) => {
-            state.newCustomProjectDomainModal = {...action.payload, visible: true};
-        },
-        closeNewCustomProjectDomainModal: (state, action: PayloadAction<void>) => {
-            state.newCustomProjectDomainModal = initialState.newCustomProjectDomainModal;
         },
 
         popPasswordChangeModal: (state, action: PayloadAction<PasswordChangeModalState>) => {
@@ -1108,20 +1036,8 @@ export const {
     closeNewConversationModal,
     popInstallPwaInstructionsModal,
     closeInstallPwaInstructionsModal,
-    popNewProjectModal,
-    closeNewProjectModal,
     popTeamPickerModalV2,
     closeTeamPickerModalV2,
-    popProjectPrioritySelectModal,
-    closeProjectPrioritySelectModal,
-    popProjectStateSelectModal,
-    closeProjectStateSelectModal,
-    popProjectAndMilestonePickerModal,
-    closeProjectAndMilestonePickerModal,
-    popNewMilestoneModal,
-    closeNewMilestoneModal,
-    popNewCustomProjectDomainModal,
-    closeNewCustomProjectDomainModal,
     popPasswordChangeModal,
     closePasswordChangeModal,
     popTourModal,
@@ -1453,34 +1369,12 @@ export const selectNewConversationModalWorkspaceName = (state: RootState) => sta
 
 export const selectInstallPwaInstructionsModalVisible = (state: RootState) => state.modal.installPwaInstructionsModal?.visible;
 
-export const selectNewProjectModalVisible = (state: RootState) => state.modal.newProjectModal?.visible;
-export const selectNewProjectModalWorkspace = (state: RootState) => state.modal.newProjectModal?.workspace;
-
 export const selectTeamPickerModalV2Visible = (state: RootState) => state.modal.teamPickerModalV2?.visible;
 export const selectTeamPickerModalV2WorkspaceId = (state: RootState) => state.modal.teamPickerModalV2?.workspaceId;
 export const selectTeamPickerModalV2Multiple = (state: RootState) => state.modal.teamPickerModalV2?.multiple;
 export const selectTeamPickerModalV2ModalData = (state: RootState) => state.modal.teamPickerModalV2?.modalData;
 export const selectTeamPickerModalV2InitialSelectionOnMultiple = (state: RootState) => state.modal.teamPickerModalV2?.initialSelectionOnMultiple;
 export const selectTeamPickerModalV2OnPick = (state: RootState) => state.modal.teamPickerModalV2?.onPick;
-
-export const selectProjectPrioritySelectModalVisible = (state: RootState) => state.modal.projectPrioritySelectModal?.visible;
-export const selectProjectPrioritySelectModalOnPick = (state: RootState) => state.modal.projectPrioritySelectModal?.onPick;
-
-export const selectProjectStateSelectModalVisible = (state: RootState) => state.modal.projectStateSelectModal?.visible;
-export const selectProjectStateSelectModalOnPick = (state: RootState) => state.modal.projectStateSelectModal?.onPick;
-
-export const selectProjectAndMilestonePickerModalVisible = (state: RootState) => state.modal.projectAndMilestonePickerModal?.visible;
-export const selectProjectAndMilestonePickerModalWorkspaceId = (state: RootState) => state.modal.projectAndMilestonePickerModal?.workspaceId;
-export const selectProjectAndMilestonePickerModalInitialProject = (state: RootState) => state.modal.projectAndMilestonePickerModal?.initialProject;
-export const selectProjectAndMilestonePickerModalInitialMilestone = (state: RootState) => state.modal.projectAndMilestonePickerModal?.initialMilestone;
-export const selectProjectAndMilestonePickerModalOnPick = (state: RootState) => state.modal.projectAndMilestonePickerModal?.onPick;
-export const selectProjectAndMilestonePickerModalOnUnpick = (state: RootState) => state.modal.projectAndMilestonePickerModal?.onUnpick;
-
-export const selectNewMilestoneModalVisible = (state: RootState) => state.modal.newMilestoneModal?.visible;
-export const selectNewMilestoneModalProject = (state: RootState) => state.modal.newMilestoneModal?.project;
-
-export const selectNewCustomProjectDomainModalVisible = (state: RootState) => state.modal.newCustomProjectDomainModal?.visible;
-export const selectNewCustomProjectDomainModalProjectId = (state: RootState) => state.modal.newCustomProjectDomainModal?.projectId;
 
 export const selectPasswordChangeModalVisible = (state: RootState) => state.modal.passwordChangeModal?.visible;
 export const selectPasswordChangeModalForced = (state: RootState) => state.modal.passwordChangeModal?.forced;
