@@ -32,6 +32,7 @@ Each command reads `.env`. Add a profile name to read `.env.<profile>` instead, 
 | `yarn appearance-clips` | Makes the square close-up clips of themes, fonts and mouse pointers.  | `out/site-assets/videos/`    |
 | `yarn blog-clips`       | Records the clips of a release post, also with a phone or a second person. | `out/blog/`             |
 | `yarn tutorials`        | Records and renders the tutorial videos.                              | `out/tutorials/`             |
+| `yarn introduction`     | Renders the introduction video from the recordings of the tour and the tutorials. | `out/tutorials/` |
 | `yarn tour`             | Records the steps of the tour that explains how Jinear is organized.  | `out/tour/`                  |
 | `yarn mcp-call`         | Calls one MCP tool as the demo owner, for the MCP chat demo.          | `out/mcp-calls.<profile>.jsonl` |
 | `yarn mcp-capture`      | Takes a wide and a phone screenshot of the last note that was written with `mcp-call`. | `out/site-assets/images/mcp-note*` |
@@ -164,8 +165,15 @@ the cursor that the CSS of the element under it asks for.
 
 `src/tutorials/tutorials.ts` lists the tutorials. A tutorial records the steps with captions
 and zooms, and Remotion (`src/video/`) renders a 1920 x 1080 mp4 with a title card, the
-recording in a frame, the captions and an end card. A tutorial puts the workspace and the
-instance settings back as they were.
+recording in a frame, the captions and an end card. For each name, `tutorials` writes
+`<name>.mp4` and `<name>-poster.webp`. A tutorial puts the workspace and the instance settings
+back as they were.
+
+`introduction` makes the video of the "Get started with Jinear" guide. It records nothing: it
+joins the light tour recordings and parts of the tutorial recordings into chapters.
+`src/tutorials/introduction.ts` lists the chapters. A part starts and ends at a caption, so after
+a change to a caption text, change the text there too. Run `yarn tour` and `yarn tutorials`
+first, on this computer, because the command reads `out/recordings/`.
 
 ## Tour
 
@@ -341,12 +349,20 @@ When you upload new files with the same names, a browser can show the old files
 until its cache expires. For a large change, use a new folder (`v6`) and change
 `PRODUCT_MEDIA_URL` in `jinear-site/utils/constants.ts`.
 
-The tutorial videos in `out/tutorials/` are for YouTube and social media. After you upload a
-tutorial to YouTube, put its video id in the `videoId` field of the matching guide in
-`jinear-site/content/guides/`. The guide page then shows the video.
+The guide pages play the videos in `out/tutorials/` from
+`https://storage.googleapis.com/jinear-b0/web-assets/guides/v1/`:
 
-| Tutorial | Guide |
+```bash
+gcloud storage cp out/tutorials/*.mp4 out/tutorials/*-poster.webp gs://jinear-b0/web-assets/guides/v1/ --canned-acl=publicRead
+```
+
+For new recordings, use a new folder (`v2`) with all of the videos, and change `GUIDE_MEDIA_URL` in
+`jinear-site/utils/constants.ts`. The `videoName` field of a guide in `jinear-site/content/guides/`
+is the file name without the extension.
+
+| Video | Guide |
 |---|---|
-| `team-workflow.mp4` | `give-each-team-its-own-workflow.mdx` |
-| `custom-fields.mp4` | `add-custom-fields-to-tasks.mdx` |
-| `instance-settings.mp4` | `manage-your-jinear-instance.mdx` |
+| `introduction` | `get-started-with-jinear.mdx` |
+| `team-workflow` | `give-each-team-its-own-workflow.mdx` |
+| `custom-fields` | `add-custom-fields-to-tasks.mdx` |
+| `instance-settings` | `manage-your-jinear-instance.mdx` |

@@ -33,6 +33,8 @@ export const MAINTAINER_AVATAR =
 
 export const PRODUCT_MEDIA_URL = "https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v5";
 
+export const GUIDE_MEDIA_URL = "https://storage.googleapis.com/jinear-b0/web-assets/guides/v1";
+
 export const MCP_DOCS_URL =
   "https://gitlab.com/140crafts/use-jinear/-/tree/main/docs/mcp";
 

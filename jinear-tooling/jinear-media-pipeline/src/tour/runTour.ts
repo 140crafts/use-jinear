@@ -43,6 +43,7 @@ const recordStep = async (context: ClipContext, appearance: ProductHuntAppearanc
     const recordingSource = await currentRecordingSource();
     await step.resetState?.(context);
     try {
+        await context.api.markNotificationsAsRead();
         await step.open(context);
         let stepDirector: TourStepDirector | undefined;
         const scene = await recordScene(page, sceneNameOf(appearance.name, step), step.startPoint, async (performer, recording) => {

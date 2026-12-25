@@ -1,10 +1,11 @@
 import React from "react";
 import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {screenCameraAt, transformOfCamera} from "./screenCamera";
-import type {TimelineCaption, TutorialVideoProps} from "./tutorialTimeline";
+import type {TimelineCaption, TutorialTimeline, TutorialVideoProps} from "./tutorialTimeline";
 import {
     BRAND,
     CAPTION_CENTER_Y,
+    framesOf,
     SCREEN_HEIGHT,
     SCREEN_LEFT,
     SCREEN_TOP,
@@ -17,7 +18,7 @@ export const JINEAR_ICON_FILE_NAME = "jinear-icon.png";
 
 const CAPTION_FADE_SECONDS = 0.25;
 
-const useRiseIn = (delayFrames: number) => {
+export const useRiseIn = (delayFrames: number) => {
     const frame = useCurrentFrame();
     const {fps} = useVideoConfig();
     const progress = spring({frame: frame - delayFrames, fps, config: {damping: 200}, durationInFrames: 18});
@@ -27,7 +28,7 @@ const useRiseIn = (delayFrames: number) => {
 const fadeOut = (frame: number, startFrame: number, durationFrames: number) =>
     interpolate(frame, [startFrame, startFrame + durationFrames], [1, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
 
-const TitleCard: React.FC<{title: string; subtitle: string; fadeOutFromFrame?: number; fadeFrames: number}> = ({title, subtitle, fadeOutFromFrame, fadeFrames}) => {
+export const TitleCard: React.FC<{title: string; subtitle: string; fadeOutFromFrame?: number; fadeFrames: number}> = ({title, subtitle, fadeOutFromFrame, fadeFrames}) => {
     const frame = useCurrentFrame();
     const iconStyle = useRiseIn(0);
     const titleStyle = useRiseIn(5);
@@ -50,9 +51,7 @@ const TitleCard: React.FC<{title: string; subtitle: string; fadeOutFromFrame?: n
 const activeCaptionAt = (captions: TimelineCaption[], seconds: number) =>
     captions.find((caption) => caption.startSeconds <= seconds && seconds < caption.endSeconds);
 
-const Caption: React.FC<{captions: TimelineCaption[]}> = ({captions}) => {
-    const frame = useCurrentFrame();
-    const seconds = frame / VIDEO_FRAMES_PER_SECOND;
+const Caption: React.FC<{captions: TimelineCaption[]; seconds: number}> = ({captions, seconds}) => {
     const caption = activeCaptionAt(captions, seconds);
     if (!caption) {
         return null;
@@ -69,9 +68,17 @@ const Caption: React.FC<{captions: TimelineCaption[]}> = ({captions}) => {
     );
 };
 
-const Screen: React.FC<TutorialVideoProps & {fadeFrames: number}> = ({recordingFileName, timeline, fadeFrames}) => {
+interface ScreenProps {
+    recordingFileName: string;
+    timeline: TutorialTimeline;
+    fadeFrames: number;
+    startSeconds?: number;
+}
+
+export const Screen: React.FC<ScreenProps> = ({recordingFileName, timeline, fadeFrames, startSeconds = 0}) => {
     const frame = useCurrentFrame();
-    const camera = screenCameraAt(frame / VIDEO_FRAMES_PER_SECOND, timeline);
+    const recordingSeconds = startSeconds + frame / VIDEO_FRAMES_PER_SECOND;
+    const camera = screenCameraAt(recordingSeconds, timeline);
     const entrance = interpolate(frame, [0, fadeFrames], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
     return (
         <AbsoluteFill style={{background: `linear-gradient(180deg, ${BRAND.background} 0%, ${BRAND.backgroundSunk} 100%)`}}>
@@ -82,10 +89,10 @@ const Screen: React.FC<TutorialVideoProps & {fadeFrames: number}> = ({recordingF
                 opacity: entrance, transform: `translateY(${(1 - entrance) * 40}px)`
             }}>
                 <div style={{width: SCREEN_WIDTH, height: SCREEN_HEIGHT, transformOrigin: "0 0", transform: transformOfCamera(camera)}}>
-                    <OffthreadVideo src={staticFile(recordingFileName)} muted style={{width: SCREEN_WIDTH, height: SCREEN_HEIGHT, display: "block"}}/>
+                    <OffthreadVideo src={staticFile(recordingFileName)} trimBefore={framesOf(startSeconds)} muted style={{width: SCREEN_WIDTH, height: SCREEN_HEIGHT, display: "block"}}/>
                 </div>
             </div>
-            <Caption captions={timeline.captions}/>
+            <Caption captions={timeline.captions} seconds={recordingSeconds}/>
         </AbsoluteFill>
     );
 };
@@ -95,7 +102,7 @@ export const TutorialVideo: React.FC<TutorialVideoProps> = (props) => {
     return (
         <AbsoluteFill style={{background: BRAND.background}}>
             <Sequence from={sections.introFrames} durationInFrames={sections.screenFrames}>
-                <Screen {...props} fadeFrames={sections.fadeFrames}/>
+                <Screen recordingFileName={props.recordingFileName} timeline={props.timeline} fadeFrames={sections.fadeFrames}/>
             </Sequence>
             <Sequence from={0} durationInFrames={sections.introFrames + sections.fadeFrames}>
                 <TitleCard title={props.title} subtitle={props.subtitle} fadeOutFromFrame={sections.introFrames} fadeFrames={sections.fadeFrames}/>
@@ -107,7 +114,7 @@ export const TutorialVideo: React.FC<TutorialVideoProps> = (props) => {
     );
 };
 
-const OutroCard: React.FC<{fadeFrames: number}> = ({fadeFrames}) => {
+export const OutroCard: React.FC<{fadeFrames: number}> = ({fadeFrames}) => {
     const frame = useCurrentFrame();
     const opacity = interpolate(frame, [0, fadeFrames], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
     return (

@@ -42,7 +42,7 @@ const GuidesPage = () => {
         <ul className={`${site.entryList} ${site.pageBody}`}>
           {guides.map((guide) => (
             <li key={guide.slug} className={site.entry}>
-              {guide.videoId && <p className={site.meta}>Guide with video</p>}
+              {guide.videoName && <p className={site.meta}>Guide with video</p>}
               <h2 className={site.entryTitle}>
                 <Link href={`/guides/${guide.slug}`}>{guide.title}</Link>
               </h2>

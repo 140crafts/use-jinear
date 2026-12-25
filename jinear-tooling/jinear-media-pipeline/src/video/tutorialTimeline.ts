@@ -32,6 +32,29 @@ export interface TutorialVideoProps extends Record<string, unknown> {
     timeline: TutorialTimeline;
 }
 
+export interface IntroductionExcerpt {
+    recordingFileName: string;
+    timeline: TutorialTimeline;
+    startSeconds: number;
+    endSeconds: number;
+}
+
+export interface IntroductionChapter {
+    title: string;
+    excerpts: IntroductionExcerpt[];
+}
+
+export interface IntroductionVideoProps extends Record<string, unknown> {
+    title: string;
+    subtitle: string;
+    chapters: IntroductionChapter[];
+}
+
+export interface GuidePosterProps extends Record<string, unknown> {
+    title: string;
+    subtitle: string;
+}
+
 export interface TourStepVideoProps extends Record<string, unknown> {
     recordingFileName: string;
     timeline: TutorialTimeline;
