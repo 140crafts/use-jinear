@@ -108,7 +108,8 @@ The seed result file holds the passwords of the demo people. Do not commit it.
 
 `src/capture/productShots.ts` lists the screenshots. Each one is 1440 x 900 at a device scale
 factor of 2. For each name, `capture` writes the PNG and AVIF and WebP files that are 960,
-1440 and 2880 pixels wide, for example `tasks-1440.avif`.
+1440 and 2880 pixels wide, for example `tasks-1440.avif`. A shot with the device `phone`
+is 390 x 780, and its files are 480 and 780 pixels wide, for example `calendar-phone-780.avif`.
 
 ## Clips
 

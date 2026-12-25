@@ -3,6 +3,7 @@ import {join} from "node:path";
 import sharp from "sharp";
 
 export const IMAGE_VARIANT_WIDTHS = [960, 1440, 2880];
+export const PHONE_IMAGE_VARIANT_WIDTHS = [480, 780];
 
 const AVIF_QUALITY = 60;
 const WEBP_QUALITY = 86;

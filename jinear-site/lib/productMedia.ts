@@ -12,6 +12,7 @@ export type ProductImageFormat = "avif" | "webp";
 const PRODUCT_IMAGE_WIDTHS = [960, 1440, 2880];
 export const PRODUCT_PHONE_IMAGE_WIDTHS = [480, 780];
 const PRODUCT_IMAGE_FALLBACK_WIDTH = 1440;
+const PRODUCT_PHONE_IMAGE_FALLBACK_WIDTH = 780;
 const PRODUCT_VIDEO_POSTER_WIDTH = 1440;
 
 const imageVariantUrlOf = (folder: "images" | "videos", imageBaseName: string, width: number, format: ProductImageFormat) =>
@@ -22,6 +23,9 @@ export const productImageSourceSetOf = (imageName: string, format: ProductImageF
 
 export const productImageFallbackUrlOf = (imageName: string) =>
   imageVariantUrlOf("images", imageName, PRODUCT_IMAGE_FALLBACK_WIDTH, "webp");
+
+export const productPhoneImageFallbackUrlOf = (imageName: string) =>
+  imageVariantUrlOf("images", imageName, PRODUCT_PHONE_IMAGE_FALLBACK_WIDTH, "webp");
 
 export const productVideoUrlOf = (clipName: string, extension: "mp4" | "webm") => `${PRODUCT_MEDIA_URL}/videos/${clipName}.${extension}`;
 

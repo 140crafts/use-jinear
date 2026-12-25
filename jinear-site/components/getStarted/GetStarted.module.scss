@@ -1,0 +1,69 @@
+.getStarted {
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.cards {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  list-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Three cards and the edge of the fourth fit in the page column, so the row shows that it scrolls.
+.cardItem {
+  flex: 0 0 212px;
+  scroll-snap-align: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 148px;
+  padding: 20px;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  transition: background-color var(--fade) ease;
+
+  &:hover {
+    background: var(--control);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+  }
+}
+
+.cardTitle {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.cardAction {
+  font-size: 15px;
+}

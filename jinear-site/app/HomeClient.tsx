@@ -3,6 +3,8 @@ import SitePage from "@/components/sitePage/SitePage";
 import { ForwardChevron } from "@/components/sitePage/Chevrons";
 import site from "@/components/sitePage/SitePage.module.scss";
 import FeatureCarousel, { type Feature } from "@/components/featureCarousel/FeatureCarousel";
+import DetailTiles from "@/components/detailTiles/DetailTiles";
+import GetStarted from "@/components/getStarted/GetStarted";
 import PostCard from "@/components/blog/postCard/PostCard";
 import McpChatDemo from "@/components/mcpChatDemo/McpChatDemo";
 import AskAiLine from "@/components/askAi/AskAiLine";
@@ -101,6 +103,8 @@ const HomeClient = () => {
         <AppearanceShowcase />
       </section>
 
+      <DetailTiles />
+
       <section className={site.section}>
         <h2 className={site.sectionTitle}>
           No per-user tax. No lock-in.
@@ -174,6 +178,8 @@ const HomeClient = () => {
           </Link>
         </section>
       )}
+
+      <GetStarted />
 
       <section className={`${site.section} ${styles.letter}`} aria-labelledby="maker-note-title">
         <h2 id="maker-note-title" className={site.sectionTitle}>

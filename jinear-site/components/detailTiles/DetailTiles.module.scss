@@ -1,0 +1,224 @@
+.details {
+  gap: 24px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+}
+
+.wideTile {
+  grid-column: 1 / -1;
+}
+
+.tileTitle {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.tileText {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.38;
+  color: var(--text-2);
+}
+
+.picture {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.38;
+  color: var(--text);
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+}
+
+.comment,
+.notification {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.carlosAvatar {
+  background: #ffe169;
+}
+
+.commentAuthor {
+  display: block;
+  font-weight: 600;
+}
+
+.mention {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(0, 102, 204, 0.1);
+  color: var(--link);
+  font-weight: 500;
+}
+
+.notification {
+  align-items: center;
+  align-self: flex-end;
+  margin: -8px -8px 0 48px;
+  background: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+}
+
+.notificationIcon {
+  display: flex;
+  flex: none;
+}
+
+.notificationText {
+  display: block;
+  font-size: 13px;
+  opacity: 0.72;
+}
+
+.phoneTile {
+  grid-row: span 2;
+  padding-bottom: 0;
+}
+
+.phone {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 256px;
+  min-height: 340px;
+  border: 7px solid var(--text);
+  border-bottom: 0;
+  border-radius: 34px 34px 0 0;
+  background: #ffffff;
+
+  // Out of the flow, so the tiles on the left set the height of the row and the picture fills it.
+  img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.field {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+
+  & + & {
+    border-top: 1px solid var(--panel);
+  }
+}
+
+.fieldName {
+  color: var(--text-2);
+}
+
+.fieldValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 0 1px var(--hairline);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+
+  &:nth-of-type(2) {
+    margin-right: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phoneTile {
+    grid-row: auto;
+  }
+
+  .wideTile {
+    display: none;
+  }
+}
