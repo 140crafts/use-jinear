@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LuBell } from "react-icons/lu";
 import site from "@/components/sitePage/SitePage.module.scss";
 import { PRODUCT_PHONE_IMAGE_WIDTHS, productImageSourceSetOf, productPhoneImageFallbackUrlOf } from "@/lib/productMedia";
+import ShortcutModifierKey from "./ShortcutModifierKey";
 import styles from "./DetailTiles.module.scss";
 
 const PHONE_IMAGE_NAME = "calendar-phone";
@@ -116,7 +117,7 @@ const DetailTiles = () => (
         <div className={styles.shortcuts}>
           {SHORTCUTS.map((shortcut) => (
             <span key={shortcut.key} className={styles.shortcut}>
-              <kbd className={styles.key}>⌥</kbd>
+              <ShortcutModifierKey className={styles.key} />
               <kbd className={styles.key}>{shortcut.key}</kbd>
               {shortcut.action}
             </span>
