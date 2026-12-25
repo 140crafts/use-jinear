@@ -96,7 +96,7 @@ class TaskTeamVisibilityMaskServiceTest extends BaseTest {
 
     @Test
     void should_keep_all_related_tasks_when_team_shows_all_tasks_to_members() {
-        viewerIsInTheTeamAs(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        viewerIsInTheTeamAs(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TaskDto taskDto = taskWithAParentAndASubtaskOf(OTHER_ACCOUNT_ID);
 
         TaskDto maskedTask = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccount(VIEWER_ACCOUNT_ID, taskDto);
@@ -148,7 +148,7 @@ class TaskTeamVisibilityMaskServiceTest extends BaseTest {
 
     @Test
     void should_mask_all_related_tasks_of_listed_task_when_viewer_has_no_membership_in_its_team() {
-        TeamMemberDto membershipInAnotherTeam = membershipOfViewerIn(ANOTHER_TEAM_ID, TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto membershipInAnotherTeam = membershipOfViewerIn(ANOTHER_TEAM_ID, TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TaskDto taskDto = taskWithAParentAndASubtaskOf(VIEWER_ACCOUNT_ID);
         List<TeamMemberDto> membershipsOfViewer = List.of(membershipInAnotherTeam);
         List<TaskDto> taskDtos = List.of(taskDto);
@@ -161,7 +161,7 @@ class TaskTeamVisibilityMaskServiceTest extends BaseTest {
 
     @Test
     void should_use_given_memberships_and_retrieve_no_membership_when_masking_list() {
-        TeamMemberDto memberMembership = membershipOfViewerIn(TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto memberMembership = membershipOfViewerIn(TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TaskDto taskDto = taskWithAParentAndASubtaskOf(OTHER_ACCOUNT_ID);
         List<TeamMemberDto> membershipsOfViewer = List.of(memberMembership);
         List<TaskDto> taskDtos = List.of(taskDto);
@@ -248,7 +248,7 @@ class TaskTeamVisibilityMaskServiceTest extends BaseTest {
 
     @Test
     void should_mask_both_tasks_of_relation_activity_when_viewer_has_no_membership_in_its_team() {
-        TeamMemberDto membershipInAnotherTeam = membershipOfViewerIn(ANOTHER_TEAM_ID, TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto membershipInAnotherTeam = membershipOfViewerIn(ANOTHER_TEAM_ID, TeamMemberRoleType.ADMIN, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         RelatedTaskDto taskOfViewer = relatedTaskInTeamOwnedBy(TEAM_ID, VIEWER_ACCOUNT_ID);
         RelatedTaskDto otherTaskOfViewer = relatedTaskInTeamOwnedBy(TEAM_ID, VIEWER_ACCOUNT_ID);
         TaskRelationDto relationBetweenTasksOfViewer = relationBetween(NEW_RELATION_ID, taskOfViewer, otherTaskOfViewer);

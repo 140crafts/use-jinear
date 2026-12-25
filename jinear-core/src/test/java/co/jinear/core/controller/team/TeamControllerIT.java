@@ -13,6 +13,7 @@ import co.jinear.core.model.response.team.TeamResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
@@ -69,8 +70,8 @@ class TeamControllerIT extends BaseIT {
         assertThat(teamDto.getName()).isEqualTo("Design Ops");
         assertThat(teamDto.getTag()).isEqualTo("dsg");
         assertThat(teamDto.getUsername()).isEqualTo("design-ops");
-        assertThat(teamDto.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_TEAM_ADMIN);
-        assertThat(teamDto.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        assertThat(teamDto.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_PROJECT_ADMIN);
+        assertThat(teamDto.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         assertThat(teamDto.getTeamState()).isEqualTo(TeamStateType.ACTIVE);
         String teamId = teamDto.getTeamId();
         Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, WORKSPACE_ID, "Design Ops");
@@ -82,7 +83,7 @@ class TeamControllerIT extends BaseIT {
         assertThat(teamMembers.getFirst().get("role")).isEqualTo(0);
         List<String> workflowStateGroups = jdbcTemplate.queryForList("SELECT workflow_state_group FROM project_workflow_status WHERE project_id = ? AND passive_id IS NULL", String.class, teamId);
         assertThat(workflowStateGroups).containsExactlyInAnyOrder("BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED");
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, teamId, "TEAM_INITIALIZED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, teamId, "PROJECT_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", teamId)
@@ -311,14 +312,54 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM project WHERE project_id = ?", Integer.class, OUTSIDER_TEAM_ID);
         assertThat(taskVisibility).isEqualTo(1);
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_TEAM_ID, "TEAM_TASK_VISIBILITY_TYPE_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_TEAM_ID, "PROJECT_TASK_VISIBILITY_TYPE_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", OUTSIDER_WORKSPACE_ID)
                 .containsEntry("project_id", OUTSIDER_TEAM_ID)
                 .containsEntry("performed_by", OUTSIDER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
-                .containsEntry("old_state", "VISIBLE_TO_ALL_TEAM_MEMBERS")
+                .containsEntry("old_state", "VISIBLE_TO_ALL_PROJECT_MEMBERS")
                 .containsEntry("new_state", "OWNER_ASSIGNEE_AND_ADMINS");
+    }
+
+    @Test
+    void should_accept_and_return_previous_names_of_values_in_json() {
+        String body = """
+                {"workspaceId": "it-workspace", "name": "Design Ops", "username": "Design Ops", "tag": "DSG",
+                 "joinMethod": "FROM_TEAM_ADMIN", "taskVisibility": "VISIBLE_TO_ALL_TEAM_MEMBERS"}
+                """;
+
+        EntityExchangeResult<String> result = restTestClient.post()
+                .uri(TEAM_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange()
+                .expectBody(String.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        assertThat(result.getResponseBody())
+                .contains("\"joinMethod\":\"FROM_TEAM_ADMIN\"")
+                .contains("\"taskVisibility\":\"VISIBLE_TO_ALL_TEAM_MEMBERS\"");
+        Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, WORKSPACE_ID, "Design Ops");
+        assertThat(storedTeam).containsEntry("join_method", "FROM_PROJECT_ADMIN");
+    }
+
+    @Test
+    void should_accept_previous_name_of_task_visibility_in_path() {
+        jdbcTemplate.update("UPDATE project SET task_visibility = 1 WHERE project_id = ?", OUTSIDER_TEAM_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(TEAM_BASE_URL + "/{teamId}/task-visibility-type/{taskVisibilityType}", OUTSIDER_TEAM_ID, "VISIBLE_TO_ALL_TEAM_MEMBERS")
+                .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM project WHERE project_id = ?", Integer.class, OUTSIDER_TEAM_ID);
+        assertThat(taskVisibility).isZero();
     }
 
     @Test
@@ -362,7 +403,7 @@ class TeamControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         Integer teamState = jdbcTemplate.queryForObject("SELECT project_state FROM project WHERE project_id = ?", Integer.class, PRIVATE_TEAM_ID);
         assertThat(teamState).isEqualTo(TeamStateType.ARCHIVED.getValue());
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_TEAM_ID, "TEAM_STATE_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_TEAM_ID, "PROJECT_STATE_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", PRIVATE_TEAM_ID)

@@ -73,7 +73,7 @@ public class TaskSearchRepository {
     private Predicate retrieveFilterPredicateListForTeamsWithTaskVisibilityVisibleToAllTeamMembers(TaskSearchFilterVo taskSearchFilterVo, CriteriaBuilder criteriaBuilder, AbstractQuery<?> abstractQuery, Root<Task> taskRoot) {
         List<Predicate> predicateList = Lists.newArrayList();
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = taskSearchFilterVo.getTeamMemberMap();
-        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         if (Objects.nonNull(teamMemberDtos)) {
             List<String> teamIdList = teamMemberDtos.stream().map(TeamMemberDto::getTeamId).toList();
             taskSearchCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, taskRoot, predicateList);

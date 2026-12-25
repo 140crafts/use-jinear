@@ -14,7 +14,7 @@ class TeamTaskVisibilityTypeConverterTest extends BaseTest {
 
     @Test
     void should_convert_visible_to_all_team_members_to_database_column() {
-        Integer databaseValue = converter.convertToDatabaseColumn(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        Integer databaseValue = converter.convertToDatabaseColumn(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
 
         assertThat(databaseValue).isEqualTo(0);
     }
@@ -23,7 +23,7 @@ class TeamTaskVisibilityTypeConverterTest extends BaseTest {
     void should_convert_database_value_of_visible_to_all_team_members_to_entity_attribute() {
         TeamTaskVisibilityType attribute = converter.convertToEntityAttribute(0);
 
-        assertThat(attribute).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        assertThat(attribute).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
     }
 
     @Test

@@ -20,28 +20,28 @@ public class TeamMemberActivityService {
 
     public void initializeTeamMemberAddedActivity(String performedBy, String performedBySessionId, TeamMemberDto teamMemberDto) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamMemberDto);
-        vo.setType(WorkspaceActivityType.TEAM_MEMBER_ADDED);
+        vo.setType(WorkspaceActivityType.PROJECT_MEMBER_ADDED);
         retrieveRoleName(teamMemberDto).ifPresent(vo::setNewState);
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
     public void initializeTeamMemberJoinedActivity(String performedBy, String performedBySessionId, TeamMemberDto teamMemberDto) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamMemberDto);
-        vo.setType(WorkspaceActivityType.TEAM_MEMBER_JOINED);
+        vo.setType(WorkspaceActivityType.PROJECT_MEMBER_JOINED);
         retrieveRoleName(teamMemberDto).ifPresent(vo::setNewState);
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
     public void initializeTeamMemberLeftActivity(String performedBy, String performedBySessionId, TeamMemberDto teamMemberDtoBeforeRemove) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamMemberDtoBeforeRemove);
-        vo.setType(WorkspaceActivityType.TEAM_MEMBER_LEFT);
+        vo.setType(WorkspaceActivityType.PROJECT_MEMBER_LEFT);
         retrieveRoleName(teamMemberDtoBeforeRemove).ifPresent(vo::setOldState);
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
     public void initializeTeamMemberRemovedActivity(String performedBy, String performedBySessionId, TeamMemberDto teamMemberDtoBeforeRemove) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamMemberDtoBeforeRemove);
-        vo.setType(WorkspaceActivityType.TEAM_MEMBER_REMOVED);
+        vo.setType(WorkspaceActivityType.PROJECT_MEMBER_REMOVED);
         retrieveRoleName(teamMemberDtoBeforeRemove).ifPresent(vo::setOldState);
         workspaceActivityService.createWorkspaceActivity(vo);
     }

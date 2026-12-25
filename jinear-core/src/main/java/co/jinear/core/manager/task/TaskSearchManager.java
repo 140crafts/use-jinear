@@ -53,7 +53,7 @@ public class TaskSearchManager {
         teamMemberDtos.forEach(teamMemberDto -> {
             TeamDto teamDto = teamMemberDto.getTeam();
             String teamId = teamDto.getTeamId();
-            if (TeamMemberRoleType.ADMIN.equals(teamMemberDto.getRole()) || TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS.equals(teamDto.getTaskVisibility())) {
+            if (TeamMemberRoleType.ADMIN.equals(teamMemberDto.getRole()) || TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(teamDto.getTaskVisibility())) {
                 visibleToAllTeamIds.add(teamId);
             } else {
                 ownerAndAssigneeTeamIds.add(teamId);

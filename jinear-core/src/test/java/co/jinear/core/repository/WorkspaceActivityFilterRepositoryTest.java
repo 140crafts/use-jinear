@@ -86,9 +86,9 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
     @Test
     void should_return_activities_of_every_visible_team_newest_first_without_other_workspaces() {
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
-                TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS,
-                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS),
-                        buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS)));
+                TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS,
+                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS),
+                        buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS)));
         WorkspaceActivityFilterVo filterVo = buildFilter(teamMemberMap);
 
         Page<WorkspaceActivity> page = workspaceActivityFilterRepository.filterBy(filterVo);
@@ -186,9 +186,9 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
     @Test
     void should_sort_by_creation_date_in_both_directions() {
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
-                TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS,
-                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS),
-                        buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS)));
+                TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS,
+                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS),
+                        buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS)));
         WorkspaceActivityFilterVo ascendingFilter = buildFilter(teamMemberMap);
         ascendingFilter.setTaskFilterSort(FilterSort.IDATE_ASC);
         WorkspaceActivityFilterVo descendingFilter = buildFilter(teamMemberMap);
@@ -244,8 +244,8 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
     @Test
     void should_combine_visible_and_restricted_teams() {
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(
-                TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS,
-                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS)),
+                TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS,
+                List.of(buildMembership(TEAM_ONE_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS)),
                 TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS,
                 List.of(buildMembership(TEAM_TWO_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, MEMBER_ACCOUNT_ID)));
         insertTaskActivityOfTeamOne();
@@ -286,8 +286,8 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
     }
 
     private Map<TeamTaskVisibilityType, List<TeamMemberDto>> visibleTeamMap(String teamId) {
-        TeamMemberDto membership = buildMembership(teamId, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
-        return Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, List.of(membership));
+        TeamMemberDto membership = buildMembership(teamId, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
+        return Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, List.of(membership));
     }
 
     private TeamMemberDto buildMembership(String teamId, TeamMemberRoleType role, TeamTaskVisibilityType taskVisibility) {

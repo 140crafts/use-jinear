@@ -112,7 +112,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(storedStatus.get("workflow_state_group")).isEqualTo(TeamWorkflowStateGroup.STARTED.name());
         assertThat(storedStatus.get("order")).isEqualTo(2);
         String storedStatusId = jdbcTemplate.queryForObject(STATUS_ID_BY_NAME_QUERY, String.class, TEAM_ID, "QA");
-        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, storedStatusId, "TEAM_WORKFLOW_STATUS_INITIALIZED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, storedStatusId, "PROJECT_WORKFLOW_STATUS_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
                 .containsEntry("project_id", TEAM_ID)
@@ -171,7 +171,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         String name = jdbcTemplate.queryForObject(STATUS_NAME_QUERY, String.class, IN_REVIEW_STATUS_ID);
         assertThat(name).isEqualTo("Code Review");
-        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "TEAM_WORKFLOW_STATUS_NAME_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "PROJECT_WORKFLOW_STATUS_NAME_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
                 .containsEntry("project_id", TEAM_ID)
@@ -214,14 +214,14 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(readIconDatabaseValue(IN_REVIEW_STATUS_ID)).isEqualTo(AppIconEnumType.ROCKET.getValue());
         assertThat(readIconColor(IN_REVIEW_STATUS_ID)).isEqualTo(ICON_COLOR);
-        Map<String, Object> iconActivity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "TEAM_WORKFLOW_STATUS_ICON_CHANGED");
+        Map<String, Object> iconActivity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "PROJECT_WORKFLOW_STATUS_ICON_CHANGED");
         assertThat(iconActivity)
                 .containsEntry("project_id", TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "ROCKET");
-        Map<String, Object> iconColorActivity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED");
+        Map<String, Object> iconColorActivity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED");
         assertThat(iconColorActivity)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", ICON_COLOR);
@@ -327,7 +327,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(readOrder(STARTED_STATUS_ID)).isEqualTo(1);
         assertThat(readOrder(IN_REVIEW_STATUS_ID)).isZero();
-        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, TEAM_ID, "TEAM_WORKFLOW_STATUS_ORDER_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, TEAM_ID, "PROJECT_WORKFLOW_STATUS_ORDER_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
                 .containsEntry("project_id", TEAM_ID)
@@ -364,7 +364,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(readOrder(IN_REVIEW_STATUS_ID)).isZero();
         assertThat(readOrder(STARTED_STATUS_ID)).isEqualTo(1);
-        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, TEAM_ID, "TEAM_WORKFLOW_STATUS_ORDER_CHANGED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, TEAM_ID, "PROJECT_WORKFLOW_STATUS_ORDER_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
                 .containsEntry("project_id", TEAM_ID)
@@ -418,7 +418,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         String passiveId = jdbcTemplate.queryForObject(STATUS_PASSIVE_ID_QUERY, String.class, STARTED_STATUS_ID);
         assertThat(passiveId).isNotNull();
         assertThat(readOrder(IN_REVIEW_STATUS_ID)).isZero();
-        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, STARTED_STATUS_ID, "TEAM_WORKFLOW_STATUS_REMOVED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, STARTED_STATUS_ID, "PROJECT_WORKFLOW_STATUS_REMOVED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
                 .containsEntry("project_id", TEAM_ID)

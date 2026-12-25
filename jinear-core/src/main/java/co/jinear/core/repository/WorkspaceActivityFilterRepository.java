@@ -82,7 +82,7 @@ public class WorkspaceActivityFilterRepository {
     private Predicate retrieveFilterPredicateListForTeamsWithTaskVisibilityVisibleToAllTeamMembers(WorkspaceActivityFilterVo workspaceActivityFilterVo, CriteriaBuilder criteriaBuilder, Root<WorkspaceActivity> root) {
         List<Predicate> predicateList = Lists.newArrayList();
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = workspaceActivityFilterVo.getTeamMemberMap();
-        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        List<TeamMemberDto> teamMemberDtos = teamMemberMap.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         if (Objects.nonNull(teamMemberDtos)) {
             List<String> teamIdList = teamMemberDtos.stream().map(TeamMemberDto::getTeamId).toList();
             workspaceActivityCriteriaBuilder.addPassiveIdIsNull(criteriaBuilder, root, predicateList);

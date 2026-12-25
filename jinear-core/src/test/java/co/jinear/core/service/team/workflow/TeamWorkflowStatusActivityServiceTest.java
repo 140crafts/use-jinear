@@ -49,7 +49,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusInitializedActivity(PERFORMED_BY, SESSION_ID, teamWorkflowStatusDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_WORKFLOW_STATUS_INITIALIZED, null, "QA");
+        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED, null, "QA");
     }
 
     @Test
@@ -60,7 +60,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusNameChangedActivity(PERFORMED_BY, SESSION_ID, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_WORKFLOW_STATUS_NAME_CHANGED, "In Review", "Code Review");
+        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_NAME_CHANGED, "In Review", "Code Review");
     }
 
     @Test
@@ -81,7 +81,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusIconAndIconColorChangedActivities(PERFORMED_BY, SESSION_ID, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_CHANGED, "CIRCLE", "ROCKET");
+        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_CHANGED, "CIRCLE", "ROCKET");
     }
 
     @Test
@@ -92,7 +92,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusIconAndIconColorChangedActivities(PERFORMED_BY, SESSION_ID, teamWorkflowStatusDtoBeforeChange, teamWorkflowStatusDtoAfterChange);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED, OLD_ICON_COLOR, NEW_ICON_COLOR);
+        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED, OLD_ICON_COLOR, NEW_ICON_COLOR);
     }
 
     @Test
@@ -104,8 +104,8 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
 
         verify(workspaceActivityService, times(2)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
         List<WorkspaceActivityCreateVo> workspaceActivityCreateVos = workspaceActivityCreateVoCaptor.getAllValues();
-        assertStatusActivity(workspaceActivityCreateVos.get(0), WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_CHANGED, "ROCKET", null);
-        assertStatusActivity(workspaceActivityCreateVos.get(1), WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED, OLD_ICON_COLOR, null);
+        assertStatusActivity(workspaceActivityCreateVos.get(0), WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_CHANGED, "ROCKET", null);
+        assertStatusActivity(workspaceActivityCreateVos.get(1), WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED, OLD_ICON_COLOR, null);
     }
 
     @Test
@@ -123,7 +123,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusOrderChangedActivity(PERFORMED_BY, SESSION_ID, WORKSPACE_ID, TEAM_ID, TeamWorkflowStateGroup.STARTED);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ORDER_CHANGED);
+        assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ORDER_CHANGED);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(TEAM_ID);
@@ -138,7 +138,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusOrderChangedActivity(PERFORMED_BY, SESSION_ID, WORKSPACE_ID, TEAM_ID, null);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ORDER_CHANGED);
+        assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ORDER_CHANGED);
         assertThat(workspaceActivityCreateVo.getNewState()).isNull();
     }
 
@@ -149,7 +149,7 @@ class TeamWorkflowStatusActivityServiceTest extends BaseTest {
         teamWorkflowStatusActivityService.initializeTeamWorkflowStatusRemovedActivity(PERFORMED_BY, SESSION_ID, teamWorkflowStatusDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_WORKFLOW_STATUS_REMOVED, "In Review", null);
+        assertStatusActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_REMOVED, "In Review", null);
     }
 
     private WorkspaceActivityCreateVo captureActivity() {

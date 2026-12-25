@@ -100,7 +100,7 @@ class TaskSearchManagerTest extends BaseTest {
     void should_search_open_teams_and_admin_teams_fully_and_hidden_teams_by_owner_or_assignee() {
         TaskSearchRequest request = buildRequest();
         List<TeamMemberDto> memberships = List.of(
-                buildMembership(OPEN_TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.GUEST),
+                buildMembership(OPEN_TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.GUEST),
                 buildMembership(HIDDEN_TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, TeamMemberRoleType.MEMBER),
                 buildMembership(ADMIN_OF_HIDDEN_TEAM_ID, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, TeamMemberRoleType.ADMIN));
         Page<TaskDto> taskDtoPage = new PageImpl<>(List.of());
@@ -126,7 +126,7 @@ class TaskSearchManagerTest extends BaseTest {
     void should_search_only_memberships_of_requested_teams() {
         TaskSearchRequest request = buildRequest();
         request.setTeamIdList(List.of(OPEN_TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(OPEN_TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(OPEN_TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         Page<TaskDto> taskDtoPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(OPEN_TEAM_ID))).thenReturn(memberships);

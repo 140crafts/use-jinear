@@ -89,4 +89,27 @@
         ]]></sql>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-687-rename-team-to-project-in-stored-values">
+        <!-- @formatter:off -->
+        <sql><![CDATA[
+            update workspace_activity
+            set activity_type = 'PROJECT' || substring(activity_type from 5)
+            where activity_type like 'TEAM!_%' escape '!';
+
+            update workspace_activity
+            set old_state = replace(old_state, 'VISIBLE_TO_ALL_TEAM_MEMBERS', 'VISIBLE_TO_ALL_PROJECT_MEMBERS'),
+                new_state = replace(new_state, 'VISIBLE_TO_ALL_TEAM_MEMBERS', 'VISIBLE_TO_ALL_PROJECT_MEMBERS')
+            where activity_type = 'PROJECT_TASK_VISIBILITY_TYPE_CHANGED';
+
+            update project
+            set join_method = 'FROM_PROJECT_ADMIN'
+            where join_method = 'FROM_TEAM_ADMIN';
+
+            update locale_string
+            set string_type = 'PROJECT' || substring(string_type from 5)
+            where string_type like 'TEAM!_WORKFLOW!_STATUS!_%' escape '!';
+        ]]></sql>
+        <!-- @formatter:on-->
+    </changeSet>
+
 </databaseChangeLog>

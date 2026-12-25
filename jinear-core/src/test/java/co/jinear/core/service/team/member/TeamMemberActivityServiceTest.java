@@ -42,7 +42,7 @@ class TeamMemberActivityServiceTest extends BaseTest {
         teamMemberActivityService.initializeTeamMemberAddedActivity(PERFORMED_BY, SESSION_ID, teamMemberDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_MEMBER_ADDED, null, "ADMIN");
+        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_MEMBER_ADDED, null, "ADMIN");
     }
 
     @Test
@@ -52,7 +52,7 @@ class TeamMemberActivityServiceTest extends BaseTest {
         teamMemberActivityService.initializeTeamMemberJoinedActivity(PERFORMED_BY, SESSION_ID, teamMemberDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_MEMBER_JOINED, null, "MEMBER");
+        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_MEMBER_JOINED, null, "MEMBER");
     }
 
     @Test
@@ -62,7 +62,7 @@ class TeamMemberActivityServiceTest extends BaseTest {
         teamMemberActivityService.initializeTeamMemberLeftActivity(PERFORMED_BY, SESSION_ID, teamMemberDtoBeforeRemove);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_MEMBER_LEFT, "MEMBER", null);
+        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_MEMBER_LEFT, "MEMBER", null);
     }
 
     @Test
@@ -72,7 +72,7 @@ class TeamMemberActivityServiceTest extends BaseTest {
         teamMemberActivityService.initializeTeamMemberRemovedActivity(PERFORMED_BY, SESSION_ID, teamMemberDtoBeforeRemove);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_MEMBER_REMOVED, "GUEST", null);
+        assertTeamMemberActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_MEMBER_REMOVED, "GUEST", null);
     }
 
     @Test
@@ -82,7 +82,7 @@ class TeamMemberActivityServiceTest extends BaseTest {
         teamMemberActivityService.initializeTeamMemberJoinedActivity(MEMBER_ACCOUNT_ID, null, teamMemberDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.TEAM_MEMBER_JOINED);
+        assertThat(workspaceActivityCreateVo.getType()).isEqualTo(WorkspaceActivityType.PROJECT_MEMBER_JOINED);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isNull();
         assertThat(workspaceActivityCreateVo.getOldState()).isNull();

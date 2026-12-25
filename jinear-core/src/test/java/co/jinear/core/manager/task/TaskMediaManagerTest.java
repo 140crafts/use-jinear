@@ -160,7 +160,7 @@ class TaskMediaManagerTest extends BaseTest {
 
     @Test
     void should_list_all_media_of_team_when_tasks_are_visible_to_all_team_members() {
-        TeamDto team = team(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamDto team = team(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TaskMediaDto mediaOfTask = new TaskMediaDto();
         PageDto<TaskMediaDto> mediaPage = new PageDto<>(new PageImpl<>(List.of(mediaOfTask)));
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team);
@@ -174,7 +174,7 @@ class TaskMediaManagerTest extends BaseTest {
 
     @Test
     void should_throw_exception_when_listing_media_of_team_without_team_access() {
-        TeamDto team = team(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamDto team = team(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(team);
         doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(VIEWER, team);
 

@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static co.jinear.core.model.enumtype.team.TeamJoinMethodType.FROM_TEAM_ADMIN;
+import static co.jinear.core.model.enumtype.team.TeamJoinMethodType.FROM_PROJECT_ADMIN;
 
 @Slf4j
 @Service
@@ -150,7 +150,7 @@ public class TeamMemberManager {
     }
 
     private void validateJoinMethodAndAccess(String accountId, TeamDto teamDto) {
-        if (FROM_TEAM_ADMIN.equals(teamDto.getJoinMethod())) {
+        if (FROM_PROJECT_ADMIN.equals(teamDto.getJoinMethod())) {
             workspaceValidator.validateWorkspaceRoles(accountId, teamDto.getWorkspaceId(), List.of(WorkspaceAccountRoleType.ADMIN, WorkspaceAccountRoleType.OWNER));
         }
     }

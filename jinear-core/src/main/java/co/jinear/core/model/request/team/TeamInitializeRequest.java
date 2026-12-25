@@ -20,6 +20,6 @@ public class TeamInitializeRequest extends BaseRequest {
     @NotBlank
     private String tag;
     private TeamVisibilityType visibility = TeamVisibilityType.VISIBLE;
-    private TeamJoinMethodType joinMethod = TeamJoinMethodType.FROM_TEAM_ADMIN;
-    private TeamTaskVisibilityType taskVisibility = TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS;
+    private TeamJoinMethodType joinMethod = TeamJoinMethodType.FROM_PROJECT_ADMIN;
+    private TeamTaskVisibilityType taskVisibility = TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS;
 }

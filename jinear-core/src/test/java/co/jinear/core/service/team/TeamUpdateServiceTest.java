@@ -50,7 +50,7 @@ class TeamUpdateServiceTest extends BaseTest {
         team.setTeamId(TEAM_ID);
         team.setWorkspaceId(WORKSPACE_ID);
         team.setName(CURRENT_NAME);
-        team.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        team.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         team.setTeamState(TeamStateType.ACTIVE);
     }
 

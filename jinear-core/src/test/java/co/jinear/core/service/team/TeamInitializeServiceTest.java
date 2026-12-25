@@ -210,11 +210,11 @@ class TeamInitializeServiceTest extends BaseTest {
         TeamDto teamDto = new TeamDto();
         when(teamConverter.map(teamInitializeVo)).thenReturn(team);
         when(teamRepository.saveAndFlush(team)).thenReturn(savedTeam);
-        when(localeStringService.retrieveLocalString(LocaleStringType.TEAM_WORKFLOW_STATUS_BACKLOG, LocaleType.TR)).thenReturn("Birikmis");
-        when(localeStringService.retrieveLocalString(LocaleStringType.TEAM_WORKFLOW_STATUS_NOT_STARTED, LocaleType.TR)).thenReturn("Baslanmadi");
-        when(localeStringService.retrieveLocalString(LocaleStringType.TEAM_WORKFLOW_STATUS_STARTED, LocaleType.TR)).thenReturn("Baslandi");
-        when(localeStringService.retrieveLocalString(LocaleStringType.TEAM_WORKFLOW_STATUS_COMPLETED, LocaleType.TR)).thenReturn("Tamamlandi");
-        when(localeStringService.retrieveLocalString(LocaleStringType.TEAM_WORKFLOW_STATUS_CANCELLED, LocaleType.TR)).thenReturn("Iptal");
+        when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_BACKLOG, LocaleType.TR)).thenReturn("Birikmis");
+        when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_NOT_STARTED, LocaleType.TR)).thenReturn("Baslanmadi");
+        when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_STARTED, LocaleType.TR)).thenReturn("Baslandi");
+        when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_COMPLETED, LocaleType.TR)).thenReturn("Tamamlandi");
+        when(localeStringService.retrieveLocalString(LocaleStringType.PROJECT_WORKFLOW_STATUS_CANCELLED, LocaleType.TR)).thenReturn("Iptal");
         when(teamDtoConverter.map(savedTeam)).thenReturn(teamDto);
         return teamDto;
     }

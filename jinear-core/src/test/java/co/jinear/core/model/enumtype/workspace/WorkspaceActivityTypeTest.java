@@ -15,19 +15,19 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.MEMBER_LEFT,
             WorkspaceActivityType.MEMBER_REMOVED,
             WorkspaceActivityType.MEMBER_REQUESTED_ACCESS,
-            WorkspaceActivityType.TEAM_MEMBER_ADDED,
-            WorkspaceActivityType.TEAM_MEMBER_JOINED,
-            WorkspaceActivityType.TEAM_MEMBER_LEFT,
-            WorkspaceActivityType.TEAM_MEMBER_REMOVED,
+            WorkspaceActivityType.PROJECT_MEMBER_ADDED,
+            WorkspaceActivityType.PROJECT_MEMBER_JOINED,
+            WorkspaceActivityType.PROJECT_MEMBER_LEFT,
+            WorkspaceActivityType.PROJECT_MEMBER_REMOVED,
             WorkspaceActivityType.WORKSPACE_MEMBER_JOINED,
             WorkspaceActivityType.WORKSPACE_MEMBER_LEFT,
             WorkspaceActivityType.WORKSPACE_MEMBER_REMOVED,
             WorkspaceActivityType.WORKSPACE_OWNERSHIP_TRANSFERRED
     );
     private static final List<WorkspaceActivityType> TEAM_TYPES = List.of(
-            WorkspaceActivityType.TEAM_INITIALIZED,
-            WorkspaceActivityType.TEAM_TASK_VISIBILITY_TYPE_CHANGED,
-            WorkspaceActivityType.TEAM_STATE_CHANGED
+            WorkspaceActivityType.PROJECT_INITIALIZED,
+            WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED,
+            WorkspaceActivityType.PROJECT_STATE_CHANGED
     );
     private static final List<WorkspaceActivityType> TASK_BOARD_TYPES = List.of(
             WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,
@@ -69,12 +69,12 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.TOPIC_DELETED
     );
     private static final List<WorkspaceActivityType> TEAM_WORKFLOW_STATUS_TYPES = List.of(
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_INITIALIZED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_NAME_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ORDER_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_REMOVED
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_NAME_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ORDER_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_REMOVED
     );
     private static final List<WorkspaceActivityType> TASK_CUSTOM_FIELD_TYPES = List.of(
             WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED,

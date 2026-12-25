@@ -28,14 +28,14 @@ class TaskTeamVisibilityTypeAccessValidatorTest extends BaseTest {
 
     @Test
     void should_pass_when_member_of_team_visible_to_all_members_reads_task_of_someone_else() {
-        TeamMemberDto teamMemberDto = buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto teamMemberDto = buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
 
         taskTeamVisibilityTypeAccessValidator.validateTaskAccess(ACCOUNT_ID, teamMemberDto, OTHER_OWNER_ID, OTHER_ASSIGNEE_ID);
     }
 
     @Test
     void should_pass_when_guest_of_team_visible_to_all_members_reads_task_of_someone_else() {
-        TeamMemberDto teamMemberDto = buildMembership(TeamMemberRoleType.GUEST, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto teamMemberDto = buildMembership(TeamMemberRoleType.GUEST, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
 
         taskTeamVisibilityTypeAccessValidator.validateTaskAccess(ACCOUNT_ID, teamMemberDto, OTHER_OWNER_ID, OTHER_ASSIGNEE_ID);
     }
@@ -106,7 +106,7 @@ class TaskTeamVisibilityTypeAccessValidatorTest extends BaseTest {
 
     @Test
     void should_return_true_when_team_shows_tasks_to_all_members() {
-        TeamMemberDto teamMemberDto = buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto teamMemberDto = buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
 
         boolean hasTaskAccess = taskTeamVisibilityTypeAccessValidator.hasTaskAccess(ACCOUNT_ID, teamMemberDto, OTHER_OWNER_ID, OTHER_ASSIGNEE_ID);
 

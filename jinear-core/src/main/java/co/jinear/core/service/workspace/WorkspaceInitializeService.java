@@ -83,7 +83,7 @@ public class WorkspaceInitializeService {
         teamInitializeVo.setUsername(teamUsername);
         teamInitializeVo.setVisibility(TeamVisibilityType.VISIBLE);
         teamInitializeVo.setJoinMethod(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
-        teamInitializeVo.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        teamInitializeVo.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         teamInitializeVo.setLocale(workspaceInitializeVo.getLocale());
         teamInitializeVo.setInitializedBy(workspaceInitializeVo.getOwnerId());
         return teamInitializeService.initializeTeam(teamInitializeVo);

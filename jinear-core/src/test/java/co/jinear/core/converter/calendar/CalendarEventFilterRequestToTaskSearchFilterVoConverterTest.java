@@ -48,7 +48,7 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
         request.setCollaboratorIds(List.of("collaborator-1"));
         request.setWorkflowStatusIdList(List.of("status-1"));
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, memberships);
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         CalendarEventSearchFilterVo result = converter.convert(request, memberships);
@@ -86,7 +86,7 @@ class CalendarEventFilterRequestToTaskSearchFilterVoConverterTest extends BaseTe
     @Test
     void should_map_workspace_and_timespan_with_membership_map() {
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, memberships);
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         CalendarEventSearchFilterVo result = converter.convert(WORKSPACE_ID, TIMESPAN_START, TIMESPAN_END, memberships);

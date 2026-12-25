@@ -1,4 +1,4 @@
-INSERT INTO project (project_id, workspace_id, name, tag, username, initialized_by, task_visibility, project_state, join_method, visibility, idate) VALUES ('it-team-activity-private', 'it-workspace', 'Private IT', 'pit', 'pit', 'it-account-owner', 0, 0, 'FROM_TEAM_ADMIN', 'VISIBLE', CURRENT_TIMESTAMP);
+INSERT INTO project (project_id, workspace_id, name, tag, username, initialized_by, task_visibility, project_state, join_method, visibility, idate) VALUES ('it-team-activity-private', 'it-workspace', 'Private IT', 'pit', 'pit', 'it-account-owner', 0, 0, 'FROM_PROJECT_ADMIN', 'VISIBLE', CURRENT_TIMESTAMP);
 
 INSERT INTO project_member (project_member_id, account_id, project_id, workspace_id, role, idate) VALUES ('it-team-member-owner-in-activity-private', 'it-account-owner', 'it-team-activity-private', 'it-workspace', 0, CURRENT_TIMESTAMP);
 

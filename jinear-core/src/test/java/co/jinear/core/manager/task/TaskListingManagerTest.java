@@ -107,7 +107,7 @@ class TaskListingManagerTest extends BaseTest {
     void should_filter_tasks_with_memberships_of_requested_teams_only() {
         TaskFilterRequest request = buildRequest();
         request.setTeamIdList(List.of(TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(TEAM_ID))).thenReturn(memberships);
@@ -122,7 +122,7 @@ class TaskListingManagerTest extends BaseTest {
     void should_filter_tasks_with_memberships_in_active_teams_when_team_list_is_empty() {
         TaskFilterRequest request = buildRequest();
         request.setTeamIdList(List.of());
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
         when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
@@ -164,7 +164,7 @@ class TaskListingManagerTest extends BaseTest {
         TaskFilterRequest request = buildRequest();
         request.setSort(FilterSort.TASK_BOARD_ORDER);
         request.setTaskboardIds(List.of(BOARD_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
         when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
@@ -203,7 +203,7 @@ class TaskListingManagerTest extends BaseTest {
     void should_refuse_filter_when_account_is_not_member_of_every_requested_team() {
         TaskFilterRequest request = buildRequest();
         request.setTeamIdList(List.of(TEAM_ID, OTHER_TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(TEAM_ID, OTHER_TEAM_ID))).thenReturn(memberships);
 
@@ -217,7 +217,7 @@ class TaskListingManagerTest extends BaseTest {
     void should_refuse_filter_when_a_membership_is_not_of_the_requested_team() {
         TaskFilterRequest request = buildRequest();
         request.setTeamIdList(List.of(OTHER_TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(OTHER_TEAM_ID))).thenReturn(memberships);
 
@@ -243,7 +243,7 @@ class TaskListingManagerTest extends BaseTest {
     @Test
     void should_filter_tasks_for_guest_in_team_that_shows_tasks_to_all_members() {
         TaskFilterRequest request = buildRequest();
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.GUEST));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.GUEST));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         givenAccountAndListing(memberships, request, taskSearchFilterVo);
         when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccountInActiveTeams(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);

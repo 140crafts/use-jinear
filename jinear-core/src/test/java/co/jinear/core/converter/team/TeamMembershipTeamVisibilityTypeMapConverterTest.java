@@ -17,15 +17,15 @@ class TeamMembershipTeamVisibilityTypeMapConverterTest extends BaseTest {
 
     @Test
     void should_group_memberships_by_task_visibility_of_their_team() {
-        TeamMemberDto visibleOne = buildMembership("membership-visible-1", TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto visibleOne = buildMembership("membership-visible-1", TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TeamMemberDto restricted = buildMembership("membership-restricted", TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
-        TeamMemberDto visibleTwo = buildMembership("membership-visible-2", TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto visibleTwo = buildMembership("membership-visible-2", TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         List<TeamMemberDto> memberships = List.of(visibleOne, restricted, visibleTwo);
 
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> result = converter.convert(memberships);
 
         assertThat(result).hasSize(2);
-        assertThat(result.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS)).containsExactly(visibleOne, visibleTwo);
+        assertThat(result.get(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS)).containsExactly(visibleOne, visibleTwo);
         assertThat(result.get(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS)).containsExactly(restricted);
     }
 

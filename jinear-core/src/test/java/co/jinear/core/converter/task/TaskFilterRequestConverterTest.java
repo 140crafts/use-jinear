@@ -47,7 +47,7 @@ class TaskFilterRequestConverterTest extends BaseTest {
         List<TeamMemberDto> memberships = List.of(membership);
         List<String> taskTags = List.of("jit-1");
         TaskTagVo taskTagVo = new TaskTagVo("team-1", 1);
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, memberships);
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         TaskFilterRequest taskFilterRequest = new TaskFilterRequest();
         taskFilterRequest.setPage(2);
         taskFilterRequest.setSize(25);

@@ -194,7 +194,7 @@ class WorkspaceInitializeServiceTest extends BaseTest {
         assertThat(teamInitializeVo.getUsername()).isEqualTo("acm");
         assertThat(teamInitializeVo.getVisibility()).isEqualTo(TeamVisibilityType.VISIBLE);
         assertThat(teamInitializeVo.getJoinMethod()).isEqualTo(TeamJoinMethodType.SYNC_MEMBERS_WITH_WORKSPACE);
-        assertThat(teamInitializeVo.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        assertThat(teamInitializeVo.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         assertThat(teamInitializeVo.getLocale()).isEqualTo(LocaleType.TR);
         assertThat(teamInitializeVo.getInitializedBy()).isEqualTo(OWNER_ID);
     }

@@ -48,7 +48,7 @@ class TaskBoardEntryFilterRequestToTaskSearchFilterVoConverterTest extends BaseT
         request.setTimespanStart(start);
         request.setTimespanEnd(end);
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, memberships);
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(teamMemberMap);
 
         TaskSearchFilterVo result = converter.convert("board-1", request, 3, memberships);

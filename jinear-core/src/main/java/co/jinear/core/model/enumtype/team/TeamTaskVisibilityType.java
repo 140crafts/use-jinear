@@ -1,5 +1,6 @@
 package co.jinear.core.model.enumtype.team;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -7,7 +8,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TeamTaskVisibilityType {
 
-    VISIBLE_TO_ALL_TEAM_MEMBERS(0),
+    @JsonProperty("VISIBLE_TO_ALL_TEAM_MEMBERS")
+    VISIBLE_TO_ALL_PROJECT_MEMBERS(0),
     OWNER_ASSIGNEE_AND_ADMINS(1);
 
     private final int value;

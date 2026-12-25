@@ -157,7 +157,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
                 .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "ADMIN");
-        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "TEAM_MEMBER_JOINED");
+        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_ACCOUNT_ID, "PROJECT_MEMBER_JOINED");
         assertThat(teamMemberActivity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", TEAM_ID)
@@ -189,7 +189,7 @@ class WorkspaceMemberInvitationControllerIT extends BaseIT {
                 .containsEntry("performed_by_session_id", null)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "MEMBER");
-        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, guestAccountId, "TEAM_MEMBER_JOINED");
+        Map<String, Object> teamMemberActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, guestAccountId, "PROJECT_MEMBER_JOINED");
         assertThat(teamMemberActivity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", TEAM_ID)

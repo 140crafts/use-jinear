@@ -42,7 +42,7 @@ class WorkspaceActivityFilterRequestConverterTest extends BaseTest {
         request.setWorkspaceId(WORKSPACE_ID);
         request.setTaskIds(List.of("task-1", "task-2"));
         List<TeamMemberDto> memberships = List.of(new TeamMemberDto());
-        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, memberships);
+        Map<TeamTaskVisibilityType, List<TeamMemberDto>> membershipMap = Map.of(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, memberships);
         when(teamMembershipTeamVisibilityTypeMapConverter.convert(memberships)).thenReturn(membershipMap);
 
         WorkspaceActivityFilterVo result = converter.convert(request, memberships);

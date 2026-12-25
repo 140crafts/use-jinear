@@ -59,7 +59,7 @@ class ListTeamsToolTest extends BaseTest {
         team.setName("Engineering");
         team.setUsername("engineering");
         team.setTag("ENG");
-        team.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        team.setTaskVisibility(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         team.setTeamState(TeamStateType.ACTIVE);
         TeamListingResponse response = new TeamListingResponse();
         response.setTeamDtoList(List.of(team));
@@ -77,7 +77,7 @@ class ListTeamsToolTest extends BaseTest {
         assertThat(item.getTeamId()).isEqualTo("team-1");
         assertThat(item.getName()).isEqualTo("Engineering");
         assertThat(item.getTag()).isEqualTo("ENG");
-        assertThat(item.getTaskVisibility()).isEqualTo("VISIBLE_TO_ALL_TEAM_MEMBERS");
+        assertThat(item.getTaskVisibility()).isEqualTo("VISIBLE_TO_ALL_PROJECT_MEMBERS");
         assertThat(item.getTeamState()).isEqualTo("ACTIVE");
         assertThat(context.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
     }

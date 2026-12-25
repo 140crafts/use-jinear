@@ -38,22 +38,22 @@ class TeamActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_team_initialized_activity_with_name_as_new_state() {
-        TeamDto teamDto = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamStateType.ACTIVE);
+        TeamDto teamDto = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamStateType.ACTIVE);
 
         teamActivityService.initializeTeamInitializedActivity(PERFORMED_BY, SESSION_ID, teamDto);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_INITIALIZED, null, "Design Ops");
+        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_INITIALIZED, null, "Design Ops");
     }
 
     @Test
     void should_create_team_task_visibility_type_changed_activity_when_type_is_different() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamStateType.ACTIVE);
+        TeamDto teamDtoBeforeUpdate = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamStateType.ACTIVE);
 
         teamActivityService.initializeTeamTaskVisibilityTypeChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_TASK_VISIBILITY_TYPE_CHANGED, "VISIBLE_TO_ALL_TEAM_MEMBERS", "OWNER_ASSIGNEE_AND_ADMINS");
+        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED, "VISIBLE_TO_ALL_PROJECT_MEMBERS", "OWNER_ASSIGNEE_AND_ADMINS");
     }
 
     @Test
@@ -67,17 +67,17 @@ class TeamActivityServiceTest extends BaseTest {
 
     @Test
     void should_create_team_state_changed_activity_when_state_is_different() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamStateType.ACTIVE);
+        TeamDto teamDtoBeforeUpdate = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamStateType.ACTIVE);
 
         teamActivityService.initializeTeamStateChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, TeamStateType.ARCHIVED);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.TEAM_STATE_CHANGED, "ACTIVE", "ARCHIVED");
+        assertTeamActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_STATE_CHANGED, "ACTIVE", "ARCHIVED");
     }
 
     @Test
     void should_not_create_activity_when_team_state_is_the_same() {
-        TeamDto teamDtoBeforeUpdate = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamStateType.ARCHIVED);
+        TeamDto teamDtoBeforeUpdate = buildTeam(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamStateType.ARCHIVED);
 
         teamActivityService.initializeTeamStateChangedActivity(PERFORMED_BY, SESSION_ID, teamDtoBeforeUpdate, TeamStateType.ARCHIVED);
 

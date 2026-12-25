@@ -62,7 +62,7 @@ class TeamMemberControllerIT extends BaseIT {
         Map<String, Object> membership = jdbcTemplate.queryForMap(ACTIVE_MEMBERSHIP_QUERY, PRIVATE_TEAM_ID, MEMBER_ACCOUNT_ID);
         assertThat(membership.get("workspace_id")).isEqualTo(WORKSPACE_ID);
         assertThat(membership.get("role")).isEqualTo(TeamMemberRoleType.MEMBER.getValue());
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_ADDED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "PROJECT_MEMBER_ADDED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", PRIVATE_TEAM_ID)
@@ -141,7 +141,7 @@ class TeamMemberControllerIT extends BaseIT {
         assertThat(passiveId).isNotNull();
         List<String> accountIds = readJson(listingResult).read("$.data.content[*].accountId");
         assertThat(accountIds).containsExactly(OWNER_ACCOUNT_ID);
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_REMOVED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "PROJECT_MEMBER_REMOVED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", TEAM_ID)
@@ -176,7 +176,7 @@ class TeamMemberControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         Map<String, Object> membership = jdbcTemplate.queryForMap(ACTIVE_MEMBERSHIP_QUERY, OPEN_TEAM_ID, MEMBER_ACCOUNT_ID);
         assertThat(membership.get("role")).isEqualTo(TeamMemberRoleType.MEMBER.getValue());
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_JOINED");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "PROJECT_MEMBER_JOINED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", OPEN_TEAM_ID)
@@ -225,7 +225,7 @@ class TeamMemberControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(countActiveMemberships(TEAM_ID, MEMBER_ACCOUNT_ID)).isZero();
-        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "TEAM_MEMBER_LEFT");
+        Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "PROJECT_MEMBER_LEFT");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("project_id", TEAM_ID)

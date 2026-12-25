@@ -377,7 +377,7 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
     private TaskSearchFilterVo buildFilter(TeamMemberDto visibleToAllMembership, TeamMemberDto ownerAssigneeAndAdminsMembership) {
         Map<TeamTaskVisibilityType, List<TeamMemberDto>> teamMemberMap = new EnumMap<>(TeamTaskVisibilityType.class);
         if (Objects.nonNull(visibleToAllMembership)) {
-            teamMemberMap.put(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, List.of(visibleToAllMembership));
+            teamMemberMap.put(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, List.of(visibleToAllMembership));
         }
         if (Objects.nonNull(ownerAssigneeAndAdminsMembership)) {
             teamMemberMap.put(TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS, List.of(ownerAssigneeAndAdminsMembership));

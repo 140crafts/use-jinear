@@ -48,7 +48,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
 
-        assertThat(types).contains(WorkspaceActivityType.NOTE_INITIALIZED, WorkspaceActivityType.TEAM_MEMBER_REMOVED);
+        assertThat(types).contains(WorkspaceActivityType.NOTE_INITIALIZED, WorkspaceActivityType.PROJECT_MEMBER_REMOVED);
     }
 
     @Test
@@ -111,20 +111,20 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_return_types_of_team_activities_without_task_only_for_teams_of_account() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TeamMemberDto restrictedTeamMembership = buildMembership(RESTRICTED_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership, restrictedTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
 
         assertThat(types)
-                .contains(WorkspaceActivityType.TOPIC_INITIALIZED, WorkspaceActivityType.TEAM_WORKFLOW_STATUS_INITIALIZED)
+                .contains(WorkspaceActivityType.TOPIC_INITIALIZED, WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED)
                 .doesNotContain(WorkspaceActivityType.TOPIC_DELETED);
     }
 
     @Test
     void should_return_types_of_every_task_activity_of_team_where_tasks_are_visible_to_all_team_members() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -176,7 +176,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
         assertThat(types).containsExactlyInAnyOrder(
                 WorkspaceActivityType.NOTE_INITIALIZED,
                 WorkspaceActivityType.NOTE_NOTEBOOK_CHANGED,
-                WorkspaceActivityType.TEAM_MEMBER_REMOVED,
+                WorkspaceActivityType.PROJECT_MEMBER_REMOVED,
                 WorkspaceActivityType.MATERIAL_FOLDER_INITIALIZED,
                 WorkspaceActivityType.MATERIAL_ACCESS_TYPE_CHANGED,
                 WorkspaceActivityType.MATERIAL_ACCESS_GIVEN,
@@ -205,7 +205,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
                 WorkspaceActivityType.NOTEBOOK_VISIBILITY_CHANGED,
                 WorkspaceActivityType.TOPIC_INITIALIZED,
                 WorkspaceActivityType.TOPIC_DELETED,
-                WorkspaceActivityType.TEAM_WORKFLOW_STATUS_INITIALIZED);
+                WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED);
     }
 
     @Test
@@ -224,7 +224,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_row_made_passive_for_a_rollback_and_row_of_another_workspace() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);
@@ -234,7 +234,7 @@ class WorkspaceActivitySearchRepositoryTest extends BaseJpaTest {
 
     @Test
     void should_leave_out_type_from_a_later_release_and_return_each_type_one_time() {
-        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamMemberDto openTeamMembership = buildMembership(OPEN_TEAM_ID, TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         WorkspaceActivitySearchVo searchVo = buildSearchOfWorkspaceMember(List.of(openTeamMembership));
 
         List<WorkspaceActivityType> types = workspaceActivitySearchRepository.searchDistinctTypes(searchVo);

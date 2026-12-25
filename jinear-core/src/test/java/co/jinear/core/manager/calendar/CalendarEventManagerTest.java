@@ -134,7 +134,7 @@ class CalendarEventManagerTest extends BaseTest {
     @Test
     void should_return_task_events_followed_by_external_events() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         TaskDto taskDto = new TaskDto();
         CalendarEventDto taskEvent = new CalendarEventDto();
@@ -164,7 +164,7 @@ class CalendarEventManagerTest extends BaseTest {
     @Test
     void should_retrieve_memberships_of_the_requested_teams_when_team_ids_are_given() {
         CalendarEventFilterRequest request = buildFilterRequest(List.of(TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(TEAM_ID))).thenReturn(memberships);
@@ -204,7 +204,7 @@ class CalendarEventManagerTest extends BaseTest {
     @Test
     void should_not_filter_when_account_is_not_a_member_of_every_requested_team() {
         CalendarEventFilterRequest request = buildFilterRequest(List.of(TEAM_ID, "team-2"));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(TEAM_ID, "team-2"))).thenReturn(memberships);
 
@@ -231,7 +231,7 @@ class CalendarEventManagerTest extends BaseTest {
     void should_not_filter_when_a_requested_task_board_is_not_in_the_teams_of_the_account() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
         request.setTaskboardIds(List.of("board-1", "board-2"));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(taskBoardListingService.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(TEAM_ID), List.of("board-1", "board-2"))).thenReturn(1L);
@@ -246,7 +246,7 @@ class CalendarEventManagerTest extends BaseTest {
     void should_filter_when_every_requested_task_board_is_in_the_teams_of_the_account() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
         request.setTaskboardIds(List.of("board-1"));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
@@ -314,7 +314,7 @@ class CalendarEventManagerTest extends BaseTest {
         CalendarShareKeyDto calendarShareKeyDto = new CalendarShareKeyDto();
         calendarShareKeyDto.setAccountId(ACCOUNT_ID);
         calendarShareKeyDto.setWorkspaceId(WORKSPACE_ID);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         TaskDto taskDto = new TaskDto();
         CalendarEventDto taskEvent = new CalendarEventDto();

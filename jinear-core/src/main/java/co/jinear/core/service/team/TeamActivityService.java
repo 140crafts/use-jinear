@@ -22,14 +22,14 @@ public class TeamActivityService {
 
     public void initializeTeamInitializedActivity(String performedBy, String performedBySessionId, TeamDto teamDto) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamDto);
-        vo.setType(WorkspaceActivityType.TEAM_INITIALIZED);
+        vo.setType(WorkspaceActivityType.PROJECT_INITIALIZED);
         vo.setNewState(teamDto.getName());
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
     public void initializeTeamTaskVisibilityTypeChangedActivity(String performedBy, String performedBySessionId, TeamDto teamDtoBeforeUpdate, TeamTaskVisibilityType taskVisibilityTypeAfterUpdate) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamDtoBeforeUpdate);
-        vo.setType(WorkspaceActivityType.TEAM_TASK_VISIBILITY_TYPE_CHANGED);
+        vo.setType(WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED);
         Optional.of(teamDtoBeforeUpdate).map(TeamDto::getTaskVisibility).map(TeamTaskVisibilityType::name).ifPresent(vo::setOldState);
         Optional.ofNullable(taskVisibilityTypeAfterUpdate).map(TeamTaskVisibilityType::name).ifPresent(vo::setNewState);
         createWorkspaceActivityIfStateChanged(vo);
@@ -37,7 +37,7 @@ public class TeamActivityService {
 
     public void initializeTeamStateChangedActivity(String performedBy, String performedBySessionId, TeamDto teamDtoBeforeUpdate, TeamStateType teamStateAfterUpdate) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, teamDtoBeforeUpdate);
-        vo.setType(WorkspaceActivityType.TEAM_STATE_CHANGED);
+        vo.setType(WorkspaceActivityType.PROJECT_STATE_CHANGED);
         Optional.of(teamDtoBeforeUpdate).map(TeamDto::getTeamState).map(TeamStateType::name).ifPresent(vo::setOldState);
         Optional.ofNullable(teamStateAfterUpdate).map(TeamStateType::name).ifPresent(vo::setNewState);
         createWorkspaceActivityIfStateChanged(vo);

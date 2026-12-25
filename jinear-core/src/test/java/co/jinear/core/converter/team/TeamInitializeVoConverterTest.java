@@ -56,8 +56,8 @@ class TeamInitializeVoConverterTest extends BaseTest {
         TeamInitializeVo result = converter.map(request, CURRENT_ACCOUNT_ID);
 
         assertThat(result.getVisibility()).isEqualTo(TeamVisibilityType.VISIBLE);
-        assertThat(result.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_TEAM_ADMIN);
-        assertThat(result.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        assertThat(result.getJoinMethod()).isEqualTo(TeamJoinMethodType.FROM_PROJECT_ADMIN);
+        assertThat(result.getTaskVisibility()).isEqualTo(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         assertThat(result.getLocale()).isEqualTo(LocaleType.EN);
     }
 

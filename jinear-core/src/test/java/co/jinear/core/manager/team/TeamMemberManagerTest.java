@@ -103,7 +103,7 @@ class TeamMemberManagerTest extends BaseTest {
     @Test
     void should_add_team_member_to_active_team_after_admin_check_and_initialize_activity() {
         AddTeamMemberRequest request = buildAddRequest();
-        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_PROJECT_ADMIN);
         TeamMemberAddVo teamMemberAddVo = new TeamMemberAddVo();
         TeamMemberDto teamMemberDto = buildMembership(TEAM_ID);
         when(sessionInfoService.currentAccountSessionId()).thenReturn(SESSION_ID);
@@ -125,7 +125,7 @@ class TeamMemberManagerTest extends BaseTest {
     @Test
     void should_throw_exception_when_adding_member_to_team_that_is_not_active() {
         AddTeamMemberRequest request = buildAddRequest();
-        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_PROJECT_ADMIN);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
         when(teamRetrieveService.checkTeamExistenceWithState(WORKSPACE_ID, TEAM_ID, TeamStateType.ACTIVE)).thenReturn(false);
 
@@ -138,7 +138,7 @@ class TeamMemberManagerTest extends BaseTest {
     @Test
     void should_throw_exception_when_adding_member_without_team_or_workspace_admin_access() {
         AddTeamMemberRequest request = buildAddRequest();
-        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_PROJECT_ADMIN);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
         doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAdminOrWorkspaceAdminOrWorkspaceOwner(CALLER, WORKSPACE_ID, TEAM_ID);
 
@@ -179,7 +179,7 @@ class TeamMemberManagerTest extends BaseTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = TeamJoinMethodType.class, names = "FROM_TEAM_ADMIN", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = TeamJoinMethodType.class, names = "FROM_PROJECT_ADMIN", mode = EnumSource.Mode.EXCLUDE)
     void should_join_team_as_member_and_initialize_activity_when_join_method_does_not_need_team_admin(TeamJoinMethodType joinMethod) {
         TeamDto teamDto = buildTeam(joinMethod);
         TeamMemberDto teamMemberDto = buildMembership(TEAM_ID);
@@ -203,7 +203,7 @@ class TeamMemberManagerTest extends BaseTest {
 
     @Test
     void should_join_team_that_needs_team_admin_when_account_is_workspace_admin_or_owner() {
-        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_PROJECT_ADMIN);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
 
         teamMemberManager.joinTeam(TEAM_ID);
@@ -216,7 +216,7 @@ class TeamMemberManagerTest extends BaseTest {
 
     @Test
     void should_throw_exception_when_joining_team_that_needs_team_admin_as_workspace_member() {
-        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_TEAM_ADMIN);
+        TeamDto teamDto = buildTeam(TeamJoinMethodType.FROM_PROJECT_ADMIN);
         when(teamRetrieveService.retrieveTeam(TEAM_ID)).thenReturn(teamDto);
         doThrow(new BusinessException()).when(workspaceValidator).validateWorkspaceRoles(CALLER, WORKSPACE_ID, WORKSPACE_ADMIN_ROLES);
 

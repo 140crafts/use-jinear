@@ -103,7 +103,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     @Test
     void should_keep_paging_information_of_filtered_activities() {
         WorkspaceActivityFilterRequest request = buildRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.GUEST));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.GUEST));
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         WorkspaceActivityDto activity = new WorkspaceActivityDto();
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of(activity), PageRequest.of(1, 1), 3);
@@ -123,7 +123,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     void should_retrieve_only_memberships_of_requested_teams() {
         List<String> teamIdList = List.of(TEAM_ID);
         WorkspaceActivityFilterRequest request = buildRequest(teamIdList);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         WorkspaceActivityFilterVo workspaceActivityFilterVo = new WorkspaceActivityFilterVo();
         PageImpl<WorkspaceActivityDto> activityPage = new PageImpl<>(List.of());
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
@@ -142,7 +142,7 @@ class WorkspaceActivityFilterManagerTest extends BaseTest {
     void should_throw_exception_when_account_is_not_member_of_every_requested_team() {
         List<String> teamIdList = List.of(TEAM_ID, OTHER_TEAM_ID);
         WorkspaceActivityFilterRequest request = buildRequest(teamIdList);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS, TeamMemberRoleType.MEMBER));
+        List<TeamMemberDto> memberships = List.of(buildMembership(TEAM_ID, TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, TeamMemberRoleType.MEMBER));
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
         when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, VIEWER, teamIdList)).thenReturn(memberships);
 

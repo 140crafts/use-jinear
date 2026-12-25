@@ -61,7 +61,7 @@ class TeamInitializeManagerTest extends BaseTest {
 
     @Test
     void should_initialize_team_visible_to_all_members_without_tier_check_and_initialize_activity() {
-        TeamInitializeRequest request = buildRequest(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamInitializeRequest request = buildRequest(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         TeamInitializeVo teamInitializeVo = new TeamInitializeVo();
         TeamDto teamDto = new TeamDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
@@ -109,7 +109,7 @@ class TeamInitializeManagerTest extends BaseTest {
 
     @Test
     void should_throw_exception_when_account_has_no_workspace_access() {
-        TeamInitializeRequest request = buildRequest(TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS);
+        TeamInitializeRequest request = buildRequest(TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
         doThrow(new BusinessException("workspace.not-a-member")).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 

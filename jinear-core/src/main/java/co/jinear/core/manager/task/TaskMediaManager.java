@@ -77,7 +77,7 @@ public class TaskMediaManager {
         teamAccessValidator.validateTeamAccess(currentAccountId, teamDto);
         log.info("Retrieve task media list from team has started. accountId: {}, page: {}", currentAccountId, page);
         TeamTaskVisibilityType taskVisibility = teamDto.getTaskVisibility();
-        PageDto<TaskMediaDto> data = TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS.equals(taskVisibility) ?
+        PageDto<TaskMediaDto> data = TeamTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS.equals(taskVisibility) ?
                 taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeam(teamDto.getWorkspaceId(), teamDto.getTeamId(), MediaFileUploadStatusType.COMPLETED, page) :
                 taskMediaRetrieveService.retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(teamDto.getWorkspaceId(), teamDto.getTeamId(), currentAccountId, MediaFileUploadStatusType.COMPLETED, page);
         PageDto<TaskMediaDto> dataWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInTasksOfMedia(currentAccountId, data);
