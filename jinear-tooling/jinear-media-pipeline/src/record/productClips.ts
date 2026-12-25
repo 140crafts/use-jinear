@@ -201,6 +201,7 @@ const search: ProductClip = {
 
 const CALENDAR_DRAG_TASK_KEY = "allHands";
 const CALENDAR_DRAG_DAY_COUNT = 2;
+const CALENDAR_DRAG_REST_POINT = {x: 1100, y: 760};
 const ORIGINAL_DATES_STATE_KEY = "calendarDragOriginalDates";
 
 const dayColumnWidthOf = async (page: Page) => {
@@ -214,7 +215,7 @@ const dayColumnWidthOf = async (page: Page) => {
 
 const calendarDrag: ProductClip = {
     name: "calendar-drag",
-    startPoint: {x: 1100, y: 760},
+    startPoint: CALENDAR_DRAG_REST_POINT,
     open: async ({demo, paths, api, state}) => {
         const task = await api.retrieveTask(paths.taskReference(CALENDAR_DRAG_TASK_KEY));
         state.set(ORIGINAL_DATES_STATE_KEY, {
@@ -235,7 +236,7 @@ const calendarDrag: ProductClip = {
         const dayColumnWidth = await dayColumnWidthOf(page);
         const target = {x: taskBox.x + taskBox.width / 2 + dayColumnWidth * CALENDAR_DRAG_DAY_COUNT, y: taskBox.y + taskBox.height / 2};
         await performer.drag(taskBar, target, 1_200);
-        await performer.moveTo({x: target.x + 120, y: target.y + 160});
+        await performer.moveTo(CALENDAR_DRAG_REST_POINT);
         await performer.pause(CLOSING_HOLD_MILLIS);
     },
     resetState: async ({api, state}) => {

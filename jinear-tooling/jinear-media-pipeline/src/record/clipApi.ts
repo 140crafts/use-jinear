@@ -22,6 +22,7 @@ import type {DemoLogin} from "../browser/demoBrowser";
 
 export interface ClipApi {
     session: JinearSession;
+    markNotificationsAsRead: () => Promise<void>;
     retrieveTask: (taskReference: string) => Promise<TaskDto>;
     moveTaskToStatus: (taskId: string, teamUsername: string, statusName: string) => Promise<void>;
     cancelOpenTasksTitled: (teamUsername: string, title: string) => Promise<void>;
@@ -49,6 +50,10 @@ const teamIdOf = (seedResult: FullSeedResult, teamUsername: string) => {
 export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin): Promise<ClipApi> => {
     const session = await logIn(seedResult.apiUrl, login.email, login.password, "EN");
     const workspaceId = seedResult.workspace.workspaceId;
+    const markNotificationsAsRead = async () => {
+        // The list endpoint marks the notifications as read; there is no other endpoint for it.
+        await session.send<BaseResponse>("GET", `v1/notification/event/${workspaceId}`);
+    };
     const retrieveTask = async (taskReference: string) => {
         const response = await session.send<TaskResponse>("GET", `v1/task/from-workspace/${seedResult.workspace.handle}/${taskReference}`);
         return response.data;
@@ -138,6 +143,7 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
     };
     return {
         session,
+        markNotificationsAsRead,
         retrieveTask,
         moveTaskToStatus,
         cancelOpenTasksTitled,

@@ -41,6 +41,9 @@ const recordTutorial = async (tutorial: Tutorial, appUrl: string, seedResult: Fu
     const context: ClipContext = {demo, paths: demoPathsOf(seedResult), api: await openClipApi(seedResult, demo.login), state: new Map()};
     try {
         await tutorial.resetState?.(context);
+        if (tutorial.login !== "instanceAdmin") {
+            await context.api.markNotificationsAsRead();
+        }
         await tutorial.open(context);
         let timelineOf: ((durationSeconds: number) => TutorialTimeline) | undefined;
         const scene = await recordScene(demo.page, sceneNameOf(tutorial), tutorial.startPoint, async (performer, recording) => {

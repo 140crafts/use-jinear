@@ -75,6 +75,9 @@ The seed uses the same REST API as jinear-app. It creates:
 The content is in `src/seed/content/demoContent.ts`. Dates are relative to the day of the
 run, so the calendar always shows the current month.
 
+At the end, the seed marks the notifications of all people as read, so the bell has no number
+in the screenshots.
+
 The company name gives the workspace title, the handle (`northwind`) and the email domain
 (`northwind.example`). The `.example` domain is reserved, so no mail goes out. Each person
 also gets email notifications off and inbox notifications on. The seed confirms the password of
@@ -115,7 +118,8 @@ screenshots.
 
 The browser records in slow motion (CSS animations at 0.2 speed), and the video is assembled
 at normal speed. This gives smooth 30 fps video at 2x on a normal computer. A clip puts the
-workspace back as it was before and after the recording.
+workspace back as it was before and after the recording. It also marks the notifications as read
+first, so the bell has no number from an earlier clip.
 
 ## Clips for a release post
 
@@ -320,21 +324,21 @@ yarn ph-capture dev && yarn ph-recordings dev && yarn ph-gallery && yarn ph-gall
 ## Upload
 
 The site reads the files from
-`https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v4/`, with the
+`https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v5/`, with the
 `images/` and `videos/` folders of `out/site-assets/`. The site does not use the PNG files, so
 the commands do not upload them.
 
 ```bash
-gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/images gs://jinear-b0/web-assets/jinear-homescreen-images/v4/images
-gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/videos gs://jinear-b0/web-assets/jinear-homescreen-images/v4/videos
-gcloud storage objects update "gs://jinear-b0/web-assets/jinear-homescreen-images/v4/**" --add-acl-grant=entity=allUsers,role=READER
+gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/images gs://jinear-b0/web-assets/jinear-homescreen-images/v5/images
+gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/videos gs://jinear-b0/web-assets/jinear-homescreen-images/v5/videos
+gcloud storage objects update "gs://jinear-b0/web-assets/jinear-homescreen-images/v5/**" --add-acl-grant=entity=allUsers,role=READER
 ```
 
 The bucket uses object ACLs, so a new file is private until the last command makes it public.
 Add `--dry-run` to the rsync commands to see the file list first. gcloud sets the content type from the file
 extension. Make sure that the AVIF files have `image/avif` and the WebM files `video/webm`.
 When you upload new files with the same names, a browser can show the old files
-until its cache expires. For a large change, use a new folder (`v5`) and change
+until its cache expires. For a large change, use a new folder (`v6`) and change
 `PRODUCT_MEDIA_URL` in `jinear-site/utils/constants.ts`.
 
 The tutorial videos in `out/tutorials/` are for YouTube and social media. After you upload a

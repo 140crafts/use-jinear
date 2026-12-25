@@ -441,6 +441,13 @@ const createWorkspaceFiles = async (context: ContentContext, content: DemoConten
     }
 };
 
+const markNotificationsOfAllPeopleAsRead = async (context: ContentContext) => {
+    for (const session of context.seededWorkspace.sessionsByRole.values()) {
+        // The list endpoint marks the notifications as read; there is no other endpoint for it.
+        await session.send<BaseResponse>("GET", `v1/notification/event/${context.workspaceId}`);
+    }
+};
+
 export const seedContent = async (
     seededWorkspace: SeededWorkspace,
     content: DemoContent,
@@ -474,6 +481,7 @@ export const seedContent = async (
     console.log(`Created ${content.notebooks.length} notebooks and ${content.notes.length} notes.`);
     await createWorkspaceFiles(context, content);
     console.log(`Uploaded ${content.workspaceFiles.length} files into ${content.folders.length} folders.`);
+    await markNotificationsOfAllPeopleAsRead(context);
     return {
         boards: Object.fromEntries(context.boardIds),
         tasks: [...context.tasks.values()],
