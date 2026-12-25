@@ -67,7 +67,7 @@ The seed uses the same REST API as jinear-app. It creates:
 
 - one person for each role in `src/seed/scenario.ts`, with a random password;
 - the workspace, with all people as members of the workspace and of its default project;
-- the projects, with their members;
+- the projects, with their members and an icon or image;
 - the statuses, topics, boards and custom fields;
 - the tasks, with comments, checklists, attachments and dates near today;
 - the notebooks and notes;

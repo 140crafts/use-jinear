@@ -16,7 +16,7 @@ export class JinearRequestError extends Error {
 
 interface PreparedBody {
     headers: Record<string, string>;
-    body?: string;
+    body?: string | FormData;
 }
 
 const REQUESTS_PER_MINUTE_PER_ACCOUNT = 90;
@@ -42,8 +42,12 @@ const createThrottle = (requestsPerMinute: number) => {
 
 const waitForLoginTurn = createThrottle(LOGINS_PER_MINUTE_PER_IP);
 
-const jsonBodyOf = (body: unknown): PreparedBody =>
-    body === undefined ? {headers: {}} : {headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+const preparedBodyOf = (body: unknown): PreparedBody => {
+    if (body === undefined || body instanceof FormData) {
+        return {headers: {}, body};
+    }
+    return {headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+};
 
 const withToken = (preparedBody: PreparedBody, token: string | null): PreparedBody =>
     token === null ? preparedBody : {...preparedBody, headers: {...preparedBody.headers, Authorization: `Bearer ${token}`}};
@@ -90,13 +94,13 @@ const sendRequest = async <TResponse>(
 
 export const logIn = async (apiUrl: string, email: string, password: string, locale: LocaleType): Promise<JinearSession> => {
     const loginRequest: LoginWithPasswordRequest = {email, password, locale};
-    const authResponse = await sendRequest<AuthResponse>(apiUrl, waitForLoginTurn, "POST", "v1/auth/password/email", jsonBodyOf(loginRequest));
+    const authResponse = await sendRequest<AuthResponse>(apiUrl, waitForLoginTurn, "POST", "v1/auth/password/email", preparedBodyOf(loginRequest));
     const token = authResponse.token;
     const waitForAccountTurn = createThrottle(REQUESTS_PER_MINUTE_PER_ACCOUNT);
     return {
         email,
         token,
-        send: (method, path, body) => sendRequest(apiUrl, waitForAccountTurn, method, path, withToken(jsonBodyOf(body), token))
+        send: (method, path, body) => sendRequest(apiUrl, waitForAccountTurn, method, path, withToken(preparedBodyOf(body), token))
     };
 };
 

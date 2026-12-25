@@ -1,4 +1,5 @@
 import type {
+    AppIconEnumType,
     LocaleType,
     ProjectMemberRoleType,
     WorkspaceAccountRoleType
@@ -28,6 +29,8 @@ export interface ScenarioProject {
     name: string;
     username: string;
     tag: string;
+    icon: AppIconEnumType;
+    iconColor: string;
     members: ScenarioProjectMember[];
 }
 
@@ -58,6 +61,8 @@ export const scenario: Scenario = {
             name: "Product",
             username: "product",
             tag: "prd",
+            icon: "SMARTPHONE",
+            iconColor: "3b82f6",
             members: [
                 {role: "productLead", projectRole: "ADMIN"},
                 {role: "designer", projectRole: "MEMBER"},
@@ -70,6 +75,8 @@ export const scenario: Scenario = {
             name: "Marketing",
             username: "marketing",
             tag: "mkt",
+            icon: "MEGAPHONE",
+            iconColor: "f97316",
             members: [
                 {role: "marketingLead", projectRole: "ADMIN"},
                 {role: "writer", projectRole: "MEMBER"},

@@ -13,6 +13,7 @@ import type {
     PageDto,
     SetCommunicationPermissionsRequest,
     ProjectDto,
+    ProjectIconAndIconColorChangeRequest,
     ProjectInitializeRequest,
     ProjectListingResponse,
     ProjectMemberListingResponse,
@@ -24,6 +25,7 @@ import type {
     WorkspaceDto
 } from "@jinear-core/types";
 import type {Company, CompanyPerson} from "./company";
+import type {DemoFile} from "./content/demoFiles";
 import {JinearRequestError, type JinearSession, logIn} from "./jinearSession";
 import type {PersonRole, Scenario, ScenarioProject} from "./scenario";
 
@@ -258,6 +260,12 @@ const addPeopleToCompanyProject = async (context: SeedContext, owner: JinearSess
     return seededProjectOf(companyProject);
 };
 
+const uploadImageOfCompanyProject = async (owner: JinearSession, companyProject: SeededProject, image: DemoFile) => {
+    const formData = new FormData();
+    formData.append("file", new Blob([new Uint8Array(image.bytes)], {type: image.contentType}), image.fileName);
+    await owner.send<BaseResponse>("POST", `v1/project/media/${companyProject.projectId}/profile-picture`, formData);
+};
+
 const createProject = async (scenario: Scenario, owner: JinearSession, workspace: WorkspaceDto, project: ScenarioProject): Promise<SeededProject> => {
     const projectRequest: ProjectInitializeRequest = {
         workspaceId: workspace.workspaceId,
@@ -270,6 +278,8 @@ const createProject = async (scenario: Scenario, owner: JinearSession, workspace
         locale: scenario.locale
     };
     const response = await owner.send<ProjectResponse>("POST", "v1/project", projectRequest);
+    const iconRequest: ProjectIconAndIconColorChangeRequest = {icon: project.icon, iconColor: project.iconColor};
+    await owner.send<BaseResponse>("PUT", `v1/project/${response.data.projectId}/icon`, iconRequest);
     return seededProjectOf(response.data);
 };
 
@@ -298,7 +308,8 @@ export const seedWorkspace = async (
     adminEmail: string,
     adminPassword: string,
     scenario: Scenario,
-    company: Company
+    company: Company,
+    companyProjectImage: DemoFile
 ): Promise<SeededWorkspace> => {
     const admin = await logIn(apiUrl, adminEmail, adminPassword, scenario.locale);
     const context: SeedContext = {apiUrl, scenario, company, admin};
@@ -313,6 +324,7 @@ export const seedWorkspace = async (
     const workspace = await createWorkspace(context, people);
     await addPeopleToWorkspace(context, workspace, people);
     const companyProject = await addPeopleToCompanyProject(context, owner, workspace, people);
+    await uploadImageOfCompanyProject(owner, companyProject, companyProjectImage);
     console.log(`Created the workspace ${workspace.username} with ${people.length} members.`);
     const projects = await createProjectsWithMembers(context, owner, workspace, people);
     console.log(`Created ${projects.length} projects: ${projects.map((project) => project.name).join(", ")}.`);

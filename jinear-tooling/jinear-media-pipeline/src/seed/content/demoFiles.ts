@@ -100,6 +100,9 @@ const appStoreDraft = (company: string) => `
     ].map(({headline, content, background}) => `<div style="width:330px;height:680px;border-radius:28px;background:${background};display:flex;flex-direction:column;align-items:center;padding:28px 0;gap:22px"><div style="font-size:22px;font-weight:800;text-align:center;padding:0 24px">${headline}</div><div style="transform:scale(.82);transform-origin:top center">${phoneOf(`<div class="muted">${company}</div>${content}`)}</div></div>`).join("")}
 </div>`;
 
+const appIcon = (company: string) => `
+<div style="width:256px;height:256px;background:linear-gradient(135deg,${BRAND_BLUE},#9a6bff 60%,${BRAND_WARM});display:flex;align-items:center;justify-content:center;color:#fff;font-size:160px;font-weight:800">${company.charAt(0).toUpperCase()}</div>`;
+
 const logo = (company: string) => `
 <div style="width:800px;height:800px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
   <div style="width:260px;height:260px;border-radius:64px;background:linear-gradient(135deg,${BRAND_BLUE},#9a6bff 60%,${BRAND_WARM});display:flex;align-items:center;justify-content:center;color:#fff;font-size:150px;font-weight:800">${company.charAt(0).toUpperCase()}</div>
@@ -189,6 +192,7 @@ const imageSpecsOf = (company: string): ImageFileSpec[] => [
     {key: "widgetMockups", fileName: "widget-mockups.png", width: 1200, height: 760, html: widgetMockups(company)},
     {key: "onboardingFlow", fileName: "onboarding-flow-v3.png", width: 1200, height: 760, html: onboardingFlow()},
     {key: "appStoreDraft", fileName: "app-store-screenshots-draft.png", width: 1200, height: 760, html: appStoreDraft(company)},
+    {key: "appIcon", fileName: "app-icon.png", width: 256, height: 256, html: appIcon(company)},
     {key: "logo", fileName: `${company.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-logo.png`, width: 800, height: 800, html: logo(company)}
 ];
 
