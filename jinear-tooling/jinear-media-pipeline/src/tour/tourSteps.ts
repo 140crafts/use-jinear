@@ -66,8 +66,8 @@ const workspace: TourStep = {
     name: "workspace",
     title: {en: "Your workspace", tr: "Çalışma alanınız"},
     explanation: {
-        en: "Everything in Jinear lives in a workspace: one company, one club or one project. The menu on the left opens its calendar, tasks, notes and files. If you are in more than one workspace, switch at the top left.",
-        tr: "Jinear'daki her şey bir çalışma alanında durur: bir şirket, bir kulüp ya da bir proje. Soldaki menü onun takvimini, görevlerini, notlarını ve dosyalarını açar. Birden fazla çalışma alanındaysanız sol üstten aralarında geçiş yapın."
+        en: "Everything in Jinear lives in a workspace: one company, one club or one household. The menu on the left opens its calendar, tasks, notes and files. If you are in more than one workspace, switch at the top left.",
+        tr: "Jinear'daki her şey bir çalışma alanında durur: bir şirket, bir kulüp ya da bir aile. Soldaki menü onun takvimini, görevlerini, notlarını ve dosyalarını açar. Birden fazla çalışma alanındaysanız sol üstten aralarında geçiş yapın."
     },
     captions: {
         home: {en: "{workspace} is a workspace: the home of one company.", tr: "{workspace} bir çalışma alanı: bir şirketin evi."},
@@ -115,8 +115,8 @@ const projects: TourStep = {
     name: "projects",
     title: {en: "Projects", tr: "Projeler"},
     explanation: {
-        en: "A workspace is split into projects, for example Product and Marketing. Each project has its own members, its own task numbers and its own steps for the work. Pick a project on the left to see its tasks.",
-        tr: "Bir çalışma alanı projelere ayrılır, örneğin Product ve Marketing. Her projenin kendi üyeleri, kendi görev numaraları ve iş için kendi adımları vardır. Görevlerini görmek için soldan bir proje seçin."
+        en: "A workspace is split into projects, for example Product and Marketing. Each project has its own members, its own task numbers and its own steps for the work. Pick a project on the left to see its tasks, and star the ones you use most to keep them at the top.",
+        tr: "Bir çalışma alanı projelere ayrılır, örneğin Product ve Marketing. Her projenin kendi üyeleri, kendi görev numaraları ve iş için kendi adımları vardır. Görevlerini görmek için soldan bir proje seçin; en çok kullandıklarınızı yıldızlayın, listenin başında dursunlar."
     },
     captions: {
         split: {en: "A workspace is split into projects.", tr: "Bir çalışma alanı projelere ayrılır."},
