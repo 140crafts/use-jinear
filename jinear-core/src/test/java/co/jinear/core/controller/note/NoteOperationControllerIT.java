@@ -46,7 +46,7 @@ class NoteOperationControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NOTE_PASSIVE_ID_SQL = "SELECT passive_id FROM note WHERE note_id = ?";
-    private static final String NOTE_ACTIVITY_SQL = "SELECT workspace_id, team_id, notebook_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state FROM workspace_activity WHERE note_id = ? AND activity_type = ?";
+    private static final String NOTE_ACTIVITY_SQL = "SELECT workspace_id, project_id, notebook_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state FROM workspace_activity WHERE note_id = ? AND activity_type = ?";
     private static final String NOTE_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE note_id = ?";
     private static final String COUNT_ACTIVE_TAG_ASSIGNMENTS_OF_NOTE_SQL = "SELECT COUNT(*) FROM note_tag_assignment WHERE note_id = ? AND passive_id IS NULL";
     private static final ParameterizedTypeReference<PageDtoResponse<NoteDto>> NOTE_PAGE = new ParameterizedTypeReference<>() {
@@ -148,7 +148,7 @@ class NoteOperationControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_ACTIVITY_SQL, ROOT_NOTE_ID, "NOTE_TITLE_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)

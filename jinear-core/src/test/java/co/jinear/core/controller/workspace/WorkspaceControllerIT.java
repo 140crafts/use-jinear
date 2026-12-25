@@ -102,9 +102,9 @@ class WorkspaceControllerIT extends BaseIT {
         String notebookActivitySessionId = jdbcTemplate.queryForObject("SELECT performed_by_session_id FROM workspace_activity WHERE workspace_id = ? AND activity_type = 'NOTEBOOK_INITIALIZED'", String.class, newWorkspaceId);
         assertThat(notebookActivitySessionId).isEqualTo("session-of-" + OUTSIDER_ACCOUNT_ID);
 
-        Map<String, Object> displayPreference = jdbcTemplate.queryForMap("SELECT preferred_workspace_id, preferred_team_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL", OUTSIDER_ACCOUNT_ID);
+        Map<String, Object> displayPreference = jdbcTemplate.queryForMap("SELECT preferred_workspace_id, preferred_project_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL", OUTSIDER_ACCOUNT_ID);
         assertThat(displayPreference.get("preferred_workspace_id")).isEqualTo(newWorkspaceId);
-        assertThat(displayPreference.get("preferred_team_id")).isEqualTo(initialTeamDto.getTeamId());
+        assertThat(displayPreference.get("preferred_project_id")).isEqualTo(initialTeamDto.getTeamId());
     }
 
     @Test

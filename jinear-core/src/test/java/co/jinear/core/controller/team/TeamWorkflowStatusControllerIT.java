@@ -39,14 +39,14 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
     private static final String REORDER_LIST_MISMATCH_ERROR_CODE = "14022";
     private static final String INVALID_COLOR_ERROR_CODE = "006";
     private static final String ICON_COLOR = "2863d9";
-    private static final String ICON_AND_ICON_COLOR_UPDATE = "UPDATE team_workflow_status SET icon = ?, icon_color = ? WHERE team_workflow_status_id = ?";
-    private static final String STATUS_ICON_QUERY = "SELECT icon FROM team_workflow_status WHERE team_workflow_status_id = ?";
-    private static final String STATUS_ICON_COLOR_QUERY = "SELECT icon_color FROM team_workflow_status WHERE team_workflow_status_id = ?";
-    private static final String STATUS_ORDER_QUERY = "SELECT \"order\" FROM team_workflow_status WHERE team_workflow_status_id = ?";
-    private static final String STATUS_NAME_QUERY = "SELECT name FROM team_workflow_status WHERE team_workflow_status_id = ?";
-    private static final String STATUS_PASSIVE_ID_QUERY = "SELECT passive_id FROM team_workflow_status WHERE team_workflow_status_id = ?";
-    private static final String STATUS_ID_BY_NAME_QUERY = "SELECT team_workflow_status_id FROM team_workflow_status WHERE team_id = ? AND name = ?";
-    private static final String STATUS_ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ICON_AND_ICON_COLOR_UPDATE = "UPDATE project_workflow_status SET icon = ?, icon_color = ? WHERE project_workflow_status_id = ?";
+    private static final String STATUS_ICON_QUERY = "SELECT icon FROM project_workflow_status WHERE project_workflow_status_id = ?";
+    private static final String STATUS_ICON_COLOR_QUERY = "SELECT icon_color FROM project_workflow_status WHERE project_workflow_status_id = ?";
+    private static final String STATUS_ORDER_QUERY = "SELECT \"order\" FROM project_workflow_status WHERE project_workflow_status_id = ?";
+    private static final String STATUS_NAME_QUERY = "SELECT name FROM project_workflow_status WHERE project_workflow_status_id = ?";
+    private static final String STATUS_PASSIVE_ID_QUERY = "SELECT passive_id FROM project_workflow_status WHERE project_workflow_status_id = ?";
+    private static final String STATUS_ID_BY_NAME_QUERY = "SELECT project_workflow_status_id FROM project_workflow_status WHERE project_id = ? AND name = ?";
+    private static final String STATUS_ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
@@ -107,7 +107,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        Map<String, Object> storedStatus = jdbcTemplate.queryForMap("SELECT workspace_id, workflow_state_group, \"order\" FROM team_workflow_status WHERE team_id = ? AND name = ?", TEAM_ID, "QA");
+        Map<String, Object> storedStatus = jdbcTemplate.queryForMap("SELECT workspace_id, workflow_state_group, \"order\" FROM project_workflow_status WHERE project_id = ? AND name = ?", TEAM_ID, "QA");
         assertThat(storedStatus.get("workspace_id")).isEqualTo("it-workspace");
         assertThat(storedStatus.get("workflow_state_group")).isEqualTo(TeamWorkflowStateGroup.STARTED.name());
         assertThat(storedStatus.get("order")).isEqualTo(2);
@@ -115,7 +115,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, storedStatusId, "TEAM_WORKFLOW_STATUS_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("task_id", null)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
@@ -136,7 +136,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-        Integer statusCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM team_workflow_status WHERE team_id = ? AND name = ?", Integer.class, TEAM_ID, "QA");
+        Integer statusCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_workflow_status WHERE project_id = ? AND name = ?", Integer.class, TEAM_ID, "QA");
         assertThat(statusCount).isZero();
     }
 
@@ -174,7 +174,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "TEAM_WORKFLOW_STATUS_NAME_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", "In Review")
@@ -216,7 +216,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         assertThat(readIconColor(IN_REVIEW_STATUS_ID)).isEqualTo(ICON_COLOR);
         Map<String, Object> iconActivity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, IN_REVIEW_STATUS_ID, "TEAM_WORKFLOW_STATUS_ICON_CHANGED");
         assertThat(iconActivity)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", null)
@@ -330,7 +330,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, TEAM_ID, "TEAM_WORKFLOW_STATUS_ORDER_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("new_state", "STARTED");
@@ -367,7 +367,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, TEAM_ID, "TEAM_WORKFLOW_STATUS_ORDER_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("new_state", "STARTED");
@@ -421,7 +421,7 @@ class TeamWorkflowStatusControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(STATUS_ACTIVITY_SQL, STARTED_STATUS_ID, "TEAM_WORKFLOW_STATUS_REMOVED");
         assertThat(activity)
                 .containsEntry("workspace_id", "it-workspace")
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", "Started")

@@ -13,7 +13,7 @@ import org.hibernate.annotations.GenericGenerator;
 @Getter
 @Setter
 @Entity
-@Table(name = "team_member")
+@Table(name = "project_member")
 public class TeamMember extends BaseEntity {
 
     @Id
@@ -21,7 +21,7 @@ public class TeamMember extends BaseEntity {
     @GenericGenerator(
             name = "ULID",
             strategy = "co.jinear.core.config.idgenerator.ULIDIdGenerator")
-    @Column(name = "team_member_id")
+    @Column(name = "project_member_id")
     private String teamMemberId;
 
     @Column(name = "account_id")
@@ -30,7 +30,7 @@ public class TeamMember extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
+    @Column(name = "project_id")
     private String teamId;
 
     @Convert(converter = TeamMemberRoleTypeConverter.class)
@@ -46,7 +46,7 @@ public class TeamMember extends BaseEntity {
     private Workspace workspace;
 
     @ManyToOne
-    @JoinColumn(name = "team_id", insertable = false, updatable = false)
+    @JoinColumn(name = "project_id", insertable = false, updatable = false)
     private Team team;
 
 }

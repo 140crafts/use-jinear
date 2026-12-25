@@ -44,9 +44,9 @@ class TeamControllerIT extends BaseIT {
     private static final String TEAM_TAG_TAKEN_ERROR_CODE = "14003";
     private static final String TEAM_USERNAME_TAKEN_ERROR_CODE = "14004";
     private static final String EXCEEDS_TIER_LIMITS_ERROR_CODE = "14100";
-    private static final String TEAM_QUERY = "SELECT team_id, initialized_by, task_visibility, team_state, join_method FROM team WHERE workspace_id = ? AND name = ?";
-    private static final String TEAM_COUNT_QUERY = "SELECT COUNT(*) FROM team WHERE workspace_id = ?";
-    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String TEAM_QUERY = "SELECT project_id, initialized_by, task_visibility, project_state, join_method FROM project WHERE workspace_id = ? AND name = ?";
+    private static final String TEAM_COUNT_QUERY = "SELECT COUNT(*) FROM project WHERE workspace_id = ?";
+    private static final String ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
@@ -74,18 +74,18 @@ class TeamControllerIT extends BaseIT {
         assertThat(teamDto.getTeamState()).isEqualTo(TeamStateType.ACTIVE);
         String teamId = teamDto.getTeamId();
         Map<String, Object> storedTeam = jdbcTemplate.queryForMap(TEAM_QUERY, WORKSPACE_ID, "Design Ops");
-        assertThat(storedTeam.get("team_id")).isEqualTo(teamId);
+        assertThat(storedTeam.get("project_id")).isEqualTo(teamId);
         assertThat(storedTeam.get("initialized_by")).isEqualTo(MEMBER_ACCOUNT_ID);
-        List<Map<String, Object>> teamMembers = jdbcTemplate.queryForList("SELECT account_id, role FROM team_member WHERE team_id = ? AND passive_id IS NULL", teamId);
+        List<Map<String, Object>> teamMembers = jdbcTemplate.queryForList("SELECT account_id, role FROM project_member WHERE project_id = ? AND passive_id IS NULL", teamId);
         assertThat(teamMembers).hasSize(1);
         assertThat(teamMembers.getFirst().get("account_id")).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(teamMembers.getFirst().get("role")).isEqualTo(0);
-        List<String> workflowStateGroups = jdbcTemplate.queryForList("SELECT workflow_state_group FROM team_workflow_status WHERE team_id = ? AND passive_id IS NULL", String.class, teamId);
+        List<String> workflowStateGroups = jdbcTemplate.queryForList("SELECT workflow_state_group FROM project_workflow_status WHERE project_id = ? AND passive_id IS NULL", String.class, teamId);
         assertThat(workflowStateGroups).containsExactlyInAnyOrder("BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED");
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, teamId, "TEAM_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", teamId)
+                .containsEntry("project_id", teamId)
                 .containsEntry("task_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
@@ -110,10 +110,10 @@ class TeamControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
         String teamId = result.getResponseBody().getTeamDto().getTeamId();
-        List<String> teamMemberAccountIds = jdbcTemplate.queryForList("SELECT account_id FROM team_member WHERE team_id = ? AND passive_id IS NULL", String.class, teamId);
+        List<String> teamMemberAccountIds = jdbcTemplate.queryForList("SELECT account_id FROM project_member WHERE project_id = ? AND passive_id IS NULL", String.class, teamId);
         assertThat(teamMemberAccountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
-            List<Map<String, Object>> activities = jdbcTemplate.queryForList("SELECT activity_type, performed_by, related_object_id FROM workspace_activity WHERE team_id = ? AND activity_type = 'MEMBER_JOIN'", teamId);
+            List<Map<String, Object>> activities = jdbcTemplate.queryForList("SELECT activity_type, performed_by, related_object_id FROM workspace_activity WHERE project_id = ? AND activity_type = 'MEMBER_JOIN'", teamId);
             assertThat(activities).hasSize(1);
             assertThat(activities.getFirst().get("activity_type")).isEqualTo("MEMBER_JOIN");
             assertThat(activities.getFirst().get("performed_by")).isEqualTo(OWNER_ACCOUNT_ID);
@@ -309,12 +309,12 @@ class TeamControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM team WHERE team_id = ?", Integer.class, OUTSIDER_TEAM_ID);
+        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM project WHERE project_id = ?", Integer.class, OUTSIDER_TEAM_ID);
         assertThat(taskVisibility).isEqualTo(1);
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, OUTSIDER_TEAM_ID, "TEAM_TASK_VISIBILITY_TYPE_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", OUTSIDER_WORKSPACE_ID)
-                .containsEntry("team_id", OUTSIDER_TEAM_ID)
+                .containsEntry("project_id", OUTSIDER_TEAM_ID)
                 .containsEntry("performed_by", OUTSIDER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OUTSIDER_ACCOUNT_ID)
                 .containsEntry("old_state", "VISIBLE_TO_ALL_TEAM_MEMBERS")
@@ -332,7 +332,7 @@ class TeamControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(EXCEEDS_TIER_LIMITS_ERROR_CODE);
-        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
+        Integer taskVisibility = jdbcTemplate.queryForObject("SELECT task_visibility FROM project WHERE project_id = ?", Integer.class, TEAM_ID);
         assertThat(taskVisibility).isZero();
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
         assertThat(activityCount).isZero();
@@ -360,12 +360,12 @@ class TeamControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, PRIVATE_TEAM_ID);
+        Integer teamState = jdbcTemplate.queryForObject("SELECT project_state FROM project WHERE project_id = ?", Integer.class, PRIVATE_TEAM_ID);
         assertThat(teamState).isEqualTo(TeamStateType.ARCHIVED.getValue());
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, PRIVATE_TEAM_ID, "TEAM_STATE_CHANGED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", PRIVATE_TEAM_ID)
+                .containsEntry("project_id", PRIVATE_TEAM_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", "ACTIVE")
@@ -396,7 +396,7 @@ class TeamControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-        Integer teamState = jdbcTemplate.queryForObject("SELECT team_state FROM team WHERE team_id = ?", Integer.class, TEAM_ID);
+        Integer teamState = jdbcTemplate.queryForObject("SELECT project_state FROM project WHERE project_id = ?", Integer.class, TEAM_ID);
         assertThat(teamState).isEqualTo(TeamStateType.ACTIVE.getValue());
     }
 
@@ -453,7 +453,7 @@ class TeamControllerIT extends BaseIT {
     }
 
     private String retrieveTeamName(String teamId) {
-        return jdbcTemplate.queryForObject("SELECT name FROM team WHERE team_id = ?", String.class, teamId);
+        return jdbcTemplate.queryForObject("SELECT name FROM project WHERE project_id = ?", String.class, teamId);
     }
 
     private TeamInitializeRequest buildInitializeRequest(String workspaceId, String name, String username, String tag) {

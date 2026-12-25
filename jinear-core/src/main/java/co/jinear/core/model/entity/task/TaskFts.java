@@ -23,7 +23,7 @@ public class TaskFts {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
+    @Column(name = "project_id")
     private String teamId;
 
     @Column(name = "passive_id")
@@ -42,7 +42,7 @@ public class TaskFts {
     private String taskDescription;
 
     @Convert(converter = TeamTaskVisibilityTypeConverter.class)
-    @Column(name = "team_task_visibility")
+    @Column(name = "project_task_visibility")
     private TeamTaskVisibilityType teamTaskVisibility;
 
     @Column(name = "comments_meta")

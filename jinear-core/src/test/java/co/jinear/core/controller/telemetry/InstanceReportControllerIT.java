@@ -68,7 +68,7 @@ class InstanceReportControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = post(request);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        Map<String, Object> row = jdbcTemplate.queryForMap("SELECT usage_shared, storage_provider, enabled_instance_flags, mcp_enabled, oauth_enabled, push_notifications_enabled, mail_configured, management_enabled, accounts_bucket, workspaces_bucket, teams_bucket, tasks_created_last_30_days_bucket, java_version, postgres_version, os_arch FROM instance_report WHERE instance_id = ?", INSTANCE_ID);
+        Map<String, Object> row = jdbcTemplate.queryForMap("SELECT usage_shared, storage_provider, enabled_instance_flags, mcp_enabled, oauth_enabled, push_notifications_enabled, mail_configured, management_enabled, accounts_bucket, workspaces_bucket, projects_bucket, tasks_created_last_30_days_bucket, java_version, postgres_version, os_arch FROM instance_report WHERE instance_id = ?", INSTANCE_ID);
         assertThat(row.get("usage_shared")).isEqualTo(Boolean.TRUE);
         assertThat(row.get("storage_provider")).isEqualTo("MINIO");
         assertThat(row.get("enabled_instance_flags")).isEqualTo("MCP_SERVER,REGISTER_WITH_MAIL");
@@ -79,7 +79,7 @@ class InstanceReportControllerIT extends BaseIT {
         assertThat(row.get("management_enabled")).isEqualTo(Boolean.TRUE);
         assertThat(row.get("accounts_bucket")).isEqualTo("TWO_TO_FIVE");
         assertThat(row.get("workspaces_bucket")).isEqualTo("ONE");
-        assertThat(row.get("teams_bucket")).isEqualTo("SIX_TO_TWENTY_FIVE");
+        assertThat(row.get("projects_bucket")).isEqualTo("SIX_TO_TWENTY_FIVE");
         assertThat(row.get("tasks_created_last_30_days_bucket")).isEqualTo("ZERO");
         assertThat(row.get("java_version")).isEqualTo("25");
         assertThat(row.get("postgres_version")).isEqualTo("16");

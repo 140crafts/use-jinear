@@ -18,8 +18,8 @@ public interface TaskFtsSearchRepository extends JpaRepository<TaskFts, String> 
             where fts @@ jinear_fts_prefix_query(:q)
               and ft.workspace_id = :workspaceId
               and (
-                    ft.team_id in :visibleToAllTeamIds or
-                    ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.team_id in :ownerOrAssigneeTeamIds)
+                    ft.project_id in :visibleToAllTeamIds or
+                    ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.project_id in :ownerOrAssigneeTeamIds)
                   )
               and passive_id is null
             order by search_ranking desc
@@ -30,8 +30,8 @@ public interface TaskFtsSearchRepository extends JpaRepository<TaskFts, String> 
                     where fts @@ jinear_fts_prefix_query(:q)
                       and ft.workspace_id = :workspaceId
                       and (
-                            ft.team_id in :visibleToAllTeamIds or
-                            ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.team_id in :ownerOrAssigneeTeamIds)
+                            ft.project_id in :visibleToAllTeamIds or
+                            ((ft.owner_id = :ownerId or ft.assigned_to = :assignedTo) and ft.project_id in :ownerOrAssigneeTeamIds)
                           )
                       and passive_id is null
                     """,

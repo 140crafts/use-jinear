@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="cagdas.tunca" id="jin-687-rename-team-to-project">
+        <renameTable oldTableName="project" newTableName="old_project"/>
+        <renameTable oldTableName="project_team" newTableName="old_project_team"/>
+        <renameTable oldTableName="project_domain" newTableName="old_project_domain"/>
+        <renameTable oldTableName="project_feed_settings" newTableName="old_project_feed_settings"/>
+        <renameTable oldTableName="project_guest" newTableName="old_project_guest"/>
+        <renameTable oldTableName="project_post" newTableName="old_project_post"/>
+        <renameTable oldTableName="project_post_comment" newTableName="old_project_post_comment"/>
+        <renameTable oldTableName="milestone" newTableName="old_milestone"/>
+        <renameColumn tableName="task" oldColumnName="project_id" newColumnName="old_project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="task" oldColumnName="milestone_id" newColumnName="old_milestone_id" columnDataType="char(26)"/>
+
+        <sql><![CDATA[
+            alter index if exists milestone_ix_project_id rename to old_milestone_ix_project_id;
+            alter index if exists milestone_pkey rename to old_milestone_pkey;
+            alter index if exists project_ix_lead_workspace_member_id rename to old_project_ix_lead_workspace_member_id;
+            alter index if exists project_ix_workspace_id rename to old_project_ix_workspace_id;
+            alter index if exists project_pkey rename to old_project_pkey;
+            alter index if exists project_domain_ix_domain rename to old_project_domain_ix_domain;
+            alter index if exists project_domain_ix_project_id rename to old_project_domain_ix_project_id;
+            alter index if exists project_domain_pkey rename to old_project_domain_pkey;
+            alter index if exists project_feed_settings_ix_project_id rename to old_project_feed_settings_ix_project_id;
+            alter index if exists project_feed_settings_pkey rename to old_project_feed_settings_pkey;
+            alter index if exists project_guest_ix_project_id rename to old_project_guest_ix_project_id;
+            alter index if exists project_guest_ix_workspace_member_id rename to old_project_guest_ix_workspace_member_id;
+            alter index if exists project_guest_pkey rename to old_project_guest_pkey;
+            alter index if exists project_post_ix_project_id rename to old_project_post_ix_project_id;
+            alter index if exists project_post_pkey rename to old_project_post_pkey;
+            alter index if exists project_post_comment_ix_account_id rename to old_project_post_comment_ix_account_id;
+            alter index if exists project_post_comment_ix_project_post_id rename to old_project_post_comment_ix_project_post_id;
+            alter index if exists project_post_comment_ix_quote_project_post_comment_id rename to old_project_post_comment_ix_quote_project_post_comment_id;
+            alter index if exists project_post_comment_pkey rename to old_project_post_comment_pkey;
+            alter index if exists project_team_ix_project_id rename to old_project_team_ix_project_id;
+            alter index if exists project_team_ix_team_id rename to old_project_team_ix_team_id;
+            alter index if exists project_team_pkey rename to old_project_team_pkey;
+            alter index if exists task_ix_milestone_id rename to task_ix_old_milestone_id;
+            alter index if exists task_ix_project_id rename to task_ix_old_project_id;
+        ]]></sql>
+
+        <renameTable oldTableName="team" newTableName="project"/>
+        <renameTable oldTableName="team_member" newTableName="project_member"/>
+        <renameTable oldTableName="team_workflow_status" newTableName="project_workflow_status"/>
+
+        <renameColumn tableName="project" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="project" oldColumnName="team_state" newColumnName="project_state" columnDataType="int"/>
+        <renameColumn tableName="project_member" oldColumnName="team_member_id" newColumnName="project_member_id" columnDataType="char(26)"/>
+        <renameColumn tableName="project_member" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="project_workflow_status" oldColumnName="team_workflow_status_id" newColumnName="project_workflow_status_id" columnDataType="char(26)"/>
+        <renameColumn tableName="project_workflow_status" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="task" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="task" oldColumnName="team_tag_no" newColumnName="project_tag_no" columnDataType="int"/>
+        <renameColumn tableName="task_board" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="task_custom_field" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="topic" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="notification_event" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="workspace_activity" oldColumnName="team_id" newColumnName="project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="workspace_display_preference" oldColumnName="preferred_team_id" newColumnName="preferred_project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="workspace_invitation" oldColumnName="initial_team_id" newColumnName="initial_project_id" columnDataType="char(26)"/>
+        <renameColumn tableName="instance_report" oldColumnName="teams_bucket" newColumnName="projects_bucket" columnDataType="varchar(32)"/>
+
+        <sql><![CDATA[
+            alter materialized view mv_task_fts rename column team_id to project_id;
+            alter materialized view mv_task_fts rename column team_task_visibility to project_task_visibility;
+
+            alter index if exists notification_event_ix_team_id rename to notification_event_ix_project_id;
+            alter index if exists task_ix_team_id rename to task_ix_project_id;
+            alter index if exists task_board_ix_team_id rename to task_board_ix_project_id;
+            alter index if exists idx_task_custom_field_workspace_id_team_id rename to idx_task_custom_field_workspace_id_project_id;
+            alter index if exists team_ix_tag rename to project_ix_tag;
+            alter index if exists team_ix_workspace_id rename to project_ix_workspace_id;
+            alter index if exists team_pkey rename to project_pkey;
+            alter index if exists team_member_ix_account_id rename to project_member_ix_account_id;
+            alter index if exists team_member_ix_team_id rename to project_member_ix_project_id;
+            alter index if exists team_member_ix_workspace_id rename to project_member_ix_workspace_id;
+            alter index if exists team_member_pkey rename to project_member_pkey;
+            alter index if exists team_workflow_status_ix_team_id rename to project_workflow_status_ix_project_id;
+            alter index if exists team_workflow_status_ix_workspace_id rename to project_workflow_status_ix_workspace_id;
+            alter index if exists team_workflow_status_pkey rename to project_workflow_status_pkey;
+            alter index if exists topic_ix_team_id rename to topic_ix_project_id;
+            alter index if exists workspace_activity_ix_team_id rename to workspace_activity_ix_project_id;
+            alter index if exists workspace_display_preference_ix_preferred_team_id rename to workspace_display_preference_ix_preferred_project_id;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

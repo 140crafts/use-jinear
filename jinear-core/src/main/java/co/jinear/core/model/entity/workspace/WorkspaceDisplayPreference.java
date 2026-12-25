@@ -29,7 +29,7 @@ public class WorkspaceDisplayPreference extends BaseEntity {
     @Column(name = "preferred_workspace_id")
     private String preferredWorkspaceId;
 
-    @Column(name = "preferred_team_id")
+    @Column(name = "preferred_project_id")
     private String preferredTeamId;
 
     @ManyToOne
@@ -39,6 +39,6 @@ public class WorkspaceDisplayPreference extends BaseEntity {
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "preferred_team_id", insertable = false, updatable = false)
+    @JoinColumn(name = "preferred_project_id", insertable = false, updatable = false)
     private Team team;
 }

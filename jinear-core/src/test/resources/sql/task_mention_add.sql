@@ -8,4 +8,4 @@ INSERT INTO account_communication_permission (account_communication_permission_i
 INSERT INTO username (username_id, related_object_id, related_object_type, username, idate) VALUES ('it-username-noteam', '01mentionedoutsideteam0000', 'ACCOUNT', 'noteam', CURRENT_TIMESTAMP);
 INSERT INTO workspace_member (workspace_member_id, account_id, workspace_id, role, idate) VALUES ('it-workspace-member-noteam', '01mentionedoutsideteam0000', 'it-workspace', 'MEMBER', CURRENT_TIMESTAMP);
 
-INSERT INTO team_member (team_member_id, account_id, team_id, workspace_id, role, idate) VALUES ('it-team-member-mentioned', '01mentionedteammember00000', 'it-team', 'it-workspace', 1, CURRENT_TIMESTAMP);
+INSERT INTO project_member (project_member_id, account_id, project_id, workspace_id, role, idate) VALUES ('it-team-member-mentioned', '01mentionedteammember00000', 'it-team', 'it-workspace', 1, CURRENT_TIMESTAMP);

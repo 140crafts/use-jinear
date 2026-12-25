@@ -16,6 +16,19 @@ turning a new feature on, not for keeping the server running.
 
 ---
 
+## v0.1.1693
+
+**Make a backup before you pull. This release renames database tables, so the only way to roll
+back is to restore that backup.**
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+---
+
 ## v0.1.1692
 
 Nothing has to change before you pull.

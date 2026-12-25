@@ -205,7 +205,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
     void should_leave_out_field_with_type_from_a_later_release() {
         field(TEAM_ID, "Known", TaskCustomFieldType.TEXT);
         testEntityManager.getEntityManager()
-                .createNativeQuery("insert into task_custom_field (task_custom_field_id, idate, workspace_id, team_id, name, field_type, \"order\", allow_multiple_values, members_can_add_options, required, show_on_card) values ('field-from-later', current_timestamp, ?, ?, 'Later', 99, 1, false, false, false, false)")
+                .createNativeQuery("insert into task_custom_field (task_custom_field_id, idate, workspace_id, project_id, name, field_type, \"order\", allow_multiple_values, members_can_add_options, required, show_on_card) values ('field-from-later', current_timestamp, ?, ?, 'Later', 99, 1, false, false, false, false)")
                 .setParameter(1, WORKSPACE_ID)
                 .setParameter(2, TEAM_ID)
                 .executeUpdate();
@@ -316,7 +316,7 @@ class TaskCustomFieldOperationServiceTest extends BaseJpaTest {
         TaskCustomFieldDto known = field(TEAM_ID, "Known", TaskCustomFieldType.TEXT);
         taskCustomFieldValueOperationService.replaceValuesOfTaskField(TASK_ID, text(known.getTaskCustomFieldId(), "kept"), ACCOUNT_ID);
         testEntityManager.getEntityManager()
-                .createNativeQuery("insert into task_custom_field (task_custom_field_id, idate, workspace_id, team_id, name, field_type, \"order\", allow_multiple_values, members_can_add_options, required, show_on_card) values ('field-from-later', current_timestamp, ?, ?, 'Later', 99, 1, false, false, false, false)")
+                .createNativeQuery("insert into task_custom_field (task_custom_field_id, idate, workspace_id, project_id, name, field_type, \"order\", allow_multiple_values, members_can_add_options, required, show_on_card) values ('field-from-later', current_timestamp, ?, ?, 'Later', 99, 1, false, false, false, false)")
                 .setParameter(1, WORKSPACE_ID)
                 .setParameter(2, TEAM_ID)
                 .executeUpdate();

@@ -34,7 +34,7 @@ public class NotificationEvent extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
+    @Column(name = "project_id")
     private String teamId;
 
     @Column(name = "task_id")

@@ -59,7 +59,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
     private static final String SETTING_NOT_FOR_TYPE_ERROR_CODE = "21004";
     private static final String OPTION_LABEL_TAKEN_ERROR_CODE = "21102";
     private static final String OPTION_REORDER_LIST_MISMATCH_ERROR_CODE = "21103";
-    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
@@ -152,7 +152,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("task_id", null)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "Contract id");
@@ -199,7 +199,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("new_state", "Stage");
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
         assertThat(activityCount).isEqualTo(1);
@@ -408,7 +408,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("old_state", "Customer")
                 .containsEntry("new_state", "Client");
         Map<String, Object> descriptionActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, WORKSPACE_TEXT_FIELD_ID, "TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED");
@@ -621,7 +621,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", null);
+                .containsEntry("project_id", null);
     }
 
     @Test
@@ -684,7 +684,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID);
+                .containsEntry("project_id", TEAM_ID);
     }
 
     @Test
@@ -729,7 +729,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("old_state", "Priority")
                 .containsEntry("new_state", null);
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
@@ -777,7 +777,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("old_state", null)
                 .containsEntry("new_state", "Medium");
     }
@@ -916,7 +916,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("old_state", "High")
                 .containsEntry("new_state", "Urgent");
         Map<String, Object> colorActivity = jdbcTemplate.queryForMap(ACTIVITY_SQL, HIGH_OPTION_ID, "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED");
@@ -977,7 +977,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("old_state", "High")
                 .containsEntry("new_state", null);
         Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
@@ -1034,7 +1034,7 @@ class TaskCustomFieldControllerIT extends BaseIT {
                 .containsEntry("workspace_id", WORKSPACE_ID)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
-                .containsEntry("team_id", TEAM_ID);
+                .containsEntry("project_id", TEAM_ID);
     }
 
     @Test

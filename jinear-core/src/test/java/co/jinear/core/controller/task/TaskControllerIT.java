@@ -445,6 +445,6 @@ class TaskControllerIT extends BaseIT {
 
     private void insertTaskCreatedActivityOfFirstTaskPerformedInSession(String provider, String clientName) {
         jdbcTemplate.update("INSERT INTO session_info (session_info_id, account_id, provider, client_name, idate) VALUES ('it-task-session', ?, ?, ?, CURRENT_TIMESTAMP)", OWNER_ACCOUNT_ID, provider, clientName);
-        jdbcTemplate.update("INSERT INTO workspace_activity (workspace_activity_id, workspace_id, team_id, task_id, activity_type, performed_by, performed_by_session_id, idate) VALUES ('it-task-activity-created', ?, ?, ?, 'TASK_INITIALIZED', ?, 'it-task-session', CURRENT_TIMESTAMP)", WORKSPACE_ID, TEAM_ID, FIRST_TASK_ID, OWNER_ACCOUNT_ID);
+        jdbcTemplate.update("INSERT INTO workspace_activity (workspace_activity_id, workspace_id, project_id, task_id, activity_type, performed_by, performed_by_session_id, idate) VALUES ('it-task-activity-created', ?, ?, ?, 'TASK_INITIALIZED', ?, 'it-task-session', CURRENT_TIMESTAMP)", WORKSPACE_ID, TEAM_ID, FIRST_TASK_ID, OWNER_ACCOUNT_ID);
     }
 }

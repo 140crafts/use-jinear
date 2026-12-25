@@ -124,7 +124,7 @@ class AccountDeleteControllerIT extends BaseIT {
         Boolean ghost = jdbcTemplate.queryForObject("SELECT ghost FROM account WHERE account_id = ?", Boolean.class, MEMBER_ACCOUNT_ID);
         String email = jdbcTemplate.queryForObject("SELECT email FROM account WHERE account_id = ?", String.class, MEMBER_ACCOUNT_ID);
         Integer activeWorkspaceMembershipCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM workspace_member WHERE account_id = ? AND passive_id IS NULL", Integer.class, MEMBER_ACCOUNT_ID);
-        Integer activeTeamMembershipCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM team_member WHERE account_id = ? AND passive_id IS NULL", Integer.class, MEMBER_ACCOUNT_ID);
+        Integer activeTeamMembershipCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE account_id = ? AND passive_id IS NULL", Integer.class, MEMBER_ACCOUNT_ID);
         ResponseCookie jwtCookie = result.getResponseCookies().getFirst(JwtHelper.JWT_COOKIE);
         assertThat(ghost).isTrue();
         assertThat(email).isEmpty();

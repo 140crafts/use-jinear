@@ -145,6 +145,6 @@ class TaskMentionIT extends BaseIT {
     }
 
     private Integer retrieveTaskNumber(String title) {
-        return jdbcTemplate.queryForObject("SELECT team_tag_no FROM task WHERE title = ?", Integer.class, title);
+        return jdbcTemplate.queryForObject("SELECT project_tag_no FROM task WHERE title = ?", Integer.class, title);
     }
 }

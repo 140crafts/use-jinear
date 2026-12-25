@@ -37,7 +37,7 @@ class TaskBoardControllerIT extends BaseIT {
     private static final String SPRINT_BOARD_ID = "it-board-sprint";
     private static final String DELETED_BOARD_ID = "it-board-deleted";
     private static final String INVALID_COLOR_ERROR_CODE = "006";
-    private static final String TASK_BOARD_ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where board_id = ? and activity_type = ?";
+    private static final String TASK_BOARD_ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where board_id = ? and activity_type = ?";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -70,7 +70,7 @@ class TaskBoardControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, taskBoardId, "TASK_BOARD_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", TEAM_ID)
                 .containsEntry("task_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)

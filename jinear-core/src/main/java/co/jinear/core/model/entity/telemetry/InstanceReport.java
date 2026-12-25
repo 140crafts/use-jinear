@@ -65,7 +65,7 @@ public class InstanceReport extends BaseEntity {
     private SizeBucket workspacesBucket;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "teams_bucket")
+    @Column(name = "projects_bucket")
     private SizeBucket teamsBucket;
 
     @Enumerated(EnumType.STRING)

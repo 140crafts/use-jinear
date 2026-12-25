@@ -259,16 +259,16 @@ class WorkspaceActivityFilterRepositoryTest extends BaseJpaTest {
 
     private void insertTaskActivityOfTeamOne() {
         testEntityManager.getEntityManager()
-                .createNativeQuery("insert into task (task_id, workspace_id, team_id, owner_id, team_tag_no, title, idate) values ('jpa-waf-task-team-1', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-account', 1, 'Task', timestamp '2026-01-01 09:00:00')")
+                .createNativeQuery("insert into task (task_id, workspace_id, project_id, owner_id, project_tag_no, title, idate) values ('jpa-waf-task-team-1', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-account', 1, 'Task', timestamp '2026-01-01 09:00:00')")
                 .executeUpdate();
         testEntityManager.getEntityManager()
-                .createNativeQuery("insert into workspace_activity (workspace_activity_id, workspace_id, team_id, task_id, activity_type, performed_by, related_object_id, idate) values ('jpa-waf-team-1-task', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-task-team-1', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', timestamp '2026-01-01 16:00:00')")
+                .createNativeQuery("insert into workspace_activity (workspace_activity_id, workspace_id, project_id, task_id, activity_type, performed_by, related_object_id, idate) values ('jpa-waf-team-1-task', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'jpa-waf-task-team-1', 'TASK_UPDATE_TOPIC', 'jpa-waf-account', 'jpa-waf-object', timestamp '2026-01-01 16:00:00')")
                 .executeUpdate();
     }
 
     private void insertActivityWithTypeFromALaterRelease() {
         testEntityManager.getEntityManager()
-                .createNativeQuery("insert into workspace_activity (workspace_activity_id, workspace_id, team_id, activity_type, performed_by, related_object_id, idate) values ('jpa-waf-from-later-release', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'TYPE_FROM_A_LATER_RELEASE', 'jpa-waf-account', 'jpa-waf-object', timestamp '2026-01-01 11:00:00')")
+                .createNativeQuery("insert into workspace_activity (workspace_activity_id, workspace_id, project_id, activity_type, performed_by, related_object_id, idate) values ('jpa-waf-from-later-release', 'jpa-waf-workspace-1', 'jpa-waf-team-1', 'TYPE_FROM_A_LATER_RELEASE', 'jpa-waf-account', 'jpa-waf-object', timestamp '2026-01-01 11:00:00')")
                 .executeUpdate();
     }
 

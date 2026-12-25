@@ -33,7 +33,7 @@ public class Task extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
+    @Column(name = "project_id")
     private String teamId;
 
     @Column(name = "topic_id")
@@ -63,7 +63,7 @@ public class Task extends BaseEntity {
     @Column(name = "topic_tag_no")
     private Integer topicTagNo;
 
-    @Column(name = "team_tag_no")
+    @Column(name = "project_tag_no")
     private Integer teamTagNo;
 
     @Column(name = "title")
@@ -81,7 +81,7 @@ public class Task extends BaseEntity {
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "team_id", insertable = false, updatable = false)
+    @JoinColumn(name = "project_id", insertable = false, updatable = false)
     private Team team;
 
     @ManyToOne

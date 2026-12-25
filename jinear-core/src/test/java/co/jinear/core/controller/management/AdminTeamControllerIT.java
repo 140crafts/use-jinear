@@ -92,7 +92,7 @@ class AdminTeamControllerIT extends BaseIT {
         assertThat(team.path("name").asString()).isEqualTo("Platform");
         assertThat(team.path("tag").asString()).isEqualTo("plat");
         assertThat(team.path("workspaceId").asString()).isEqualTo(WORKSPACE_ID);
-        Integer statusCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM team_workflow_status WHERE team_id = ?", Integer.class, createdTeamId);
+        Integer statusCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_workflow_status WHERE project_id = ?", Integer.class, createdTeamId);
         assertThat(statusCount).isEqualTo(5);
         EntityExchangeResult<JsonNode> listResult = get(TEAM_LIST_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), WORKSPACE_ID);
         List<String> teamIds = listResult.getResponseBody().path("data").valueStream()
@@ -146,7 +146,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = post(TEAM_BASE_URL, buildMemberHeaders(OWNER_ACCOUNT_ID), request);
 
         assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
-        Integer teamCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM team WHERE workspace_id = ?", Integer.class, WORKSPACE_ID);
+        Integer teamCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project WHERE workspace_id = ?", Integer.class, WORKSPACE_ID);
         assertThat(teamCount).isEqualTo(1);
     }
 
@@ -166,7 +166,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = put(TEAM_NAME_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        String name = jdbcTemplate.queryForObject("SELECT name FROM team WHERE team_id = ?", String.class, TEAM_ID);
+        String name = jdbcTemplate.queryForObject("SELECT name FROM project WHERE project_id = ?", String.class, TEAM_ID);
         assertThat(name).isEqualTo("Renamed By Admin");
     }
 
@@ -177,7 +177,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = put(TEAM_NAME_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), request, TEAM_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        String name = jdbcTemplate.queryForObject("SELECT name FROM team WHERE team_id = ?", String.class, TEAM_ID);
+        String name = jdbcTemplate.queryForObject("SELECT name FROM project WHERE project_id = ?", String.class, TEAM_ID);
         assertThat(name).isEqualTo("Jinear IT");
     }
 
@@ -229,7 +229,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = put(TEAM_NAME_URL, buildMemberHeaders(OWNER_ACCOUNT_ID), request, TEAM_ID);
 
         assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
-        String name = jdbcTemplate.queryForObject("SELECT name FROM team WHERE team_id = ?", String.class, TEAM_ID);
+        String name = jdbcTemplate.queryForObject("SELECT name FROM project WHERE project_id = ?", String.class, TEAM_ID);
         assertThat(name).isEqualTo("Jinear IT");
     }
 
@@ -247,8 +247,8 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = delete(TEAM_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), TEAM_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        String teamPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM team WHERE team_id = ?", String.class, TEAM_ID);
-        Integer activeMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM team_member WHERE team_id = ? AND passive_id IS NULL", Integer.class, TEAM_ID);
+        String teamPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM project WHERE project_id = ?", String.class, TEAM_ID);
+        Integer activeMemberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE project_id = ? AND passive_id IS NULL", Integer.class, TEAM_ID);
         assertThat(teamPassiveId).isNotNull();
         assertThat(activeMemberCount).isZero();
         EntityExchangeResult<JsonNode> listResult = get(TEAM_LIST_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), WORKSPACE_ID);
@@ -268,7 +268,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = delete(TEAM_URL, buildMemberHeaders(OWNER_ACCOUNT_ID), TEAM_ID);
 
         assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
-        String teamPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM team WHERE team_id = ?", String.class, TEAM_ID);
+        String teamPassiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM project WHERE project_id = ?", String.class, TEAM_ID);
         assertThat(teamPassiveId).isNull();
     }
 
@@ -326,7 +326,7 @@ class AdminTeamControllerIT extends BaseIT {
                 .map(member -> member.path("accountId").asString())
                 .toList();
         assertThat(accountIds).contains(EXTRA_ACCOUNT_ID);
-        Integer role = jdbcTemplate.queryForObject("SELECT role FROM team_member WHERE team_id = ? AND account_id = ? AND passive_id IS NULL", Integer.class, TEAM_ID, EXTRA_ACCOUNT_ID);
+        Integer role = jdbcTemplate.queryForObject("SELECT role FROM project_member WHERE project_id = ? AND account_id = ? AND passive_id IS NULL", Integer.class, TEAM_ID, EXTRA_ACCOUNT_ID);
         assertThat(role).isEqualTo(1);
     }
 
@@ -395,7 +395,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = post(TEAM_MEMBER_URL, buildMemberHeaders(OWNER_ACCOUNT_ID), request, TEAM_ID);
 
         assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
-        Integer memberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM team_member WHERE team_id = ? AND account_id = ?", Integer.class, TEAM_ID, EXTRA_ACCOUNT_ID);
+        Integer memberCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE project_id = ? AND account_id = ?", Integer.class, TEAM_ID, EXTRA_ACCOUNT_ID);
         assertThat(memberCount).isZero();
     }
 
@@ -413,7 +413,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = delete(TEAM_MEMBER_REMOVE_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), TEAM_MEMBER_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        String passiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM team_member WHERE team_member_id = ?", String.class, TEAM_MEMBER_ID);
+        String passiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM project_member WHERE project_member_id = ?", String.class, TEAM_MEMBER_ID);
         assertThat(passiveId).isNotNull();
         EntityExchangeResult<JsonNode> listResult = get(TEAM_MEMBER_LIST_URL, buildAdminHeaders(ADMIN_ACCOUNT_ID), TEAM_ID, 0);
         List<String> accountIds = listResult.getResponseBody().path("data").path("content").valueStream()
@@ -435,7 +435,7 @@ class AdminTeamControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> result = delete(TEAM_MEMBER_REMOVE_URL, buildMemberHeaders(OWNER_ACCOUNT_ID), TEAM_MEMBER_ID);
 
         assertThat(result.getStatus()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
-        String passiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM team_member WHERE team_member_id = ?", String.class, TEAM_MEMBER_ID);
+        String passiveId = jdbcTemplate.queryForObject("SELECT passive_id FROM project_member WHERE project_member_id = ?", String.class, TEAM_MEMBER_ID);
         assertThat(passiveId).isNull();
     }
 

@@ -32,7 +32,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
     private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
     private static final String OUTSIDER_TEAM_USERNAME = "out";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
-    private static final String PREFERENCE_QUERY = "SELECT preferred_workspace_id, preferred_team_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL";
+    private static final String PREFERENCE_QUERY = "SELECT preferred_workspace_id, preferred_project_id FROM workspace_display_preference WHERE account_id = ? AND passive_id IS NULL";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -56,7 +56,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(workspaceDisplayPreferenceDto.getTeamRole()).isEqualTo(TeamMemberRoleType.MEMBER);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, MEMBER_ACCOUNT_ID);
         assertThat(storedPreference.get("preferred_workspace_id")).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(storedPreference.get("preferred_team_id")).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
     }
 
     @Test
@@ -134,7 +134,7 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
         assertThat(workspaceDisplayPreferenceDto.getWorkspaceRole()).isEqualTo(WorkspaceAccountRoleType.MEMBER);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, MEMBER_ACCOUNT_ID);
         assertThat(storedPreference.get("preferred_workspace_id")).isEqualTo(OUTSIDER_WORKSPACE_ID);
-        assertThat(storedPreference.get("preferred_team_id")).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
     }
 
     @Test
@@ -161,6 +161,6 @@ class WorkspaceDisplayPreferenceControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         Map<String, Object> storedPreference = jdbcTemplate.queryForMap(PREFERENCE_QUERY, OUTSIDER_ACCOUNT_ID);
-        assertThat(storedPreference.get("preferred_team_id")).isEqualTo(OUTSIDER_TEAM_ID);
+        assertThat(storedPreference.get("preferred_project_id")).isEqualTo(OUTSIDER_TEAM_ID);
     }
 }

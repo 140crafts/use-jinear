@@ -21,7 +21,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-@Table(name = "team")
+@Table(name = "project")
 public class Team extends BaseEntity {
 
     @Id
@@ -29,7 +29,7 @@ public class Team extends BaseEntity {
     @GenericGenerator(
             name = "ULID",
             strategy = "co.jinear.core.config.idgenerator.ULIDIdGenerator")
-    @Column(name = "team_id")
+    @Column(name = "project_id")
     private String teamId;
 
     @Column(name = "workspace_id")
@@ -60,7 +60,7 @@ public class Team extends BaseEntity {
     private TeamTaskVisibilityType taskVisibility;
 
     @Convert(converter = TeamStateTypeConverter.class)
-    @Column(name = "team_state")
+    @Column(name = "project_state")
     private TeamStateType teamState;
 
     @ManyToOne
