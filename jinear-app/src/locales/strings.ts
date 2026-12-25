@@ -6275,6 +6275,18 @@ const translations = {
         en: "Notes mentioning this task",
         tr: "Bu görevden bahseden notlar"
     },
+    taskSectionNavigatorLabel: {
+        en: "Task sections",
+        tr: "Görev bölümleri"
+    },
+    taskSectionNavigatorChecklists: {
+        en: "Checklists",
+        tr: "Kontrol Listeleri"
+    },
+    taskSectionNavigatorNotes: {
+        en: "Notes",
+        tr: "Notlar"
+    },
     draftCouldNotBeSaved: {
         en: "Couldn't be saved, open to recover",
         tr: 'Kaydedilemedi, kurtarmak için aç'
