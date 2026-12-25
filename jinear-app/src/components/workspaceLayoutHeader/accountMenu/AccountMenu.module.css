@@ -1,5 +1,6 @@
 .trigger {
-  padding: 0.125rem;
+  width: var(--workspace-header-button-height);
+  padding: 0;
   border-radius: 50%;
 }
 

@@ -20,7 +20,7 @@ const RefreshButton: React.FC = () => {
             aria-label={t("refreshButtonLabel")}
             aria-busy={isRefreshing}
         >
-            <LuRefreshCw className={cn('icon', isRefreshing && styles.spinningIcon)} size={14}/>
+            <LuRefreshCw className={cn('icon', isRefreshing && styles.spinningIcon)} size={16}/>
         </Button>
     );
 };

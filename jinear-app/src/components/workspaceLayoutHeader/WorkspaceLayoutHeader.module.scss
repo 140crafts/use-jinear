@@ -13,6 +13,10 @@
   background-color: var(--c-primary-shade-0);
 }
 
+.container :is(a, button) {
+  height: var(--workspace-header-button-height);
+}
+
 .leftContent,
 .rightContent {
   display: flex;
@@ -24,6 +28,7 @@
 
 .rightContent {
   flex-shrink: 0;
+  gap: 0.75rem;
   justify-content: flex-end;
 }
 

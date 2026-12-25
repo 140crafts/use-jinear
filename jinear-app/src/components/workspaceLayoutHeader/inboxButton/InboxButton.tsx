@@ -42,8 +42,8 @@ const InboxButton: React.FC<InboxButtonProps> = ({isActive, workspace}) => {
             className={styles.container}
             aria-label={t("mainFeaturesMenuLabelNotifications")}
         >
-            <LuBell className={'icon'}/>
-            {unreadCount != 0 && <span className={styles.unreadLabel}>{unreadLabel}</span>}
+            <LuBell className={'icon'} size={16}/>
+            {unreadCount != 0 && <span className={styles.unreadBadge}>{unreadLabel}</span>}
         </Button>
     );
 };

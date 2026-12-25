@@ -1,5 +1,6 @@
 .button {
-    min-height: 29px !important;
+    width: var(--workspace-header-button-height);
+    padding: 0;
 }
 
 .spinningIcon {
