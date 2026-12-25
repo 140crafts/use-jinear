@@ -10,6 +10,8 @@ import type {
     TaskBoardEntryPaginatedResponse,
     TaskDateUpdateRequest,
     TaskCustomFieldListingResponse,
+    TaskFilterRequest,
+    TaskListingPaginatedResponse,
     TaskDto,
     TaskResponse,
     TeamWorkflowStatusListingResponse
@@ -22,6 +24,7 @@ export interface ClipApi {
     session: JinearSession;
     retrieveTask: (taskReference: string) => Promise<TaskDto>;
     moveTaskToStatus: (taskId: string, teamUsername: string, statusName: string) => Promise<void>;
+    cancelOpenTasksTitled: (teamUsername: string, title: string) => Promise<void>;
     updateTaskDates: (taskId: string, dates: TaskDateUpdateRequest) => Promise<void>;
     setChecklistItemChecked: (checklistItemId: string, checked: boolean) => Promise<void>;
     retrieveTaskBoardEntries: (taskBoardId: string) => Promise<TaskBoardEntryPaginatedResponse["data"]["content"]>;
@@ -32,6 +35,8 @@ export interface ClipApi {
     retrieveInstanceFlags: () => Promise<InstanceFlagListingResponse["data"]>;
     setInstanceFlag: (instanceFlagType: InstanceFlagType, value: unknown) => Promise<void>;
 }
+
+const OPEN_TASK_PAGE_SIZE = 200;
 
 const teamIdOf = (seedResult: FullSeedResult, teamUsername: string) => {
     const team = [seedResult.companyTeam, ...seedResult.teams].find((candidate) => candidate.username === teamUsername);
@@ -48,17 +53,36 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
         const response = await session.send<TaskResponse>("GET", `v1/task/from-workspace/${seedResult.workspace.handle}/${taskReference}`);
         return response.data;
     };
-    const findWorkflowStatus = async (teamUsername: string, statusName: string) => {
+    const findWorkflowStatusesOf = async (teamUsername: string) => {
         const response = await session.send<TeamWorkflowStatusListingResponse>("GET", `v1/team/workflow-status/${teamIdOf(seedResult, teamUsername)}/list`);
-        const statuses = Object.values(response.data.groupedTeamWorkflowStatuses).flat();
-        return statuses.find((candidate) => candidate.name === statusName);
+        return Object.values(response.data.groupedTeamWorkflowStatuses).flat();
     };
+    const findWorkflowStatus = async (teamUsername: string, statusName: string) =>
+        (await findWorkflowStatusesOf(teamUsername)).find((candidate) => candidate.name === statusName);
     const moveTaskToStatus = async (taskId: string, teamUsername: string, statusName: string) => {
         const status = await findWorkflowStatus(teamUsername, statusName);
         if (!status) {
             throw new Error(`The team ${teamUsername} has no status ${statusName}.`);
         }
         await session.send<BaseResponse>("PUT", `v1/task/workflow-status/${taskId}/${status.teamWorkflowStatusId}`);
+    };
+    const cancelOpenTasksTitled = async (teamUsername: string, title: string) => {
+        const cancelledStatus = (await findWorkflowStatusesOf(teamUsername)).find((status) => status.workflowStateGroup === "CANCELLED");
+        if (!cancelledStatus) {
+            throw new Error(`The team ${teamUsername} has no cancelled status.`);
+        }
+        const filterRequest: TaskFilterRequest = {
+            page: 0,
+            size: OPEN_TASK_PAGE_SIZE,
+            workspaceId,
+            teamIdList: [teamIdOf(seedResult, teamUsername)],
+            workflowStateGroups: ["BACKLOG", "NOT_STARTED", "STARTED"]
+        };
+        const response = await session.send<TaskListingPaginatedResponse>("POST", "v1/task/list/filter", filterRequest);
+        const matchingTasks = response.data.content.filter((task) => task.title === title);
+        for (const task of matchingTasks) {
+            await session.send<BaseResponse>("PUT", `v1/task/workflow-status/${task.taskId}/${cancelledStatus.teamWorkflowStatusId}`);
+        }
     };
     const deleteWorkflowStatusNamed = async (teamUsername: string, statusName: string) => {
         const status = await findWorkflowStatus(teamUsername, statusName);
@@ -116,6 +140,7 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
         session,
         retrieveTask,
         moveTaskToStatus,
+        cancelOpenTasksTitled,
         updateTaskDates,
         setChecklistItemChecked,
         retrieveTaskBoardEntries,

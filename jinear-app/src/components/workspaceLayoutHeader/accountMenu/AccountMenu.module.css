@@ -1,0 +1,10 @@
+.trigger {
+  width: var(--workspace-header-button-height);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.trigger .photo {
+  width: 1.75rem;
+  height: 1.75rem;
+}

@@ -13,14 +13,14 @@ const RefreshButton: React.FC = () => {
     return (
         <Button
             onClick={refreshOpenPageData}
-            variant={ButtonVariants.outline}
+            variant={ButtonVariants.hoverFilled2}
             heightVariant={ButtonHeight.short}
             className={styles.button}
             data-tooltip={t("refreshButtonLabel")}
             aria-label={t("refreshButtonLabel")}
             aria-busy={isRefreshing}
         >
-            <LuRefreshCw className={cn('icon', isRefreshing && styles.spinningIcon)} size={14}/>
+            <LuRefreshCw className={cn('icon', isRefreshing && styles.spinningIcon)} size={16}/>
         </Button>
     );
 };

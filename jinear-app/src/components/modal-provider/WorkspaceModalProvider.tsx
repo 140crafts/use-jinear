@@ -1,5 +1,6 @@
 import ErrorBoundary from "@/components/error-boundary/ErrorBoundary";
-import MenuMoreActionModal from "@/components/modal/menuMoreActionModal/MenuMoreActionModal";
+import TourModal from "@/components/modal/tourModal/TourModal";
+import WhatsNewModal from "@/components/modal/whatsNewModal/WhatsNewModal";
 import React from "react";
 import MaterialAccessModal from "@/components/modal/materialAccessModal/MaterialAccessModal.tsx";
 import MaterialFolderPickerModal from "@/components/modal/materialFolderPickerModal/MaterialFolderPickerModal.tsx";
@@ -7,10 +8,7 @@ import ShareWorkspaceEventsModal from "@/components/modal/shareWorkspaceEventsMo
 import CalendarExternalEventViewModal
     from "@/components/modal/calendarExternalEventViewModal/CalendarExternalEventViewModal.tsx";
 import NewMailIntegrationModal from "@/components/modal/newMailIntegrationModal/NewMailIntegrationModal.tsx";
-import WorkspaceSwitchModal from "@/components/modal/workspaceSwitchModal/WorkspaceSwitchModal.tsx";
 import AccountProfileModal from "@/components/modal/accountProfileModal/AccountProfileModal.tsx";
-import AccountSessionsModal from "@/components/modal/accountSessionsModal/AccountSessionsModal.tsx";
-import McpSettingsModal from "@/components/modal/mcpSettingsModal/McpSettingsModal.tsx";
 import TaskOverviewModal from "@/components/modal/taskOverviewModal/TaskOverviewModal.tsx";
 import NotificationPermissionModal
     from "@/components/modal/notificationPermissionModal/NotificationPermissionModal.tsx";
@@ -62,17 +60,13 @@ interface WorkspaceModalProviderProps {
 
 const workspaceModals: any = (
     <>
-        <MenuMoreActionModal/>
         <MaterialAccessModal/>
         <MaterialFolderPickerModal/>
 
         <ShareWorkspaceEventsModal/>
         <CalendarExternalEventViewModal/>
         <NewMailIntegrationModal/>
-        <WorkspaceSwitchModal/>
         <AccountProfileModal/>
-        <McpSettingsModal/>
-        <AccountSessionsModal/>
         <TaskOverviewModal/>
         <NotificationPermissionModal/>
         <AddMemberToTeamModal/>
@@ -112,6 +106,8 @@ const workspaceModals: any = (
         <IconAndColorPickerModal/>
 
         <PasswordChangeModal/>
+        <WhatsNewModal/>
+        <TourModal/>
         <UploadStatusModal/>
         <TaskContextMenu/>
 

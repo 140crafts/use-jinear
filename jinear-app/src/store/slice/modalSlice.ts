@@ -60,6 +60,7 @@ import type {
     TeamPickerModalV2State,
     TeamWorkflowStatusPickerModalState,
     TopicPickerModalState,
+    TourModalState,
     UpgradeWorkspacePlanModalState,
     UploadStatus,
     UploadStatusModalState,
@@ -187,19 +188,10 @@ const initialState = {
     accountProfileModal: {
         visible: false
     },
-    mcpSettingsModal: {
-        visible: false
-    },
-    accountSessionsModal: {
-        visible: false
-    },
     themePickerModal: {
         visible: false
     },
-    workspaceSwitchModal: {
-        visible: false
-    },
-    menuMoreActionModal: {
+    whatsNewModal: {
         visible: false
     },
     deviceOfflineModal: {
@@ -263,6 +255,9 @@ const initialState = {
         visible: false
     },
     passwordChangeModal: {
+        visible: false
+    },
+    tourModal: {
         visible: false
     },
     feedbackModal: {
@@ -363,11 +358,8 @@ const initialState = {
     taskBoardPickerModal: null | TaskBoardPickerModalState;
     upgradeWorkspacePlanModal: null | UpgradeWorkspacePlanModalState;
     accountProfileModal: null | ModalState;
-    mcpSettingsModal: null | ModalState;
-    accountSessionsModal: null | ModalState;
     themePickerModal: null | ModalState;
-    workspaceSwitchModal: null | ModalState;
-    menuMoreActionModal: null | ModalState;
+    whatsNewModal: null | ModalState;
     deviceOfflineModal: null | ModalState;
     newMailIntegrationModal: null | NewMailIntegrationModalState;
     integrationFeedItemDetailModal: null | IntegrationFeedItemDetailModalState;
@@ -389,6 +381,7 @@ const initialState = {
     newMilestoneModal: null | NewMilestoneModalState,
     newCustomProjectDomainModal: null | NewCustomProjectDomainModalState,
     passwordChangeModal: null | PasswordChangeModalState,
+    tourModal: null | TourModalState,
     feedbackModal: null | ModalState,
     materialFolderPickerModal: null | MaterialFolderPickerModalState,
     notebookPickerModal: null | NotebookPickerModalState,
@@ -660,18 +653,11 @@ const slice = createSlice({
             state.accountProfileModal = initialState.accountProfileModal;
         },
 
-        popMcpSettingsModal: (state, action: PayloadAction<void>) => {
-            state.mcpSettingsModal = {visible: true};
+        popWhatsNewModal: (state, action: PayloadAction<void>) => {
+            state.whatsNewModal = {visible: true};
         },
-        closeMcpSettingsModal: (state, action: PayloadAction<void>) => {
-            state.mcpSettingsModal = initialState.mcpSettingsModal;
-        },
-
-        popAccountSessionsModal: (state, action: PayloadAction<void>) => {
-            state.accountSessionsModal = {visible: true};
-        },
-        closeAccountSessionsModal: (state, action: PayloadAction<void>) => {
-            state.accountSessionsModal = initialState.accountSessionsModal;
+        closeWhatsNewModal: (state, action: PayloadAction<void>) => {
+            state.whatsNewModal = initialState.whatsNewModal;
         },
 
         popThemePickerModal: (state, action: PayloadAction<void>) => {
@@ -679,20 +665,6 @@ const slice = createSlice({
         },
         closeThemePickerModal: (state, action: PayloadAction<void>) => {
             state.themePickerModal = initialState.themePickerModal;
-        },
-
-        popWorkspaceSwitchModal: (state, action: PayloadAction<void>) => {
-            state.workspaceSwitchModal = {visible: true};
-        },
-        closeWorkspaceSwitchModal: (state, action: PayloadAction<void>) => {
-            state.workspaceSwitchModal = initialState.workspaceSwitchModal;
-        },
-
-        popMenuMoreActionModal: (state, action: PayloadAction<void>) => {
-            state.menuMoreActionModal = {visible: true};
-        },
-        closeMenuMoreActionModal: (state, action: PayloadAction<void>) => {
-            state.menuMoreActionModal = initialState.menuMoreActionModal;
         },
 
         popDeviceOfflineModal: (state, action: PayloadAction<void>) => {
@@ -840,6 +812,13 @@ const slice = createSlice({
         },
         closePasswordChangeModal: (state, action: PayloadAction<void>) => {
             state.passwordChangeModal = initialState.passwordChangeModal;
+        },
+
+        popTourModal: (state, action: PayloadAction<Omit<TourModalState, "visible">>) => {
+            state.tourModal = {...action.payload, visible: true};
+        },
+        closeTourModal: (state, action: PayloadAction<void>) => {
+            state.tourModal = initialState.tourModal;
         },
 
         popFeedbackModal: (state, action: PayloadAction<ModalState>) => {
@@ -1099,16 +1078,10 @@ export const {
     closeUpgradeWorkspacePlanModal,
     popAccountProfileModal,
     closeAccountProfileModal,
-    popMcpSettingsModal,
-    closeMcpSettingsModal,
-    popAccountSessionsModal,
-    closeAccountSessionsModal,
+    popWhatsNewModal,
+    closeWhatsNewModal,
     popThemePickerModal,
     closeThemePickerModal,
-    popWorkspaceSwitchModal,
-    closeWorkspaceSwitchModal,
-    popMenuMoreActionModal,
-    closeMenuMoreActionModal,
     popDeviceOfflineModal,
     closeDeviceOfflineModal,
     popNewMailIntegrationModal,
@@ -1151,6 +1124,8 @@ export const {
     closeNewCustomProjectDomainModal,
     popPasswordChangeModal,
     closePasswordChangeModal,
+    popTourModal,
+    closeTourModal,
     popFeedbackModal,
     closeFeedbackModal,
     popMaterialFolderPickerModal,
@@ -1416,15 +1391,9 @@ export const selectUpgradeWorkspacePlanModalWorkspaceId = (state: RootState) =>
 
 export const selectAccountProfileModalVisible = (state: RootState) => state.modal.accountProfileModal?.visible;
 
-export const selectMcpSettingsModalVisible = (state: RootState) => state.modal.mcpSettingsModal?.visible;
-
-export const selectAccountSessionsModalVisible = (state: RootState) => state.modal.accountSessionsModal?.visible;
+export const selectWhatsNewModalVisible = (state: RootState) => state.modal.whatsNewModal?.visible;
 
 export const selectThemePickerModalVisible = (state: RootState) => state.modal.themePickerModal?.visible;
-
-export const selectWorkspaceSwitchModalVisible = (state: RootState) => state.modal.workspaceSwitchModal?.visible;
-
-export const selectMenuMoreActionModalVisible = (state: RootState) => state.modal.menuMoreActionModal?.visible;
 
 export const selectDeviceOfflineModal = (state: RootState) => state.modal.deviceOfflineModal?.visible;
 
@@ -1515,6 +1484,9 @@ export const selectNewCustomProjectDomainModalProjectId = (state: RootState) => 
 
 export const selectPasswordChangeModalVisible = (state: RootState) => state.modal.passwordChangeModal?.visible;
 export const selectPasswordChangeModalForced = (state: RootState) => state.modal.passwordChangeModal?.forced;
+
+export const selectTourModalVisible = (state: RootState) => state.modal.tourModal?.visible;
+export const selectTourModalManifest = (state: RootState) => state.modal.tourModal?.manifest;
 
 export const selectFeedbackModalVisible = (state: RootState) => state.modal.feedbackModal?.visible;
 

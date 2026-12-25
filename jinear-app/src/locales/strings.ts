@@ -1946,47 +1946,47 @@ const translations = {
         en: "You can create more workspaces later.",
         tr: "Daha sonra başka çalışma alanları oluşturabilirsiniz."
     },
-    communicationPrefrencesTitle: {
-        en: "Communication Prefrences",
+    communicationPreferencesTitle: {
+        en: "Communication Preferences",
         tr: "İletişim Tercihleri"
     },
-    communicationPrefrencesEmail: {
+    communicationPreferencesEmail: {
         en: "Email",
         tr: "Email"
     },
-    communicationPrefrencesPushNotifications: {
+    communicationPreferencesPushNotifications: {
         en: "Push Notification",
         tr: "Anlık Bildirimler"
     },
-    communicationPrefrencesEmailText: {
-        en: "Recieve emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
+    communicationPreferencesEmailText: {
+        en: "Receive emails like task reminders. (You will continue receiving system mails like login codes, password reset mails etc.)",
         tr: "Görev anımsatıcıları gibi emailler al. (Şifremi unuttum maili veya giriş kodu gibi sistem mailleri almaya devam edeceksin.)"
     },
-    communicationPrefrencesPushNotificationsText: {
+    communicationPreferencesPushNotificationsText: {
         en: "Receive push notifications from your devices related to tasks and etc.",
         tr: "Görevlerinizle ilgili cihazlarınızdan anlık bildirimler alın."
     },
-    communicationPrefrencesBrowserNotifications: {
+    communicationPreferencesBrowserNotifications: {
         en: "Browser Notifications",
         tr: "Tarayıcı Bildirimleri"
     },
-    communicationPrefrencesBrowserNotificationsEnabled: {
+    communicationPreferencesBrowserNotificationsEnabled: {
         en: "Notifications are enabled on this device.",
         tr: "Bu cihazda bildirimler etkin."
     },
-    communicationPrefrencesBrowserNotificationsBlocked: {
+    communicationPreferencesBrowserNotificationsBlocked: {
         en: "Notifications are blocked for Jinear in this browser. Allow them from your browser's site settings to receive them again.",
         tr: "Bu tarayıcıda Jinear bildirimleri engellenmiş. Tekrar bildirim almak için tarayıcının site ayarlarından izin ver."
     },
-    communicationPrefrencesBrowserNotificationsDisabled: {
+    communicationPreferencesBrowserNotificationsDisabled: {
         en: "Allow notifications in this browser to receive updates from tasks you subscribe.",
         tr: "Takip ettiğin görevlerden güncelleme almak için bu tarayıcıda bildirimlere izin ver."
     },
-    communicationPrefrencesBrowserNotificationsEnableButton: {
+    communicationPreferencesBrowserNotificationsEnableButton: {
         en: "Enable",
         tr: "Etkinleştir"
     },
-    communicationPrefrencesBrowserNotificationsUnsupported: {
+    communicationPreferencesBrowserNotificationsUnsupported: {
         en: "This browser does not support notifications.",
         tr: "Bu tarayıcı bildirimleri desteklemiyor."
     },
@@ -3351,10 +3351,6 @@ const translations = {
         en: "Messages",
         tr: "Sohbetler"
     },
-    mainFeaturesMenuLabelMore: {
-        en: "More",
-        tr: "Daha Fazla"
-    },
     tasksLayoutSideMenuCollapsedLabel: {
         en: "Menu",
         tr: "Menü"
@@ -3363,9 +3359,21 @@ const translations = {
         en: "Workspace is loading.",
         tr: "Çalışma alanı yükleniyor."
     },
+    accountMenuLabel: {
+        en: "Account menu",
+        tr: "Hesap menüsü"
+    },
     accountProfileModalTitle: {
         en: "Profile",
         tr: "Profil"
+    },
+    accountProfileModalAccountTab: {
+        en: "Account",
+        tr: "Hesap"
+    },
+    accountProfileModalPreferencesTab: {
+        en: "Preferences",
+        tr: "Tercihler"
     },
     workspaceInfoListItemChangeWorkspace: {
         en: "Switch",
@@ -3375,17 +3383,9 @@ const translations = {
         en: "Settings",
         tr: "Ayarlar"
     },
-    workspaceSwitchModalTitle: {
-        en: "Switch Workspace",
-        tr: "Çalışma Alanını Değiştir"
-    },
     workspaceSwitchedToast: {
         en: "Switched to workspace ${title}",
         tr: "${title} çalışma alanına geçildi"
-    },
-    moreMenuActionModalTitle: {
-        en: "More",
-        tr: "Daha Fazla"
     },
     workspaceMembersMoreMenuButton: {
         en: "Workspace Members",
@@ -4443,61 +4443,73 @@ const translations = {
         en: "Delete",
         tr: "Sil"
     },
-    headerInstallPwaButtonLabel: {
-        en: "Install",
-        tr: "Yükle"
+    installModalTitle: {
+        en: "Install Jinear",
+        tr: "Jinear'ı yükleyin"
     },
-    headerInstallPwaButtonTooltip: {
-        en: "Learn how to install Jinear on your device",
-        tr: "Cihazınıza Jinear'ı nasıl yükleyeceğinizi görün"
+    installModalText: {
+        en: "Jinear gets its own icon and opens in its own window.",
+        tr: "Jinear kendi simgesiyle ve kendi penceresinde açılır."
     },
-    installPwaInstructionsModalTitle: {
-        en: "Install Application",
-        tr: "Uygulamayı Yükle"
+    installModalInstallButton: {
+        en: "Install Jinear",
+        tr: "Jinear'ı yükle"
     },
-    installPwaInstructionsAsPWAButton: {
-        en: "Install Application As PWA",
-        tr: "Uygulamayı Web App Olarak Yükle"
+    installModalIosStep1: {
+        en: "Open ${address} in Safari.",
+        tr: "Safari'de ${address} adresini açın."
     },
-    installFromAppStores: {
-        en: "Install Jinear on your device from applications store below",
-        tr: "Jinear'ı cihazınıza uygulama mağazaları aracılığı ile yükleyin"
+    installModalIosStep2: {
+        en: "Tap the Share button.",
+        tr: "Paylaş düğmesine dokunun."
     },
-    installPwaInstructionsModalIOSTitle: {
-        en: "Install Jinear on your iOS Device as a Web App",
-        tr: "Jinear'ı iOS cihazınıza web uygulaması şeklinde yüklemek için"
+    installModalIosStep3: {
+        en: "Tap 'Add to Home Screen'.",
+        tr: "'Ana Ekrana Ekle' seçeneğine dokunun."
     },
-    installPwaInstructionsModalIOS_step1: {
-        en: "Visit the <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> on Safari.",
-        tr: "Safari kullanarak <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> adresine gidin."
+    installModalIosStep4: {
+        en: "Tap 'Add'.",
+        tr: "'Ekle' düğmesine dokunun."
     },
-    installPwaInstructionsModalIOS_step2: {
-        en: "Tap the 'Share' button.",
-        tr: "Paylaş butonuna basın."
+    installModalAndroidStep1: {
+        en: "Open ${address} in Chrome.",
+        tr: "Chrome'da ${address} adresini açın."
     },
-    installPwaInstructionsModalIOS_step3: {
-        en: "Select 'Add to Home Screen' from the popup.",
-        tr: "'Ana Ekrana Ekle' seçeneğini seçin."
+    installModalAndroidStep2: {
+        en: "Tap the menu with the three dots.",
+        tr: "Üç noktalı menüye dokunun."
     },
-    installPwaInstructionsModalIOS_step4: {
-        en: "Tap 'Add' in the top right corner.",
-        tr: "Sağ üst köşedeki 'Ekle' butonuna basın."
+    installModalAndroidStep3: {
+        en: "Tap 'Install app' or 'Add to Home screen'.",
+        tr: "'Uygulamayı yükle' veya 'Ana ekrana ekle' seçeneğine dokunun."
     },
-    installPwaInstructionsModalAndroidTitle: {
-        en: "Install Jinear on your Android Device as a Web App",
-        tr: "Jinear'ı Android cihazınıza web uygulaması şeklinde yüklemek için"
+    installModalMacSafariStep1: {
+        en: "Open the 'File' menu at the top of the screen.",
+        tr: "Ekranın üstündeki 'Dosya' menüsünü açın."
     },
-    installPwaInstructionsModalAndroid_step1: {
-        en: "Visit the <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> on Chrome.",
-        tr: "Chrome kullanarak <a href='https://jinear.co' target='_blank' rel='noopener noreferrer'>jinear.co</a> adresine gidin."
+    installModalMacSafariStep2: {
+        en: "Click 'Add to Dock'.",
+        tr: "'Dock'a Ekle' seçeneğine tıklayın."
     },
-    installPwaInstructionsModalAndroid_step2: {
-        en: "On the right of the address bar, tap More (Three dots icon)",
-        tr: "Adres çubuğunun yanında, 'Daha Fazla' ya basın. (Üç noktalı ikon)"
+    installModalMacSafariStep3: {
+        en: "Click 'Add'.",
+        tr: "'Ekle' düğmesine tıklayın."
     },
-    installPwaInstructionsModalAndroid_step3: {
-        en: "Select 'Install App' from the popup.",
-        tr: "'Uygulamayı Yükle' seçeneğini seçin."
+    installModalComputerStep1: {
+        en: "Open ${address} in Chrome or Edge.",
+        tr: "Chrome veya Edge'de ${address} adresini açın."
+    },
+    installModalComputerStep2: {
+        en: "Click the install icon at the right end of the address bar.",
+        tr: "Adres çubuğunun sağ ucundaki yükleme simgesine tıklayın."
+    },
+    installModalComputerStep3: {
+        en: "Click 'Install'.",
+        tr: "'Yükle' düğmesine tıklayın."
+    },
+    installModalPhoneText: {
+        en: "To install Jinear on your phone, open ${address} on the phone, tap your photo and select 'Install Jinear'.",
+        tr: "Jinear'ı telefonunuza yüklemek için telefonunuzda ${address} adresini açın, fotoğrafınıza dokunun ve 'Jinear'ı yükle' seçeneğini seçin."
     },
     sideMenuProjectsTitle: {
         en: "Projects",
@@ -6978,7 +6990,7 @@ const translations = {
     },
     mcpConnectionsTitle: {
         en: "AI Assistants",
-        tr: "Yapay Zeka Asistanları"
+        tr: "Asistanlar"
     },
     mcpConnectionsIntro: {
         en: "Connect Claude or ChatGPT to this Jinear instance. The assistant can then read and change your work through the permissions you allow, and you can disconnect it here at any time.",
@@ -7067,14 +7079,6 @@ const translations = {
     mcpConnectionsDisconnectButton: {
         en: "Disconnect",
         tr: "Bağlantıyı kes"
-    },
-    mcpSettingsSectionText: {
-        en: "Connect Claude or ChatGPT to Jinear.",
-        tr: "Claude veya ChatGPT'yi Jinear'a bağlayın."
-    },
-    mcpSettingsButtonLabel: {
-        en: "Manage assistants",
-        tr: "Asistanları yönet"
     },
     oauthConsentTitle: {
         en: "Connect an AI assistant",
@@ -7350,8 +7354,16 @@ const translations = {
         tr: "Yok"
     },
     whatsNewButtonLabel: {
-        en: "What's new",
-        tr: "Yenilikler"
+        en: "News and tour",
+        tr: "Yenilikler ve tur"
+    },
+    whatsNewModalBlogButton: {
+        en: "Read the updates on the Jinear blog",
+        tr: "Yenilikleri Jinear blogunda okuyun"
+    },
+    whatsNewModalTourButton: {
+        en: "Watch the Jinear tour",
+        tr: "Jinear turunu izleyin"
     },
     textEditorInsertTaskLink: {
         en: "Link a task",
@@ -7925,14 +7937,6 @@ const translations = {
         en: "Sessions",
         tr: "Oturumlar"
     },
-    accountSessionsSectionText: {
-        en: "See where you are logged in, and end the sessions you do not recognize.",
-        tr: "Nerelerde giriş yaptığınızı görün ve tanımadığınız oturumları sonlandırın."
-    },
-    accountSessionsButtonLabel: {
-        en: "Manage sessions",
-        tr: "Oturumları yönet"
-    },
     accountSessionsBrowserListTitle: {
         en: "Browser sessions",
         tr: "Tarayıcı oturumları"
@@ -7992,6 +7996,62 @@ const translations = {
     mentionPickerNoAccess: {
         en: "Has no access",
         tr: "Erişimi yok"
+    },
+    tourModalStepCount: {
+        en: "${step} of ${total}",
+        tr: "${step} / ${total}"
+    },
+    tourModalSkipButton: {
+        en: "Skip tour",
+        tr: "Turu geç"
+    },
+    tourModalBackButton: {
+        en: "Back",
+        tr: "Geri"
+    },
+    tourModalNextButton: {
+        en: "Next",
+        tr: "İleri"
+    },
+    tourModalFinishButton: {
+        en: "Start using Jinear",
+        tr: "Jinear'ı kullanmaya başla"
+    },
+    tourSectionTitle: {
+        en: "Jinear tour",
+        tr: "Jinear turu"
+    },
+    tourSectionText: {
+        en: "See how workspaces, teams, tasks, boards and notes work together.",
+        tr: "Çalışma alanlarının, ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
+    },
+    tourSectionButtonLabel: {
+        en: "Open the tour",
+        tr: "Turu aç"
+    },
+    tourLoadFailedToast: {
+        en: "The tour could not be loaded. Please try again later.",
+        tr: "Tur yüklenemedi. Lütfen daha sonra tekrar deneyin."
+    },
+    tourOfferCardTitle: {
+        en: "New to Jinear?",
+        tr: "Jinear'da yeni misiniz?"
+    },
+    tourOfferCardText: {
+        en: "Short videos show how teams, tasks, boards and notes work together.",
+        tr: "Kısa videolar ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını gösterir."
+    },
+    tourOfferCardOpenButton: {
+        en: "Watch the tour",
+        tr: "Turu izle"
+    },
+    tourOfferCardDismissButton: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    tourOfferCardDismissedToast: {
+        en: "You can open the tour from your profile at any time.",
+        tr: "Turu istediğiniz zaman profilinizden açabilirsiniz."
     },
 
 };

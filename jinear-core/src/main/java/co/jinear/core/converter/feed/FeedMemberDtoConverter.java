@@ -10,5 +10,6 @@ import org.mapstruct.Mapping;
 public interface FeedMemberDtoConverter {
 
     @Mapping(source = "account.username.username", target = "account.username")
+    @Mapping(target = "account.accountFlags", ignore = true)
     FeedMemberDto convert(FeedMember feedMember);
 }

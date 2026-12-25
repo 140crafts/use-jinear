@@ -11,7 +11,8 @@ const themePreview: ProductClip = {
     perform: async ({demo}, performer) => {
         const page = demo.page;
         await performer.pause(700);
-        await performer.click(page.locator("button[title='Change theme']").first());
+        await performer.click(page.getByRole("button", {name: "Account menu"}));
+        await performer.click(page.getByRole("menuitem", {name: "Change theme"}));
         await page.locator("[data-theme-id]").first().waitFor({state: "visible"});
         await performer.pause(500);
         for (const themeId of PREVIEWED_THEME_IDS) {

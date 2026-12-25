@@ -4,66 +4,47 @@
   display: flex;
   flex: 1;
   gap: 1rem;
-  padding: 0 1rem;
+  padding: 0 1rem 0 0.5rem;
   align-items: center;
   justify-content: space-between;
-
-  background-color: var(--c-primary-shade-0);
-  //background-color: var(--c-JINEAR_ORANGE);
-  border-bottom-style: solid;
-  border-bottom-color: var(--c-primary-shade-1);
-  border-bottom-width: 1px;
-
   min-height: var(--workspace-header-height);
   max-height: var(--workspace-header-height);
+  border-bottom: 1px solid var(--c-primary-shade-1);
+  background-color: var(--c-primary-shade-0);
 }
 
-.goBackButton {
-  padding: 0.25rem 1.25rem !important;
+.container :is(a, button) {
+  height: var(--workspace-header-button-height);
 }
 
-.headerLeftContent {
+.leftContent,
+.rightContent {
   display: flex;
-  flex-direction: row;
+  flex: 1 1 0;
+  align-items: center;
   gap: 0.5rem;
   min-width: 0;
 }
 
-.headerRightContent {
-  display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-}
-
-.headerLeftContent > *,
-.headerRightContent > * {
+.rightContent {
   flex-shrink: 0;
+  gap: 0.75rem;
+  justify-content: flex-end;
 }
 
-.workspaceChangeButton {
-  flex-shrink: 1;
-  min-width: 0;
-}
-
-.upgradeButton {
-  align-self: center;
+.leftContent .upgradeButton {
+  flex-shrink: 0;
+  border-color: transparent;
   color: var(--c-gradient-gold-0) !important;
   background: unset !important;
 }
 
-.upgradeButton:hover {
+.leftContent .upgradeButton:hover {
   background-color: var(--c-primary-shade-1) !important;
-  color: var(--c-gradient-gold-0) !important;
 }
 
-@media (max-width: $mobile-l) {
-  .upgradeButton {
-    display: none !important;
-  }
-  .pwiButton {
-    display: none !important;
-  }
-  .goBackButton {
-    padding: 0.25rem 0.75rem !important;
+@media (max-width: $tablet - 1px) {
+  .rightContent {
+    flex: none;
   }
 }

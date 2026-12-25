@@ -11,6 +11,7 @@ interface TabbedPanelProps {
     initialTabName?: string;
     children: React.ReactNode;
     containerClassName?: string;
+    keepsActiveTabInUrl?: boolean;
 }
 
 const logger = Logger("TabbedPanel");
@@ -24,13 +25,18 @@ const retrieveNames = (children: React.ReactNode) => {
     return props;
 };
 
-const TabbedPanel: React.FC<TabbedPanelProps> = ({initialTabName, children, containerClassName}) => {
+const TabbedPanel: React.FC<TabbedPanelProps> = ({
+                                                     initialTabName,
+                                                     children,
+                                                     containerClassName,
+                                                     keepsActiveTabInUrl = true
+                                                 }) => {
     const tabs: TabViewProps[] = useMemo(
         () => (retrieveNames(children) ?? []) as TabViewProps[],
         [children]
     );
     const resolveInitial = (): TabViewProps | undefined => {
-        const fromUrl = searchParams.get("tab");
+        const fromUrl = keepsActiveTabInUrl ? searchParams.get("tab") : null;
         return (
             tabs.find((tab) => tab.name == fromUrl) ??
             tabs.find((tab) => tab.name == initialTabName) ??
@@ -59,8 +65,11 @@ const TabbedPanel: React.FC<TabbedPanelProps> = ({initialTabName, children, cont
 
     const changeTab = (tabName: string) => {
         const tab = tabs.find((t) => t.name == tabName);
-        if (tab) {
-            setActiveTab(tab);
+        if (!tab) {
+            return;
+        }
+        setActiveTab(tab);
+        if (keepsActiveTabInUrl) {
             setSearchParams(
                 (prev) => {
                     const next = new URLSearchParams(prev);

@@ -74,7 +74,7 @@ public class AccountRetrieveService {
 
     public AccountDto retrieveWithBasicInfo(String accountId) {
         log.info("Retrieve account with basic info has started. accountId: {}", accountId);
-        AccountDto accountDto = retrieve(accountId);
+        AccountDto accountDto = retrieveWithAccountFlags(accountId);
         setProfilePicture(accountId, accountDto);
         setPreferredWorkspace(accountId, accountDto);
         return accountDto;
@@ -112,6 +112,12 @@ public class AccountRetrieveService {
     public SizeBucket approximateActiveAccounts() {
         log.info("Approximate active accounts has started.");
         return SizeBucket.from(accountRepository.countAllByGhostFalseAndPassiveIdIsNull());
+    }
+
+    private AccountDto retrieveWithAccountFlags(String accountId) {
+        return accountRepository.findByAccountIdAndPassiveIdIsNull(accountId)
+                .map(accountDtoConverter::mapWithAccountFlags)
+                .orElseThrow(NotFoundException::new);
     }
 
     private void setProfilePicture(String accountId, AccountDto accountDto) {

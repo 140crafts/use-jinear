@@ -9,6 +9,7 @@
     "clips": "tsx src/record/runClips.ts",
     "appearance-clips": "tsx src/appearance/runAppearanceClips.ts",
     "tutorials": "tsx src/tutorials/runTutorials.ts",
+    "tour": "tsx src/tour/runTour.ts",
     "mcp-call": "tsx src/mcp/runMcpCall.ts",
     "mcp-capture": "tsx src/mcp/runMcpCapture.ts",
     "ph-capture": "tsx src/productHunt/runProductHuntCapture.ts",

@@ -7,6 +7,7 @@ export const NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
 export const TERMS = "https://jinear.co/terms";
 export const CHANGELOG = "https://jinear.co/blog";
+export const TOUR_MANIFEST_URL = "https://storage.googleapis.com/jinear-b0/web-assets/tour/v1/manifest.json";
 // Runtime-configurable via env. The unplugin replaces this at build time with
 // a placeholder; `import-meta-env -x .env.production` substitutes the real value
 // at container start. Trailing slash is normalized so callers don't have to.

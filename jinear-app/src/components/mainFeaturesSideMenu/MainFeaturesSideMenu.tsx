@@ -8,6 +8,7 @@ import styles from "./MainFeaturesSideMenu.module.scss";
 import Logger from "@/util/logger";
 import {useLocation} from "react-router-dom";
 import useIsInstanceAdmin from "@/hooks/useIsInstanceAdmin";
+import useWidthLimit, {MOBILE_LAYOUT_BREAKPOINT} from "@/hooks/useWidthLimit";
 import {useAppDispatch} from "@/store";
 import {popGlobalSearchModal} from "@/slice/modalSlice";
 import type {MainMenuItem} from "@/slice/displayPreferenceSlice";
@@ -39,6 +40,7 @@ const MainFeaturesSideMenu: React.FC<MainFeaturesSideMenuProps> = ({workspace}) 
     const instanceSettingsPath = `/admin/instance-settings`;
 
     const isInstanceAdmin = useIsInstanceAdmin();
+    const isMobile = useWidthLimit({limit: MOBILE_LAYOUT_BREAKPOINT});
 
     const popSearch = () => {
         dispatch(popGlobalSearchModal({visible: true, workspaceId: workspace.workspaceId, workspaceUsername: workspace.username}));
@@ -52,7 +54,7 @@ const MainFeaturesSideMenu: React.FC<MainFeaturesSideMenuProps> = ({workspace}) 
         search: {onClick: popSearch, shortcut: "search"}
     };
 
-    const {mainMenuOrder, moveMainMenuItem} = useMainMenuOrder();
+    const {mainMenuOrder, moveMainMenuItem} = useMainMenuOrder(isMobile ? undefined : "search");
     const {liftedIndex, pointerDragPropsOfItemAt} = usePointerDragToReorder(moveMainMenuItem);
 
     return (

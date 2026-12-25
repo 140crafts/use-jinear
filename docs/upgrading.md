@@ -35,8 +35,8 @@ from the note.
 Ask your members to close every Jinear tab and the installed app, and open them again,
 before they use mentions in notes.
 
-**The database updates itself.** Liquibase adds the `mention` table, new columns and
-indexes, and the texts of the mention notifications.
+**The database updates itself.** Liquibase adds the `mention` and `account_flag` tables, new
+columns and indexes, and the texts of the mention notifications.
 
 ---
 

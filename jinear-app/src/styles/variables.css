@@ -53,6 +53,7 @@
     --side-menu-bottom-workspace-menu-height: 56px;
     /*--workspace-header-height: 56px;*/
     --workspace-header-height: 44px;
+    --workspace-header-button-height: 2rem;
     --workspace-side-menu-max-width: 75px;
     --workspace-side-menu-mobile-navigator-height: 75px;
     --workspace-layout-content-vertical-padding: 1rem;

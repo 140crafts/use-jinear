@@ -242,4 +242,31 @@
         </rollback>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-676-initialize-account_flag">
+        <createTable tableName="account_flag">
+            <column name="account_flag_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_type" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_value" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="account_flag_ux_account_id_flag_type" tableName="account_flag" unique="true">
+            <column name="account_id"/>
+            <column name="flag_type"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

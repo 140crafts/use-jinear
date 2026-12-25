@@ -1,6 +1,7 @@
 package co.jinear.core.controller.account;
 
 import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.enumtype.account.AccountTourState;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.request.account.register.RegisterViaMailRequest;
 import co.jinear.core.model.request.auth.LoginWithPasswordRequest;
@@ -73,6 +74,8 @@ class AccountRegisterControllerIT extends BaseIT {
         assertThat(emailPermission).isTrue();
         assertThat(pushNotificationPermission).isFalse();
         assertThat(initialWorkspaceTitle).isEqualTo("newcomer");
+        Integer tourState = jdbcTemplate.queryForObject("SELECT flag_value FROM account_flag WHERE account_id = ? AND flag_type = 0", Integer.class, newAccountId);
+        assertThat(tourState).isEqualTo(AccountTourState.WAITING.getValue());
     }
 
     @Test
