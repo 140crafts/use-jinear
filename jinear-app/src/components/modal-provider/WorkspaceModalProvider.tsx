@@ -1,7 +1,6 @@
 import ErrorBoundary from "@/components/error-boundary/ErrorBoundary";
 import TourModal from "@/components/modal/tourModal/TourModal";
 import WhatsNewModal from "@/components/modal/whatsNewModal/WhatsNewModal";
-import MenuMoreActionModal from "@/components/modal/menuMoreActionModal/MenuMoreActionModal";
 import React from "react";
 import MaterialAccessModal from "@/components/modal/materialAccessModal/MaterialAccessModal.tsx";
 import MaterialFolderPickerModal from "@/components/modal/materialFolderPickerModal/MaterialFolderPickerModal.tsx";
@@ -9,7 +8,6 @@ import ShareWorkspaceEventsModal from "@/components/modal/shareWorkspaceEventsMo
 import CalendarExternalEventViewModal
     from "@/components/modal/calendarExternalEventViewModal/CalendarExternalEventViewModal.tsx";
 import NewMailIntegrationModal from "@/components/modal/newMailIntegrationModal/NewMailIntegrationModal.tsx";
-import WorkspaceSwitchModal from "@/components/modal/workspaceSwitchModal/WorkspaceSwitchModal.tsx";
 import AccountProfileModal from "@/components/modal/accountProfileModal/AccountProfileModal.tsx";
 import TaskOverviewModal from "@/components/modal/taskOverviewModal/TaskOverviewModal.tsx";
 import NotificationPermissionModal
@@ -62,14 +60,12 @@ interface WorkspaceModalProviderProps {
 
 const workspaceModals: any = (
     <>
-        <MenuMoreActionModal/>
         <MaterialAccessModal/>
         <MaterialFolderPickerModal/>
 
         <ShareWorkspaceEventsModal/>
         <CalendarExternalEventViewModal/>
         <NewMailIntegrationModal/>
-        <WorkspaceSwitchModal/>
         <AccountProfileModal/>
         <TaskOverviewModal/>
         <NotificationPermissionModal/>

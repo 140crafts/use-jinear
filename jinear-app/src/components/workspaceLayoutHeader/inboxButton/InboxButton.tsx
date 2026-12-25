@@ -37,14 +37,13 @@ const InboxButton: React.FC<InboxButtonProps> = ({isActive, workspace}) => {
             onClick={refetchNotifications}
             shortcut="inbox"
             data-tooltip={t("mainFeaturesMenuLabelNotifications")}
-            variant={ButtonVariants.outline}
+            variant={isActive ? ButtonVariants.filled2 : ButtonVariants.hoverFilled2}
             heightVariant={ButtonHeight.short}
-
+            className={styles.container}
+            aria-label={t("mainFeaturesMenuLabelNotifications")}
         >
-            <div className={styles.iconContainer}>
-                <LuBell className={'icon'}/>
-                {unreadCount != 0 && <div className={styles.unreadWrapper}>{unreadLabel}</div>}
-            </div>
+            <LuBell className={'icon'}/>
+            {unreadCount != 0 && <span className={styles.unreadLabel}>{unreadLabel}</span>}
         </Button>
     );
 };

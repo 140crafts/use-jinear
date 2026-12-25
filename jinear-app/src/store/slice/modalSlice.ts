@@ -194,12 +194,6 @@ const initialState = {
     whatsNewModal: {
         visible: false
     },
-    workspaceSwitchModal: {
-        visible: false
-    },
-    menuMoreActionModal: {
-        visible: false
-    },
     deviceOfflineModal: {
         visible: false
     },
@@ -366,8 +360,6 @@ const initialState = {
     accountProfileModal: null | ModalState;
     themePickerModal: null | ModalState;
     whatsNewModal: null | ModalState;
-    workspaceSwitchModal: null | ModalState;
-    menuMoreActionModal: null | ModalState;
     deviceOfflineModal: null | ModalState;
     newMailIntegrationModal: null | NewMailIntegrationModalState;
     integrationFeedItemDetailModal: null | IntegrationFeedItemDetailModalState;
@@ -673,20 +665,6 @@ const slice = createSlice({
         },
         closeThemePickerModal: (state, action: PayloadAction<void>) => {
             state.themePickerModal = initialState.themePickerModal;
-        },
-
-        popWorkspaceSwitchModal: (state, action: PayloadAction<void>) => {
-            state.workspaceSwitchModal = {visible: true};
-        },
-        closeWorkspaceSwitchModal: (state, action: PayloadAction<void>) => {
-            state.workspaceSwitchModal = initialState.workspaceSwitchModal;
-        },
-
-        popMenuMoreActionModal: (state, action: PayloadAction<void>) => {
-            state.menuMoreActionModal = {visible: true};
-        },
-        closeMenuMoreActionModal: (state, action: PayloadAction<void>) => {
-            state.menuMoreActionModal = initialState.menuMoreActionModal;
         },
 
         popDeviceOfflineModal: (state, action: PayloadAction<void>) => {
@@ -1104,10 +1082,6 @@ export const {
     closeWhatsNewModal,
     popThemePickerModal,
     closeThemePickerModal,
-    popWorkspaceSwitchModal,
-    closeWorkspaceSwitchModal,
-    popMenuMoreActionModal,
-    closeMenuMoreActionModal,
     popDeviceOfflineModal,
     closeDeviceOfflineModal,
     popNewMailIntegrationModal,
@@ -1420,10 +1394,6 @@ export const selectAccountProfileModalVisible = (state: RootState) => state.moda
 export const selectWhatsNewModalVisible = (state: RootState) => state.modal.whatsNewModal?.visible;
 
 export const selectThemePickerModalVisible = (state: RootState) => state.modal.themePickerModal?.visible;
-
-export const selectWorkspaceSwitchModalVisible = (state: RootState) => state.modal.workspaceSwitchModal?.visible;
-
-export const selectMenuMoreActionModalVisible = (state: RootState) => state.modal.menuMoreActionModal?.visible;
 
 export const selectDeviceOfflineModal = (state: RootState) => state.modal.deviceOfflineModal?.visible;
 

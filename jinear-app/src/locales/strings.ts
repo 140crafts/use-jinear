@@ -3351,10 +3351,6 @@ const translations = {
         en: "Messages",
         tr: "Sohbetler"
     },
-    mainFeaturesMenuLabelMore: {
-        en: "More",
-        tr: "Daha Fazla"
-    },
     tasksLayoutSideMenuCollapsedLabel: {
         en: "Menu",
         tr: "Menü"
@@ -3362,6 +3358,10 @@ const translations = {
     homeScreenLoadingWorkspaceText: {
         en: "Workspace is loading.",
         tr: "Çalışma alanı yükleniyor."
+    },
+    accountMenuLabel: {
+        en: "Account menu",
+        tr: "Hesap menüsü"
     },
     accountProfileModalTitle: {
         en: "Profile",
@@ -3383,17 +3383,9 @@ const translations = {
         en: "Settings",
         tr: "Ayarlar"
     },
-    workspaceSwitchModalTitle: {
-        en: "Switch Workspace",
-        tr: "Çalışma Alanını Değiştir"
-    },
     workspaceSwitchedToast: {
         en: "Switched to workspace ${title}",
         tr: "${title} çalışma alanına geçildi"
-    },
-    moreMenuActionModalTitle: {
-        en: "More",
-        tr: "Daha Fazla"
     },
     workspaceMembersMoreMenuButton: {
         en: "Workspace Members",
@@ -4451,14 +4443,6 @@ const translations = {
         en: "Delete",
         tr: "Sil"
     },
-    headerInstallPwaButtonLabel: {
-        en: "Install",
-        tr: "Yükle"
-    },
-    headerInstallPwaButtonTooltip: {
-        en: "Install Jinear",
-        tr: "Jinear'ı yükle"
-    },
     installModalTitle: {
         en: "Install Jinear",
         tr: "Jinear'ı yükleyin"
@@ -4524,8 +4508,8 @@ const translations = {
         tr: "'Yükle' düğmesine tıklayın."
     },
     installModalPhoneText: {
-        en: "To install Jinear on your phone, open ${address} on the phone and select 'Install' there.",
-        tr: "Jinear'ı telefonunuza yüklemek için telefonunuzda ${address} adresini açın ve orada 'Yükle' seçeneğini seçin."
+        en: "To install Jinear on your phone, open ${address} on the phone, tap your photo and select 'Install Jinear'.",
+        tr: "Jinear'ı telefonunuza yüklemek için telefonunuzda ${address} adresini açın, fotoğrafınıza dokunun ve 'Jinear'ı yükle' seçeneğini seçin."
     },
     sideMenuProjectsTitle: {
         en: "Projects",

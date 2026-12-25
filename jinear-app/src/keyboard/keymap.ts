@@ -9,6 +9,7 @@ export const shortcuts = {
     navInstanceSettings: "5",
     inbox: "i",
     switchWorkspace: "w",
+    accountMenu: "p",
     whatsNew: "u",
 
     newTask: "n",

@@ -88,16 +88,16 @@ const workspace: TourStep = {
         await director.clearSpotlight();
         await performer.click(workspaceButton(page, workspaceTitle));
         await director.caption("switch");
-        await director.zoomTo(page.getByText("Switch Workspace", {exact: true}), 1.5);
+        await director.zoomTo(page.getByRole("menu"), 1.5);
         await director.finish();
         await performer.press("Escape");
         director.zoomOut();
         await director.caption("menu");
-        const menuItems = await Promise.all(["Calendar", "Tasks", "Notes", "Files", "Search"].map((label) => mainMenuItem(page, label)));
+        const menuItems = await Promise.all(["Calendar", "Tasks", "Notes", "Files"].map((label) => mainMenuItem(page, label)));
         const menuBox = await unionBoxOf(menuItems);
         await director.zoomTo(menuBox, 1.9);
         await director.spotlight(menuBox);
-        for (const menuItem of menuItems.slice(0, 4)) {
+        for (const menuItem of menuItems) {
             await performer.moveToElement(menuItem);
             await performer.pause(350);
         }

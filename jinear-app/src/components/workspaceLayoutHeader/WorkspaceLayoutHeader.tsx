@@ -1,61 +1,41 @@
-import useWidthLimit from "@/hooks/useWidthLimit";
+import useWidthLimit, {MOBILE_LAYOUT_BREAKPOINT} from "@/hooks/useWidthLimit";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
-import React from "react";
-import SideMenuFooter from "../sideMenu/sideMenuFooter/SideMenuFooter";
-import WorkspaceMoreActionsButton from "../sideMenu/workspaceMoreActionsButton/WorkspaceMoreActionsButton";
-import WorkspaceChangeButton from "../workspaceChangeButton/WorkspaceChangeButton";
-import WorkspaceUpgradeButton from "../workspaceUpgradeButton/WorkspaceUpgradeButton";
-import styles from "./WorkspaceLayoutHeader.module.scss";
 import isPwa from "@/util/pwaHelper";
-import InstallPwaAppButton from "@/components/installPwaAppButton/InstallPwaAppButton";
+import React from "react";
 import {useLocation, useParams} from "react-router-dom";
-import Button from "@/components/button";
-import {LuRss} from "react-icons/lu";
-import InboxButton from "@/components/workspaceLayoutHeader/inboxButton/InboxButton.tsx";
-import WhatsNewButton from "@/components/whatsNewButton/WhatsNewButton";
-import RefreshButton from "@/components/workspaceLayoutHeader/refreshButton/RefreshButton.tsx";
+import WorkspaceUpgradeButton from "../workspaceUpgradeButton/WorkspaceUpgradeButton";
+import AccountMenu from "./accountMenu/AccountMenu";
+import InboxButton from "./inboxButton/InboxButton";
+import RefreshButton from "./refreshButton/RefreshButton";
+import SearchButton from "./searchButton/SearchButton";
+import WorkspaceMenu from "./workspaceMenu/WorkspaceMenu";
+import styles from "./WorkspaceLayoutHeader.module.scss";
 
-interface WorkspaceLayoutHeaderProps {
-}
+// $laptop: 1024px;
+const UPGRADE_BUTTON_BREAKPOINT = 1024;
 
-// $tablet: 768px;
-const MOBILE_LAYOUT_BREAKPOINT = 768;
-
-const WorkspaceLayoutHeader: React.FC<WorkspaceLayoutHeaderProps> = ({}) => {
+const WorkspaceLayoutHeader: React.FC = () => {
     const {workspaceName} = useParams();
     const {pathname} = useLocation();
     const isMobile = useWidthLimit({limit: MOBILE_LAYOUT_BREAKPOINT});
-    const _isPwa = isPwa();
+    const isUpgradeInMenu = useWidthLimit({limit: UPGRADE_BUTTON_BREAKPOINT});
     const workspace = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceName));
-
-    const upgradeButtonVariant = isMobile ? "ICON" : "FULL";
-    const pwiButtonWithLabel = !isMobile;
     const inboxPath = `/${workspace?.username}/inbox`;
+
     return (
         <div className={styles.container}>
-            <div className={styles.headerLeftContent}>
-                {workspace && (
-                    <>
-                        <WorkspaceChangeButton currentWorkspace={workspace} className={styles.workspaceChangeButton}/>
-                        <WorkspaceMoreActionsButton/>
-                        {_isPwa && <RefreshButton/>}
-                        <InboxButton isActive={inboxPath == pathname} workspace={workspace}/>
-                        <WorkspaceUpgradeButton workspace={workspace} variant={upgradeButtonVariant}
-                                                className={styles.upgradeButton}/>
-                    </>
+            <div className={styles.leftContent}>
+                {workspace && <WorkspaceMenu workspace={workspace} hasUpgradeItem={isUpgradeInMenu}/>}
+                {workspace && !isUpgradeInMenu && (
+                    <WorkspaceUpgradeButton workspace={workspace} variant="FULL" className={styles.upgradeButton}/>
                 )}
             </div>
-            <div className={styles.headerRightContent}>
-                {!isMobile && <WhatsNewButton/>}
-                {!_isPwa &&
-                    <InstallPwaAppButton
-                        className={styles.pwiButton}
-                        // withLabel={pwiButtonWithLabel}
-                        withLabel={false}
-                    />
-                }
-                <SideMenuFooter/>
+            {workspace && !isMobile && <SearchButton workspace={workspace}/>}
+            <div className={styles.rightContent}>
+                {workspace && isPwa() && <RefreshButton/>}
+                {workspace && <InboxButton isActive={inboxPath == pathname} workspace={workspace}/>}
+                <AccountMenu/>
             </div>
         </div>
     );
