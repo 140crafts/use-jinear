@@ -2648,8 +2648,8 @@ const translations = {
         tr: "Temizle"
     },
     sideMenuStarredProjectsTitle: {
-        en: "Starred Projects",
-        tr: "Yıldızlı Projeler"
+        en: "Starred",
+        tr: "Yıldızlı"
     },
     sideMenuProjectSearchPlaceholder: {
         en: "Search projects",
@@ -2667,13 +2667,9 @@ const translations = {
         en: "Remove star",
         tr: "Yıldızı kaldır"
     },
-    sideMenuYourProjectsTitle: {
-        en: "Your Projects",
-        tr: "Projelerin"
-    },
     sideMenuArchivedProjectsTitle: {
-        en: "Archived Projects (${n})",
-        tr: "Arşivlenmiş Projeler (${n})"
+        en: "Archived (${n})",
+        tr: "Arşivlenmiş (${n})"
     },
     sideMenuProjectActionButtonLabelTasks: {
         en: "Tasks",

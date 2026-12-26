@@ -90,7 +90,7 @@ const BasicProjectList: React.FC<BasicProjectListProps> = ({workspace}) => {
             {!isSearching && (
                 <div className={styles.projectListContainer}>
                     <MenuGroupTitle
-                        label={t("sideMenuYourProjectsTitle")}
+                        label={t("sideMenuProjectsTitle")}
                         hasAddButton={true}
                         onAddButtonClick={openNewProjectModal}
                     />

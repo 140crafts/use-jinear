@@ -49,6 +49,8 @@ const lowestOf = (locator: Locator) => firstByPositionOf(locator, (box) => -box.
 
 const mainMenuItem = (page: Page, label: string) => leftmostOf(page.getByText(label, {exact: true}));
 
+const sideMenuProjectsTitle = (page: Page) => page.getByText("Projects", {exact: true}).filter({visible: true});
+
 const sideMenuProject = (page: Page, projectName: string) => page.getByText(projectName, {exact: true}).first();
 
 const taskCards = (page: Page, taskTitle: string) => page.locator("[draggable='true']").filter({hasText: taskTitle});
@@ -132,7 +134,7 @@ const projects: TourStep = {
         const performer = director.performer;
         await performer.pause(OPENING_HOLD_MILLIS);
         await director.caption("split");
-        const projectList = await unionBoxOf([page.getByText("Your Projects", {exact: true}), sideMenuProject(page, OTHER_PROJECT_NAME)]);
+        const projectList = await unionBoxOf([sideMenuProjectsTitle(page), sideMenuProject(page, OTHER_PROJECT_NAME)]);
         await director.zoomTo(projectList, 2);
         await director.spotlight(projectList);
         await director.caption("ownPeople");
