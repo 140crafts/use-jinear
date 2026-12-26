@@ -1,25 +1,15 @@
 import type {TaskFilterRequest, ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 
 import Logger from "@/util/logger";
-import cn from "classnames";
 import React from "react";
 import styles from "./TaskListFilterBar.module.scss";
-import AssigneeFilterButton from "./assigneeFilterButton/AssigneeFilterButton";
-import CollaboratorFilterButton from "./collaboratorFilterButton/CollaboratorFilterButton";
 import TaskListFilterBarContext from "./context/TaskListFilterBarContext";
-import FromDatePickerButton from "./fromDatePickerButton/FromDatePickerButton";
-import MultipleProjectsTopicFilterButton from "./multipleProjectsTopicFilterButton/MultipleProjectsTopicFilterButton";
-import OwnerFilterButton from "./ownerFilterButton/OwnerFilterButton";
 import QuickFilterBar from "./quickFilterBar/QuickFilterBar";
-import ToDatePickerButton from "./toDatePickerButton/ToDatePickerButton";
-import ProjectFilterButton from "./projectFilterButton/ProjectFilterButton";
-import TopicFilterButton from "./topicFilterButton/TopicFilterButton";
-import WorkflowStatusFilterButton from "./workflowStatusFilterButton/WorkflowStatusFilterButton";
-import WorkflowStateGroupFilterButton from "./workflowStateGroupFilterButton/WorkflowStateGroupFilterButton";
+import SelectedTaskListFilters from "./selectedTaskListFilters/SelectedTaskListFilters";
+import TaskListFilterMenu from "./taskListFilterMenu/TaskListFilterMenu";
 import TaskListTitleAndViewType, {
     type TaskDisplayFormat
 } from "@/components/taskLists/taskListTitleAndViewType/TaskListTitleAndViewType.tsx";
-import {useFilterTasksQuery} from "@/api/taskListingApi.ts";
 import {queryStateAnyToStringConverter, useSetQueryState} from "@/hooks/useQueryState.ts";
 
 interface TaskListFilterBarProps {
@@ -49,21 +39,11 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
     };
     return (
         <TaskListFilterBarContext.Provider value={{project, workspace, listsTasksOfMultipleProjects}}>
-            <div className={cn(styles.container, listsTasksOfMultipleProjects && styles.leftAlignedOnMobile)}>
+            <div className={styles.container}>
                 <div className={styles.containerRow}>
-                    <div className={styles.filterContainer}>
-                        {listsTasksOfMultipleProjects && activeProjectsOfAccount.length > 1 && (
-                            <ProjectFilterButton workspaceId={workspace.workspaceId} activeProjectsOfAccount={activeProjectsOfAccount}/>
-                        )}
-                        <FromDatePickerButton/>
-                        <ToDatePickerButton/>
-                        {listsTasksOfMultipleProjects ? <WorkflowStateGroupFilterButton/> : <WorkflowStatusFilterButton/>}
-                        <AssigneeFilterButton/>
-                        <CollaboratorFilterButton/>
-                        <OwnerFilterButton/>
-                        {listsTasksOfMultipleProjects ?
-                            <MultipleProjectsTopicFilterButton workspaceId={workspace.workspaceId} activeProjectsOfAccount={activeProjectsOfAccount}/> :
-                            project && <TopicFilterButton/>}
+                    <div className={styles.filterMenuAndQuickFilters}>
+                        <TaskListFilterMenu workspace={workspace} activeProjectsOfAccount={activeProjectsOfAccount}/>
+                        <QuickFilterBar/>
                     </div>
                     {!listsTasksOfMultipleProjects && project && (
                         <TaskListTitleAndViewType
@@ -73,9 +53,7 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
                         />
                     )}
                 </div>
-
-                <QuickFilterBar className={styles.quickFilters}/>
-
+                <SelectedTaskListFilters workspace={workspace} activeProjectsOfAccount={activeProjectsOfAccount}/>
             </div>
         </TaskListFilterBarContext.Provider>
     );

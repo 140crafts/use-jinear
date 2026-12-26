@@ -2463,6 +2463,14 @@ const translations = {
         en: "Pick due date",
         tr: "Son tarih seç"
     },
+    taskListFilterMenuLabel: {
+        en: "Filter",
+        tr: "Filtrele"
+    },
+    taskListFilterRemove: {
+        en: "Remove filter",
+        tr: "Filtreyi kaldır"
+    },
     taskFilterTopicFilterButtonEmpty: {
         en: "Topic",
         tr: "Konu"
@@ -2642,6 +2650,14 @@ const translations = {
     quickFilterBarAssignedToMe: {
         en: "Assigned to me",
         tr: "Bana atanan"
+    },
+    quickFilterBarScrollLeft: {
+        en: "Scroll left",
+        tr: "Sola kaydır"
+    },
+    quickFilterBarScrollRight: {
+        en: "Scroll right",
+        tr: "Sağa kaydır"
     },
     quickFilterBarClearAll: {
         en: "Clear",

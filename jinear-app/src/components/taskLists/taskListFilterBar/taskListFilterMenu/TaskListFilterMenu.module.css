@@ -1,0 +1,5 @@
+.trigger {
+    flex-shrink: 0;
+    gap: 0.5rem;
+    background-color: var(--c-primary-shade-0);
+}
