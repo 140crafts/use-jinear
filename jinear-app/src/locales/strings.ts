@@ -3523,6 +3523,10 @@ const translations = {
         en: "Remove image",
         tr: "Resmi kaldır"
     },
+    projectPageHeaderMembers: {
+        en: "Members",
+        tr: "Üyeler"
+    },
     projectPageHeaderAddCover: {
         en: "Add cover",
         tr: "Kapak ekle"

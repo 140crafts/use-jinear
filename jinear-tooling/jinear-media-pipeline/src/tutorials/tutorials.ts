@@ -80,7 +80,7 @@ const projectWorkflow: Tutorial = {
         await director.zoomTo(await unionBoxOf([page.getByText("Not Started", {exact: true}).first(), page.getByText("Completed", {exact: true}).first()]), 1.3);
         await director.caption("To add a status, open Project settings, then Workflow.");
         director.zoomOut();
-        await performer.click(page.getByText("Project settings", {exact: true}));
+        await performer.click(page.getByRole("link", {name: "Project settings", exact: true}));
         await performer.click(page.getByText("Workflow", {exact: true}));
         await director.caption("Add it to a group. This one is for the design sign off.");
         const addToStartedGroup = page.getByText("Add status", {exact: true}).nth(2);
@@ -124,7 +124,7 @@ const customFields: Tutorial = {
         await director.zoomTo(taskCard(page, "Onboarding redesign"), 2.1);
         await director.caption("To add one, open Project settings, then Custom fields.");
         director.zoomOut();
-        await performer.click(page.getByText("Project settings", {exact: true}));
+        await performer.click(page.getByRole("link", {name: "Project settings", exact: true}));
         await performer.click(page.getByText("Custom fields", {exact: true}));
         await director.caption("Select New field. Give it a name and a type.");
         await performer.click(page.getByText("New field", {exact: true}));

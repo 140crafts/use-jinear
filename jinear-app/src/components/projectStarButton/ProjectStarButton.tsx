@@ -9,9 +9,10 @@ import styles from "./ProjectStarButton.module.scss";
 
 interface ProjectStarButtonProps {
     membership: CurrentAccountProjectMembershipDto;
+    className?: string;
 }
 
-const ProjectStarButton: React.FC<ProjectStarButtonProps> = ({membership}) => {
+const ProjectStarButton: React.FC<ProjectStarButtonProps> = ({membership, className}) => {
     const {t} = useTranslation();
     const [changeStarOfProject] = useChangeStarOfProjectMutation();
     const {workspaceId, projectId, isStarred} = membership;
@@ -25,6 +26,7 @@ const ProjectStarButton: React.FC<ProjectStarButtonProps> = ({membership}) => {
         <Button
             variant={ButtonVariants.hoverFilled2}
             heightVariant={ButtonHeight.short}
+            className={className}
             onClick={toggleStar}
             aria-label={label}
             aria-pressed={isStarred}

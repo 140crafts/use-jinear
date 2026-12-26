@@ -9,7 +9,7 @@ import useTranslation from "@/locales/useTranslation";
 import type {ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import cn from "classnames";
 import React, {useState} from "react";
-import {LuImage, LuTrash} from "react-icons/lu";
+import {LuImage, LuSettings, LuTrash} from "react-icons/lu";
 import styles from "./ProjectPageHeader.module.scss";
 import {useProjectCoverImageEditor} from "./useProjectCoverImageEditor";
 
@@ -96,11 +96,22 @@ const ProjectPageHeader: React.FC<ProjectPageHeaderProps> = ({workspace, project
             <div className={styles.nameAndActions}>
                 <div className={styles.nameContainer}>
                     <h1 className={cn("line-clamp", styles.name)}>{project.name}</h1>
-                    {membership && <ProjectStarButton membership={membership}/>}
+                    {membership && <ProjectStarButton membership={membership} className={styles.headerButton}/>}
                 </div>
                 <div className={styles.actions}>
-                    {hasAdminRole && <Button href={settingsPath}>{t("projectHomeProjectSettings")}</Button>}
-                    <WorkspaceProjectMemberList project={project} workspace={workspace}/>
+                    <WorkspaceProjectMemberList project={project} workspace={workspace} buttonClassName={styles.headerButton}/>
+                    {hasAdminRole && (
+                        <Button
+                            href={settingsPath}
+                            variant={ButtonVariants.filled}
+                            heightVariant={ButtonHeight.short}
+                            className={styles.headerButton}
+                            aria-label={t("projectHomeProjectSettings")}
+                            data-tooltip-right={t("projectHomeProjectSettings")}
+                        >
+                            <LuSettings className={"icon"}/>
+                        </Button>
+                    )}
                 </div>
             </div>
             <input
