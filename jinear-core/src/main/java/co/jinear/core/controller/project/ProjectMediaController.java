@@ -26,4 +26,17 @@ public class ProjectMediaController {
     public BaseResponse removeProjectProfilePicture(@PathVariable String projectId) {
         return projectMediaManager.removeProjectProfilePicture(projectId);
     }
+
+    @PostMapping(value = "/{projectId}/cover-image", consumes = "multipart/form-data")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse changeProjectCoverImage(@PathVariable String projectId,
+                                                @RequestParam("file") MultipartFile file) {
+        return projectMediaManager.changeProjectCoverImage(projectId, file);
+    }
+
+    @DeleteMapping("/{projectId}/cover-image")
+    @ResponseStatus(HttpStatus.OK)
+    public BaseResponse removeProjectCoverImage(@PathVariable String projectId) {
+        return projectMediaManager.removeProjectCoverImage(projectId);
+    }
 }

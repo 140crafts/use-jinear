@@ -27,7 +27,7 @@ public class ProjectRetrieveManager {
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
         log.info("List workspace projects has started. currentAccountId: {}, workspaceId: {}", currentAccountId, workspaceId);
         List<ProjectDto> projectDtoList = projectRetrieveService.listWorkspaceProjectsByAccountWorkspaceRole(currentAccountId, workspaceId);
-        projectMediaService.fillProfilePictures(projectDtoList);
+        projectMediaService.fillProfilePicturesAndCoverImages(projectDtoList);
         log.info("List workspace projects has finished.");
         return mapResponse(projectDtoList);
     }

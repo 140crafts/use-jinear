@@ -59,7 +59,7 @@ class AccountMediaManagerTest extends BaseTest {
         InOrder inOrder = Mockito.inOrder(sessionInfoService, mediaValidator, mediaOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(mediaValidator).validateForSafeImage(multipartFile);
-        inOrder.verify(mediaOperationService).changeProfilePicture(initializeMediaVoCaptor.capture());
+        inOrder.verify(mediaOperationService).initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVoCaptor.capture());
         inOrder.verifyNoMoreInteractions();
         InitializeMediaVo initializeMediaVo = initializeMediaVoCaptor.getValue();
         assertThat(initializeMediaVo.getOwnerId()).isEqualTo(ACCOUNT_ID);

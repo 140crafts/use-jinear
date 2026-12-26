@@ -132,8 +132,9 @@ class MediaOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_replace_profile_picture_and_delete_the_previous_one() {
+    void should_initialize_media_and_delete_the_previous_one_of_same_file_type() {
         InitializeMediaVo vo = buildInitializeMediaVo();
+        vo.setFileType(FileType.PROFILE_PIC);
         vo.setRelatedObjectId("account-1");
         vo.setOwnerId("account-1");
         AccessibleMediaDto previous = new AccessibleMediaDto();
@@ -146,7 +147,7 @@ class MediaOperationServiceTest extends BaseTest {
         MediaInitializeResultVo resultVo = new MediaInitializeResultVo();
         resultVo.setBucketName(BUCKET);
         AccessibleMediaDto newDto = new AccessibleMediaDto();
-        when(mediaRetrieveService.retrieveProfilePictureOptional("account-1")).thenReturn(Optional.of(previous));
+        when(mediaRetrieveService.retrieveAccessibleMediaWithRelatedObjectIdAndFileTypeOptional("account-1", FileType.PROFILE_PIC)).thenReturn(Optional.of(previous));
         when(fileStorageProperties.getActiveFileStorageType()).thenReturn(MediaFileProviderType.MINIO);
         when(mediaEntityConverter.mapToEntity(eq(vo), anyString(), anyString(), eq(MediaFileProviderType.MINIO), eq(MediaFileOwnershipStatusType.OWNED))).thenReturn(newMedia);
         when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(strategy);
@@ -156,7 +157,7 @@ class MediaOperationServiceTest extends BaseTest {
         when(passiveService.createSystemActionPassive("account-1")).thenReturn(PASSIVE_ID);
         when(mediaRepository.save(any(Media.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        AccessibleMediaDto result = mediaOperationService.changeProfilePicture(vo);
+        AccessibleMediaDto result = mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(vo);
 
         assertThat(result).isSameAs(newDto);
         assertThat(previousMedia.getPassiveId()).isEqualTo(PASSIVE_ID);
@@ -164,18 +165,18 @@ class MediaOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_keep_everything_when_account_has_no_previous_profile_picture() {
+    void should_not_delete_anything_when_there_is_no_previous_media_of_same_file_type() {
         InitializeMediaVo vo = buildInitializeMediaVo();
         Media newMedia = new Media();
         MediaInitializeResultVo resultVo = new MediaInitializeResultVo();
         resultVo.setBucketName(BUCKET);
-        when(mediaRetrieveService.retrieveProfilePictureOptional("task-1")).thenReturn(Optional.empty());
+        when(mediaRetrieveService.retrieveAccessibleMediaWithRelatedObjectIdAndFileTypeOptional("task-1", FileType.TASK_FILE)).thenReturn(Optional.empty());
         when(fileStorageProperties.getActiveFileStorageType()).thenReturn(MediaFileProviderType.MINIO);
         when(mediaEntityConverter.mapToEntity(eq(vo), anyString(), anyString(), eq(MediaFileProviderType.MINIO), eq(MediaFileOwnershipStatusType.OWNED))).thenReturn(newMedia);
         when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(strategy);
         when(strategy.save(eq(vo.getFile()), eq(MediaVisibilityType.PRIVATE), anyString())).thenReturn(resultVo);
 
-        mediaOperationService.changeProfilePicture(vo);
+        mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(vo);
 
         verify(strategy, never()).remove(anyString(), anyString());
         verifyNoInteractions(passiveService);

@@ -106,6 +106,7 @@ public enum WorkspaceActivityType {
     PROJECT_ICON_CHANGED(WorkspaceActivityDomain.PROJECT),
     PROJECT_ICON_COLOR_CHANGED(WorkspaceActivityDomain.PROJECT),
     PROJECT_PROFILE_PICTURE_CHANGED(WorkspaceActivityDomain.PROJECT),
+    PROJECT_COVER_IMAGE_CHANGED(WorkspaceActivityDomain.PROJECT),
     PROJECT_MEMBER_ADDED(WorkspaceActivityDomain.MEMBER),
     PROJECT_MEMBER_JOINED(WorkspaceActivityDomain.MEMBER),
     PROJECT_MEMBER_LEFT(WorkspaceActivityDomain.MEMBER),

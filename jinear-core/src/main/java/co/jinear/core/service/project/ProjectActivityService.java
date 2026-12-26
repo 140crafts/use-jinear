@@ -58,6 +58,14 @@ public class ProjectActivityService {
         createWorkspaceActivityIfStateChanged(vo);
     }
 
+    public void initializeProjectCoverImageChangedActivity(String performedBy, String performedBySessionId, ProjectDto projectDto, AccessibleMediaDto coverImageBeforeChange, AccessibleMediaDto coverImageAfterChange) {
+        WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectDto);
+        vo.setType(WorkspaceActivityType.PROJECT_COVER_IMAGE_CHANGED);
+        Optional.ofNullable(coverImageBeforeChange).map(AccessibleMediaDto::getMediaId).ifPresent(vo::setOldState);
+        Optional.ofNullable(coverImageAfterChange).map(AccessibleMediaDto::getMediaId).ifPresent(vo::setNewState);
+        createWorkspaceActivityIfStateChanged(vo);
+    }
+
     private void initializeProjectIconChangedActivity(String performedBy, String performedBySessionId, ProjectDto projectDtoBeforeChange, ProjectDto projectDtoAfterChange) {
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performedBySessionId, projectDtoAfterChange);
         vo.setType(WorkspaceActivityType.PROJECT_ICON_CHANGED);

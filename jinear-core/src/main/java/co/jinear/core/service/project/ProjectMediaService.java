@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ProjectMediaService {
 
-    private static final List<FileType> PROFILE_PICTURE_FILE_TYPES = List.of(FileType.PROFILE_PIC);
+    private static final List<FileType> PROFILE_PICTURE_AND_COVER_IMAGE_FILE_TYPES = List.of(FileType.PROFILE_PIC, FileType.PROJECT_COVER_IMAGE);
     private static final BinaryOperator<AccessibleMediaDto> KEEP_NEWEST = (older, newer) -> newer;
 
     private final MediaOperationService mediaOperationService;
@@ -34,8 +34,8 @@ public class ProjectMediaService {
 
     public AccessibleMediaDto changeProfilePicture(String projectId, String accountId, MultipartFile file) {
         log.info("Change project profile picture has started. projectId: {}, accountId: {}", projectId, accountId);
-        InitializeMediaVo initializeMediaVo = mapInitializeVo(projectId, accountId, file);
-        return mediaOperationService.changeProfilePicture(initializeMediaVo);
+        InitializeMediaVo initializeMediaVo = mapInitializeVo(projectId, accountId, file, FileType.PROFILE_PIC);
+        return mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
     }
 
     public Optional<AccessibleMediaDto> removeProfilePictureIfPresent(String projectId, String accountId) {
@@ -45,31 +45,58 @@ public class ProjectMediaService {
                 .map(mediaOperationService::deleteMedia);
     }
 
-    public void fillProfilePictures(List<ProjectDto> projectDtos) {
-        log.info("Fill project profile pictures has started. projectCount: {}", projectDtos.size());
+    public Optional<AccessibleMediaDto> retrieveCoverImageOptional(String projectId) {
+        log.info("Retrieve project cover image optional has started. projectId: {}", projectId);
+        return mediaRetrieveService.retrieveAccessibleMediaWithRelatedObjectIdAndFileTypeOptional(projectId, FileType.PROJECT_COVER_IMAGE);
+    }
+
+    public AccessibleMediaDto changeCoverImage(String projectId, String accountId, MultipartFile file) {
+        log.info("Change project cover image has started. projectId: {}, accountId: {}", projectId, accountId);
+        InitializeMediaVo initializeMediaVo = mapInitializeVo(projectId, accountId, file, FileType.PROJECT_COVER_IMAGE);
+        return mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
+    }
+
+    public Optional<AccessibleMediaDto> removeCoverImageIfPresent(String projectId, String accountId) {
+        log.info("Remove project cover image if present has started. projectId: {}, accountId: {}", projectId, accountId);
+        return retrieveCoverImageOptional(projectId)
+                .map(coverImage -> mapRemoveVo(coverImage, accountId))
+                .map(mediaOperationService::deleteMedia);
+    }
+
+    public void fillProfilePicturesAndCoverImages(List<ProjectDto> projectDtos) {
+        log.info("Fill project profile pictures and cover images has started. projectCount: {}", projectDtos.size());
         List<String> projectIds = projectDtos.stream()
                 .map(ProjectDto::getProjectId)
                 .toList();
-        Map<String, AccessibleMediaDto> profilePicturesByProjectId = mediaRetrieveService.retrieveAllByRelatedObjectIds(projectIds, PROFILE_PICTURE_FILE_TYPES)
-                .stream()
-                .collect(Collectors.toMap(AccessibleMediaDto::getRelatedObjectId, Function.identity(), KEEP_NEWEST));
-        projectDtos.forEach(projectDto -> projectDto.setProfilePicture(profilePicturesByProjectId.get(projectDto.getProjectId())));
+        List<AccessibleMediaDto> profilePicturesAndCoverImages = mediaRetrieveService.retrieveAllByRelatedObjectIds(projectIds, PROFILE_PICTURE_AND_COVER_IMAGE_FILE_TYPES);
+        Map<String, AccessibleMediaDto> profilePicturesByProjectId = mapNewestOfFileTypeByProjectId(profilePicturesAndCoverImages, FileType.PROFILE_PIC);
+        Map<String, AccessibleMediaDto> coverImagesByProjectId = mapNewestOfFileTypeByProjectId(profilePicturesAndCoverImages, FileType.PROJECT_COVER_IMAGE);
+        projectDtos.forEach(projectDto -> {
+            projectDto.setProfilePicture(profilePicturesByProjectId.get(projectDto.getProjectId()));
+            projectDto.setCoverImage(coverImagesByProjectId.get(projectDto.getProjectId()));
+        });
     }
 
-    private InitializeMediaVo mapInitializeVo(String projectId, String accountId, MultipartFile file) {
+    private Map<String, AccessibleMediaDto> mapNewestOfFileTypeByProjectId(List<AccessibleMediaDto> mediaFromOldestToNewest, FileType fileType) {
+        return mediaFromOldestToNewest.stream()
+                .filter(media -> fileType.equals(media.getFileType()))
+                .collect(Collectors.toMap(AccessibleMediaDto::getRelatedObjectId, Function.identity(), KEEP_NEWEST));
+    }
+
+    private InitializeMediaVo mapInitializeVo(String projectId, String accountId, MultipartFile file, FileType fileType) {
         InitializeMediaVo initializeMediaVo = new InitializeMediaVo();
         initializeMediaVo.setOwnerId(accountId);
         initializeMediaVo.setRelatedObjectId(projectId);
         initializeMediaVo.setFile(file);
-        initializeMediaVo.setFileType(FileType.PROFILE_PIC);
+        initializeMediaVo.setFileType(fileType);
         initializeMediaVo.setMediaOwnerType(MediaOwnerType.PROJECT);
         initializeMediaVo.setVisibility(MediaVisibilityType.PUBLIC);
         return initializeMediaVo;
     }
 
-    private RemoveMediaVo mapRemoveVo(AccessibleMediaDto profilePicture, String accountId) {
+    private RemoveMediaVo mapRemoveVo(AccessibleMediaDto media, String accountId) {
         RemoveMediaVo removeMediaVo = new RemoveMediaVo();
-        removeMediaVo.setMediaId(profilePicture.getMediaId());
+        removeMediaVo.setMediaId(media.getMediaId());
         removeMediaVo.setResponsibleAccountId(accountId);
         return removeMediaVo;
     }

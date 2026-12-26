@@ -30,7 +30,8 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.PROJECT_STATE_CHANGED,
             WorkspaceActivityType.PROJECT_ICON_CHANGED,
             WorkspaceActivityType.PROJECT_ICON_COLOR_CHANGED,
-            WorkspaceActivityType.PROJECT_PROFILE_PICTURE_CHANGED
+            WorkspaceActivityType.PROJECT_PROFILE_PICTURE_CHANGED,
+            WorkspaceActivityType.PROJECT_COVER_IMAGE_CHANGED
     );
     private static final List<WorkspaceActivityType> TASK_BOARD_TYPES = List.of(
             WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,

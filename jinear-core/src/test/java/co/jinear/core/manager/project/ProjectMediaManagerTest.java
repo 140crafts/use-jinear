@@ -126,4 +126,65 @@ class ProjectMediaManagerTest extends BaseTest {
 
         verifyNoInteractions(projectMediaService, projectActivityService);
     }
+
+    @Test
+    void should_change_cover_image_and_initialize_activity_with_old_and_new_cover_image() {
+        ProjectDto projectDto = new ProjectDto();
+        AccessibleMediaDto oldCoverImage = new AccessibleMediaDto();
+        AccessibleMediaDto newCoverImage = new AccessibleMediaDto();
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDto);
+        when(projectMediaService.retrieveCoverImageOptional(PROJECT_ID)).thenReturn(Optional.of(oldCoverImage));
+        when(projectMediaService.changeCoverImage(PROJECT_ID, ACCOUNT_ID, file)).thenReturn(newCoverImage);
+
+        BaseResponse response = projectMediaManager.changeProjectCoverImage(PROJECT_ID, file);
+
+        assertThat(response).isNotNull();
+        verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        verify(mediaValidator).validateCoverImageTypeAndSize(file);
+        verify(mediaValidator).validateForSafeImage(file);
+        verify(projectActivityService).initializeProjectCoverImageChangedActivity(ACCOUNT_ID, SESSION_ID, projectDto, oldCoverImage, newCoverImage);
+    }
+
+    @Test
+    void should_throw_exception_when_changing_cover_image_without_project_admin_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+
+        assertThatThrownBy(() -> projectMediaManager.changeProjectCoverImage(PROJECT_ID, file))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(mediaValidator, projectMediaService, projectActivityService);
+    }
+
+    @Test
+    void should_throw_exception_when_cover_image_type_or_size_is_not_valid() {
+        doThrow(new BusinessException("media.cover-image.type-or-size-not-valid")).when(mediaValidator).validateCoverImageTypeAndSize(file);
+
+        assertThatThrownBy(() -> projectMediaManager.changeProjectCoverImage(PROJECT_ID, file))
+                .isInstanceOf(BusinessException.class);
+
+        verifyNoInteractions(projectMediaService, projectActivityService);
+    }
+
+    @Test
+    void should_remove_cover_image_and_initialize_activity_without_new_cover_image() {
+        ProjectDto projectDto = new ProjectDto();
+        AccessibleMediaDto removedCoverImage = new AccessibleMediaDto();
+        when(projectRetrieveService.retrieveProject(PROJECT_ID)).thenReturn(projectDto);
+        when(projectMediaService.removeCoverImageIfPresent(PROJECT_ID, ACCOUNT_ID)).thenReturn(Optional.of(removedCoverImage));
+
+        projectMediaManager.removeProjectCoverImage(PROJECT_ID);
+
+        verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        verify(projectActivityService).initializeProjectCoverImageChangedActivity(ACCOUNT_ID, SESSION_ID, projectDto, removedCoverImage, null);
+    }
+
+    @Test
+    void should_throw_exception_when_removing_cover_image_without_project_admin_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+
+        assertThatThrownBy(() -> projectMediaManager.removeProjectCoverImage(PROJECT_ID))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(projectMediaService, projectActivityService);
+    }
 }

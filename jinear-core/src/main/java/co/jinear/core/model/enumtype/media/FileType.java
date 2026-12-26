@@ -8,5 +8,6 @@ public enum FileType {
     RICH_TEXT_IMAGE,
     MATERIAL_MEDIA,
     MEME_MEDIA,
-    MEME_THUMB;
+    MEME_THUMB,
+    PROJECT_COVER_IMAGE;
 }

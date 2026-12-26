@@ -7,6 +7,9 @@ import co.jinear.core.system.gcloud.vision.CloudVision;
 import co.jinear.core.system.gcloud.vision.GVisionApiResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.springframework.mock.web.MockMultipartFile;
@@ -18,6 +21,8 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 class MediaValidatorTest extends BaseTest {
+
+    private static final int TEN_MEGABYTES = 10 * 1024 * 1024;
 
     @Mock
     private FileStorageProperties fileStorageProperties;
@@ -83,5 +88,38 @@ class MediaValidatorTest extends BaseTest {
                     .isInstanceOf(BusinessException.class)
                     .hasMessage("media.explicit.content");
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"image/jpeg", "image/png", "image/gif", "image/webp"})
+    void should_accept_cover_image_of_ten_megabytes(String contentType) {
+        MultipartFile coverImage = new MockMultipartFile("file", "cover", contentType, new byte[TEN_MEGABYTES]);
+
+        assertThatCode(() -> mediaValidator.validateCoverImageTypeAndSize(coverImage))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void should_throw_exception_when_cover_image_is_larger_than_ten_megabytes() {
+        MultipartFile coverImage = new MockMultipartFile("file", "cover.png", "image/png", new byte[TEN_MEGABYTES + 1]);
+
+        assertCoverImageIsRefused(coverImage);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"image/svg+xml", "text/html", "application/pdf", "video/mp4"})
+    void should_throw_exception_when_cover_image_has_another_type(String contentType) {
+        MultipartFile coverImage = new MockMultipartFile("file", "cover", contentType, new byte[]{1, 2, 3});
+
+        assertCoverImageIsRefused(coverImage);
+    }
+
+    private void assertCoverImageIsRefused(MultipartFile coverImage) {
+        assertThatThrownBy(() -> mediaValidator.validateCoverImageTypeAndSize(coverImage))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("media.cover-image.type-or-size-not-valid")
+                .extracting("arguments")
+                .isEqualTo(new Object[]{10});
     }
 }

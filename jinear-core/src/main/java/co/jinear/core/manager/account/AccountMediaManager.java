@@ -27,7 +27,7 @@ public class AccountMediaManager {
         log.info("Change profile picture has started. accountId: {}", currentAccountId);
         mediaValidator.validateForSafeImage(file);
         InitializeMediaVo initializeMediaVo = mapInitializeVo(file, currentAccountId, currentAccountId);
-        mediaOperationService.changeProfilePicture(initializeMediaVo);
+        mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
         log.info("Change profile picture has finished. accountId: {}", currentAccountId);
         return new BaseResponse();
     }

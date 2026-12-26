@@ -40,7 +40,7 @@ public class WorkspaceMediaManager {
         workspaceMemberService.validateAccountHasRoleInWorkspace(currentAccountId, workspaceId, List.of(OWNER, ADMIN));
         mediaValidator.validateForSafeImage(file);
         InitializeMediaVo initializeMediaVo = mapInitializeVo(file, currentAccountId, workspaceId, MediaOwnerType.WORKSPACE);
-        mediaOperationService.changeProfilePicture(initializeMediaVo);
+        mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
         log.info("Change workspace picture has finished. accountId: {}, workspaceId: {}", currentAccountId, workspaceId);
         return new BaseResponse();
     }

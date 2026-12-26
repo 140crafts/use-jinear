@@ -352,7 +352,7 @@ class ProjectMemberManagerTest extends BaseTest {
 
         assertThat(response.getCurrentAccountProjectMembershipDtoList()).isSameAs(membershipsOfCaller);
         verify(workspaceValidator).validateHasAccess(CALLER, WORKSPACE_ID);
-        verify(projectMediaService).fillProfilePictures(List.of(projectDto));
+        verify(projectMediaService).fillProfilePicturesAndCoverImages(List.of(projectDto));
     }
 
     @Test

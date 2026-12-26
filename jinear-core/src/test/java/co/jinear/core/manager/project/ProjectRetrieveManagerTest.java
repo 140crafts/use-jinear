@@ -53,7 +53,7 @@ class ProjectRetrieveManagerTest extends BaseTest {
 
         assertThat(response.getProjectDtoList()).containsExactly(projectDto);
         verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        verify(projectMediaService).fillProfilePictures(projectDtoList);
+        verify(projectMediaService).fillProfilePicturesAndCoverImages(projectDtoList);
     }
 
     @Test

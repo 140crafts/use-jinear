@@ -150,7 +150,7 @@ public class ProjectMemberManager {
         List<ProjectDto> projectsOfMemberships = memberships.stream()
                 .map(ProjectMemberDto::getProject)
                 .toList();
-        projectMediaService.fillProfilePictures(projectsOfMemberships);
+        projectMediaService.fillProfilePicturesAndCoverImages(projectsOfMemberships);
         return mapResponse(memberships);
     }
 

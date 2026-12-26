@@ -31,5 +31,6 @@ public class ProjectDto extends BaseDto {
     private AppIconEnumType icon;
     private String iconColor;
     private AccessibleMediaDto profilePicture;
+    private AccessibleMediaDto coverImage;
     private Set<ProjectWorkflowStatusDto> workflowStatuses;
 }

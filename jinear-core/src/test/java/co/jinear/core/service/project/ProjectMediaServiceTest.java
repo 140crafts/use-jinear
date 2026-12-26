@@ -54,12 +54,12 @@ class ProjectMediaServiceTest extends BaseTest {
     @Test
     void should_store_profile_picture_as_public_media_of_project() {
         AccessibleMediaDto profilePicture = new AccessibleMediaDto();
-        when(mediaOperationService.changeProfilePicture(any())).thenReturn(profilePicture);
+        when(mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(any())).thenReturn(profilePicture);
 
         AccessibleMediaDto result = projectMediaService.changeProfilePicture(PROJECT_ID, ACCOUNT_ID, file);
 
         assertThat(result).isSameAs(profilePicture);
-        verify(mediaOperationService).changeProfilePicture(initializeMediaVoCaptor.capture());
+        verify(mediaOperationService).initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVoCaptor.capture());
         InitializeMediaVo initializeMediaVo = initializeMediaVoCaptor.getValue();
         assertThat(initializeMediaVo.getOwnerId()).isEqualTo(ACCOUNT_ID);
         assertThat(initializeMediaVo.getRelatedObjectId()).isEqualTo(PROJECT_ID);
@@ -71,7 +71,7 @@ class ProjectMediaServiceTest extends BaseTest {
 
     @Test
     void should_remove_profile_picture_when_project_has_one() {
-        AccessibleMediaDto profilePicture = buildPicture(PROJECT_ID, MEDIA_ID);
+        AccessibleMediaDto profilePicture = buildMedia(PROJECT_ID, MEDIA_ID, FileType.PROFILE_PIC);
         when(mediaRetrieveService.retrieveProfilePictureOptional(PROJECT_ID)).thenReturn(Optional.of(profilePicture));
         when(mediaOperationService.deleteMedia(any())).thenReturn(profilePicture);
 
@@ -94,17 +94,65 @@ class ProjectMediaServiceTest extends BaseTest {
     }
 
     @Test
-    void should_fill_newest_profile_picture_of_each_project_with_one_query() {
-        ProjectDto projectWithPicture = buildProject(PROJECT_ID);
-        ProjectDto projectWithoutPicture = buildProject(OTHER_PROJECT_ID);
-        AccessibleMediaDto olderPicture = buildPicture(PROJECT_ID, "media-0");
-        AccessibleMediaDto newerPicture = buildPicture(PROJECT_ID, MEDIA_ID);
-        when(mediaRetrieveService.retrieveAllByRelatedObjectIds(List.of(PROJECT_ID, OTHER_PROJECT_ID), List.of(FileType.PROFILE_PIC))).thenReturn(List.of(olderPicture, newerPicture));
+    void should_fill_newest_profile_picture_and_cover_image_of_each_project_with_one_query() {
+        ProjectDto projectWithBoth = buildProject(PROJECT_ID);
+        ProjectDto projectWithOnlyCoverImage = buildProject(OTHER_PROJECT_ID);
+        AccessibleMediaDto olderPicture = buildMedia(PROJECT_ID, "media-0", FileType.PROFILE_PIC);
+        AccessibleMediaDto newerPicture = buildMedia(PROJECT_ID, MEDIA_ID, FileType.PROFILE_PIC);
+        AccessibleMediaDto olderCoverImage = buildMedia(PROJECT_ID, "cover-0", FileType.PROJECT_COVER_IMAGE);
+        AccessibleMediaDto newerCoverImage = buildMedia(PROJECT_ID, "cover-1", FileType.PROJECT_COVER_IMAGE);
+        AccessibleMediaDto coverImageOfOtherProject = buildMedia(OTHER_PROJECT_ID, "cover-2", FileType.PROJECT_COVER_IMAGE);
+        when(mediaRetrieveService.retrieveAllByRelatedObjectIds(List.of(PROJECT_ID, OTHER_PROJECT_ID), List.of(FileType.PROFILE_PIC, FileType.PROJECT_COVER_IMAGE)))
+                .thenReturn(List.of(olderPicture, olderCoverImage, newerPicture, newerCoverImage, coverImageOfOtherProject));
 
-        projectMediaService.fillProfilePictures(List.of(projectWithPicture, projectWithoutPicture));
+        projectMediaService.fillProfilePicturesAndCoverImages(List.of(projectWithBoth, projectWithOnlyCoverImage));
 
-        assertThat(projectWithPicture.getProfilePicture()).isSameAs(newerPicture);
-        assertThat(projectWithoutPicture.getProfilePicture()).isNull();
+        assertThat(projectWithBoth.getProfilePicture()).isSameAs(newerPicture);
+        assertThat(projectWithBoth.getCoverImage()).isSameAs(newerCoverImage);
+        assertThat(projectWithOnlyCoverImage.getProfilePicture()).isNull();
+        assertThat(projectWithOnlyCoverImage.getCoverImage()).isSameAs(coverImageOfOtherProject);
+    }
+
+    @Test
+    void should_store_cover_image_as_public_media_of_project() {
+        AccessibleMediaDto coverImage = new AccessibleMediaDto();
+        when(mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(any())).thenReturn(coverImage);
+
+        AccessibleMediaDto result = projectMediaService.changeCoverImage(PROJECT_ID, ACCOUNT_ID, file);
+
+        assertThat(result).isSameAs(coverImage);
+        verify(mediaOperationService).initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVoCaptor.capture());
+        InitializeMediaVo initializeMediaVo = initializeMediaVoCaptor.getValue();
+        assertThat(initializeMediaVo.getOwnerId()).isEqualTo(ACCOUNT_ID);
+        assertThat(initializeMediaVo.getRelatedObjectId()).isEqualTo(PROJECT_ID);
+        assertThat(initializeMediaVo.getFile()).isSameAs(file);
+        assertThat(initializeMediaVo.getFileType()).isEqualTo(FileType.PROJECT_COVER_IMAGE);
+        assertThat(initializeMediaVo.getMediaOwnerType()).isEqualTo(MediaOwnerType.PROJECT);
+        assertThat(initializeMediaVo.getVisibility()).isEqualTo(MediaVisibilityType.PUBLIC);
+    }
+
+    @Test
+    void should_remove_cover_image_when_project_has_one() {
+        AccessibleMediaDto coverImage = buildMedia(PROJECT_ID, MEDIA_ID, FileType.PROJECT_COVER_IMAGE);
+        when(mediaRetrieveService.retrieveAccessibleMediaWithRelatedObjectIdAndFileTypeOptional(PROJECT_ID, FileType.PROJECT_COVER_IMAGE)).thenReturn(Optional.of(coverImage));
+        when(mediaOperationService.deleteMedia(any())).thenReturn(coverImage);
+
+        Optional<AccessibleMediaDto> result = projectMediaService.removeCoverImageIfPresent(PROJECT_ID, ACCOUNT_ID);
+
+        assertThat(result).contains(coverImage);
+        verify(mediaOperationService).deleteMedia(removeMediaVoCaptor.capture());
+        assertThat(removeMediaVoCaptor.getValue().getMediaId()).isEqualTo(MEDIA_ID);
+        assertThat(removeMediaVoCaptor.getValue().getResponsibleAccountId()).isEqualTo(ACCOUNT_ID);
+    }
+
+    @Test
+    void should_not_remove_anything_when_project_has_no_cover_image() {
+        when(mediaRetrieveService.retrieveAccessibleMediaWithRelatedObjectIdAndFileTypeOptional(PROJECT_ID, FileType.PROJECT_COVER_IMAGE)).thenReturn(Optional.empty());
+
+        Optional<AccessibleMediaDto> result = projectMediaService.removeCoverImageIfPresent(PROJECT_ID, ACCOUNT_ID);
+
+        assertThat(result).isEmpty();
+        verifyNoInteractions(mediaOperationService);
     }
 
     private ProjectDto buildProject(String projectId) {
@@ -113,10 +161,11 @@ class ProjectMediaServiceTest extends BaseTest {
         return projectDto;
     }
 
-    private AccessibleMediaDto buildPicture(String projectId, String mediaId) {
+    private AccessibleMediaDto buildMedia(String projectId, String mediaId, FileType fileType) {
         AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
         accessibleMediaDto.setRelatedObjectId(projectId);
         accessibleMediaDto.setMediaId(mediaId);
+        accessibleMediaDto.setFileType(fileType);
         return accessibleMediaDto;
     }
 }

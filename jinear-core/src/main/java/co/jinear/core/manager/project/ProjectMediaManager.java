@@ -53,4 +53,29 @@ public class ProjectMediaManager {
         projectActivityService.initializeProjectProfilePictureChangedActivity(currentAccountId, currentAccountSessionId, projectDto, removedProfilePicture.orElse(null), null);
         return new BaseResponse();
     }
+
+    public BaseResponse changeProjectCoverImage(String projectId, MultipartFile file) {
+        String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        mediaValidator.validateCoverImageTypeAndSize(file);
+        mediaValidator.validateForSafeImage(file);
+        log.info("Change project cover image has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        AccessibleMediaDto coverImageBeforeChange = projectMediaService.retrieveCoverImageOptional(projectId).orElse(null);
+        AccessibleMediaDto coverImageAfterChange = projectMediaService.changeCoverImage(projectId, currentAccountId, file);
+        projectActivityService.initializeProjectCoverImageChangedActivity(currentAccountId, currentAccountSessionId, projectDto, coverImageBeforeChange, coverImageAfterChange);
+        return new BaseResponse();
+    }
+
+    public BaseResponse removeProjectCoverImage(String projectId) {
+        String currentAccountId = sessionInfoService.currentAccountId();
+        String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
+        projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        log.info("Remove project cover image has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
+        ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+        Optional<AccessibleMediaDto> removedCoverImage = projectMediaService.removeCoverImageIfPresent(projectId, currentAccountId);
+        projectActivityService.initializeProjectCoverImageChangedActivity(currentAccountId, currentAccountSessionId, projectDto, removedCoverImage.orElse(null), null);
+        return new BaseResponse();
+    }
 }

@@ -52,12 +52,12 @@ public class MediaOperationService {
     private final EntityManager entityManager;
 
     @Transactional
-    public AccessibleMediaDto changeProfilePicture(InitializeMediaVo initializeMediaVo) {
-        log.info("Change profile picture has started. initializeMediaVo: {}", initializeMediaVo);
-        Optional<AccessibleMediaDto> mediaDtoOptional = mediaRetrieveService.retrieveProfilePictureOptional(initializeMediaVo.getRelatedObjectId());
-        AccessibleMediaDto profilePicture = initializeMedia(initializeMediaVo);
-        deleteProfilePictureIfExists(initializeMediaVo, mediaDtoOptional);
-        return profilePicture;
+    public AccessibleMediaDto initializeMediaAndDeletePreviousOfSameFileType(InitializeMediaVo initializeMediaVo) {
+        log.info("Initialize media and delete previous of same file type has started. initializeMediaVo: {}", initializeMediaVo);
+        Optional<AccessibleMediaDto> previousMediaOptional = mediaRetrieveService.retrieveAccessibleMediaWithRelatedObjectIdAndFileTypeOptional(initializeMediaVo.getRelatedObjectId(), initializeMediaVo.getFileType());
+        AccessibleMediaDto initializedMedia = initializeMedia(initializeMediaVo);
+        deletePreviousMediaIfExists(initializeMediaVo, previousMediaOptional);
+        return initializedMedia;
     }
 
     @Transactional
@@ -245,8 +245,8 @@ public class MediaOperationService {
         return MediaFileUploadStatusType.COMPLETED.equals(media.getUploadStatus());
     }
 
-    private void deleteProfilePictureIfExists(InitializeMediaVo initializeMediaVo, Optional<AccessibleMediaDto> mediaDtoOptional) {
-        mediaDtoOptional.map(internalMediaDto -> {
+    private void deletePreviousMediaIfExists(InitializeMediaVo initializeMediaVo, Optional<AccessibleMediaDto> previousMediaOptional) {
+        previousMediaOptional.map(internalMediaDto -> {
                     RemoveMediaVo removeMediaVo = new RemoveMediaVo();
                     removeMediaVo.setMediaId(internalMediaDto.getMediaId());
                     removeMediaVo.setResponsibleAccountId(initializeMediaVo.getOwnerId());

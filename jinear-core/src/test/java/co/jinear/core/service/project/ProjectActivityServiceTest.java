@@ -133,6 +133,25 @@ class ProjectActivityServiceTest extends BaseTest {
         verifyNoInteractions(workspaceActivityService);
     }
 
+    @Test
+    void should_create_activity_with_media_ids_when_cover_image_changes() {
+        ProjectDto projectDto = buildProjectWithIcon(null, null);
+
+        projectActivityService.initializeProjectCoverImageChangedActivity(PERFORMED_BY, SESSION_ID, projectDto, buildMedia("media-1"), buildMedia("media-2"));
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertProjectActivity(workspaceActivityCreateVo, WorkspaceActivityType.PROJECT_COVER_IMAGE_CHANGED, "media-1", "media-2");
+    }
+
+    @Test
+    void should_not_create_activity_when_project_had_and_has_no_cover_image() {
+        ProjectDto projectDto = buildProjectWithIcon(null, null);
+
+        projectActivityService.initializeProjectCoverImageChangedActivity(PERFORMED_BY, SESSION_ID, projectDto, null, null);
+
+        verifyNoInteractions(workspaceActivityService);
+    }
+
     private AccessibleMediaDto buildMedia(String mediaId) {
         AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
         accessibleMediaDto.setMediaId(mediaId);
