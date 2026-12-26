@@ -6,39 +6,6 @@
   container-type: inline-size;
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding-bottom: 1rem;
-}
-
-.nameAndActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
-.nameContainer {
-  display: flex;
-  flex: 1 1 16rem;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-}
-
-.name {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-
 .content {
 }
 

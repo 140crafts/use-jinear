@@ -3527,6 +3527,18 @@ const translations = {
         en: "Remove image",
         tr: "Resmi kaldır"
     },
+    projectPageHeaderAddCover: {
+        en: "Add cover",
+        tr: "Kapak ekle"
+    },
+    projectPageHeaderChangeCover: {
+        en: "Change",
+        tr: "Değiştir"
+    },
+    projectPageHeaderRemoveCover: {
+        en: "Remove",
+        tr: "Kaldır"
+    },
     projectSettingsScreenProjectNameModalTitle: {
         en: "Rename Project",
         tr: "Projeyi Yeniden Adlandır"

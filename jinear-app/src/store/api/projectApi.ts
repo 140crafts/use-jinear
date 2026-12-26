@@ -10,7 +10,7 @@ import type {
 } from "@/model/be/jinear-core";
 import {api, tagTypes} from "./api";
 
-const TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS = [
+const TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS_AND_COVER_IMAGES = [
     "v1/project/from-workspace/{workspaceId}",
     "v1/project/member/memberships/{workspaceId}",
 ];
@@ -68,7 +68,7 @@ export const projectApi = api.injectEndpoints({
                 method: "PUT",
                 body,
             }),
-            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS,
+            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS_AND_COVER_IMAGES,
         }),
         //
         changeProjectProfilePicture: build.mutation<BaseResponse, { projectId: string; formData: FormData }>({
@@ -77,7 +77,7 @@ export const projectApi = api.injectEndpoints({
                 method: "POST",
                 body: formData,
             }),
-            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS,
+            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS_AND_COVER_IMAGES,
         }),
         //
         removeProjectProfilePicture: build.mutation<BaseResponse, { projectId: string }>({
@@ -85,7 +85,24 @@ export const projectApi = api.injectEndpoints({
                 url: `v1/project/media/${projectId}/profile-picture`,
                 method: "DELETE",
             }),
-            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS,
+            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS_AND_COVER_IMAGES,
+        }),
+        //
+        changeProjectCoverImage: build.mutation<BaseResponse, { projectId: string; formData: FormData }>({
+            query: ({projectId, formData}) => ({
+                url: `v1/project/media/${projectId}/cover-image`,
+                method: "POST",
+                body: formData,
+            }),
+            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS_AND_COVER_IMAGES,
+        }),
+        //
+        removeProjectCoverImage: build.mutation<BaseResponse, { projectId: string }>({
+            query: ({projectId}) => ({
+                url: `v1/project/media/${projectId}/cover-image`,
+                method: "DELETE",
+            }),
+            invalidatesTags: TAG_TYPES_OF_QUERIES_THAT_SHOW_PROJECT_ICONS_AND_COVER_IMAGES,
         }),
         //
         updateProjectState: build.mutation<ProjectResponse, { projectId: string; projectState: ProjectStateType }>({
@@ -108,6 +125,8 @@ export const {
     useChangeProjectIconAndIconColorMutation,
     useChangeProjectProfilePictureMutation,
     useRemoveProjectProfilePictureMutation,
+    useChangeProjectCoverImageMutation,
+    useRemoveProjectCoverImageMutation,
 } = projectApi;
 
 export const {
@@ -120,5 +139,7 @@ export const {
         changeProjectIconAndIconColor,
         changeProjectProfilePicture,
         removeProjectProfilePicture,
+        changeProjectCoverImage,
+        removeProjectCoverImage,
     },
 } = projectApi;
