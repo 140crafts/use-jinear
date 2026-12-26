@@ -18,3 +18,7 @@
 .container > * {
     flex-shrink: 0;
 }
+
+.container :global(#selected-nav-bottom-bar) {
+    background-color: var(--c-secondary);
+}
