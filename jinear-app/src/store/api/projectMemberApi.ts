@@ -2,10 +2,9 @@ import type {
     AddProjectMemberRequest,
     BaseResponse,
     CurrentAccountProjectMembershipsResponse,
-    ProjectMemberListingResponse,
-    ProjectMembershipReorderRequest
+    ProjectMemberListingResponse
 } from "@/model/be/jinear-core";
-import {placeMembershipWithChangedStar, sortMembershipsByProjectIds} from "@/util/projectMembershipOrder";
+import {changeOrderOfMembership, changeStarOfMembership} from "@/util/projectMembershipOrder";
 import {api} from "./api";
 
 export const projectMemberApi = api.injectEndpoints({
@@ -72,24 +71,23 @@ export const projectMemberApi = api.injectEndpoints({
             onQueryStarted: async ({workspaceId, projectId, isStarred}, {dispatch, queryFulfilled}) => {
                 const patchResult = dispatch(
                     projectMemberApi.util.updateQueryData("retrieveMemberships", {workspaceId}, (draft) => {
-                        draft.data = placeMembershipWithChangedStar(draft.data, projectId, isStarred);
+                        draft.data = changeStarOfMembership(draft.data, projectId, isStarred);
                     })
                 );
                 await queryFulfilled.catch(patchResult.undo);
             }
         }),
         //
-        reorderMemberships: build.mutation<BaseResponse, ProjectMembershipReorderRequest>({
-            query: (body) => ({
-                url: `v1/project/member/memberships/reorder`,
-                method: "PUT",
-                body
+        changeMembershipOrder: build.mutation<BaseResponse, { workspaceId: string; projectId: string; newOrder: number }>({
+            query: ({projectId, newOrder}) => ({
+                url: `v1/project/member/memberships/${projectId}/change-order?newOrder=${newOrder}`,
+                method: "PUT"
             }),
             invalidatesTags: (_result, _err, {workspaceId}) => [{type: "v1/project/member/memberships/{workspaceId}", id: workspaceId}],
-            onQueryStarted: async ({workspaceId, orderedProjectIds}, {dispatch, queryFulfilled}) => {
+            onQueryStarted: async ({workspaceId, projectId, newOrder}, {dispatch, queryFulfilled}) => {
                 const patchResult = dispatch(
                     projectMemberApi.util.updateQueryData("retrieveMemberships", {workspaceId}, (draft) => {
-                        draft.data = sortMembershipsByProjectIds(draft.data, orderedProjectIds);
+                        draft.data = changeOrderOfMembership(draft.data, projectId, newOrder);
                     })
                 );
                 await queryFulfilled.catch(patchResult.undo);
@@ -107,7 +105,7 @@ export const {
     useAddProjectMemberMutation,
     useRetrieveMembershipsQuery,
     useChangeStarOfProjectMutation,
-    useReorderMembershipsMutation
+    useChangeMembershipOrderMutation
 } = projectMemberApi;
 
 export const {
@@ -119,6 +117,6 @@ export const {
         addProjectMember,
         retrieveMemberships,
         changeStarOfProject,
-        reorderMemberships
+        changeMembershipOrder
     }
 } = projectMemberApi;

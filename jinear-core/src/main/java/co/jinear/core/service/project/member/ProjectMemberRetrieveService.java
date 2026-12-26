@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,16 +21,18 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ProjectMemberRetrieveService {
 
-    private static final Comparator<ProjectMember> STARRED_FIRST = Comparator.comparing(ProjectMember::getIsStarred, Comparator.reverseOrder());
-    private static final Comparator<Integer> MEMBERSHIPS_WITHOUT_ORDER_LAST = Comparator.nullsLast(Comparator.naturalOrder());
-    private static final Comparator<ProjectMember> STARRED_FIRST_THEN_IN_ORDER_OF_ACCOUNT = STARRED_FIRST.thenComparing(ProjectMember::getOrder, MEMBERSHIPS_WITHOUT_ORDER_LAST);
-
     private final ProjectMemberRepository projectMemberRepository;
     private final ProjectMemberConverter projectMemberConverter;
 
     public ProjectMember retrieveEntity(String projectMemberId) {
         log.info("Retrieve project member has started. projectMemberId: {}", projectMemberId);
         return projectMemberRepository.findByProjectMemberIdAndPassiveIdIsNull(projectMemberId)
+                .orElseThrow(NotFoundException::new);
+    }
+
+    public ProjectMember retrieveEntity(String accountId, String projectId) {
+        log.info("Retrieve project member entity has started. accountId: {}, projectId: {}", accountId, projectId);
+        return projectMemberRepository.findByAccountIdAndProjectIdAndPassiveIdIsNull(accountId, projectId)
                 .orElseThrow(NotFoundException::new);
     }
 
@@ -71,16 +72,16 @@ public class ProjectMemberRetrieveService {
 
     public List<CurrentAccountProjectMembershipDto> retrieveCurrentAccountProjectMembershipsInOrderOfAccount(String currentAccountId, String workspaceId) {
         log.info("Retrieve current account project memberships in order of account has started. currentAccountId: {}, workspaceId: {}", currentAccountId, workspaceId);
-        return retrieveEntitiesInOrderOfAccount(currentAccountId, workspaceId).stream()
+        return projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByIsStarredDescOrderAsc(currentAccountId, workspaceId).stream()
                 .map(projectMemberConverter::mapToCurrentAccountProjectMembershipDto)
                 .toList();
     }
 
-    public List<ProjectMember> retrieveEntitiesInOrderOfAccount(String accountId, String workspaceId) {
-        log.info("Retrieve project member entities in order of account has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
-        return projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(accountId, workspaceId).stream()
-                .sorted(STARRED_FIRST_THEN_IN_ORDER_OF_ACCOUNT)
-                .toList();
+    public Integer retrieveLastOrder(String accountId, String workspaceId) {
+        log.info("Retrieve last project membership order has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
+        return projectMemberRepository.findFirstByAccountIdAndWorkspaceIdAndPassiveIdIsNullOrderByOrderDesc(accountId, workspaceId)
+                .map(ProjectMember::getOrder)
+                .orElse(0);
     }
 
     public List<String> retrieveAllProjectIdsOfAnAccount(String accountId, String workspaceId) {

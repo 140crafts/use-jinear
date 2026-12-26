@@ -10,7 +10,6 @@ import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
-import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
@@ -21,6 +20,7 @@ import co.jinear.core.service.project.ProjectMediaService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberActivityService;
 import co.jinear.core.service.project.member.ProjectMemberListingService;
+import co.jinear.core.service.project.member.ProjectMemberOrderService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.validator.project.ProjectAccessValidator;
@@ -50,6 +50,7 @@ public class ProjectMemberManager {
     private final PassiveService passiveService;
     private final ProjectMemberActivityService projectMemberActivityService;
     private final ProjectMediaService projectMediaService;
+    private final ProjectMemberOrderService projectMemberOrderService;
 
     public BaseResponse addProjectMember(AddProjectMemberRequest addProjectMemberRequest) {
         String accountId = sessionInfoService.currentAccountId();
@@ -134,12 +135,10 @@ public class ProjectMemberManager {
         return changeStarOfProject(projectId, false);
     }
 
-    public BaseResponse reorderMemberships(ProjectMembershipReorderRequest projectMembershipReorderRequest) {
+    public BaseResponse changeMembershipOrder(String projectId, Integer newOrder) {
         String accountId = sessionInfoService.currentAccountId();
-        String workspaceId = projectMembershipReorderRequest.getWorkspaceId();
-        workspaceValidator.validateHasAccess(accountId, workspaceId);
-        log.info("Reorder memberships has started. accountId: {}, workspaceId: {}", accountId, workspaceId);
-        projectMemberService.reorderProjectMemberships(accountId, workspaceId, projectMembershipReorderRequest.getOrderedProjectIds());
+        log.info("Change membership order has started. accountId: {}, projectId: {}, newOrder: {}", accountId, projectId, newOrder);
+        projectMemberOrderService.changeOrder(accountId, projectId, newOrder);
         return new BaseResponse();
     }
 
@@ -157,9 +156,8 @@ public class ProjectMemberManager {
 
     private BaseResponse changeStarOfProject(String projectId, boolean isStarred) {
         String accountId = sessionInfoService.currentAccountId();
-        ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieve(accountId, projectId);
         log.info("Change star of project has started. accountId: {}, projectId: {}, isStarred: {}", accountId, projectId, isStarred);
-        projectMemberService.changeStarOfProjectMembership(accountId, projectMemberDto.getWorkspaceId(), projectId, isStarred);
+        projectMemberService.changeStarOfProjectMembership(accountId, projectId, isStarred);
         return new BaseResponse();
     }
 

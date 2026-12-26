@@ -5,9 +5,9 @@ import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDt
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
-import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
+import co.jinear.core.service.project.member.ProjectMemberOrderService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberService;
 import com.jayway.jsonpath.DocumentContext;
@@ -48,6 +48,8 @@ class ProjectMemberControllerIT extends BaseIT {
     private static final String ACTIVE_MEMBERSHIP_QUERY = "SELECT project_member_id, workspace_id, role FROM project_member WHERE project_id = ? AND account_id = ? AND passive_id IS NULL";
     private static final String ACTIVE_MEMBERSHIP_COUNT_QUERY = "SELECT COUNT(*) FROM project_member WHERE project_id = ? AND account_id = ? AND passive_id IS NULL";
     private static final String ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ORDER_OUT_OF_RANGE_ERROR_CODE = "14023";
+    private static final String NUMBER_MEMBERSHIP_SQL = "UPDATE project_member SET \"order\" = ? WHERE account_id = ? AND project_id = ?";
     private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
@@ -61,6 +63,9 @@ class ProjectMemberControllerIT extends BaseIT {
 
     @Autowired
     private ProjectMemberService projectMemberService;
+
+    @Autowired
+    private ProjectMemberOrderService projectMemberOrderService;
 
     @Test
     void should_add_project_member_when_account_is_workspace_owner() {
@@ -360,38 +365,68 @@ class ProjectMemberControllerIT extends BaseIT {
     }
 
     @Test
-    void should_reorder_and_star_projects_only_for_current_account() {
-        ProjectMembershipReorderRequest request = new ProjectMembershipReorderRequest();
-        request.setWorkspaceId(WORKSPACE_ID);
-        request.setOrderedProjectIds(List.of(OPEN_PROJECT_ID, PROJECT_ID, PRIVATE_PROJECT_ID, ARCHIVED_PROJECT_ID));
+    void should_move_project_down_and_up_only_for_current_account() {
+        numberMembershipsOfOwner(PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, ARCHIVED_PROJECT_ID);
 
-        EntityExchangeResult<BaseResponse> reorderResult = restTestClient.put()
-                .uri(PROJECT_MEMBER_BASE_URL + "/memberships/reorder")
+        EntityExchangeResult<BaseResponse> moveDownResult = changeMembershipOrderOfOwner(PROJECT_ID, 2);
+
+        assertThat(moveDownResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(retrieveProjectIdsOfOwnerInOrder()).containsExactly(PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, PROJECT_ID, ARCHIVED_PROJECT_ID);
+
+        EntityExchangeResult<BaseResponse> moveUpResult = changeMembershipOrderOfOwner(ARCHIVED_PROJECT_ID, 0);
+
+        assertThat(moveUpResult.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(retrieveProjectIdsOfOwnerInOrder()).containsExactly(ARCHIVED_PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, PROJECT_ID);
+        Integer numberedRowsOfOtherMember = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE account_id = ? AND \"order\" IS NOT NULL", Integer.class, MEMBER_ACCOUNT_ID);
+        assertThat(numberedRowsOfOtherMember).isZero();
+        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
+        assertThat(activityCount).isZero();
+    }
+
+    @Test
+    void should_refuse_order_after_last_membership() {
+        numberMembershipsOfOwner(PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, ARCHIVED_PROJECT_ID);
+
+        EntityExchangeResult<BaseResponse> result = changeMembershipOrderOfOwner(PROJECT_ID, 4);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(ORDER_OUT_OF_RANGE_ERROR_CODE);
+        assertThat(retrieveProjectIdsOfOwnerInOrder()).containsExactly(PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, ARCHIVED_PROJECT_ID);
+    }
+
+    @Test
+    void should_list_starred_project_first_and_keep_its_order() {
+        numberMembershipsOfOwner(PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, ARCHIVED_PROJECT_ID);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.put()
+                .uri(PROJECT_MEMBER_BASE_URL + "/star/{projectId}", OPEN_PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<CurrentAccountProjectMembershipDto> memberships = retrieveMembershipsOfOwner().getResponseBody().getCurrentAccountProjectMembershipDtoList();
+        assertThat(memberships).extracting(ProjectMemberDto::getProjectId).containsExactly(OPEN_PROJECT_ID, PROJECT_ID, PRIVATE_PROJECT_ID, ARCHIVED_PROJECT_ID);
+        assertThat(memberships).extracting(CurrentAccountProjectMembershipDto::getIsStarred).containsExactly(true, false, false, false);
+        assertThat(memberships).extracting(CurrentAccountProjectMembershipDto::getOrder).containsExactly(2, 0, 1, 3);
+    }
+
+    @Test
+    void should_place_new_membership_after_other_memberships_of_account() {
+        jdbcTemplate.update(NUMBER_MEMBERSHIP_SQL, 5, MEMBER_ACCOUNT_ID, PROJECT_ID);
+        AddProjectMemberRequest request = buildAddRequest(MEMBER_ACCOUNT_ID, PRIVATE_PROJECT_ID, ProjectMemberRoleType.MEMBER);
+
+        restTestClient.post()
+                .uri(PROJECT_MEMBER_BASE_URL)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .body(request)
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
-        EntityExchangeResult<BaseResponse> starResult = restTestClient.put()
-                .uri(PROJECT_MEMBER_BASE_URL + "/star/{projectId}", PRIVATE_PROJECT_ID)
-                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
-                .exchange()
-                .expectBody(BaseResponse.class)
-                .returnResult();
 
-        assertThat(reorderResult.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(starResult.getStatus()).isEqualTo(HttpStatus.OK);
-        List<CurrentAccountProjectMembershipDto> memberships = retrieveMembershipsOfOwner().getResponseBody().getCurrentAccountProjectMembershipDtoList();
-        assertThat(memberships)
-                .extracting(ProjectMemberDto::getProjectId)
-                .containsExactly(PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, PROJECT_ID, ARCHIVED_PROJECT_ID);
-        assertThat(memberships)
-                .extracting(CurrentAccountProjectMembershipDto::getIsStarred)
-                .containsExactly(true, false, false, false);
-        Integer changedRowsOfOtherMember = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM project_member WHERE account_id = ? AND (is_starred = true OR \"order\" IS NOT NULL)", Integer.class, MEMBER_ACCOUNT_ID);
-        assertThat(changedRowsOfOtherMember).isZero();
-        Integer activityCount = jdbcTemplate.queryForObject(ACTIVITY_COUNT_SQL, Integer.class);
-        assertThat(activityCount).isZero();
+        Integer order = jdbcTemplate.queryForObject("SELECT \"order\" FROM project_member WHERE account_id = ? AND project_id = ?", Integer.class, MEMBER_ACCOUNT_ID, PRIVATE_PROJECT_ID);
+        assertThat(order).isEqualTo(6);
     }
 
     @Test
@@ -411,19 +446,20 @@ class ProjectMemberControllerIT extends BaseIT {
     }
 
     @Test
-    void should_keep_star_that_another_request_saves_at_the_same_time() {
+    void should_keep_order_that_another_request_saves_while_star_changes() {
+        numberMembershipsOfOwner(PROJECT_ID, PRIVATE_PROJECT_ID, OPEN_PROJECT_ID, ARCHIVED_PROJECT_ID);
         TransactionTemplate requestTransaction = new TransactionTemplate(transactionManager);
         TransactionTemplate otherRequestTransaction = new TransactionTemplate(transactionManager);
         otherRequestTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 
         requestTransaction.executeWithoutResult(status -> {
-            projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(OWNER_ACCOUNT_ID, WORKSPACE_ID);
-            otherRequestTransaction.executeWithoutResult(otherStatus -> jdbcTemplate.update("UPDATE project_member SET is_starred = true WHERE account_id = ? AND project_id = ?", OWNER_ACCOUNT_ID, OPEN_PROJECT_ID));
-            projectMemberService.changeStarOfProjectMembership(OWNER_ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID, true);
+            projectMemberRetrieveService.retrieveEntity(OWNER_ACCOUNT_ID, PROJECT_ID);
+            otherRequestTransaction.executeWithoutResult(otherStatus -> projectMemberOrderService.changeOrder(OWNER_ACCOUNT_ID, PROJECT_ID, 3));
+            projectMemberService.changeStarOfProjectMembership(OWNER_ACCOUNT_ID, PROJECT_ID, true);
         });
 
-        List<String> starredProjectIds = jdbcTemplate.queryForList("SELECT project_id FROM project_member WHERE account_id = ? AND is_starred = true ORDER BY project_id", String.class, OWNER_ACCOUNT_ID);
-        assertThat(starredProjectIds).containsExactly(PROJECT_ID, OPEN_PROJECT_ID);
+        Map<String, Object> membership = jdbcTemplate.queryForMap("SELECT is_starred, \"order\" FROM project_member WHERE account_id = ? AND project_id = ?", OWNER_ACCOUNT_ID, PROJECT_ID);
+        assertThat(membership).containsEntry("is_starred", true).containsEntry("order", 3);
     }
 
     @Test
@@ -451,6 +487,27 @@ class ProjectMemberControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(result.getResponseBody()).contains(OWNER_ACCOUNT_ID).doesNotContain("isStarred");
+    }
+
+    private void numberMembershipsOfOwner(String... projectIdsInOrder) {
+        for (int order = 0; order < projectIdsInOrder.length; order++) {
+            jdbcTemplate.update(NUMBER_MEMBERSHIP_SQL, order, OWNER_ACCOUNT_ID, projectIdsInOrder[order]);
+        }
+    }
+
+    private EntityExchangeResult<BaseResponse> changeMembershipOrderOfOwner(String projectId, int newOrder) {
+        return restTestClient.put()
+                .uri(PROJECT_MEMBER_BASE_URL + "/memberships/{projectId}/change-order?newOrder={newOrder}", projectId, newOrder)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+    }
+
+    private List<String> retrieveProjectIdsOfOwnerInOrder() {
+        return retrieveMembershipsOfOwner().getResponseBody().getCurrentAccountProjectMembershipDtoList().stream()
+                .map(ProjectMemberDto::getProjectId)
+                .toList();
     }
 
     private EntityExchangeResult<CurrentAccountProjectMembershipsResponse> retrieveMembershipsOfOwner() {

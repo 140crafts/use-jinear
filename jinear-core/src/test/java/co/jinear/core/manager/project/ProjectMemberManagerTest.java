@@ -13,7 +13,6 @@ import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
-import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
@@ -24,6 +23,7 @@ import co.jinear.core.service.project.ProjectMediaService;
 import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberActivityService;
 import co.jinear.core.service.project.member.ProjectMemberListingService;
+import co.jinear.core.service.project.member.ProjectMemberOrderService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.validator.project.ProjectAccessValidator;
@@ -85,6 +85,8 @@ class ProjectMemberManagerTest extends BaseTest {
     private ProjectMemberActivityService projectMemberActivityService;
     @Mock
     private ProjectMediaService projectMediaService;
+    @Mock
+    private ProjectMemberOrderService projectMemberOrderService;
 
     private ProjectMemberManager projectMemberManager;
 
@@ -101,7 +103,8 @@ class ProjectMemberManagerTest extends BaseTest {
                 workspaceValidator,
                 passiveService,
                 projectMemberActivityService,
-                projectMediaService
+                projectMediaService,
+                projectMemberOrderService
         );
         when(sessionInfoService.currentAccountId()).thenReturn(CALLER);
     }
@@ -353,56 +356,27 @@ class ProjectMemberManagerTest extends BaseTest {
     }
 
     @Test
-    void should_star_project_in_workspace_of_membership() {
-        ProjectMemberDto membership = buildMembershipInWorkspace();
-        when(projectMemberRetrieveService.retrieve(CALLER, PROJECT_ID)).thenReturn(membership);
-
+    void should_star_project_of_caller() {
         projectMemberManager.starProject(PROJECT_ID);
 
-        verify(projectMemberService).changeStarOfProjectMembership(CALLER, WORKSPACE_ID, PROJECT_ID, true);
+        verify(projectMemberService).changeStarOfProjectMembership(CALLER, PROJECT_ID, true);
         verifyNoInteractions(projectMemberActivityService);
     }
 
     @Test
-    void should_unstar_project_in_workspace_of_membership() {
-        ProjectMemberDto membership = buildMembershipInWorkspace();
-        when(projectMemberRetrieveService.retrieve(CALLER, PROJECT_ID)).thenReturn(membership);
-
+    void should_unstar_project_of_caller() {
         projectMemberManager.unstarProject(PROJECT_ID);
 
-        verify(projectMemberService).changeStarOfProjectMembership(CALLER, WORKSPACE_ID, PROJECT_ID, false);
+        verify(projectMemberService).changeStarOfProjectMembership(CALLER, PROJECT_ID, false);
         verifyNoInteractions(projectMemberActivityService);
     }
 
     @Test
-    void should_throw_exception_when_starring_project_without_membership() {
-        when(projectMemberRetrieveService.retrieve(CALLER, PROJECT_ID)).thenThrow(new NotFoundException());
+    void should_change_membership_order_of_caller() {
+        projectMemberManager.changeMembershipOrder(PROJECT_ID, 2);
 
-        assertThatThrownBy(() -> projectMemberManager.starProject(PROJECT_ID))
-                .isInstanceOf(NotFoundException.class);
-
-        verifyNoInteractions(projectMemberService);
-    }
-
-    @Test
-    void should_reorder_memberships_of_caller() {
-        ProjectMembershipReorderRequest request = buildReorderRequest();
-
-        projectMemberManager.reorderMemberships(request);
-
-        verify(workspaceValidator).validateHasAccess(CALLER, WORKSPACE_ID);
-        verify(projectMemberService).reorderProjectMemberships(CALLER, WORKSPACE_ID, List.of(SECOND_PROJECT_ID, PROJECT_ID));
-    }
-
-    @Test
-    void should_throw_exception_when_reordering_memberships_without_workspace_access() {
-        ProjectMembershipReorderRequest request = buildReorderRequest();
-        doThrow(new BusinessException("workspace.not-a-member")).when(workspaceValidator).validateHasAccess(CALLER, WORKSPACE_ID);
-
-        assertThatThrownBy(() -> projectMemberManager.reorderMemberships(request))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(projectMemberService);
+        verify(projectMemberOrderService).changeOrder(CALLER, PROJECT_ID, 2);
+        verifyNoInteractions(projectMemberActivityService);
     }
 
     @Test
@@ -413,19 +387,6 @@ class ProjectMemberManagerTest extends BaseTest {
                 .isInstanceOf(BusinessException.class);
 
         verifyNoInteractions(projectMemberRetrieveService);
-    }
-
-    private ProjectMembershipReorderRequest buildReorderRequest() {
-        ProjectMembershipReorderRequest request = new ProjectMembershipReorderRequest();
-        request.setWorkspaceId(WORKSPACE_ID);
-        request.setOrderedProjectIds(List.of(SECOND_PROJECT_ID, PROJECT_ID));
-        return request;
-    }
-
-    private ProjectMemberDto buildMembershipInWorkspace() {
-        ProjectMemberDto membership = buildMembership(PROJECT_ID);
-        membership.setWorkspaceId(WORKSPACE_ID);
-        return membership;
     }
 
     private AddProjectMemberRequest buildAddRequest() {

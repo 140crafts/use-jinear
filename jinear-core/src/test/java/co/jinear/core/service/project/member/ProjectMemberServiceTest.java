@@ -65,74 +65,26 @@ class ProjectMemberServiceTest extends BaseTest {
     }
 
     @Test
-    void should_place_starred_project_after_other_starred_projects() {
-        ProjectMember starred = buildMembership("starred", true);
-        ProjectMember first = buildMembership("first", false);
-        ProjectMember second = buildMembership("second", false);
-        when(projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(starred, first, second));
+    void should_change_only_star_of_membership() {
+        ProjectMember projectMember = new ProjectMember();
+        projectMember.setOrder(4);
+        when(projectMemberRetrieveService.retrieveEntity(ACCOUNT_ID, PROJECT_ID)).thenReturn(projectMember);
 
-        projectMemberService.changeStarOfProjectMembership(ACCOUNT_ID, WORKSPACE_ID, "second", true);
+        projectMemberService.changeStarOfProjectMembership(ACCOUNT_ID, PROJECT_ID, true);
 
-        assertThat(second.getIsStarred()).isTrue();
-        assertThat(List.of(starred.getOrder(), second.getOrder(), first.getOrder())).containsExactly(0, 1, 2);
-        verify(projectMemberRepository).saveAll(List.of(starred, second, first));
+        assertThat(projectMember.getIsStarred()).isTrue();
+        assertThat(projectMember.getOrder()).isEqualTo(4);
+        verify(projectMemberRepository).save(projectMember);
     }
 
     @Test
-    void should_place_unstarred_project_before_other_unstarred_projects() {
-        ProjectMember firstStarred = buildMembership("first-starred", true);
-        ProjectMember secondStarred = buildMembership("second-starred", true);
-        ProjectMember unstarred = buildMembership("unstarred", false);
-        when(projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(firstStarred, secondStarred, unstarred));
+    void should_throw_exception_when_starring_project_without_membership() {
+        when(projectMemberRetrieveService.retrieveEntity(ACCOUNT_ID, PROJECT_ID)).thenThrow(new NotFoundException());
 
-        projectMemberService.changeStarOfProjectMembership(ACCOUNT_ID, WORKSPACE_ID, "first-starred", false);
-
-        assertThat(firstStarred.getIsStarred()).isFalse();
-        verify(projectMemberRepository).saveAll(List.of(secondStarred, firstStarred, unstarred));
-    }
-
-    @Test
-    void should_not_save_anything_when_star_is_already_in_wanted_state() {
-        ProjectMember starred = buildMembership(PROJECT_ID, true);
-        when(projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of(starred));
-
-        projectMemberService.changeStarOfProjectMembership(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID, true);
-
-        verifyNoInteractions(projectMemberRepository);
-    }
-
-    @Test
-    void should_throw_exception_when_starring_project_that_is_not_in_memberships() {
-        when(projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(List.of());
-
-        assertThatThrownBy(() -> projectMemberService.changeStarOfProjectMembership(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID, true))
+        assertThatThrownBy(() -> projectMemberService.changeStarOfProjectMembership(ACCOUNT_ID, PROJECT_ID, true))
                 .isInstanceOf(NotFoundException.class);
 
         verifyNoInteractions(projectMemberRepository);
-    }
-
-    @Test
-    void should_store_given_order_and_clear_order_of_projects_that_are_not_listed() {
-        ProjectMember first = buildMembership("first", false);
-        ProjectMember second = buildMembership("second", false);
-        ProjectMember joinedMeanwhile = buildMembership("joined-meanwhile", false);
-        joinedMeanwhile.setOrder(1);
-        List<ProjectMember> memberships = List.of(first, second, joinedMeanwhile);
-        when(projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
-
-        projectMemberService.reorderProjectMemberships(ACCOUNT_ID, WORKSPACE_ID, List.of("second", "not-a-member", "first"));
-
-        assertThat(second.getOrder()).isZero();
-        assertThat(first.getOrder()).isEqualTo(2);
-        assertThat(joinedMeanwhile.getOrder()).isNull();
-        verify(projectMemberRepository).saveAll(memberships);
-    }
-
-    private ProjectMember buildMembership(String projectId, boolean isStarred) {
-        ProjectMember projectMember = new ProjectMember();
-        projectMember.setProjectId(projectId);
-        projectMember.setIsStarred(isStarred);
-        return projectMember;
     }
 
     @Test
@@ -153,6 +105,7 @@ class ProjectMemberServiceTest extends BaseTest {
 
         assertThat(result).isSameAs(projectMemberDto);
         assertThat(projectMember.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
+        verify(projectMemberRepository).placeNewMembershipsOfProjectLast(PROJECT_ID);
     }
 
     @Test
@@ -206,6 +159,7 @@ class ProjectMemberServiceTest extends BaseTest {
         assertThat(newMembers).extracting(ProjectMember::getAccountId).containsExactly(OTHER_ACCOUNT_ID, THIRD_ACCOUNT_ID);
         assertThat(newMembers).extracting(ProjectMember::getProjectId).containsOnly(PROJECT_ID);
         assertThat(newMembers).extracting(ProjectMember::getWorkspaceId).containsOnly(WORKSPACE_ID);
+        verify(projectMemberRepository).placeNewMembershipsOfProjectLast(PROJECT_ID);
     }
 
     @Test

@@ -1,7 +1,6 @@
 package co.jinear.core.service.project.member;
 
 import co.jinear.core.converter.project.ProjectMemberConverter;
-import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
@@ -17,10 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -34,11 +29,13 @@ public class ProjectMemberService {
     private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final PassiveService passiveService;
 
+    @Transactional
     public ProjectMemberDto addProjectMember(ProjectMemberAddVo projectMemberAddVo) {
         log.info("Add project member has started. projectMemberAddVo: {}", projectMemberAddVo);
         ProjectMember projectMember = projectMemberConverter.map(projectMemberAddVo);
         assignWorkspaceId(projectMemberAddVo, projectMember);
         ProjectMember saved = projectMemberRepository.saveAndFlush(projectMember);
+        projectMemberRepository.placeNewMembershipsOfProjectLast(projectMemberAddVo.getProjectId());
         return projectMemberConverter.map(saved);
     }
 
@@ -52,33 +49,14 @@ public class ProjectMemberService {
         return passiveId;
     }
 
-    @Transactional
-    public void changeStarOfProjectMembership(String accountId, String workspaceId, String projectId, boolean isStarred) {
-        log.info("Change star of project membership has started. accountId: {}, workspaceId: {}, projectId: {}, isStarred: {}", accountId, workspaceId, projectId, isStarred);
-        List<ProjectMember> memberships = projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(accountId, workspaceId);
-        ProjectMember changedMembership = memberships.stream()
-                .filter(membership -> projectId.equals(membership.getProjectId()))
-                .findFirst()
-                .orElseThrow(NotFoundException::new);
-        if (changedMembership.getIsStarred().equals(isStarred)) {
-            log.info("Star of project membership is already in the wanted state.");
-            return;
-        }
-        changedMembership.setIsStarred(isStarred);
-        List<ProjectMember> orderedMemberships = placeBetweenStarredAndUnstarredMemberships(memberships, changedMembership);
-        IntStream.range(0, orderedMemberships.size())
-                .forEach(index -> orderedMemberships.get(index).setOrder(index));
-        projectMemberRepository.saveAll(orderedMemberships);
+    public void changeStarOfProjectMembership(String accountId, String projectId, boolean isStarred) {
+        log.info("Change star of project membership has started. accountId: {}, projectId: {}, isStarred: {}", accountId, projectId, isStarred);
+        ProjectMember projectMember = projectMemberRetrieveService.retrieveEntity(accountId, projectId);
+        projectMember.setIsStarred(isStarred);
+        projectMemberRepository.save(projectMember);
     }
 
     @Transactional
-    public void reorderProjectMemberships(String accountId, String workspaceId, List<String> orderedProjectIds) {
-        log.info("Reorder project memberships has started. accountId: {}, workspaceId: {}, projectCount: {}", accountId, workspaceId, orderedProjectIds.size());
-        List<ProjectMember> memberships = projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(accountId, workspaceId);
-        memberships.forEach(membership -> membership.setOrder(retrieveOrderOrNullIfNotListed(orderedProjectIds, membership)));
-        projectMemberRepository.saveAll(memberships);
-    }
-
     public List<ProjectMemberDto> addAllFromWorkspace(String projectId, List<String> excludeAccountIds) {
         log.info("Add all members from workspace has started for projectId: {}", projectId);
         String workspaceId = retrieveWorkspaceIdFromProjectId(projectId);
@@ -92,6 +70,7 @@ public class ProjectMemberService {
                 .stream()
                 .map(projectMemberConverter::map)
                 .toList();
+        projectMemberRepository.placeNewMembershipsOfProjectLast(projectId);
         log.info("Add all members from workspace has ended. [{}] members added to projectId: {}", saved.size(), projectId);
         return saved;
     }
@@ -115,23 +94,6 @@ public class ProjectMemberService {
         List<ProjectMember> projectMembers = projectMemberRepository.findAllByWorkspaceIdAndPassiveIdIsNull(workspaceId);
         projectMembers.forEach(projectMember -> projectMember.setPassiveId(passiveId));
         projectMemberRepository.saveAll(projectMembers);
-    }
-
-    // jinear-app moves the project to the same place before the response arrives. Change both together.
-    private List<ProjectMember> placeBetweenStarredAndUnstarredMemberships(List<ProjectMember> memberships, ProjectMember changedMembership) {
-        Map<Boolean, List<ProjectMember>> otherMembershipsByStar = memberships.stream()
-                .filter(membership -> membership != changedMembership)
-                .collect(Collectors.partitioningBy(ProjectMember::getIsStarred));
-        List<ProjectMember> starredMemberships = otherMembershipsByStar.get(Boolean.TRUE);
-        List<ProjectMember> unstarredMemberships = otherMembershipsByStar.get(Boolean.FALSE);
-        return Stream.of(starredMemberships, List.of(changedMembership), unstarredMemberships)
-                .flatMap(List::stream)
-                .toList();
-    }
-
-    private Integer retrieveOrderOrNullIfNotListed(List<String> orderedProjectIds, ProjectMember membership) {
-        int order = orderedProjectIds.indexOf(membership.getProjectId());
-        return order == -1 ? null : order;
     }
 
     private void assignWorkspaceId(ProjectMemberAddVo projectMemberAddVo, ProjectMember projectMember) {

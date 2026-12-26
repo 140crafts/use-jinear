@@ -2,22 +2,46 @@ import type {CurrentAccountProjectMembershipDto, ProjectDto} from "@/model/be/ji
 
 const NOT_FOUND = -1;
 
-// jinear-core puts the project at the same place (ProjectMemberService). Change both together.
-export const placeMembershipWithChangedStar = (
+const sortStarredFirstThenByOrder = (memberships: CurrentAccountProjectMembershipDto[]) =>
+    [...memberships].sort((left, right) => Number(right.isStarred) - Number(left.isStarred) || left.order - right.order);
+
+export const changeStarOfMembership = (
     memberships: CurrentAccountProjectMembershipDto[],
     projectId: string,
     isStarred: boolean
+): CurrentAccountProjectMembershipDto[] =>
+    sortStarredFirstThenByOrder(
+        memberships.map((membership) => (membership.projectId == projectId ? {...membership, isStarred} : membership))
+    );
+
+const retrieveOrderAfterMove = (order: number, currentOrder: number, newOrder: number) => {
+    if (order == currentOrder) {
+        return newOrder;
+    }
+    if (order > currentOrder && order <= newOrder) {
+        return order - 1;
+    }
+    if (order < currentOrder && order >= newOrder) {
+        return order + 1;
+    }
+    return order;
+};
+
+export const changeOrderOfMembership = (
+    memberships: CurrentAccountProjectMembershipDto[],
+    projectId: string,
+    newOrder: number
 ): CurrentAccountProjectMembershipDto[] => {
-    const membership = memberships.find((candidate) => candidate.projectId == projectId);
-    if (!membership || membership.isStarred == isStarred) {
+    const movedMembership = memberships.find((membership) => membership.projectId == projectId);
+    if (!movedMembership) {
         return memberships;
     }
-    const otherMemberships = memberships.filter((candidate) => candidate.projectId != projectId);
-    return [
-        ...otherMemberships.filter((candidate) => candidate.isStarred),
-        {...membership, isStarred},
-        ...otherMemberships.filter((candidate) => !candidate.isStarred)
-    ];
+    return sortStarredFirstThenByOrder(
+        memberships.map((membership) => ({
+            ...membership,
+            order: retrieveOrderAfterMove(membership.order, movedMembership.order, newOrder)
+        }))
+    );
 };
 
 const placeInList = (projectId: string, orderedProjectIds: string[]) => {
@@ -25,25 +49,7 @@ const placeInList = (projectId: string, orderedProjectIds: string[]) => {
     return index == NOT_FOUND ? orderedProjectIds.length : index;
 };
 
-export const sortMembershipsByProjectIds = (memberships: CurrentAccountProjectMembershipDto[], orderedProjectIds: string[]) =>
-    [...memberships].sort((left, right) => placeInList(left.projectId, orderedProjectIds) - placeInList(right.projectId, orderedProjectIds));
-
 export const sortProjectsInOrderOfMemberships = (projects: ProjectDto[], memberships: CurrentAccountProjectMembershipDto[]) => {
     const orderedProjectIds = memberships.map((membership) => membership.projectId);
     return [...projects].sort((left, right) => placeInList(left.projectId, orderedProjectIds) - placeInList(right.projectId, orderedProjectIds));
-};
-
-export const retrieveProjectIdsAfterMoveInGroup = (
-    memberships: CurrentAccountProjectMembershipDto[],
-    projectIdsOfGroup: string[],
-    fromIndex: number,
-    toIndex: number
-): string[] => {
-    const movedProjectIdsOfGroup = [...projectIdsOfGroup];
-    const [movedProjectId] = movedProjectIdsOfGroup.splice(fromIndex, 1);
-    movedProjectIdsOfGroup.splice(toIndex, 0, movedProjectId);
-    return memberships.map(({projectId}) => {
-        const indexInGroup = projectIdsOfGroup.indexOf(projectId);
-        return indexInGroup == NOT_FOUND ? projectId : movedProjectIdsOfGroup[indexInGroup];
-    });
 };

@@ -2,7 +2,6 @@ package co.jinear.core.controller.project;
 
 import co.jinear.core.manager.project.ProjectMemberManager;
 import co.jinear.core.model.request.project.AddProjectMemberRequest;
-import co.jinear.core.model.request.project.ProjectMembershipReorderRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
 import co.jinear.core.model.response.project.ProjectMemberListingResponse;
@@ -61,10 +60,11 @@ public class ProjectMemberController {
         return projectMemberManager.unstarProject(projectId);
     }
 
-    @PutMapping("/memberships/reorder")
+    @PutMapping("/memberships/{projectId}/change-order")
     @ResponseStatus(HttpStatus.OK)
-    public BaseResponse reorderMemberships(@Valid @RequestBody ProjectMembershipReorderRequest projectMembershipReorderRequest) {
-        return projectMemberManager.reorderMemberships(projectMembershipReorderRequest);
+    public BaseResponse changeMembershipOrder(@PathVariable String projectId,
+                                              @RequestParam Integer newOrder) {
+        return projectMemberManager.changeMembershipOrder(projectId, newOrder);
     }
 
     @GetMapping("/memberships/{workspaceId}")

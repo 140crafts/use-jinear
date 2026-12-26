@@ -15,7 +15,6 @@ import org.hibernate.annotations.GenericGenerator;
 @Getter
 @Setter
 @Entity
-// Star and order changes write every membership of the account. A full update would undo a star or a removal that another request saves at the same time.
 @DynamicUpdate
 @Table(name = "project_member")
 public class ProjectMember extends BaseEntity {

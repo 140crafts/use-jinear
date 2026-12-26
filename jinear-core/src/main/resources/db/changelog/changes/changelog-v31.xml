@@ -21,4 +21,17 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-688-number-memberships-of-each-account">
+        <sql>
+            update project_member
+            set "order" = numbered_membership.position
+            from (select project_member_id,
+                         row_number() over (partition by account_id, workspace_id
+                             order by "order" asc nulls last, idate asc, project_member_id asc) - 1 as position
+                  from project_member
+                  where passive_id is null) numbered_membership
+            where project_member.project_member_id = numbered_membership.project_member_id;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

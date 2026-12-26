@@ -12,6 +12,7 @@ public enum LockSourceType {
     TOPIC_TASK_INIT("topic-task-init", 10, TimeUnit.SECONDS),
     PROJECT_TASK_INIT("project-task-init", 10, TimeUnit.SECONDS),
     PROJECT_WORKFLOW_STATUS("project-workflow-status", 10, TimeUnit.SECONDS),
+    PROJECT_MEMBERSHIP_ORDERS_OF_ACCOUNT("project-membership:orders-of-account", 10, TimeUnit.SECONDS),
     ACCOUNT_PASSWORD_RESET("account:password-reset", 10, TimeUnit.SECONDS),
     ACCOUNT_CONFIRM_EMAIL_MAIL("account:confirm-email-mail", 5, TimeUnit.MINUTES),
     TASK_BOARD_EDIT("task-board:edit", 5, TimeUnit.SECONDS),

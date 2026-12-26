@@ -6,6 +6,7 @@ import co.jinear.core.model.enumtype.project.ProjectStateType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -23,6 +24,10 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, St
     Page<ProjectMember> findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateAsc(String projectId, Pageable pageable);
 
     List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(String accountId, String workspaceId);
+
+    List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByIsStarredDescOrderAsc(String accountId, String workspaceId);
+
+    Optional<ProjectMember> findFirstByAccountIdAndWorkspaceIdAndPassiveIdIsNullOrderByOrderDesc(String accountId, String workspaceId);
 
     List<ProjectMember> findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullAndProject_ProjectStateOrderByCreatedDateAsc(String accountId, String workspaceId, ProjectStateType projectState);
 
@@ -54,4 +59,60 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, St
     Page<ProjectMember> findAllInProjectsOfWorkspaceOrderedByProjectAndUsername(@Param("workspaceId") String workspaceId,
                                                                        @Param("projectIds") List<String> projectIds,
                                                                        Pageable pageable);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update ProjectMember projectMember
+                set projectMember.order = projectMember.order + 1
+                    where
+                        projectMember.accountId = :accountId and
+                        projectMember.workspaceId = :workspaceId and
+                        (:newOrder <= projectMember.order and projectMember.order < :currentOrder) and
+                        projectMember.passiveId is null
+                """)
+    void updateOrderUpward(@Param("accountId") String accountId,
+                           @Param("workspaceId") String workspaceId,
+                           @Param("currentOrder") int currentOrder,
+                           @Param("newOrder") int newOrder);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update ProjectMember projectMember
+                set projectMember.order = projectMember.order - 1
+                    where
+                        projectMember.accountId = :accountId and
+                        projectMember.workspaceId = :workspaceId and
+                        (projectMember.order > :currentOrder and projectMember.order <= :newOrder) and
+                        projectMember.passiveId is null
+                """)
+    void updateOrderDownward(@Param("accountId") String accountId,
+                             @Param("workspaceId") String workspaceId,
+                             @Param("currentOrder") int currentOrder,
+                             @Param("newOrder") int newOrder);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update ProjectMember projectMember
+                set projectMember.order = :newOrder
+                    where projectMember.projectMemberId = :projectMemberId
+                """)
+    void updateOrder(@Param("projectMemberId") String projectMemberId,
+                     @Param("newOrder") int newOrder);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            update ProjectMember projectMember
+                set projectMember.order = (
+                    select coalesce(max(otherMembership.order), -1) + 1 from ProjectMember otherMembership
+                        where
+                            otherMembership.accountId = projectMember.accountId and
+                            otherMembership.workspaceId = projectMember.workspaceId and
+                            otherMembership.passiveId is null
+                )
+                    where
+                        projectMember.projectId = :projectId and
+                        projectMember.order is null and
+                        projectMember.passiveId is null
+                """)
+    void placeNewMembershipsOfProjectLast(@Param("projectId") String projectId);
 }

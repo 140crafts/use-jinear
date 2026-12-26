@@ -855,6 +855,7 @@ export interface ProjectDto extends BaseDto {
 
 export interface CurrentAccountProjectMembershipDto extends ProjectMemberDto {
     isStarred: boolean;
+    order: number;
 }
 
 export interface ProjectMemberDto extends BaseDto {
@@ -1849,11 +1850,6 @@ export interface ProjectInitializeRequest extends BaseRequest {
     visibility: ProjectVisibilityType;
     joinMethod: ProjectJoinMethodType;
     taskVisibility: ProjectTaskVisibilityType;
-}
-
-export interface ProjectMembershipReorderRequest extends BaseRequest {
-    workspaceId: string;
-    orderedProjectIds: string[];
 }
 
 export interface ProjectNameUpdateRequest extends BaseRequest {
@@ -3255,7 +3251,7 @@ export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MA
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "PROJECT_TASK_INIT" | "PROJECT_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "PROJECT_TASK_INIT" | "PROJECT_WORKFLOW_STATUS" | "PROJECT_MEMBERSHIP_ORDERS_OF_ACCOUNT" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 

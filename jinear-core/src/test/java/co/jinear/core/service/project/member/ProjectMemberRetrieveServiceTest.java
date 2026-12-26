@@ -228,25 +228,14 @@ class ProjectMemberRetrieveServiceTest extends BaseTest {
     }
 
     @Test
-    void should_order_memberships_by_star_then_order_and_put_memberships_without_order_last() {
-        ProjectMember withoutOrder = buildMembership(false, null);
-        ProjectMember second = buildMembership(false, 2);
-        ProjectMember first = buildMembership(false, 1);
-        ProjectMember starredWithoutOrder = buildMembership(true, null);
-        ProjectMember starred = buildMembership(true, 3);
-        when(projectMemberRepository.findAllByAccountIdAndWorkspaceIdAndPassiveIdIsNullAndProject_PassiveIdIsNullOrderByCreatedDateAsc(ACCOUNT_ID, WORKSPACE_ID))
-                .thenReturn(List.of(withoutOrder, second, first, starredWithoutOrder, starred));
+    void should_retrieve_last_order_of_account_in_workspace() {
+        ProjectMember lastMembership = new ProjectMember();
+        lastMembership.setOrder(7);
+        when(projectMemberRepository.findFirstByAccountIdAndWorkspaceIdAndPassiveIdIsNullOrderByOrderDesc(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(Optional.of(lastMembership));
 
-        List<ProjectMember> result = projectMemberRetrieveService.retrieveEntitiesInOrderOfAccount(ACCOUNT_ID, WORKSPACE_ID);
+        Integer result = projectMemberRetrieveService.retrieveLastOrder(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThat(result).containsExactly(starred, starredWithoutOrder, first, second, withoutOrder);
-    }
-
-    private ProjectMember buildMembership(boolean isStarred, Integer order) {
-        ProjectMember projectMember = new ProjectMember();
-        projectMember.setIsStarred(isStarred);
-        projectMember.setOrder(order);
-        return projectMember;
+        assertThat(result).isEqualTo(7);
     }
 
     @Test

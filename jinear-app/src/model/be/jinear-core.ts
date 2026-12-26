@@ -1206,6 +1206,7 @@ export interface ProjectDto extends BaseDto {
 
 export interface CurrentAccountProjectMembershipDto extends ProjectMemberDto {
     isStarred: boolean;
+    order: number;
 }
 
 export interface ProjectMemberDto extends BaseDto {
@@ -2103,11 +2104,6 @@ export interface ProjectNameUpdateRequest extends BaseRequest {
 export interface ProjectIconAndIconColorChangeRequest extends BaseRequest {
     icon?: AppIconEnumType | null;
     iconColor?: string | null;
-}
-
-export interface ProjectMembershipReorderRequest extends BaseRequest {
-    workspaceId: string;
-    orderedProjectIds: string[];
 }
 
 export interface ProjectWorkflowStatusIconAndIconColorChangeRequest extends BaseRequest {

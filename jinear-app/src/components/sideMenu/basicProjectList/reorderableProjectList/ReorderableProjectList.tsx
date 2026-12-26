@@ -1,8 +1,8 @@
 import BasicProjectButton from "@/components/sideMenu/basicProjectList/basicProjectButton/BasicProjectButton";
 import {usePointerDragToReorder} from "@/hooks/usePointerDragToReorder";
 import type {CurrentAccountProjectMembershipDto, WorkspaceDto} from "@/model/be/jinear-core";
-import {useReorderMembershipsMutation} from "@/store/api/projectMemberApi";
-import {retrieveProjectIdsAfterMoveInGroup, sortMembershipsByProjectIds} from "@/util/projectMembershipOrder";
+import {useChangeMembershipOrderMutation} from "@/store/api/projectMemberApi";
+import {changeOrderOfMembership} from "@/util/projectMembershipOrder";
 import cn from "classnames";
 import React, {useState} from "react";
 import styles from "./ReorderableProjectList.module.scss";
@@ -10,22 +10,21 @@ import styles from "./ReorderableProjectList.module.scss";
 interface ReorderableProjectListProps {
     workspace: WorkspaceDto;
     memberships: CurrentAccountProjectMembershipDto[];
-    everyMembershipInOrder: CurrentAccountProjectMembershipDto[];
 }
 
-const ReorderableProjectList: React.FC<ReorderableProjectListProps> = ({workspace, memberships, everyMembershipInOrder}) => {
-    const [reorderMemberships] = useReorderMembershipsMutation();
+const ReorderableProjectList: React.FC<ReorderableProjectListProps> = ({workspace, memberships}) => {
+    const [changeMembershipOrder] = useChangeMembershipOrderMutation();
 
-    // The cache notifies this component one frame after the drop. Without this order, the project jumps back for that frame.
-    const [projectIdsWhileSaving, setProjectIdsWhileSaving] = useState<string[] | null>(null);
-    const shownMemberships = projectIdsWhileSaving ? sortMembershipsByProjectIds(memberships, projectIdsWhileSaving) : memberships;
+    // The cache notifies this component one frame after the drop. Without this list, the project jumps back for that frame.
+    const [membershipsWhileSaving, setMembershipsWhileSaving] = useState<CurrentAccountProjectMembershipDto[] | null>(null);
+    const shownMemberships = membershipsWhileSaving ?? memberships;
 
     const moveProject = async (fromIndex: number, toIndex: number) => {
-        const projectIdsOfGroup = shownMemberships.map((membership) => membership.projectId);
-        const orderedProjectIds = retrieveProjectIdsAfterMoveInGroup(everyMembershipInOrder, projectIdsOfGroup, fromIndex, toIndex);
-        setProjectIdsWhileSaving(orderedProjectIds);
-        await reorderMemberships({workspaceId: workspace.workspaceId, orderedProjectIds});
-        setProjectIdsWhileSaving(null);
+        const {projectId} = shownMemberships[fromIndex];
+        const {order: newOrder} = shownMemberships[toIndex];
+        setMembershipsWhileSaving(changeOrderOfMembership(shownMemberships, projectId, newOrder));
+        await changeMembershipOrder({workspaceId: workspace.workspaceId, projectId, newOrder});
+        setMembershipsWhileSaving(null);
     };
 
     const {liftedIndex, pointerDragPropsOfItemAt, stopScrollOfListWhileItemIsLifted} = usePointerDragToReorder(moveProject);

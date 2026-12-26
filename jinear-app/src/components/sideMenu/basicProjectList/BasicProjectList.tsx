@@ -83,7 +83,7 @@ const BasicProjectList: React.FC<BasicProjectListProps> = ({workspace}) => {
             {!isSearching && starredMemberships.length != 0 && (
                 <div className={styles.projectListContainer}>
                     <MenuGroupTitle label={t("sideMenuStarredProjectsTitle")}/>
-                    <ReorderableProjectList workspace={workspace} memberships={starredMemberships} everyMembershipInOrder={memberships}/>
+                    <ReorderableProjectList workspace={workspace} memberships={starredMemberships}/>
                 </div>
             )}
 
@@ -95,7 +95,7 @@ const BasicProjectList: React.FC<BasicProjectListProps> = ({workspace}) => {
                         onAddButtonClick={openNewProjectModal}
                     />
                     {isLoading && <CircularLoading/>}
-                    <ReorderableProjectList workspace={workspace} memberships={unstarredMemberships} everyMembershipInOrder={memberships}/>
+                    <ReorderableProjectList workspace={workspace} memberships={unstarredMemberships}/>
                     {archivedMemberships.length != 0 && (
                         <div className={styles.archivedListContainer}>
                             <Button heightVariant={ButtonHeight.short} className={styles.menuActionButton} onClick={toggleArchivedVisible}>
