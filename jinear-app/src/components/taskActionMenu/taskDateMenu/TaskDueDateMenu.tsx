@@ -5,15 +5,14 @@ import TaskDateMenu from "./TaskDateMenu";
 
 const TaskDueDateMenu: React.FC<TaskActionMenuProps> = (props) => {
     const {t} = useTranslation();
-    const {task} = props;
 
     return (
         <TaskDateMenu
             {...props}
             label={t("changeTaskDateTitle_due")}
-            date={task.dueDate}
-            hasPreciseDate={task.hasPreciseDueDate ?? false}
-            datesOfTaskWithNewDate={(newDate, newDateIsPrecise) => ({
+            dateOfTask={(task) => task.dueDate}
+            taskHasPreciseDate={(task) => task.hasPreciseDueDate ?? false}
+            datesOfTaskWithNewDate={(task, newDate, newDateIsPrecise) => ({
                 dueDate: newDate,
                 hasPreciseDueDate: newDateIsPrecise,
                 assignedDate: task.assignedDate,

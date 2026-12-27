@@ -6685,6 +6685,34 @@ const translations = {
         en: "Boards",
         tr: "Panolar"
     },
+    taskContextMenuDifferentValues: {
+        en: "Mixed",
+        tr: "Farklı"
+    },
+    taskContextMenuTasksOfDifferentProjects: {
+        en: "The selected tasks are in different projects",
+        tr: "Seçilen görevler farklı projelerde"
+    },
+    taskContextMenuOnlyForOneTask: {
+        en: "Works with one task at a time",
+        tr: "Aynı anda tek bir görevle çalışır"
+    },
+    taskContextMenuTaskCount: {
+        en: "${count} tasks",
+        tr: "${count} görev"
+    },
+    taskSelectionSelectTask: {
+        en: "Select ${title}",
+        tr: "Seç: ${title}"
+    },
+    taskSelectionSelectedCount: {
+        en: "${count} selected",
+        tr: "${count} seçili"
+    },
+    taskSelectionClear: {
+        en: "Clear selection",
+        tr: "Seçimi temizle"
+    },
     taskContextMenuNone: {
         en: "None",
         tr: "Yok"

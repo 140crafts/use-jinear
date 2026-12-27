@@ -13,7 +13,7 @@ import {toPlainAccountProfile} from "../toPlainAccountProfile";
 import {useProjectMemberSearch} from "../useProjectMemberSearch";
 import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
-const TaskCollaboratorsMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
+const TaskCollaboratorsMenu: React.FC<TaskActionMenuProps> = ({tasks: [task], anchor, onClose}) => {
     const {t} = useTranslation();
     const updateTaskOptimistically = useUpdateTaskOptimistically(task);
     const [updateTaskCollaborators] = useUpdateTaskCollaboratorsMutation();

@@ -9,7 +9,7 @@ import {LuPlus} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
 import ReminderMenuRow from "./ReminderMenuRow";
 
-const TaskRemindersMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
+const TaskRemindersMenu: React.FC<TaskActionMenuProps> = ({tasks: [task], anchor, onClose}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const taskReminders = task.taskReminders ?? [];

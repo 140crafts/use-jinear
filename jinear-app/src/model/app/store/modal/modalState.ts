@@ -129,7 +129,7 @@ export interface TaskOverviewModalState extends ModalState {
 }
 
 export interface TaskContextMenuState extends ModalState {
-    task?: TaskDto;
+    tasks?: TaskDto[];
     x?: number;
     y?: number;
 }
@@ -139,7 +139,7 @@ export type TaskActionMenuType =
 
 export interface TaskActionMenuState extends ModalState {
     menuType?: TaskActionMenuType;
-    task?: TaskDto;
+    tasks?: TaskDto[];
     anchor?: DropdownMenuAnchor;
 }
 

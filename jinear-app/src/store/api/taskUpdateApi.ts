@@ -44,7 +44,7 @@ export const taskUpdateApi = api.injectEndpoints({
             ]
         }),
         //
-        updateTaskDates: build.mutation<TaskResponse, { taskId: string; body: TaskDateUpdateRequest }>({
+        updateTaskDates: build.mutation<TaskResponse, { taskId: string; body: TaskDateUpdateRequest; anotherTaskUpdateFollows?: boolean }>({
             query: (req: { taskId: string; body: TaskDateUpdateRequest }) => ({
                 url: `v1/task/update/${req.taskId}/dates`,
                 method: "PUT",
@@ -96,7 +96,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 // Without this a failed move leaves the task sitting on the day it was dropped on.
                 queryFulfilled.catch(() => patches.forEach((patch) => patch.undo()));
             },
-            invalidatesTags: (_result, _err, req) => [
+            invalidatesTags: (_result, _err, {anotherTaskUpdateFollows}) => anotherTaskUpdateFollows ? [] : [
                 {type: "v1/task/from-workspace/{workspaceName}/{taskTag}"},
                 {type: "v1/workspace/activity/filter"},
                 {type: "v1/task/reminder/job/{taskReminderId}/next"},
@@ -108,13 +108,13 @@ export const taskUpdateApi = api.injectEndpoints({
         }),
         //
         //
-        updateTaskAssignee: build.mutation<TaskResponse, { taskId: string; body: TaskAssigneeUpdateRequest }>({
+        updateTaskAssignee: build.mutation<TaskResponse, { taskId: string; body: TaskAssigneeUpdateRequest; anotherTaskUpdateFollows?: boolean }>({
             query: (req: { taskId: string; body: TaskAssigneeUpdateRequest }) => ({
                 url: `v1/task/update/${req.taskId}/assignee`,
                 method: "PUT",
                 body: req.body
             }),
-            invalidatesTags: (_result, _err, req) => [
+            invalidatesTags: (_result, _err, {anotherTaskUpdateFollows}) => anotherTaskUpdateFollows ? [] : [
                 {type: "v1/task/from-workspace/{workspaceName}/{taskTag}"},
                 {type: "v1/workspace/activity/filter"},
                 {type: "v1/task/list/filter"},

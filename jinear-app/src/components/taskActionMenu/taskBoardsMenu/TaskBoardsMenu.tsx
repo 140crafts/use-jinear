@@ -17,7 +17,7 @@ interface BoardOfMenu {
     title: string;
 }
 
-const TaskBoardsMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
+const TaskBoardsMenu: React.FC<TaskActionMenuProps> = ({tasks: [task], anchor, onClose}) => {
     const {t} = useTranslation();
     const [searchInput, setSearchInput] = useState("");
     const [searchedTitle, setSearchedTitle] = useState("");

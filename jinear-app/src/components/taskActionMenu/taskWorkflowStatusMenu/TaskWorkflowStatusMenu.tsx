@@ -4,40 +4,41 @@ import DropdownMenuMessage from "@/components/dropdownMenu/DropdownMenuMessage";
 import DropdownMenuPanel from "@/components/dropdownMenu/DropdownMenuPanel";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import useTranslation from "@/locales/useTranslation";
-import type {ProjectWorkflowStateGroup, ProjectWorkflowStatusDto} from "@/model/be/jinear-core";
+import type {ProjectWorkflowStateGroup, ProjectWorkflowStatusDto, TaskDto} from "@/model/be/jinear-core";
 import {useRetrieveAllFromProjectQuery} from "@/store/api/projectWorkflowStatusApi";
 import {useUpdateTaskWorkflowStatusMutation} from "@/store/api/taskWorkflowStatusApi";
 import React from "react";
 import {LuCheck} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
-import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
+import {useUpdateTasksOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
 const STATE_GROUPS_IN_ORDER: ProjectWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED"];
 const STATE_GROUPS_THAT_REMOVE_REMINDERS: ProjectWorkflowStateGroup[] = ["COMPLETED", "CANCELLED"];
 
-const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
+const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) => {
     const {t} = useTranslation();
-    const updateTaskOptimistically = useUpdateTaskOptimistically(task);
+    const updateTasksOptimistically = useUpdateTasksOptimistically();
     const [updateTaskWorkflowStatus] = useUpdateTaskWorkflowStatusMutation();
-    const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery({projectId: task.projectId});
+    const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery({projectId: tasks[0].projectId});
 
     const groupedWorkflowStatuses = workflowStatusesResponse?.data.groupedProjectWorkflowStatuses;
     const workflowStatuses = STATE_GROUPS_IN_ORDER.flatMap((stateGroup) => groupedWorkflowStatuses?.[stateGroup] ?? []);
 
-    const isCurrent = (workflowStatus: ProjectWorkflowStatusDto) =>
+    const taskHasWorkflowStatus = (task: TaskDto, workflowStatus: ProjectWorkflowStatusDto) =>
         workflowStatus.projectWorkflowStatusId == task.workflowStatus.projectWorkflowStatusId;
+
+    const isCurrent = (workflowStatus: ProjectWorkflowStatusDto) =>
+        tasks.every((task) => taskHasWorkflowStatus(task, workflowStatus));
 
     const removesReminders = (workflowStatus: ProjectWorkflowStatusDto) =>
         !isCurrent(workflowStatus) && STATE_GROUPS_THAT_REMOVE_REMINDERS.includes(workflowStatus.workflowStateGroup);
 
     const changeWorkflowStatus = (workflowStatus: ProjectWorkflowStatusDto) => {
-        if (isCurrent(workflowStatus)) {
-            return;
-        }
         const workflowStatusId = workflowStatus.projectWorkflowStatusId;
-        updateTaskOptimistically(
-            {workflowStatusId, workflowStatus},
-            () => updateTaskWorkflowStatus({taskId: task.taskId, workflowStatusId})
+        updateTasksOptimistically(
+            tasks.filter((task) => !taskHasWorkflowStatus(task, workflowStatus)),
+            () => ({workflowStatusId, workflowStatus}),
+            ({taskId}, anotherTaskUpdateFollows) => updateTaskWorkflowStatus({taskId, workflowStatusId, anotherTaskUpdateFollows})
         );
     };
 

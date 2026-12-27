@@ -25,18 +25,18 @@ const MENUS: Record<TaskActionMenuType, React.FC<TaskActionMenuProps>> = {
 
 const TaskActionMenu: React.FC = () => {
     const dispatch = useAppDispatch();
-    const {visible, menuType, task, anchor} = useTypedSelector(selectTaskActionMenu) ?? {};
+    const {visible, menuType, tasks, anchor} = useTypedSelector(selectTaskActionMenu) ?? {};
 
     const close = useCallback(() => {
         dispatch(closeTaskActionMenu());
     }, [dispatch]);
 
-    if (!visible || !menuType || !task || !anchor) {
+    if (!visible || !menuType || !tasks || !anchor) {
         return null;
     }
 
     const Menu = MENUS[menuType];
-    return <Menu task={task} anchor={anchor} onClose={close}/>;
+    return <Menu tasks={tasks} anchor={anchor} onClose={close}/>;
 };
 
 export default TaskActionMenu;

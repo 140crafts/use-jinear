@@ -2,21 +2,22 @@ import DropdownMenuItem from "@/components/dropdownMenu/DropdownMenuItem";
 import DropdownMenuPanel from "@/components/dropdownMenu/DropdownMenuPanel";
 import DropdownMenuSeparator from "@/components/dropdownMenu/DropdownMenuSeparator";
 import useTranslation from "@/locales/useTranslation";
-import type {TaskDateUpdateRequest} from "@/model/be/jinear-core";
+import type {TaskDateUpdateRequest, TaskDto} from "@/model/be/jinear-core";
 import {useAppDispatch} from "@/store";
 import {useUpdateTaskDatesMutation} from "@/store/api/taskUpdateApi";
-import {popChangeTaskDateModal} from "@/store/slice/modalSlice";
+import {closeDatePickerModal, popChangeTaskDateModal, popDatePickerModal} from "@/store/slice/modalSlice";
 import {format, isAfter, isSameDay, nextMonday, set, startOfToday, startOfTomorrow} from "date-fns";
 import React from "react";
+import toast from "react-hot-toast";
 import {LuCalendar, LuCalendarClock, LuCheck, LuX} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
-import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
+import {useUpdateTasksOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
 interface TaskDateMenuProps extends TaskActionMenuProps {
     label: string;
-    date?: Date | null;
-    hasPreciseDate: boolean;
-    datesOfTaskWithNewDate: (newDate: Date | null, newDateIsPrecise: boolean) => TaskDateUpdateRequest;
+    dateOfTask: (task: TaskDto) => Date | null | undefined;
+    taskHasPreciseDate: (task: TaskDto) => boolean;
+    datesOfTaskWithNewDate: (task: TaskDto, newDate: Date | null, newDateIsPrecise: boolean) => TaskDateUpdateRequest;
 }
 
 const dueDateIsBeforeAssignedDate = ({assignedDate, dueDate, hasPreciseDueDate}: TaskDateUpdateRequest) => {
@@ -27,19 +28,20 @@ const dueDateIsBeforeAssignedDate = ({assignedDate, dueDate, hasPreciseDueDate}:
 };
 
 const TaskDateMenu: React.FC<TaskDateMenuProps> = ({
-                                                       task,
+                                                       tasks,
                                                        anchor,
                                                        onClose,
                                                        label,
-                                                       date,
-                                                       hasPreciseDate,
+                                                       dateOfTask,
+                                                       taskHasPreciseDate,
                                                        datesOfTaskWithNewDate
                                                    }) => {
     const {t, dateFnsLocale} = useTranslation();
     const dispatch = useAppDispatch();
-    const updateTaskOptimistically = useUpdateTaskOptimistically(task);
+    const updateTasksOptimistically = useUpdateTasksOptimistically();
     const [updateTaskDates] = useUpdateTaskDatesMutation();
-    const currentDate = date ? new Date(date) : null;
+    const hasManyTasks = tasks.length > 1;
+    const someTaskHasDate = tasks.some((task) => dateOfTask(task) != null);
 
     const quickChoices = [
         {label: t("changeTaskDateToday"), day: startOfToday()},
@@ -49,27 +51,70 @@ const TaskDateMenu: React.FC<TaskDateMenuProps> = ({
             : [{label: t("taskDateMenuNextMonday"), day: nextMonday(startOfToday())}])
     ];
 
-    const withTimeOfCurrentDate = (day: Date) =>
-        currentDate && hasPreciseDate
-            ? set(day, {hours: currentDate.getHours(), minutes: currentDate.getMinutes()})
-            : day;
+    const taskIsOnDay = (task: TaskDto, day: Date) => {
+        const date = dateOfTask(task);
+        return date != null && isSameDay(new Date(date), day);
+    };
 
-    const changeDates = (body: TaskDateUpdateRequest) => {
-        const changes = {
-            assignedDate: body.assignedDate ?? undefined,
-            dueDate: body.dueDate ?? undefined,
-            hasPreciseAssignedDate: body.hasPreciseAssignedDate ?? false,
-            hasPreciseDueDate: body.hasPreciseDueDate ?? false
-        };
-        updateTaskOptimistically(changes, () => updateTaskDates({taskId: task.taskId, body}));
+    const datesOfTaskMovedToDay = (task: TaskDto, day: Date) => {
+        const date = dateOfTask(task);
+        if (!date || !taskHasPreciseDate(task)) {
+            return datesOfTaskWithNewDate(task, day, false);
+        }
+        const currentDate = new Date(date);
+        const dayWithCurrentTime = set(day, {hours: currentDate.getHours(), minutes: currentDate.getMinutes()});
+        return datesOfTaskWithNewDate(task, dayWithCurrentTime, true);
+    };
+
+    const dayIsNotAllowed = (day: Date) =>
+        tasks.some((task) => dueDateIsBeforeAssignedDate(datesOfTaskMovedToDay(task, day)));
+
+    const changeDates = (tasksToChange: TaskDto[], newDatesOfTask: (task: TaskDto) => TaskDateUpdateRequest) => {
+        updateTasksOptimistically(
+            tasksToChange,
+            (task) => {
+                const newDates = newDatesOfTask(task);
+                return {
+                    assignedDate: newDates.assignedDate ?? undefined,
+                    dueDate: newDates.dueDate ?? undefined,
+                    hasPreciseAssignedDate: newDates.hasPreciseAssignedDate ?? false,
+                    hasPreciseDueDate: newDates.hasPreciseDueDate ?? false
+                };
+            },
+            (task, anotherTaskUpdateFollows) => updateTaskDates({taskId: task.taskId, body: newDatesOfTask(task), anotherTaskUpdateFollows})
+        );
+    };
+
+    const moveTasksToDay = (day: Date) => {
+        changeDates(tasks.filter((task) => !taskIsOnDay(task, day)), (task) => datesOfTaskMovedToDay(task, day));
+    };
+
+    const removeDate = () => {
+        changeDates(tasks.filter((task) => dateOfTask(task) != null), (task) => datesOfTaskWithNewDate(task, null, false));
+    };
+
+    const pickDayForManyTasks = () => {
+        dispatch(popDatePickerModal({
+            visible: true,
+            title: label,
+            onDateChange: (day) => {
+                if (day && dayIsNotAllowed(day)) {
+                    toast(t("changeTaskDateDueDateIsBeforeAssignedDate"));
+                    return;
+                }
+                dispatch(closeDatePickerModal());
+                if (day) {
+                    moveTasksToDay(day);
+                }
+            }
+        }));
     };
 
     return (
         <DropdownMenuPanel label={label} anchor={anchor} onClose={onClose}>
             {quickChoices.map(({label: choiceLabel, day}) => {
-                const isCurrent = currentDate != null && isSameDay(currentDate, day);
-                const newDates = datesOfTaskWithNewDate(withTimeOfCurrentDate(day), hasPreciseDate);
-                const choiceIsNotAllowed = dueDateIsBeforeAssignedDate(newDates);
+                const isCurrent = tasks.every((task) => taskIsOnDay(task, day));
+                const choiceIsNotAllowed = dayIsNotAllowed(day);
                 return (
                     <DropdownMenuItem
                         key={choiceLabel}
@@ -80,21 +125,21 @@ const TaskDateMenu: React.FC<TaskDateMenuProps> = ({
                         disabled={choiceIsNotAllowed}
                         isCurrent={isCurrent}
                         endIcon={isCurrent && <LuCheck/>}
-                        onSelect={() => !isCurrent && changeDates(newDates)}
+                        onSelect={() => moveTasksToDay(day)}
                     />
                 );
             })}
             <DropdownMenuSeparator/>
             <DropdownMenuItem
                 icon={<LuCalendarClock/>}
-                label={t("taskDateMenuChooseDateAndTime")}
-                onSelect={() => dispatch(popChangeTaskDateModal({visible: true, task}))}
+                label={t(hasManyTasks ? "datePickerSelectDate" : "taskDateMenuChooseDateAndTime")}
+                onSelect={() => hasManyTasks ? pickDayForManyTasks() : dispatch(popChangeTaskDateModal({visible: true, task: tasks[0]}))}
             />
-            {currentDate && (
+            {someTaskHasDate && (
                 <DropdownMenuItem
                     icon={<LuX/>}
                     label={t("changeTaskDateDateLabelRemove")}
-                    onSelect={() => changeDates(datesOfTaskWithNewDate(null, false))}
+                    onSelect={removeDate}
                 />
             )}
         </DropdownMenuPanel>

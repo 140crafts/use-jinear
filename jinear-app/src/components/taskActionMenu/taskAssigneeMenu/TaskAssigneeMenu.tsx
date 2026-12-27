@@ -12,23 +12,22 @@ import ProjectMemberPhoto from "../ProjectMemberPhoto";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
 import {toPlainAccountProfile} from "../toPlainAccountProfile";
 import {useProjectMemberSearch} from "../useProjectMemberSearch";
-import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
+import {useUpdateTasksOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
-const TaskAssigneeMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
+const TaskAssigneeMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) => {
     const {t} = useTranslation();
-    const updateTaskOptimistically = useUpdateTaskOptimistically(task);
+    const updateTasksOptimistically = useUpdateTasksOptimistically();
     const [updateTaskAssignee] = useUpdateTaskAssigneeMutation();
-    const {searchedUsername, setSearchedUsername, membersWithSearchedUsername} = useProjectMemberSearch(task.projectId);
-    const currentAssigneeId = task.assignedTo ?? null;
+    const {searchedUsername, setSearchedUsername, membersWithSearchedUsername} = useProjectMemberSearch(tasks[0].projectId);
+
+    const isAssigneeOfEveryTask = (assigneeId: string | null) => tasks.every((task) => (task.assignedTo ?? null) == assigneeId);
 
     const changeAssignee = (newAssignee: ProjectMemberDto | null) => {
         const assigneeId = newAssignee?.accountId ?? null;
-        if (assigneeId == currentAssigneeId) {
-            return;
-        }
-        updateTaskOptimistically(
-            {assignedTo: newAssignee?.accountId, assignedToAccount: newAssignee && toPlainAccountProfile(newAssignee)},
-            () => updateTaskAssignee({taskId: task.taskId, body: {assigneeId}})
+        updateTasksOptimistically(
+            tasks.filter((task) => (task.assignedTo ?? null) != assigneeId),
+            () => ({assignedTo: newAssignee?.accountId, assignedToAccount: newAssignee && toPlainAccountProfile(newAssignee)}),
+            ({taskId}, anotherTaskUpdateFollows) => updateTaskAssignee({taskId, body: {assigneeId}, anotherTaskUpdateFollows})
         );
     };
 
@@ -43,8 +42,8 @@ const TaskAssigneeMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}
                 <DropdownMenuItem
                     icon={<LuCircleSlash/>}
                     label={t("taskDetailAssignToAccount")}
-                    isCurrent={currentAssigneeId == null}
-                    endIcon={currentAssigneeId == null && <LuCheck/>}
+                    isCurrent={isAssigneeOfEveryTask(null)}
+                    endIcon={isAssigneeOfEveryTask(null) && <LuCheck/>}
                     onSelect={() => changeAssignee(null)}
                 />
             )}
@@ -54,8 +53,8 @@ const TaskAssigneeMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}
                     key={member.projectMemberId}
                     icon={<ProjectMemberPhoto member={member}/>}
                     label={member.account.username ?? ""}
-                    isCurrent={member.accountId == currentAssigneeId}
-                    endIcon={member.accountId == currentAssigneeId && <LuCheck/>}
+                    isCurrent={isAssigneeOfEveryTask(member.accountId)}
+                    endIcon={isAssigneeOfEveryTask(member.accountId) && <LuCheck/>}
                     onSelect={() => changeAssignee(member)}
                 />
             ))}

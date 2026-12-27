@@ -9,6 +9,6 @@ export const useOpenTaskActionMenu = (task: TaskDto, menuType: TaskActionMenuTyp
     const dispatch = useAppDispatch();
 
     return (event: React.MouseEvent<HTMLElement>) => {
-        dispatch(popTaskActionMenu({visible: true, menuType, task, anchor: anchorOfTrigger(event.currentTarget)}));
+        dispatch(popTaskActionMenu({visible: true, menuType, tasks: [task], anchor: anchorOfTrigger(event.currentTarget)}));
     };
 };

@@ -2,7 +2,7 @@ import type {DropdownMenuAnchor} from "@/components/dropdownMenu/DropdownMenuPan
 import type {TaskDto} from "@/model/be/jinear-core";
 
 export interface TaskActionMenuProps {
-    task: TaskDto;
+    tasks: TaskDto[];
     anchor: DropdownMenuAnchor;
     onClose: () => void;
 }

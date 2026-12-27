@@ -13,6 +13,14 @@
   background-color: var(--c-primary-shade-0-op05);
 }
 
+.container:hover .selectionCheckbox {
+  opacity: 1;
+}
+
+.selectedRow {
+  background-color: var(--c-primary-shade-1-op05);
+}
+
 .container button {
   position: relative;
   z-index: 1;

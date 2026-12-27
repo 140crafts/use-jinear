@@ -14,43 +14,42 @@ import {popNewTopicModal} from "@/store/slice/modalSlice";
 import React, {useState} from "react";
 import {LuCheck, LuCircleSlash, LuPlus} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
-import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
+import {useUpdateTasksOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 import styles from "./TaskTopicMenu.module.css";
 import {useWorkspaceAndProjectOfTask} from "./useWorkspaceAndProjectOfTask";
 
-const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
+const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
-    const updateTaskOptimistically = useUpdateTaskOptimistically(task);
+    const updateTasksOptimistically = useUpdateTasksOptimistically();
     const [searchInput, setSearchInput] = useState("");
     const [searchedNameOrTag, setSearchedNameOrTag] = useState("");
     const [updateTaskTopic] = useUpdateTaskTopicMutation();
     const [removeTaskTopic] = useRemoveTaskTopicMutation();
-    const {workspace, project} = useWorkspaceAndProjectOfTask(task);
-    const {currentData: topicsResponse} = useSearchProjectTopicsQuery({projectId: task.projectId, nameOrTag: searchedNameOrTag});
+    const {workspace, project} = useWorkspaceAndProjectOfTask(tasks[0]);
+    const {currentData: topicsResponse} = useSearchProjectTopicsQuery({projectId: tasks[0].projectId, nameOrTag: searchedNameOrTag});
     const topics = topicsResponse?.data;
+    const noTaskHasTopic = tasks.every((task) => !task.topicId);
 
     useDebouncedEffect(() => setSearchedNameOrTag(searchInput.trim()), [searchInput], 300);
 
     const changeTopic = (topic: TopicDto) => {
-        if (topic.topicId != task.topicId) {
-            updateTaskOptimistically(
-                {topicId: topic.topicId, topic},
-                () => updateTaskTopic({taskId: task.taskId, topicId: topic.topicId})
-            );
-        }
+        updateTasksOptimistically(
+            tasks.filter((task) => task.topicId != topic.topicId),
+            () => ({topicId: topic.topicId, topic}),
+            ({taskId}, anotherTaskUpdateFollows) => updateTaskTopic({taskId, topicId: topic.topicId, anotherTaskUpdateFollows})
+        );
     };
 
     const removeTopic = () => {
-        if (task.topicId) {
-            updateTaskOptimistically(
-                {topicId: undefined, topic: null},
-                () => removeTaskTopic({taskId: task.taskId})
-            );
-        }
+        updateTasksOptimistically(
+            tasks.filter((task) => task.topicId),
+            () => ({topicId: undefined, topic: null}),
+            ({taskId}, anotherTaskUpdateFollows) => removeTaskTopic({taskId, anotherTaskUpdateFollows})
+        );
     };
 
-    const popNewTopicModalForTask = () => {
+    const popNewTopicModalForTasks = () => {
         dispatch(popNewTopicModal({
             visible: true,
             workspace,
@@ -71,22 +70,25 @@ const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) =
                 <DropdownMenuItem
                     icon={<LuCircleSlash/>}
                     label={t("topicPickerModalNoTopic")}
-                    isCurrent={!task.topicId}
-                    endIcon={!task.topicId && <LuCheck/>}
+                    isCurrent={noTaskHasTopic}
+                    endIcon={noTaskHasTopic && <LuCheck/>}
                     onSelect={removeTopic}
                 />
             )}
             {!topics && <DropdownMenuMessage><CircularLoading size={14}/></DropdownMenuMessage>}
-            {topics?.map((topic) => (
-                <DropdownMenuItem
-                    key={topic.topicId}
-                    icon={<span className={styles.color} style={{backgroundColor: `#${topic.color}`}}/>}
-                    label={topic.name}
-                    isCurrent={topic.topicId == task.topicId}
-                    endIcon={topic.topicId == task.topicId && <LuCheck/>}
-                    onSelect={() => changeTopic(topic)}
-                />
-            ))}
+            {topics?.map((topic) => {
+                const isTopicOfEveryTask = tasks.every((task) => task.topicId == topic.topicId);
+                return (
+                    <DropdownMenuItem
+                        key={topic.topicId}
+                        icon={<span className={styles.color} style={{backgroundColor: `#${topic.color}`}}/>}
+                        label={topic.name}
+                        isCurrent={isTopicOfEveryTask}
+                        endIcon={isTopicOfEveryTask && <LuCheck/>}
+                        onSelect={() => changeTopic(topic)}
+                    />
+                );
+            })}
             {topics?.length == 0 && <DropdownMenuMessage>{t("topicPickerModalEmptyState")}</DropdownMenuMessage>}
             <DropdownMenuSeparator/>
             <DropdownMenuItem
@@ -94,7 +96,7 @@ const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) =
                 label={t("newTaskModalNewTopicButton")}
                 disabled={!workspace || !project}
                 shortcut="pickerNew"
-                onSelect={popNewTopicModalForTask}
+                onSelect={popNewTopicModalForTasks}
             />
         </DropdownMenuPanel>
     );

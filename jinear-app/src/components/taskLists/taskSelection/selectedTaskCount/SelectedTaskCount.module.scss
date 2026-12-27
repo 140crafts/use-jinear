@@ -1,0 +1,21 @@
+@use "../../../../styles/breakpoints.scss" as *;
+
+.container {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 2;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border: 1px solid var(--c-primary-shade-1);
+  border-radius: var(--border-radius);
+  background-color: var(--c-primary);
+}
+
+@media (max-width: $tablet) {
+  .container {
+    bottom: calc(1rem + var(--workspace-side-menu-mobile-navigator-height));
+  }
+}
