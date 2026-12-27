@@ -5,7 +5,7 @@ import DropdownMenuPanel from "@/components/dropdownMenu/DropdownMenuPanel";
 import DropdownMenuSearchInput from "@/components/dropdownMenu/DropdownMenuSearchInput";
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectMemberDto} from "@/model/be/jinear-core";
-import {useUpdateTaskAssigneeMutation} from "@/store/api/taskUpdateApi";
+import {useUpdateAssigneeOfTasksMutation} from "@/store/api/taskBatchUpdateApi";
 import React from "react";
 import {LuCheck, LuCircleSlash} from "react-icons/lu";
 import ProjectMemberPhoto from "../ProjectMemberPhoto";
@@ -17,17 +17,18 @@ import {useUpdateTasksOptimistically} from "@/hooks/useUpdateTaskOptimistically"
 const TaskAssigneeMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) => {
     const {t} = useTranslation();
     const updateTasksOptimistically = useUpdateTasksOptimistically();
-    const [updateTaskAssignee] = useUpdateTaskAssigneeMutation();
+    const [updateAssigneeOfTasks] = useUpdateAssigneeOfTasksMutation();
     const {searchedUsername, setSearchedUsername, membersWithSearchedUsername} = useProjectMemberSearch(tasks[0].projectId);
 
     const isAssigneeOfEveryTask = (assigneeId: string | null) => tasks.every((task) => (task.assignedTo ?? null) == assigneeId);
 
     const changeAssignee = (newAssignee: ProjectMemberDto | null) => {
         const assigneeId = newAssignee?.accountId ?? null;
+        const tasksToChange = tasks.filter((task) => (task.assignedTo ?? null) != assigneeId);
         updateTasksOptimistically(
-            tasks.filter((task) => (task.assignedTo ?? null) != assigneeId),
+            tasksToChange,
             () => ({assignedTo: newAssignee?.accountId, assignedToAccount: newAssignee && toPlainAccountProfile(newAssignee)}),
-            ({taskId}, anotherTaskUpdateFollows) => updateTaskAssignee({taskId, body: {assigneeId}, anotherTaskUpdateFollows})
+            () => updateAssigneeOfTasks({workspaceId: tasks[0].workspaceId, taskIds: tasksToChange.map(({taskId}) => taskId), assigneeId})
         );
     };
 

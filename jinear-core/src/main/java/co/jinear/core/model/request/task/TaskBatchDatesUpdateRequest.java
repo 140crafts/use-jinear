@@ -21,6 +21,6 @@ public class TaskBatchDatesUpdateRequest extends BaseRequest {
     private String workspaceId;
 
     @NotEmpty
-    @Size(max = 100)
+    @Size(max = 250)
     private List<@Valid @NotNull TaskIdWithDatesUpdateRequest> datesOfTasks;
 }

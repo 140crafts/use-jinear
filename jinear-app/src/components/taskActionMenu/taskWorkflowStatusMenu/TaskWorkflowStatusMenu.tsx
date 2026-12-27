@@ -6,7 +6,7 @@ import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIc
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectWorkflowStateGroup, ProjectWorkflowStatusDto, TaskDto} from "@/model/be/jinear-core";
 import {useRetrieveAllFromProjectQuery} from "@/store/api/projectWorkflowStatusApi";
-import {useUpdateTaskWorkflowStatusMutation} from "@/store/api/taskWorkflowStatusApi";
+import {useUpdateWorkflowStatusOfTasksMutation} from "@/store/api/taskBatchUpdateApi";
 import React from "react";
 import {LuCheck} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
@@ -18,7 +18,7 @@ const STATE_GROUPS_THAT_REMOVE_REMINDERS: ProjectWorkflowStateGroup[] = ["COMPLE
 const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) => {
     const {t} = useTranslation();
     const updateTasksOptimistically = useUpdateTasksOptimistically();
-    const [updateTaskWorkflowStatus] = useUpdateTaskWorkflowStatusMutation();
+    const [updateWorkflowStatusOfTasks] = useUpdateWorkflowStatusOfTasksMutation();
     const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery({projectId: tasks[0].projectId});
 
     const groupedWorkflowStatuses = workflowStatusesResponse?.data.groupedProjectWorkflowStatuses;
@@ -35,10 +35,11 @@ const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, o
 
     const changeWorkflowStatus = (workflowStatus: ProjectWorkflowStatusDto) => {
         const workflowStatusId = workflowStatus.projectWorkflowStatusId;
+        const tasksToChange = tasks.filter((task) => !taskHasWorkflowStatus(task, workflowStatus));
         updateTasksOptimistically(
-            tasks.filter((task) => !taskHasWorkflowStatus(task, workflowStatus)),
+            tasksToChange,
             () => ({workflowStatusId, workflowStatus}),
-            ({taskId}, anotherTaskUpdateFollows) => updateTaskWorkflowStatus({taskId, workflowStatusId, anotherTaskUpdateFollows})
+            () => updateWorkflowStatusOfTasks({workspaceId: tasks[0].workspaceId, taskIds: tasksToChange.map(({taskId}) => taskId), workflowStatusId})
         );
     };
 

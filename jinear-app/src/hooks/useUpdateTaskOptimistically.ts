@@ -16,27 +16,26 @@ export const useUpdateTasksOptimistically = () => {
     return async (
         tasks: TaskDto[],
         changesOfTask: (task: TaskDto) => Partial<TaskDto>,
-        sendUpdateRequestOfTask: (task: TaskDto, anotherTaskUpdateFollows: boolean) => Promise<UpdateResult>
+        sendUpdateRequest: () => Promise<UpdateResult>
     ) => {
+        if (tasks.length == 0) {
+            return true;
+        }
         const updates = tasks.map((task) => ({task, unsavedTaskChanges: {taskId: task.taskId, changes: changesOfTask(task)}}));
         updates.forEach(({unsavedTaskChanges}) => {
             addUnsavedTaskChanges(unsavedTaskChanges);
             dispatch(patchTaskInCachedResponses(unsavedTaskChanges.taskId, unsavedTaskChanges.changes));
         });
 
-        let allUpdatesAreSaved = true;
-        // One request at a time: the server locks a topic during an update and rejects a second one for the same topic.
-        for (const [index, {task, unsavedTaskChanges}] of updates.entries()) {
-            const anotherTaskUpdateFollows = index != updates.length - 1;
-            const {error} = await sendUpdateRequestOfTask(task, anotherTaskUpdateFollows);
-            removeUnsavedTaskChanges(unsavedTaskChanges);
-            if (error) {
-                allUpdatesAreSaved = false;
+        const {error} = await sendUpdateRequest();
+        updates.forEach(({unsavedTaskChanges}) => removeUnsavedTaskChanges(unsavedTaskChanges));
+        if (error) {
+            updates.forEach(({task, unsavedTaskChanges}) => {
                 const previousValues = valuesOfChangedFields(withUnsavedTaskChanges(task), unsavedTaskChanges.changes);
                 dispatch(patchTaskInCachedResponses(task.taskId, previousValues));
-            }
+            });
         }
-        return allUpdatesAreSaved;
+        return !error;
     };
 };
 

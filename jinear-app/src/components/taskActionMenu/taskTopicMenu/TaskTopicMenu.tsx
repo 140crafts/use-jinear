@@ -8,7 +8,7 @@ import {useDebouncedEffect} from "@/hooks/useDebouncedEffect";
 import useTranslation from "@/locales/useTranslation";
 import type {TopicDto} from "@/model/be/jinear-core";
 import {useAppDispatch} from "@/store";
-import {useRemoveTaskTopicMutation, useUpdateTaskTopicMutation} from "@/store/api/taskTopicApi";
+import {useUpdateTopicOfTasksMutation} from "@/store/api/taskBatchUpdateApi";
 import {useSearchProjectTopicsQuery} from "@/store/api/topicListingApi";
 import {popNewTopicModal} from "@/store/slice/modalSlice";
 import React, {useState} from "react";
@@ -24,8 +24,7 @@ const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) 
     const updateTasksOptimistically = useUpdateTasksOptimistically();
     const [searchInput, setSearchInput] = useState("");
     const [searchedNameOrTag, setSearchedNameOrTag] = useState("");
-    const [updateTaskTopic] = useUpdateTaskTopicMutation();
-    const [removeTaskTopic] = useRemoveTaskTopicMutation();
+    const [updateTopicOfTasks] = useUpdateTopicOfTasksMutation();
     const {workspace, project} = useWorkspaceAndProjectOfTask(tasks[0]);
     const {currentData: topicsResponse} = useSearchProjectTopicsQuery({projectId: tasks[0].projectId, nameOrTag: searchedNameOrTag});
     const topics = topicsResponse?.data;
@@ -33,19 +32,13 @@ const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) 
 
     useDebouncedEffect(() => setSearchedNameOrTag(searchInput.trim()), [searchInput], 300);
 
-    const changeTopic = (topic: TopicDto) => {
+    const changeTopic = (newTopic: TopicDto | null) => {
+        const topicId = newTopic?.topicId ?? null;
+        const tasksToChange = tasks.filter((task) => (task.topicId ?? null) != topicId);
         updateTasksOptimistically(
-            tasks.filter((task) => task.topicId != topic.topicId),
-            () => ({topicId: topic.topicId, topic}),
-            ({taskId}, anotherTaskUpdateFollows) => updateTaskTopic({taskId, topicId: topic.topicId, anotherTaskUpdateFollows})
-        );
-    };
-
-    const removeTopic = () => {
-        updateTasksOptimistically(
-            tasks.filter((task) => task.topicId),
-            () => ({topicId: undefined, topic: null}),
-            ({taskId}, anotherTaskUpdateFollows) => removeTaskTopic({taskId, anotherTaskUpdateFollows})
+            tasksToChange,
+            () => ({topicId: newTopic?.topicId, topic: newTopic}),
+            () => updateTopicOfTasks({workspaceId: tasks[0].workspaceId, taskIds: tasksToChange.map(({taskId}) => taskId), topicId})
         );
     };
 
@@ -72,7 +65,7 @@ const TaskTopicMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) 
                     label={t("topicPickerModalNoTopic")}
                     isCurrent={noTaskHasTopic}
                     endIcon={noTaskHasTopic && <LuCheck/>}
-                    onSelect={removeTopic}
+                    onSelect={() => changeTopic(null)}
                 />
             )}
             {!topics && <DropdownMenuMessage><CircularLoading size={14}/></DropdownMenuMessage>}

@@ -3,12 +3,12 @@ import {api} from "./api";
 
 export const taskWorkflowStatusApi = api.injectEndpoints({
     endpoints: (build) => ({
-        updateTaskWorkflowStatus: build.mutation<TaskResponse, { taskId: string; workflowStatusId: string; anotherTaskUpdateFollows?: boolean }>({
+        updateTaskWorkflowStatus: build.mutation<TaskResponse, { taskId: string; workflowStatusId: string }>({
             query: (body: { taskId: string; workflowStatusId: string }) => ({
                 url: `v1/task/workflow-status/${body.taskId}/${body.workflowStatusId}`,
                 method: "PUT",
             }),
-            invalidatesTags: (_result, _err, {anotherTaskUpdateFollows}) => anotherTaskUpdateFollows ? [] : [
+            invalidatesTags: (_result, _err, _req) => [
                 "v1/task/from-workspace/{workspaceName}/{taskTag}",
                 "v1/task/list/filter",
                 "v1/workspace/search",

@@ -20,7 +20,7 @@ public class TaskBatchTopicUpdateRequest extends BaseRequest {
     private String workspaceId;
 
     @NotEmpty
-    @Size(max = 100)
+    @Size(max = 250)
     private List<@NotBlank String> taskIds;
 
     @Nullable

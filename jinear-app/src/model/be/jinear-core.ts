@@ -1885,6 +1885,29 @@ export interface TaskAssigneeUpdateRequest extends BaseRequest {
     assigneeId?: string | null;
 }
 
+export interface TaskBatchAssigneeUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    taskIds: string[];
+    assigneeId?: string | null;
+}
+
+export interface TaskBatchDatesUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    datesOfTasks: TaskIdWithDatesUpdateRequest[];
+}
+
+export interface TaskBatchTopicUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    taskIds: string[];
+    topicId?: string | null;
+}
+
+export interface TaskBatchWorkflowStatusUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    taskIds: string[];
+    workflowStatusId: string;
+}
+
 export interface TaskBoardEntryFilterRequest extends BaseRequest {
     topicIds?: string[] | null;
     ownerIds?: string[] | null;
@@ -1938,6 +1961,10 @@ export interface TaskDateUpdateRequest extends BaseRequest {
     dueDate?: Date | null;
     hasPreciseAssignedDate?: boolean | null;
     hasPreciseDueDate?: boolean | null;
+}
+
+export interface TaskIdWithDatesUpdateRequest extends TaskDateUpdateRequest {
+    taskId: string;
 }
 
 export interface TaskFilterRequest extends BaseRequest {

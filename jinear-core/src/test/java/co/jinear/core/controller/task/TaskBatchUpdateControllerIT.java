@@ -181,7 +181,7 @@ class TaskBatchUpdateControllerIT extends BaseIT {
     void should_refuse_empty_and_too_long_task_lists() {
         TaskBatchAssigneeUpdateRequest requestWithoutTasks = buildAssigneeRequest(MEMBER_ACCOUNT_ID);
         TaskBatchAssigneeUpdateRequest requestWithTooManyTasks = buildAssigneeRequest(MEMBER_ACCOUNT_ID);
-        requestWithTooManyTasks.setTaskIds(Collections.nCopies(101, SUBTASK_ID));
+        requestWithTooManyTasks.setTaskIds(Collections.nCopies(251, SUBTASK_ID));
 
         EntityExchangeResult<BaseResponse> resultWithoutTasks = put(ASSIGNEE_URL, MEMBER_ACCOUNT_ID, requestWithoutTasks);
         EntityExchangeResult<BaseResponse> resultWithTooManyTasks = put(ASSIGNEE_URL, MEMBER_ACCOUNT_ID, requestWithTooManyTasks);

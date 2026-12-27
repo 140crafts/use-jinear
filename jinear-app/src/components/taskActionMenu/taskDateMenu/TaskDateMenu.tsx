@@ -4,7 +4,7 @@ import DropdownMenuSeparator from "@/components/dropdownMenu/DropdownMenuSeparat
 import useTranslation from "@/locales/useTranslation";
 import type {TaskDateUpdateRequest, TaskDto} from "@/model/be/jinear-core";
 import {useAppDispatch} from "@/store";
-import {useUpdateTaskDatesMutation} from "@/store/api/taskUpdateApi";
+import {useUpdateDatesOfTasksMutation} from "@/store/api/taskBatchUpdateApi";
 import {closeDatePickerModal, popChangeTaskDateModal, popDatePickerModal} from "@/store/slice/modalSlice";
 import {format, isAfter, isSameDay, nextMonday, set, startOfToday, startOfTomorrow} from "date-fns";
 import React from "react";
@@ -39,7 +39,7 @@ const TaskDateMenu: React.FC<TaskDateMenuProps> = ({
     const {t, dateFnsLocale} = useTranslation();
     const dispatch = useAppDispatch();
     const updateTasksOptimistically = useUpdateTasksOptimistically();
-    const [updateTaskDates] = useUpdateTaskDatesMutation();
+    const [updateDatesOfTasks] = useUpdateDatesOfTasksMutation();
     const hasManyTasks = tasks.length > 1;
     const someTaskHasDate = tasks.some((task) => dateOfTask(task) != null);
 
@@ -81,7 +81,10 @@ const TaskDateMenu: React.FC<TaskDateMenuProps> = ({
                     hasPreciseDueDate: newDates.hasPreciseDueDate ?? false
                 };
             },
-            (task, anotherTaskUpdateFollows) => updateTaskDates({taskId: task.taskId, body: newDatesOfTask(task), anotherTaskUpdateFollows})
+            () => updateDatesOfTasks({
+                workspaceId: tasks[0].workspaceId,
+                datesOfTasks: tasksToChange.map((task) => ({taskId: task.taskId, ...newDatesOfTask(task)}))
+            })
         );
     };
 
