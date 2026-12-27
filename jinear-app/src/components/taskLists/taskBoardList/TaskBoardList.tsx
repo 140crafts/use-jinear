@@ -20,7 +20,7 @@ const TaskBoardList: React.FC<TaskBoardListProps> = ({project, workspace}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const [page, setPage] = useState<number>(0);
-    const {filter, viewType, changeFilter, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project.projectId);
+    const {filter, viewType, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project.projectId);
 
     const {
         currentData: currentBoardsResponse,
@@ -62,10 +62,9 @@ const TaskBoardList: React.FC<TaskBoardListProps> = ({project, workspace}) => {
             {!projectHasNoBoards &&
                 <TaskBoardListToolbar
                     project={project}
+                    workspace={workspace}
                     viewType={viewType}
                     onViewTypeChange={changeViewType}
-                    filter={filter}
-                    onFilterChange={changeFilter}
                     onNewBoardClick={popNewTaskBoard}
                 />}
             <PaginatedList

@@ -2,8 +2,8 @@ import type {TaskBoardDto, ProjectDto, WorkspaceDto} from "@/be/jinear-core";
 import {useFilterFromTaskBoardQuery} from "@/api/taskBoardEntryApi";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import {
-    isTaskBoardQuickFilterEmpty,
-    type TaskBoardQuickFilter,
+    isTaskBoardFilterEmpty,
+    type TaskBoardFilter,
     type TaskBoardViewType
 } from "@/components/taskLists/taskBoardList/useTaskBoardDisplayState";
 import {popNewTaskModal} from "@/slice/modalSlice";
@@ -20,7 +20,7 @@ interface TaskBoardProps {
     project: ProjectDto;
     workspace: WorkspaceDto;
     viewType: TaskBoardViewType;
-    filter: TaskBoardQuickFilter;
+    filter: TaskBoardFilter;
     page: number;
     onPageChange: (nextPage?: number) => void;
 }
@@ -58,7 +58,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, project, workspace, vie
                 </div>}
             {boardHasNoMatchingTasks &&
                 <TaskBoardEmptyState
-                    filterIsEmpty={isTaskBoardQuickFilterEmpty(filter)}
+                    filterIsEmpty={isTaskBoardFilterEmpty(filter)}
                     onCreateTaskClick={boardIsOpen ? openNewTaskModal : undefined}
                 />}
             {boardHasMatchingTasks && viewType == "list" &&

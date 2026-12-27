@@ -2619,10 +2619,6 @@ const translations = {
         en: "Backlogged Tasks",
         tr: "Geri Plandaki Görevler"
     },
-    quickFilterBarAll: {
-        en: "All",
-        tr: "Tümü"
-    },
     quickFilterBarThisWeek: {
         en: "This Week",
         tr: "Bu Hafta"

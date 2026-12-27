@@ -2,11 +2,7 @@ import type {TaskFilterRequest, ProjectDto, WorkspaceDto} from "@/model/be/jinea
 
 import Logger from "@/util/logger";
 import React from "react";
-import styles from "./TaskListFilterBar.module.scss";
-import TaskListFilterBarContext from "./context/TaskListFilterBarContext";
-import QuickFilterBar from "./quickFilterBar/QuickFilterBar";
-import SelectedTaskListFilters from "./selectedTaskListFilters/SelectedTaskListFilters";
-import TaskListFilterMenu from "./taskListFilterMenu/TaskListFilterMenu";
+import FilterRows from "./filterRows/FilterRows";
 import TaskListTitleAndViewType, {
     type TaskDisplayFormat
 } from "@/components/taskLists/taskListTitleAndViewType/TaskListTitleAndViewType.tsx";
@@ -28,7 +24,7 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
                                                                  project,
                                                                  displayFormat,
                                                                  listsTasksOfMultipleProjects = false,
-                                                                 activeProjectsOfAccount = []
+                                                                 activeProjectsOfAccount
                                                              }) => {
     const setQueryState = useSetQueryState();
 
@@ -38,24 +34,19 @@ const TaskListFilterBar: React.FC<TaskListFilterBarProps> = ({
         }
     };
     return (
-        <TaskListFilterBarContext.Provider value={{project, workspace, listsTasksOfMultipleProjects}}>
-            <div className={styles.container}>
-                <div className={styles.containerRow}>
-                    <div className={styles.filterMenuAndQuickFilters}>
-                        <TaskListFilterMenu workspace={workspace} activeProjectsOfAccount={activeProjectsOfAccount}/>
-                        <QuickFilterBar/>
-                    </div>
-                    {!listsTasksOfMultipleProjects && project && (
-                        <TaskListTitleAndViewType
-                            projectUsername={project.username}
-                            taskDisplayFormat={displayFormat}
-                            onTaskDisplayFormatChange={onTaskDisplayFormatChange}
-                        />
-                    )}
-                </div>
-                <SelectedTaskListFilters workspace={workspace} activeProjectsOfAccount={activeProjectsOfAccount}/>
-            </div>
-        </TaskListFilterBarContext.Provider>
+        <FilterRows
+            workspace={workspace}
+            project={project}
+            listsTasksOfMultipleProjects={listsTasksOfMultipleProjects}
+            activeProjectsOfAccount={activeProjectsOfAccount}
+            buttonsOnRight={!listsTasksOfMultipleProjects && project && (
+                <TaskListTitleAndViewType
+                    projectUsername={project.username}
+                    taskDisplayFormat={displayFormat}
+                    onTaskDisplayFormatChange={onTaskDisplayFormatChange}
+                />
+            )}
+        />
     );
 };
 

@@ -26,7 +26,7 @@ const TaskBoardDetailScreen: React.FC<TaskBoardDetailScreenProps> = ({}) => {
         skip: workspace == null
     });
     const project = projectsResponse?.data.find((projectDto) => projectDto.username == projectUsername);
-    const {filter, viewType, changeFilter, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project?.projectId);
+    const {filter, viewType, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project?.projectId);
 
     const {
         currentData: taskBoardResponse,
@@ -44,10 +44,9 @@ const TaskBoardDetailScreen: React.FC<TaskBoardDetailScreenProps> = ({}) => {
                 <>
                     <TaskBoardListToolbar
                         project={project}
+                        workspace={workspace}
                         viewType={viewType}
                         onViewTypeChange={changeViewType}
-                        filter={filter}
-                        onFilterChange={changeFilter}
                     />
                     <TaskBoard
                         taskBoard={taskBoardResponse.data}
