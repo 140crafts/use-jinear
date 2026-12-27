@@ -2,7 +2,7 @@ import {useToggle} from "@/hooks/useToggle";
 import type {TaskDto} from "@/model/be/jinear-core";
 import {hasWorkspaceFilePermissions} from "@/util/permissionHelper";
 import useTranslation from "@/locales/useTranslation";
-import React, {useMemo} from "react";
+import React, {useMemo, useRef} from "react";
 import LastTaskActivitiesList from "../lastActivitiesScreen/lastTaskActivitiesList/LastTaskActivitiesList";
 import styles from "./TaskDetail.module.scss";
 import TaskDetailContext from "./context/TaskDetailContext";
@@ -21,6 +21,8 @@ import {pushDataToUploadStatusModalQueue} from "@/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import {useNotifyUploadCompletedMutation, useRetrieveTaskMediaUploadUrlMutation} from "@/api/taskMediaApi";
 import TaskBreadcrumb from "@/components/taskDetail/taskBreadcrumb/TaskBreadcrumb.tsx";
+import TaskDetailSection from "./taskDetailSection/TaskDetailSection";
+import TaskSectionNavigator from "./taskSectionNavigator/TaskSectionNavigator";
 
 interface TaskDetailProps {
     task: TaskDto;
@@ -37,6 +39,8 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
                                                }) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
+    const taskLayoutRef = useRef<HTMLDivElement>(null);
+    const sectionsContainerRef = useRef<HTMLDivElement>(null);
     const [showSubTaskListEvenIfNoSubtasks, toggleShowSubTaskListEvenIfNoSubtasks] = useToggle(false);
     const context = useMemo(() => ({
         task,
@@ -89,7 +93,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
                 overlayText={t("materialDropToUploadText")}
                 containerClassName={styles.dropZone}
             >
-                <div className={styles.taskLayout}>
+                <div ref={taskLayoutRef} className={styles.taskLayout}>
                     <TaskBreadcrumb
                         withGoToTaskButton={withGoToTaskButton}
                         onGoToTaskButtonClick={onGoToTaskButtonClick}
@@ -97,21 +101,36 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
                     <TaskHasUpdatesInfo/>
                     <TaskBody className={styles.taskBody}/>
                     <TaskActionBar className={styles.taskInfo}/>
-                    <div className={styles.sections}>
-                        <TaskCustomFieldsSection/>
-                        <TaskSubtaskList/>
-                        <TaskChecklistContainer/>
-                        {filePermissionsExists && (
-                            <TaskMediaList handleAttachmentUpload={handleAttachmentUpload}/>
-                        )}
-                        <TaskLinkingNoteList/>
-                        <TaskComments/>
-                        <LastTaskActivitiesList
-                            workspaceId={task.workspaceId}
-                            taskId={task.taskId}
-                            listTitle={t("taskActivityListTitle")}
-                            listTitleComponent={<TaskSectionHeader title={t("taskActivityListTitle")}/>}
-                        />
+                    <TaskSectionNavigator taskLayoutRef={taskLayoutRef} sectionsContainerRef={sectionsContainerRef}/>
+                    <div ref={sectionsContainerRef} className={styles.sections}>
+                        <TaskDetailSection name="fields" label={t("taskCustomFieldsSectionTitle")}>
+                            <TaskCustomFieldsSection/>
+                        </TaskDetailSection>
+                        <TaskDetailSection name="subtasks" label={t("taskSubtaskList")}>
+                            <TaskSubtaskList/>
+                        </TaskDetailSection>
+                        <TaskDetailSection name="checklists" label={t("taskSectionNavigatorChecklists")}>
+                            <TaskChecklistContainer/>
+                        </TaskDetailSection>
+                        <TaskDetailSection name="attachments" label={t("taskDetailMediaTitle")}>
+                            {filePermissionsExists && (
+                                <TaskMediaList handleAttachmentUpload={handleAttachmentUpload}/>
+                            )}
+                        </TaskDetailSection>
+                        <TaskDetailSection name="notes" label={t("taskSectionNavigatorNotes")}>
+                            <TaskLinkingNoteList/>
+                        </TaskDetailSection>
+                        <TaskDetailSection name="comments" label={t("taskCommentsTitle")}>
+                            <TaskComments/>
+                        </TaskDetailSection>
+                        <TaskDetailSection name="activity" label={t("taskActivityListTitle")}>
+                            <LastTaskActivitiesList
+                                workspaceId={task.workspaceId}
+                                taskId={task.taskId}
+                                listTitle={t("taskActivityListTitle")}
+                                listTitleComponent={<TaskSectionHeader title={t("taskActivityListTitle")}/>}
+                            />
+                        </TaskDetailSection>
                     </div>
                 </div>
             </DropZone>

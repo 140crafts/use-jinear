@@ -1,6 +1,6 @@
 .container {
   position: sticky;
-  top: 3.5rem;
+  top: calc(var(--task-detail-sticky-top, var(--workspace-header-height)) + var(--task-section-navigator-height) + 0.5rem);
   z-index: 9;
   display: flex;
   flex-direction: column;
