@@ -17,9 +17,9 @@ import {
     closeTaskContextMenu,
     popChangeTaskAssigneeModal,
     popChangeTaskDateModal,
-    popChangeTaskWorkflowStatusModal,
     popTaskOverviewModal,
     popTaskTaskBoardAssignModal,
+    popTaskWorkflowStatusMenu,
     selectTaskContextMenu
 } from "@/store/slice/modalSlice";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
@@ -103,6 +103,11 @@ const TaskContextMenu: React.FC = () => {
         }));
     };
 
+    const openWorkflowStatusMenu = () => {
+        const {x = 0, y = 0} = menu ?? {};
+        dispatch(popTaskWorkflowStatusMenu({visible: true, task, anchor: {topOfMenuBelow: y, bottomOfMenuAbove: y, left: x}}));
+    };
+
     const copyLink = () => {
         copyTextToClipboard(`${HOST}${taskPath}`);
         toast(t("newTaskCreatedToastCopiedToClipboard"));
@@ -133,7 +138,7 @@ const TaskContextMenu: React.FC = () => {
                 label: "taskContextMenuStatus",
                 icon: <WorkflowStatusIcon workflowStatus={task.workflowStatus} className={styles.icon} size={MENU_ICON_SIZE}/>,
                 value: task.workflowStatus?.name,
-                onSelect: () => dispatch(popChangeTaskWorkflowStatusModal({visible: true, task}))
+                onSelect: openWorkflowStatusMenu
             },
             {
                 shortcut: "taskMenuTopic",

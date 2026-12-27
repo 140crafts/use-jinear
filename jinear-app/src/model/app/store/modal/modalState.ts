@@ -1,3 +1,4 @@
+import type {DropdownMenuAnchor} from "@/components/dropdownMenu/DropdownMenuPanel";
 import type {
     AccountDto,
     AppIconEnumType,
@@ -47,10 +48,6 @@ export interface NewTopicModalState extends ModalState {
     workspace?: WorkspaceDto;
     project?: ProjectDto;
     initialName?: string;
-}
-
-export interface ChangeTaskWorkflowStatusModalState extends ModalState {
-    task?: TaskDto;
 }
 
 export interface ChangeTaskDateModalState extends ModalState {
@@ -142,6 +139,11 @@ export interface TaskContextMenuState extends ModalState {
     task?: TaskDto;
     x?: number;
     y?: number;
+}
+
+export interface TaskWorkflowStatusMenuState extends ModalState {
+    task?: TaskDto;
+    anchor?: DropdownMenuAnchor;
 }
 
 export interface NewTaskModalState extends ModalState {

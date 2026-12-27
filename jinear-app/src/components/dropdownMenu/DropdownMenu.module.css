@@ -1,4 +1,5 @@
 .container {
+  --dropdown-menu-width: 16rem;
   position: fixed;
   inset: 0;
   z-index: 1005;
@@ -14,7 +15,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  width: 16rem;
+  width: var(--dropdown-menu-width);
   max-width: calc(100vw - 2rem);
   padding: 0.25rem;
   overflow-y: auto;

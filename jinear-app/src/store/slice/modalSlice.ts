@@ -15,7 +15,6 @@ import type {
     CalendarShareEventsModalState,
     ChangeTaskAssigneeModalState,
     ChangeTaskDateModalState,
-    ChangeTaskWorkflowStatusModalState,
     ChannelListModalState,
     ChannelSettingsModalState,
     ConversationSettingsModalState,
@@ -49,6 +48,7 @@ import type {
     TaskOverviewModalState,
     TaskContextMenuState,
     TaskTaskBoardAssignModalState,
+    TaskWorkflowStatusMenuState,
     ProjectMemberPickerModalState,
     ProjectPickerModalState,
     ProjectPickerModalV2State,
@@ -86,9 +86,6 @@ const initialState = {
         visible: false
     },
     newTopicModal: {
-        visible: false
-    },
-    changeTaskWorkflowStatusModal: {
         visible: false
     },
     changeTaskDateModal: {
@@ -141,6 +138,9 @@ const initialState = {
         visible: false
     },
     taskContextMenu: {
+        visible: false
+    },
+    taskWorkflowStatusMenu: {
         visible: false
     },
     projectPickerModal: {
@@ -304,7 +304,6 @@ const initialState = {
     notFoundModal: null | NotFoundModalState;
     newTaskModal: null | NewTaskModalState;
     newTopicModal: null | NewTopicModalState;
-    changeTaskWorkflowStatusModal: null | ChangeTaskWorkflowStatusModalState;
     changeTaskDateModal: null | ChangeTaskDateModalState;
     changeTaskAssigneeModal: null | ChangeTaskAssigneeModalState;
     newWorkspaceModal: null | ModalState;
@@ -321,6 +320,7 @@ const initialState = {
     notificationPermissionModal: null | NotificationPermissionModalState;
     taskOverviewModal: null | TaskOverviewModalState;
     taskContextMenu: null | TaskContextMenuState;
+    taskWorkflowStatusMenu: null | TaskWorkflowStatusMenuState;
     projectPickerModal: null | ProjectPickerModalState;
     workspacePickerModal: null | WorkspacePickerModalState;
     newTaskBoardModal: null | NewTaskBoardModalState;
@@ -410,15 +410,6 @@ const slice = createSlice({
         },
         closeNewTopicModal: (state, action: PayloadAction<void>) => {
             state.newTopicModal = {visible: false};
-        },
-        popChangeTaskWorkflowStatusModal: (state, action: PayloadAction<ChangeTaskWorkflowStatusModalState>) => {
-            state.changeTaskWorkflowStatusModal = {
-                visible: true,
-                task: action.payload.task
-            };
-        },
-        closeChangeTaskWorkflowStatusModal: (state, action: PayloadAction<void>) => {
-            state.changeTaskWorkflowStatusModal = {visible: false};
         },
 
 
@@ -530,6 +521,13 @@ const slice = createSlice({
         },
         closeTaskContextMenu: (state, action: PayloadAction<void>) => {
             state.taskContextMenu = initialState.taskContextMenu;
+        },
+
+        popTaskWorkflowStatusMenu: (state, action: PayloadAction<TaskWorkflowStatusMenuState>) => {
+            state.taskWorkflowStatusMenu = {...action.payload, visible: true};
+        },
+        closeTaskWorkflowStatusMenu: (state, action: PayloadAction<void>) => {
+            state.taskWorkflowStatusMenu = initialState.taskWorkflowStatusMenu;
         },
 
         popProjectPickerModal: (state, action: PayloadAction<ProjectPickerModalState>) => {
@@ -946,8 +944,6 @@ export const {
     closeNewTaskModal,
     popNewTopicModal,
     closeNewTopicModal,
-    popChangeTaskWorkflowStatusModal,
-    closeChangeTaskWorkflowStatusModal,
     popChangeTaskDateModal,
     closeChangeTaskDateModal,
     popChangeTaskAssigneeModal,
@@ -980,6 +976,8 @@ export const {
     closeTaskOverviewModal,
     popTaskContextMenu,
     closeTaskContextMenu,
+    popTaskWorkflowStatusMenu,
+    closeTaskWorkflowStatusMenu,
     popProjectPickerModal,
     closeProjectPickerModal,
     popWorkspacePickerModal,
@@ -1137,9 +1135,6 @@ export const selectNewTopicModalWorkspace = (state: RootState) => state.modal.ne
 export const selectNewTopicModalProject = (state: RootState) => state.modal.newTopicModal?.project;
 export const selectNewTopicModalInitialName = (state: RootState) => state.modal.newTopicModal?.initialName;
 
-export const selectChangeTaskWorkflowStatusModalVisible = (state: RootState) =>
-    state.modal.changeTaskWorkflowStatusModal?.visible;
-export const selectChangeTaskWorkflowStatusModalTask = (state: RootState) => state.modal.changeTaskWorkflowStatusModal?.task;
 
 
 export const selectChangeTaskDateModalVisible = (state: RootState) => state.modal.changeTaskDateModal?.visible;
@@ -1219,6 +1214,8 @@ export const selectTaskOverviewModalWorkspaceName = (state: RootState) => state.
 export const selectTaskOverviewModalTask = (state: RootState) => state.modal.taskOverviewModal?.task;
 
 export const selectTaskContextMenu = (state: RootState) => state.modal.taskContextMenu;
+
+export const selectTaskWorkflowStatusMenu = (state: RootState) => state.modal.taskWorkflowStatusMenu;
 
 export const selectProjectPickerModalVisible = (state: RootState) => state.modal.projectPickerModal?.visible;
 export const selectProjectPickerModalWorkspaceId = (state: RootState) => state.modal.projectPickerModal?.workspaceId;

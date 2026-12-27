@@ -1,8 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import {DISMISS_ATTRIBUTE, SCOPE_ATTRIBUTE, type ShortcutId} from "@/keyboard/keymap";
-import React, {useEffect, useState} from "react";
-import {createPortal} from "react-dom";
-import styles from "./DropdownMenu.module.css";
+import type {ShortcutId} from "@/keyboard/keymap";
+import React, {useCallback, useState} from "react";
+import DropdownMenuPanel, {anchorOfTrigger, type DropdownMenuAnchor} from "./DropdownMenuPanel";
 
 interface DropdownMenuProps {
     label: string;
@@ -13,14 +12,6 @@ interface DropdownMenuProps {
     children: React.ReactNode;
 }
 
-interface MenuPosition {
-    top: number;
-    left?: number;
-    right?: number;
-}
-
-const GAP_BELOW_TRIGGER = 6;
-
 const DropdownMenu: React.FC<DropdownMenuProps> = ({
                                                        label,
                                                        trigger,
@@ -29,24 +20,14 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
                                                        align = "left",
                                                        children
                                                    }) => {
-    const [position, setPosition] = useState<MenuPosition | null>(null);
-    const isOpen = position != null;
+    const [anchor, setAnchor] = useState<DropdownMenuAnchor | null>(null);
+    const isOpen = anchor != null;
 
     const open = (event: React.MouseEvent<HTMLElement>) => {
-        const {bottom, left, right} = event.currentTarget.getBoundingClientRect();
-        const top = bottom + GAP_BELOW_TRIGGER;
-        setPosition(align == "left" ? {top, left} : {top, right: document.documentElement.clientWidth - right});
+        setAnchor(anchorOfTrigger(event.currentTarget, align));
     };
 
-    const close = () => setPosition(null);
-
-    useEffect(() => {
-        if (!isOpen) {
-            return;
-        }
-        window.addEventListener("resize", close);
-        return () => window.removeEventListener("resize", close);
-    }, [isOpen]);
+    const close = useCallback(() => setAnchor(null), []);
 
     return (
         <>
@@ -62,21 +43,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
             >
                 {trigger}
             </Button>
-            {isOpen && createPortal(
-                <div {...{[SCOPE_ATTRIBUTE]: true}} className={styles.container}>
-                    <div
-                        role="menu"
-                        aria-label={label}
-                        className={styles.menu}
-                        style={{...position, maxHeight: `calc(100dvh - ${position.top}px - 1rem)`}}
-                        onClick={close}
-                    >
-                        {children}
-                    </div>
-                    <div {...{[DISMISS_ATTRIBUTE]: true}} className={styles.backdrop} onClick={close}/>
-                </div>,
-                document.body
-            )}
+            {isOpen && <DropdownMenuPanel label={label} anchor={anchor} onClose={close}>{children}</DropdownMenuPanel>}
         </>
     );
 };

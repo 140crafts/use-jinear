@@ -6,6 +6,7 @@ import styles from "./DropdownMenu.module.css";
 interface DropdownMenuItemProps {
     icon: React.ReactNode;
     label: string;
+    title?: string;
     endIcon?: React.ReactNode;
     href?: string;
     isCurrent?: boolean;
@@ -16,6 +17,7 @@ interface DropdownMenuItemProps {
 const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
                                                                icon,
                                                                label,
+                                                               title,
                                                                endIcon,
                                                                href,
                                                                isCurrent,
@@ -25,6 +27,7 @@ const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
     const itemProps = {
         role: "menuitem",
         className: styles.item,
+        title,
         "aria-current": isCurrent,
         onClick: onSelect,
         ...(shortcut && {[SHORTCUT_ATTRIBUTE]: shortcut})

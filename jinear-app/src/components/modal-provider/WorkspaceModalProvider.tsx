@@ -24,8 +24,6 @@ import TaskAssigneeChangeModal
     from "@/components/modal/taskDetailModals/taskAssigneeChangeModal/TaskAssigneeChangeModal.tsx";
 import TaskDateChangeModal from "@/components/modal/taskDetailModals/taskDateChangeModal/TaskDateChangeModal.tsx";
 import TaskTaskBoardModal from "@/components/modal/taskTaskBoardModal/TaskTaskBoardModal.tsx";
-import WorkflowChangeStatusModal
-    from "@/components/modal/taskDetailModals/workflowChangeStatus/WorkflowChangeStatusModal.tsx";
 import NewTaskModal from "@/components/modal/newTaskModal/NewTaskModal.tsx";
 import WorkspaceMemberPickerModal from "@/components/modal/workspaceMemberPickerModal/WorkspaceMemberPickerModal.tsx";
 import NewCalendarIntegrationModal
@@ -54,6 +52,7 @@ import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditor
 import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
 import IconAndColorPickerModal from "@/components/modal/iconAndColorPickerModal/IconAndColorPickerModal";
 import TaskContextMenu from "@/components/taskContextMenu/TaskContextMenu.tsx";
+import TaskWorkflowStatusMenu from "@/components/taskWorkflowStatusMenu/TaskWorkflowStatusMenu";
 
 interface WorkspaceModalProviderProps {
 }
@@ -79,7 +78,6 @@ const workspaceModals: any = (
         <TaskAssigneeChangeModal/>
         <TaskDateChangeModal/>
         <TaskTaskBoardModal/>
-        <WorkflowChangeStatusModal/>
         <NewTaskModal/>
         <NewReminderModal/>
 
@@ -110,6 +108,7 @@ const workspaceModals: any = (
         <TourModal/>
         <UploadStatusModal/>
         <TaskContextMenu/>
+        <TaskWorkflowStatusMenu/>
 
     </>
 );
