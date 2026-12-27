@@ -3,10 +3,12 @@ import Logger from "@/util/logger";
 import React, {type ChangeEvent, useEffect, useRef } from "react";
 import { FaPen } from "react-icons/fa";
 import { IoCamera } from "react-icons/io5";
+import cn from "classnames";
 import styles from "./WorkspaceLogoPicker.module.css";
 
 interface WorkspaceLogoPickerProps {
   disabled?: boolean;
+  isUploading: boolean;
   currentPhotoPath?: string;
   selectedFile: File | undefined;
   setSelectedFile: React.Dispatch<React.SetStateAction<File | undefined>>;
@@ -18,6 +20,7 @@ const logger = Logger("WorkspaceLogoPickerPicker");
 
 const WorkspaceLogoPicker: React.FC<WorkspaceLogoPickerProps> = ({
                                                                    disabled = false,
+                                                                   isUploading,
                                                                    currentPhotoPath,
                                                                    selectedFile,
                                                                    setSelectedFile,
@@ -37,7 +40,7 @@ const WorkspaceLogoPicker: React.FC<WorkspaceLogoPickerProps> = ({
   }, [selectedFile]);
 
   const pickPhoto = () => {
-    if (disabled) {
+    if (disabled || isUploading) {
       return;
     }
     logger.log({ selectedFilePreview });
@@ -65,11 +68,11 @@ const WorkspaceLogoPicker: React.FC<WorkspaceLogoPickerProps> = ({
           <img
             alt={"Workspace logo"}
             src={selectedFilePreview ? selectedFilePreview : currentPhotoPath}
-            className={styles.profilePicture}
+            className={cn(styles.profilePicture, isUploading && styles.uploadingPicture)}
             onClick={pickPhoto}
           />
-          <Button disabled={disabled} className={styles.changeLabel} variant={ButtonVariants.filled2}
-                  onClick={pickPhoto}>
+          <Button disabled={disabled || isUploading} loading={isUploading} className={styles.changeLabel}
+                  variant={ButtonVariants.filled2} onClick={pickPhoto}>
             <FaPen />
           </Button>
         </div>

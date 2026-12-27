@@ -12,7 +12,7 @@ import ProjectMemberPhoto from "../ProjectMemberPhoto";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
 import {toPlainAccountProfile} from "../toPlainAccountProfile";
 import {useProjectMemberSearch} from "../useProjectMemberSearch";
-import {useUpdateTaskOptimistically} from "../useUpdateTaskOptimistically";
+import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
 const TaskAssigneeMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
     const {t} = useTranslation();

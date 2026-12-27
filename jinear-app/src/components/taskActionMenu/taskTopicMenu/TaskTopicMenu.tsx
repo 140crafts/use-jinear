@@ -14,7 +14,7 @@ import {popNewTopicModal} from "@/store/slice/modalSlice";
 import React, {useState} from "react";
 import {LuCheck, LuCircleSlash, LuPlus} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
-import {useUpdateTaskOptimistically} from "../useUpdateTaskOptimistically";
+import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 import styles from "./TaskTopicMenu.module.css";
 import {useWorkspaceAndProjectOfTask} from "./useWorkspaceAndProjectOfTask";
 

@@ -1,17 +1,18 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
+import CircularLoading from "@/components/circularLoading/CircularLoading";
 import Line from "@/components/line/Line";
 import type { TaskDto, TaskSearchResultDto } from "@/model/be/jinear-core";
 import { useInitializeTaskRelationMutation } from "@/store/api/taskRelationApi";
 import {
-  changeLoadingModalVisibility,
   closeSearchTaskModal,
   popNewTaskWithSubtaskRelationModal,
   popSearchTaskModal
 } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useShowSubTaskListEvenIfNoSubtasks, useTask } from "../context/TaskDetailContext";
+import RelatedTaskRow from "../relatedTaskRow/RelatedTaskRow";
 import { useRelatedTasksWithAllDetails } from "../relatedTaskRow/useRelatedTasksWithAllDetails";
 import styles from "./TaskSubtaskList.module.scss";
 import TaskRelationRow from "./taskRelationRow/TaskRelationRow";
@@ -25,8 +26,8 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
   const { t } = useTranslation();
   const showSubTaskListEvenIfNoSubtasks = useShowSubTaskListEvenIfNoSubtasks();
 
-  const [initializeTaskRelation, { isSuccess: isInitializeRelationSuccess, isError: isInitializeRelationError }] =
-    useInitializeTaskRelationMutation();
+  const [tasksBeingAdded, setTasksBeingAdded] = useState<TaskDto[]>([]);
+  const [initializeTaskRelation] = useInitializeTaskRelationMutation();
 
   const task = useTask();
   const relations = task.relatedIn ?? [];
@@ -34,19 +35,21 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
   const hasSubTasks = task.relatedIn?.filter((relation) => relation.relationType == "SUBTASK")?.length != 0;
 
   useEffect(() => {
-    dispatch(changeLoadingModalVisibility({ visible: false }));
-    if (isInitializeRelationSuccess) {
-      dispatch(closeSearchTaskModal());
-    }
-  }, [isInitializeRelationSuccess, isInitializeRelationError]);
+    const relatedTaskIds = task.relatedIn?.map((relation) => relation.task?.taskId) ?? [];
+    setTasksBeingAdded((tasks) => tasks.filter(({ taskId }) => !relatedTaskIds.includes(taskId)));
+  }, [task.relatedIn]);
 
-  const onExistingTaskSelect = (selectedTask: TaskDto) => {
-    dispatch(changeLoadingModalVisibility({ visible: true }));
-    initializeTaskRelation({
+  const onExistingTaskSelect = async (selectedTask: TaskDto) => {
+    dispatch(closeSearchTaskModal());
+    setTasksBeingAdded((tasks) => [...tasks, selectedTask]);
+    const { error } = await initializeTaskRelation({
       taskId: selectedTask.taskId,
       relatedTaskId: task.taskId,
       relation: "SUBTASK"
     });
+    if (error) {
+      setTasksBeingAdded((tasks) => tasks.filter(({ taskId }) => taskId != selectedTask.taskId));
+    }
   };
 
   const openSearchTaskModal = () => {
@@ -103,11 +106,20 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
               key={relation.taskRelationId}
               relation={relation}
               taskWithAllDetails={tasksWithAllDetails.get(relation.task?.taskId ?? "")}
-              withBottomBorderLine={index != relations.length - 1}
+              withBottomBorderLine={index != relations.length - 1 || tasksBeingAdded.length != 0}
             />
           ))}
 
-          {!hasSubTasks && <div>{t("taskSubtaskListEmpty")}</div>}
+          {tasksBeingAdded.map((taskBeingAdded, index) => (
+            <RelatedTaskRow
+              key={taskBeingAdded.taskId}
+              relatedTask={taskBeingAdded}
+              withBottomBorderLine={index != tasksBeingAdded.length - 1}
+              additionalActionsAfterMenuButton={<CircularLoading size={14} />}
+            />
+          ))}
+
+          {!hasSubTasks && tasksBeingAdded.length == 0 && <div>{t("taskSubtaskListEmpty")}</div>}
         </div>
       </div>
     </>

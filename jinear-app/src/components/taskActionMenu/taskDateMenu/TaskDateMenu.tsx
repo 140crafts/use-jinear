@@ -10,7 +10,7 @@ import {format, isAfter, isSameDay, nextMonday, set, startOfToday, startOfTomorr
 import React from "react";
 import {LuCalendar, LuCalendarClock, LuCheck, LuX} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
-import {useUpdateTaskOptimistically} from "../useUpdateTaskOptimistically";
+import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
 interface TaskDateMenuProps extends TaskActionMenuProps {
     label: string;

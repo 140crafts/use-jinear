@@ -7,7 +7,7 @@ import {format} from "date-fns";
 import React from "react";
 import toast from "react-hot-toast";
 import {LuBell, LuX} from "react-icons/lu";
-import {useUpdateTaskOptimistically} from "../useUpdateTaskOptimistically";
+import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 import styles from "./ReminderMenuRow.module.css";
 
 interface ReminderMenuRowProps {

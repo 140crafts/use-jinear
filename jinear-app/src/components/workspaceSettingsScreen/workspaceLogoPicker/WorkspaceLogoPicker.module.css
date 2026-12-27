@@ -22,6 +22,10 @@
   cursor: var(--cursor-pointer);
 }
 
+.uploadingPicture {
+  opacity: 0.5;
+}
+
 .photoContainer {
   position: relative;
   width: 125px;

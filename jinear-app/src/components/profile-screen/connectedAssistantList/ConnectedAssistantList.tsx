@@ -4,23 +4,16 @@ import AccountAccessSection from "@/components/profile-screen/accountAccessSecti
 import useTranslation from "@/locales/useTranslation";
 import type {OauthConnectionDto} from "@/model/be/jinear-core";
 import {useRetrieveOauthConnectionsQuery, useRevokeOauthConnectionMutation} from "@/store/api/oauthApi";
-import {changeLoadingModalVisibility} from "@/store/slice/modalSlice";
-import {useAppDispatch} from "@/store";
 import {retrieveIconOfConnectedClient} from "@/util/connectedClientIcon";
 import {calculateDateDiff} from "@/util/DateHelper";
 import {format} from "date-fns";
-import React, {useEffect} from "react";
+import React from "react";
 import styles from "./ConnectedAssistantList.module.css";
 
 const ConnectedAssistantList: React.FC = () => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
     const {currentData: connectionsResponse} = useRetrieveOauthConnectionsQuery();
-    const [revokeConnection, {isLoading: isRevokeLoading}] = useRevokeOauthConnectionMutation();
-
-    useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isRevokeLoading}));
-    }, [dispatch, isRevokeLoading]);
+    const [revokeConnection, {isLoading: isRevokeLoading, originalArgs: revokedConnection}] = useRevokeOauthConnectionMutation();
 
     const disconnect = (oauthConnectionId: string) => () => {
         revokeConnection({oauthConnectionId});
@@ -55,6 +48,7 @@ const ConnectedAssistantList: React.FC = () => {
                         variant={ButtonVariants.default}
                         heightVariant={ButtonHeight.short}
                         disabled={isRevokeLoading}
+                        loading={isRevokeLoading && revokedConnection?.oauthConnectionId == connection.oauthConnectionId}
                         onClick={disconnect(connection.oauthConnectionId)}
                     >
                         {t("mcpConnectionsDisconnectButton")}

@@ -3,8 +3,6 @@ import SegmentedControl from "@/components/segmentedControl/SegmentedControl";
 import WorkspaceUpgradeButton from "@/components/workspaceUpgradeButton/WorkspaceUpgradeButton";
 import type { ProjectInitializeRequest, ProjectTaskVisibilityType, WorkspaceDto } from "@/model/be/jinear-core";
 import { useInitializeProjectMutation } from "@/store/api/projectApi";
-import { changeLoadingModalVisibility } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import { HOST } from "@/util/constants";
 import Logger from "@/util/logger";
 import { normalizeUsernameReplaceSpaces } from "@/util/normalizeHelper";
@@ -25,7 +23,6 @@ const MAX_TAG_LENGTH = 10;
 
 const NewProjectForm: React.FC<NewProjectFormProps> = ({ workspace, close }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
   const [initializeProject, { data: initializeResponse, isLoading }] = useInitializeProjectMutation();
   const { register, handleSubmit, setFocus, setValue, watch } = useForm<ProjectInitializeRequest>();
   const [candidateUsername, setCandidateUsername] = useState<string>("example-project");
@@ -48,7 +45,6 @@ const NewProjectForm: React.FC<NewProjectFormProps> = ({ workspace, close }) => 
   }, [currTag]);
 
   useEffect(() => {
-    initializeResponse && dispatch(changeLoadingModalVisibility({ visible: false }));
     initializeResponse && close?.();
   }, [initializeResponse]);
 

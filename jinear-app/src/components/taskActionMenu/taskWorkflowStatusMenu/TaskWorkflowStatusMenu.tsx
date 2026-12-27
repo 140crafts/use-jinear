@@ -10,7 +10,7 @@ import {useUpdateTaskWorkflowStatusMutation} from "@/store/api/taskWorkflowStatu
 import React from "react";
 import {LuCheck} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
-import {useUpdateTaskOptimistically} from "../useUpdateTaskOptimistically";
+import {useUpdateTaskOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
 const STATE_GROUPS_IN_ORDER: ProjectWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED"];
 const STATE_GROUPS_THAT_REMOVE_REMINDERS: ProjectWorkflowStateGroup[] = ["COMPLETED", "CANCELLED"];

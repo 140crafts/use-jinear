@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import type {TaskBoardInitializeRequest, ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {useInitializeTaskBoardMutation} from "@/store/api/taskBoardApi";
-import {changeLoadingModalVisibility, closeDatePickerModal, popDatePickerModal} from "@/store/slice/modalSlice";
+import {closeDatePickerModal, popDatePickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import Logger from "@/util/logger";
 import {format} from "date-fns";
@@ -33,11 +33,10 @@ const NewTaskBoardForm: React.FC<NewTaskBoardFormProps> = ({workspace, project, 
     const {register, handleSubmit, setFocus, setValue, watch} = useForm<TaskBoardInitializeRequest>();
 
     useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isInitializeTaskBoardLoading}));
         if (isSuccess) {
             onClose?.();
         }
-    }, [isInitializeTaskBoardLoading, isSuccess]);
+    }, [isSuccess]);
 
     const submit: SubmitHandler<TaskBoardInitializeRequest> = (data) => {
         const req = {...data, color: data?.color?.replace("#", "") ?? undefined};

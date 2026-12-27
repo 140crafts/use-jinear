@@ -11,7 +11,6 @@ import {
     useAdminRetrieveProjectMembersQuery
 } from "@/store/api/adminProjectApi";
 import {
-    changeLoadingModalVisibility,
     closeAdminProjectMembersModal,
     closeDialogModal,
     popAdminAccountPickerModal,
@@ -44,16 +43,12 @@ const AdminProjectMembersModal: React.FC<AdminProjectMembersModalProps> = ({}) =
         {skip: !visible || !projectId}
     );
     const [adminAddProjectMember, {isLoading: isAddLoading, isSuccess: isAddSuccess}] = useAdminAddProjectMemberMutation();
-    const [adminRemoveProjectMember, {isLoading: isRemoveLoading, isSuccess: isRemoveSuccess}] = useAdminRemoveProjectMemberMutation();
+    const [adminRemoveProjectMember, {isLoading: isRemoveLoading, isSuccess: isRemoveSuccess, originalArgs: removedMember}] = useAdminRemoveProjectMemberMutation();
 
     useEffect(() => {
         setPage(0);
         setPickedAccount(undefined);
     }, [projectId]);
-
-    useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isAddLoading || isRemoveLoading}));
-    }, [isAddLoading, isRemoveLoading]);
 
     useEffect(() => {
         if (isAddSuccess) {
@@ -149,6 +144,8 @@ const AdminProjectMembersModal: React.FC<AdminProjectMembersModalProps> = ({}) =
                                         <Button
                                             heightVariant={ButtonHeight.short}
                                             variant={ButtonVariants.filled}
+                                            disabled={isRemoveLoading}
+                                            loading={isRemoveLoading && removedMember?.projectMemberId == member.projectMemberId}
                                             onClick={() => popRemoveDialog(member)}
                                         >
                                             {t("adminMembersModalRemoveButtonLabel")}

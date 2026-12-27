@@ -2,10 +2,8 @@ import type {InstanceFlagType} from "@/model/be/jinear-core";
 import {useRetrieveInstanceFlagsQuery} from "@/store/api/instanceFlagApi";
 import {useSetInstanceFlagMutation} from "@/store/api/adminInstanceFlagOperationApi";
 import {isInstanceFlagEnabled} from "@/hooks/useInstanceFlag";
-import {changeLoadingModalVisibility} from "@/store/slice/modalSlice";
-import {useAppDispatch} from "@/store";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
-import React, {useEffect} from "react";
+import React from "react";
 import SettingsCheckbox from "@/components/profile-screen/settingsCheckbox/SettingsCheckbox";
 import styles from "./InstanceFlagsSection.module.css";
 
@@ -46,14 +44,9 @@ const FLAG_GROUPS: { titleKey: StringKeys; flags: InstanceFlagType[] }[] = [
 
 const InstanceFlagsSection: React.FC<InstanceFlagsSectionProps> = ({title}) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
 
     const {data: instanceFlagsResponse} = useRetrieveInstanceFlagsQuery();
     const [setInstanceFlag, {isLoading: isSetInstanceFlagLoading}] = useSetInstanceFlagMutation();
-
-    useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isSetInstanceFlagLoading}));
-    }, [isSetInstanceFlagLoading]);
 
     const onFlagChange = (instanceFlagType: InstanceFlagType) => (value: boolean) => {
         setInstanceFlag({instanceFlagType, value});
