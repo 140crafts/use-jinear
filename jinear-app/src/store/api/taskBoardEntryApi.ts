@@ -5,6 +5,7 @@ import type {
     TaskBoardEntryPaginatedResponse
 } from "@/model/be/jinear-core";
 import {api} from "./api";
+import {withUnsavedTaskChanges} from "./unsavedTaskChanges";
 
 interface IFilterFromTaskBoardRequest {
     taskBoardId: string;
@@ -86,6 +87,13 @@ export const taskBoardEntryApi = api.injectEndpoints({
                 url: `v1/task-board/entry/from-task-board/${taskBoardId}/filter?page=${page}`,
                 method: "POST",
                 body: body
+            }),
+            transformResponse: (response: TaskBoardEntryPaginatedResponse) => ({
+                ...response,
+                data: {
+                    ...response.data,
+                    content: response.data.content.map((entry) => ({...entry, task: withUnsavedTaskChanges(entry.task)}))
+                }
             }),
             providesTags: (_result, _err, req) => [
                 {

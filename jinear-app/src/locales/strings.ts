@@ -902,6 +902,18 @@ const translations = {
         en: "Tomorrow",
         tr: "Yarın"
     },
+    taskDateMenuNextMonday: {
+        en: "Next Monday",
+        tr: "Gelecek Pazartesi"
+    },
+    taskDateMenuChooseDateAndTime: {
+        en: "Choose date and time",
+        tr: "Tarih ve saat seç"
+    },
+    taskRemindersMenuRemoveReminder: {
+        en: "Remove reminder",
+        tr: "Hatırlatıcıyı kaldır"
+    },
     changeTaskDateDueDateIsBeforeAssignedDate: {
         en: "Due date can not be before assigned date",
         tr: "Son Tarih, Planlanan Günden önce olamaz "
@@ -913,18 +925,6 @@ const translations = {
     changeTaskAssigneeModalTitle: {
         en: "Change Assignee",
         tr: "Atanan Kişiyi Değiştir"
-    },
-    changeTaskAssigneeModalFilterLabel: {
-        en: "Filter project members by name",
-        tr: "Proje üyelerini isme göre filtrele"
-    },
-    changeTaskAssigneeModalFilteredListEmpty: {
-        en: "No one found",
-        tr: "Hiç kimse bulunamadı"
-    },
-    changeTaskAssigneeModalRemove: {
-        en: "Remove Assignee",
-        tr: "Atamayı Kaldır"
     },
     taskWorkflowActivityInfoLabel_MEMBER_JOIN: {
         en: "",
@@ -1398,10 +1398,6 @@ const translations = {
         en: "Reminders",
         tr: "Anımsatıcılar"
     },
-    taskReminderListModalNoRemindersExist: {
-        en: "There isn't any reminders related to this task.",
-        tr: "Bu görev ile ilişkili herhangi bir anımsatıcı bulunamadı."
-    },
     taskReminderListModalNewReminder: {
         en: "New Reminder",
         tr: "Yeni Anımsatıcı"
@@ -1565,10 +1561,6 @@ const translations = {
     taskReminderType_SPECIFIC_DATE: {
         en: "Specific Date",
         tr: "Belirli Tarih"
-    },
-    reminderListItemRepatInfoLabel: {
-        en: "Repats ",
-        tr: "Yineleme "
     },
     calendarDayMore: {
         en: "more...",
@@ -6668,10 +6660,6 @@ const translations = {
     taskContextMenuTopic: {
         en: "Topic",
         tr: "Konu"
-    },
-    taskContextMenuDates: {
-        en: "Dates",
-        tr: "Tarihler"
     },
     taskContextMenuAssignee: {
         en: "Assignee",

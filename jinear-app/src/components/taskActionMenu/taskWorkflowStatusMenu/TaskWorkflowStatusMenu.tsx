@@ -1,42 +1,25 @@
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import DropdownMenuItem from "@/components/dropdownMenu/DropdownMenuItem";
+import DropdownMenuMessage from "@/components/dropdownMenu/DropdownMenuMessage";
 import DropdownMenuPanel from "@/components/dropdownMenu/DropdownMenuPanel";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectWorkflowStateGroup, ProjectWorkflowStatusDto} from "@/model/be/jinear-core";
-import {useAppDispatch, useTypedSelector} from "@/store";
 import {useRetrieveAllFromProjectQuery} from "@/store/api/projectWorkflowStatusApi";
 import {useUpdateTaskWorkflowStatusMutation} from "@/store/api/taskWorkflowStatusApi";
-import {
-    changeLoadingModalVisibility,
-    closeTaskWorkflowStatusMenu,
-    selectTaskWorkflowStatusMenu
-} from "@/store/slice/modalSlice";
-import React, {useCallback} from "react";
+import React from "react";
 import {LuCheck} from "react-icons/lu";
-import styles from "./TaskWorkflowStatusMenu.module.css";
+import type {TaskActionMenuProps} from "../taskActionMenuProps";
+import {useUpdateTaskOptimistically} from "../useUpdateTaskOptimistically";
 
 const STATE_GROUPS_IN_ORDER: ProjectWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED"];
 const STATE_GROUPS_THAT_REMOVE_REMINDERS: ProjectWorkflowStateGroup[] = ["COMPLETED", "CANCELLED"];
 
-const TaskWorkflowStatusMenu: React.FC = () => {
+const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({task, anchor, onClose}) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
-    const menu = useTypedSelector(selectTaskWorkflowStatusMenu);
-    const task = menu?.visible ? menu.task : undefined;
+    const updateTaskOptimistically = useUpdateTaskOptimistically(task);
     const [updateTaskWorkflowStatus] = useUpdateTaskWorkflowStatusMutation();
-    const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery(
-        {projectId: task?.projectId ?? ""},
-        {skip: task == null}
-    );
-
-    const close = useCallback(() => {
-        dispatch(closeTaskWorkflowStatusMenu());
-    }, [dispatch]);
-
-    if (!task || !menu?.anchor) {
-        return null;
-    }
+    const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery({projectId: task.projectId});
 
     const groupedWorkflowStatuses = workflowStatusesResponse?.data.groupedProjectWorkflowStatuses;
     const workflowStatuses = STATE_GROUPS_IN_ORDER.flatMap((stateGroup) => groupedWorkflowStatuses?.[stateGroup] ?? []);
@@ -51,14 +34,16 @@ const TaskWorkflowStatusMenu: React.FC = () => {
         if (isCurrent(workflowStatus)) {
             return;
         }
-        dispatch(changeLoadingModalVisibility({visible: true}));
-        updateTaskWorkflowStatus({taskId: task.taskId, workflowStatusId: workflowStatus.projectWorkflowStatusId})
-            .finally(() => dispatch(changeLoadingModalVisibility({visible: false})));
+        const workflowStatusId = workflowStatus.projectWorkflowStatusId;
+        updateTaskOptimistically(
+            {workflowStatusId, workflowStatus},
+            () => updateTaskWorkflowStatus({taskId: task.taskId, workflowStatusId})
+        );
     };
 
     return (
-        <DropdownMenuPanel label={t("changeTaskWorkflowStatusModalTitle")} anchor={menu.anchor} onClose={close}>
-            {!workflowStatusesResponse && <div className={styles.loading}><CircularLoading size={14}/></div>}
+        <DropdownMenuPanel label={t("changeTaskWorkflowStatusModalTitle")} anchor={anchor} onClose={onClose}>
+            {!workflowStatusesResponse && <DropdownMenuMessage><CircularLoading size={14}/></DropdownMenuMessage>}
             {workflowStatuses.map((workflowStatus) => (
                 <DropdownMenuItem
                     key={workflowStatus.projectWorkflowStatusId}

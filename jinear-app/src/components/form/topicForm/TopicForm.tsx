@@ -1,5 +1,5 @@
 import Button, {ButtonVariants} from "@/components/button";
-import type {ProjectDto, TopicInitializeRequest, TopicUpdateRequest, WorkspaceDto} from "@/model/be/jinear-core";
+import type {ProjectDto, TopicDto, TopicInitializeRequest, TopicUpdateRequest, WorkspaceDto} from "@/model/be/jinear-core";
 import {useDeleteTopicMutation, useInitializeTopicMutation, useUpdateTopicMutation} from "@/store/api/topicApi";
 import Logger from "@/util/logger";
 import {closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
@@ -33,6 +33,7 @@ interface TopicFormProps {
     color?: string;
     taskName?: string;
     taskTag?: string;
+    onTopicInitialized?: (topic: TopicDto) => void;
     onSuccess?: () => void;
     placement?: "modal" | "page";
 }
@@ -46,6 +47,7 @@ const TopicForm: React.FC<TopicFormProps> = ({
                                                  color,
                                                  taskName,
                                                  taskTag,
+                                                 onTopicInitialized,
                                                  onSuccess,
                                                  placement = "modal"
                                              }) => {
@@ -58,8 +60,11 @@ const TopicForm: React.FC<TopicFormProps> = ({
     const name = watch("name");
     const tag = watch("tag");
 
-    const [initializeTopic, {isLoading: isInitializeTopicLoading, isSuccess: isInitializeTopicSuccess}] =
-        useInitializeTopicMutation();
+    const [initializeTopic, {
+        data: initializedTopicResponse,
+        isLoading: isInitializeTopicLoading,
+        isSuccess: isInitializeTopicSuccess
+    }] = useInitializeTopicMutation();
 
     const [updateTopic, {isLoading: isUpdateTopicLoading, isSuccess: isUpdateTopicSuccess}] = useUpdateTopicMutation();
 
@@ -92,6 +97,9 @@ const TopicForm: React.FC<TopicFormProps> = ({
     }, [color, taskName, taskTag]);
 
     useEffect(() => {
+        if (initializedTopicResponse) {
+            onTopicInitialized?.(initializedTopicResponse.data);
+        }
         if (isInitializeTopicSuccess || isUpdateTopicSuccess || isDeleteSuccess) {
             onSuccess ? onSuccess() : routeToProjectSettingsTopicsTab();
         }

@@ -1,7 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
-import { popTaskTaskBoardAssignModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import cn from "classnames";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
@@ -13,19 +12,16 @@ interface TaskBoardsButtonProps {
 
 const TaskBoardsButton: React.FC<TaskBoardsButtonProps> = ({ className }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
   const task = useTask();
-
-  const popBoardsModal = () => {
-    dispatch(popTaskTaskBoardAssignModal({ taskId: task.taskId, visible: true }));
-  };
+  const openMenu = useOpenTaskActionMenu(task, "boards");
 
   return (
     <Button
       className={cn(styles.subscribeButton, className)}
       variant={ButtonVariants.outline}
       heightVariant={ButtonHeight.short}
-      onClick={popBoardsModal}
+      onClick={openMenu}
+      aria-haspopup="menu"
       data-tooltip-right={t("taskBoardsActionButtonTooltip")}
     >
       {t("taskBoardsActionButtonLabel")}

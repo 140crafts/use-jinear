@@ -5,20 +5,17 @@ import {useSearchProjectTopicsQuery} from "@/store/api/topicListingApi";
 import {
     closeTopicPickerModal,
     popNewTopicModal,
-    selectTopicPickerModalCurrentTopicId,
     selectTopicPickerModalInitialSelectionOnMultiple,
     selectTopicPickerModalMultiple,
     selectTopicPickerModalOnPick,
-    selectTopicPickerModalOnRemove,
     selectTopicPickerModalProject,
-    selectTopicPickerModalTitle,
     selectTopicPickerModalVisible,
     selectTopicPickerModalWorkspace,
 } from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
-import {LuCheck, LuCircleSlash, LuPlus} from "react-icons/lu";
+import {LuCheck, LuPlus} from "react-icons/lu";
 import Modal from "../modal/Modal";
 import styles from "./TopicPickerModal.module.css";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
@@ -40,9 +37,6 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
     const multiple = useTypedSelector(selectTopicPickerModalMultiple);
     const initialSelectionOnMultiple = useTypedSelector(selectTopicPickerModalInitialSelectionOnMultiple);
     const onPick = useTypedSelector(selectTopicPickerModalOnPick);
-    const currentTopicId = useTypedSelector(selectTopicPickerModalCurrentTopicId);
-    const onRemove = useTypedSelector(selectTopicPickerModalOnRemove);
-    const title = useTypedSelector(selectTopicPickerModalTitle);
 
     const {currentData: searchResponse, isFetching} = useSearchProjectTopicsQuery(
         {projectId: project?.projectId || "", nameOrTag: searchValue},
@@ -82,9 +76,7 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
     };
 
     const isSelected = (topicDto: TopicDto) =>
-        multiple ?
-            selectedTopics.some((topic) => topic.topicId == topicDto.topicId) :
-            topicDto.topicId == currentTopicId;
+        selectedTopics.some((topic) => topic.topicId == topicDto.topicId);
 
     const toggleSelected = (topicDto: TopicDto) => {
         if (isSelected(topicDto)) {
@@ -99,13 +91,6 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
         close();
     };
 
-    const removeAndClose = () => {
-        if (currentTopicId) {
-            onRemove?.();
-        }
-        close();
-    };
-
     const submitPickedAndClose = () => {
         onPick?.(selectedTopics);
         close();
@@ -114,7 +99,7 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
     return (
         <Modal
             visible={visible}
-            title={title ?? t("topicPickerModalTitle")}
+            title={t("topicPickerModalTitle")}
             bodyClass={styles.container}
             hasTitleCloseButton={true}
             requestClose={close}
@@ -140,14 +125,6 @@ const TopicPickerModal: React.FC<TopicPickerModalProps> = ({}) => {
             </div>
 
             <div className={styles.list}>
-                {!multiple && onRemove && (
-                    <Button className={styles.row} onClick={removeAndClose}>
-                        <LuCircleSlash className={styles.rowIcon}/>
-                        <span className={styles.name}>{t("topicPickerModalNoTopic")}</span>
-                        <div className={styles.state}>{!currentTopicId && <LuCheck/>}</div>
-                    </Button>
-                )}
-
                 {topics.map((topicDto) => (
                     <Button
                         key={`topic-search-result-list-${topicDto.topicId}`}

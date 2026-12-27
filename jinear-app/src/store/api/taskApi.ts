@@ -1,5 +1,6 @@
 import type {TaskInitializeRequest, TaskResponse} from "@/model/be/jinear-core";
 import {api} from "./api";
+import {withUnsavedTaskChanges} from "./unsavedTaskChanges";
 
 export const taskApi = api.injectEndpoints({
     endpoints: (build) => ({
@@ -35,6 +36,7 @@ export const taskApi = api.injectEndpoints({
                 workspaceName: string;
                 taskTag: string
             }) => `v1/task/from-workspace/${req.workspaceName}/${req.taskTag}`,
+            transformResponse: (response: TaskResponse) => ({...response, data: withUnsavedTaskChanges(response.data)}),
             providesTags: (_result, _err, req) => [
                 {
                     type: "v1/task/from-workspace/{workspaceName}/{taskTag}",

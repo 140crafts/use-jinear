@@ -1,9 +1,7 @@
 import Button, { ButtonVariants } from "@/components/button";
-import { anchorOfTrigger } from "@/components/dropdownMenu/DropdownMenuPanel";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import type { TaskDto } from "@/model/be/jinear-core";
-import { popTaskWorkflowStatusMenu } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import cn from "classnames";
@@ -17,11 +15,7 @@ interface WorkflowStatusProps {
 
 const WorkflowStatus: React.FC<WorkflowStatusProps> = ({ task, buttonVariant, readOnly = false }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-
-  const openWorkflowStatusMenu = (event: React.MouseEvent<HTMLElement>) => {
-    dispatch(popTaskWorkflowStatusMenu({ visible: true, task, anchor: anchorOfTrigger(event.currentTarget) }));
-  };
+  const openWorkflowStatusMenu = useOpenTaskActionMenu(task, "workflowStatus");
 
   const icon = <div className={styles.iconContainer}><WorkflowStatusIcon workflowStatus={task.workflowStatus} size={17} /></div>;
 

@@ -14,16 +14,12 @@ import NotificationPermissionModal
     from "@/components/modal/notificationPermissionModal/NotificationPermissionModal.tsx";
 import AddMemberToProjectModal from "@/components/modal/addMemberToProjectModal/AddMemberToProjectModal.tsx";
 import WorkspaceInviteMemberModal from "@/components/modal/workspaceInviteMemberModal/WorkspaceInviteMemberModal.tsx";
-import ReminderListModal from "@/components/modal/reminder/reminderListModal/ReminderListModal.tsx";
 import NewReminderModal from "@/components/modal/reminder/NewReminderModal/NewReminderModal.tsx";
 import SearchTaskModal from "@/components/modal/searchTaskModal/SearchTaskModal.tsx";
 import GlobalSearchModal from "@/components/modal/globalSearchModal/GlobalSearchModal.tsx";
 import NewProjectModal from "@/components/modal/newProjectModal/NewProjectModal.tsx";
 import NewWorkspaceModal from "@/components/modal/newWorkspaceModal/NewWorkspaceModal.tsx";
-import TaskAssigneeChangeModal
-    from "@/components/modal/taskDetailModals/taskAssigneeChangeModal/TaskAssigneeChangeModal.tsx";
 import TaskDateChangeModal from "@/components/modal/taskDetailModals/taskDateChangeModal/TaskDateChangeModal.tsx";
-import TaskTaskBoardModal from "@/components/modal/taskTaskBoardModal/TaskTaskBoardModal.tsx";
 import NewTaskModal from "@/components/modal/newTaskModal/NewTaskModal.tsx";
 import WorkspaceMemberPickerModal from "@/components/modal/workspaceMemberPickerModal/WorkspaceMemberPickerModal.tsx";
 import NewCalendarIntegrationModal
@@ -52,7 +48,7 @@ import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditor
 import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
 import IconAndColorPickerModal from "@/components/modal/iconAndColorPickerModal/IconAndColorPickerModal";
 import TaskContextMenu from "@/components/taskContextMenu/TaskContextMenu.tsx";
-import TaskWorkflowStatusMenu from "@/components/taskWorkflowStatusMenu/TaskWorkflowStatusMenu";
+import TaskActionMenu from "@/components/taskActionMenu/TaskActionMenu";
 
 interface WorkspaceModalProviderProps {
 }
@@ -70,14 +66,11 @@ const workspaceModals: any = (
         <NotificationPermissionModal/>
         <AddMemberToProjectModal/>
         <WorkspaceInviteMemberModal/>
-        <ReminderListModal/>
         <SearchTaskModal/>
         <GlobalSearchModal/>
         <NewProjectModal/>
         <NewWorkspaceModal/>
-        <TaskAssigneeChangeModal/>
         <TaskDateChangeModal/>
-        <TaskTaskBoardModal/>
         <NewTaskModal/>
         <NewReminderModal/>
 
@@ -108,7 +101,7 @@ const workspaceModals: any = (
         <TourModal/>
         <UploadStatusModal/>
         <TaskContextMenu/>
-        <TaskWorkflowStatusMenu/>
+        <TaskActionMenu/>
 
     </>
 );

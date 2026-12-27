@@ -3,7 +3,8 @@ import {format} from "date-fns";
 import toast from "react-hot-toast";
 import {useNavigate} from "react-router-dom";
 import {
-    LuCalendarRange,
+    LuCalendar,
+    LuCalendarClock,
     LuExternalLink,
     LuFileText,
     LuFolderKanban,
@@ -15,17 +16,13 @@ import {
 import {useAppDispatch, useTypedSelector} from "@/store";
 import {
     closeTaskContextMenu,
-    popChangeTaskAssigneeModal,
-    popChangeTaskDateModal,
+    popTaskActionMenu,
     popTaskOverviewModal,
-    popTaskTaskBoardAssignModal,
-    popTaskWorkflowStatusMenu,
     selectTaskContextMenu
 } from "@/store/slice/modalSlice";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
 import useWindowSize from "@/hooks/useWindowSize";
-import {useTaskCollaboratorPicker} from "@/hooks/useTaskCollaboratorPicker";
-import {useTaskTopicPicker} from "@/hooks/useTaskTopicPicker";
+import type {TaskActionMenuType} from "@/model/app/store/modal/modalState";
 import {copyTextToClipboard} from "@/util/clipboard";
 import {HOST} from "@/util/constants";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
@@ -37,7 +34,6 @@ interface MenuItem {
     label: StringKeys;
     icon: React.ReactNode;
     value?: string;
-    disabled?: boolean;
     onSelect: () => void;
 }
 
@@ -51,8 +47,6 @@ const TaskContextMenu: React.FC = () => {
     const {isMobile} = useWindowSize();
     const menu = useTypedSelector(selectTaskContextMenu);
     const task = menu?.visible ? menu.task : undefined;
-    const {popCollaboratorPicker, isReady: collaboratorsReady} = useTaskCollaboratorPicker(task);
-    const {popTopicPicker, isReady: topicPickerReady} = useTaskTopicPicker(task);
     const menuRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState({top: 0, left: 0});
 
@@ -103,9 +97,10 @@ const TaskContextMenu: React.FC = () => {
         }));
     };
 
-    const openWorkflowStatusMenu = () => {
+    const openTaskActionMenu = (menuType: TaskActionMenuType) => () => {
         const {x = 0, y = 0} = menu ?? {};
-        dispatch(popTaskWorkflowStatusMenu({visible: true, task, anchor: {topOfMenuBelow: y, bottomOfMenuAbove: y, left: x}}));
+        const anchor = {topOfMenuBelow: y, bottomOfMenuAbove: y, left: x};
+        dispatch(popTaskActionMenu({visible: true, menuType, task, anchor}));
     };
 
     const copyLink = () => {
@@ -113,13 +108,10 @@ const TaskContextMenu: React.FC = () => {
         toast(t("newTaskCreatedToastCopiedToClipboard"));
     };
 
-    const dates = [task.assignedDate, task.dueDate]
-        .filter((date) => date != null)
-        .map((date) => format(new Date(date), "d MMM", {locale: dateFnsLocale}))
-        .join(" - ");
+    const none = t("taskContextMenuNone");
+    const formatDate = (date?: Date | null) => date ? format(new Date(date), "d MMM", {locale: dateFnsLocale}) : none;
     const collaboratorCount = task.taskCollaborators?.length ?? 0;
     const boardCount = task.taskBoardEntries?.length ?? 0;
-    const none = t("taskContextMenuNone");
 
     const groups: MenuItem[][] = [
         [
@@ -138,44 +130,49 @@ const TaskContextMenu: React.FC = () => {
                 label: "taskContextMenuStatus",
                 icon: <WorkflowStatusIcon workflowStatus={task.workflowStatus} className={styles.icon} size={MENU_ICON_SIZE}/>,
                 value: task.workflowStatus?.name,
-                onSelect: openWorkflowStatusMenu
+                onSelect: openTaskActionMenu("workflowStatus")
             },
             {
                 shortcut: "taskMenuTopic",
                 label: "taskContextMenuTopic",
                 icon: <LuTag className={styles.icon} size={MENU_ICON_SIZE}/>,
                 value: task.topic?.name ?? none,
-                disabled: !topicPickerReady,
-                onSelect: popTopicPicker
+                onSelect: openTaskActionMenu("topic")
             },
             {
-                shortcut: "taskMenuDates",
-                label: "taskContextMenuDates",
-                icon: <LuCalendarRange className={styles.icon} size={MENU_ICON_SIZE}/>,
-                value: dates || none,
-                onSelect: () => dispatch(popChangeTaskDateModal({visible: true, task}))
+                shortcut: "taskMenuAssignedDate",
+                label: "taskDetailAssignedDate",
+                icon: <LuCalendar className={styles.icon} size={MENU_ICON_SIZE}/>,
+                value: formatDate(task.assignedDate),
+                onSelect: openTaskActionMenu("assignedDate")
+            },
+            {
+                shortcut: "taskMenuDueDate",
+                label: "taskDetailDueDate",
+                icon: <LuCalendarClock className={styles.icon} size={MENU_ICON_SIZE}/>,
+                value: formatDate(task.dueDate),
+                onSelect: openTaskActionMenu("dueDate")
             },
             {
                 shortcut: "taskMenuAssignee",
                 label: "taskContextMenuAssignee",
                 icon: <LuUser className={styles.icon} size={MENU_ICON_SIZE}/>,
                 value: task.assignedToAccount?.username ?? none,
-                onSelect: () => dispatch(popChangeTaskAssigneeModal({visible: true, task}))
+                onSelect: openTaskActionMenu("assignee")
             },
             {
                 shortcut: "taskMenuCollaborators",
                 label: "taskContextMenuCollaborators",
                 icon: <LuUsers className={styles.icon} size={MENU_ICON_SIZE}/>,
                 value: collaboratorCount == 0 ? none : `${collaboratorCount}`,
-                disabled: !collaboratorsReady,
-                onSelect: popCollaboratorPicker
+                onSelect: openTaskActionMenu("collaborators")
             },
             {
                 shortcut: "taskMenuBoards",
                 label: "taskContextMenuBoards",
                 icon: <LuFolderKanban className={styles.icon} size={MENU_ICON_SIZE}/>,
                 value: boardCount == 0 ? none : `${boardCount}`,
-                onSelect: () => dispatch(popTaskTaskBoardAssignModal({taskId: task.taskId, visible: true}))
+                onSelect: openTaskActionMenu("boards")
             },
         ],
     ];
@@ -197,7 +194,6 @@ const TaskContextMenu: React.FC = () => {
                                 type="button"
                                 role="menuitem"
                                 className={styles.item}
-                                disabled={item.disabled}
                                 onClick={closeAnd(item.onSelect)}
                                 {...{[SHORTCUT_ATTRIBUTE]: item.shortcut}}
                             >

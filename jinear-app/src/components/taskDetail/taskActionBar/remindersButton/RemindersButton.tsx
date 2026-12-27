@@ -1,6 +1,5 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
-import { popReminderListModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
@@ -11,17 +10,13 @@ interface RemindersButtonProps {
 
 const RemindersButton: React.FC<RemindersButtonProps> = ({ className }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
   const task = useTask();
+  const openMenu = useOpenTaskActionMenu(task, "reminders");
   const reminders = task.taskReminders || [];
   const additionalLabel = (reminders?.length || 0) > 0 ? ` (${reminders?.length})` : "";
 
-  const popRemindersModal = () => {
-    dispatch(popReminderListModal({ visible: true, task }));
-  };
-
   return (
-    <Button className={className} variant={ButtonVariants.outline} heightVariant={ButtonHeight.short} onClick={popRemindersModal}>
+    <Button className={className} variant={ButtonVariants.outline} heightVariant={ButtonHeight.short} onClick={openMenu} aria-haspopup="menu">
       {t("taskDetailRemindersButtonLabel") + additionalLabel}
     </Button>
   );

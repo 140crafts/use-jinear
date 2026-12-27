@@ -2,6 +2,7 @@ import TopicForm from "@/components/form/topicForm/TopicForm";
 import {
     closeNewTopicModal,
     selectNewTopicModalInitialName,
+    selectNewTopicModalOnTopicInitialized,
     selectNewTopicModalProject,
     selectNewTopicModalVisible,
     selectNewTopicModalWorkspace,
@@ -22,6 +23,7 @@ const NewTopicModal: React.FC<NewTopicModalProps> = ({}) => {
     const workspace = useTypedSelector(selectNewTopicModalWorkspace);
     const project = useTypedSelector(selectNewTopicModalProject);
     const initialName = useTypedSelector(selectNewTopicModalInitialName);
+    const onTopicInitialized = useTypedSelector(selectNewTopicModalOnTopicInitialized);
 
     const close = () => {
         dispatch(closeNewTopicModal());
@@ -35,7 +37,15 @@ const NewTopicModal: React.FC<NewTopicModalProps> = ({}) => {
             hasTitleCloseButton={true}
             requestClose={close}
         >
-            {workspace && project && <TopicForm workspace={workspace} project={project} taskName={initialName} onSuccess={close}/>}
+            {workspace && project && (
+                <TopicForm
+                    workspace={workspace}
+                    project={project}
+                    taskName={initialName}
+                    onTopicInitialized={onTopicInitialized}
+                    onSuccess={close}
+                />
+            )}
         </Modal>
     );
 };

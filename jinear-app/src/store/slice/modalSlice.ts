@@ -13,7 +13,6 @@ import type {
     ConfirmEmailCodeModalState,
     CalendarExternalEventViewModalState,
     CalendarShareEventsModalState,
-    ChangeTaskAssigneeModalState,
     ChangeTaskDateModalState,
     ChannelListModalState,
     ChannelSettingsModalState,
@@ -41,14 +40,12 @@ import type {
     NotFoundModalState,
     NotificationPermissionModalState,
     PasswordChangeModalState,
-    ReminderListModalState,
     GlobalSearchModalState,
     SearchTaskModalState,
     TaskBoardPickerModalState,
     TaskOverviewModalState,
     TaskContextMenuState,
-    TaskTaskBoardAssignModalState,
-    TaskWorkflowStatusMenuState,
+    TaskActionMenuState,
     ProjectMemberPickerModalState,
     ProjectPickerModalState,
     ProjectPickerModalV2State,
@@ -92,9 +89,6 @@ const initialState = {
         visible: false,
         dateType: "assigned"
     },
-    changeTaskAssigneeModal: {
-        visible: false
-    },
     newWorkspaceModal: {
         visible: false
     },
@@ -113,9 +107,6 @@ const initialState = {
         visible: false
     },
     dialogModal: {
-        visible: false
-    },
-    reminderListModal: {
         visible: false
     },
     newReminderModal: {
@@ -140,7 +131,7 @@ const initialState = {
     taskContextMenu: {
         visible: false
     },
-    taskWorkflowStatusMenu: {
+    taskActionMenu: {
         visible: false
     },
     projectPickerModal: {
@@ -156,9 +147,6 @@ const initialState = {
         visible: false
     },
     confirmEmailCodeModal: {
-        visible: false
-    },
-    taskTaskBoardAssignModal: {
         visible: false
     },
     topicPickerModal: {
@@ -305,14 +293,12 @@ const initialState = {
     newTaskModal: null | NewTaskModalState;
     newTopicModal: null | NewTopicModalState;
     changeTaskDateModal: null | ChangeTaskDateModalState;
-    changeTaskAssigneeModal: null | ChangeTaskAssigneeModalState;
     newWorkspaceModal: null | ModalState;
     newProjectModal: null | NewProjectModalState;
     notebookInitializeModal: null | NotebookInitializeModalState;
     searchTaskModal: null | SearchTaskModalState;
     globalSearchModal: null | GlobalSearchModalState;
     dialogModal: null | DialogModalState;
-    reminderListModal: null | ReminderListModalState;
     newReminderModal: null | NewReminderModalState;
     datePickerModal: null | DatePickerModalState;
     workspaceMemberInviteModal: null | WorkspaceMemberInviteModalState;
@@ -320,13 +306,12 @@ const initialState = {
     notificationPermissionModal: null | NotificationPermissionModalState;
     taskOverviewModal: null | TaskOverviewModalState;
     taskContextMenu: null | TaskContextMenuState;
-    taskWorkflowStatusMenu: null | TaskWorkflowStatusMenuState;
+    taskActionMenu: null | TaskActionMenuState;
     projectPickerModal: null | ProjectPickerModalState;
     workspacePickerModal: null | WorkspacePickerModalState;
     newTaskBoardModal: null | NewTaskBoardModalState;
     basicTextInputModal: null | BasicTextInputModalState;
     confirmEmailCodeModal: null | ConfirmEmailCodeModalState;
-    taskTaskBoardAssignModal: null | TaskTaskBoardAssignModalState;
     topicPickerModal: null | TopicPickerModalState;
     projectMemberPickerModal: null | ProjectMemberPickerModalState;
     projectWorkflowStatusPickerModal: null | ProjectWorkflowStatusPickerModalState;
@@ -420,13 +405,6 @@ const slice = createSlice({
             state.changeTaskDateModal = initialState.changeTaskDateModal;
         },
 
-        popChangeTaskAssigneeModal: (state, action: PayloadAction<ChangeTaskAssigneeModalState>) => {
-            state.changeTaskAssigneeModal = {...action.payload, visible: true};
-        },
-        closeChangeTaskAssigneeModal: (state, action: PayloadAction<void>) => {
-            state.changeTaskAssigneeModal = initialState.changeTaskAssigneeModal;
-        },
-
         popNewWorkspaceModal: (state, action: PayloadAction<void>) => {
             state.newWorkspaceModal = {visible: true};
         },
@@ -466,13 +444,6 @@ const slice = createSlice({
         },
         closeGlobalSearchModal: (state, action: PayloadAction<void>) => {
             state.globalSearchModal = initialState.globalSearchModal;
-        },
-
-        popReminderListModal: (state, action: PayloadAction<ReminderListModalState>) => {
-            state.reminderListModal = {...action.payload, visible: true};
-        },
-        closeReminderListModal: (state, action: PayloadAction<void>) => {
-            state.reminderListModal = initialState.reminderListModal;
         },
 
         popNewReminderModal: (state, action: PayloadAction<NewReminderModalState>) => {
@@ -523,11 +494,11 @@ const slice = createSlice({
             state.taskContextMenu = initialState.taskContextMenu;
         },
 
-        popTaskWorkflowStatusMenu: (state, action: PayloadAction<TaskWorkflowStatusMenuState>) => {
-            state.taskWorkflowStatusMenu = {...action.payload, visible: true};
+        popTaskActionMenu: (state, action: PayloadAction<TaskActionMenuState>) => {
+            state.taskActionMenu = {...action.payload, visible: true};
         },
-        closeTaskWorkflowStatusMenu: (state, action: PayloadAction<void>) => {
-            state.taskWorkflowStatusMenu = initialState.taskWorkflowStatusMenu;
+        closeTaskActionMenu: (state, action: PayloadAction<void>) => {
+            state.taskActionMenu = initialState.taskActionMenu;
         },
 
         popProjectPickerModal: (state, action: PayloadAction<ProjectPickerModalState>) => {
@@ -563,13 +534,6 @@ const slice = createSlice({
         },
         closeConfirmEmailCodeModal: (state, action: PayloadAction<void>) => {
             state.confirmEmailCodeModal = initialState.confirmEmailCodeModal;
-        },
-
-        popTaskTaskBoardAssignModal: (state, action: PayloadAction<TaskTaskBoardAssignModalState>) => {
-            state.taskTaskBoardAssignModal = {...action.payload, visible: true};
-        },
-        closeTaskTaskBoardAssignModal: (state, action: PayloadAction<void>) => {
-            state.taskTaskBoardAssignModal = initialState.taskTaskBoardAssignModal;
         },
 
         popTopicPickerModal: (state, action: PayloadAction<TopicPickerModalState>) => {
@@ -946,8 +910,6 @@ export const {
     closeNewTopicModal,
     popChangeTaskDateModal,
     closeChangeTaskDateModal,
-    popChangeTaskAssigneeModal,
-    closeChangeTaskAssigneeModal,
     popNewWorkspaceModal,
     closeNewWorkspaceModal,
     popNewProjectModal,
@@ -960,8 +922,6 @@ export const {
     closeGlobalSearchModal,
     popDialogModal,
     closeDialogModal,
-    popReminderListModal,
-    closeReminderListModal,
     popNewReminderModal,
     closeNewReminderModal,
     popDatePickerModal,
@@ -976,8 +936,8 @@ export const {
     closeTaskOverviewModal,
     popTaskContextMenu,
     closeTaskContextMenu,
-    popTaskWorkflowStatusMenu,
-    closeTaskWorkflowStatusMenu,
+    popTaskActionMenu,
+    closeTaskActionMenu,
     popProjectPickerModal,
     closeProjectPickerModal,
     popWorkspacePickerModal,
@@ -988,8 +948,6 @@ export const {
     closeBasicTextInputModal,
     popConfirmEmailCodeModal,
     closeConfirmEmailCodeModal,
-    popTaskTaskBoardAssignModal,
-    closeTaskTaskBoardAssignModal,
     popTopicPickerModal,
     closeTopicPickerModal,
     popProjectMemberPickerModal,
@@ -1134,7 +1092,7 @@ export const selectNewTopicModalVisible = (state: RootState) => state.modal.newT
 export const selectNewTopicModalWorkspace = (state: RootState) => state.modal.newTopicModal?.workspace;
 export const selectNewTopicModalProject = (state: RootState) => state.modal.newTopicModal?.project;
 export const selectNewTopicModalInitialName = (state: RootState) => state.modal.newTopicModal?.initialName;
-
+export const selectNewTopicModalOnTopicInitialized = (state: RootState) => state.modal.newTopicModal?.onTopicInitialized;
 
 
 export const selectChangeTaskDateModalVisible = (state: RootState) => state.modal.changeTaskDateModal?.visible;
@@ -1147,12 +1105,6 @@ export const selectChangeTaskDateModalHasPreciseAssignedDate = (state: RootState
 export const selectChangeTaskDateModalHasPreciseDueDate = (state: RootState) =>
     state.modal.changeTaskDateModal?.task?.hasPreciseDueDate;
 
-export const selectChangeTaskAssigneeModalVisible = (state: RootState) => state.modal.changeTaskAssigneeModal?.visible;
-export const selectChangeTaskAssigneeModalTaskId = (state: RootState) => state.modal.changeTaskAssigneeModal?.task?.taskId;
-export const selectChangeTaskAssigneeModalTaskCurrentAssigneeId = (state: RootState) =>
-    state.modal.changeTaskAssigneeModal?.task?.assignedTo;
-export const selectChangeTaskAssigneeModalTaskCurrentProjectId = (state: RootState) =>
-    state.modal.changeTaskAssigneeModal?.task?.projectId;
 
 export const selectNewWorkspaceModalVisible = (state: RootState) => state.modal.newWorkspaceModal?.visible;
 
@@ -1178,9 +1130,6 @@ export const selectDialogModalCloseButtonLabel = (state: RootState) => state.mod
 export const selectDialogModalConfirmButtonLabel = (state: RootState) => state.modal.dialogModal?.confirmButtonLabel;
 export const selectDialogModalOnConfirm = (state: RootState) => state.modal.dialogModal?.onConfirm;
 export const selectDialogModalOnClose = (state: RootState) => state.modal.dialogModal?.onClose;
-
-export const selectReminderListModalVisible = (state: RootState) => state.modal.reminderListModal?.visible;
-export const selectReminderListModalTask = (state: RootState) => state.modal.reminderListModal?.task;
 
 export const selectNewReminderModalVisible = (state: RootState) => state.modal.newReminderModal?.visible;
 export const selectNewReminderModalTask = (state: RootState) => state.modal.newReminderModal?.task;
@@ -1215,7 +1164,7 @@ export const selectTaskOverviewModalTask = (state: RootState) => state.modal.tas
 
 export const selectTaskContextMenu = (state: RootState) => state.modal.taskContextMenu;
 
-export const selectTaskWorkflowStatusMenu = (state: RootState) => state.modal.taskWorkflowStatusMenu;
+export const selectTaskActionMenu = (state: RootState) => state.modal.taskActionMenu;
 
 export const selectProjectPickerModalVisible = (state: RootState) => state.modal.projectPickerModal?.visible;
 export const selectProjectPickerModalWorkspaceId = (state: RootState) => state.modal.projectPickerModal?.workspaceId;
@@ -1243,9 +1192,6 @@ export const selectBasicTextInputModalInputType = (state: RootState) => state.mo
 export const selectBasicTextInputModalInfoInitialText = (state: RootState) => state.modal.basicTextInputModal?.initialText;
 export const selectBasicTextInputModalInfoOnSubmit = (state: RootState) => state.modal.basicTextInputModal?.onSubmit;
 
-export const selectTaskTaskBoardAssignModalVisible = (state: RootState) => state.modal.taskTaskBoardAssignModal?.visible;
-export const selectTaskTaskBoardAssignModalTaskId = (state: RootState) => state.modal.taskTaskBoardAssignModal?.taskId;
-
 export const selectTopicPickerModalVisible = (state: RootState) => state.modal.topicPickerModal?.visible;
 export const selectTopicPickerModalWorkspace = (state: RootState) => state.modal.topicPickerModal?.workspace;
 export const selectTopicPickerModalProject = (state: RootState) => state.modal.topicPickerModal?.project;
@@ -1253,9 +1199,6 @@ export const selectTopicPickerModalMultiple = (state: RootState) => state.modal.
 export const selectTopicPickerModalInitialSelectionOnMultiple = (state: RootState) =>
     state.modal.topicPickerModal?.initialSelectionOnMultiple;
 export const selectTopicPickerModalOnPick = (state: RootState) => state.modal.topicPickerModal?.onPick;
-export const selectTopicPickerModalCurrentTopicId = (state: RootState) => state.modal.topicPickerModal?.currentTopicId;
-export const selectTopicPickerModalOnRemove = (state: RootState) => state.modal.topicPickerModal?.onRemove;
-export const selectTopicPickerModalTitle = (state: RootState) => state.modal.topicPickerModal?.title;
 
 export const selectProjectMemberPickerModalVisible = (state: RootState) => state.modal.projectMemberPickerModal?.visible;
 export const selectProjectMemberPickerModalProjectId = (state: RootState) => state.modal.projectMemberPickerModal?.projectId;

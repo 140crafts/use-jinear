@@ -48,13 +48,10 @@ export interface NewTopicModalState extends ModalState {
     workspace?: WorkspaceDto;
     project?: ProjectDto;
     initialName?: string;
+    onTopicInitialized?: (topic: TopicDto) => void;
 }
 
 export interface ChangeTaskDateModalState extends ModalState {
-    task?: TaskDto;
-}
-
-export interface ChangeTaskAssigneeModalState extends ModalState {
     task?: TaskDto;
 }
 
@@ -85,10 +82,6 @@ export interface DialogModalState extends ModalState {
     confirmButtonLabel?: string;
     onConfirm?: () => void;
     onClose?: () => void;
-}
-
-export interface ReminderListModalState extends ModalState {
-    task?: TaskDto;
 }
 
 export interface NewReminderDraft {
@@ -141,7 +134,11 @@ export interface TaskContextMenuState extends ModalState {
     y?: number;
 }
 
-export interface TaskWorkflowStatusMenuState extends ModalState {
+export type TaskActionMenuType =
+    "workflowStatus" | "topic" | "assignedDate" | "dueDate" | "assignee" | "collaborators" | "reminders" | "boards";
+
+export interface TaskActionMenuState extends ModalState {
+    menuType?: TaskActionMenuType;
     task?: TaskDto;
     anchor?: DropdownMenuAnchor;
 }
@@ -189,19 +186,12 @@ export interface ConfirmEmailCodeModalState extends ModalState {
     onCancel?: () => void;
 }
 
-export interface TaskTaskBoardAssignModalState extends ModalState {
-    taskId?: string;
-}
-
 export interface TopicPickerModalState extends ModalState {
     workspace?: WorkspaceDto;
     project?: ProjectDto;
     multiple?: boolean;
     initialSelectionOnMultiple?: TopicDto[];
-    currentTopicId?: string | null;
-    title?: string;
     onPick?: (pickedList: TopicDto[]) => void;
-    onRemove?: () => void;
 }
 
 export interface ProjectMemberPickerModalState extends ModalState {

@@ -1,4 +1,5 @@
 import {DISMISS_ATTRIBUTE, SCOPE_ATTRIBUTE} from "@/keyboard/keymap";
+import cn from "classnames";
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import styles from "./DropdownMenu.module.css";
@@ -13,12 +14,14 @@ export interface DropdownMenuAnchor {
 interface DropdownMenuPanelProps {
     label: string;
     anchor: DropdownMenuAnchor;
+    isWide?: boolean;
     onClose: () => void;
     children: React.ReactNode;
 }
 
 const GAP_TO_TRIGGER = 6;
 const GAP_TO_SCREEN_EDGE = 16;
+const ITEM_THAT_CLOSES_THE_MENU_SELECTOR = "[role=menuitem]";
 
 export const anchorOfTrigger = (trigger: HTMLElement, align: "left" | "right" = "left"): DropdownMenuAnchor => {
     const {top, bottom, left, right} = trigger.getBoundingClientRect();
@@ -29,37 +32,56 @@ export const anchorOfTrigger = (trigger: HTMLElement, align: "left" | "right" = 
     };
 };
 
-const DropdownMenuPanel: React.FC<DropdownMenuPanelProps> = ({label, anchor, onClose, children}) => {
+const DropdownMenuPanel: React.FC<DropdownMenuPanelProps> = ({label, anchor, isWide = false, onClose, children}) => {
     const menuRef = useRef<HTMLDivElement>(null);
-    const [opensAbove, setOpensAbove] = useState(false);
-    const {topOfMenuBelow, bottomOfMenuAbove, left, right} = anchor;
-    const heightBelow = window.innerHeight - topOfMenuBelow - GAP_TO_SCREEN_EDGE;
+    const [tallestMenuHeight, setTallestMenuHeight] = useState(0);
+    const [windowHeight, setWindowHeight] = useState(window.innerHeight);
+    const {topOfMenuBelow, left, right} = anchor;
+    const bottomOfMenuAbove = Math.min(anchor.bottomOfMenuAbove, windowHeight - GAP_TO_SCREEN_EDGE);
+    const heightBelow = windowHeight - topOfMenuBelow - GAP_TO_SCREEN_EDGE;
     const heightAbove = bottomOfMenuAbove - GAP_TO_SCREEN_EDGE;
+    const opensAbove = tallestMenuHeight > heightBelow && heightAbove > heightBelow;
+    const maxHeight = opensAbove ? heightAbove : heightBelow;
 
     useLayoutEffect(() => {
         const menuHeight = menuRef.current?.scrollHeight ?? 0;
-        setOpensAbove(menuHeight > heightBelow && heightAbove > heightBelow);
-    }, [children, heightBelow, heightAbove]);
+        setTallestMenuHeight((tallestHeightSoFar) => Math.max(tallestHeightSoFar, menuHeight));
+    }, [children]);
 
     useEffect(() => {
-        window.addEventListener("resize", onClose);
-        return () => window.removeEventListener("resize", onClose);
+        const widthWhenOpened = window.innerWidth;
+        // The on-screen keyboard of a phone changes only the height, and the search field of the menu opens it.
+        const closeWhenWidthChanges = () => {
+            if (window.innerWidth != widthWhenOpened) {
+                onClose();
+                return;
+            }
+            setWindowHeight(window.innerHeight);
+        };
+        window.addEventListener("resize", closeWhenWidthChanges);
+        return () => window.removeEventListener("resize", closeWhenWidthChanges);
     }, [onClose]);
 
-    const verticalPosition = opensAbove
-        ? {bottom: window.innerHeight - bottomOfMenuAbove, maxHeight: heightAbove}
-        : {top: topOfMenuBelow, maxHeight: heightBelow};
-    const horizontalPosition = left == null ? {right} : {left: `min(${left}px, 100vw - var(--dropdown-menu-width) - 0.5rem)`};
+    const closeWhenItemIsSelected = (event: React.MouseEvent<HTMLElement>) => {
+        if ((event.target as HTMLElement).closest(ITEM_THAT_CLOSES_THE_MENU_SELECTOR)) {
+            onClose();
+        }
+    };
+
+    const position = {
+        ...(opensAbove ? {bottom: windowHeight - bottomOfMenuAbove} : {top: topOfMenuBelow}),
+        ...(left == null ? {right} : {left: `max(0.5rem, min(${left}px, 100vw - var(--dropdown-menu-width) - 0.5rem))`})
+    };
 
     return createPortal(
-        <div {...{[SCOPE_ATTRIBUTE]: true}} className={styles.container}>
+        <div {...{[SCOPE_ATTRIBUTE]: true}} className={cn(styles.container, isWide && styles.wide)}>
             <div
                 ref={menuRef}
                 role="menu"
                 aria-label={label}
                 className={styles.menu}
-                style={{...verticalPosition, ...horizontalPosition}}
-                onClick={onClose}
+                style={{...position, maxHeight, minHeight: Math.min(tallestMenuHeight, maxHeight)}}
+                onClick={closeWhenItemIsSelected}
             >
                 {children}
             </div>
