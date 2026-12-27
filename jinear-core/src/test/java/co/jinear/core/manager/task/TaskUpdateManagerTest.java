@@ -32,6 +32,7 @@ import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
+import co.jinear.core.validator.task.TaskUpdateValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -103,6 +104,12 @@ class TaskUpdateManagerTest extends BaseTest {
 
     @BeforeEach
     void setUp() {
+        TaskUpdateValidator taskUpdateValidator = new TaskUpdateValidator(
+                projectWorkflowStatusRetrieveService,
+                topicRetrieveService,
+                workspaceValidator,
+                projectAccessValidator
+        );
         taskUpdateManager = new TaskUpdateManager(
                 sessionInfoService,
                 workspaceValidator,
@@ -111,13 +118,12 @@ class TaskUpdateManagerTest extends BaseTest {
                 taskRetrieveService,
                 taskUpdateService,
                 taskActivityService,
-                topicRetrieveService,
                 taskDatesUpdateVoConverter,
                 accountRetrieveService,
                 passiveService,
                 taskCollaboratorService,
                 taskProjectVisibilityMaskService,
-                projectWorkflowStatusRetrieveService,
+                taskUpdateValidator,
                 taskMentionService
         );
     }

@@ -1,13 +1,9 @@
 package co.jinear.core.manager.task;
 
 import co.jinear.core.converter.task.TaskDatesUpdateVoConverter;
-import co.jinear.core.exception.BusinessException;
-import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
-import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
-import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.request.task.*;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskResponse;
@@ -19,26 +15,21 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mention.TaskMentionService;
 import co.jinear.core.service.passive.PassiveService;
-import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.TaskUpdateService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
-import co.jinear.core.service.topic.TopicRetrieveService;
-import co.jinear.core.system.util.ZonedDateHelper;
 import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
+import co.jinear.core.validator.task.TaskUpdateValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.ZonedDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -52,13 +43,12 @@ public class TaskUpdateManager {
     private final TaskRetrieveService taskRetrieveService;
     private final TaskUpdateService taskUpdateService;
     private final TaskActivityService taskActivityService;
-    private final TopicRetrieveService topicRetrieveService;
     private final TaskDatesUpdateVoConverter taskDatesUpdateVoConverter;
     private final AccountRetrieveService accountRetrieveService;
     private final PassiveService passiveService;
     private final TaskCollaboratorService taskCollaboratorService;
     private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
-    private final ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
+    private final TaskUpdateValidator taskUpdateValidator;
     private final TaskMentionService taskMentionService;
 
     public BaseResponse updateTaskTitle(String taskId, TaskUpdateTitleRequest taskUpdateTitleRequest) {
@@ -88,7 +78,7 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateWorkflowStatusIsInTaskProject(taskDtoBeforeUpdate, workflowStatusId);
+        taskUpdateValidator.validateWorkflowStatusIsInEachTaskProject(workflowStatusId, List.of(taskDtoBeforeUpdate.getProjectId()));
         log.info("Update task workflow status has started. accountId: {}, taskId: {}, newWorkflowStatusId: {}", currentAccountId, taskId, workflowStatusId);
         UpdateTaskWorkflowDto updateTaskWorkflowDto = taskUpdateService.updateTaskWorkflow(taskId, workflowStatusId);
         TaskDto taskDto = updateTaskWorkflowDto.getTaskDto();
@@ -101,7 +91,9 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateTaskAndTopicIsInSameProject(taskDtoBeforeUpdate, topicId);
+        if (Objects.nonNull(topicId)) {
+            taskUpdateValidator.validateTopicIsInEachTaskProject(topicId, List.of(taskDtoBeforeUpdate.getProjectId()));
+        }
         log.info("Update task topic has started. accountId: {}, taskId: {}, topicId: {}", currentAccountId, taskId, topicId);
         TaskDto taskDto = taskUpdateService.updateTaskTopic(taskId, topicId);
         taskActivityService.initializeTopicUpdateActivity(currentAccountId, currentAccountSessionId, taskDtoBeforeUpdate, taskDto);
@@ -117,7 +109,7 @@ public class TaskUpdateManager {
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
         PlainAccountProfileDto accountDto = accountRetrieveService.retrievePlainAccountProfile(currentAccountId);
-        validateDueDateIsAfterAssignedDate(taskDateUpdateRequest, accountDto.getTimeZone());
+        taskUpdateValidator.validateDueDateIsAfterAssignedDate(taskDateUpdateRequest, accountDto.getTimeZone());
         log.info("Update task dates has started. accountId: {}, taskId: {}", currentAccountId, taskId);
         TaskDatesUpdateVo taskDatesUpdateVo = taskDatesUpdateVoConverter.map(taskDateUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskDates(taskDatesUpdateVo);
@@ -129,7 +121,9 @@ public class TaskUpdateManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         TaskDto taskDtoBeforeUpdate = validateAccess(taskId, currentAccountId);
-        validateNewAssigneeIsWorkspaceMemberAndProjectMember(taskDtoBeforeUpdate, taskAssigneeUpdateRequest);
+        if (Objects.nonNull(taskAssigneeUpdateRequest.getAssigneeId())) {
+            taskUpdateValidator.validateAssigneeIsWorkspaceMemberAndMemberOfEachTaskProject(taskAssigneeUpdateRequest.getAssigneeId(), taskDtoBeforeUpdate.getWorkspaceId(), List.of(taskDtoBeforeUpdate.getProjectId()));
+        }
         log.info("Update task assignee has started. accountId: {}, taskId: {}, taskAssigneeUpdateRequest: {}", currentAccountId, taskId, taskAssigneeUpdateRequest);
         TaskAssigneeUpdateVo taskAssigneeUpdateVo = taskDatesUpdateVoConverter.map(taskAssigneeUpdateRequest, taskId);
         TaskDto taskDto = taskUpdateService.updateTaskAssignee(taskAssigneeUpdateVo);
@@ -164,24 +158,6 @@ public class TaskUpdateManager {
         return taskDto;
     }
 
-    private void validateWorkflowStatusIsInTaskProject(TaskDto taskDto, String workflowStatusId) {
-        ProjectWorkflowStatusDto workflowStatus = projectWorkflowStatusRetrieveService.retrieve(workflowStatusId);
-        boolean isInTaskProject = taskDto.getProjectId().equals(workflowStatus.getProjectId());
-        if (!isInTaskProject) {
-            throw new BusinessException("task.workflow-status.not-in-task-project");
-        }
-    }
-
-    private void validateTaskAndTopicIsInSameProject(TaskDto taskDto, String topicId) {
-        String taskProjectId = taskDto.getProjectId();
-        if (Objects.nonNull(topicId)) {
-            topicRetrieveService.retrieveOptional(topicId)
-                    .map(TopicDto::getProjectId)
-                    .filter(taskProjectId::equalsIgnoreCase)
-                    .orElseThrow(NoAccessException::new);
-        }
-    }
-
     private TaskDescriptionUpdateVo mapRequest(String taskId, TaskUpdateDescriptionRequest taskUpdateDescriptionRequest) {
         TaskDescriptionUpdateVo taskDescriptionUpdateVo = new TaskDescriptionUpdateVo();
         taskDescriptionUpdateVo.setTaskId(taskId);
@@ -201,46 +177,6 @@ public class TaskUpdateManager {
         TaskResponse taskResponse = new TaskResponse();
         taskResponse.setTaskDto(taskWithHiddenRelationsMasked);
         return taskResponse;
-    }
-
-    private void validateNewAssigneeIsWorkspaceMemberAndProjectMember(TaskDto taskDto, TaskAssigneeUpdateRequest taskAssigneeUpdateRequest) {
-        Optional.of(taskAssigneeUpdateRequest)
-                .map(TaskAssigneeUpdateRequest::getAssigneeId)
-                .ifPresent(newAssignee -> validateIsWorkspaceMemberAndProjectMember(taskDto, newAssignee));
-    }
-
-    private void validateIsWorkspaceMemberAndProjectMember(TaskDto taskDto, String accountId) {
-        workspaceValidator.validateHasAccess(accountId, taskDto.getWorkspaceId());
-        projectAccessValidator.validateProjectMember(accountId, taskDto.getProjectId());
-    }
-
-    private void validateDueDateIsAfterAssignedDate(TaskDateUpdateRequest taskDateUpdateRequest, String timeZone) {
-        ZonedDateTime assignedDate = Optional.of(taskDateUpdateRequest)
-                .map(TaskDateUpdateRequest::getAssignedDate)
-                .map(date -> ZonedDateHelper.atTimeZone(date, timeZone))
-                .orElse(null);
-        ZonedDateTime dueDate = Optional.of(taskDateUpdateRequest)
-                .map(TaskDateUpdateRequest::getDueDate)
-                .map(date -> ZonedDateHelper.atTimeZone(date, timeZone))
-                .orElse(null);
-        if (Objects.isNull(assignedDate) || Objects.isNull(dueDate)) {
-            return;
-        }
-
-        boolean isSameDay = checkIfDueDateAndAssignedDateIsSameDay(assignedDate, dueDate);
-        boolean isDueDatePrecise = Boolean.TRUE.equals(taskDateUpdateRequest.getHasPreciseDueDate());
-        boolean isDueDateNotPreciseAndBothDatesAreSameDay = isSameDay && !isDueDatePrecise;
-        boolean isAssignedDateAfter = assignedDate.isAfter(dueDate);
-        if (isAssignedDateAfter && !isDueDateNotPreciseAndBothDatesAreSameDay) {
-            throw new BusinessException("task.reminder.due-date-not-future");
-        }
-    }
-
-    private boolean checkIfDueDateAndAssignedDateIsSameDay(ZonedDateTime assignedDate, ZonedDateTime dueDate) {
-        if (Objects.nonNull(assignedDate) && Objects.nonNull(dueDate)) {
-            return dueDate.truncatedTo(ChronoUnit.DAYS).equals(assignedDate.truncatedTo(ChronoUnit.DAYS));
-        }
-        return false;
     }
 
     private void assignRemindersPassiveIdOwnershipIfExists(String currentAccountId, UpdateTaskWorkflowDto updateTaskWorkflowDto) {

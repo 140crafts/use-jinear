@@ -34,4 +34,20 @@
         </sql>
     </changeSet>
 
+    <changeSet author="cagdas.tunca" id="jin-687-changed-tasks-notification-locale-strings">
+        <!-- @formatter:off -->
+        <sql>
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (135, '2026-12-27 00:00:00', null, null, 'CHANGED_TASKS_NOTIFICATION_TASK_COUNT', 'TR', '${taskCount} Görev');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (136, '2026-12-27 00:00:00', null, null, 'CHANGED_TASKS_NOTIFICATION_TASK_COUNT', 'EN', '${taskCount} Tasks');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (137, '2026-12-27 00:00:00', null, null, 'CHANGED_TASKS_NOTIFICATION_SUBTEXT', 'TR', 'Detaylı bilgi almak için görev listesini ziyaret et.');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (138, '2026-12-27 00:00:00', null, null, 'CHANGED_TASKS_NOTIFICATION_SUBTEXT', 'EN', 'Visit the task list to get more detail.');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (139, '2026-12-27 00:00:00', null, null, 'CHANGED_TASKS_NOTIFICATION_CTA_LABEL', 'TR', 'Görevlere Git');
+            INSERT INTO locale_string (locale_string_id, idate, udate, passive_id, string_type, locale, value) VALUES (140, '2026-12-27 00:00:00', null, null, 'CHANGED_TASKS_NOTIFICATION_CTA_LABEL', 'EN', 'Go To Tasks');
+        </sql>
+        <!-- @formatter:on -->
+        <rollback>
+            <sql>DELETE FROM locale_string WHERE locale_string_id IN (135, 136, 137, 138, 139, 140);</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

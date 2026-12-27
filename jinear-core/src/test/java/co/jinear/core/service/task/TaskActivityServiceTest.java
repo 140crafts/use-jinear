@@ -181,6 +181,30 @@ class TaskActivityServiceTest extends BaseTest {
     }
 
     @Test
+    void should_create_activities_without_notification_and_return_their_types() {
+        TaskDto before = buildTask();
+        before.setAssignedDate(OLD_DATE);
+        TaskDto after = buildTask();
+        after.setAssignedDate(OLD_DATE);
+        after.setDueDate(NEW_DATE);
+
+        WorkspaceActivityType statusActivityType = taskActivityService.initializeStatusUpdateActivityWithoutNotification(PERFORMED_BY, SESSION_ID, before, after);
+        WorkspaceActivityType topicActivityType = taskActivityService.initializeTopicUpdateActivityWithoutNotification(PERFORMED_BY, SESSION_ID, before, after);
+        WorkspaceActivityType assigneeActivityType = taskActivityService.initializeAssigneeUpdateActivityWithoutNotification(PERFORMED_BY, SESSION_ID, before, after);
+        List<WorkspaceActivityType> dateActivityTypes = taskActivityService.initializeDatesUpdateActivitiesWithoutNotification(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
+
+        assertThat(statusActivityType).isEqualTo(WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS);
+        assertThat(topicActivityType).isEqualTo(WorkspaceActivityType.TASK_UPDATE_TOPIC);
+        assertThat(assigneeActivityType).isEqualTo(WorkspaceActivityType.TASK_CHANGE_ASSIGNEE);
+        assertThat(dateActivityTypes).containsExactly(WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
+        verify(workspaceActivityService, times(4)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
+        assertThat(workspaceActivityCreateVoCaptor.getAllValues())
+                .extracting(WorkspaceActivityCreateVo::getType)
+                .containsExactly(statusActivityType, topicActivityType, assigneeActivityType, WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
+        verifyNoInteractions(taskReachOutService);
+    }
+
+    @Test
     void should_create_no_date_activity_when_dates_did_not_change() {
         TaskDto before = buildTask();
         before.setAssignedDate(OLD_DATE);

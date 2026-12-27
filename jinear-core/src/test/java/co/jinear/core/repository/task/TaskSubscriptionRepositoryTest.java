@@ -39,6 +39,20 @@ class TaskSubscriptionRepositoryTest extends BaseJpaTest {
     }
 
     @Test
+    void should_retrieve_active_subscribers_of_each_given_task() {
+        List<TaskSubscriptionWithCommunicationPreferencesDto> subscribers = taskSubscriptionRepository.retrieveSubscribersOfEachTaskWithCommunicationInfo(List.of(TASK_ID, "jpa-task-missing"));
+
+        assertThat(subscribers)
+                .extracting(
+                        TaskSubscriptionWithCommunicationPreferencesDto::getTaskId,
+                        TaskSubscriptionWithCommunicationPreferencesDto::getAccountId,
+                        TaskSubscriptionWithCommunicationPreferencesDto::getHasPushNotificationPermission)
+                .containsExactly(
+                        tuple(TASK_ID, "jpa-task-account-member", true),
+                        tuple(TASK_ID, "jpa-task-account-owner", false));
+    }
+
+    @Test
     void should_count_only_active_subscriptions_of_the_account() {
         long activeCount = taskSubscriptionRepository.countAllByAccountIdAndTaskIdAndPassiveIdIsNull("jpa-task-account-owner", TASK_ID);
         long removedCount = taskSubscriptionRepository.countAllByAccountIdAndTaskIdAndPassiveIdIsNull("jpa-task-account-unsubscribed", TASK_ID);

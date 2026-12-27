@@ -112,7 +112,7 @@ class TaskSubscriptionNotificationSendConverterTest extends BaseTest {
     }
 
     private TaskSubscriptionWithCommunicationPreferencesDto buildSubscription(Boolean hasPushNotificationPermission) {
-        return new TaskSubscriptionWithCommunicationPreferencesDto(ACCOUNT_ID, "member@jinear.test", LocaleType.TR, "Europe/Istanbul", true, hasPushNotificationPermission);
+        return new TaskSubscriptionWithCommunicationPreferencesDto("task-1", ACCOUNT_ID, "member@jinear.test", LocaleType.TR, "Europe/Istanbul", true, hasPushNotificationPermission);
     }
 
     private TaskDto buildTask() {

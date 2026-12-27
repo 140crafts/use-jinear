@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -29,6 +31,17 @@ public class TaskRetrieveService {
         return taskRepository.findByTaskIdAndPassiveIdIsNull(taskId)
                 .map(taskDtoDetailedConverter::map)
                 .orElseThrow(NotFoundException::new);
+    }
+
+    public List<TaskDto> retrieveEachPlainOrderedByTaskId(String workspaceId, Set<String> taskIds) {
+        List<TaskDto> taskDtos = taskRepository.findAllByWorkspaceIdAndTaskIdIsInAndPassiveIdIsNullOrderByTaskIdAsc(workspaceId, taskIds)
+                .stream()
+                .map(taskDtoDetailedConverter::map)
+                .toList();
+        if (taskDtos.size() != taskIds.size()) {
+            throw new NotFoundException();
+        }
+        return taskDtos;
     }
 
     public TaskDto retrieve(String taskId) {

@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -57,6 +59,28 @@ class TaskRetrieveServiceTest extends BaseTest {
         when(taskRepository.findByTaskIdAndPassiveIdIsNull(TASK_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskRetrieveService.retrieveEntity(TASK_ID))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void should_retrieve_each_plain_task_of_workspace() {
+        Task task = new Task();
+        TaskDto taskDto = new TaskDto();
+        when(taskRepository.findAllByWorkspaceIdAndTaskIdIsInAndPassiveIdIsNullOrderByTaskIdAsc(WORKSPACE_ID, Set.of(TASK_ID))).thenReturn(List.of(task));
+        when(taskDtoDetailedConverter.map(task)).thenReturn(taskDto);
+
+        List<TaskDto> result = taskRetrieveService.retrieveEachPlainOrderedByTaskId(WORKSPACE_ID, Set.of(TASK_ID));
+
+        assertThat(result).containsExactly(taskDto);
+    }
+
+    @Test
+    void should_throw_exception_when_one_of_the_tasks_is_missing() {
+        Task task = new Task();
+        when(taskRepository.findAllByWorkspaceIdAndTaskIdIsInAndPassiveIdIsNullOrderByTaskIdAsc(WORKSPACE_ID, Set.of(TASK_ID, "task-2"))).thenReturn(List.of(task));
+        when(taskDtoDetailedConverter.map(task)).thenReturn(new TaskDto());
+
+        assertThatThrownBy(() -> taskRetrieveService.retrieveEachPlainOrderedByTaskId(WORKSPACE_ID, Set.of(TASK_ID, "task-2")))
                 .isInstanceOf(NotFoundException.class);
     }
 

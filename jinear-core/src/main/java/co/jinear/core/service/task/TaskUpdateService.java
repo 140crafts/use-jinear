@@ -104,13 +104,17 @@ public class TaskUpdateService {
         Task task = taskRetrieveService.retrieveEntity(taskId);
         lockTaskTopicForUpdate(topicId);
         try {
-            task.setTopicId(topicId);
-            assignTopicTaskNo(task);
-            Task saved = taskRepository.saveAndFlush(task);
-            return taskDtoConverter.map(saved);
+            return saveTopicAndTopicTaskNo(task, topicId);
         } finally {
             unlockTaskTopicForUpdate(topicId);
         }
+    }
+
+    @Transactional
+    public TaskDto updateTaskTopicWhileCallerHoldsTopicLock(String taskId, String topicId) {
+        log.info("Update task topic while caller holds topic lock has started for taskId: {}, topicId: {}", taskId, topicId);
+        Task task = taskRetrieveService.retrieveEntity(taskId);
+        return saveTopicAndTopicTaskNo(task, topicId);
     }
 
     public TaskDto updateTaskDates(TaskDatesUpdateVo taskDatesUpdateVo) {
@@ -150,6 +154,13 @@ public class TaskUpdateService {
 
     private void unlockTaskTopicForUpdate(String topicId) {
         Optional.ofNullable(topicId).ifPresent(taskLockService::unlockTopicForTaskInitialization);
+    }
+
+    private TaskDto saveTopicAndTopicTaskNo(Task task, String topicId) {
+        task.setTopicId(topicId);
+        assignTopicTaskNo(task);
+        Task saved = taskRepository.saveAndFlush(task);
+        return taskDtoConverter.map(saved);
     }
 
     private void assignTopicTaskNo(Task task) {

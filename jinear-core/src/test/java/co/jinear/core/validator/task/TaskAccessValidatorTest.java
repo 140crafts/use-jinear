@@ -13,12 +13,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -82,6 +85,33 @@ class TaskAccessValidatorTest extends BaseTest {
         inOrder.verify(projectMemberRetrieveService).retrieveMembership(WORKSPACE_ID, PROJECT_ID, ACCOUNT_ID);
         inOrder.verify(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
         inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void should_check_each_task_with_the_membership_in_its_own_project() {
+        TaskDto taskDto = buildTaskDto();
+        TaskDto taskDtoInOtherProject = buildTaskDto();
+        taskDtoInOtherProject.setProjectId("project-2");
+        ProjectMemberDto projectMemberDto = buildProjectMemberDto(PROJECT_ID);
+        ProjectMemberDto projectMemberDtoOfOtherProject = buildProjectMemberDto("project-2");
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(PROJECT_ID, "project-2"))).thenReturn(List.of(projectMemberDto, projectMemberDtoOfOtherProject));
+
+        taskAccessValidator.validateAccessToEachTaskOfWorkspace(ACCOUNT_ID, WORKSPACE_ID, List.of(taskDto, taskDto, taskDtoInOtherProject));
+
+        verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
+        verify(taskProjectVisibilityTypeAccessValidator, times(2)).validateTaskAccess(ACCOUNT_ID, projectMemberDto, OWNER_ID, ASSIGNEE_ID);
+        verify(taskProjectVisibilityTypeAccessValidator).validateTaskAccess(ACCOUNT_ID, projectMemberDtoOfOtherProject, OWNER_ID, ASSIGNEE_ID);
+    }
+
+    @Test
+    void should_refuse_all_tasks_when_account_is_not_in_the_project_of_one_task() {
+        TaskDto taskDto = buildTaskDto();
+        TaskDto taskDtoInOtherProject = buildTaskDto();
+        taskDtoInOtherProject.setProjectId("project-2");
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(PROJECT_ID, "project-2"))).thenReturn(List.of(buildProjectMemberDto(PROJECT_ID)));
+
+        assertThatThrownBy(() -> taskAccessValidator.validateAccessToEachTaskOfWorkspace(ACCOUNT_ID, WORKSPACE_ID, List.of(taskDto, taskDtoInOtherProject)))
+                .isInstanceOf(NoAccessException.class);
     }
 
     @Test
@@ -167,6 +197,12 @@ class TaskAccessValidatorTest extends BaseTest {
 
         assertThat(hasTaskAccess).isFalse();
         verifyNoInteractions(projectMemberRetrieveService, taskProjectVisibilityTypeAccessValidator);
+    }
+
+    private ProjectMemberDto buildProjectMemberDto(String projectId) {
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        projectMemberDto.setProjectId(projectId);
+        return projectMemberDto;
     }
 
     private TaskDto buildTaskDto() {

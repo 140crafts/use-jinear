@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
 import java.util.*;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -64,38 +65,63 @@ public class TaskActivityService {
     }
 
     public void initializeStatusUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
+        WorkspaceActivityType type = initializeStatusUpdateActivityWithoutNotification(performedBy, performingAccountSessionId, before, after);
+        notifyTaskSubscribers(after, type, performingAccountSessionId);
+    }
+
+    public WorkspaceActivityType initializeStatusUpdateActivityWithoutNotification(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getWorkflowStatusId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getWorkflowStatusId).ifPresent(vo::setNewState);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
-        notifyTaskSubscribers(after, type, performingAccountSessionId);
+        return type;
     }
 
     public void initializeTopicUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
+        WorkspaceActivityType type = initializeTopicUpdateActivityWithoutNotification(performedBy, performingAccountSessionId, before, after);
+        notifyTaskSubscribers(after, type, performingAccountSessionId);
+    }
+
+    public WorkspaceActivityType initializeTopicUpdateActivityWithoutNotification(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_UPDATE_TOPIC;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getTopicId).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getTopicId).ifPresent(vo::setNewState);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
-        notifyTaskSubscribers(after, type, performingAccountSessionId);
+        return type;
     }
 
     public void initializeDatesUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
-        initializeAssignedDateUpdateActivity(performedBy, performingAccountSessionId, before, after, performerTimeZone);
-        initializeDueDateUpdateActivity(performedBy, performingAccountSessionId, before, after, performerTimeZone);
+        initializeAssignedDateUpdateActivityIfChanged(performedBy, performingAccountSessionId, before, after, performerTimeZone)
+                .ifPresent(type -> notifyTaskSubscribers(after, type, performingAccountSessionId));
+        initializeDueDateUpdateActivityIfChanged(performedBy, performingAccountSessionId, before, after, performerTimeZone)
+                .ifPresent(type -> notifyTaskSubscribers(after, type, performingAccountSessionId));
+    }
+
+    public List<WorkspaceActivityType> initializeDatesUpdateActivitiesWithoutNotification(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
+        Optional<WorkspaceActivityType> assignedDateActivityType = initializeAssignedDateUpdateActivityIfChanged(performedBy, performingAccountSessionId, before, after, performerTimeZone);
+        Optional<WorkspaceActivityType> dueDateActivityType = initializeDueDateUpdateActivityIfChanged(performedBy, performingAccountSessionId, before, after, performerTimeZone);
+        return Stream.of(assignedDateActivityType, dueDateActivityType)
+                .flatMap(Optional::stream)
+                .toList();
     }
 
     public void initializeAssigneeUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
+        WorkspaceActivityType type = initializeAssigneeUpdateActivityWithoutNotification(performedBy, performingAccountSessionId, before, after);
+        notifyTaskSubscribers(after, type, performingAccountSessionId);
+    }
+
+    public WorkspaceActivityType initializeAssigneeUpdateActivityWithoutNotification(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_ASSIGNEE;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before).map(TaskDto::getAssignedTo).ifPresent(vo::setOldState);
         Optional.of(after).map(TaskDto::getAssignedTo).ifPresent(vo::setNewState);
         vo.setType(type);
         workspaceActivityService.createWorkspaceActivity(vo);
-        notifyTaskSubscribers(after, type, performingAccountSessionId);
+        return type;
     }
 
     public void initializeCollaboratorUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
@@ -284,7 +310,7 @@ public class TaskActivityService {
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
-    private void initializeAssignedDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
+    private Optional<WorkspaceActivityType> initializeAssignedDateUpdateActivityIfChanged(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before)
@@ -296,13 +322,14 @@ public class TaskActivityService {
                 .map(assignedDate -> formatAsPreciseTimeOrDayInTimeZone(assignedDate, after.getHasPreciseAssignedDate(), performerTimeZone))
                 .ifPresent(vo::setNewState);
         vo.setType(type);
-        if (!Objects.equals(vo.getOldState(), vo.getNewState())) {
-            workspaceActivityService.createWorkspaceActivity(vo);
-            notifyTaskSubscribers(after, type, performingAccountSessionId);
+        if (Objects.equals(vo.getOldState(), vo.getNewState())) {
+            return Optional.empty();
         }
+        workspaceActivityService.createWorkspaceActivity(vo);
+        return Optional.of(type);
     }
 
-    private void initializeDueDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
+    private Optional<WorkspaceActivityType> initializeDueDateUpdateActivityIfChanged(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_DUE_DATE;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before)
@@ -314,10 +341,11 @@ public class TaskActivityService {
                 .map(dueDate -> formatAsPreciseTimeOrDayInTimeZone(dueDate, after.getHasPreciseDueDate(), performerTimeZone))
                 .ifPresent(vo::setNewState);
         vo.setType(type);
-        if (!Objects.equals(vo.getOldState(), vo.getNewState())) {
-            workspaceActivityService.createWorkspaceActivity(vo);
-            notifyTaskSubscribers(after, type, performingAccountSessionId);
+        if (Objects.equals(vo.getOldState(), vo.getNewState())) {
+            return Optional.empty();
         }
+        workspaceActivityService.createWorkspaceActivity(vo);
+        return Optional.of(type);
     }
 
     private String formatAsPreciseTimeOrDayInTimeZone(ZonedDateTime date, Boolean hasPreciseTime, String timeZone) {
