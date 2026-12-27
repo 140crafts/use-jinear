@@ -32,6 +32,14 @@ export const anchorOfTrigger = (trigger: HTMLElement, align: "left" | "right" = 
     };
 };
 
+export const anchorOfContextMenu = (event: React.MouseEvent<HTMLElement>): DropdownMenuAnchor => {
+    const {clientX, clientY, currentTarget} = event;
+    const isOpenedFromKeyboard = clientX == 0 && clientY == 0;
+    return isOpenedFromKeyboard
+        ? anchorOfTrigger(currentTarget)
+        : {topOfMenuBelow: clientY, bottomOfMenuAbove: clientY, left: clientX};
+};
+
 const DropdownMenuPanel: React.FC<DropdownMenuPanelProps> = ({label, anchor, isWide = false, onClose, children}) => {
     const menuRef = useRef<HTMLDivElement>(null);
     const [tallestMenuHeight, setTallestMenuHeight] = useState(0);
@@ -68,6 +76,11 @@ const DropdownMenuPanel: React.FC<DropdownMenuPanelProps> = ({label, anchor, isW
         }
     };
 
+    const closeInsteadOfBrowserMenu = (event: React.MouseEvent) => {
+        event.preventDefault();
+        onClose();
+    };
+
     const position = {
         ...(opensAbove ? {bottom: windowHeight - bottomOfMenuAbove} : {top: topOfMenuBelow}),
         ...(left == null ? {right} : {left: `max(0.5rem, min(${left}px, 100vw - var(--dropdown-menu-width) - 0.5rem))`})
@@ -85,7 +98,7 @@ const DropdownMenuPanel: React.FC<DropdownMenuPanelProps> = ({label, anchor, isW
             >
                 {children}
             </div>
-            <div {...{[DISMISS_ATTRIBUTE]: true}} className={styles.backdrop} onClick={onClose}/>
+            <div {...{[DISMISS_ATTRIBUTE]: true}} className={styles.backdrop} onClick={onClose} onContextMenu={closeInsteadOfBrowserMenu}/>
         </div>,
         document.body
     );

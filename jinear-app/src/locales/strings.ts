@@ -4959,6 +4959,10 @@ const translations = {
         en: "Move Item",
         tr: "Dosyayı Taşımak için Klasör seç"
     },
+    materialContextMenuOpen: {
+        en: "Open",
+        tr: "Aç"
+    },
     materialRowMoveButtonTooltip: {
         en: "Move Item",
         tr: "Taşı"
