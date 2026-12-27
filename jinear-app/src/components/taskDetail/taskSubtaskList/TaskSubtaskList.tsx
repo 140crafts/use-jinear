@@ -12,6 +12,7 @@ import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, { useEffect } from "react";
 import { useShowSubTaskListEvenIfNoSubtasks, useTask } from "../context/TaskDetailContext";
+import { useRelatedTasksWithAllDetails } from "../relatedTaskRow/useRelatedTasksWithAllDetails";
 import styles from "./TaskSubtaskList.module.scss";
 import TaskRelationRow from "./taskRelationRow/TaskRelationRow";
 import TaskSectionHeader from "../taskSectionHeader/TaskSectionHeader";
@@ -28,6 +29,8 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
     useInitializeTaskRelationMutation();
 
   const task = useTask();
+  const relations = task.relatedIn ?? [];
+  const tasksWithAllDetails = useRelatedTasksWithAllDetails(task.workspaceId, relations.map((relation) => relation.task));
   const hasSubTasks = task.relatedIn?.filter((relation) => relation.relationType == "SUBTASK")?.length != 0;
 
   useEffect(() => {
@@ -95,8 +98,13 @@ const TaskSubtaskList: React.FC<TaskSubtaskListProps> = ({}) => {
             </Button>
         </TaskSectionHeader>
         <div className={styles.content}>
-          {task.relatedIn?.map((relation) => (
-            <TaskRelationRow key={relation.taskRelationId} {...relation} noAccessLabel={t("taskRelatedTaskNoAccess")} />
+          {relations.map((relation, index) => (
+            <TaskRelationRow
+              key={relation.taskRelationId}
+              relation={relation}
+              taskWithAllDetails={tasksWithAllDetails.get(relation.task?.taskId ?? "")}
+              withBottomBorderLine={index != relations.length - 1}
+            />
           ))}
 
           {!hasSubTasks && <div>{t("taskSubtaskListEmpty")}</div>}
