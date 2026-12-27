@@ -35,6 +35,7 @@ const LastTaskActivitiesList: React.FC<LastTaskActivitiesListProps> = ({
         setPage={setPage}
         ignoreGrouping={true}
         hidePaginationOnSinglePages={true}
+        contentContainerClassName={styles.activities}
       />
     </div>
   );

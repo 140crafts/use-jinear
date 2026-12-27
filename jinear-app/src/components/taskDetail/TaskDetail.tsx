@@ -23,6 +23,7 @@ import {useNotifyUploadCompletedMutation, useRetrieveTaskMediaUploadUrlMutation}
 import TaskBreadcrumb from "@/components/taskDetail/taskBreadcrumb/TaskBreadcrumb.tsx";
 import TaskDetailSection from "./taskDetailSection/TaskDetailSection";
 import TaskSectionNavigator from "./taskSectionNavigator/TaskSectionNavigator";
+import {useTaskNeedsScrolling} from "./taskSectionNavigator/useTaskNeedsScrolling";
 
 interface TaskDetailProps {
     task: TaskDto;
@@ -41,6 +42,8 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
     const dispatch = useAppDispatch();
     const taskLayoutRef = useRef<HTMLDivElement>(null);
     const sectionsContainerRef = useRef<HTMLDivElement>(null);
+    const navigatorRef = useRef<HTMLElement>(null);
+    const taskNeedsScrolling = useTaskNeedsScrolling(taskLayoutRef, navigatorRef);
     const [showSubTaskListEvenIfNoSubtasks, toggleShowSubTaskListEvenIfNoSubtasks] = useToggle(false);
     const context = useMemo(() => ({
         task,
@@ -101,7 +104,12 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
                     <TaskHasUpdatesInfo/>
                     <TaskBody className={styles.taskBody}/>
                     <TaskActionBar className={styles.taskInfo}/>
-                    <TaskSectionNavigator taskLayoutRef={taskLayoutRef} sectionsContainerRef={sectionsContainerRef}/>
+                    {taskNeedsScrolling &&
+                        <TaskSectionNavigator
+                            navigatorRef={navigatorRef}
+                            taskLayoutRef={taskLayoutRef}
+                            sectionsContainerRef={sectionsContainerRef}
+                        />}
                     <div ref={sectionsContainerRef} className={styles.sections}>
                         <TaskDetailSection name="fields" label={t("taskCustomFieldsSectionTitle")}>
                             <TaskCustomFieldsSection/>

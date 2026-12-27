@@ -7,6 +7,7 @@ import {
     TASK_DETAIL_SECTION_LABEL_ATTRIBUTE,
     TASK_DETAIL_SECTION_NAME_ATTRIBUTE
 } from "../taskDetailSection/TaskDetailSection";
+import {retrieveScrollContainer} from "./retrieveScrollContainer";
 import styles from "./TaskSectionNavigator.module.css";
 
 const DESCRIPTION_SECTION_NAME = "description";
@@ -15,6 +16,7 @@ const SCROLL_END_TOLERANCE_PX = 2;
 const USER_SCROLL_INPUT_EVENTS = ["wheel", "touchstart", "keydown", "mousedown"];
 
 interface TaskSectionNavigatorProps {
+    navigatorRef: RefObject<HTMLElement | null>;
     taskLayoutRef: RefObject<HTMLDivElement | null>;
     sectionsContainerRef: RefObject<HTMLDivElement | null>;
 }
@@ -50,17 +52,6 @@ const retrieveSectionNameInView = (navigator: HTMLElement, sectionsContainer: HT
     return lastStartedSectionElement ? toNavigatorItem(lastStartedSectionElement).name : DESCRIPTION_SECTION_NAME;
 };
 
-const retrieveScrollContainer = (element: HTMLElement): Element => {
-    for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
-        const overflowY = getComputedStyle(ancestor).overflowY;
-        const scrollable = (overflowY == "auto" || overflowY == "scroll") && ancestor.scrollHeight > ancestor.clientHeight;
-        if (scrollable) {
-            return ancestor;
-        }
-    }
-    return document.scrollingElement ?? document.documentElement;
-};
-
 const scrollNavigatorItemIntoView = (navigator: HTMLElement, itemIndex: number) => {
     const itemElement = navigator.children[itemIndex] as HTMLElement | undefined;
     if (!itemElement) {
@@ -76,9 +67,8 @@ const scrollNavigatorItemIntoView = (navigator: HTMLElement, itemIndex: number) 
     }
 };
 
-const TaskSectionNavigator: React.FC<TaskSectionNavigatorProps> = ({taskLayoutRef, sectionsContainerRef}) => {
+const TaskSectionNavigator: React.FC<TaskSectionNavigatorProps> = ({navigatorRef, taskLayoutRef, sectionsContainerRef}) => {
     const {t} = useTranslation();
-    const navigatorRef = useRef<HTMLElement>(null);
     const sectionNameScrolledToByClickRef = useRef<string | null>(null);
     const [sectionItems, setSectionItems] = useState<TabViewProps[]>([]);
     const [activeSectionName, setActiveSectionName] = useState<string>(DESCRIPTION_SECTION_NAME);
@@ -143,13 +133,13 @@ const TaskSectionNavigator: React.FC<TaskSectionNavigatorProps> = ({taskLayoutRe
                 window.removeEventListener(eventName, releaseSectionScrolledToByClick, {capture: true})
             );
         };
-    }, [sectionsContainerRef]);
+    }, [navigatorRef, sectionsContainerRef]);
 
     useEffect(() => {
         if (navigatorRef.current && activeNavigatorItemIndex != -1) {
             scrollNavigatorItemIntoView(navigatorRef.current, activeNavigatorItemIndex);
         }
-    }, [activeNavigatorItemIndex]);
+    }, [navigatorRef, activeNavigatorItemIndex]);
 
     const scrollToSection = (sectionName: string) => {
         const navigator = navigatorRef.current;
