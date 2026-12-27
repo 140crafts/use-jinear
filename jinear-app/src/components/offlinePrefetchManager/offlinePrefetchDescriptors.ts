@@ -11,7 +11,7 @@ import type {
     WorkspacePrefetchRequest,
     WorkspacePrefetchProjectDto
 } from "@/model/be/jinear-core";
-import type {AppDispatch} from "@/store";
+import type {AppDispatch, RootState} from "@/store";
 import type {DeviceTier} from "@/util/deviceProfile";
 import {api} from "@/store/api/api";
 import {calendarEventApi} from "@/store/api/calendarEventApi";
@@ -30,18 +30,14 @@ import {workspaceActivityApi} from "@/store/api/workspaceActivityApi";
 import {workspaceMediaApi} from "@/store/api/workspaceMediaApi";
 import {addDays, addMonths, addWeeks, startOfDay, startOfMonth, startOfWeek} from "date-fns";
 
-export interface PrefetchSubscription {
-    unsubscribe: () => void;
-}
-
 export interface PrefetchSeed {
     entry: { endpointName: string; arg: unknown; value: unknown };
-    subscribe?: (dispatch: AppDispatch) => PrefetchSubscription;
+    isMissingInCache: (state: RootState) => boolean;
 }
 
 interface SeedableEndpoint<TArg, TResult> {
     name: string;
-    initiate: (arg: TArg, options?: { subscriptionOptions?: { refetchOnFocus?: boolean } }) => any;
+    select: (arg: TArg) => (state: RootState) => { isUninitialized: boolean };
     Types: { QueryArg: TArg; ResultType: TResult };
 }
 
@@ -49,27 +45,30 @@ const seed = <TArg, TResult>(
     endpoint: SeedableEndpoint<TArg, TResult>,
     arg: TArg,
     data: TResult | null | undefined
-): PrefetchSeed[] =>
-    data
-        ? [{
-            entry: {endpointName: endpoint.name, arg, value: data},
-            subscribe: (dispatch) => dispatch(endpoint.initiate(arg, {subscriptionOptions: {refetchOnFocus: false}}))
-        }]
-        : [];
-
-const seedWithoutSubscription = <TArg, TResult>(
-    endpoint: SeedableEndpoint<TArg, TResult>,
-    arg: TArg,
-    data: TResult | null | undefined
-): PrefetchSeed[] => seed(endpoint, arg, data).map(({entry}) => ({entry}));
+): PrefetchSeed[] => {
+    if (!data) {
+        return [];
+    }
+    const selectCachedQuery = endpoint.select(arg);
+    return [{
+        entry: {endpointName: endpoint.name, arg, value: data},
+        isMissingInCache: (state) => selectCachedQuery(state).isUninitialized
+    }];
+};
 
 // Upsert all entries in one action so seeding costs one store update and one render pass.
-// Subscribing afterwards finds fresh data and skips the network; the subscription keeps the
-// entry alive through tag invalidation, which drops unsubscribed entries.
-export const seedPrefetchCache = (dispatch: AppDispatch, seeds: PrefetchSeed[]): PrefetchSubscription[] => {
+// Without a subscription, a change of the data drops an entry that no page shows instead of fetching it again.
+export const seedPrefetchCache = (seeds: PrefetchSeed[]) => (dispatch: AppDispatch) => {
     dispatch(api.util.upsertQueryEntries(seeds.map(({entry}) => entry) as never));
-    return seeds.flatMap(({subscribe}) => subscribe ? [subscribe(dispatch)] : []);
 };
+
+export const seedMissingEntriesOfPrefetchCache = (seeds: PrefetchSeed[]) => (dispatch: AppDispatch, getState: () => RootState) => {
+    const state = getState();
+    dispatch(seedPrefetchCache(seeds.filter(({isMissingInCache}) => isMissingInCache(state))));
+};
+
+export const anyQueryStartedAfter = (timestamp: number) => (_dispatch: AppDispatch, getState: () => RootState): boolean =>
+    Object.values(getState().api.queries).some((query) => (query?.startedTimeStamp ?? 0) > timestamp);
 
 // Args must serialize to the exact same cache keys as the page components' queries.
 // undefined fields drop out of the key, null fields do NOT (useQueryState yields null
@@ -179,8 +178,7 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
         }, prefetch.assignedTasks),
         ...seed(topicListingApi.endpoints.retrieveTopicsOfAccountActiveProjectsGroupedByProjectId, workspaceId, prefetch.topicsOfAccountActiveProjectsGroupedByProjectId),
         // /inbox + InboxButton badge
-        // Each fetch of this list marks the notifications as read, so a subscription here would clear the badge on every refetch.
-        ...seedWithoutSubscription(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
+        ...seed(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
         ...seed(notificationEventApi.endpoints.retrieveUnreadNotificationCount, {workspaceId}, prefetch.unreadNotificationCount),
         // calendar + files side menus
         ...seed(calendarMemberApi.endpoints.retrieveCalendarMemberships, {workspaceId}, prefetch.calendarMemberships),
