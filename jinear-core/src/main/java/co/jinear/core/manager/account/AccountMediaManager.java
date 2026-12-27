@@ -25,6 +25,7 @@ public class AccountMediaManager {
     public BaseResponse changeAccountProfilePicture(MultipartFile file) {
         String currentAccountId = sessionInfoService.currentAccountId();
         log.info("Change profile picture has started. accountId: {}", currentAccountId);
+        mediaValidator.validateImageTypeAndSize(file);
         mediaValidator.validateForSafeImage(file);
         InitializeMediaVo initializeMediaVo = mapInitializeVo(file, currentAccountId, currentAccountId);
         mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);

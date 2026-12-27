@@ -180,6 +180,7 @@ class WorkspaceManagerTest extends BaseTest {
 
         assertThat(response.getWorkspace().getProfilePicture()).isSameAs(profilePicture);
         InOrder inOrder = Mockito.inOrder(mediaValidator, workspaceInitializeService, workspaceMediaService);
+        inOrder.verify(mediaValidator).validateImageTypeAndSize(logo);
         inOrder.verify(mediaValidator).validateForSafeImage(logo);
         inOrder.verify(workspaceInitializeService).initializeWorkspace(workspaceInitializeVo);
         inOrder.verify(workspaceMediaService).changeProfilePicture(logo, WORKSPACE_ID);

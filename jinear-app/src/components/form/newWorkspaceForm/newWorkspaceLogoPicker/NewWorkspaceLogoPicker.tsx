@@ -1,4 +1,5 @@
 import Button from "@/components/button";
+import {PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} from "@/util/constants";
 import Logger from "@/util/logger";
 import React, {type ChangeEvent, useEffect, useRef } from "react";
 import { IoCamera } from "react-icons/io5";
@@ -63,7 +64,7 @@ const NewWorkspaceLogoPicker: React.FC<NewWorkspaceLogoPickerProps> = ({
         ref={photoPickerButtonRef}
         id={"photo-picker"}
         type="file"
-        accept="image/*"
+        accept={PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS}
         className={styles.photoInput}
         onChange={onSelectFile}
       />

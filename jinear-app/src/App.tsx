@@ -8,7 +8,7 @@ import AuthCheck from "@/components/authCheck/AuthCheck.tsx";
 import ForcePasswordChangeChecker from "@/components/forcePasswordChangeChecker/ForcePasswordChangeChecker.tsx";
 import WorkspaceAndProjectChangeListener
     from "@/components/workspaceAndProjectChangeListener/WorkspaceAndProjectChangeListener.tsx";
-import LastSelectedProjectRecorder from "@/components/lastSelectedProjectRecorder/LastSelectedProjectRecorder.tsx";
+import ProjectRouteLayout from "@/components/projectRouteLayout/ProjectRouteLayout.tsx";
 import OnboardListener from "@/components/onboardListener/OnboardListener.tsx";
 import WebViewEventListener from "@/components/webViewEventListener/WebViewEventListener.tsx";
 import ToasterProvider from "@/components/toasterProvider/ToasterProvider.tsx";
@@ -138,7 +138,7 @@ export default function App() {
                         <Route path="assigned-to-me" element={<AssignedToMeRedirectPage/>}/>
                         <Route path="last-activities" element={<LastActivitiesScreen/>}/>
                         <Route path="all-projects" element={<ProjectsPage/>}/>
-                        <Route path=":projectUsername" element={<><LastSelectedProjectRecorder/><Outlet/></>}>
+                        <Route path=":projectUsername" element={<ProjectRouteLayout/>}>
                             <Route index element={<ProjectPage/>}/>
                             <Route path="files" element={<FilesScreen/>}/>
                             <Route path="members" element={<ProjectMembersScreen/>}/>

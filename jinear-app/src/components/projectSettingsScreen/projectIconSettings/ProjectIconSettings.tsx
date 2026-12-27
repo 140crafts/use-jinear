@@ -4,6 +4,7 @@ import SectionTitle from "@/components/sectionTitle/SectionTitle";
 import {useProjectIconAndImageEditor} from "@/hooks/useProjectIconAndImageEditor";
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectDto} from "@/model/be/jinear-core";
+import {PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} from "@/util/constants";
 import React from "react";
 import styles from "./ProjectIconSettings.module.scss";
 
@@ -70,7 +71,7 @@ const ProjectIconSettings: React.FC<ProjectIconSettingsProps> = ({project, accou
                                 {t("projectSettingsScreenProjectIconRemoveImage")}
                             </Button>
                         )}
-                        <input ref={imageInputRef} type="file" accept="image/*" className={styles.imageInput} onChange={uploadSelectedImage}/>
+                        <input ref={imageInputRef} type="file" accept={PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} className={styles.imageInput} onChange={uploadSelectedImage}/>
                     </div>
                 )}
             </div>

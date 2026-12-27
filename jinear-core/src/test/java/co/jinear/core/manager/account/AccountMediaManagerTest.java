@@ -58,6 +58,7 @@ class AccountMediaManagerTest extends BaseTest {
         ArgumentCaptor<InitializeMediaVo> initializeMediaVoCaptor = ArgumentCaptor.forClass(InitializeMediaVo.class);
         InOrder inOrder = Mockito.inOrder(sessionInfoService, mediaValidator, mediaOperationService);
         inOrder.verify(sessionInfoService).currentAccountId();
+        inOrder.verify(mediaValidator).validateImageTypeAndSize(multipartFile);
         inOrder.verify(mediaValidator).validateForSafeImage(multipartFile);
         inOrder.verify(mediaOperationService).initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVoCaptor.capture());
         inOrder.verifyNoMoreInteractions();

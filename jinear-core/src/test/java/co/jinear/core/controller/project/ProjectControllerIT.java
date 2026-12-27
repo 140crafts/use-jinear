@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.enumtype.icon.AppIconEnumType;
 import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.project.ProjectIconAndIconColorChangeRequest;
 import co.jinear.core.model.request.project.ProjectInitializeRequest;
@@ -115,6 +116,8 @@ class ProjectControllerIT extends BaseIT {
         String projectId = result.getResponseBody().getProjectDto().getProjectId();
         List<String> projectMemberAccountIds = jdbcTemplate.queryForList("SELECT account_id FROM project_member WHERE project_id = ? AND passive_id IS NULL", String.class, projectId);
         assertThat(projectMemberAccountIds).containsExactlyInAnyOrder(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
+        Integer roleOfSyncedMember = jdbcTemplate.queryForObject("SELECT role FROM project_member WHERE project_id = ? AND account_id = ?", Integer.class, projectId, MEMBER_ACCOUNT_ID);
+        assertThat(roleOfSyncedMember).isEqualTo(ProjectMemberRoleType.MEMBER.getValue());
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
             List<Map<String, Object>> activities = jdbcTemplate.queryForList("SELECT activity_type, performed_by, related_object_id FROM workspace_activity WHERE project_id = ? AND activity_type = 'MEMBER_JOIN'", projectId);
             assertThat(activities).hasSize(1);

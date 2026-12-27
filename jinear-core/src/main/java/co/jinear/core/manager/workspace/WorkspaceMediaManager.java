@@ -38,6 +38,7 @@ public class WorkspaceMediaManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         log.info("Change workspace picture has started. accountId: {}, workspaceId: {}", currentAccountId, workspaceId);
         workspaceMemberService.validateAccountHasRoleInWorkspace(currentAccountId, workspaceId, List.of(OWNER, ADMIN));
+        mediaValidator.validateImageTypeAndSize(file);
         mediaValidator.validateForSafeImage(file);
         InitializeMediaVo initializeMediaVo = mapInitializeVo(file, currentAccountId, workspaceId, MediaOwnerType.WORKSPACE);
         mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);

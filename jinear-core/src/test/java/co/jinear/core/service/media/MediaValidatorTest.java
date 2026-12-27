@@ -92,33 +92,33 @@ class MediaValidatorTest extends BaseTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"image/jpeg", "image/png", "image/gif", "image/webp"})
-    void should_accept_cover_image_of_ten_megabytes(String contentType) {
-        MultipartFile coverImage = new MockMultipartFile("file", "cover", contentType, new byte[TEN_MEGABYTES]);
+    void should_accept_image_of_ten_megabytes(String contentType) {
+        MultipartFile image = new MockMultipartFile("file", "picture", contentType, new byte[TEN_MEGABYTES]);
 
-        assertThatCode(() -> mediaValidator.validateCoverImageTypeAndSize(coverImage))
+        assertThatCode(() -> mediaValidator.validateImageTypeAndSize(image))
                 .doesNotThrowAnyException();
     }
 
     @Test
-    void should_throw_exception_when_cover_image_is_larger_than_ten_megabytes() {
-        MultipartFile coverImage = new MockMultipartFile("file", "cover.png", "image/png", new byte[TEN_MEGABYTES + 1]);
+    void should_throw_exception_when_image_is_larger_than_ten_megabytes() {
+        MultipartFile image = new MockMultipartFile("file", "picture.png", "image/png", new byte[TEN_MEGABYTES + 1]);
 
-        assertCoverImageIsRefused(coverImage);
+        assertImageIsRefused(image);
     }
 
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"image/svg+xml", "text/html", "application/pdf", "video/mp4"})
-    void should_throw_exception_when_cover_image_has_another_type(String contentType) {
-        MultipartFile coverImage = new MockMultipartFile("file", "cover", contentType, new byte[]{1, 2, 3});
+    void should_throw_exception_when_image_has_another_type(String contentType) {
+        MultipartFile image = new MockMultipartFile("file", "picture", contentType, new byte[]{1, 2, 3});
 
-        assertCoverImageIsRefused(coverImage);
+        assertImageIsRefused(image);
     }
 
-    private void assertCoverImageIsRefused(MultipartFile coverImage) {
-        assertThatThrownBy(() -> mediaValidator.validateCoverImageTypeAndSize(coverImage))
+    private void assertImageIsRefused(MultipartFile image) {
+        assertThatThrownBy(() -> mediaValidator.validateImageTypeAndSize(image))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("media.cover-image.type-or-size-not-valid")
+                .hasMessage("media.image.type-or-size-not-valid")
                 .extracting("arguments")
                 .isEqualTo(new Object[]{10});
     }

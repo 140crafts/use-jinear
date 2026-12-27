@@ -55,6 +55,12 @@
   margin-right: 0.5rem;
 }
 
+@media (hover: none) {
+  .rightInfoContainer {
+    display: flex;
+  }
+}
+
 .line {
   opacity: 0.25;
 }

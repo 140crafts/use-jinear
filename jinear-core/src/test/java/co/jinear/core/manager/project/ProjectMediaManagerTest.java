@@ -80,6 +80,7 @@ class ProjectMediaManagerTest extends BaseTest {
 
         assertThat(response).isNotNull();
         verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
+        verify(mediaValidator).validateImageTypeAndSize(file);
         verify(mediaValidator).validateForSafeImage(file);
         verify(projectActivityService).initializeProjectProfilePictureChangedActivity(ACCOUNT_ID, SESSION_ID, projectDto, oldPicture, newPicture);
     }
@@ -92,6 +93,16 @@ class ProjectMediaManagerTest extends BaseTest {
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(mediaValidator, projectMediaService, projectActivityService);
+    }
+
+    @Test
+    void should_throw_exception_when_profile_picture_type_or_size_is_not_valid() {
+        doThrow(new BusinessException("media.image.type-or-size-not-valid")).when(mediaValidator).validateImageTypeAndSize(file);
+
+        assertThatThrownBy(() -> projectMediaManager.changeProjectProfilePicture(PROJECT_ID, file))
+                .isInstanceOf(BusinessException.class);
+
+        verifyNoInteractions(projectMediaService, projectActivityService);
     }
 
     @Test
@@ -140,7 +151,7 @@ class ProjectMediaManagerTest extends BaseTest {
 
         assertThat(response).isNotNull();
         verify(projectAccessValidator).validateProjectAdminAccess(ACCOUNT_ID, PROJECT_ID);
-        verify(mediaValidator).validateCoverImageTypeAndSize(file);
+        verify(mediaValidator).validateImageTypeAndSize(file);
         verify(mediaValidator).validateForSafeImage(file);
         verify(projectActivityService).initializeProjectCoverImageChangedActivity(ACCOUNT_ID, SESSION_ID, projectDto, oldCoverImage, newCoverImage);
     }
@@ -157,7 +168,7 @@ class ProjectMediaManagerTest extends BaseTest {
 
     @Test
     void should_throw_exception_when_cover_image_type_or_size_is_not_valid() {
-        doThrow(new BusinessException("media.cover-image.type-or-size-not-valid")).when(mediaValidator).validateCoverImageTypeAndSize(file);
+        doThrow(new BusinessException("media.image.type-or-size-not-valid")).when(mediaValidator).validateImageTypeAndSize(file);
 
         assertThatThrownBy(() -> projectMediaManager.changeProjectCoverImage(PROJECT_ID, file))
                 .isInstanceOf(BusinessException.class);

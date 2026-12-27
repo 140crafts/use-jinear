@@ -23,7 +23,7 @@ class ProjectMediaControllerIT extends BaseIT {
 
     private static final String PROFILE_PICTURE_URL = "/v1/project/media/{projectId}/profile-picture";
     private static final String COVER_IMAGE_URL = "/v1/project/media/{projectId}/cover-image";
-    private static final String COVER_IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE = "11007";
+    private static final String IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE = "11007";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String PROJECT_ID = "it-project";
@@ -43,6 +43,25 @@ class ProjectMediaControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void should_refuse_profile_picture_change_when_file_is_not_an_image() {
+        MultiValueMap<String, HttpEntity<?>> multipartBody = buildMultipartBody(MediaType.TEXT_PLAIN);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(PROFILE_PICTURE_URL, PROJECT_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .headers(headers -> headers.remove(HttpHeaders.CONTENT_TYPE))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(multipartBody)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody()).isNotNull();
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE);
     }
 
     @Test
@@ -99,7 +118,7 @@ class ProjectMediaControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody()).isNotNull();
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(COVER_IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE);
     }
 
     @Test

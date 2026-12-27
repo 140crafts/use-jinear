@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.ZonedDateTime;
 import java.util.*;
 
 @Slf4j
@@ -82,9 +83,9 @@ public class TaskActivityService {
         notifyTaskSubscribers(after, type, performingAccountSessionId);
     }
 
-    public void initializeDatesUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
-        initializeAssignedDateUpdateActivity(performedBy, performingAccountSessionId, before, after);
-        initializeDueDateUpdateActivity(performedBy, performingAccountSessionId, before, after);
+    public void initializeDatesUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
+        initializeAssignedDateUpdateActivity(performedBy, performingAccountSessionId, before, after, performerTimeZone);
+        initializeDueDateUpdateActivity(performedBy, performingAccountSessionId, before, after, performerTimeZone);
     }
 
     public void initializeAssigneeUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
@@ -283,16 +284,16 @@ public class TaskActivityService {
         workspaceActivityService.createWorkspaceActivity(vo);
     }
 
-    private void initializeAssignedDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
+    private void initializeAssignedDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before)
                 .map(TaskDto::getAssignedDate)
-                .map(assignedDate -> Boolean.TRUE.equals(before.getHasPreciseAssignedDate()) ? ZonedDateHelper.formatWithDateTimeFormat5(assignedDate) : ZonedDateHelper.formatWithDateTimeFormat4(assignedDate))
+                .map(assignedDate -> formatAsPreciseTimeOrDayInTimeZone(assignedDate, before.getHasPreciseAssignedDate(), performerTimeZone))
                 .ifPresent(vo::setOldState);
         Optional.of(after)
                 .map(TaskDto::getAssignedDate)
-                .map(assignedDate -> Boolean.TRUE.equals(after.getHasPreciseAssignedDate()) ? ZonedDateHelper.formatWithDateTimeFormat5(assignedDate) : ZonedDateHelper.formatWithDateTimeFormat4(assignedDate))
+                .map(assignedDate -> formatAsPreciseTimeOrDayInTimeZone(assignedDate, after.getHasPreciseAssignedDate(), performerTimeZone))
                 .ifPresent(vo::setNewState);
         vo.setType(type);
         if (!Objects.equals(vo.getOldState(), vo.getNewState())) {
@@ -301,22 +302,30 @@ public class TaskActivityService {
         }
     }
 
-    private void initializeDueDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after) {
+    private void initializeDueDateUpdateActivity(String performedBy, String performingAccountSessionId, TaskDto before, TaskDto after, String performerTimeZone) {
         WorkspaceActivityType type = WorkspaceActivityType.TASK_CHANGE_DUE_DATE;
         WorkspaceActivityCreateVo vo = buildWithCommonValues(performedBy, performingAccountSessionId, after);
         Optional.of(before)
                 .map(TaskDto::getDueDate)
-                .map(dueDate -> Boolean.TRUE.equals(before.getHasPreciseDueDate()) ? ZonedDateHelper.formatWithDateTimeFormat5(dueDate) : ZonedDateHelper.formatWithDateTimeFormat4(dueDate))
+                .map(dueDate -> formatAsPreciseTimeOrDayInTimeZone(dueDate, before.getHasPreciseDueDate(), performerTimeZone))
                 .ifPresent(vo::setOldState);
         Optional.of(after)
                 .map(TaskDto::getDueDate)
-                .map(dueDate -> Boolean.TRUE.equals(after.getHasPreciseDueDate()) ? ZonedDateHelper.formatWithDateTimeFormat5(dueDate) : ZonedDateHelper.formatWithDateTimeFormat4(dueDate))
+                .map(dueDate -> formatAsPreciseTimeOrDayInTimeZone(dueDate, after.getHasPreciseDueDate(), performerTimeZone))
                 .ifPresent(vo::setNewState);
         vo.setType(type);
         if (!Objects.equals(vo.getOldState(), vo.getNewState())) {
             workspaceActivityService.createWorkspaceActivity(vo);
             notifyTaskSubscribers(after, type, performingAccountSessionId);
         }
+    }
+
+    private String formatAsPreciseTimeOrDayInTimeZone(ZonedDateTime date, Boolean hasPreciseTime, String timeZone) {
+        if (Boolean.TRUE.equals(hasPreciseTime)) {
+            return ZonedDateHelper.formatWithDateTimeFormat5(date);
+        }
+        ZonedDateTime dateInTimeZone = ZonedDateHelper.atTimeZone(date, timeZone);
+        return ZonedDateHelper.formatWithDateTimeFormat4(dateInTimeZone);
     }
 
     private WorkspaceActivityCreateVo buildWithCommonValues(String performedBy, String performingAccountSessionId, TaskDto taskDto) {

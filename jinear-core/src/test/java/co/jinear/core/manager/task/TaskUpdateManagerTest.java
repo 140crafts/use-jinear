@@ -379,7 +379,7 @@ class TaskUpdateManagerTest extends BaseTest {
         inOrder.verify(accountRetrieveService).retrievePlainAccountProfile(ACCOUNT_ID);
         inOrder.verify(taskDatesUpdateVoConverter).map(request, TASK_ID);
         inOrder.verify(taskUpdateService).updateTaskDates(taskDatesUpdateVo);
-        inOrder.verify(taskActivityService).initializeDatesUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate);
+        inOrder.verify(taskActivityService).initializeDatesUpdateActivity(ACCOUNT_ID, SESSION_ID, taskDtoBeforeUpdate, taskDtoAfterUpdate, accountProfileDto.getTimeZone());
         inOrder.verify(taskProjectVisibilityMaskService).maskRelationsHiddenFromAccount(ACCOUNT_ID, taskDtoAfterUpdate);
         inOrder.verifyNoMoreInteractions();
     }

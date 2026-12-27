@@ -92,6 +92,7 @@ const BasicProjectList: React.FC<BasicProjectListProps> = ({workspace}) => {
                     <MenuGroupTitle
                         label={t("sideMenuProjectsTitle")}
                         hasAddButton={true}
+                        addButtonLabel={t("newProjectModalTitle")}
                         onAddButtonClick={openNewProjectModal}
                     />
                     {isLoading && <CircularLoading/>}

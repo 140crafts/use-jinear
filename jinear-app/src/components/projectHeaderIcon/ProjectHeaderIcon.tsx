@@ -5,6 +5,7 @@ import ProjectIcon from "@/components/projectIcon/ProjectIcon";
 import {useProjectIconAndImageEditor} from "@/hooks/useProjectIconAndImageEditor";
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectDto} from "@/model/be/jinear-core";
+import {PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} from "@/util/constants";
 import cn from "classnames";
 import React from "react";
 import {LuImage, LuImageOff, LuSmile} from "react-icons/lu";
@@ -71,7 +72,7 @@ const ProjectHeaderIcon: React.FC<ProjectHeaderIconProps> = ({project, accountHa
                     />
                 )}
             </DropdownMenu>
-            <input ref={imageInputRef} type="file" accept="image/*" className={styles.imageInput} onChange={uploadSelectedImage}/>
+            <input ref={imageInputRef} type="file" accept={PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} className={styles.imageInput} onChange={uploadSelectedImage}/>
         </>
     );
 };

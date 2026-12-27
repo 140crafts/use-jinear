@@ -69,7 +69,7 @@ const NewProjectForm: React.FC<NewProjectFormProps> = ({ workspace, close }) => 
       <label className={cn(styles.label, "flex-1")} htmlFor={"new-project-name"}>
         {`${t("newProjectFormName")} *`}
         <input id={"new-project-name"} type={"text"} {...register("name", { required: t("formRequiredField") })} />
-        <div className={styles.link}>{`${HOST}/${workspace?.username}/${candidateUsername?.toLocaleLowerCase()}`}</div>
+        <div className={styles.link}>{`${HOST}/${workspace?.username}/tasks/${candidateUsername?.toLocaleLowerCase()}`}</div>
       </label>
 
       <label className={cn(styles.label, "flex-1")} htmlFor={"new-project-tag"}>

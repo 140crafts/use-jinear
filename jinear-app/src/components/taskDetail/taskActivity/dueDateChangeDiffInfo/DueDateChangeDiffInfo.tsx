@@ -1,5 +1,5 @@
 import type { WorkspaceActivityDto } from "@/model/be/jinear-core";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import styles from "./DueDateChangeDiffInfo.module.css";
@@ -11,10 +11,10 @@ interface DueDateChangeDiffInfoProps {
 const DueDateChangeDiffInfo: React.FC<DueDateChangeDiffInfoProps> = ({ activity }) => {
   const { t } = useTranslation();
   const oldVal = activity.oldState
-    ? format(new Date(activity.oldState), activity.oldState.indexOf("T") != -1 ? t("dateTimeFormat") : t("dateFormat"))
+    ? format(parseISO(activity.oldState), activity.oldState.indexOf("T") != -1 ? t("dateTimeFormat") : t("dateFormat"))
     : t("taskWorkflowActivityInfoAssigneeNoDate");
   const newVal = activity.newState
-    ? format(new Date(activity.newState), activity.newState.indexOf("T") != -1 ? t("dateTimeFormat") : t("dateFormat"))
+    ? format(parseISO(activity.newState), activity.newState.indexOf("T") != -1 ? t("dateTimeFormat") : t("dateFormat"))
     : t("taskWorkflowActivityInfoAssigneeNoDate");
 
   return (

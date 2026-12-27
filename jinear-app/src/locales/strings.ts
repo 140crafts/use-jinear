@@ -1162,6 +1162,14 @@ const translations = {
         en: "${username}'s Workspace",
         tr: "${username}'ın Çalışma Alanı"
     },
+    projectNotFoundText: {
+        en: "This project doesn't exist or you don't have access to it.",
+        tr: "Bu proje bulunamadı ya da erişim yetkiniz yok."
+    },
+    projectNotFoundAllProjectsButtonLabel: {
+        en: "Show all projects",
+        tr: "Tüm projeleri göster"
+    },
     newProjectModalTitle: {
         en: "New Project",
         tr: "Yeni Proje"

@@ -159,6 +159,7 @@ class ProjectMemberServiceTest extends BaseTest {
         assertThat(newMembers).extracting(ProjectMember::getAccountId).containsExactly(OTHER_ACCOUNT_ID, THIRD_ACCOUNT_ID);
         assertThat(newMembers).extracting(ProjectMember::getProjectId).containsOnly(PROJECT_ID);
         assertThat(newMembers).extracting(ProjectMember::getWorkspaceId).containsOnly(WORKSPACE_ID);
+        assertThat(newMembers).extracting(ProjectMember::getRole).containsOnly(ProjectMemberRoleType.MEMBER);
         verify(projectMemberRepository).placeNewMembershipsOfProjectLast(PROJECT_ID);
     }
 

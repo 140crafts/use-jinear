@@ -7,13 +7,12 @@ import {useCurrentAccountsProjectMembership} from "@/hooks/useCurrentAccountsPro
 import {useWorkspaceOwnerOrAdminOrProjectAdmin} from "@/hooks/useWorkspaceOwnerOrAdminOrProjectAdmin";
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
+import {PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} from "@/util/constants";
 import cn from "classnames";
 import React, {useState} from "react";
 import {LuImage, LuSettings, LuTrash} from "react-icons/lu";
 import styles from "./ProjectPageHeader.module.scss";
 import {useProjectCoverImageEditor} from "./useProjectCoverImageEditor";
-
-const COVER_IMAGE_TYPES_THAT_THE_SERVER_ACCEPTS = "image/jpeg,image/png,image/gif,image/webp";
 
 interface ProjectPageHeaderProps {
     workspace: WorkspaceDto;
@@ -117,7 +116,7 @@ const ProjectPageHeader: React.FC<ProjectPageHeaderProps> = ({workspace, project
             <input
                 ref={coverImageInputRef}
                 type="file"
-                accept={COVER_IMAGE_TYPES_THAT_THE_SERVER_ACCEPTS}
+                accept={PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS}
                 className={styles.coverImageInput}
                 onChange={uploadSelectedCoverImage}
             />

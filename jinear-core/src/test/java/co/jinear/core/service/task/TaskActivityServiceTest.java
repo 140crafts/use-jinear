@@ -16,6 +16,7 @@ import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
 import co.jinear.core.service.task.taskreachout.TaskReachOutService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityService;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,6 +36,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 class TaskActivityServiceTest extends BaseTest {
 
     private static final String PERFORMED_BY = "account-owner";
+    private static final String PERFORMER_TIME_ZONE = "Europe/Istanbul";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String PROJECT_ID = "project-1";
@@ -164,7 +166,7 @@ class TaskActivityServiceTest extends BaseTest {
         after.setDueDate(NEW_DATE);
         after.setHasPreciseDueDate(false);
 
-        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
 
         verify(workspaceActivityService, times(2)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
         assertThat(workspaceActivityCreateVoCaptor.getAllValues())
@@ -187,9 +189,35 @@ class TaskActivityServiceTest extends BaseTest {
         after.setAssignedDate(OLD_DATE);
         after.setDueDate(NEW_DATE);
 
-        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
 
         verifyNoInteractions(workspaceActivityService, taskReachOutService);
+    }
+
+    @Test
+    void should_create_no_date_activity_when_the_same_day_comes_in_another_time_zone() {
+        ZonedDateTime startOfDayInUtc = ZonedDateTime.parse("2026-12-07T21:00:00Z");
+        TaskDto before = buildTask();
+        before.setAssignedDate(startOfDayInUtc.withZoneSameInstant(ZoneId.of("GMT+3")));
+        TaskDto after = buildTask();
+        after.setAssignedDate(startOfDayInUtc);
+
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
+
+        verifyNoInteractions(workspaceActivityService, taskReachOutService);
+    }
+
+    @Test
+    void should_create_date_activity_with_the_days_of_the_time_zone_of_the_performer() {
+        TaskDto before = buildTask();
+        before.setDueDate(ZonedDateTime.parse("2026-12-07T21:00:00Z"));
+        TaskDto after = buildTask();
+        after.setDueDate(ZonedDateTime.parse("2026-12-10T21:00:00Z"));
+
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CHANGE_DUE_DATE, "2026-12-08", "2026-12-11");
     }
 
     @Test
@@ -200,7 +228,7 @@ class TaskActivityServiceTest extends BaseTest {
         TaskDto after = buildTask();
         after.setAssignedDate(OLD_DATE);
 
-        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
         assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CHANGE_DUE_DATE, "2026-12-11", null);

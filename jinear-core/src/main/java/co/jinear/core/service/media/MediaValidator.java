@@ -18,10 +18,10 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class MediaValidator {
 
-    private static final String COVER_IMAGE_TYPE_OR_SIZE_NOT_VALID_MESSAGE_KEY = "media.cover-image.type-or-size-not-valid";
-    private static final Set<String> COVER_IMAGE_CONTENT_TYPES = Set.of(MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE, "image/webp");
-    private static final int MAX_COVER_IMAGE_SIZE_IN_MB = 10;
-    private static final long MAX_COVER_IMAGE_SIZE_IN_BYTES = MAX_COVER_IMAGE_SIZE_IN_MB * 1024L * 1024L;
+    private static final String IMAGE_TYPE_OR_SIZE_NOT_VALID_MESSAGE_KEY = "media.image.type-or-size-not-valid";
+    private static final Set<String> ACCEPTED_IMAGE_CONTENT_TYPES = Set.of(MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE, "image/webp");
+    private static final int MAX_IMAGE_SIZE_IN_MB = 10;
+    private static final long MAX_IMAGE_SIZE_IN_BYTES = MAX_IMAGE_SIZE_IN_MB * 1024L * 1024L;
 
     private final FileStorageProperties fileStorageProperties;
 
@@ -32,17 +32,17 @@ public class MediaValidator {
         }
     }
 
-    public void validateCoverImageTypeAndSize(MultipartFile file) {
-        if (!hasCoverImageContentType(file) || file.getSize() > MAX_COVER_IMAGE_SIZE_IN_BYTES) {
-            log.info("Cover image type or size is not valid. contentType: {}, size: {}", file.getContentType(), file.getSize());
-            throw new BusinessException(COVER_IMAGE_TYPE_OR_SIZE_NOT_VALID_MESSAGE_KEY, MAX_COVER_IMAGE_SIZE_IN_MB);
+    public void validateImageTypeAndSize(MultipartFile file) {
+        if (!hasAcceptedImageContentType(file) || file.getSize() > MAX_IMAGE_SIZE_IN_BYTES) {
+            log.info("Image type or size is not valid. contentType: {}, size: {}", file.getContentType(), file.getSize());
+            throw new BusinessException(IMAGE_TYPE_OR_SIZE_NOT_VALID_MESSAGE_KEY, MAX_IMAGE_SIZE_IN_MB);
         }
     }
 
-    private boolean hasCoverImageContentType(MultipartFile file) {
+    private boolean hasAcceptedImageContentType(MultipartFile file) {
         return Optional.of(file)
                 .map(MultipartFile::getContentType)
-                .filter(COVER_IMAGE_CONTENT_TYPES::contains)
+                .filter(ACCEPTED_IMAGE_CONTENT_TYPES::contains)
                 .isPresent();
     }
 

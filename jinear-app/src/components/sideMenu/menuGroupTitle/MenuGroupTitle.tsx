@@ -7,6 +7,7 @@ import styles from "./MenuGroupTitle.module.css";
 interface MenuGroupTitleProps {
   label: string;
   hasAddButton?: boolean;
+  addButtonLabel?: string;
   hasDetailButton?: boolean;
   buttonVariant?: string;
   onAddButtonClick?: () => void;
@@ -17,6 +18,7 @@ interface MenuGroupTitleProps {
 const MenuGroupTitle: React.FC<MenuGroupTitleProps> = ({
   label,
   hasAddButton = false,
+  addButtonLabel,
   hasDetailButton = false,
   buttonVariant = ButtonVariants.hoverFilled2,
   onAddButtonClick,
@@ -41,7 +43,7 @@ const MenuGroupTitle: React.FC<MenuGroupTitleProps> = ({
         </Button>
       )}
       {hasAddButton && (
-        <Button onClick={_addClick} variant={buttonVariant} heightVariant={ButtonHeight.short}>
+        <Button onClick={_addClick} variant={buttonVariant} heightVariant={ButtonHeight.short} aria-label={addButtonLabel}>
           <IoAdd />
         </Button>
       )}

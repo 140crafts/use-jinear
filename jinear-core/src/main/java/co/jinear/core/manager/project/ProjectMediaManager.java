@@ -34,6 +34,7 @@ public class ProjectMediaManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
+        mediaValidator.validateImageTypeAndSize(file);
         mediaValidator.validateForSafeImage(file);
         log.info("Change project profile picture has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
         ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
@@ -58,7 +59,7 @@ public class ProjectMediaManager {
         String currentAccountId = sessionInfoService.currentAccountId();
         String currentAccountSessionId = sessionInfoService.currentAccountSessionId();
         projectAccessValidator.validateProjectAdminAccess(currentAccountId, projectId);
-        mediaValidator.validateCoverImageTypeAndSize(file);
+        mediaValidator.validateImageTypeAndSize(file);
         mediaValidator.validateForSafeImage(file);
         log.info("Change project cover image has started. currentAccountId: {}, projectId: {}", currentAccountId, projectId);
         ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);

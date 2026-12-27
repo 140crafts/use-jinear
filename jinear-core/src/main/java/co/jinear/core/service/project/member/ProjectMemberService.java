@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
 import co.jinear.core.model.entity.project.ProjectMember;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
 import co.jinear.core.repository.ProjectMemberRepository;
 import co.jinear.core.service.passive.PassiveService;
@@ -118,6 +119,7 @@ public class ProjectMemberService {
         projectMember.setAccountId(workspaceMemberDto.getAccountId());
         projectMember.setWorkspaceId(workspaceMemberDto.getWorkspaceId());
         projectMember.setProjectId(projectId);
+        projectMember.setRole(ProjectMemberRoleType.MEMBER);
         return projectMember;
     }
 }

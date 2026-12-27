@@ -55,6 +55,7 @@ public class WorkspaceManager {
         instanceFlagService.validateFlagValueMatches(InstanceFlagType.WORKSPACE_INIT, Boolean.TRUE);
         log.info("Initialize workspace has started with request: {}", workspaceInitializeRequest);
         String accountId = sessionInfoService.currentAccountId();
+        Optional.ofNullable(logo).ifPresent(mediaValidator::validateImageTypeAndSize);
         Optional.ofNullable(logo).ifPresent(mediaValidator::validateForSafeImage);
         WorkspaceDto workspaceDto = initializeWorkspace(workspaceInitializeRequest, accountId);
         setLogoIfPresents(logo, workspaceDto);
