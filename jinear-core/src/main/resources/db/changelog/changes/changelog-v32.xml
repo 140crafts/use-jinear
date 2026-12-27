@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="cagdas.tunca" id="jin-692-add-agent-to-account">
+        <addColumn tableName="account">
+            <column name="agent" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="account" columnName="agent"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-692-initialize-agent">
+        <createTable tableName="agent">
+            <column name="agent_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workspace_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hashed_token" type="char(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="oauth_connection_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="agent_ux_hashed_token" tableName="agent" unique="true">
+            <column name="hashed_token"/>
+        </createIndex>
+
+        <createIndex indexName="agent_ix_workspace_id" tableName="agent">
+            <column name="workspace_id"/>
+        </createIndex>
+
+        <createIndex indexName="agent_ix_account_id" tableName="agent">
+            <column name="account_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="agent"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

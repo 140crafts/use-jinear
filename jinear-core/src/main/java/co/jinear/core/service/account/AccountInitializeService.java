@@ -11,6 +11,7 @@ import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceJoinType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceVisibilityType;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
+import co.jinear.core.model.vo.account.UpdateAccountCommunicationPermissionsVo;
 import co.jinear.core.model.vo.account.password.AccountPasswordVo;
 import co.jinear.core.model.vo.username.InitializeUsernameVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInitializeVo;
@@ -33,6 +34,8 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AccountInitializeService {
+
+    private static final String AGENT_FALLBACK_USERNAME = "agent";
 
     private final AccountRetrieveService accountRetrieveService;
     private final AccountRoleService accountRoleService;
@@ -66,6 +69,41 @@ public class AccountInitializeService {
         return accountDtoConverter.map(account);
     }
 
+    @Transactional
+    public AccountDto initializeAgentAccount(String agentName, LocaleType locale) {
+        log.info("Agent account initialize has started. agentName: {}", agentName);
+        Account account = new Account();
+        account.setEmailConfirmed(Boolean.FALSE);
+        account.setLocaleType(locale);
+        account.setGhost(Boolean.FALSE);
+        account.setAgent(Boolean.TRUE);
+        Account saved = accountRepository.save(account);
+        assignUserRole(saved);
+        initializeAgentUsername(saved, agentName);
+        turnOffCommunicationChannels(saved);
+        log.info("Agent account initialize has ended. accountId: {}", saved.getAccountId());
+        return accountDtoConverter.map(saved);
+    }
+
+    private void initializeAgentUsername(Account account, String agentName) {
+        String usernameFromName = NormalizeHelper.normalizeUsernameReplaceSpaces(agentName);
+        InitializeUsernameVo initializeUsernameVo = new InitializeUsernameVo();
+        initializeUsernameVo.setUsername(StringUtils.isBlank(usernameFromName) ? AGENT_FALLBACK_USERNAME : usernameFromName);
+        initializeUsernameVo.setRelatedObjectId(account.getAccountId());
+        initializeUsernameVo.setRelatedObjectType(UsernameRelatedObjectType.ACCOUNT);
+        initializeUsernameVo.setAppendRandomStrOnCollision(Boolean.TRUE);
+        usernameService.assignUsername(initializeUsernameVo);
+    }
+
+    private void turnOffCommunicationChannels(Account account) {
+        accountCommunicationPermissionService.initialize(account.getAccountId());
+        UpdateAccountCommunicationPermissionsVo updateAccountCommunicationPermissionsVo = new UpdateAccountCommunicationPermissionsVo();
+        updateAccountCommunicationPermissionsVo.setAccountId(account.getAccountId());
+        updateAccountCommunicationPermissionsVo.setEmail(Boolean.FALSE);
+        updateAccountCommunicationPermissionsVo.setPushNotification(Boolean.FALSE);
+        accountCommunicationPermissionService.update(updateAccountCommunicationPermissionsVo);
+    }
+
     private Account createAccount(AccountInitializeVo accountInitializeVo) {
         log.info("Account create has started.");
         Account account = new Account();
@@ -73,6 +111,7 @@ public class AccountInitializeService {
         account.setEmailConfirmed(accountInitializeVo.getEmailConfirmed());
         account.setLocaleType(accountInitializeVo.getLocale());
         account.setGhost(Boolean.FALSE);
+        account.setAgent(Boolean.FALSE);
         Account saved = accountRepository.save(account);
         log.info("Account create has finished. accountId: {}", saved.getAccountId());
         return saved;

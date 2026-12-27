@@ -23,6 +23,7 @@ public class AccountDto extends BaseDto {
     private LocaleType localeType;
     private String timeZone;
     private Boolean ghost;
+    private Boolean agent;
     @Nullable
     private String username;
     private Set<AccountRoleDto> roles;

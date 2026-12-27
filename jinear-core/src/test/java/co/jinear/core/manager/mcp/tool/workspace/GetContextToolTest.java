@@ -46,6 +46,8 @@ import co.jinear.core.model.mcp.view.McpContextWorkspaceView;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.agent.AgentRetrieveService;
+import co.jinear.core.system.agent.AgentTokenHelper;
 import co.jinear.core.service.mcp.McpDiscoveryService;
 import co.jinear.core.service.mcp.McpToolCallLogService;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
@@ -66,6 +68,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -526,7 +529,8 @@ class GetContextToolTest extends BaseTest {
         McpProtocolManager protocolManager = new McpProtocolManager(registry, mcpToolCallLogService, McpToolFixtures.JSON_MAPPER,
                 McpToolFixtures.VALIDATOR, McpTestTools.messageSourceLocalizer());
         McpDiscoveryService discoveryService = new McpDiscoveryService(mcpProperties, oauthProperties);
-        OauthAccessTokenResolver accessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService, accountRetrieveService);
+        OauthAccessTokenResolver accessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService, accountRetrieveService,
+                new AgentTokenHelper(), Mockito.mock(AgentRetrieveService.class));
         McpToolScopeValidator scopeValidator = new McpToolScopeValidator(mcpToolCallLogService, discoveryService);
         McpEnabledValidator enabledValidator = new McpEnabledValidator(mcpProperties);
         McpManager manager = new McpManager(protocolManager, scopeValidator, registry, accessTokenResolver, enabledValidator);

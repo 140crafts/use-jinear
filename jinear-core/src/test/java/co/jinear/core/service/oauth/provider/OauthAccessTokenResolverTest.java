@@ -4,6 +4,8 @@ import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.agent.AgentRetrieveService;
+import co.jinear.core.system.agent.AgentTokenHelper;
 import co.jinear.core.system.oauth.OauthTokenHelper;
 import co.jinear.core.system.util.DateHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -14,6 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,6 +33,8 @@ class OauthAccessTokenResolverTest extends BaseTest {
     private static final String CONNECTION_ID = "connection-1";
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_INFO_ID = "session-1";
+    private static final String AGENT_TOKEN = "jna_agent-token";
+    private static final String AGENT_CLIENT_ID = "jinear-agent";
 
     @Mock
     private OauthTokenHelper oauthTokenHelper;
@@ -37,6 +42,10 @@ class OauthAccessTokenResolverTest extends BaseTest {
     private OauthConnectionService oauthConnectionService;
     @Mock
     private AccountRetrieveService accountRetrieveService;
+    @Mock
+    private AgentRetrieveService agentRetrieveService;
+
+    private final AgentTokenHelper agentTokenHelper = new AgentTokenHelper();
 
     private OauthAccessTokenResolver oauthAccessTokenResolver;
 
@@ -45,7 +54,9 @@ class OauthAccessTokenResolverTest extends BaseTest {
         oauthAccessTokenResolver = new OauthAccessTokenResolver(
                 oauthTokenHelper,
                 oauthConnectionService,
-                accountRetrieveService
+                accountRetrieveService,
+                agentTokenHelper,
+                agentRetrieveService
         );
     }
 
@@ -165,6 +176,60 @@ class OauthAccessTokenResolverTest extends BaseTest {
     }
 
     @Test
+    void should_resolve_an_agent_token_to_the_connection_of_the_agent() {
+        OauthConnectionDto connection = buildAgentConnection();
+        when(agentRetrieveService.retrieveOauthConnectionIdWithHashedTokenOptional(agentTokenHelper.hash(AGENT_TOKEN)))
+                .thenReturn(Optional.of(CONNECTION_ID));
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(connection));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(true);
+
+        Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(AGENT_TOKEN);
+
+        assertThat(resolved).isPresent();
+        assertThat(resolved.get().getAccountId()).isEqualTo(ACCOUNT_ID);
+        assertThat(resolved.get().getConnectionId()).isEqualTo(CONNECTION_ID);
+        assertThat(resolved.get().getClientId()).isEqualTo(AGENT_CLIENT_ID);
+        assertThat(resolved.get().sessionInfoId()).isEqualTo(SESSION_INFO_ID);
+        assertThat(resolved.get().getScopes()).containsExactly("workspace:read", "tasks:read");
+        verifyNoInteractions(oauthTokenHelper);
+    }
+
+    @Test
+    void should_refuse_an_agent_token_that_no_active_agent_has() {
+        when(agentRetrieveService.retrieveOauthConnectionIdWithHashedTokenOptional(agentTokenHelper.hash(AGENT_TOKEN)))
+                .thenReturn(Optional.empty());
+
+        Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(AGENT_TOKEN);
+
+        assertThat(resolved).isEmpty();
+        verifyNoInteractions(oauthConnectionService, oauthTokenHelper);
+    }
+
+    @Test
+    void should_refuse_an_agent_token_whose_connection_was_revoked() {
+        when(agentRetrieveService.retrieveOauthConnectionIdWithHashedTokenOptional(agentTokenHelper.hash(AGENT_TOKEN)))
+                .thenReturn(Optional.of(CONNECTION_ID));
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.empty());
+
+        Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(AGENT_TOKEN);
+
+        assertThat(resolved).isEmpty();
+    }
+
+    @Test
+    void should_refuse_an_agent_token_of_a_deleted_account() {
+        when(agentRetrieveService.retrieveOauthConnectionIdWithHashedTokenOptional(agentTokenHelper.hash(AGENT_TOKEN)))
+                .thenReturn(Optional.of(CONNECTION_ID));
+        when(oauthConnectionService.retrieveOptional(CONNECTION_ID)).thenReturn(Optional.of(buildAgentConnection()));
+        when(accountRetrieveService.isAccountActive(ACCOUNT_ID)).thenReturn(false);
+
+        Optional<OauthAccessTokenVo> resolved = oauthAccessTokenResolver.resolve(AGENT_TOKEN);
+
+        assertThat(resolved).isEmpty();
+        verify(oauthConnectionService, never()).touch(anyString());
+    }
+
+    @Test
     void should_return_the_access_token_carried_by_the_authentication() {
         OauthAccessTokenVo accessToken = parsedToken();
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(ACCOUNT_ID, null);
@@ -192,6 +257,17 @@ class OauthAccessTokenResolverTest extends BaseTest {
         Optional<OauthAccessTokenVo> current = oauthAccessTokenResolver.currentAccessToken();
 
         assertThat(current).isEmpty();
+    }
+
+    private OauthConnectionDto buildAgentConnection() {
+        OauthConnectionDto connection = new OauthConnectionDto();
+        connection.setOauthConnectionId(CONNECTION_ID);
+        connection.setAccountId(ACCOUNT_ID);
+        connection.setClientId(AGENT_CLIENT_ID);
+        connection.setSessionInfoId(SESSION_INFO_ID);
+        connection.setGrantedScopes(List.of("workspace:read", "tasks:read"));
+        connection.setLastUsedAt(new Date());
+        return connection;
     }
 
     private OauthConnectionDto buildConnection() {

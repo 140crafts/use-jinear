@@ -39,6 +39,7 @@ public class AccountEmailUpdateService {
         String normalizedEmail = NormalizeHelper.normalizeEmail(email);
         AccountDto accountDto = accountRetrieveService.retrieve(accountId);
         validateAccountIsNotDeleted(accountDto);
+        validateAccountIsNotAgent(accountDto);
         validateAccountIsNotConfiguredAdminAccount(accountDto);
         validateEmailIsNotUsedByAnotherAccount(accountId, normalizedEmail);
         boolean emailConfirmed = !mailProperties.isMailConfigured();
@@ -50,6 +51,13 @@ public class AccountEmailUpdateService {
     private void validateAccountIsNotDeleted(AccountDto accountDto) {
         if (Boolean.TRUE.equals(accountDto.getGhost())) {
             throw new NotFoundException();
+        }
+    }
+
+    private void validateAccountIsNotAgent(AccountDto accountDto) {
+        if (Boolean.TRUE.equals(accountDto.getAgent())) {
+            log.info("Update email is refused because the account is an agent. accountId: {}", accountDto.getAccountId());
+            throw new BusinessException("account.agent-email-change-not-allowed");
         }
     }
 

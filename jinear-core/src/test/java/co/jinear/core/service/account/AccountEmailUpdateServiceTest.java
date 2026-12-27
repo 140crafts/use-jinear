@@ -139,6 +139,21 @@ class AccountEmailUpdateServiceTest extends BaseTest {
     }
 
     @Test
+    void should_refuse_email_for_an_agent_account() {
+        AccountDto agentAccountDto = buildAccount(ACCOUNT_ID, Boolean.FALSE);
+        agentAccountDto.setEmail(null);
+        agentAccountDto.setAgent(Boolean.TRUE);
+        when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(agentAccountDto);
+
+        assertThatThrownBy(() -> accountEmailUpdateService.updateEmail(ACCOUNT_ID, NORMALIZED_EMAIL, ADMIN_ACCOUNT_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.agent-email-change-not-allowed");
+
+        verify(accountRetrieveService, never()).retrieveByEmailOptional(anyString());
+        verifyNoInteractions(accountUpdateService, tokenService);
+    }
+
+    @Test
     void should_refuse_email_change_of_configured_admin_account() {
         givenAccountWithEmail(ACCOUNT_ID, CONFIGURED_ADMIN_EMAIL);
 

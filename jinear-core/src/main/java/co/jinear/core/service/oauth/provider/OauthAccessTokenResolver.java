@@ -3,7 +3,9 @@ package co.jinear.core.service.oauth.provider;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.agent.AgentRetrieveService;
 import co.jinear.core.service.oauth.provider.OauthConnectionService;
+import co.jinear.core.system.agent.AgentTokenHelper;
 import co.jinear.core.system.oauth.OauthTokenHelper;
 import co.jinear.core.system.util.DateHelper;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.security.core.Authentication;
@@ -27,6 +30,8 @@ public class OauthAccessTokenResolver {
     private final OauthTokenHelper oauthTokenHelper;
     private final OauthConnectionService oauthConnectionService;
     private final AccountRetrieveService accountRetrieveService;
+    private final AgentTokenHelper agentTokenHelper;
+    private final AgentRetrieveService agentRetrieveService;
 
     public Optional<OauthAccessTokenVo> currentAccessToken() {
         return Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
@@ -51,6 +56,9 @@ public class OauthAccessTokenResolver {
     }
 
     public Optional<OauthAccessTokenVo> resolve(String token) {
+        if (agentTokenHelper.isAgentToken(token)) {
+            return resolveAgentToken(token);
+        }
         Optional<OauthAccessTokenVo> parsed = oauthTokenHelper.parseAccessToken(token);
         if (parsed.isEmpty()) {
             return Optional.empty();
@@ -68,5 +76,27 @@ public class OauthAccessTokenResolver {
         vo.setSessionInfoId(connection.get().getSessionInfoId());
         touchIfStale(connection.get());
         return Optional.of(vo);
+    }
+
+    private Optional<OauthAccessTokenVo> resolveAgentToken(String token) {
+        Optional<OauthConnectionDto> connection = agentRetrieveService.retrieveOauthConnectionIdWithHashedTokenOptional(agentTokenHelper.hash(token))
+                .flatMap(oauthConnectionService::retrieveOptional)
+                .filter(agentConnection -> accountRetrieveService.isAccountActive(agentConnection.getAccountId()));
+        if (connection.isEmpty()) {
+            log.info("[OAUTH] Agent token presented for a revoked, replaced or unknown agent.");
+            return Optional.empty();
+        }
+        touchIfStale(connection.get());
+        return Optional.of(agentAccessTokenOf(connection.get()));
+    }
+
+    private OauthAccessTokenVo agentAccessTokenOf(OauthConnectionDto connection) {
+        OauthAccessTokenVo vo = new OauthAccessTokenVo();
+        vo.setAccountId(connection.getAccountId());
+        vo.setConnectionId(connection.getOauthConnectionId());
+        vo.setClientId(connection.getClientId());
+        vo.setSessionInfoId(connection.getSessionInfoId());
+        vo.setScopes(new LinkedHashSet<>(connection.getGrantedScopes()));
+        return vo;
     }
 }

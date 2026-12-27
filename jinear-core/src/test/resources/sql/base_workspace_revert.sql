@@ -3,6 +3,7 @@ TRUNCATE TABLE "account";
 TRUNCATE TABLE "account_communication_permission";
 TRUNCATE TABLE "account_password";
 TRUNCATE TABLE "account_role";
+TRUNCATE TABLE "agent";
 TRUNCATE TABLE "apple_user";
 TRUNCATE TABLE "calendar";
 TRUNCATE TABLE "calendar_member";

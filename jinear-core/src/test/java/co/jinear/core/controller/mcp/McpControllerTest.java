@@ -15,6 +15,8 @@ import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.mcp.jsonrpc.McpJsonRpcError;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.agent.AgentRetrieveService;
+import co.jinear.core.system.agent.AgentTokenHelper;
 import co.jinear.core.service.mcp.McpDiscoveryService;
 import co.jinear.core.service.mcp.McpToolCallLogService;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -94,7 +97,8 @@ class McpControllerTest extends BaseTest {
         McpProtocolManager mcpProtocolManager = new McpProtocolManager(mcpToolRegistry, mcpToolCallLogService, McpToolFixtures.JSON_MAPPER,
                 McpToolFixtures.VALIDATOR, McpTestTools.messageSourceLocalizer());
         McpDiscoveryService mcpDiscoveryService = new McpDiscoveryService(mcpProperties, oauthProperties);
-        OauthAccessTokenResolver oauthAccessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService, accountRetrieveService);
+        OauthAccessTokenResolver oauthAccessTokenResolver = new OauthAccessTokenResolver(oauthTokenHelper, oauthConnectionService, accountRetrieveService,
+                new AgentTokenHelper(), Mockito.mock(AgentRetrieveService.class));
         McpToolScopeValidator mcpToolScopeValidator = new McpToolScopeValidator(mcpToolCallLogService, mcpDiscoveryService);
         McpEnabledValidator mcpEnabledValidator = new McpEnabledValidator(mcpProperties);
         McpManager mcpManager = new McpManager(mcpProtocolManager, mcpToolScopeValidator, mcpToolRegistry, oauthAccessTokenResolver, mcpEnabledValidator);

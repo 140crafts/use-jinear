@@ -41,6 +41,9 @@ public class Account extends BaseEntity {
     @Column(name = "ghost")
     private Boolean ghost;
 
+    @Column(name = "agent")
+    private Boolean agent;
+
     @OneToMany(mappedBy = "account")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
