@@ -30,12 +30,12 @@ class TopicRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_count_active_topics_of_team_without_deleted_topics() {
-        long teamTopicCount = topicRepository.countAllByTeamIdAndPassiveIdIsNull("jpa-team");
-        long otherTeamTopicCount = topicRepository.countAllByTeamIdAndPassiveIdIsNull("jpa-other-team");
+    void should_count_active_topics_of_project_without_deleted_topics() {
+        long projectTopicCount = topicRepository.countAllByProjectIdAndPassiveIdIsNull("jpa-project");
+        long otherProjectTopicCount = topicRepository.countAllByProjectIdAndPassiveIdIsNull("jpa-other-project");
 
-        assertThat(teamTopicCount).isEqualTo(2L);
-        assertThat(otherTeamTopicCount).isEqualTo(1L);
+        assertThat(projectTopicCount).isEqualTo(2L);
+        assertThat(otherProjectTopicCount).isEqualTo(1L);
     }
 
     @Test
@@ -49,8 +49,8 @@ class TopicRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_retrieve_team_topic_page_newest_first_without_deleted_topics() {
-        Page<Topic> topicPage = topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc("jpa-team", PageRequest.of(0, 10));
+    void should_retrieve_project_topic_page_newest_first_without_deleted_topics() {
+        Page<Topic> topicPage = topicRepository.findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc("jpa-project", PageRequest.of(0, 10));
 
         assertThat(topicPage.getContent())
                 .extracting(Topic::getTopicId)
@@ -58,9 +58,9 @@ class TopicRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_retrieve_only_requested_topics_of_the_team() {
-        List<Topic> topics = topicRepository.findAllByTeamIdAndTopicIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
-                "jpa-team", List.of("jpa-topic-backend", "jpa-topic-other-team", "jpa-topic-deleted"));
+    void should_retrieve_only_requested_topics_of_the_project() {
+        List<Topic> topics = topicRepository.findAllByProjectIdAndTopicIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
+                "jpa-project", List.of("jpa-topic-backend", "jpa-topic-other-project", "jpa-topic-deleted"));
 
         assertThat(topics)
                 .extracting(Topic::getTopicId)
@@ -68,36 +68,36 @@ class TopicRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_retrieve_topics_of_given_teams_newest_first_without_deleted_topics() {
-        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
-                "jpa-workspace", List.of("jpa-team", "jpa-other-team"));
+    void should_retrieve_topics_of_given_projects_newest_first_without_deleted_topics() {
+        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
+                "jpa-workspace", List.of("jpa-project", "jpa-other-project"));
 
         assertThat(topics)
                 .extracting(Topic::getTopicId)
-                .containsExactly("jpa-topic-other-team", "jpa-topic-frontend", "jpa-topic-backend");
+                .containsExactly("jpa-topic-other-project", "jpa-topic-frontend", "jpa-topic-backend");
     }
 
     @Test
-    void should_retrieve_only_topics_of_given_teams() {
-        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
-                "jpa-workspace", List.of("jpa-other-team"));
+    void should_retrieve_only_topics_of_given_projects() {
+        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
+                "jpa-workspace", List.of("jpa-other-project"));
 
         assertThat(topics)
                 .extracting(Topic::getTopicId)
-                .containsExactly("jpa-topic-other-team");
+                .containsExactly("jpa-topic-other-project");
     }
 
     @Test
-    void should_retrieve_no_topics_of_given_teams_from_another_workspace() {
-        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
-                "jpa-another-workspace", List.of("jpa-team", "jpa-other-team"));
+    void should_retrieve_no_topics_of_given_projects_from_another_workspace() {
+        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
+                "jpa-another-workspace", List.of("jpa-project", "jpa-other-project"));
 
         assertThat(topics).isEmpty();
     }
 
     @Test
-    void should_retrieve_no_topics_when_team_list_is_empty() {
-        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
+    void should_retrieve_no_topics_when_project_list_is_empty() {
+        List<Topic> topics = topicRepository.findAllByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(
                 "jpa-workspace", List.of());
 
         assertThat(topics).isEmpty();

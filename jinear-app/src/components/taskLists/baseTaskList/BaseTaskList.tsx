@@ -2,8 +2,11 @@ import Pagination from "@/components/pagination/Pagination";
 import type { TaskListingPaginatedResponse } from "@/model/be/jinear-core";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
-import React from "react";
+import React, { useMemo } from "react";
 import TaskRow from "../../taskRow/TaskRow";
+import SelectedTaskCount from "../taskSelection/selectedTaskCount/SelectedTaskCount";
+import TaskSelectionContext from "../taskSelection/TaskSelectionContext";
+import { useTaskSelectionOfList } from "../taskSelection/useTaskSelectionOfList";
 import styles from "./BaseTaskList.module.scss";
 import CircularLoading from "@/components/circularLoading/CircularLoading.tsx";
 
@@ -37,6 +40,8 @@ const BaseTaskList: React.FC<BaseTaskListProps> = ({
   contentContainerClassName,
 }) => {
   const { t } = useTranslation();
+  const tasksOfPage = useMemo(() => response?.data.content ?? [], [response]);
+  const taskSelection = useTaskSelectionOfList(tasksOfPage, page);
 
   const emptyOrSinglePage = response?.data?.totalPages == 0 || response?.data?.totalPages == 1;
 
@@ -62,9 +67,11 @@ const BaseTaskList: React.FC<BaseTaskListProps> = ({
       </div>
 
       <div className={cn(styles.content, styles.gradientBg, contentContainerClassName)}>
-        {response?.data.content.map((taskDto) => (
-          <TaskRow key={`${id}-list-task-${taskDto.taskId}`} task={taskDto} customFieldValuesAreShown={true} />
-        ))}
+        <TaskSelectionContext.Provider value={taskSelection}>
+          {tasksOfPage.map((taskDto) => (
+            <TaskRow key={`${id}-list-task-${taskDto.taskId}`} task={taskDto} customFieldValuesAreShown={true} />
+          ))}
+        </TaskSelectionContext.Provider>
 
         {response && !response.data.hasContent && (
           <div className={styles.emptyStateContainer}>
@@ -95,6 +102,9 @@ const BaseTaskList: React.FC<BaseTaskListProps> = ({
           />
         )}
       </div>
+      <TaskSelectionContext.Provider value={taskSelection}>
+        <SelectedTaskCount />
+      </TaskSelectionContext.Provider>
     </div>
   );
 };

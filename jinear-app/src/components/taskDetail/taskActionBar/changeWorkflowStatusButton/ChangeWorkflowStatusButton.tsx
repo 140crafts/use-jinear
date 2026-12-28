@@ -1,7 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
-import { popChangeTaskWorkflowStatusModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
@@ -12,16 +11,13 @@ interface ChangeWorkflowStatusButtonProps {
 
 const ChangeWorkflowStatusButton: React.FC<ChangeWorkflowStatusButtonProps> = ({ className }) => {
   const task = useTask();
+  const openMenu = useOpenTaskActionMenu(task, "workflowStatus");
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-
-  const popChangeWorkflowStatusModal = () => {
-    dispatch(popChangeTaskWorkflowStatusModal({ visible: true, task }));
-  };
 
   return (
     <Button
-      onClick={popChangeWorkflowStatusModal}
+      onClick={openMenu}
+      aria-haspopup="menu"
       variant={ButtonVariants.outline}
       heightVariant={ButtonHeight.short}
       className={className}

@@ -7,17 +7,20 @@ export const NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
 export const TERMS = "https://jinear.co/terms";
 export const CHANGELOG = "https://jinear.co/blog";
-export const TOUR_MANIFEST_URL = "https://storage.googleapis.com/jinear-b0/web-assets/tour/v2/manifest.json";
+export const TOUR_MANIFEST_URL = "https://storage.googleapis.com/jinear-b0/web-assets/tour/v3/manifest.json";
 // Runtime-configurable via env. The unplugin replaces this at build time with
 // a placeholder; `import-meta-env -x .env.production` substitutes the real value
 // at container start. Trailing slash is normalized so callers don't have to.
-export const HOST = import.meta.env.VITE_HOST ?? (__DEV__ ? "http://localhost:5173" : "https://jinear.co");
+export const HOST = (import.meta.env.VITE_HOST ?? (__DEV__ ? "http://localhost:5173" : "https://jinear.co"))
+    .replace(/\/+$/, "");
 
 const DEV_API_ROOT = 'http://localhost:8085';
 const PROD_API_ROOT = 'https://api.jinear.co';
 const EXTERNAL_API_ROOT = import.meta.env.VITE_API_URL;
 export const API_ROOT = (EXTERNAL_API_ROOT || (__DEV__ ? DEV_API_ROOT : PROD_API_ROOT))
     .replace(/\/+$/, "") + "/";
+
+export const PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS = "image/jpeg,image/png,image/gif,image/webp";
 
 export const PADDLE_VENDOR_ID = __DEV__ ? 5713 : 145466;
 export const PADDLE_CATALOG = {

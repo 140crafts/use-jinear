@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 class CreateTopicToolTest extends BaseTest {
 
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TOPIC_ID = "topic-1";
 
     @Mock
@@ -56,7 +56,7 @@ class CreateTopicToolTest extends BaseTest {
     void should_create_topic_and_return_it_with_its_id() {
         TopicDto topicDto = new TopicDto();
         topicDto.setTopicId(TOPIC_ID);
-        topicDto.setTeamId(TEAM_ID);
+        topicDto.setProjectId(PROJECT_ID);
         topicDto.setName("Bug");
         topicDto.setTag("bug");
         topicDto.setColor("FF6600");
@@ -65,7 +65,7 @@ class CreateTopicToolTest extends BaseTest {
         when(topicManager.initializeTopic(any(TopicInitializeRequest.class))).thenReturn(topicResponse);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1","name":"Bug","tag":"BUG","color":"FF6600"}
+                {"workspaceId":"workspace-1","projectId":"project-1","name":"Bug","tag":"BUG","color":"FF6600"}
                 """);
 
         McpToolResult result = createTopicTool.call(context, arguments);
@@ -74,13 +74,13 @@ class CreateTopicToolTest extends BaseTest {
         verify(topicManager).initializeTopic(requestCaptor.capture());
         TopicInitializeRequest request = requestCaptor.getValue();
         assertThat(request.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(request.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(request.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(request.getName()).isEqualTo("Bug");
         assertThat(request.getTag()).isEqualTo("BUG");
         assertThat(request.getColor()).isEqualTo("FF6600");
         McpTopicView topic = ((McpTopicEnvelopeView) result.getStructuredContent()).getTopic();
         assertThat(topic.getTopicId()).isEqualTo(TOPIC_ID);
-        assertThat(topic.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(topic.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(topic.getName()).isEqualTo("Bug");
         assertThat(topic.getTag()).isEqualTo("bug");
         assertThat(topic.getColor()).isEqualTo("FF6600");
@@ -91,7 +91,7 @@ class CreateTopicToolTest extends BaseTest {
     void should_throw_mcp_tool_exception_when_tag_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"workspace-1","teamId":"team-1","name":"Bug"}
+                {"workspaceId":"workspace-1","projectId":"project-1","name":"Bug"}
                 """);
 
         assertThatThrownBy(() -> createTopicTool.call(context, arguments))

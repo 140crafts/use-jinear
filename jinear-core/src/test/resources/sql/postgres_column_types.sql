@@ -38,8 +38,6 @@ ALTER TABLE "oauth_client" ALTER COLUMN "tos_uri" SET DATA TYPE varchar(512);
 ALTER TABLE "oauth_connection" ALTER COLUMN "client_id" SET DATA TYPE varchar(512);
 ALTER TABLE "oauth_connection" ALTER COLUMN "granted_scopes" SET DATA TYPE varchar(1024);
 ALTER TABLE "passive" ALTER COLUMN "reason" SET DATA TYPE varchar(1000000);
-ALTER TABLE "project_domain" ALTER COLUMN "domain" SET DATA TYPE varchar(512);
-ALTER TABLE "project_feed_settings" ALTER COLUMN "info_website_url" SET DATA TYPE varchar(512);
 ALTER TABLE "rich_text" ALTER COLUMN "value" SET DATA TYPE varchar(1000000);
 ALTER TABLE "rich_text" ALTER COLUMN "yjs_state" SET DATA TYPE varbinary(1000000);
 ALTER TABLE "rich_text_update" ALTER COLUMN "update_bytes" SET DATA TYPE varbinary(1000000);

@@ -1,7 +1,7 @@
 import NewTaskBoardForm from "@/components/form/newTaskBoardForm/NewTaskBoardForm";
 import {
   closeNewTaskBoardModal,
-  selectNewTaskBoardModalTeam,
+  selectNewTaskBoardModalProject,
   selectNewTaskBoardModalVisible,
   selectNewTaskBoardModalWorkspace
 } from "@/store/slice/modalSlice";
@@ -19,7 +19,7 @@ const NewTaskBoardModal: React.FC<NewTaskBoardModalProps> = ({}) => {
   const dispatch = useAppDispatch();
   const visible = useTypedSelector(selectNewTaskBoardModalVisible);
   const workspace = useTypedSelector(selectNewTaskBoardModalWorkspace);
-  const team = useTypedSelector(selectNewTaskBoardModalTeam);
+  const project = useTypedSelector(selectNewTaskBoardModalProject);
 
   const close = () => {
     dispatch(closeNewTaskBoardModal());
@@ -32,7 +32,7 @@ const NewTaskBoardModal: React.FC<NewTaskBoardModalProps> = ({}) => {
       bodyClass={styles.container}
       // requestClose={close}
     >
-      {workspace && team && <NewTaskBoardForm workspace={workspace} team={team} onClose={close} />}
+      {workspace && project && <NewTaskBoardForm workspace={workspace} project={project} onClose={close} />}
     </Modal>
   );
 };

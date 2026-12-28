@@ -1,13 +1,13 @@
 import useTranslation from "@/locales/useTranslation";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import {
-    useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery,
+    useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery,
     useRetrieveCustomFieldsWorkspaceFieldsOnlyQuery
 } from "@/store/api/taskCustomFieldApi";
 import {
     closeTaskCustomFieldEditorModal,
     selectTaskCustomFieldEditorModalTaskCustomFieldIdToEdit,
-    selectTaskCustomFieldEditorModalTeamOrUndefinedForWorkspaceFields,
+    selectTaskCustomFieldEditorModalProjectOrUndefinedForWorkspaceFields,
     selectTaskCustomFieldEditorModalVisible,
     selectTaskCustomFieldEditorModalWorkspace
 } from "@/store/slice/modalSlice";
@@ -24,19 +24,19 @@ const TaskCustomFieldEditorModal: React.FC<TaskCustomFieldEditorModalProps> = ({
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectTaskCustomFieldEditorModalVisible);
     const workspace = useTypedSelector(selectTaskCustomFieldEditorModalWorkspace);
-    const team = useTypedSelector(selectTaskCustomFieldEditorModalTeamOrUndefinedForWorkspaceFields);
+    const project = useTypedSelector(selectTaskCustomFieldEditorModalProjectOrUndefinedForWorkspaceFields);
     const taskCustomFieldIdToEdit = useTypedSelector(selectTaskCustomFieldEditorModalTaskCustomFieldIdToEdit);
     const isEditOfExistingField = taskCustomFieldIdToEdit != null;
 
     const {currentData: workspaceFieldsOnlyResponse} = useRetrieveCustomFieldsWorkspaceFieldsOnlyQuery(
         {workspaceId: workspace?.workspaceId ?? ""},
-        {skip: !visible || !isEditOfExistingField || workspace == null || team != null}
+        {skip: !visible || !isEditOfExistingField || workspace == null || project != null}
     );
-    const {currentData: workspaceAndTeamFieldsCombinedResponse} = useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery(
-        {teamId: team?.teamId ?? ""},
-        {skip: !visible || !isEditOfExistingField || team == null}
+    const {currentData: workspaceAndProjectFieldsCombinedResponse} = useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery(
+        {projectId: project?.projectId ?? ""},
+        {skip: !visible || !isEditOfExistingField || project == null}
     );
-    const fieldsOfScope = team ? workspaceAndTeamFieldsCombinedResponse?.data : workspaceFieldsOnlyResponse?.data;
+    const fieldsOfScope = project ? workspaceAndProjectFieldsCombinedResponse?.data : workspaceFieldsOnlyResponse?.data;
     const taskCustomFieldToEdit = fieldsOfScope?.find((taskCustomField) => taskCustomField.taskCustomFieldId == taskCustomFieldIdToEdit);
     const formIsReady = workspace != null && (!isEditOfExistingField || taskCustomFieldToEdit != null);
 
@@ -44,8 +44,8 @@ const TaskCustomFieldEditorModal: React.FC<TaskCustomFieldEditorModalProps> = ({
         if (isEditOfExistingField) {
             return t("taskCustomFieldEditorModalEditTitle");
         }
-        return team
-            ? t("taskCustomFieldEditorModalNewTeamFieldTitle").replace("${teamName}", team.name)
+        return project
+            ? t("taskCustomFieldEditorModalNewProjectFieldTitle").replace("${projectName}", project.name)
             : t("taskCustomFieldEditorModalNewWorkspaceFieldTitle");
     };
 
@@ -64,7 +64,7 @@ const TaskCustomFieldEditorModal: React.FC<TaskCustomFieldEditorModalProps> = ({
             {visible && formIsReady && (
                 <TaskCustomFieldEditorForm
                     workspace={workspace}
-                    teamOfNewTeamFieldOrUndefinedForWorkspaceField={team}
+                    projectOfNewProjectFieldOrUndefinedForWorkspaceField={project}
                     taskCustomFieldToEdit={taskCustomFieldToEdit}
                     close={close}
                 />

@@ -10,10 +10,10 @@ import {Link} from "react-router-dom";
 
 interface TaskCreatedToastProps {
     taskLink: string;
-    teamTaskNo: string;
+    projectTaskNo: string;
 }
 
-const TaskCreatedToast: React.FC<TaskCreatedToastProps> = ({taskLink, teamTaskNo}) => {
+const TaskCreatedToast: React.FC<TaskCreatedToastProps> = ({taskLink, projectTaskNo}) => {
     const {t} = useTranslation();
 
     const copyToClipboard = () => {
@@ -25,7 +25,7 @@ const TaskCreatedToast: React.FC<TaskCreatedToastProps> = ({taskLink, teamTaskNo
         <div className={styles.container}>
             <div className={styles.titleContainer}>
                 <FaCheck/>
-                <div className={styles.title}>{t("newTastCreatedToastText").replace("${taskNo}", teamTaskNo)}</div>
+                <div className={styles.title}>{t("newTastCreatedToastText").replace("${taskNo}", projectTaskNo)}</div>
             </div>
             <div className={styles.actionButtonContainer}>
                 <Button onClick={copyToClipboard} className={styles.button} heightVariant={ButtonHeight.short}>

@@ -1,6 +1,5 @@
 import type {TaskDto} from "@/model/be/jinear-core";
-import {popChangeTaskAssigneeModal} from "@/store/slice/modalSlice";
-import {useAppDispatch} from "@/store";
+import {useOpenTaskActionMenu} from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
@@ -25,16 +24,11 @@ const AssigneeCell: React.FC<AssigneeCellProps> = ({
                                                        readOnly = false
                                                    }) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
+    const openAssigneeMenu = useOpenTaskActionMenu(task, "assignee");
 
     const tooltip = task.assignedToAccount
         ? t("taskWeekCardTaskAssignedToTooltip")?.replace("${to}", task?.assignedToAccount?.username || "")
         : t("taskWeekCardTaskHasNoAssignedToTooltip");
-
-    const popChangeAssigneeModal = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        event?.preventDefault?.();
-        dispatch(popChangeTaskAssigneeModal({visible: true, task}));
-    };
 
     if (readOnly) {
         return task?.assignedToAccount ? (
@@ -50,7 +44,9 @@ const AssigneeCell: React.FC<AssigneeCellProps> = ({
             className={cn(styles.container, className)}
             data-tooltip-right={tooltipPosition == "right" ? tooltip : undefined}
             data-tooltip={tooltipPosition == "left" ? tooltip : undefined}
-            onClick={popChangeAssigneeModal}
+            onClick={openAssigneeMenu}
+            aria-label={tooltip}
+            aria-haspopup="menu"
         >
             {task.assignedToAccount ? (
                 <CurrentAccountInfo assignedToAccount={task.assignedToAccount}/>

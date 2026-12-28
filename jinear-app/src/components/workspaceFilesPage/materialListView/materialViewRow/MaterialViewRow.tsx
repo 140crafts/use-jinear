@@ -28,7 +28,6 @@ import {
 import {calculateDateDiff} from "@/util/DateHelper";
 import cn from "classnames";
 import {
-    useCdFolder,
     useDragOverMaterialId,
     useResetList,
     useSelectedMaterial,
@@ -37,32 +36,16 @@ import {
 } from "@/components/workspaceFilesPage/context/MaterialViewContext";
 import Logger from "@/util/logger";
 import Button, {ButtonHeight} from "@/components/button";
-import {
-    useDeleteMaterialPermanentlyMutation,
-    useMoveToFolderMutation,
-    useRenameMaterialMutation
-} from "@/api/materialOperationApi";
-import {useAppDispatch, useTypedSelector} from "@/store";
-import {
-    closeBasicTextInputModal,
-    closeDialogModal,
-    popBasicTextInputModal,
-    popDialogModal,
-    popMaterialAccessModal,
-    popMaterialFolderPickerModal
-} from "@/slice/modalSlice";
-import {API_ROOT, HOST} from "@/util/constants";
+import {useMoveToFolderMutation} from "@/api/materialOperationApi";
+import {useMaterialActions} from "@/components/workspaceFilesPage/materialListView/useMaterialActions";
+import {API_ROOT} from "@/util/constants";
 import useWidthLimit, {MOBILE_LAYOUT_BREAKPOINT} from "@/hooks/useWidthLimit";
-import strings from "@/locals/strings";
 import ProfilePhoto from "@/components/profilePhoto";
-import {selectCurrentAccountId} from "@/slice/accountSlice";
-import {useWorkspaceRoleIsAdminOrOwner} from "@/hooks/useWorkspaceRoleIsAdminOrOwner";
-import {copyTextToClipboard} from "@/util/clipboard";
-import toast from "react-hot-toast";
 
 interface MaterialViewRowProps {
     material: MaterialDto;
     workspace: WorkspaceDto;
+    onContextMenu: (event: React.MouseEvent<HTMLElement>, material: MaterialDto) => void;
 }
 
 export const ICON_MAP = {
@@ -92,6 +75,8 @@ export const getMaterialIcon = (contentType?: string) => {
 
 const logger = Logger("MaterialViewRow");
 
+const MAIN_BUTTON_OF_POINTER = 0;
+
 const ACCESS_TYPE_TOOLTIP_MAP: Record<MaterialAccessType, StringKeys> = {
     OWNER_ONLY: "materialListRowAccessOnlyYouTooltip",
     WORKSPACE_MEMBERS: "materialListRowAccessWorkspaceMembersTooltip",
@@ -106,19 +91,22 @@ export const ACCESS_TYPE_ICON_MAP = {
     ANYONE_WITH_LINK: LuEarth
 };
 
-const MaterialViewRow: React.FC<MaterialViewRowProps> = ({material, workspace}) => {
-    const dispatch = useAppDispatch();
+const MaterialViewRow: React.FC<MaterialViewRowProps> = ({material, workspace, onContextMenu}) => {
     const {t} = useTranslation();
-    const currentAccountId = useTypedSelector(selectCurrentAccountId);
-    const isCurrAccWorkspaceAdminOrOwner = useWorkspaceRoleIsAdminOrOwner({workspaceId: material.workspaceId});
-    const hasUpdatePermission = material.ownerId == currentAccountId || isCurrAccWorkspaceAdminOrOwner;
+    const {
+        hasUpdatePermission,
+        open,
+        copyMediaLink,
+        popAccessModal,
+        popChangeNameModal,
+        popFolderPicker,
+        popAreYouSureModalForPermanentlyDelete
+    } = useMaterialActions(material, workspace);
 
     const isMobile = useWidthLimit({limit: MOBILE_LAYOUT_BREAKPOINT});
 
     const resetList = useResetList();
     const [moveToFolder, {}] = useMoveToFolderMutation();
-    const [renameMaterial, {}] = useRenameMaterialMutation();
-    const [permanentlyDeleteMaterial, {}] = useDeleteMaterialPermanentlyMutation();
 
     const lastTapRef = React.useRef<number>(0);
     const dragCounter = React.useRef(0);
@@ -127,7 +115,6 @@ const MaterialViewRow: React.FC<MaterialViewRowProps> = ({material, workspace}) 
 
     const isDragOver = material.materialId == dragOverMaterialId;
 
-    const cdFolder = useCdFolder();
     const setSelectedMaterial = useSetSelectedMaterial();
     const selectedMaterial = useSelectedMaterial();
     const selectedMaterialId = selectedMaterial?.materialId;
@@ -151,16 +138,15 @@ const MaterialViewRow: React.FC<MaterialViewRowProps> = ({material, workspace}) 
     accessTypeTooltip = material.materialAccessType == "GRAINED" && accessUserUserNames?.length > 0 ? `${accessTypeTooltip} (${accessUserUserNames?.join(",")})` : accessTypeTooltip;
     const AccessTypeIcon = ACCESS_TYPE_ICON_MAP[material.materialAccessType];
 
-    const handleTap = () => {
+    const handleTap = (event: React.PointerEvent) => {
+        if (event.button != MAIN_BUTTON_OF_POINTER) {
+            return;
+        }
         const now = Date.now();
         const DOUBLE_TAP_DELAY = 300;
 
         if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
-            if (material.materialType == "FOLDER") {
-                cdFolder(material.materialId);
-            } else if (material.materialType == "FILE") {
-                window.open(`${API_ROOT}v1/material/media/${material.materialId}`, isMobile ? undefined : "_blank");
-            }
+            open();
             lastTapRef.current = 0;
         } else {
             lastTapRef.current = now;
@@ -193,76 +179,13 @@ const MaterialViewRow: React.FC<MaterialViewRowProps> = ({material, workspace}) 
         }
     };
 
-    const rename = (newName: string) => {
-        dispatch(closeBasicTextInputModal());
-        renameMaterial({body: {materialId: material.materialId, newName}, onFulfilled: resetList});
-    };
-
-    const popFolderPicker = () => {
-        const onPick = (pickedMaterialId?: string) => {
-            const body = {materialId: material.materialId, parentMaterialId: pickedMaterialId};
-            moveToFolder({
-                body,
-                onFulfilled: resetList
-            });
-        };
-        dispatch(popMaterialFolderPickerModal({
-            workspaceId: material.workspaceId,
-            title: t("materialFolderPickerModalMoveTitle"),
-            onPick,
-            visible: true
-        }));
-    };
-
-    const popChangeNameModal = () => {
-        dispatch(
-            popBasicTextInputModal({
-                visible: true,
-                title: t("renameMaterialModalTitle"),
-                infoText: t("renameMaterialModalText"),
-                onSubmit: rename,
-                initialText: material.name
-            })
-        );
-    };
-
-    const deletePermanently = () => {
-        resetList();
-        permanentlyDeleteMaterial({materialId: material.materialId});
-        dispatch(closeDialogModal());
-    };
-
-    const popAreYouSureModalForPermanentlyDelete = () => {
-        dispatch(
-            popDialogModal({
-                visible: true,
-                title: t("materialPermanentlyDeleteAreYouSureTitle"),
-                content: t("materialPermanentlyDeleteAreYouSureText"),
-                confirmButtonLabel: t("materialPermanentlyDeleteAreYouSureConfirmLabel"),
-                onConfirm: deletePermanently
-            })
-        );
-    };
-
-    const popAccessModal = () => {
-        dispatch(popMaterialAccessModal({materialId: material.materialId, visible: true, resetList}));
-    };
-
-    const copyMediaLink = () => {
-        if (material.materialType == "FILE") {
-            copyTextToClipboard(`${API_ROOT}v1/material/media/${material.materialId}`);
-        } else if (material.materialType == "FOLDER") {
-            copyTextToClipboard(`${HOST}/${workspace.username}/files?parentMaterialId=${material.materialId}`);
-        }
-        toast(t("materialRowCopyLinkCopiedToast"));
-    };
-
     return (
         <tr
             draggable={true}
             key={material.materialId}
             className={cn(styles.container, isSelected && styles.selected, isDragOver && styles.dragOver)}
             onPointerDown={shouldOmitDoubleClick ? undefined : handleTap}
+            onContextMenu={(event) => onContextMenu(event, material)}
             onDragOver={(event) => event.preventDefault()}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}

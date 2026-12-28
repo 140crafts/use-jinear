@@ -42,7 +42,7 @@ class TaskInitializeVoConverterTest extends BaseTest {
         customFieldValueRequest.setAccountIds(List.of("account-1"));
         TaskInitializeRequest taskInitializeRequest = new TaskInitializeRequest();
         taskInitializeRequest.setWorkspaceId("workspace-1");
-        taskInitializeRequest.setTeamId("team-1");
+        taskInitializeRequest.setProjectId("project-1");
         taskInitializeRequest.setTopicId("topic-1");
         taskInitializeRequest.setAssignedTo("account-member");
         taskInitializeRequest.setAssignedDate(ASSIGNED_DATE);
@@ -55,15 +55,13 @@ class TaskInitializeVoConverterTest extends BaseTest {
         taskInitializeRequest.setBoardId("board-1");
         taskInitializeRequest.setFeedId("feed-1");
         taskInitializeRequest.setFeedItemId("feed-item-1");
-        taskInitializeRequest.setProjectId("project-1");
-        taskInitializeRequest.setMilestoneId("milestone-1");
         taskInitializeRequest.setCollaboratorIds(List.of("account-collaborator"));
         taskInitializeRequest.setCustomFieldValues(List.of(customFieldValueRequest));
 
         TaskInitializeVo taskInitializeVo = taskInitializeVoConverter.map(taskInitializeRequest);
 
         assertThat(taskInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(taskInitializeVo.getTeamId()).isEqualTo("team-1");
+        assertThat(taskInitializeVo.getProjectId()).isEqualTo("project-1");
         assertThat(taskInitializeVo.getTopicId()).isEqualTo("topic-1");
         assertThat(taskInitializeVo.getOwnerId()).isNull();
         assertThat(taskInitializeVo.getAssignedTo()).isEqualTo("account-member");
@@ -77,8 +75,6 @@ class TaskInitializeVoConverterTest extends BaseTest {
         assertThat(taskInitializeVo.getBoardId()).isEqualTo("board-1");
         assertThat(taskInitializeVo.getFeedId()).isEqualTo("feed-1");
         assertThat(taskInitializeVo.getFeedItemId()).isEqualTo("feed-item-1");
-        assertThat(taskInitializeVo.getProjectId()).isEqualTo("project-1");
-        assertThat(taskInitializeVo.getMilestoneId()).isEqualTo("milestone-1");
         assertThat(taskInitializeVo.getCollaboratorIds()).containsExactly("account-collaborator");
         assertThat(taskInitializeVo.getCustomFieldValues()).hasSize(1);
         TaskCustomFieldValueVo taskCustomFieldValueVo = taskInitializeVo.getCustomFieldValues().getFirst();

@@ -19,6 +19,15 @@ export const accountCommunicationPermissionApi = api.injectEndpoints({
                 method: "POST",
                 body,
             }),
+            onQueryStarted: async ({email, pushNotification}, {dispatch, queryFulfilled}) => {
+                const patchResult = dispatch(
+                    accountCommunicationPermissionApi.util.updateQueryData("retrievePermissions", undefined, (draft) => {
+                        draft.data.email = email ?? draft.data.email;
+                        draft.data.pushNotification = pushNotification ?? draft.data.pushNotification;
+                    })
+                );
+                await queryFulfilled.catch(patchResult.undo);
+            },
             invalidatesTags: ["v1/account/communication-permission"],
         }),
         //

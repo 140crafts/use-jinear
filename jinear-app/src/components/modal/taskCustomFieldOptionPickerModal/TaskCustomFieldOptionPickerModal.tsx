@@ -1,11 +1,11 @@
 import type {TaskCustomFieldOptionDto} from "@/model/be/jinear-core";
-import {useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery} from "@/store/api/taskCustomFieldApi";
+import {useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery} from "@/store/api/taskCustomFieldApi";
 import {
     closeTaskCustomFieldOptionPickerModal,
     selectTaskCustomFieldOptionPickerModalInitiallyPickedOptionIds,
     selectTaskCustomFieldOptionPickerModalOnSubmitPickedOptions,
     selectTaskCustomFieldOptionPickerModalTaskCustomFieldId,
-    selectTaskCustomFieldOptionPickerModalTeamIdOfTask,
+    selectTaskCustomFieldOptionPickerModalProjectIdOfTask,
     selectTaskCustomFieldOptionPickerModalVisible
 } from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
@@ -17,17 +17,17 @@ import TaskCustomFieldOptionPicker from "./taskCustomFieldOptionPicker/TaskCusto
 const TaskCustomFieldOptionPickerModal: React.FC = () => {
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectTaskCustomFieldOptionPickerModalVisible);
-    const teamIdOfTask = useTypedSelector(selectTaskCustomFieldOptionPickerModalTeamIdOfTask);
+    const projectIdOfTask = useTypedSelector(selectTaskCustomFieldOptionPickerModalProjectIdOfTask);
     const taskCustomFieldId = useTypedSelector(selectTaskCustomFieldOptionPickerModalTaskCustomFieldId);
     const initiallyPickedOptionIds = useTypedSelector(selectTaskCustomFieldOptionPickerModalInitiallyPickedOptionIds);
     const onSubmitPickedOptions = useTypedSelector(selectTaskCustomFieldOptionPickerModalOnSubmitPickedOptions);
 
-    const {currentData: workspaceAndTeamFieldsCombinedResponse} = useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery(
-        {teamId: teamIdOfTask ?? ""},
-        {skip: teamIdOfTask == null}
+    const {currentData: workspaceAndProjectFieldsCombinedResponse} = useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery(
+        {projectId: projectIdOfTask ?? ""},
+        {skip: projectIdOfTask == null}
     );
-    const taskCustomField = workspaceAndTeamFieldsCombinedResponse?.data.find(
-        (workspaceOrTeamField) => workspaceOrTeamField.taskCustomFieldId == taskCustomFieldId
+    const taskCustomField = workspaceAndProjectFieldsCombinedResponse?.data.find(
+        (workspaceOrProjectField) => workspaceOrProjectField.taskCustomFieldId == taskCustomFieldId
     );
 
     const close = () => {
@@ -48,9 +48,9 @@ const TaskCustomFieldOptionPickerModal: React.FC = () => {
             requestClose={close}
             height={"height-medium-or-full"}
         >
-            {taskCustomField && teamIdOfTask && (
+            {taskCustomField && projectIdOfTask && (
                 <TaskCustomFieldOptionPicker
-                    teamIdOfTask={teamIdOfTask}
+                    projectIdOfTask={projectIdOfTask}
                     taskCustomField={taskCustomField}
                     initiallyPickedOptionIds={initiallyPickedOptionIds ?? []}
                     submitPickedOptionsAndClose={submitPickedOptionsAndClose}

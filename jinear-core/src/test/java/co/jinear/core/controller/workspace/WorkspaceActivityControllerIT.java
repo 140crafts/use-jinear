@@ -27,16 +27,16 @@ class WorkspaceActivityControllerIT extends BaseIT {
     private static final String CHANGED_DOMAINS_WITH_CURSOR_URL = "/v1/workspace/activity/changed-domains/{workspaceId}?cursor={cursor}";
     private static final String CURSOR_BEFORE_EVERY_ACTIVITY = "0";
     private static final String TOPIC_URL = "/v1/topic";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String PRIVATE_TEAM_ID = "it-team-activity-private";
+    private static final String PRIVATE_PROJECT_ID = "it-project-activity-private";
     private static final String TASK_ID = "it-activity-task";
     private static final String MEMBER_JOIN_ACTIVITY_ID = "it-activity-member-join";
     private static final String TASK_TITLE_ACTIVITY_ID = "it-activity-task-title";
-    private static final String PRIVATE_TEAM_ACTIVITY_ID = "it-activity-private-team";
+    private static final String PRIVATE_PROJECT_ACTIVITY_ID = "it-activity-private-project";
     private static final String NOTE_TITLE_ACTIVITY_ID = "it-activity-note-title";
     private static final String BOARD_TITLE_ACTIVITY_ID = "it-activity-board-title";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
@@ -45,7 +45,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_list_workspace_activities_of_the_teams_of_the_account() {
+    void should_list_workspace_activities_of_the_projects_of_the_account() {
         WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
 
         EntityExchangeResult<JsonNode> result = restTestClient.post()
@@ -59,10 +59,10 @@ class WorkspaceActivityControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         DocumentContext body = readJson(result);
         List<String> activityIds = body.read("$.data.content[*].workspaceActivityId");
-        List<String> teamNames = body.read("$.data.content[*].teamDto.name");
+        List<String> projectNames = body.read("$.data.content[*].projectDto.name");
         Integer totalElements = body.read("$.data.totalElements");
         assertThat(activityIds).containsExactlyInAnyOrder(MEMBER_JOIN_ACTIVITY_ID, TASK_TITLE_ACTIVITY_ID);
-        assertThat(teamNames).containsOnly("Jinear IT");
+        assertThat(projectNames).containsOnly("Jinear IT");
         assertThat(totalElements).isEqualTo(2);
     }
 
@@ -88,7 +88,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
     }
 
     @Test
-    void should_list_workspace_activities_of_every_team_of_the_owner() {
+    void should_list_workspace_activities_of_every_project_of_the_owner() {
         WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
 
         EntityExchangeResult<JsonNode> result = restTestClient.post()
@@ -101,11 +101,11 @@ class WorkspaceActivityControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         List<String> activityIds = readJson(result).read("$.data.content[*].workspaceActivityId");
-        assertThat(activityIds).containsExactlyInAnyOrder(MEMBER_JOIN_ACTIVITY_ID, TASK_TITLE_ACTIVITY_ID, PRIVATE_TEAM_ACTIVITY_ID);
+        assertThat(activityIds).containsExactlyInAnyOrder(MEMBER_JOIN_ACTIVITY_ID, TASK_TITLE_ACTIVITY_ID, PRIVATE_PROJECT_ACTIVITY_ID);
     }
 
     @Test
-    void should_not_list_activity_that_has_no_team() {
+    void should_not_list_activity_that_has_no_project() {
         WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
 
         EntityExchangeResult<JsonNode> result = restTestClient.post()
@@ -122,7 +122,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
     }
 
     @Test
-    void should_not_list_activity_of_a_team_when_its_type_is_not_shown_in_activity_lists() {
+    void should_not_list_activity_of_a_project_when_its_type_is_not_shown_in_activity_lists() {
         WorkspaceActivityFilterRequest request = buildFilterRequest(null, null);
 
         EntityExchangeResult<JsonNode> result = restTestClient.post()
@@ -159,8 +159,8 @@ class WorkspaceActivityControllerIT extends BaseIT {
     }
 
     @Test
-    void should_list_activities_of_the_requested_team() {
-        WorkspaceActivityFilterRequest request = buildFilterRequest(List.of(PRIVATE_TEAM_ID), null);
+    void should_list_activities_of_the_requested_project() {
+        WorkspaceActivityFilterRequest request = buildFilterRequest(List.of(PRIVATE_PROJECT_ID), null);
 
         EntityExchangeResult<JsonNode> result = restTestClient.post()
                 .uri(ACTIVITY_FILTER_URL)
@@ -172,12 +172,12 @@ class WorkspaceActivityControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         List<String> activityIds = readJson(result).read("$.data.content[*].workspaceActivityId");
-        assertThat(activityIds).containsExactly(PRIVATE_TEAM_ACTIVITY_ID);
+        assertThat(activityIds).containsExactly(PRIVATE_PROJECT_ACTIVITY_ID);
     }
 
     @Test
-    void should_refuse_activity_listing_of_a_team_the_account_is_not_member_of() {
-        WorkspaceActivityFilterRequest request = buildFilterRequest(List.of(PRIVATE_TEAM_ID), null);
+    void should_refuse_activity_listing_of_a_project_the_account_is_not_member_of() {
+        WorkspaceActivityFilterRequest request = buildFilterRequest(List.of(PRIVATE_PROJECT_ID), null);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(ACTIVITY_FILTER_URL)
@@ -191,7 +191,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_activity_listing_when_team_id_list_has_a_blank_element() {
+    void should_refuse_activity_listing_when_project_id_list_has_a_blank_element() {
         WorkspaceActivityFilterRequest request = buildFilterRequest(List.of(" "), null);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -277,7 +277,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
     }
 
     @Test
-    void should_return_domains_of_teams_without_membership_and_of_every_notebook_to_workspace_owner() {
+    void should_return_domains_of_projects_without_membership_and_of_every_notebook_to_workspace_owner() {
         List<String> changedDomains = retrieveChangedDomains(OWNER_ACCOUNT_ID, CURSOR_BEFORE_EVERY_ACTIVITY);
 
         assertThat(changedDomains).containsExactly("MEMBER", "TASK", "TASK_BOARD", "NOTE");
@@ -309,7 +309,7 @@ class WorkspaceActivityControllerIT extends BaseIT {
         String cursorBeforeChange = readJson(firstResult).read("$.data.cursor");
         TopicInitializeRequest topicInitializeRequest = new TopicInitializeRequest();
         topicInitializeRequest.setWorkspaceId(WORKSPACE_ID);
-        topicInitializeRequest.setTeamId(TEAM_ID);
+        topicInitializeRequest.setProjectId(PROJECT_ID);
         topicInitializeRequest.setName("Frontend");
         topicInitializeRequest.setTag("FE");
         restTestClient.post()
@@ -363,10 +363,10 @@ class WorkspaceActivityControllerIT extends BaseIT {
         return readJson(result).read("$.data.changedDomains");
     }
 
-    private WorkspaceActivityFilterRequest buildFilterRequest(List<String> teamIdList, List<String> taskIds) {
+    private WorkspaceActivityFilterRequest buildFilterRequest(List<String> projectIdList, List<String> taskIds) {
         WorkspaceActivityFilterRequest request = new WorkspaceActivityFilterRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamIdList(teamIdList);
+        request.setProjectIdList(projectIdList);
         request.setTaskIds(taskIds);
         return request;
     }

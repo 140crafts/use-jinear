@@ -51,7 +51,7 @@ public class SearchTasksTool implements McpTool {
         TaskSearchRequest request = new TaskSearchRequest();
         request.setWorkspaceId(input.getWorkspaceId());
         request.setQuery(input.getQuery());
-        request.setTeamIdList(nullIfEmpty(input.getTeamIds()));
+        request.setProjectIdList(nullIfEmpty(input.getProjectIds()));
         context.setWorkspaceId(input.getWorkspaceId());
         PageDto<TaskDto> page = taskSearchManager.searchTask(request, args.page()).getResult();
         return McpToolResult.of(McpPageView.of(page, mcpViewConverter::task));

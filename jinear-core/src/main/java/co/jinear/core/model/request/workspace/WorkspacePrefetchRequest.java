@@ -30,6 +30,6 @@ public class WorkspacePrefetchRequest extends BaseRequest {
     private List<WorkspacePrefetchMaterialFilterRequest> materialFilters;
     @Nullable
     @Min(1)
-    private Integer teamLimit;
-    private boolean includeTeamTaskMedia;
+    private Integer projectLimit;
+    private boolean includeProjectTaskMedia;
 }

@@ -1,6 +1,6 @@
 package co.jinear.core.converter.workspace;
 
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.vo.workspace.WorkspaceActivitySearchVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -14,6 +14,6 @@ public interface WorkspaceActivitySearchVoConverter {
     WorkspaceActivitySearchVo convert(String workspaceId,
                                       String accountIdPerspective,
                                       boolean accountWorkspaceAdminOrOwner,
-                                      List<TeamMemberDto> teamMembershipsOfAccount,
+                                      List<ProjectMemberDto> projectMembershipsOfAccount,
                                       String performedBySessionIdToLeaveOut);
 }

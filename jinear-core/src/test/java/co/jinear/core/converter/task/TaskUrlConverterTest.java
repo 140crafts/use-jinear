@@ -2,9 +2,9 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class TaskUrlConverterTest extends BaseTest {
 
     @Test
     void should_fill_task_url_with_workspace_username_and_task_tag() {
-        TaskDto taskDto = buildTask(buildWorkspace(), buildTeam(), 12);
+        TaskDto taskDto = buildTask(buildWorkspace(), buildProject(), 12);
 
         taskUrlConverter.fillUrl(taskDto);
 
@@ -35,7 +35,7 @@ class TaskUrlConverterTest extends BaseTest {
     }
 
     @Test
-    void should_use_task_id_in_url_when_team_is_missing() {
+    void should_use_task_id_in_url_when_project_is_missing() {
         TaskDto taskDto = buildTask(buildWorkspace(), null, 12);
 
         taskUrlConverter.fillUrl(taskDto);
@@ -44,8 +44,8 @@ class TaskUrlConverterTest extends BaseTest {
     }
 
     @Test
-    void should_use_task_id_in_url_when_team_tag_number_is_missing() {
-        TaskDto taskDto = buildTask(buildWorkspace(), buildTeam(), null);
+    void should_use_task_id_in_url_when_project_tag_number_is_missing() {
+        TaskDto taskDto = buildTask(buildWorkspace(), buildProject(), null);
 
         String url = taskUrlConverter.taskUrl(taskDto);
 
@@ -54,7 +54,7 @@ class TaskUrlConverterTest extends BaseTest {
 
     @Test
     void should_leave_workspace_part_empty_when_workspace_is_missing() {
-        TaskDto taskDto = buildTask(null, buildTeam(), 12);
+        TaskDto taskDto = buildTask(null, buildProject(), 12);
 
         String url = taskUrlConverter.taskUrl(taskDto);
 
@@ -66,20 +66,20 @@ class TaskUrlConverterTest extends BaseTest {
         RelatedTaskDto relatedTaskDto = new RelatedTaskDto();
         relatedTaskDto.setTaskId(TASK_ID);
         relatedTaskDto.setWorkspace(buildWorkspace());
-        relatedTaskDto.setTeam(buildTeam());
-        relatedTaskDto.setTeamTagNo(7);
+        relatedTaskDto.setProject(buildProject());
+        relatedTaskDto.setProjectTagNo(7);
 
         taskUrlConverter.fillUrl(relatedTaskDto);
 
         assertThat(relatedTaskDto.getUrl()).isEqualTo("https://app.jinear.test/jinear-it/task/jit-7");
     }
 
-    private TaskDto buildTask(WorkspaceDto workspaceDto, TeamDto teamDto, Integer teamTagNo) {
+    private TaskDto buildTask(WorkspaceDto workspaceDto, ProjectDto projectDto, Integer projectTagNo) {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspace(workspaceDto);
-        taskDto.setTeam(teamDto);
-        taskDto.setTeamTagNo(teamTagNo);
+        taskDto.setProject(projectDto);
+        taskDto.setProjectTagNo(projectTagNo);
         return taskDto;
     }
 
@@ -89,9 +89,9 @@ class TaskUrlConverterTest extends BaseTest {
         return workspaceDto;
     }
 
-    private TeamDto buildTeam() {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTag("jit");
-        return teamDto;
+    private ProjectDto buildProject() {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setTag("jit");
+        return projectDto;
     }
 }

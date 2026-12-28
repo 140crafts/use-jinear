@@ -16,7 +16,6 @@ import co.jinear.core.service.media.MediaUploadActivityService;
 import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
-import co.jinear.core.service.project.domain.ProjectDomainCnameOperatorService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,8 +53,6 @@ class ScheduledJobManagerTest extends BaseTest {
     @Mock
     private MediaUploadActivityService mediaUploadActivityService;
     @Mock
-    private ProjectDomainCnameOperatorService projectDomainCnameOperatorService;
-    @Mock
     private MaterialRetrieveService materialRetrieveService;
     @Mock
     private ReminderProcessManager reminderProcessManager;
@@ -82,7 +79,6 @@ class ScheduledJobManagerTest extends BaseTest {
                 mediaRetrieveService,
                 mediaOperationService,
                 mediaUploadActivityService,
-                projectDomainCnameOperatorService,
                 materialRetrieveService,
                 reminderProcessManager,
                 taskFtsRefreshService,

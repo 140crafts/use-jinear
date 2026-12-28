@@ -22,7 +22,7 @@ public class TaskInitializeRequest extends BaseRequest {
     private String workspaceId;
 
     @NotBlank
-    private String teamId;
+    private String projectId;
 
     @Nullable
     private String topicId;
@@ -61,12 +61,6 @@ public class TaskInitializeRequest extends BaseRequest {
 
     @Nullable
     private String feedItemId;
-
-    @Nullable
-    private String projectId;
-
-    @Nullable
-    private String milestoneId;
 
     @Nullable
     private List<String> collaboratorIds;

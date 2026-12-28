@@ -36,10 +36,10 @@ public class CreateTaskTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("create_task")
                 .title("Create a task")
-                .description("Creates a task in a team. Only workspaceId, teamId and title are required. "
+                .description("Creates a task in a project. Only workspaceId, projectId and title are required. "
                              + "Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. "
                              + "Give it a parentTaskId to make it a subtask. "
-                             + "When the team has a custom field with required true in get_context, give it a value in customFieldValues. "
+                             + "When the project has a custom field with required true in get_context, give it a value in customFieldValues. "
                              + "Returns the created task, including its reference such as ENG-42.")
                 .input(McpSchemaGenerator.forInput(McpCreateTaskInput.class))
                 .output(McpSchemaGenerator.single("task", "The created task.", McpTaskView.class))
@@ -53,7 +53,7 @@ public class CreateTaskTool implements McpTool {
         McpCreateTaskInput input = args.bind(McpCreateTaskInput.class);
         TaskInitializeRequest request = new TaskInitializeRequest();
         request.setWorkspaceId(input.getWorkspaceId());
-        request.setTeamId(input.getTeamId());
+        request.setProjectId(input.getProjectId());
         request.setTitle(input.getTitle());
         request.setDescription(input.getDescription());
         request.setAssignedTo(input.getAssignedTo());

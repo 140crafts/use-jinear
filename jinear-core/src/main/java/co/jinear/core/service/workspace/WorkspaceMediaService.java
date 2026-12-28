@@ -22,7 +22,7 @@ public class WorkspaceMediaService {
     public AccessibleMediaDto changeProfilePicture(MultipartFile logo, String workspaceId) {
         log.info("Change workspace profile picture has started. workspaceId: {}", workspaceId);
         InitializeMediaVo initializeMediaVo = mapInitializeVo(logo, workspaceId);
-        AccessibleMediaDto mediaDto = mediaOperationService.changeProfilePicture(initializeMediaVo);
+        AccessibleMediaDto mediaDto = mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
         log.info("Change workspace profile picture has completed.");
         return mediaDto;
     }

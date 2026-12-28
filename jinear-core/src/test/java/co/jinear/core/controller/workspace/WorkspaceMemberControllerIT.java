@@ -35,7 +35,7 @@ class WorkspaceMemberControllerIT extends BaseIT {
     private static final String UNKNOWN_ERROR_CODE = "99999";
     private static final String ACTIVE_MEMBERSHIP_ROLE_QUERY = "SELECT role FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL";
     private static final String ACTIVE_MEMBERSHIP_COUNT_QUERY = "SELECT COUNT(*) FROM workspace_member WHERE workspace_id = ? AND account_id = ? AND passive_id IS NULL";
-    private static final String ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
+    private static final String ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, old_state, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
     private static final String ACTIVITY_COUNT_SQL = "select count(*) from workspace_activity";
 
     @Autowired
@@ -110,7 +110,7 @@ class WorkspaceMemberControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_MEMBER_REMOVED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("task_id", null)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
@@ -164,7 +164,7 @@ class WorkspaceMemberControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_MEMBER_JOINED");
         assertThat(activity)
                 .containsEntry("workspace_id", OUTSIDER_WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
                 .containsEntry("old_state", null)
@@ -200,7 +200,7 @@ class WorkspaceMemberControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_MEMBER_LEFT");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
                 .containsEntry("old_state", "MEMBER")
@@ -240,7 +240,7 @@ class WorkspaceMemberControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(ACTIVITY_SQL, MEMBER_ACCOUNT_ID, "WORKSPACE_OWNERSHIP_TRANSFERRED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("old_state", OWNER_ACCOUNT_ID)

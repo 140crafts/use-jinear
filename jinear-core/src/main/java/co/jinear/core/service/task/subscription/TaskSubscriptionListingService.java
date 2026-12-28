@@ -46,6 +46,11 @@ public class TaskSubscriptionListingService {
         return taskSubscriptionRepository.retrieveSubscribersWithCommunicationInfo(taskId);
     }
 
+    public List<TaskSubscriptionWithCommunicationPreferencesDto> retrieveSubscribersOfEachTaskWithCommunicationInfo(List<String> taskIds) {
+        log.info("List subscribers of each task with communication info has started. taskCount: {}", taskIds.size());
+        return taskSubscriptionRepository.retrieveSubscribersOfEachTaskWithCommunicationInfo(taskIds);
+    }
+
     private TaskSubscriptionDto fillAccountInfo(TaskSubscriptionDto taskSubscriptionDto) {
         PlainAccountProfileDto plainAccountProfileDto = accountRetrieveService.retrievePlainAccountProfile(taskSubscriptionDto.getAccountId());
         taskSubscriptionDto.setPlainAccountProfileDto(plainAccountProfileDto);

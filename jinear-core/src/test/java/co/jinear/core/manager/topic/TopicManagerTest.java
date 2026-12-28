@@ -19,7 +19,7 @@ import co.jinear.core.service.topic.TopicInitializeService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.topic.TopicUpdateService;
 import co.jinear.core.validator.common.ColorValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,7 @@ class TopicManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TOPIC_ID = "topic-1";
     private static final String INVALID_COLOR_MESSAGE = "common.error.invalid-color";
     private static final String INVALID_TAG_MESSAGE = "topic.tag-invalid";
@@ -58,7 +58,7 @@ class TopicManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private ColorValidator colorValidator;
     @Mock
@@ -78,7 +78,7 @@ class TopicManagerTest extends BaseTest {
                 topicUpdateService,
                 sessionInfoService,
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 colorValidator,
                 topicInitializeVoConverter,
                 topicUpdateVoConverter,
@@ -88,23 +88,23 @@ class TopicManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_topic_after_workspace_and_team_access_checks() {
+    void should_retrieve_topic_after_workspace_and_project_access_checks() {
         TopicDto topicDto = buildTopic();
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
 
         TopicResponse response = topicManager.retrieveTopic(TOPIC_ID);
 
         assertThat(response.getTopicDto()).isSameAs(topicDto);
-        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator);
+        InOrder inOrder = Mockito.inOrder(workspaceValidator, projectAccessValidator);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
     }
 
     @Test
-    void should_throw_exception_when_retrieving_topic_without_team_access() {
+    void should_throw_exception_when_retrieving_topic_without_project_access() {
         TopicDto topicDto = buildTopic();
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> topicManager.retrieveTopic(TOPIC_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -113,25 +113,25 @@ class TopicManagerTest extends BaseTest {
     @Test
     void should_retrieve_topic_by_tag_after_access_checks() {
         TopicDto topicDto = buildTopic();
-        when(topicRetrieveService.retrieveByTag(TEAM_ID, WORKSPACE_ID, "be")).thenReturn(topicDto);
+        when(topicRetrieveService.retrieveByTag(PROJECT_ID, WORKSPACE_ID, "be")).thenReturn(topicDto);
 
-        TopicResponse response = topicManager.retrieveTopicByTag(TEAM_ID, WORKSPACE_ID, "be");
+        TopicResponse response = topicManager.retrieveTopicByTag(PROJECT_ID, WORKSPACE_ID, "be");
 
         assertThat(response.getTopicDto()).isSameAs(topicDto);
         verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
     }
 
     @Test
     void should_throw_exception_when_retrieving_topic_by_tag_without_workspace_access() {
         TopicDto topicDto = buildTopic();
-        when(topicRetrieveService.retrieveByTag(TEAM_ID, WORKSPACE_ID, "be")).thenReturn(topicDto);
+        when(topicRetrieveService.retrieveByTag(PROJECT_ID, WORKSPACE_ID, "be")).thenReturn(topicDto);
         doThrow(new BusinessException("workspace.not-a-member")).when(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
 
-        assertThatThrownBy(() -> topicManager.retrieveTopicByTag(TEAM_ID, WORKSPACE_ID, "be"))
+        assertThatThrownBy(() -> topicManager.retrieveTopicByTag(PROJECT_ID, WORKSPACE_ID, "be"))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(teamAccessValidator);
+        verifyNoInteractions(projectAccessValidator);
     }
 
     @ParameterizedTest
@@ -160,9 +160,9 @@ class TopicManagerTest extends BaseTest {
         TopicResponse response = topicManager.initializeTopic(request);
 
         assertThat(response.getTopicDto()).isSameAs(topicDto);
-        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator, colorValidator, topicInitializeVoConverter, topicInitializeService, topicActivityService);
+        InOrder inOrder = Mockito.inOrder(workspaceValidator, projectAccessValidator, colorValidator, topicInitializeVoConverter, topicInitializeService, topicActivityService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
         inOrder.verify(colorValidator).validateHexColorIfPresent("FF6600");
         inOrder.verify(topicInitializeVoConverter).map(request, ACCOUNT_ID);
         inOrder.verify(topicInitializeService).initializeTopic(topicInitializeVo);
@@ -183,9 +183,9 @@ class TopicManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_initialize_without_team_access() {
+    void should_refuse_initialize_without_project_access() {
         TopicInitializeRequest request = buildInitializeRequest("QA1");
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> topicManager.initializeTopic(request))
                 .isInstanceOf(NoAccessException.class);
@@ -237,9 +237,9 @@ class TopicManagerTest extends BaseTest {
         TopicResponse response = topicManager.updateTopic(request);
 
         assertThat(response.getTopicDto()).isSameAs(updatedTopicDto);
-        InOrder inOrder = Mockito.inOrder(workspaceValidator, teamAccessValidator, topicUpdateVoConverter, topicUpdateService, topicActivityService);
+        InOrder inOrder = Mockito.inOrder(workspaceValidator, projectAccessValidator, topicUpdateVoConverter, topicUpdateService, topicActivityService);
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
         inOrder.verify(topicUpdateVoConverter).map(request);
         inOrder.verify(topicUpdateService).updateTopic(topicUpdateVo);
         inOrder.verify(topicActivityService).initializeTopicNameTagAndColorChangedActivities(ACCOUNT_ID, SESSION_ID, topicDto, updatedTopicDto);
@@ -261,11 +261,11 @@ class TopicManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_update_without_team_access() {
+    void should_refuse_update_without_project_access() {
         TopicDto topicDto = buildTopic();
         TopicUpdateRequest request = buildUpdateRequest("QA1");
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> topicManager.updateTopic(request))
                 .isInstanceOf(NoAccessException.class);
@@ -291,10 +291,10 @@ class TopicManagerTest extends BaseTest {
     }
 
     @Test
-    void should_refuse_delete_without_team_access() {
+    void should_refuse_delete_without_project_access() {
         TopicDto topicDto = buildTopic();
         when(topicRetrieveService.retrieve(TOPIC_ID)).thenReturn(topicDto);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
         assertThatThrownBy(() -> topicManager.deleteTopic(TOPIC_ID))
                 .isInstanceOf(NoAccessException.class);
@@ -306,14 +306,14 @@ class TopicManagerTest extends BaseTest {
         TopicDto topicDto = new TopicDto();
         topicDto.setTopicId(TOPIC_ID);
         topicDto.setWorkspaceId(WORKSPACE_ID);
-        topicDto.setTeamId(TEAM_ID);
+        topicDto.setProjectId(PROJECT_ID);
         return topicDto;
     }
 
     private TopicInitializeRequest buildInitializeRequest(String tag) {
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setName("QA Topic");
         request.setTag(tag);
         return request;

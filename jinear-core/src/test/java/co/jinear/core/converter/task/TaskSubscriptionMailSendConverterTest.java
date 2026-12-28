@@ -111,7 +111,7 @@ class TaskSubscriptionMailSendConverterTest extends BaseTest {
     }
 
     private TaskSubscriptionWithCommunicationPreferencesDto buildSubscription() {
-        return new TaskSubscriptionWithCommunicationPreferencesDto("account-member", "member@jinear.test", LocaleType.EN, "Europe/Istanbul", true, false);
+        return new TaskSubscriptionWithCommunicationPreferencesDto("task-1", "account-member", "member@jinear.test", LocaleType.EN, "Europe/Istanbul", true, false);
     }
 
     private TaskDto buildTask() {

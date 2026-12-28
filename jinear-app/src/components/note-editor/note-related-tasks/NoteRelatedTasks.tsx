@@ -10,7 +10,7 @@ import type {TaskDto} from "@/be/jinear-core.ts";
 const TASK_TAGS_DEBOUNCE_MS = 300;
 const MAX_TASK_TAGS = 250;
 
-const taskTagOf = (task: TaskDto) => `${task.team?.tag}-${task.teamTagNo}`.toLowerCase();
+const taskTagOf = (task: TaskDto) => `${task.project?.tag}-${task.projectTagNo}`.toLowerCase();
 
 const NoteRelatedTasks: React.FC = () => {
     const {t} = useTranslation();

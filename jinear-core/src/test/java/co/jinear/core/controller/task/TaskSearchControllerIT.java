@@ -55,9 +55,9 @@ class TaskSearchControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_search_when_team_id_list_has_a_blank_element() {
+    void should_refuse_task_search_when_project_id_list_has_a_blank_element() {
         TaskSearchRequest request = buildRequest("release");
-        request.setTeamIdList(List.of("it-team", " "));
+        request.setProjectIdList(List.of("it-project", " "));
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(TASK_SEARCH_URL, WORKSPACE_ID)

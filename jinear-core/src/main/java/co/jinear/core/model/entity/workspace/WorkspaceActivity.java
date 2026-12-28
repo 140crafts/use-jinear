@@ -31,8 +31,8 @@ public class WorkspaceActivity extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
-    private String teamId;
+    @Column(name = "project_id")
+    private String projectId;
 
     @Column(name = "task_id")
     private String taskId;

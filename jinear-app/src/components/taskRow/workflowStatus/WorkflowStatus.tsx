@@ -1,8 +1,7 @@
 import Button, { ButtonVariants } from "@/components/button";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import WorkflowStatusIcon from "@/components/workflowStatusIcon/WorkflowStatusIcon";
 import type { TaskDto } from "@/model/be/jinear-core";
-import { popChangeTaskWorkflowStatusModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import cn from "classnames";
@@ -16,11 +15,7 @@ interface WorkflowStatusProps {
 
 const WorkflowStatus: React.FC<WorkflowStatusProps> = ({ task, buttonVariant, readOnly = false }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-
-  const popChangeWorkflowStatusModal = () => {
-    dispatch(popChangeTaskWorkflowStatusModal({ visible: true, task }));
-  };
+  const openWorkflowStatusMenu = useOpenTaskActionMenu(task, "workflowStatus");
 
   const icon = <div className={styles.iconContainer}><WorkflowStatusIcon workflowStatus={task.workflowStatus} size={17} /></div>;
 
@@ -30,10 +25,12 @@ const WorkflowStatus: React.FC<WorkflowStatusProps> = ({ task, buttonVariant, re
 
   return (
     <Button
-      onClick={popChangeWorkflowStatusModal}
+      onClick={openWorkflowStatusMenu}
       variant={buttonVariant ? buttonVariant : ButtonVariants.filled}
       className={styles.container}
       data-tooltip={t("taskDetailChangeWorkflowStatusTooltip")}
+      aria-label={t("taskDetailChangeWorkflowStatusTooltip")}
+      aria-haspopup="menu"
     >
       {icon}
     </Button>

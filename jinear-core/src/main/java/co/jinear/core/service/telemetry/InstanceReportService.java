@@ -55,7 +55,7 @@ public class InstanceReportService {
         instanceReport.setManagementEnabled(usage.getManagementEnabled());
         instanceReport.setAccountsBucket(usage.getAccounts());
         instanceReport.setWorkspacesBucket(usage.getWorkspaces());
-        instanceReport.setTeamsBucket(usage.getTeams());
+        instanceReport.setProjectsBucket(usage.getProjects());
         instanceReport.setTasksCreatedLast30DaysBucket(usage.getTasksCreatedLast30Days());
         instanceReport.setJavaVersion(usage.getJavaVersion());
         instanceReport.setPostgresVersion(usage.getPostgresVersion());

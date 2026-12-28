@@ -1,6 +1,6 @@
 package co.jinear.core.model.dto.task;
 
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -17,5 +17,5 @@ public class TaskAnalyticNumbersDto {
     private Long totalOpenTaskCount;
     private Long totalClosedTaskCount;
     private Long totalTaskCount;
-    private Map<TeamWorkflowStateGroup, Long> statusCounts;
+    private Map<ProjectWorkflowStateGroup, Long> statusCounts;
 }

@@ -35,7 +35,7 @@ public class WorkspaceMemberService {
         log.info("Initialize workspace member has started. initializeWorkspaceMemberVo: {}", initializeWorkspaceMemberVo);
         validateAccountIsNotWorkspaceMember(initializeWorkspaceMemberVo.getAccountId(), initializeWorkspaceMemberVo.getWorkspaceId());
         createWorkspaceRole(initializeWorkspaceMemberVo);
-        //todo sync all teams with sync option?
+        //todo sync all projects with sync option?
         log.info("Initialize workspace member has finished.");
     }
 

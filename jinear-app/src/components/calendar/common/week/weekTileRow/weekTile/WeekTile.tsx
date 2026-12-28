@@ -1,5 +1,5 @@
 import {
-    useCalendarNewTaskFromTeam,
+    useCalendarNewTaskFromProject,
     useCalendarWorkspace,
     useDraggingEvent,
     useGhostEvent,
@@ -25,7 +25,7 @@ const logger = Logger("WeekTile");
 const WeekTile: React.FC<WeekTileProps> = ({day}) => {
     const dispatch = useAppDispatch();
     const workspace = useCalendarWorkspace();
-    const team = useCalendarNewTaskFromTeam();
+    const project = useCalendarNewTaskFromProject();
     const draggingEvent = useDraggingEvent();
     const setDraggingEvent = useSetDraggingEvent();
     const ghostEvent = useGhostEvent();
@@ -38,7 +38,7 @@ const WeekTile: React.FC<WeekTileProps> = ({day}) => {
     const isLoading = isUpdateTaskDatesLoading || isUpdateCalendarEventDatesLoading;
 
     const popNewTaskModalWithAssignedDatePreSelected = (initialAssignedDate: Date) => {
-        dispatch(popNewTaskModal({visible: true, workspace, team, initialAssignedDate}));
+        dispatch(popNewTaskModal({visible: true, workspace, project, initialAssignedDate}));
     };
 
     useEffect(() => {

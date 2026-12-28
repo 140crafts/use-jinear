@@ -294,9 +294,9 @@ const translations = {
         en: "Account Info",
         tr: "Hesap Bilgilerin"
     },
-    accountPageTab_Team: {
-        en: "Team",
-        tr: "Ekip"
+    accountPageTab_Project: {
+        en: "Project",
+        tr: "Proje"
     },
     accountTabPersonalInfoTitle: {
         en: "Personal Info",
@@ -354,13 +354,13 @@ const translations = {
         en: "Members",
         tr: "Üyeler"
     },
-    sideMenuWorkspaceTeams: {
-        en: "Teams",
-        tr: "Ekipler"
+    sideMenuWorkspaceProjects: {
+        en: "Projects",
+        tr: "Projeler"
     },
-    sideMenuWorkspaceCurrentTeam: {
-        en: "Current Team",
-        tr: "Ekip"
+    sideMenuWorkspaceCurrentProject: {
+        en: "Current Project",
+        tr: "Proje"
     },
     sideMenuWorkspaceMembersMore: {
         en: "...${number} more",
@@ -370,27 +370,27 @@ const translations = {
         en: "Add People",
         tr: "Kişi Ekle"
     },
-    sideMenuTeamTopicsMore: {
+    sideMenuProjectTopicsMore: {
         en: "${number} more",
         tr: "${number} daha"
     },
-    sideMenuTeamTopicsNew: {
+    sideMenuProjectTopicsNew: {
         en: "New Topic",
         tr: "Yeni Konu"
     },
-    sideMenuTeamMembers: {
-        en: "Team members",
-        tr: "Ekip üyeleri"
+    sideMenuProjectMembers: {
+        en: "Project members",
+        tr: "Proje üyeleri"
     },
-    sideMenuTeamHome: {
-        en: "Team Home",
-        tr: "Ekip Anasayfası"
+    sideMenuProjectHome: {
+        en: "Project Home",
+        tr: "Proje Anasayfası"
     },
-    sideMenuTeamSettings: {
-        en: "Team settings",
-        tr: "Ekip ayarları"
+    sideMenuProjectSettings: {
+        en: "Project settings",
+        tr: "Proje ayarları"
     },
-    sideMenuActionsTeams: {
+    sideMenuActionsProjects: {
         en: "Actions",
         tr: "Aksiyonlar"
     },
@@ -410,51 +410,51 @@ const translations = {
         en: "Assignments",
         tr: "Atananlar"
     },
-    sideMenuTeamListNoTeam: {
-        en: "Create a team to track your tasks",
-        tr: "Görevlerini takip etmek için bir ekip oluştur"
+    sideMenuProjectListNoProject: {
+        en: "Create a project to track your tasks",
+        tr: "Görevlerini takip etmek için bir proje oluştur"
     },
-    sideMenuTeamNoTopics: {
+    sideMenuProjectNoTopics: {
         en: "Create a topic to label your tasks",
         tr: "Bir konu oluştur ve görevlerini etiketle"
     },
-    sideMenuTeamTopics: {
+    sideMenuProjectTopics: {
         en: "Topics",
         tr: "Konular"
     },
-    sideMenuTeamTasks: {
+    sideMenuProjectTasks: {
         en: "Task",
         tr: "Görevler"
     },
-    sideMenuTeamTimeBased: {
+    sideMenuProjectTimeBased: {
         en: "By date",
         tr: "Tarihe göre"
     },
-    sideMenuTeamStatusBased: {
+    sideMenuProjectStatusBased: {
         en: "By status",
         tr: "Duruma göre"
     },
-    sideMenuTeamThisWeek: {
+    sideMenuProjectThisWeek: {
         en: "This Week",
         tr: "Bu Hafta"
     },
-    sideMenuTeamThisMonth: {
+    sideMenuProjectThisMonth: {
         en: "This Month",
         tr: "Bu Ay"
     },
-    sideMenuTeamBacklog: {
+    sideMenuProjectBacklog: {
         en: "Backlog",
         tr: "Geri Plan"
     },
-    sideMenuTeamActiveTaskList: {
+    sideMenuProjectActiveTaskList: {
         en: "Active",
         tr: "Aktif"
     },
-    sideMenuTeamTaskListAll: {
+    sideMenuProjectTaskListAll: {
         en: "All",
         tr: "Tümü"
     },
-    sideMenuTeamArchive: {
+    sideMenuProjectArchive: {
         en: "Archive",
         tr: "Arşiv"
     },
@@ -474,9 +474,9 @@ const translations = {
         en: "New Task",
         tr: "Yeni Görev"
     },
-    newTaskModalTeamSelectLabel: {
-        en: "Team",
-        tr: "Ekip"
+    newTaskModalProjectSelectLabel: {
+        en: "Project",
+        tr: "Proje"
     },
     newTaskModalTaskTitle: {
         en: "Title",
@@ -507,8 +507,8 @@ const translations = {
         tr: "Seçilmedi"
     },
     newTaskModalTaskTopicNoContentTooltip: {
-        en: "We couldn't find any topics for this team",
-        tr: "Bu ekip için oluşturulmuş bir konu bulamadık"
+        en: "We couldn't find any topics for this project",
+        tr: "Bu proje için oluşturulmuş bir konu bulamadık"
     },
     newTaskModalAssignToYourself: {
         en: "Assign to me",
@@ -530,21 +530,21 @@ const translations = {
         en: "Event title can not be empty",
         tr: "Etkinlik başlığı boş olamaz"
     },
-    teamOptionsMenu: {
-        en: "Team Options",
-        tr: "Ekip Seçenekleri"
+    projectOptionsMenu: {
+        en: "Project Options",
+        tr: "Proje Seçenekleri"
     },
-    teamSelectMenu: {
-        en: "Teams",
-        tr: "Ekipler"
+    projectSelectMenu: {
+        en: "Projects",
+        tr: "Projeler"
     },
-    teamOptionsCurrentTeam: {
+    projectOptionsCurrentProject: {
         en: "(Current)",
         tr: "(Şuanki)"
     },
-    teamOptionsSelectActiveTeamTitle: {
-        en: "Change team",
-        tr: "Görüntülenen ekibi değiştir"
+    projectOptionsSelectActiveProjectTitle: {
+        en: "Change project",
+        tr: "Görüntülenen projeyi değiştir"
     },
     newTastCreatedToastText: {
         en: "Task created. \"${taskNo}\"",
@@ -582,23 +582,23 @@ const translations = {
         en: "Created at",
         tr: "Oluşturma zamanı"
     },
-    teamWeeklyScreenBreadcrumbLabel: {
+    projectWeeklyScreenBreadcrumbLabel: {
         en: "Weekly Tasks",
         tr: "Haftalık Görevler"
     },
-    teamWeeklyScreenWeekNoTitle: {
+    projectWeeklyScreenWeekNoTitle: {
         en: "Week {weekNo}",
         tr: "{weekNo}. Hafta"
     },
-    teamWeeklyScreenWeekStartEndTo: {
+    projectWeeklyScreenWeekStartEndTo: {
         en: "to",
         tr: "-"
     },
-    teamWeeklyScreenWeeklyPlanSectionTitle: {
+    projectWeeklyScreenWeeklyPlanSectionTitle: {
         en: "Weekly Plan",
         tr: "Haftalık Plan"
     },
-    teamWeeklyScreenTaskWorkflowStatusSectionTitle: {
+    projectWeeklyScreenTaskWorkflowStatusSectionTitle: {
         en: "Task Statuses",
         tr: "Görev Durumları"
     },
@@ -618,11 +618,11 @@ const translations = {
         en: "Assign to somebody",
         tr: "Birine ata"
     },
-    teamSettingsScreenBreadcrumbLabel: {
+    projectSettingsScreenBreadcrumbLabel: {
         en: "Settings",
         tr: "Ayarlar"
     },
-    teamSettingsScreenWorkflowSectionDescription: {
+    projectSettingsScreenWorkflowSectionDescription: {
         en: "Workflows define the type and order of statuses that tasks go through from start to completion Here you can customize and re-order the workflow statuses.",
         tr: "İş akışları görevlerin başlangıçtan bitişe dek geçeceği durumları belirtir. Buradan iş akış durumlarını kişiselleştirebilirsiniz."
     },
@@ -714,15 +714,15 @@ const translations = {
         en: "Workflow status order could not be changed.",
         tr: "İş akışı durum sıralaması değiştirilemedi."
     },
-    teamMonthlyScreenBreadcrumbLabel: {
+    projectMonthlyScreenBreadcrumbLabel: {
         en: "Monthly Tasks",
         tr: "Aylık Görevler"
     },
-    teamMonthlyScreenPeriodStartEndTo: {
+    projectMonthlyScreenPeriodStartEndTo: {
         en: "to",
         tr: "-"
     },
-    teamMonthlyScreenPeriodPlanSectionTitle: {
+    projectMonthlyScreenPeriodPlanSectionTitle: {
         en: "Monthly Plan",
         tr: "Aylık Plan"
     },
@@ -731,8 +731,8 @@ const translations = {
         tr: "Yeni Konu"
     },
     newTopicScreenDescription: {
-        en: "Give the topic a name, a tag and a color, then use it to label this team's tasks.",
-        tr: "Konuya bir ad, etiket ve renk verin, sonra bu takımın görevlerini onunla etiketleyin."
+        en: "Give the topic a name, a tag and a color, then use it to label this project's tasks.",
+        tr: "Konuya bir ad, etiket ve renk verin, sonra bu projenin görevlerini onunla etiketleyin."
     },
     topicFormName: {
         en: "Name",
@@ -766,11 +766,11 @@ const translations = {
         en: "Are you sure you want to delete this topic?",
         tr: "Bu konuyu silmek istediğinizden emin misiniz?"
     },
-    sideMenuTeamThreads: {
+    sideMenuProjectThreads: {
         en: "Threads",
         tr: "Tartışmalar"
     },
-    sideMenuTeamTaskBoards: {
+    sideMenuProjectTaskBoards: {
         en: "Boards",
         tr: "Panolar"
     },
@@ -902,6 +902,18 @@ const translations = {
         en: "Tomorrow",
         tr: "Yarın"
     },
+    taskDateMenuNextMonday: {
+        en: "Next Monday",
+        tr: "Gelecek Pazartesi"
+    },
+    taskDateMenuChooseDateAndTime: {
+        en: "Choose date and time",
+        tr: "Tarih ve saat seç"
+    },
+    taskRemindersMenuRemoveReminder: {
+        en: "Remove reminder",
+        tr: "Hatırlatıcıyı kaldır"
+    },
     changeTaskDateDueDateIsBeforeAssignedDate: {
         en: "Due date can not be before assigned date",
         tr: "Son Tarih, Planlanan Günden önce olamaz "
@@ -913,18 +925,6 @@ const translations = {
     changeTaskAssigneeModalTitle: {
         en: "Change Assignee",
         tr: "Atanan Kişiyi Değiştir"
-    },
-    changeTaskAssigneeModalFilterLabel: {
-        en: "Filter team members by name",
-        tr: "Ekip üyelerini isme göre filtrele"
-    },
-    changeTaskAssigneeModalFilteredListEmpty: {
-        en: "No one found",
-        tr: "Hiç kimse bulunamadı"
-    },
-    changeTaskAssigneeModalRemove: {
-        en: "Remove Assignee",
-        tr: "Atamayı Kaldır"
     },
     taskWorkflowActivityInfoLabel_MEMBER_JOIN: {
         en: "",
@@ -1042,14 +1042,6 @@ const translations = {
         en: "added new comment.",
         tr: " yeni bir yorum ekledi."
     },
-    taskWorkflowActivityInfoLabel_TASK_PROJECT_ASSIGNMENT_UPDATE: {
-        en: "has updated project assignment.",
-        tr: "proje atamasını güncelledi."
-    },
-    taskWorkflowActivityInfoLabel_TASK_MILESTONE_ASSIGNMENT_UPDATE: {
-        en: "has updated project milestone assignment.",
-        tr: "proje hedef noktası atamasını güncelledi."
-    },
     taskWorkflowActivityInfoLabel_TASK_UPDATE_CUSTOM_FIELD: {
         en: "has changed a custom field.",
         tr: "bir özel alanı değiştirdi."
@@ -1159,8 +1151,8 @@ const translations = {
         tr: "Görevlerinizi takip edebilir anımsatıcılar oluşturabilirsiniz."
     },
     newWorkspaceFormCollaborativeText: {
-        en: "You can invite other people to this workspace. You can create teams and assign tasks to people.",
-        tr: "Diğer kişileri bu çalışma alanına davet edebilir, ekipler oluşturabilir ve kişilere görevler atayabilirsiniz."
+        en: "You can invite other people to this workspace. You can create projects and assign tasks to people.",
+        tr: "Diğer kişileri bu çalışma alanına davet edebilir, projeler oluşturabilir ve kişilere görevler atayabilirsiniz."
     },
     newWorkspaceFormSearchText: {
         en: "Search and join existing workspace.",
@@ -1170,19 +1162,27 @@ const translations = {
         en: "${username}'s Workspace",
         tr: "${username}'ın Çalışma Alanı"
     },
-    newTeamModalTitle: {
-        en: "New Team",
-        tr: "Yeni Ekip"
+    projectNotFoundText: {
+        en: "This project doesn't exist or you don't have access to it.",
+        tr: "Bu proje bulunamadı ya da erişim yetkiniz yok."
     },
-    newTeamFormName: {
-        en: "Team name",
-        tr: "Ekip adı"
+    projectNotFoundAllProjectsButtonLabel: {
+        en: "Show all projects",
+        tr: "Tüm projeleri göster"
     },
-    newTeamFormTag: {
+    newProjectModalTitle: {
+        en: "New Project",
+        tr: "Yeni Proje"
+    },
+    newProjectFormName: {
+        en: "Project name",
+        tr: "Proje adı"
+    },
+    newProjectFormTag: {
         en: "Tag (short code for easy access. For example Sales -> SLS)",
-        tr: "Ekip kısa kodu (Kolay erişim için. Örneğin Satış -> STS)"
+        tr: "Proje kısa kodu (Kolay erişim için. Örneğin Satış -> STS)"
     },
-    newTeamTaskVisibility: {
+    newProjectTaskVisibility: {
         en: "Task visibility",
         tr: "Görev görünülülürlüğü"
     },
@@ -1406,10 +1406,6 @@ const translations = {
         en: "Reminders",
         tr: "Anımsatıcılar"
     },
-    taskReminderListModalNoRemindersExist: {
-        en: "There isn't any reminders related to this task.",
-        tr: "Bu görev ile ilişkili herhangi bir anımsatıcı bulunamadı."
-    },
     taskReminderListModalNewReminder: {
         en: "New Reminder",
         tr: "Yeni Anımsatıcı"
@@ -1574,10 +1570,6 @@ const translations = {
         en: "Specific Date",
         tr: "Belirli Tarih"
     },
-    reminderListItemRepatInfoLabel: {
-        en: "Repats ",
-        tr: "Yineleme "
-    },
     calendarDayMore: {
         en: "more...",
         tr: "daha..."
@@ -1715,28 +1707,28 @@ const translations = {
         tr: "Yönetici"
     },
     workspaceMemberInvititationFormForRole_MEMBER: {
-        en: "Team Member",
-        tr: "Ekip Üyesi"
+        en: "Member",
+        tr: "Üye"
     },
     workspaceMemberInvititationFormForRoleText_GUEST: {
         en: "Guest role is read only. Members only view tasks can not edit them.",
         tr: "Misafir rolünde kullanıcılar görevleri yanlızca görüntüler, değişiklik yapamazlar."
     },
     workspaceMemberInvititationFormForRoleText_ADMIN: {
-        en: "Admins can add new members to workspace, initialize and edit teams, tasks etc.",
-        tr: "Yöneticiler çalışma alanına yeni kişiler davet edebilir. Ekipleri ve taskları oluşturabilir ve düzenleyebilirler. "
+        en: "Admins can add new members to workspace, initialize and edit projects, tasks etc.",
+        tr: "Yöneticiler çalışma alanına yeni kişiler davet edebilir. Projeleri ve taskları oluşturabilir ve düzenleyebilirler. "
     },
     workspaceMemberInvititationFormForRoleText_MEMBER: {
         en: "Members can create and edit tasks but can not change workspace settings and members.",
-        tr: "Ekip üyeleri görevler oluşturabilir ve düzenleyebilirler ancak çalışma alanı ayarlarını değiştiremez, üye ekleyip çıkartamazlar."
+        tr: "Üyeler görevler oluşturabilir ve düzenleyebilirler ancak çalışma alanı ayarlarını değiştiremez, üye ekleyip çıkartamazlar."
     },
-    workspaceMemberInvititationFormInitialTeam: {
-        en: "Initial Team",
-        tr: "Dahil Olacağı Ekip"
+    workspaceMemberInvititationFormInitialProject: {
+        en: "Initial Project",
+        tr: "Dahil Olacağı Proje"
     },
-    workspaceMemberInvititationFormInitialTeamText: {
-        en: "Member can be added/removed to other teams later.",
-        tr: "Üye daha sonra diğer ekiplere de eklenip çıkarılabilir."
+    workspaceMemberInvititationFormInitialProjectText: {
+        en: "Member can be added/removed to other projects later.",
+        tr: "Üye daha sonra diğer projelere de eklenip çıkarılabilir."
     },
     workspaceMemberInvititationFormSubmit: {
         en: "Invite",
@@ -1788,7 +1780,7 @@ const translations = {
     },
     workspaceMemberRole_MEMBER: {
         en: "Member",
-        tr: "Ekip Üyesi"
+        tr: "Üye"
     },
     workspaceMemberRole_GUEST: {
         en: "Guest",
@@ -1842,95 +1834,95 @@ const translations = {
         en: "Logout",
         tr: "Çık"
     },
-    teamMemberScreenBreadcrumbTitle: {
-        en: "Team Members",
-        tr: "Ekip Üyeleri"
+    projectMemberScreenBreadcrumbTitle: {
+        en: "Project Members",
+        tr: "Proje Üyeleri"
     },
-    teamMemberScreenAddMember: {
+    projectMemberScreenAddMember: {
         en: "Add People",
         tr: "Kişi Ekle"
     },
-    teamMemberScreenListTitle: {
-        en: "Team Members",
-        tr: "Ekip Üyeleri"
+    projectMemberScreenListTitle: {
+        en: "Project Members",
+        tr: "Proje Üyeleri"
     },
-    teamMemberScreenListText: {
-        en: "Only members below and workspace admins can see team content.",
-        tr: "Yanlızca aşağıdaki ekip üyeleri ve çalışma alanı yöneticileri ekip içeriğine erişebilir."
+    projectMemberScreenListText: {
+        en: "Only members below and workspace admins can see project content.",
+        tr: "Yanlızca aşağıdaki proje üyeleri ve çalışma alanı yöneticileri proje içeriğine erişebilir."
     },
-    teamMemberRole_ADMIN: {
+    projectMemberRole_ADMIN: {
         en: "Admin",
         tr: "Yönetici"
     },
-    teamMemberRole_MEMBER: {
+    projectMemberRole_MEMBER: {
         en: "Member",
-        tr: "Ekip Üyesi"
+        tr: "Proje Üyesi"
     },
-    teamMemberRole_GUEST: {
+    projectMemberRole_GUEST: {
         en: "Guest",
         tr: "Misafir"
     },
-    deleteTeamMemberAreYouSureTitle: {
+    deleteProjectMemberAreYouSureTitle: {
         en: "Kick Member",
-        tr: "Üyeyi Ekipten At"
+        tr: "Üyeyi Projeden At"
     },
-    deleteTeamMemberAreYouSureText: {
-        en: "Are you sure to kick member from this team?",
-        tr: "Üyeyi ekipten atmak istediğinize emin misiniz?"
+    deleteProjectMemberAreYouSureText: {
+        en: "Are you sure to kick member from this project?",
+        tr: "Üyeyi projeden atmak istediğinize emin misiniz?"
     },
-    deleteTeamMemberAreYouSureConfirmLabel: {
+    deleteProjectMemberAreYouSureConfirmLabel: {
         en: "Kick",
         tr: "At"
     },
-    addMemberToTeamModalTitle: {
-        en: "Add Someone To Team",
-        tr: "Ekibe Birini Ekle"
+    addMemberToProjectModalTitle: {
+        en: "Add Someone To Project",
+        tr: "Projeye Birini Ekle"
     },
-    addMemberToTeamFormAccountSelectLabel: {
+    addMemberToProjectFormAccountSelectLabel: {
         en: "Select someone from workspace",
         tr: "Eklenecek kişi"
     },
-    addMemberToTeamFormAccountSelectNoWorkspaceMembers: {
+    addMemberToProjectFormAccountSelectNoWorkspaceMembers: {
         en: "There is no suitable person to be added in the workspace.",
         tr: "Çalışma alanında eklenebilecek uygun kimse bulunmuyor."
     },
-    addMemberToTeamFormAccountSelectInfo: {
+    addMemberToProjectFormAccountSelectInfo: {
         en: "You can select existing workspace members, if you want to add someone to this workspace please visit ",
         tr: "Var olan çalışma alanı üyelerini seçebilirsiniz. Eğer çalışma alanına birini eklemek istiyorsanız lütfen şuradan devam edin "
     },
-    addMemberToTeamFormAccountSelectInfoWorkspaceMembers: {
+    addMemberToProjectFormAccountSelectInfoWorkspaceMembers: {
         en: "Workspace Members",
         tr: "Çalışma Alanı Üyeleri"
     },
-    addMemberToTeamFormAccountTeamRole: {
-        en: "Team Role",
-        tr: "Ekipteki Rolü"
+    addMemberToProjectFormAccountProjectRole: {
+        en: "Project Role",
+        tr: "Projedeki Rolü"
     },
-    addMemberToTeamFormRole_ADMIN: {
-        en: "Team Admin",
-        tr: "Ekip Yöneticisi"
+    addMemberToProjectFormRole_ADMIN: {
+        en: "Project Admin",
+        tr: "Proje Yöneticisi"
     },
-    addMemberToTeamFormRole_MEMBER: {
-        en: "Team Member",
-        tr: "Ekip Üyesi"
+    addMemberToProjectFormRole_MEMBER: {
+        en: "Project Member",
+        tr: "Proje Üyesi"
     },
-    addMemberToTeamFormRole_GUEST: {
+    addMemberToProjectFormRole_GUEST: {
         en: "Guest",
         tr: "Ziyaretçi"
     },
-    addMemberToTeamFormRoleText_ADMIN: {
-        en: "Team admins can add/remove members to team. Can edit team workflows and tasks.",
-        tr: "Ekip yöneticileri ekibe kişi ekleyip çıkartabilir. İş akışlarını ve görevleri düzenleyebilir."
+    addMemberToProjectFormRoleText_ADMIN: {
+        en: "Project admins can add/remove members to project. Can edit project workflows and tasks.",
+        tr: "Proje yöneticileri projeye kişi ekleyip çıkartabilir. İş akışlarını ve görevleri düzenleyebilir."
     },
-    addMemberToTeamFormRoleText_MEMBER: {
-        en: "Team members can edit tasks.",
-        tr: "Ekip üyeleri görevler üzerinde değişiklik yapabilirler."
+    addMemberToProjectFormRoleText_MEMBER: {
+        en: "Project members can edit tasks.",
+        tr: "Proje üyeleri görevler üzerinde değişiklik yapabilirler."
     },
-    addMemberToTeamFormRoleText_GUEST: {
+    addMemberToProjectFormRoleText_GUEST: {
         en: "Guests can view tasks. They can not edit tasks.",
         tr: "Ziyaretçiler görevleri yanlızca görüntüleyebilirler. "
     },
-    addMemberToTeamFormSubmit: {
+    addMemberToProjectFormSubmit: {
         en: "Add",
         tr: "Ekle"
     },
@@ -2118,11 +2110,11 @@ const translations = {
         en: "Dismiss",
         tr: "Önemseme"
     },
-    newTaskFormWorkspaceAndTeamInfoLabel: {
-        en: "You're creating new task under following workspace and team",
-        tr: "Görev oluşturduğun çalışma alanı ve ekip"
+    newTaskFormWorkspaceAndProjectInfoLabel: {
+        en: "You're creating new task under following workspace and project",
+        tr: "Görev oluşturduğun çalışma alanı ve proje"
     },
-    newTaskFormWorkspaceAndTeamInfoForPersonalWorkspaceLabel: {
+    newTaskFormWorkspaceAndProjectInfoForPersonalWorkspaceLabel: {
         en: "You're creating new task under following workspace",
         tr: "Görev oluşturduğun çalışma alanı"
     },
@@ -2134,25 +2126,25 @@ const translations = {
         en: "New Topic",
         tr: "Yeni Konu"
     },
-    lastActivitiesScreenAllTeamsTitle: {
+    lastActivitiesScreenAllProjectsTitle: {
         en: "All Activities",
         tr: "Tüm Aktiviteler"
     },
-    lastActivitiesScreenAllTeamsText: {
-        en: "Listing activities from <b>all teams</b>",
-        tr: "<b>Tüm ekiplerdeki</b> son aktiviteler listeleniyor"
+    lastActivitiesScreenAllProjectsText: {
+        en: "Listing activities from <b>all projects</b>",
+        tr: "<b>Tüm projelerdeki</b> son aktiviteler listeleniyor"
     },
     lastActivitiesScreenPersonalWorkspaceText: {
-        en: "Listing latest activities from <b>all teams</b>",
-        tr: "<b>Tüm ekiplerdeki</b> son aktiviteler listeleniyor"
+        en: "Listing latest activities from <b>all projects</b>",
+        tr: "<b>Tüm projelerdeki</b> son aktiviteler listeleniyor"
     },
     lastActivitiesScreenFilteredTitle: {
-        en: "Team Activities",
-        tr: "Ekip Aktiviteleri"
+        en: "Project Activities",
+        tr: "Proje Aktiviteleri"
     },
     lastActivitiesScreenFilteredText: {
-        en: "Listing activities from team <b>${teamName}</b>",
-        tr: "<b>${teamName}</b> ekibindeki son aktiviteler listeleniyor"
+        en: "Listing activities from project <b>${projectName}</b>",
+        tr: "<b>${projectName}</b> projesindeki son aktiviteler listeleniyor"
     },
     lastActivitiesScreenFilterButton: {
         en: "Filter",
@@ -2166,9 +2158,9 @@ const translations = {
         en: "There isn't any activity",
         tr: "Hiçbir aktivite bulunamadı"
     },
-    teamPickerModalPickATeam: {
-        en: "Pick a team",
-        tr: "Bir ekip seçin"
+    projectPickerModalPickAProject: {
+        en: "Pick a project",
+        tr: "Bir proje seçin"
     },
     newTaskFormPersonalWorkspaceSelected: {
         en: "Your Personal Workspace",
@@ -2191,13 +2183,13 @@ const translations = {
         en: "Listing your notifications",
         tr: "Bildirimlerin listeleniyor"
     },
-    inboxHeaderFilteredTeamSubtitle: {
-        en: "Listing your notifications from team&nbsp;<b>${teamName}</b>",
-        tr: "<b>${teamName}</b>&nbsp;ekibindeki bildirimlerin listeleniyor"
+    inboxHeaderFilteredProjectSubtitle: {
+        en: "Listing your notifications from project&nbsp;<b>${projectName}</b>",
+        tr: "<b>${projectName}</b>&nbsp;projesindeki bildirimlerin listeleniyor"
     },
-    inboxHeaderAllTeamsSubtitle: {
-        en: "Listing your notifications from&nbsp;<b>all teams</b>",
-        tr: "<b>Tüm ekiplerdeki</b>&nbsp;bildirimlerin listeleniyor"
+    inboxHeaderAllProjectsSubtitle: {
+        en: "Listing your notifications from&nbsp;<b>all projects</b>",
+        tr: "<b>Tüm projelerdeki</b>&nbsp;bildirimlerin listeleniyor"
     },
     inboxScreenFilterButton: {
         en: "Filter",
@@ -2231,13 +2223,13 @@ const translations = {
         en: "New Task Board",
         tr: "Yeni Görev Panosu"
     },
-    newTaskListFormWorkspaceAndTeamInfoForPersonalWorkspaceLabel: {
+    newTaskListFormWorkspaceAndProjectInfoForPersonalWorkspaceLabel: {
         en: "You're creating new task board under following workspace",
         tr: "Görev panosu oluşturduğun çalışma alanı"
     },
-    newTaskListFormWorkspaceAndTeamInfoLabel: {
-        en: "You're creating new task board under following workspace and team",
-        tr: "Görev panosu oluşturduğun çalışma alanı ve ekip"
+    newTaskListFormWorkspaceAndProjectInfoLabel: {
+        en: "You're creating new task board under following workspace and project",
+        tr: "Görev panosu oluşturduğun çalışma alanı ve proje"
     },
     newTaskListFormPersonalWorkspaceSelected: {
         en: "Your Personal Workspace",
@@ -2259,7 +2251,7 @@ const translations = {
         en: "Create Task Board",
         tr: "Görev Panosu Oluştur"
     },
-    sideMenuTeamTaskListsShowMore: {
+    sideMenuProjectTaskListsShowMore: {
         en: "...${number} more board(s)",
         tr: "...${number} pano daha"
     },
@@ -2411,35 +2403,31 @@ const translations = {
         en: "Add to Board",
         tr: "Panoya Ekle"
     },
-    newTaskFormPickProjectAndMilestoneButtonLabel: {
-        en: "Project",
-        tr: "Proje"
+    projectMemberPickerModalTitle: {
+        en: "Project Members",
+        tr: "Proje Üyeleri"
     },
-    teamMemberPickerModalTitle: {
-        en: "Team Members",
-        tr: "Ekip Üyeleri"
-    },
-    teamMemberPickerModalNoMember: {
+    projectMemberPickerModalNoMember: {
         en: "No member",
         tr: "Üye yok"
     },
-    teamMemberPickerModalFilterPlaceholder: {
+    projectMemberPickerModalFilterPlaceholder: {
         en: "Filter by username",
         tr: "Kullanıcı adına göre filtrele"
     },
-    teamMemberPickerModalEmptyState: {
-        en: "No team member found",
-        tr: "Hiçbir ekip üyesi bulunamadı"
+    projectMemberPickerModalEmptyState: {
+        en: "No project member found",
+        tr: "Hiçbir proje üyesi bulunamadı"
     },
-    teamMemberPickerModalSelectedCount: {
+    projectMemberPickerModalSelectedCount: {
         en: "${count} selected",
         tr: "${count} seçili"
     },
-    teamMemberPickerModalSelectButton: {
+    projectMemberPickerModalSelectButton: {
         en: "Select",
         tr: "Seç"
     },
-    teamMemberPickerModalCancelButton: {
+    projectMemberPickerModalCancelButton: {
         en: "Cancel",
         tr: "Vazgeç"
     },
@@ -2474,6 +2462,14 @@ const translations = {
     newTaskFormPickDueDateButtonLabel: {
         en: "Pick due date",
         tr: "Son tarih seç"
+    },
+    taskListFilterMenuLabel: {
+        en: "Filter",
+        tr: "Filtrele"
+    },
+    taskListFilterRemove: {
+        en: "Remove filter",
+        tr: "Filtreyi kaldır"
     },
     taskFilterTopicFilterButtonEmpty: {
         en: "Topic",
@@ -2519,23 +2515,23 @@ const translations = {
         en: "${count} Collaborators",
         tr: "${count} Ortak çalışan"
     },
-    teamWorkflowStatusPickerModalTitle: {
+    projectWorkflowStatusPickerModalTitle: {
         en: "Pick Workflow Status",
         tr: "İş Akış Durumu Seç"
     },
-    teamWorkflowStatusPickerModalFilterPlaceholder: {
+    projectWorkflowStatusPickerModalFilterPlaceholder: {
         en: "Filter by name",
         tr: "Ada göre filtrele"
     },
-    teamWorkflowStatusPickerModalEmptyState: {
-        en: "No team workflow status found",
+    projectWorkflowStatusPickerModalEmptyState: {
+        en: "No project workflow status found",
         tr: "Hiçbir iş akış durumu bulunamadı"
     },
-    teamWorkflowStatusPickerModalSelectButton: {
+    projectWorkflowStatusPickerModalSelectButton: {
         en: "Select",
         tr: "Seç"
     },
-    teamWorkflowStatusPickerModalCancelButton: {
+    projectWorkflowStatusPickerModalCancelButton: {
         en: "Cancel",
         tr: "Vazgeç"
     },
@@ -2559,15 +2555,15 @@ const translations = {
         en: "Status groups",
         tr: "Durum grupları"
     },
-    taskFilterTeamFilterButtonEmpty: {
-        en: "Team",
-        tr: "Takım"
+    taskFilterProjectFilterButtonEmpty: {
+        en: "Project",
+        tr: "Proje"
     },
-    taskFilterTeamFilterButtonSelected: {
-        en: "${count} teams",
-        tr: "${count} takım"
+    taskFilterProjectFilterButtonSelected: {
+        en: "${count} projects",
+        tr: "${count} proje"
     },
-    taskFilterMultipleTeamsTopicPickerSearchPlaceholder: {
+    taskFilterMultipleProjectsTopicPickerSearchPlaceholder: {
         en: "Filter by topic name",
         tr: "Konu adına göre filtrele"
     },
@@ -2623,10 +2619,6 @@ const translations = {
         en: "Backlogged Tasks",
         tr: "Geri Plandaki Görevler"
     },
-    quickFilterBarAll: {
-        en: "All",
-        tr: "Tümü"
-    },
     quickFilterBarThisWeek: {
         en: "This Week",
         tr: "Bu Hafta"
@@ -2655,43 +2647,67 @@ const translations = {
         en: "Assigned to me",
         tr: "Bana atanan"
     },
+    quickFilterBarScrollLeft: {
+        en: "Scroll left",
+        tr: "Sola kaydır"
+    },
+    quickFilterBarScrollRight: {
+        en: "Scroll right",
+        tr: "Sağa kaydır"
+    },
     quickFilterBarClearAll: {
         en: "Clear",
         tr: "Temizle"
     },
-    sideMenuYourTeamsTitle: {
-        en: "Your Teams",
-        tr: "Ekiplerin"
+    sideMenuStarredProjectsTitle: {
+        en: "Starred",
+        tr: "Yıldızlı"
     },
-    sideMenuArchivedTeamsTitle: {
-        en: "Archived Teams (${n})",
-        tr: "Arşivlenmiş Ekipler (${n})"
+    sideMenuProjectSearchPlaceholder: {
+        en: "Search projects",
+        tr: "Projelerde ara"
     },
-    sideMenuTeamActionButtonLabelTasks: {
+    sideMenuProjectSearchEmpty: {
+        en: "No project matches your search.",
+        tr: "Aramanla eşleşen proje yok."
+    },
+    projectStarButtonStar: {
+        en: "Star project",
+        tr: "Projeyi yıldızla"
+    },
+    projectStarButtonUnstar: {
+        en: "Remove star",
+        tr: "Yıldızı kaldır"
+    },
+    sideMenuArchivedProjectsTitle: {
+        en: "Archived (${n})",
+        tr: "Arşivlenmiş (${n})"
+    },
+    sideMenuProjectActionButtonLabelTasks: {
         en: "Tasks",
         tr: "Görevler"
     },
-    sideMenuTeamActionButtonLabelFeed: {
+    sideMenuProjectActionButtonLabelFeed: {
         en: "Feed",
         tr: "Akış"
     },
-    sideMenuTeamActionButtonLabelFiles: {
+    sideMenuProjectActionButtonLabelFiles: {
         en: "Files",
         tr: "Dosyalar"
     },
-    sideMenuTeamActionButtonLabelBoards: {
+    sideMenuProjectActionButtonLabelBoards: {
         en: "Boards",
         tr: "Panolar"
     },
-    sideMenuTeamActionButtonLabelBoardsNew: {
+    sideMenuProjectActionButtonLabelBoardsNew: {
         en: "New Board",
         tr: "Yeni Pano"
     },
-    sideMenuTeamActionButtonLabelTopics: {
+    sideMenuProjectActionButtonLabelTopics: {
         en: "Topics",
         tr: "Konular"
     },
-    sideMenuTeamTopicListsShowMore: {
+    sideMenuProjectTopicListsShowMore: {
         en: "...${number} more topic(s)",
         tr: "...${number} konu daha"
     },
@@ -2871,15 +2887,15 @@ const translations = {
         en: "File is too large. Maximum file size is 32Mb",
         tr: "Dosya maksimum boyutun üzerinde. Maksimum dosya boyutu 32Mb"
     },
-    teamFilesScreenBreadcrumbTitle: {
-        en: "Team Files",
-        tr: "Ekip Dosyaları"
+    projectFilesScreenBreadcrumbTitle: {
+        en: "Project Files",
+        tr: "Proje Dosyaları"
     },
-    teamFilesListTitle: {
+    projectFilesListTitle: {
         en: "Attachments",
         tr: "Ekler"
     },
-    teamFilesListEmptyLabel: {
+    projectFilesListEmptyLabel: {
         en: "There isn't any files.",
         tr: "Herhangi bir dosya bulunamadı."
     },
@@ -2948,8 +2964,8 @@ const translations = {
         tr: "Çalışma alanı planını yükseltin, çalışma alanına <span class='workspace-tier-upgrade-highlight'>sınırsız sayıda kullanıcı</span> ekleyin, <span class='workspace-tier-upgrade-highlight'>sınırsız sayıda dosya paylaşımı</span> yapın. <span class='workspace-tier-upgrade-highlight'>Genellikle 24 saat içerisinde Öncelikli destek</span> alın."
     },
     upgradeWorkspaceTierModalAppliesToWorkspaceText: {
-        en: "This applies only the workspace above. Features specified will be applied to this workspace and teams under it.",
-        tr: "Bu işlem yukarıdaki çalışma alanı için geçerlidir. Çalışma alanı ve altındaki takımlarda belirtilen özellikler aktif olacaktır."
+        en: "This applies only the workspace above. Features specified will be applied to this workspace and projects under it.",
+        tr: "Bu işlem yukarıdaki çalışma alanı için geçerlidir. Çalışma alanı ve altındaki projelerde belirtilen özellikler aktif olacaktır."
     },
     upgradeWorkspaceTierModalAutoRenewsText: {
         en: "Auto renews. Cancel anytime.",
@@ -3091,13 +3107,13 @@ const translations = {
         en: "Fixed prices, no absurd per user charges.",
         tr: "Sabitlenmiş fiyatlandırma, kişi başı absürt ücretlendirmeler yok."
     },
-    pricesPageProFeature_team_task_visibility: {
+    pricesPageProFeature_project_task_visibility: {
         en: "Increased task visibility settings.",
         tr: "Arttırılmış görev görüntüleme izinlerine erişin."
     },
-    pricesPageProFeature_team_task_visibility_description: {
-        en: "You can set task visiblity to only task owners & assignees on teams that handles sensitive jobs.",
-        tr: "Hassas işleri yöneten takımlarda, görev görünürlüğünü sadece görev sahiplerinin ve atanmış kişilerin görebilmesini sağlayın."
+    pricesPageProFeature_project_task_visibility_description: {
+        en: "You can set task visiblity to only task owners & assignees on projects that handle sensitive jobs.",
+        tr: "Hassas işleri yöneten projelerde, görev görünürlüğünü sadece görev sahiplerinin ve atanmış kişilerin görebilmesini sağlayın."
     },
     pricesPageProFeature_file: {
         en: "Attach files to your tasks.",
@@ -3110,14 +3126,6 @@ const translations = {
     pricesPageProFeature_UnlimitedSupport: {
         en: "Priority support (Usually within 24 hours)",
         tr: "Öncelikli destek alın (Genellile 24 saat içerisinde)."
-    },
-    pricesPageProFeature_ProjectBoards: {
-        en: "Unlimited project feeds that you can host under your own domain.",
-        tr: "Sınırsız proje akışı oluşturun. Proje akışlarınızı kendi alan adınız altında yayınlayın."
-    },
-    pricesPageProFeature_ProjectBoards_Example: {
-        en: "Checkout <a href='https://forum.jinear.co' target='_blank'>Jinear Updates</a> or <a href='https://cgdstnc.com' target='_blank'>an example personal blog</a> for example.",
-        tr: "Örnek olması için şu iki bağlantıyı ziyaret edebilirsiniz. <a href='https://forum.jinear.co' target='_blank'>Jinear Güncellemeleri</a> veya <a href='https://cgdstnc.com' target='_blank'>örnek bir kişisel blog</a>"
     },
     pricesPageProFeature_1to1Onboarding: {
         en: "1:1 onboarding tour.",
@@ -3328,24 +3336,24 @@ const translations = {
         tr: "Bana Atananlar"
     },
     allTasksScreenSubtitle: {
-        en: "Listing tasks from ${teamScope}",
-        tr: "${teamScope} görevler listeleniyor"
+        en: "Listing tasks from ${projectScope}",
+        tr: "${projectScope} görevler listeleniyor"
     },
     assignmentsScreenSubtitle: {
-        en: "Listing tasks assigned to you from ${teamScope}",
-        tr: "${teamScope} sana atanan görevler listeleniyor"
+        en: "Listing tasks assigned to you from ${projectScope}",
+        tr: "${projectScope} sana atanan görevler listeleniyor"
     },
-    allTasksScreenSubtitleScopeAllTeams: {
-        en: "all your teams",
-        tr: "Tüm ekiplerindeki"
+    allTasksScreenSubtitleScopeAllProjects: {
+        en: "all your projects",
+        tr: "Tüm projelerindeki"
     },
-    allTasksScreenSubtitleScopeSingleTeam: {
-        en: "${teamName}",
-        tr: "${teamName} ekibindeki"
+    allTasksScreenSubtitleScopeSingleProject: {
+        en: "${projectName}",
+        tr: "${projectName} projesindeki"
     },
-    allTasksScreenSubtitleScopeMultipleTeams: {
-        en: "${count} teams",
-        tr: "${count} ekipteki"
+    allTasksScreenSubtitleScopeMultipleProjects: {
+        en: "${count} projects",
+        tr: "${count} projedeki"
     },
     mainFeaturesMenuLabelConversations: {
         en: "Messages",
@@ -3415,33 +3423,33 @@ const translations = {
         en: "You don't have access to this task.",
         tr: "Bu göreve erişim yetkiniz bulunmamaktadır."
     },
-    teamSettingsScreenTaskVisibilitySectionTitle: {
+    projectSettingsScreenTaskVisibilitySectionTitle: {
         en: "Task Visibility",
         tr: "Görev Görünülürlüğü"
     },
-    teamSettingsScreenTaskVisibilitySectionDescription: {
+    projectSettingsScreenTaskVisibilitySectionDescription: {
         en: "You can set who can list and see tasks.",
         tr: "Görevleri kimlerin listeleyip görüntüleyebileceğini ayarlayabilirsiniz."
     },
-    teamSettingsScreenTaskVisibilitySectionSave: {
+    projectSettingsScreenTaskVisibilitySectionSave: {
         en: "Save Changes",
         tr: "Değişiklikleri Kaydet"
     },
-    teamTaskVisibility_VISIBLE_TO_ALL_TEAM_MEMBERS: {
-        en: "Everyone on team",
-        tr: "Takımdaki herkes"
+    projectTaskVisibility_VISIBLE_TO_ALL_PROJECT_MEMBERS: {
+        en: "Everyone in the project",
+        tr: "Projedeki herkes"
     },
-    teamTaskVisibility_OWNER_ASSIGNEE_AND_ADMINS: {
+    projectTaskVisibility_OWNER_ASSIGNEE_AND_ADMINS: {
         en: "Owners & Assignees",
         tr: "Oluşturan & Atanan"
     },
-    teamTaskVisibilityDetail_VISIBLE_TO_ALL_TEAM_MEMBERS: {
-        en: "All team members can list all tasks within this team.",
-        tr: "Takımdaki herkes takımdaki görevleri listeleyebilir."
+    projectTaskVisibilityDetail_VISIBLE_TO_ALL_PROJECT_MEMBERS: {
+        en: "All project members can list all tasks within this project.",
+        tr: "Projedeki herkes projedeki görevleri listeleyebilir."
     },
-    teamTaskVisibilityDetail_OWNER_ASSIGNEE_AND_ADMINS: {
-        en: "Tasks will be visibile to its owners, assignees and team admins.",
-        tr: "Görevler yanlızca onları oluşturan, onlarin atandığı kişilerce ve takım yöneticileri tarafından görüntülenebilir."
+    projectTaskVisibilityDetail_OWNER_ASSIGNEE_AND_ADMINS: {
+        en: "Tasks will be visibile to its owners, assignees and project admins.",
+        tr: "Görevler yanlızca onları oluşturan, onlarin atandığı kişilerce ve proje yöneticileri tarafından görüntülenebilir."
     },
     genericYouNeedToUpgradePlanText: {
         en: "You need to upgrade your plan to use this feature.",
@@ -3495,47 +3503,87 @@ const translations = {
         en: "Shown in workspace lists and invitations.",
         tr: "Çalışma alanı listelerinde ve davetlerde görünür."
     },
-    teamSettingsScreenTeamNameSectionTitle: {
-        en: "Team Name",
-        tr: "Takım Adı"
+    projectSettingsScreenProjectNameSectionTitle: {
+        en: "Project Name",
+        tr: "Proje Adı"
     },
-    teamSettingsScreenTeamNameSectionDescription: {
-        en: "The name shown for this team in menus and lists. Changing it does not change task numbers or links.",
-        tr: "Bu takımın menülerde ve listelerde görünen adı. Değiştirmek görev numaralarını ve bağlantıları değiştirmez."
+    projectSettingsScreenProjectNameSectionDescription: {
+        en: "The name shown for this project in menus and lists. Changing it does not change task numbers or links.",
+        tr: "Bu projenin menülerde ve listelerde görünen adı. Değiştirmek görev numaralarını ve bağlantıları değiştirmez."
     },
-    teamSettingsScreenTeamNameModalTitle: {
-        en: "Rename Team",
-        tr: "Takımı Yeniden Adlandır"
+    projectSettingsScreenProjectIconSectionTitle: {
+        en: "Project Icon",
+        tr: "Proje Simgesi"
     },
-    teamSettingsScreenTeamNameModalInfoText: {
-        en: "Enter a new name for this team.",
-        tr: "Bu takım için yeni bir isim girin."
+    projectSettingsScreenProjectIconSectionDescription: {
+        en: "Shown next to the project name for every member. An image is shown in place of the icon.",
+        tr: "Tüm üyelere proje adının yanında gösterilir. Resim yüklenirse simgenin yerine geçer."
     },
-    teamSettingsScreenTeamNameSectionActionButton: {
+    projectSettingsScreenProjectIconChooseIcon: {
+        en: "Choose icon",
+        tr: "Simge seç"
+    },
+    projectSettingsScreenProjectIconUploadImage: {
+        en: "Upload image",
+        tr: "Resim yükle"
+    },
+    projectSettingsScreenProjectIconChangeImage: {
+        en: "Change image",
+        tr: "Resmi değiştir"
+    },
+    projectSettingsScreenProjectIconRemoveImage: {
+        en: "Remove image",
+        tr: "Resmi kaldır"
+    },
+    projectPageHeaderMembers: {
+        en: "Members",
+        tr: "Üyeler"
+    },
+    projectPageHeaderAddCover: {
+        en: "Add cover",
+        tr: "Kapak ekle"
+    },
+    projectPageHeaderChangeCover: {
+        en: "Change",
+        tr: "Değiştir"
+    },
+    projectPageHeaderRemoveCover: {
+        en: "Remove",
+        tr: "Kaldır"
+    },
+    projectSettingsScreenProjectNameModalTitle: {
+        en: "Rename Project",
+        tr: "Projeyi Yeniden Adlandır"
+    },
+    projectSettingsScreenProjectNameModalInfoText: {
+        en: "Enter a new name for this project.",
+        tr: "Bu proje için yeni bir isim girin."
+    },
+    projectSettingsScreenProjectNameSectionActionButton: {
         en: "Rename",
         tr: "Yeniden Adlandır"
     },
-    teamSettingsScreenTeamStateSectionTitle_ARCHIVED: {
-        en: "Unarchive Team",
-        tr: "Takımı Tekrar Aktifleştir"
+    projectSettingsScreenProjectStateSectionTitle_ARCHIVED: {
+        en: "Unarchive Project",
+        tr: "Projeyi Tekrar Aktifleştir"
     },
-    teamSettingsScreenTeamStateSectionDescription_ARCHIVED: {
-        en: "You can continue to use this team as before by taking it out of the archive.",
-        tr: "Bu takımı arşivden çıkararak eskisi gibi kullanmaya devam edebilirsiniz."
+    projectSettingsScreenProjectStateSectionDescription_ARCHIVED: {
+        en: "You can continue to use this project as before by taking it out of the archive.",
+        tr: "Bu projeyi arşivden çıkararak eskisi gibi kullanmaya devam edebilirsiniz."
     },
-    teamSettingsScreenTeamStateSectionTitle_ACTIVE: {
-        en: "Archive Team",
-        tr: "Takımı Arşive Kaldır"
+    projectSettingsScreenProjectStateSectionTitle_ACTIVE: {
+        en: "Archive Project",
+        tr: "Projeyi Arşive Kaldır"
     },
-    teamSettingsScreenTeamStateSectionDescription_ACTIVE: {
-        en: "Archive this team and make it read only.",
-        tr: "Bu takımı arşivle ve salt okunur yap."
+    projectSettingsScreenProjectStateSectionDescription_ACTIVE: {
+        en: "Archive this project and make it read only.",
+        tr: "Bu projeyi arşivle ve salt okunur yap."
     },
-    teamSettingsScreenTeamStateSectionActionButton_ARCHIVED: {
+    projectSettingsScreenProjectStateSectionActionButton_ARCHIVED: {
         en: "Activate",
         tr: "Aktifleştir"
     },
-    teamSettingsScreenTeamStateSectionActionButton_ACTIVE: {
+    projectSettingsScreenProjectStateSectionActionButton_ACTIVE: {
         en: "Archive",
         tr: "Arşivle"
     },
@@ -3775,21 +3823,21 @@ const translations = {
         en: "Workflow State Groups",
         tr: "İş Akışı Durumlarına Göre"
     },
-    teamLongLastingTasksTitle: {
+    projectLongLastingTasksTitle: {
         en: "Oldest Waiting Tasks",
         tr: "Uzun Süredir Sonuçlanmamış Görevler"
     },
-    teamLastActivitiesTitle: {
+    projectLastActivitiesTitle: {
         en: "Last Activities",
         tr: "Son Aktiviteler"
     },
-    teamHomePageTitle: {
-        en: "Team ${teamName} Home",
-        tr: "Genel Bakış - ${teamName}"
+    projectHomePageTitle: {
+        en: "Project ${projectName} Home",
+        tr: "Genel Bakış - ${projectName}"
     },
-    sideMenuTeamCalendarsTitle: {
-        en: "Team Calendars",
-        tr: "Ekip Takvimleri"
+    sideMenuProjectCalendarsTitle: {
+        en: "Project Calendars",
+        tr: "Proje Takvimleri"
     },
     sideMenuExternalCalendarsTitle: {
         en: "External Calendars",
@@ -3952,8 +4000,8 @@ const translations = {
         tr: "İş akışı durumu seç"
     },
     workspaceWideWorkflowStatusPickerModalEmptyState: {
-        en: "No teams found",
-        tr: "Takım bulunamadı"
+        en: "No projects found",
+        tr: "Proje bulunamadı"
     },
     workspaceWideWorkflowStatusPickerModalSelectButton: {
         en: "Select",
@@ -4055,29 +4103,13 @@ const translations = {
         en: "Display your tasks in either list view or column view. Update their statuses.",
         tr: "Görevlerinizi liste görünümü veya sütun görünümü olarak görüntüleyin. Durumlarını güncelleyin."
     },
-    homePageFeatureTitle_NewTeam: {
-        en: "Create Teams",
-        tr: "Ekipler Oluşturun"
-    },
-    homePageFeatureText_NewTeam: {
-        en: "Create teams, add different people to them and manage your task.",
-        tr: "Takımlar oluşturun, farklı kişileri ekleyin ve görevlerinizi yönetin."
-    },
     homePageFeatureTitle_NewProject: {
-        en: "Initialize Projects",
+        en: "Create Projects",
         tr: "Projeler Oluşturun"
     },
     homePageFeatureText_NewProject: {
-        en: "Create projects that you can track with multiple teams and set milestones.",
-        tr: "Birden çok ekip ile takip edebileceğiniz projeler oluşturun ve hedef noktaları belirleyin."
-    },
-    homePageFeatureTitle_NewProjectFeedPost: {
-        en: "Update your clients",
-        tr: "Müşterilerinize güncellemeler verin"
-    },
-    homePageFeatureText_NewProjectFeedPost: {
-        en: "Create posts about your project updates that your clients can follow on projects feed.",
-        tr: "Proje güncellemeri hakkında gönderiler oluşturun. Müşterileriniz proje akışından güncellemeri takip etsin."
+        en: "Create projects, add different people to them and manage your task.",
+        tr: "Projeler oluşturun, farklı kişileri ekleyin ve görevlerinizi yönetin."
     },
     homePageFeatureTitle_Task: {
         en: "Powerful task management",
@@ -4515,57 +4547,29 @@ const translations = {
         en: "Projects",
         tr: "Projeler"
     },
-    sideMenuTeamsTitle: {
-        en: "Teams",
-        tr: "Takımlar"
-    },
     sideMenuYourWorkspaceTitle: {
         en: "Your Workspace Tasks",
         tr: "Çalışma Alanı Görevleri"
     },
-    workspaceTeamListTitle: {
-        en: "Teams",
-        tr: "Ekipler"
-    },
-    workspaceTeamListEmpty: {
-        en: "It seems there is no teams in this workspace.",
-        tr: "Çalışma alanında hiçbir ekip bulunmuyor."
-    },
-    workspaceTeamListNewTeamButton: {
-        en: "New Team",
-        tr: "Yeni Ekip"
-    },
-    workspaceTeamsListItemJoinButton: {
-        en: "Join",
-        tr: "Katıl"
-    },
-    workspaceTeamsListItemLeaveButton: {
-        en: "Leave",
-        tr: "Ayrıl"
-    },
-    projectsAssignedListEmptyLabel: {
-        en: "There isn't any projects you're related with.",
-        tr: "Dahil olduğunuz herhangi bir proje bulunamadı."
-    },
-    projectsAssignedTitle: {
-        en: "Assigned Projects",
-        tr: "Dahil Olduğunuz Projeler"
-    },
-    projectsAllListEmptyLabel: {
-        en: "There isn't any projects in this workspace.",
-        tr: "Çalışma alanı altında herhangi bir proje bulunamadı."
-    },
-    projectsAllTitle: {
+    workspaceProjectListTitle: {
         en: "Projects",
         tr: "Projeler"
     },
-    projectsArchivedTitle: {
-        en: "Archived Projects (${num})",
-        tr: "Arşivlenmiş Projeler (${num})"
+    workspaceProjectListEmpty: {
+        en: "It seems there are no projects in this workspace.",
+        tr: "Çalışma alanında hiçbir proje bulunmuyor."
     },
-    projectsNewProjectButtonLabel: {
+    workspaceProjectListNewProjectButton: {
         en: "New Project",
         tr: "Yeni Proje"
+    },
+    workspaceProjectsListItemJoinButton: {
+        en: "Join",
+        tr: "Katıl"
+    },
+    workspaceProjectsListItemLeaveButton: {
+        en: "Leave",
+        tr: "Ayrıl"
     },
     genericPickerModalSelectButton: {
         en: "Select",
@@ -4579,661 +4583,29 @@ const translations = {
         en: "There's nothing to select",
         tr: "Seçilebilecek bir şey bulunamadı"
     },
-    newProjectModalTitle: {
-        en: "New Project",
-        tr: "Yeni Proje"
+    projectPickerModalV2Title: {
+        en: "Pick Project",
+        tr: "Proje Seç"
     },
-    newProjectTitlePlaceholder: {
-        en: "Project title",
-        tr: "Proje başlığı"
+    projectPickerModalV2SearchBarPlaceholder: {
+        en: "Search a project",
+        tr: "Bir proje ara"
     },
-    newProjectFormSelectAtLeastATeam: {
-        en: "Please assign project to a team",
-        tr: "Projeyi en az bir takıma atayın"
-    },
-    newMilestoneTitlePlaceholder: {
-        en: "Milestone title",
-        tr: "Hedef noktası başlığı"
-    },
-    teamPickerButtonLabel: {
-        en: "Select Team",
-        tr: "Takım Seç"
-    },
-    teamPickerButtonMultiplePickedLabel: {
-        en: "${number} teams selected",
-        tr: "${number} takım seçildi"
-    },
-    teamPickerModalV2Title: {
-        en: "Pick Team",
-        tr: "Takım Seç"
-    },
-    teamPickerModalV2SearchBarPlaceholder: {
-        en: "Search a team",
-        tr: "Bir takım ara"
-    },
-    teamPickerModalV2NoTeamFound: {
-        en: "No team found",
-        tr: "Hiç bir takım bulunamadı"
-    },
-    newProjectFormRelatedTeamPickerButtonLabel: {
-        en: "Related Teams",
-        tr: "İlgili Ekipler"
-    },
-    newTaskFormLeadWorkspaceMemberPickerButtonLabel: {
-        en: "Project Lead",
-        tr: "Proje Lideri"
-    },
-    workspaceMemberPickerButtonLabel: {
-        en: "Select Workspace Member",
-        tr: "Çalışma Alanı Üyesi Seç"
-    },
-    workspaceMemberPickerButtonMultiplePickedLabel: {
-        en: "${number} members selected",
-        tr: "${number} üye seçildi"
+    projectPickerModalV2NoProjectFound: {
+        en: "No project found",
+        tr: "Hiç bir proje bulunamadı"
     },
     datePickerButtonLabel: {
         en: "Pick Date",
         tr: "Tarih Seç"
     },
-    newProjectFormStartDate: {
-        en: "Start Date",
-        tr: "Başlangıç Tarihi"
-    },
-    newProjectFormTargetDate: {
-        en: "Target Date",
-        tr: "Hedef Tarih"
-    },
-    projectPrioritySelectModalTitle: {
-        en: "Pick Priority",
-        tr: "Öncelik Seç"
-    },
-    projectPriority_NONE: {
-        en: "No Priority",
-        tr: "Öncelik Yok"
-    },
-    projectPriority_URGENT: {
-        en: "Urgent",
-        tr: "Acil"
-    },
-    projectPriority_HIGH: {
-        en: "High",
-        tr: "Yüksek"
-    },
-    projectPriority_MEDIUM: {
-        en: "Medium",
-        tr: "Orta"
-    },
-    projectPriority_LOW: {
-        en: "Low",
-        tr: "Düşük"
-    },
-    projectPriorityPickerButtonLabel: {
-        en: "Priority",
-        tr: "Öncelik"
-    },
-    projectStateSelectModalTitle: {
-        en: "Pick State",
-        tr: "Durum Seç"
-    },
-    projectState_BACKLOG: {
-        en: "Backlog",
-        tr: "Geri Plan"
-    },
-    projectState_PLANNED: {
-        en: "Planned",
-        tr: "Planlanmış"
-    },
-    projectState_IN_PROGRESS: {
-        en: "In Progress",
-        tr: "Devam Ediyor"
-    },
-    projectState_COMPLETED: {
-        en: "Completed",
-        tr: "Tamamlandı"
-    },
-    projectState_CANCELLED: {
-        en: "Cancelled",
-        tr: "Vazgeçildi"
-    },
-    projectStatePickerButtonLabel: {
-        en: "State",
-        tr: "Durum"
-    },
-    newProjectFormToggleMilestoneSectionButton: {
-        en: "Milestones",
-        tr: "Hedef Noktaları"
-    },
-    newProjectFromMilestoneListItemTargetDateButtonLabel: {
-        en: "Target Date",
-        tr: "Hedef Tarihi"
-    },
-    milestoneListItemTitleCanNotBeEmpty: {
-        en: "Please provide a title for this milestone",
-        tr: "Hedef noktası başlığı girin"
-    },
-    newProjectFormMilestonesTitle: {
-        en: "Milestones",
-        tr: "Hedef Noktaları"
-    },
-    newProjectFormMilestonesNewButtonLabel: {
-        en: "New Milestone",
-        tr: "Hedef Noktası Ekle"
-    },
-    newProjectFormDescriptionPlaceholder: {
-        en: "Write a description, a project brief, or collect ideas...",
-        tr: "Bir açıklama yazın, bir proje özeti oluşturun veya fikirler toplayın..."
-    },
-    newProjectModalCancel: {
-        en: "Cancel",
-        tr: "Vazgeç"
-    },
-    newProjectModalCreate: {
-        en: "Create Project",
-        tr: "Proje Oluştur"
-    },
     datePickerModalUnpickButtonLabel: {
         en: "Unpick",
         tr: "Seçimi Kaldır"
     },
-    projectRowTargetDate: {
-        en: "Target Date",
-        tr: "Hedef Tarihi"
-    },
-    projectRowStartDateDate: {
-        en: "Start Date",
-        tr: "Başlangıç Tarihi"
-    },
-    projectRowProjectLead: {
-        en: "Project Lead ${leadUserName}",
-        tr: "Proje Lideri ${leadUserName}"
-    },
-    projectRowProjectLeadPick: {
-        en: "Project Lead",
-        tr: "Proje Lideri"
-    },
-    teamsPageArchivedTeamsTitle: {
+    projectsPageArchivedProjectsTitle: {
         en: "Archived",
         tr: "Arşivlenmiş"
-    },
-    projectTitleChangeModalTitle: {
-        en: "Update Title",
-        tr: "Başlığı Güncelle"
-    },
-    projectTitleChangeModalInfoText: {
-        en: "Please provide an another title for project.",
-        tr: "Proje için yeni bir başlık girin."
-    },
-    projectDetailPageTaskDescription: {
-        en: "No description",
-        tr: "Açıklama girilmedi"
-    },
-    projectDescriptionEdit: {
-        en: "Edit",
-        tr: "Düzenle"
-    },
-    projectDescriptionSave: {
-        en: "Save",
-        tr: "Kaydet"
-    },
-    projectDescriptionSaving: {
-        en: "Saving",
-        tr: "Kayıt ediliyor"
-    },
-    projectDescriptionCancel: {
-        en: "Cancel",
-        tr: "Vazgeç"
-    },
-    projectDetailSetStartDate: {
-        en: "Set Start Date",
-        tr: "Başlangıç Tarihi Ata"
-    },
-    projectDetailSetTargetDate: {
-        en: "Set Target Date",
-        tr: "Hedef Tarih Ata"
-    },
-    projectDetailStartDate: {
-        en: "Start Date",
-        tr: "Başlangıç Tarihi"
-    },
-    projectDetailTargetDate: {
-        en: "Target Date",
-        tr: "Hedef Tarih"
-    },
-    projectDetailLead: {
-        en: "Lead",
-        tr: "Lider"
-    },
-    projectDetailRelatedTeams: {
-        en: "Related Teams",
-        tr: "İlgili Ekipler"
-    },
-    projectDetailMilestones: {
-        en: "Milestones",
-        tr: "Hedef Noktaları"
-    },
-    projectDetailMilestonesNewMilestone: {
-        en: "New Milestone",
-        tr: "Yeni Hedef Noktası"
-    },
-    projectAndMilestonePickerModalTitle: {
-        en: "Pick Project & Milestone",
-        tr: "Proje ve Hedef Noktası Seç"
-    },
-    projectAndMilestonePickerModalSelectProjectLabel: {
-        en: "Select a project",
-        tr: "Bir proje seç"
-    },
-    projectAndMilestonePickerModalSelectedProjectLabel: {
-        en: "Selected project",
-        tr: "Seçili proje"
-    },
-    projectAndMilestonePickerModalSelectMilestoneLabel: {
-        en: "Select a milestone",
-        tr: "Bir hedef noktası seç"
-    },
-    projectAndMilestonePickerModalSelectMilestoneSubTitleLabel: {
-        en: "Each task must be assigned to a milestone.",
-        tr: "Her görev bir hedef noktasına bağlı olmalıdır."
-    },
-    projectAndMilestonePickerModalSelectedMilestoneLabel: {
-        en: "Selected milestone",
-        tr: "Seçili hedef noktası"
-    },
-    projectAndMilestonePickerModalNoMilestoneText: {
-        en: "There isn't any milestone found under this project.",
-        tr: "Bu proje altında hiçbir hedef noktası bulunamadı."
-    },
-    projectAndMilestonePickerModalNoMilestoneButtonLabel: {
-        en: "Create a Milestone",
-        tr: "Hedef Noktası Oluştur"
-    },
-    projectAndMilestonePickerModalUnpickButtonLabel: {
-        en: "Unpick",
-        tr: "Seçimi Kaldır"
-    },
-    projectAndMilestonePickerModalNoProjectText: {
-        en: "There isn't any project found under this workspace.",
-        tr: "Bu çalışma alanı altında hiçbir proje bulunamadı."
-    },
-    projectAndMilestonePickerModalNoProjectButtonLabel: {
-        en: "Create a Project",
-        tr: "Proje Oluştur"
-    },
-    newMilestoneModalTitle: {
-        en: "New Milestone",
-        tr: "Yeni Hedef Noktası"
-    },
-    newMilestoneFormTitle: {
-        en: "Milestone title",
-        tr: "Hedef noktası başlığı"
-    },
-    newMilestoneFormProjectInfo: {
-        en: "Create a milestone under following project",
-        tr: "Aşağıda belirtilen proje altında bir hedef noktası oluşturun"
-    },
-    newMilestoneFormDescriptionPlaceholder: {
-        en: "Write a description",
-        tr: "Bir açıklama yazın"
-    },
-    newMilestoneFormTargetDateLabel: {
-        en: "Select a target date for milestone",
-        tr: "Hedef noktası için bir tarih girin"
-    },
-    newMilestoneFormTargetDate: {
-        en: "Target Date",
-        tr: "Hedef Tarihi"
-    },
-    newMilestoneModalCancel: {
-        en: "Cancel",
-        tr: "Vazgeç"
-    },
-    newMilestoneModalCreate: {
-        en: "Create Milestone",
-        tr: "Hedef Noktası Oluştur"
-    },
-    projectDetailPageMilestoneDescription: {
-        en: "No description",
-        tr: "Açıklama girilmedi"
-    },
-    projectDetailPageMilestoneDescriptionEdit: {
-        en: "Edit",
-        tr: "Düzenle"
-    },
-    projectDetailPageMilestoneDescriptionSave: {
-        en: "Save",
-        tr: "Kaydet"
-    },
-    projectDetailPageDescriptionSaving: {
-        en: "Saving",
-        tr: "Kayıt ediliyor"
-    },
-    projectDetailPageMilestoneDescriptionCancel: {
-        en: "Cancel",
-        tr: "Vazgeç"
-    },
-    milestoneTitleChangeModalTitle: {
-        en: "Update Title",
-        tr: "Başlığı Güncelle"
-    },
-    milestoneTitleChangeModalInfoText: {
-        en: "Please provide an another title for milestone.",
-        tr: "Hedef noktası için yeni bir başlık girin."
-    },
-    milestoneDescriptionSaving: {
-        en: "Saving",
-        tr: "Kayıt ediliyor"
-    },
-    milestoneDescriptionCancel: {
-        en: "Cancel",
-        tr: "Vazgeç"
-    },
-    milestoneTasks: {
-        en: "Milestone Tasks",
-        tr: "Hedef Noktası Görevleri"
-    },
-    taskDetailPickProjectAndMilestoneButtonLabel: {
-        en: "Assign To Project",
-        tr: "Projeye Ata"
-    },
-    deleteMilestoneAreYouSureTitle: {
-        en: "Delete Milestone",
-        tr: "Hedef Noktasını Sil"
-    },
-    deleteMilestoneAreYouSureText: {
-        en: "Are you sure to delete milestone <b>(${title})</b>? If you delete this milestone, associated task will no longer have a milestone. This action can not be undone!",
-        tr: "Hedef noktasını <b>(${title})</b> silmek istediğinizden emin misiniz? Bu hedef noktasını silerseniz ilgili görevlerin bir hedef noktası olmayacaktır. Bu işlem geri alınamaz!"
-    },
-    deleteMilestoneAreYouSureConfirmLabel: {
-        en: "Delete",
-        tr: "Sil"
-    },
-    milestoneStateToggleButtonTooltip_IN_PROGRESS: {
-        en: "Change milestone status to 'Completed'",
-        tr: "Hedef noktasını 'Tamamlandı' olarak güncelle."
-    },
-    milestoneStateToggleButtonTooltip_COMPLETED: {
-        en: "Change milestone status to 'In Progress'",
-        tr: "Hedef noktasını 'Devam Ediyor' şeklinde güncelle."
-    },
-    projectDetailTabLabel: {
-        en: "Project Detail",
-        tr: "Proje Detayı"
-    },
-    projectFeedSettings: {
-        en: "Feed Settings",
-        tr: "Akış Ayarları"
-    },
-    projectUpdateAsArchived: {
-        en: "Archive",
-        tr: "Arşivle"
-    },
-    updateProjectAsArchivedTitle: {
-        en: "Archive Project",
-        tr: "Projeyi Arşivle"
-    },
-    updateProjectAsArchivedText: {
-        en: "By archiving the project, you will prevent any changes from being made to it. Only workspace admins can list the project. Are you sure you want to archive the project?",
-        tr: "Projeyi arşivleyerek üzerinde herhangi bir değişiklik yapılmasını engellersiniz. Yanlızca çalışma alanı yöneticileri projeyi listeleyebilir. Projeyi arşivlemek istediğinize emin misiniz?"
-    },
-    updateProjectAsArchivedConfirm: {
-        en: "Archive",
-        tr: "Arşivle"
-    },
-    projectArchivedIntoTitle: {
-        en: "Project is archived",
-        tr: "Proje Arşivlenmiş"
-    },
-    projectArchivedIntoText: {
-        en: "This project has been archived and cannot be modified at the moment.",
-        tr: "Bu proje arşivlenmiş ve şuanda bir değişiklik yapılamaz."
-    },
-    projectArchivedInfoUnarchive: {
-        en: "Unarchive Project",
-        tr: "Projeyi Tekrar Aktifleştir"
-    },
-    projectArchivedInfoUnarchiveDescription: {
-        en: "You can continue to use this project as before by taking it out of the archive.",
-        tr: "Bu projeyi arşivden çıkararak eskisi gibi kullanmaya devam edebilirsiniz."
-    },
-    projectFeedInfoSectionTitle: {
-        en: "About Project",
-        tr: "Proje Hakkında"
-    },
-    projectFeedInfoSectionText: {
-        en: "You can add additional information about project to show all visitors of project feed.",
-        tr: "Proje akışında tüm ziyaretçilere göstermek için proje hakkında ek bilgiler ekleyebilirsiniz."
-    },
-    projectFeedInfoPlaceholder: {
-        en: "No info provided.",
-        tr: "Açıklama girilmedi."
-    },
-    projectFeedInfoSave: {
-        en: "Save",
-        tr: "Kaydet"
-    },
-    projectFeedInfoSaving: {
-        en: "Saving",
-        tr: "Kayıt ediliyor"
-    },
-    projectFeedInfoCancel: {
-        en: "Cancel",
-        tr: "Vazgeç"
-    },
-    projectFeedAccessType_PRIVATE: {
-        en: "Private",
-        tr: "Gizli"
-    },
-    projectFeedAccessType_PUBLIC: {
-        en: "Public",
-        tr: "Herkese Açık"
-    },
-    projectFeedAccessType_GUESTS_ONLY: {
-        en: "Guests Only",
-        tr: "Davetlilere Özel"
-    },
-    projectFeedAccessTypeSectionTitle: {
-        en: "Feed Access",
-        tr: "Akışa Erişim"
-    },
-    projectFeedAccessTypeSectionText: {
-        en: "You can change who can see feed and posts.",
-        tr: "Proje akışına kimin erişebileceğini ayarlayabilirsiniz."
-    },
-    projectFeedAccessType_PRIVATE_info: {
-        en: "Feed only visible to workspace admins or team admins of project.",
-        tr: "Akış yanlızca çalışma alanı yöneticileri veya proje takımlarının yöneticileri tarafından görüntülenebilir."
-    },
-    projectFeedAccessType_PUBLIC_info: {
-        en: "Everyone with link can access feed.",
-        tr: "Linke sahip herkes akışı görüntüleyebilir."
-    },
-    projectFeedAccessType_GUESTS_ONLY_info: {
-        en: "Feed only accessible to guests.",
-        tr: "Akış yanlızca davetliler tarafından görüntülenebilir."
-    },
-    projectPostInitializeAccessTypeSectionTitle: {
-        en: "New Post Access",
-        tr: "Yeni Gönderi Oluşturma"
-    },
-    projectPostInitializeAccessTypeSectionText: {
-        en: "You can change who can create posts.",
-        tr: "Proje akışında kimin gönderileri gönderebileceğini ayarlayabilirsiniz."
-    },
-    projectPostInitializeAccessType_WORKSPACE_ADMINS: {
-        en: "Workspace Admins",
-        tr: "Çalışma Alanı Yöneticileri"
-    },
-    projectPostInitializeAccessType_PROJECT_LEAD: {
-        en: "Project Lead",
-        tr: "Proje Lideri"
-    },
-    projectPostInitializeAccessType_PROJECT_TEAM_ADMINS: {
-        en: "Project Team Admins",
-        tr: "Proje Takım Yöneticileri"
-    },
-    projectPostInitializeAccessType_PROJECT_TEAM_MEMBERS: {
-        en: "Project Team Members",
-        tr: "Proje Takım Üyeleri"
-    },
-    projectPostInitializeAccessType_WORKSPACE_MEMBERS: {
-        en: "Workspace Members",
-        tr: "Çalışma Alanı Üyeleri"
-    },
-    projectPostInitializeAccessType_WORKSPACE_ADMINS_info: {
-        en: "Only workspace admins can create feed posts.",
-        tr: "Yanlızca çalışma alanı yöneticileri gönderi oluşturabilir."
-    },
-    projectPostInitializeAccessType_PROJECT_LEAD_info: {
-        en: "Only project lead can create feed posts.",
-        tr: "Yanlızca proje lideri göneri oluşturabilir."
-    },
-    projectPostInitializeAccessType_PROJECT_TEAM_ADMINS_info: {
-        en: "Only project team admins can create feed posts",
-        tr: "Yanlızca proje takım yöneticileri gönderi oluşturabilir."
-    },
-    projectPostInitializeAccessType_PROJECT_TEAM_MEMBERS_info: {
-        en: "Only project team members can create feed posts.",
-        tr: "Yanlızca proje proje takım üyeleri gönderi oluşturabilir."
-    },
-    projectPostInitializeAccessType_WORKSPACE_MEMBERS_info: {
-        en: "Workspace Members can create feed posts.",
-        tr: "Yanlızca proje çalışma alanı üyeleri gönderi oluşturabilir."
-    },
-    projectFeedUrlCopy: {
-        en: "Copy Link",
-        tr: "Linki Kopyala"
-    },
-    projectFeedUrlDelete: {
-        en: "Delete",
-        tr: "Sil"
-    },
-    projectFeedUrlGo: {
-        en: "Go To Link",
-        tr: "Linke Git"
-    },
-    projectFeedUrlTitle: {
-        en: "Feed Link",
-        tr: "Akış Linki"
-    },
-    projectFeedUrlText: {
-        en: "You can add access project feed from here.",
-        tr: "Proje akışında buradan ulaşabilirsiniz."
-    },
-    projectPostNewUpdatePlaceholder: {
-        en: "Post an update about project",
-        tr: "Proje hakkında bir güncelleme gönderin"
-    },
-    projectPostNewUpdateAddFile: {
-        en: "Add attachment",
-        tr: "Dosya ekle"
-    },
-    projectPostNewUpdatePost: {
-        en: "Create a post",
-        tr: "Gönderi oluştur"
-    },
-    projectPostGoBackToFeed: {
-        en: "Back",
-        tr: "Akışa Dön"
-    },
-    projectPostDeleteButton: {
-        en: "Delete",
-        tr: "Sil"
-    },
-    projectPostDeleteAreYouSureTitle: {
-        en: "Delete Post",
-        tr: "Gönderiyi Sil"
-    },
-    projectPostDeleteAreYouSureText: {
-        en: "Are you sure to delete this post? This can not be undone.",
-        tr: "Bu gönderiyi silmek istediğine emin misin? Bu işlem geri alınamaz."
-    },
-    projectPostDeleteAreYouSureConfirmLabel: {
-        en: "Delete",
-        tr: "Sil"
-    },
-    projectFeedPageEmptyLabel: {
-        en: "There isn't any content in this feed",
-        tr: "Bu akışta herhangi bir öge bulunmuyor"
-    },
-    projectFeedPostsTitle: {
-        en: "Posts",
-        tr: "Gönderiler"
-    },
-    projectPostCommentCountLabel: {
-        en: "${number} Comments",
-        tr: "${number} Yorum"
-    },
-    projectPostCommentListEmptyLabel: {
-        en: "No comments found.",
-        tr: "Hiçbir yorum bulunamadı."
-    },
-    projectPostCommentListTitle: {
-        en: "Comments",
-        tr: "Yorumlar"
-    },
-    projectPostCommentPolicyType_WORKSPACE_ADMINS: {
-        en: "Workspace Admins",
-        tr: "Çalışma Alanı Yöneticileri"
-    },
-    projectPostCommentPolicyType_PROJECT_LEAD: {
-        en: "Project Lead",
-        tr: "Proje Lideri"
-    },
-    projectPostCommentPolicyType_PROJECT_TEAM_ADMINS: {
-        en: "Project Team Admins",
-        tr: "Proje Takım Yöneticileri"
-    },
-    projectPostCommentPolicyType_PROJECT_TEAM_MEMBERS: {
-        en: "Project Team Members",
-        tr: "Proje Takım Üyeleri"
-    },
-    projectPostCommentPolicyType_WORKSPACE_MEMBERS: {
-        en: "Workspace Members",
-        tr: "Çalışma Alanı Üyeleri"
-    },
-    projectPostCommentPolicyType_ANY_LOGGED_IN_USER: {
-        en: "Every Jinear Member",
-        tr: "Tüm Jinear Üyeleri"
-    },
-    projectPostCommentPolicyType_WORKSPACE_ADMINS_info: {
-        en: "Only workspace admins can comment feed posts.",
-        tr: "Yanlızca çalışma alanı yöneticileri gönderilere yorum yapabilir."
-    },
-    projectPostCommentPolicyType_PROJECT_LEAD_info: {
-        en: "Only project lead can comment feed posts.",
-        tr: "Yanlızca proje lideri gönderilere yorum yapabilir."
-    },
-    projectPostCommentPolicyType_PROJECT_TEAM_ADMINS_info: {
-        en: "Only project team admins can comment feed posts",
-        tr: "Yanlızca proje takım yöneticileri gönderilere yorum yapabilir."
-    },
-    projectPostCommentPolicyType_PROJECT_TEAM_MEMBERS_info: {
-        en: "Only project team members can comment feed posts.",
-        tr: "Yanlızca proje proje takım üyeleri gönderilere yorum yapabilir."
-    },
-    projectPostCommentPolicyType_WORKSPACE_MEMBERS_info: {
-        en: "Workspace members can comment feed posts.",
-        tr: "Yanlızca proje çalışma alanı üyeleri gönderilere yorum yapabilir."
-    },
-    projectPostCommentPolicyType_ANY_LOGGED_IN_USER_info: {
-        en: "Every Jinear member can comment posts.",
-        tr: "Tüm Jinear üyeleri gönderilere yorum yapabilir"
-    },
-    projectPostCommentPolicyTypeSectionTitle: {
-        en: "Allow Post Comments From",
-        tr: "Gönderi Yorumlarına İzin Ver"
-    },
-    projectPostCommentPolicyTypeSectionText: {
-        en: "You can change who can comment posts.",
-        tr: "Gönderilere kimin yorum yapabileceğini ayarlayabilirsiniz."
-    },
-    projectLogoSectionTitle: {
-        en: "Project Logo",
-        tr: "Proje Logosu"
-    },
-    projectLogoSectionText: {
-        en: "You can set a logo for your project. This logo will shown on feed page header.",
-        tr: "Projenize bir logo atayın. Logo akış sayfasının üst tarafında görünecektir."
     },
     homePageMobileAppSectionTitle: {
         en: "Easy Access on Browser, Mobile or PWA!",
@@ -5447,54 +4819,6 @@ const translations = {
         en: "Browser",
         tr: "Tarayıcı"
     },
-    deleteProjectCustomDomainAreYouSureTitle: {
-        en: "Delete Custom Project Domain",
-        tr: "Proje Alan Adını Sil"
-    },
-    deleteProjectCustomDomainAreYouSureText: {
-        en: "Are you sure to delete this project custom domain? You can alway re-add this domain. Service distruptions may happen.",
-        tr: "Bu yorumu proje alan adını silmek istediğinize emin misiniz? Alan adını tekrar ekleyebilirsiniz. Servis kesintileri yaşanabilir."
-    },
-    deleteProjectCustomDomainAreYouSureDeleteButton: {
-        en: "Delete",
-        tr: "Sil"
-    },
-    projectAddNewCustomDomainButton: {
-        en: "Add Custom Domain",
-        tr: "Alan Adı Ekle"
-    },
-    newCustomProjectDomainModalTitle: {
-        en: "Add Custom Project Domain",
-        tr: "Proje Alan Adı Ekle"
-    },
-    newCustomProjectDomainModalText: {
-        en: "You can access your project feed from your own domain.",
-        tr: "Proje akışına kendi alan adınız altından ulaşabilirsiniz."
-    },
-    newCustomProjectDomainModalDomainLabel: {
-        en: "Domain",
-        tr: "Alan Adı"
-    },
-    newCustomProjectDomainModalBlogPostCheckOut: {
-        en: "Check out our how you do it on our blog post.",
-        tr: "Bunu nasıl yapacağınızı blog yazımızda inceleyin."
-    },
-    newCustomProjectDomainModalDomainNotValid: {
-        en: "Domain name is not valid",
-        tr: "Alan adı geçersiz"
-    },
-    newCustomProjectDomainModalAddDomain: {
-        en: "Add",
-        tr: "Ekle"
-    },
-    projectFeedUrlCustomDomainWaitingDNS: {
-        en: "Waiting DNS Configuration",
-        tr: "DNS Ayarları Bekleniyor"
-    },
-    projectFeedUrlCustomDomainWaitingDNSInfo: {
-        en: "Jinear checks DNS configurations regularly. This may take a while after you completed your setup.",
-        tr: "Jinear DNS ayarlarını aralıklarla kontrol edecek. Ayarlarınızı yaptıktan sonra etki etmesi biraz vakit alabilir."
-    },
     passwordChangeModalTitle: {
         en: "Change Password",
         tr: "Şifreni Değiştir"
@@ -5634,6 +4958,10 @@ const translations = {
     materialFolderPickerModalMoveTitle: {
         en: "Move Item",
         tr: "Dosyayı Taşımak için Klasör seç"
+    },
+    materialContextMenuOpen: {
+        en: "Open",
+        tr: "Aç"
     },
     materialRowMoveButtonTooltip: {
         en: "Move Item",
@@ -6053,9 +5381,9 @@ const translations = {
         tr: "Dokümantasyon"
     },
 
-    teamHomeTeamSettings: {
-        en: "Team settings",
-        tr: "Ekip ayarları"
+    projectHomeProjectSettings: {
+        en: "Project settings",
+        tr: "Proje ayarları"
     },
 
     mobileFabButtonCalendar: {
@@ -6063,8 +5391,8 @@ const translations = {
         tr: "Takvimler"
     },
     mobileFabButtonTasks: {
-        en: "Teams",
-        tr: "Ekipler"
+        en: "Projects",
+        tr: "Projeler"
     },
     mobileFabButtonFiles: {
         en: "Filters",
@@ -6274,6 +5602,18 @@ const translations = {
     taskLinkingNoteListTitle: {
         en: "Notes mentioning this task",
         tr: "Bu görevden bahseden notlar"
+    },
+    taskSectionNavigatorLabel: {
+        en: "Task sections",
+        tr: "Görev bölümleri"
+    },
+    taskSectionNavigatorChecklists: {
+        en: "Checklists",
+        tr: "Kontrol Listeleri"
+    },
+    taskSectionNavigatorNotes: {
+        en: "Notes",
+        tr: "Notlar"
     },
     draftCouldNotBeSaved: {
         en: "Couldn't be saved, open to recover",
@@ -6527,9 +5867,9 @@ const translations = {
         en: "Workspaces",
         tr: "Çalışma Alanları"
     },
-    instanceSettingsSideMenuTeams: {
-        en: "Teams",
-        tr: "Takımlar"
+    instanceSettingsSideMenuProjects: {
+        en: "Projects",
+        tr: "Projeler"
     },
     instanceSettingsSideMenuAccounts: {
         en: "Accounts",
@@ -6539,9 +5879,9 @@ const translations = {
         en: "Workspaces",
         tr: "Çalışma Alanları"
     },
-    adminTeamsTitle: {
-        en: "Teams",
-        tr: "Takımlar"
+    adminProjectsTitle: {
+        en: "Projects",
+        tr: "Projeler"
     },
     adminAccountsTitle: {
         en: "Accounts",
@@ -6563,9 +5903,9 @@ const translations = {
         en: "Update Tier",
         tr: "Paketi Güncelle"
     },
-    adminWorkspaceRowTeams: {
-        en: "Teams",
-        tr: "Takımlar"
+    adminWorkspaceRowProjects: {
+        en: "Projects",
+        tr: "Projeler"
     },
     adminWorkspaceRowMembers: {
         en: "Members",
@@ -6639,9 +5979,9 @@ const translations = {
         en: "Workspace Members",
         tr: "Çalışma Alanı Üyeleri"
     },
-    adminTeamMembersModalTitle: {
-        en: "Team Members",
-        tr: "Takım Üyeleri"
+    adminProjectMembersModalTitle: {
+        en: "Project Members",
+        tr: "Proje Üyeleri"
     },
     adminMembersModalEmptyLabel: {
         en: "No members found.",
@@ -6683,77 +6023,77 @@ const translations = {
         en: "Member removed.",
         tr: "Üye çıkarıldı."
     },
-    adminTeamsCreateButtonLabel: {
-        en: "Create Team",
-        tr: "Takım Oluştur"
+    adminProjectsCreateButtonLabel: {
+        en: "Create Project",
+        tr: "Proje Oluştur"
     },
-    adminTeamsGroupTitleSuffix: {
-        en: "Teams",
-        tr: "Takımları"
+    adminProjectsGroupTitleSuffix: {
+        en: "Projects",
+        tr: "Projeleri"
     },
-    adminTeamsGroupEmptyLabel: {
-        en: "No teams in this workspace.",
-        tr: "Bu çalışma alanında takım yok."
+    adminProjectsGroupEmptyLabel: {
+        en: "No projects in this workspace.",
+        tr: "Bu çalışma alanında proje yok."
     },
-    adminTeamRowRename: {
+    adminProjectRowRename: {
         en: "Rename",
         tr: "Yeniden Adlandır"
     },
-    adminTeamRowMembers: {
+    adminProjectRowMembers: {
         en: "Members",
         tr: "Üyeler"
     },
-    adminTeamRowDelete: {
+    adminProjectRowDelete: {
         en: "Delete",
         tr: "Sil"
     },
-    adminTeamRenameModalTitle: {
-        en: "Rename Team",
-        tr: "Takımı Yeniden Adlandır"
+    adminProjectRenameModalTitle: {
+        en: "Rename Project",
+        tr: "Projeyi Yeniden Adlandır"
     },
-    adminTeamRenameModalInfoText: {
-        en: "Enter a new name for this team.",
-        tr: "Bu takım için yeni bir isim girin."
+    adminProjectRenameModalInfoText: {
+        en: "Enter a new name for this project.",
+        tr: "Bu proje için yeni bir isim girin."
     },
-    adminTeamDeleteDialogTitle: {
-        en: "Delete Team",
-        tr: "Takımı Sil"
+    adminProjectDeleteDialogTitle: {
+        en: "Delete Project",
+        tr: "Projeyi Sil"
     },
-    adminTeamDeleteDialogContent: {
-        en: "Are you sure you want to delete this team? This cannot be undone.",
-        tr: "Bu takımı silmek istediğinize emin misiniz? Bu işlem geri alınamaz."
+    adminProjectDeleteDialogContent: {
+        en: "Are you sure you want to delete this project? This cannot be undone.",
+        tr: "Bu projeyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz."
     },
-    adminTeamDeleteDialogConfirmLabel: {
+    adminProjectDeleteDialogConfirmLabel: {
         en: "Delete",
         tr: "Sil"
     },
-    adminNewTeamModalTitle: {
-        en: "New Team",
-        tr: "Yeni Takım"
+    adminNewProjectModalTitle: {
+        en: "New Project",
+        tr: "Yeni Proje"
     },
-    adminNewTeamFormWorkspaceLabel: {
+    adminNewProjectFormWorkspaceLabel: {
         en: "Workspace",
         tr: "Çalışma Alanı"
     },
-    adminNewTeamFormPickWorkspaceLabel: {
+    adminNewProjectFormPickWorkspaceLabel: {
         en: "Pick a workspace",
         tr: "Çalışma alanı seçin"
     },
-    adminNewTeamFormNameLabel: {
+    adminNewProjectFormNameLabel: {
         en: "Name",
         tr: "İsim"
     },
-    adminNewTeamFormTagLabel: {
+    adminNewProjectFormTagLabel: {
         en: "Tag",
         tr: "Etiket"
     },
-    adminNewTeamFormSubmitLabel: {
+    adminNewProjectFormSubmitLabel: {
         en: "Create",
         tr: "Oluştur"
     },
-    adminTeamCreatedToast: {
-        en: "Team created.",
-        tr: "Takım oluşturuldu."
+    adminProjectCreatedToast: {
+        en: "Project created.",
+        tr: "Proje oluşturuldu."
     },
     adminAccountsCreateButtonLabel: {
         en: "Create Account",
@@ -6775,9 +6115,9 @@ const translations = {
         en: "Workspaces",
         tr: "Çalışma Alanları"
     },
-    adminAccountRowTeams: {
-        en: "Teams",
-        tr: "Takımlar"
+    adminAccountRowProjects: {
+        en: "Projects",
+        tr: "Projeler"
     },
     adminAccountPasswordModalTitle: {
         en: "Update Password",
@@ -6811,13 +6151,13 @@ const translations = {
         en: "This account is not a member of any workspace.",
         tr: "Bu hesap herhangi bir çalışma alanının üyesi değil."
     },
-    adminAccountTeamsModalTitle: {
-        en: "Team Memberships",
-        tr: "Takım Üyelikleri"
+    adminAccountProjectsModalTitle: {
+        en: "Project Memberships",
+        tr: "Proje Üyelikleri"
     },
-    adminAccountTeamsModalEmptyLabel: {
-        en: "This account is not a member of any team.",
-        tr: "Bu hesap herhangi bir takımın üyesi değil."
+    adminAccountProjectsModalEmptyLabel: {
+        en: "This account is not a member of any project.",
+        tr: "Bu hesap herhangi bir projenin üyesi değil."
     },
     adminNewAccountModalTitle: {
         en: "New Account",
@@ -7093,8 +6433,8 @@ const translations = {
         tr: "Şunları yapabilecek:"
     },
     oauthConsentScopeWorkspaceRead: {
-        en: "Read your workspaces, teams and members",
-        tr: "Çalışma alanlarınızı, takımlarınızı ve üyeleri görüntüleyebilir"
+        en: "Read your workspaces, projects and members",
+        tr: "Çalışma alanlarınızı, projelerinizi ve üyeleri görüntüleyebilir"
     },
     oauthConsentScopeTasksRead: {
         en: "Read your tasks, boards and comments",
@@ -7333,10 +6673,6 @@ const translations = {
         en: "Topic",
         tr: "Konu"
     },
-    taskContextMenuDates: {
-        en: "Dates",
-        tr: "Tarihler"
-    },
     taskContextMenuAssignee: {
         en: "Assignee",
         tr: "Atanan kişi"
@@ -7348,6 +6684,34 @@ const translations = {
     taskContextMenuBoards: {
         en: "Boards",
         tr: "Panolar"
+    },
+    taskContextMenuDifferentValues: {
+        en: "Mixed",
+        tr: "Farklı"
+    },
+    taskContextMenuTasksOfDifferentProjects: {
+        en: "The selected tasks are in different projects",
+        tr: "Seçilen görevler farklı projelerde"
+    },
+    taskContextMenuOnlyForOneTask: {
+        en: "Works with one task at a time",
+        tr: "Aynı anda tek bir görevle çalışır"
+    },
+    taskContextMenuTaskCount: {
+        en: "${count} tasks",
+        tr: "${count} görev"
+    },
+    taskSelectionSelectTask: {
+        en: "Select ${title}",
+        tr: "Seç: ${title}"
+    },
+    taskSelectionSelectedCount: {
+        en: "${count} selected",
+        tr: "${count} seçili"
+    },
+    taskSelectionClear: {
+        en: "Clear selection",
+        tr: "Seçimi temizle"
     },
     taskContextMenuNone: {
         en: "None",
@@ -7438,8 +6802,8 @@ const translations = {
         tr: "Özel alanlar"
     },
     workspaceCustomFieldsTabDescription: {
-        en: "Fields for the tasks of all teams in this workspace. Tasks show them before the team fields.",
-        tr: "Bu çalışma alanındaki tüm ekiplerin görevleri için alanlar. Görevler bu alanları ekip alanlarından önce gösterir."
+        en: "Fields for the tasks of all projects in this workspace. Tasks show them before the project fields.",
+        tr: "Bu çalışma alanındaki tüm projelerin görevleri için alanlar. Görevler bu alanları proje alanlarından önce gösterir."
     },
     workspaceCustomFieldsTabEmpty: {
         en: "This workspace has no custom fields.",
@@ -7586,8 +6950,8 @@ const translations = {
         tr: "Listeden"
     },
     taskCustomFieldTypeDetail_MEMBER: {
-        en: "Team members",
-        tr: "Ekip üyeleri"
+        en: "Project members",
+        tr: "Proje üyeleri"
     },
     taskCustomFieldTypeDetail_DATE: {
         en: "A day",
@@ -7713,43 +7077,43 @@ const translations = {
         en: "Remove",
         tr: "Kaldır"
     },
-    taskCustomFieldEditorModalNewTeamFieldTitle: {
-        en: "New field for ${teamName}",
-        tr: "${teamName} için yeni alan"
+    taskCustomFieldEditorModalNewProjectFieldTitle: {
+        en: "New field for ${projectName}",
+        tr: "${projectName} için yeni alan"
     },
-    teamSettingsPageGeneralTab: {
+    projectSettingsPageGeneralTab: {
         en: "General",
         tr: "Genel"
     },
-    teamSettingsPageWorkflowTab: {
+    projectSettingsPageWorkflowTab: {
         en: "Workflow",
         tr: "İş Akışı"
     },
-    teamSettingsPageCustomFieldsTab: {
+    projectSettingsPageCustomFieldsTab: {
         en: "Custom fields",
         tr: "Özel alanlar"
     },
-    teamSettingsPageTopicsTab: {
+    projectSettingsPageTopicsTab: {
         en: "Topics",
         tr: "Konular"
     },
-    teamTopicSettingsDescription: {
-        en: "Topics are labels that group the tasks of this team.",
-        tr: "Konular, bu takımın görevlerini gruplayan etiketlerdir."
+    projectTopicSettingsDescription: {
+        en: "Topics are labels that group the tasks of this project.",
+        tr: "Konular, bu projenin görevlerini gruplayan etiketlerdir."
     },
-    teamTopicSettingsEmpty: {
-        en: "This team has no topics yet.",
-        tr: "Bu takımın henüz konusu yok."
+    projectTopicSettingsEmpty: {
+        en: "This project has no topics yet.",
+        tr: "Bu projenin henüz konusu yok."
     },
-    teamTopicSettingsNewTopicButton: {
+    projectTopicSettingsNewTopicButton: {
         en: "New topic",
         tr: "Yeni konu"
     },
-    teamTopicRowShowTasksTooltip: {
+    projectTopicRowShowTasksTooltip: {
         en: "Show tasks",
         tr: "Görevleri göster"
     },
-    teamTopicRowEditTooltip: {
+    projectTopicRowEditTooltip: {
         en: "Edit topic",
         tr: "Konuyu düzenle"
     },
@@ -7757,45 +7121,45 @@ const translations = {
         en: "Topics",
         tr: "Konular"
     },
-    teamCustomFieldSettingsDescription: {
-        en: "Extra fields for the tasks of this team. Tasks show the workspace fields first.",
-        tr: "Bu ekibin görevleri için ek alanlar. Görevler önce çalışma alanı alanlarını gösterir."
+    projectCustomFieldSettingsDescription: {
+        en: "Extra fields for the tasks of this project. Tasks show the workspace fields first.",
+        tr: "Bu projenin görevleri için ek alanlar. Görevler önce çalışma alanı alanlarını gösterir."
     },
-    teamCustomFieldSettingsWorkspaceFieldsGroupLabel: {
+    projectCustomFieldSettingsWorkspaceFieldsGroupLabel: {
         en: "From workspace",
         tr: "Çalışma alanından"
     },
-    teamCustomFieldSettingsWorkspaceFieldsGroupHint: {
+    projectCustomFieldSettingsWorkspaceFieldsGroupHint: {
         en: "Edit them in workspace settings",
         tr: "Çalışma alanı ayarlarında düzenle"
     },
-    teamCustomFieldSettingsWorkspaceFieldsGroupReadOnlyHint: {
+    projectCustomFieldSettingsWorkspaceFieldsGroupReadOnlyHint: {
         en: "Workspace admins edit these fields.",
         tr: "Bu alanları çalışma alanı yöneticileri düzenler."
     },
-    teamCustomFieldSettingsWorkspaceFieldsEmpty: {
-        en: "No workspace fields yet. Workspace fields show on the tasks of every team.",
-        tr: "Henüz çalışma alanı alanı yok. Çalışma alanı alanları her ekibin görevlerinde görünür."
+    projectCustomFieldSettingsWorkspaceFieldsEmpty: {
+        en: "No workspace fields yet. Workspace fields show on the tasks of every project.",
+        tr: "Henüz çalışma alanı alanı yok. Çalışma alanı alanları her projenin görevlerinde görünür."
     },
-    teamCustomFieldSettingsWorkspaceFieldsEmptyLink: {
+    projectCustomFieldSettingsWorkspaceFieldsEmptyLink: {
         en: "Add them in workspace settings",
         tr: "Çalışma alanı ayarlarından ekle"
     },
-    teamCustomFieldSettingsTeamOwnFieldsGroupLabel: {
-        en: "This team",
-        tr: "Bu ekip"
+    projectCustomFieldSettingsProjectOwnFieldsGroupLabel: {
+        en: "This project",
+        tr: "Bu proje"
     },
-    teamCustomFieldSettingsTeamOwnFieldsEmpty: {
-        en: "This team has no custom fields of its own.",
-        tr: "Bu ekibin kendi özel alanı yok."
+    projectCustomFieldSettingsProjectOwnFieldsEmpty: {
+        en: "This project has no custom fields of its own.",
+        tr: "Bu projenin kendi özel alanı yok."
     },
-    teamCustomFieldSettingsNewFieldButton: {
+    projectCustomFieldSettingsNewFieldButton: {
         en: "New field",
         tr: "Yeni alan"
     },
-    teamCustomFieldSettingsFieldCount: {
-        en: "${count} of ${limit} team fields",
-        tr: "Ekip alanları: ${count} / ${limit}"
+    projectCustomFieldSettingsFieldCount: {
+        en: "${count} of ${limit} project fields",
+        tr: "Proje alanları: ${count} / ${limit}"
     },
     taskCustomFieldsSectionTitle: {
         en: "Fields",
@@ -8022,8 +7386,8 @@ const translations = {
         tr: "Jinear turu"
     },
     tourSectionText: {
-        en: "See how workspaces, teams, tasks, boards and notes work together.",
-        tr: "Çalışma alanlarının, ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
+        en: "See how workspaces, projects, tasks, boards and notes work together.",
+        tr: "Çalışma alanlarının, projelerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını görün."
     },
     tourSectionButtonLabel: {
         en: "Open the tour",
@@ -8038,8 +7402,8 @@ const translations = {
         tr: "Jinear'da yeni misiniz?"
     },
     tourOfferCardText: {
-        en: "Short videos show how teams, tasks, boards and notes work together.",
-        tr: "Kısa videolar ekiplerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını gösterir."
+        en: "Short videos show how projects, tasks, boards and notes work together.",
+        tr: "Kısa videolar projelerin, görevlerin, panoların ve notların birlikte nasıl çalıştığını gösterir."
     },
     tourOfferCardOpenButton: {
         en: "Watch the tour",

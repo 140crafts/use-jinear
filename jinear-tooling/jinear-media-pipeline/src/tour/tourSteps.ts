@@ -23,9 +23,11 @@ export interface TourStep {
     resetState?: (context: ClipContext) => Promise<void>;
 }
 
-const TEAM_USERNAME = "product";
-const OTHER_TEAM_NAME = "Marketing";
-const TEAM_NAME = "Product";
+const PROJECT_USERNAME = "product";
+const OTHER_PROJECT_NAME = "Marketing";
+const OTHER_PROJECT_USERNAME = "marketing";
+const LAST_PROJECT_NAME = "Support";
+const PROJECT_NAME = "Product";
 const RESTING_POINT = {x: 1000, y: 640};
 const OPENING_HOLD_MILLIS = 700;
 const CLOSING_HOLD_MILLIS = 900;
@@ -49,7 +51,9 @@ const lowestOf = (locator: Locator) => firstByPositionOf(locator, (box) => -box.
 
 const mainMenuItem = (page: Page, label: string) => leftmostOf(page.getByText(label, {exact: true}));
 
-const sideMenuTeam = (page: Page, teamName: string) => page.getByText(teamName, {exact: true}).first();
+const sideMenuProjectsTitle = (page: Page) => page.getByText("Projects", {exact: true}).filter({visible: true});
+
+const sideMenuProject = (page: Page, projectName: string) => page.getByText(projectName, {exact: true}).first();
 
 const taskCards = (page: Page, taskTitle: string) => page.locator("[draggable='true']").filter({hasText: taskTitle});
 
@@ -66,8 +70,8 @@ const workspace: TourStep = {
     name: "workspace",
     title: {en: "Your workspace", tr: "Çalışma alanınız"},
     explanation: {
-        en: "Everything in Jinear lives in a workspace: one company, one club or one project. The menu on the left opens its calendar, tasks, notes and files. If you are in more than one workspace, switch at the top left.",
-        tr: "Jinear'daki her şey bir çalışma alanında durur: bir şirket, bir kulüp ya da bir proje. Soldaki menü onun takvimini, görevlerini, notlarını ve dosyalarını açar. Birden fazla çalışma alanındaysanız sol üstten aralarında geçiş yapın."
+        en: "Everything in Jinear lives in a workspace: one company, one club or one household. The menu on the left opens its calendar, tasks, notes and files. If you are in more than one workspace, switch at the top left.",
+        tr: "Jinear'daki her şey bir çalışma alanında durur: bir şirket, bir kulüp ya da bir aile. Soldaki menü onun takvimini, görevlerini, notlarını ve dosyalarını açar. Birden fazla çalışma alanındaysanız sol üstten aralarında geçiş yapın."
     },
     captions: {
         home: {en: "{workspace} is a workspace: the home of one company.", tr: "{workspace} bir çalışma alanı: bir şirketin evi."},
@@ -75,7 +79,7 @@ const workspace: TourStep = {
         menu: {en: "The menu on the left opens what is in the workspace.", tr: "Soldaki menü, çalışma alanındaki her şeyi açar."}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
@@ -111,40 +115,49 @@ const workspace: TourStep = {
 
 const PRODUCT_STATUS_NAMES = ["Backlog", "Not Started", "Started", "In review", "QA"];
 
-const teams: TourStep = {
-    name: "teams",
-    title: {en: "Teams", tr: "Ekipler"},
+const projects: TourStep = {
+    name: "projects",
+    title: {en: "Projects", tr: "Projeler"},
     explanation: {
-        en: "A workspace is split into teams, for example Product and Marketing. Each team has its own members, its own task numbers and its own steps for the work. Pick a team on the left to see its tasks.",
-        tr: "Bir çalışma alanı ekiplere ayrılır, örneğin Product ve Marketing. Her ekibin kendi üyeleri, kendi görev numaraları ve iş için kendi adımları vardır. Görevlerini görmek için soldan bir ekip seçin."
+        en: "A workspace is split into projects, for example Product and Marketing. Each project has its own members, its own task numbers and its own steps for the work. Pick a project on the left to see its tasks, and star the ones you use most to keep them at the top.",
+        tr: "Bir çalışma alanı projelere ayrılır, örneğin Product ve Marketing. Her projenin kendi üyeleri, kendi görev numaraları ve iş için kendi adımları vardır. Görevlerini görmek için soldan bir proje seçin; en çok kullandıklarınızı yıldızlayın, listenin başında dursunlar."
     },
     captions: {
-        split: {en: "A workspace is split into teams.", tr: "Bir çalışma alanı ekiplere ayrılır."},
-        ownPeople: {en: "Each team has its own people and its own tasks.", tr: "Her ekibin kendi kişileri ve kendi görevleri vardır."},
-        otherTeam: {en: `This is the ${OTHER_TEAM_NAME} team. Its tasks start with MKT.`, tr: `Bu, ${OTHER_TEAM_NAME} ekibi. Görevleri MKT ile başlar.`},
-        thisTeam: {en: `And ${TEAM_NAME}. Its tasks start with PRD.`, tr: `Bu da ${TEAM_NAME} ekibi. Görevleri PRD ile başlar.`},
-        statuses: {en: "Every column is a step of this team's work, called a status.", tr: "Her sütun, bu ekibin işindeki bir adımdır. Buna durum denir."}
+        split: {en: "A workspace is split into projects.", tr: "Bir çalışma alanı projelere ayrılır."},
+        ownPeople: {en: "Each project has its own people and its own tasks.", tr: "Her projenin kendi kişileri ve kendi görevleri vardır."},
+        otherProject: {en: `This is the ${OTHER_PROJECT_NAME} project. Its tasks start with MKT.`, tr: `Bu, ${OTHER_PROJECT_NAME} projesi. Görevleri MKT ile başlar.`},
+        star: {en: "Star the projects you use most. They stay at the top.", tr: "En çok kullandığınız projeleri yıldızlayın. Listenin en üstünde dururlar."},
+        thisProject: {en: `And ${PROJECT_NAME}. Its tasks start with PRD.`, tr: `Bu da ${PROJECT_NAME} projesi. Görevleri PRD ile başlar.`},
+        statuses: {en: "Every column is a step of this project's work, called a status.", tr: "Her sütun, bu projenin işindeki bir adımdır. Buna durum denir."}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
         await performer.pause(OPENING_HOLD_MILLIS);
         await director.caption("split");
-        const teamList = await unionBoxOf([page.getByText("Your Teams", {exact: true}), sideMenuTeam(page, OTHER_TEAM_NAME)]);
-        await director.zoomTo(teamList, 2);
-        await director.spotlight(teamList);
+        const projectList = await unionBoxOf([sideMenuProjectsTitle(page), sideMenuProject(page, LAST_PROJECT_NAME)]);
+        await director.zoomTo(projectList, 2);
+        await director.spotlight(projectList);
         await director.caption("ownPeople");
         await director.clearSpotlight();
-        await performer.click(sideMenuTeam(page, OTHER_TEAM_NAME));
+        await performer.click(sideMenuProject(page, OTHER_PROJECT_NAME));
         director.zoomOut();
-        await page.getByRole("heading", {name: OTHER_TEAM_NAME}).first().waitFor({state: "visible"});
-        await director.caption("otherTeam");
+        await page.getByRole("heading", {name: OTHER_PROJECT_NAME}).first().waitFor({state: "visible"});
+        await director.caption("otherProject");
         await performer.pause(900);
-        await performer.click(sideMenuTeam(page, TEAM_NAME));
+        await director.caption("star");
+        await performer.click(page.getByRole("heading", {name: OTHER_PROJECT_NAME}).locator("xpath=..").getByRole("button", {name: "Star project", exact: true}));
+        const starredProjects = await unionBoxOf([page.getByText("Starred", {exact: true}), sideMenuProject(page, OTHER_PROJECT_NAME)]);
+        await director.zoomTo(starredProjects, 2);
+        await director.spotlight(starredProjects);
+        await director.finish();
+        await director.clearSpotlight();
+        director.zoomOut();
+        await performer.click(sideMenuProject(page, PROJECT_NAME));
         await page.getByText("QA", {exact: true}).first().waitFor({state: "visible"});
-        await director.caption("thisTeam");
+        await director.caption("thisProject");
         await performer.pause(600);
         await director.caption("statuses");
         const statusTitles = await Promise.all(PRODUCT_STATUS_NAMES.map((statusName) => statusColumnTitle(page, statusName)));
@@ -160,7 +173,8 @@ const teams: TourStep = {
         director.zoomOut();
         await performer.moveTo(RESTING_POINT);
         await performer.pause(CLOSING_HOLD_MILLIS);
-    }
+    },
+    resetState: ({api}) => api.removeStarOfProject(OTHER_PROJECT_USERNAME)
 };
 
 const NEW_TASK_TITLE = "Send a weekly progress email";
@@ -169,17 +183,17 @@ const newTask: TourStep = {
     name: "new-task",
     title: {en: "Create a task", tr: "Görev oluşturun"},
     explanation: {
-        en: "A task is one piece of work. Select New Task, give it a title, and it goes to the team you are in. Jinear gives it a number with the team tag, for example PRD-21, so everyone can find it and talk about it.",
-        tr: "Görev, tek bir iş parçasıdır. Yeni Görev'i seçin, bir başlık verin; görev bulunduğunuz ekibe eklenir. Jinear ona ekip etiketiyle bir numara verir, örneğin PRD-21. Böylece herkes onu bulabilir ve onun hakkında konuşabilir."
+        en: "A task is one piece of work. Select New Task, give it a title, and it goes to the project you are in. Jinear gives it a number with the project tag, for example PRD-21, so everyone can find it and talk about it.",
+        tr: "Görev, tek bir iş parçasıdır. Yeni Görev'i seçin, bir başlık verin; görev bulunduğunuz projeye eklenir. Jinear ona proje etiketiyle bir numara verir, örneğin PRD-21. Böylece herkes onu bulabilir ve onun hakkında konuşabilir."
     },
     captions: {
         intro: {en: "A task is one piece of work. Let's add one.", tr: "Görev, tek bir iş parçasıdır. Hadi bir tane ekleyelim."},
-        team: {en: `It goes to the team you are in: ${TEAM_NAME}.`, tr: `Görev, bulunduğunuz ekibe eklenir: ${TEAM_NAME}.`},
+        project: {en: `It goes to the project you are in: ${PROJECT_NAME}.`, tr: `Görev, bulunduğunuz projeye eklenir: ${PROJECT_NAME}.`},
         optional: {en: "A topic, people, dates and boards are optional. Add them now or later.", tr: "Konu, kişiler, tarihler ve panolar isteğe bağlıdır. Şimdi ya da daha sonra ekleyin."},
-        number: {en: "It gets the team tag and the next number: {reference}.", tr: "Ekip etiketini ve sıradaki numarayı alır: {reference}."}
+        number: {en: "It gets the project tag and the next number: {reference}.", tr: "Proje etiketini ve sıradaki numarayı alır: {reference}."}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
@@ -197,8 +211,8 @@ const newTask: TourStep = {
         await director.zoomTo(form, 1.5);
         await performer.click(titleInput);
         await performer.type(NEW_TASK_TITLE, 60);
-        await director.caption("team");
-        await director.spotlight(form.getByText(TEAM_NAME, {exact: true}));
+        await director.caption("project");
+        await director.spotlight(form.getByText(PROJECT_NAME, {exact: true}));
         await director.caption("optional");
         await director.spotlight(await unionBoxOf(["Assign a topic", "Pick collaborators", "Pick due date"].map((label) => form.getByText(label, {exact: true}))));
         await director.finish();
@@ -224,7 +238,7 @@ const newTask: TourStep = {
         await performer.moveTo(RESTING_POINT);
         await performer.pause(CLOSING_HOLD_MILLIS);
     },
-    resetState: ({api}) => api.cancelOpenTasksTitled(TEAM_USERNAME, NEW_TASK_TITLE)
+    resetState: ({api}) => api.cancelOpenTasksTitled(PROJECT_USERNAME, NEW_TASK_TITLE)
 };
 
 const OPENED_TASK_KEY = "onboarding";
@@ -240,13 +254,13 @@ const taskDetail: TourStep = {
     },
     captions: {
         open: {en: "Select a card to open the task.", tr: "Görevi açmak için bir kart seçin."},
-        reference: {en: "{reference}: the team tag and the number of the task.", tr: "{reference}: ekip etiketi ve görevin numarası."},
+        reference: {en: "{reference}: the project tag and the number of the task.", tr: "{reference}: proje etiketi ve görevin numarası."},
         people: {en: "Who does it, and when.", tr: "Kim yapıyor ve ne zamana kadar."},
         status: {en: "The status tells where the work stands. Move it on when the work moves on.", tr: "Durum, işin nerede olduğunu gösterir. İş ilerleyince durumu da ilerletin."},
         moved: {en: `The card is now in ${OPENED_TASK_NEXT_STATUS}.`, tr: `Kart artık ${OPENED_TASK_NEXT_STATUS} sütununda.`}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async (context, director) => {
         const page = context.demo.page;
         const performer = director.performer;
@@ -268,14 +282,15 @@ const taskDetail: TourStep = {
         await director.zoomTo(peopleAndDates, 1.7);
         await director.spotlight(peopleAndDates);
         await director.finish();
+        director.zoomOut();
         await director.caption("status");
         const statusButton = page.getByRole("button", {name: OPENED_TASK_STATUS, exact: true}).last();
         await director.spotlight(statusButton);
         await performer.pause(500);
         await director.clearSpotlight();
         await performer.click(statusButton);
-        director.zoomOut();
-        await performer.click(page.getByText(OPENED_TASK_NEXT_STATUS, {exact: true}).first());
+        await performer.click(page.getByRole("menu").getByText(OPENED_TASK_NEXT_STATUS, {exact: true}));
+        await page.getByRole("button", {name: OPENED_TASK_NEXT_STATUS, exact: true}).last().waitFor({state: "visible"});
         await performer.pause(700);
         await performer.click(modalTitle.locator("xpath=preceding-sibling::div[1]//button"));
         await director.caption("moved");
@@ -290,7 +305,7 @@ const taskDetail: TourStep = {
     },
     resetState: async ({api, paths}) => {
         const task = await api.retrieveTask(paths.taskReference(OPENED_TASK_KEY));
-        await api.moveTaskToStatus(task.taskId, TEAM_USERNAME, OPENED_TASK_STATUS);
+        await api.moveTaskToStatus(task.taskId, PROJECT_USERNAME, OPENED_TASK_STATUS);
     }
 };
 
@@ -329,7 +344,7 @@ const subtasks: TourStep = {
         await director.finish();
         await director.clearSpotlight();
         director.zoomOut();
-        const subTasksHeading = page.getByText("Sub Tasks", {exact: true});
+        const subTasksHeading = page.getByRole("heading", {name: "Sub Tasks", exact: true});
         const subTasksBox = await subTasksHeading.boundingBox();
         await performer.scrollBy((subTasksBox?.y ?? SUB_TASKS_TOP_PIXELS) - SUB_TASKS_TOP_PIXELS);
         await director.caption("list");
@@ -361,8 +376,8 @@ const topics: TourStep = {
     name: "topics",
     title: {en: "Topics", tr: "Konular"},
     explanation: {
-        en: "Topics are colored labels for what a task is about, such as iOS app or Design. Each team has its own topics, and a task has one topic at most. Filter by a topic to see only that part of the work.",
-        tr: "Konular, bir görevin ne hakkında olduğunu gösteren renkli etiketlerdir, örneğin iOS app ya da Design. Her ekibin kendi konuları vardır ve bir görevin en fazla bir konusu olur. İşin yalnızca o kısmını görmek için konuya göre filtreleyin."
+        en: "Topics are colored labels for what a task is about, such as iOS app or Design. Each project has its own topics, and a task has one topic at most. Filter by a topic to see only that part of the work.",
+        tr: "Konular, bir görevin ne hakkında olduğunu gösteren renkli etiketlerdir, örneğin iOS app ya da Design. Her projenin kendi konuları vardır ve bir görevin en fazla bir konusu olur. İşin yalnızca o kısmını görmek için konuya göre filtreleyin."
     },
     captions: {
         labels: {en: "The colored labels on the cards are topics.", tr: "Kartlardaki renkli etiketler konulardır."},
@@ -371,7 +386,7 @@ const topics: TourStep = {
         filtered: {en: `Now the board shows only the ${FILTER_TOPIC_NAME} tasks.`, tr: `Artık yalnızca ${FILTER_TOPIC_NAME} görevleri görünüyor.`}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
@@ -385,9 +400,13 @@ const topics: TourStep = {
         await director.clearSpotlight();
         director.zoomOut();
         await director.caption("filter");
-        await performer.click(page.getByRole("button", {name: "Topic", exact: true}));
-        await performer.click(page.getByText(FILTER_TOPIC_NAME, {exact: true}).first());
-        await performer.click(page.getByRole("button", {name: "Select", exact: true}));
+        await performer.click(page.getByRole("button", {name: "Filter", exact: true}));
+        await performer.click(page.getByRole("menuitem", {name: "Topic", exact: true}));
+        const selectButton = page.getByRole("button", {name: "Select", exact: true});
+        await selectButton.waitFor({state: "visible"});
+        const topicPicker = selectButton.locator("xpath=ancestor::*[.//input][1]");
+        await performer.click(topicPicker.getByText(FILTER_TOPIC_NAME, {exact: true}).first());
+        await performer.click(selectButton);
         await performer.moveTo(RESTING_POINT);
         await director.caption("filtered");
         await performer.pause(1_200);
@@ -413,7 +432,7 @@ const boards: TourStep = {
         manyBoards: {en: "A task can be on more than one board. Remove it from a board, and the task stays.", tr: "Bir görev birden fazla panoda olabilir. Panodan çıkarsanız da görev silinmez."}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
@@ -448,8 +467,8 @@ const notes: TourStep = {
     name: "notes",
     title: {en: "Notebooks and notes", tr: "Defterler ve notlar"},
     explanation: {
-        en: "Write plans, meeting notes and docs in notes. Notes are kept in notebooks. Notebooks belong to the whole workspace, not to one team, and you choose who can see each one. Mention a task in a note, and the note lists it at the top.",
-        tr: "Planları, toplantı notlarını ve belgeleri notlara yazın. Notlar defterlerde durur. Defterler tek bir ekibe değil, tüm çalışma alanına aittir ve her birini kimin görebileceğini siz seçersiniz. Bir notta bir görevden bahsederseniz not, o görevi en üstte listeler."
+        en: "Write plans, meeting notes and docs in notes. Notes are kept in notebooks. Notebooks belong to the whole workspace, not to one project, and you choose who can see each one. Mention a task in a note, and the note lists it at the top.",
+        tr: "Planları, toplantı notlarını ve belgeleri notlara yazın. Notlar defterlerde durur. Defterler tek bir projeye değil, tüm çalışma alanına aittir ve her birini kimin görebileceğini siz seçersiniz. Bir notta bir görevden bahsederseniz not, o görevi en üstte listeler."
     },
     captions: {
         hold: {en: "Notes hold plans, meeting notes and docs.", tr: "Notlar; planları, toplantı notlarını ve belgeleri tutar."},
@@ -457,7 +476,7 @@ const notes: TourStep = {
         mention: {en: "Mention a task in a note, and the note lists it at the top.", tr: "Bir notta bir görevden bahsedin, not onu en üstte listeler."}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async (context, director) => {
         const page = context.demo.page;
         const performer = director.performer;
@@ -496,16 +515,16 @@ const calendarAndFiles: TourStep = {
     name: "calendar-and-files",
     title: {en: "Calendar and files", tr: "Takvim ve dosyalar"},
     explanation: {
-        en: "The calendar shows the tasks of all your teams on their dates. Files keeps the documents of the workspace in folders. Now you know the parts of Jinear: a workspace, its teams and their tasks, with topics, boards and notes around them.",
-        tr: "Takvim, tüm ekiplerinizin görevlerini tarihlerinde gösterir. Dosyalar, çalışma alanının belgelerini klasörlerde tutar. Artık Jinear'ın parçalarını biliyorsunuz: bir çalışma alanı, ekipleri ve onların görevleri; çevrelerinde de konular, panolar ve notlar."
+        en: "The calendar shows the tasks of all your projects on their dates. Files keeps the documents of the workspace in folders. Now you know the parts of Jinear: a workspace, its projects and their tasks, with topics, boards and notes around them.",
+        tr: "Takvim, tüm projelerinizin görevlerini tarihlerinde gösterir. Dosyalar, çalışma alanının belgelerini klasörlerde tutar. Artık Jinear'ın parçalarını biliyorsunuz: bir çalışma alanı, projeleri ve onların görevleri; çevrelerinde de konular, panolar ve notlar."
     },
     captions: {
         calendar: {en: "The calendar shows the tasks on their dates.", tr: "Takvim, görevleri tarihlerinde gösterir."},
         files: {en: "Files keeps the documents of the workspace in folders.", tr: "Dosyalar, çalışma alanının belgelerini klasörlerde tutar."},
-        summary: {en: "That is Jinear: a workspace, its teams and their tasks.", tr: "İşte Jinear: bir çalışma alanı, ekipleri ve onların görevleri."}
+        summary: {en: "That is Jinear: a workspace, its projects and their tasks.", tr: "İşte Jinear: bir çalışma alanı, projeleri ve onların görevleri."}
     },
     startPoint: RESTING_POINT,
-    open: ({demo, paths}) => demo.openApp(paths.team(TEAM_USERNAME)),
+    open: ({demo, paths}) => demo.openApp(paths.project(PROJECT_USERNAME)),
     perform: async ({demo}, director) => {
         const page = demo.page;
         const performer = director.performer;
@@ -526,4 +545,4 @@ const calendarAndFiles: TourStep = {
     }
 };
 
-export const tourSteps: TourStep[] = [workspace, teams, newTask, taskDetail, subtasks, topics, boards, notes, calendarAndFiles];
+export const tourSteps: TourStep[] = [workspace, projects, newTask, taskDetail, subtasks, topics, boards, notes, calendarAndFiles];

@@ -3,6 +3,7 @@
   flex-direction: row !important;
   align-items: center !important;
   justify-content: space-between !important;
+  gap: 0.5rem !important;
   flex: 1 !important;
   padding-left: 1.25rem !important;
   text-align: left !important;

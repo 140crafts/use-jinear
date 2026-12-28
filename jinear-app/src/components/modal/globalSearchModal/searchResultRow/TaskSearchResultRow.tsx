@@ -17,7 +17,7 @@ interface TaskSearchResultRowProps {
 
 const TaskSearchResultRow: React.FC<TaskSearchResultRowProps> = ({task, query, workspaceUsername, isMobile, onSelect}) => {
     const {t} = useTranslation();
-    const taskTag = `${task.team?.tag}-${task.teamTagNo}`;
+    const taskTag = `${task.project?.tag}-${task.projectTagNo}`;
     const topicColor = task.topic?.color ? `#${task.topic.color}` : undefined;
 
     return (
@@ -35,7 +35,7 @@ const TaskSearchResultRow: React.FC<TaskSearchResultRowProps> = ({task, query, w
                 </div>
                 <div className={styles.subtitle}>
                     {isMobile && <span>{taskTag}</span>}
-                    {task.team?.name && <span>{task.team.name}</span>}
+                    {task.project?.name && <span>{task.project.name}</span>}
                     {task.workflowStatus?.name && <span>{task.workflowStatus.name}</span>}
                     {task.topic && (
                         <span className={styles.topic}>

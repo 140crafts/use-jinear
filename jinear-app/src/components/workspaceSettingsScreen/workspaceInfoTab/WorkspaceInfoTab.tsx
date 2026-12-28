@@ -1,6 +1,6 @@
 import type {LocaleType, WorkspaceDto} from "@/model/be/jinear-core";
 import {useUpdateWorkspaceProfilePictureMutation} from "@/store/api/workspaceMediaApi";
-import {changeLoadingModalVisibility, closeBasicTextInputModal, popBasicTextInputModal} from "@/store/slice/modalSlice";
+import {closeBasicTextInputModal, popBasicTextInputModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import {HOST} from "@/util/constants";
 import Logger from "@/util/logger";
@@ -46,16 +46,10 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
                 formData.append("file", selectedFile);
             }
             const request = {workspaceId: workspace.workspaceId, formData};
-            dispatch(changeLoadingModalVisibility({visible: true}));
-            updateWorkspaceProfilePicture({...request, locale: t("localeType") as LocaleType});
+            updateWorkspaceProfilePicture({...request, locale: t("localeType") as LocaleType})
+                .then(({error}) => error && setSelectedFile(undefined));
         }
     }, [selectedFile]);
-
-    useEffect(() => {
-        if (!isUpdateWorkspaceProfilePictureLoading) {
-            dispatch(changeLoadingModalVisibility({visible: false}));
-        }
-    }, [dispatch, isUpdateWorkspaceProfilePictureLoading]);
 
     const onRenameSubmit = (title: string) => {
         dispatch(closeBasicTextInputModal());
@@ -83,6 +77,7 @@ const WorkspaceInfoTab: React.FC<WorkspaceInfoTabProps> = ({workspace}) => {
                 />
                 <WorkspaceLogoPicker
                     disabled={!hasEditAccess}
+                    isUploading={isUpdateWorkspaceProfilePictureLoading}
                     selectedFile={selectedFile}
                     setSelectedFile={setSelectedFile}
                     selectedFilePreview={selectedFilePreview}

@@ -2,57 +2,57 @@ import type {
   RetrieveTopicListRequest,
   TopicListingResponse,
   TopicSearchResponse,
-  TopicsGroupedByTeamIdResponse,
+  TopicsGroupedByProjectIdResponse,
 } from "@/model/be/jinear-core";
 import { api } from "./api";
 
-interface ISearchTeamTopics {
-  teamId: string;
+interface ISearchProjectTopics {
+  projectId: string;
   nameOrTag: string;
 }
 
 export const topicListingApi = api.injectEndpoints({
   endpoints: (build) => ({
-    retrieveTeamTopics: build.query<TopicListingResponse, string>({
-      query: (teamId: string) => `v1/topic/list/${teamId}`,
-      providesTags: (_result, _err, teamId) => [
+    retrieveProjectTopics: build.query<TopicListingResponse, string>({
+      query: (projectId: string) => `v1/topic/list/${projectId}`,
+      providesTags: (_result, _err, projectId) => [
         {
-          type: "v1/topic/list/{teamId}",
-          id: teamId,
+          type: "v1/topic/list/{projectId}",
+          id: projectId,
         },
       ],
     }),
     //
-    retrieveExactTeamTopics: build.query<TopicSearchResponse, { teamId: string; body: RetrieveTopicListRequest }>({
-      query: (req: { teamId: string; body: RetrieveTopicListRequest }) => ({
-        url: `v1/topic/list/${req.teamId}/retrieve-exact`,
+    retrieveExactProjectTopics: build.query<TopicSearchResponse, { projectId: string; body: RetrieveTopicListRequest }>({
+      query: (req: { projectId: string; body: RetrieveTopicListRequest }) => ({
+        url: `v1/topic/list/${req.projectId}/retrieve-exact`,
         method: "POST",
         body: req.body,
       }),
       providesTags: (_result, _err, req) => [
         {
-          type: "v1/topic/list/{teamId}/retrieve-exact",
+          type: "v1/topic/list/{projectId}/retrieve-exact",
           id: `${JSON.stringify(req)}`,
         },
       ],
     }),
     //
-    searchTeamTopics: build.query<TopicSearchResponse, ISearchTeamTopics>({
-      query: ({ teamId, nameOrTag = "" }: ISearchTeamTopics) =>
-        `v1/topic/list/${teamId}/search?nameOrTag=${encodeURI(nameOrTag)}`,
+    searchProjectTopics: build.query<TopicSearchResponse, ISearchProjectTopics>({
+      query: ({ projectId, nameOrTag = "" }: ISearchProjectTopics) =>
+        `v1/topic/list/${projectId}/search?nameOrTag=${encodeURI(nameOrTag)}`,
       providesTags: (_result, _err, req) => [
         {
-          type: "v1/topic/list/{teamId}/search",
-          id: `${req.teamId}-${req.nameOrTag}`,
+          type: "v1/topic/list/{projectId}/search",
+          id: `${req.projectId}-${req.nameOrTag}`,
         },
       ],
     }),
     //
-    retrieveTopicsOfAccountActiveTeamsGroupedByTeamId: build.query<TopicsGroupedByTeamIdResponse, string>({
-      query: (workspaceId: string) => `v1/topic/list/team-memberships/${workspaceId}`,
+    retrieveTopicsOfAccountActiveProjectsGroupedByProjectId: build.query<TopicsGroupedByProjectIdResponse, string>({
+      query: (workspaceId: string) => `v1/topic/list/project-memberships/${workspaceId}`,
       providesTags: (_result, _err, workspaceId) => [
         {
-          type: "v1/topic/list/team-memberships/{workspaceId}",
+          type: "v1/topic/list/project-memberships/{workspaceId}",
           id: workspaceId,
         },
       ],
@@ -61,17 +61,17 @@ export const topicListingApi = api.injectEndpoints({
 });
 
 export const {
-  useRetrieveTeamTopicsQuery,
-  useRetrieveExactTeamTopicsQuery,
-  useSearchTeamTopicsQuery,
-  useRetrieveTopicsOfAccountActiveTeamsGroupedByTeamIdQuery,
+  useRetrieveProjectTopicsQuery,
+  useRetrieveExactProjectTopicsQuery,
+  useSearchProjectTopicsQuery,
+  useRetrieveTopicsOfAccountActiveProjectsGroupedByProjectIdQuery,
 } = topicListingApi;
 
 export const {
   endpoints: {
-    retrieveTeamTopics,
-    retrieveExactTeamTopics,
-    searchTeamTopics,
-    retrieveTopicsOfAccountActiveTeamsGroupedByTeamId,
+    retrieveProjectTopics,
+    retrieveExactProjectTopics,
+    searchProjectTopics,
+    retrieveTopicsOfAccountActiveProjectsGroupedByProjectId,
   },
 } = topicListingApi;

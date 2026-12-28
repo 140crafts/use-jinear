@@ -27,7 +27,7 @@ class AdminAccountControllerIT extends BaseIT {
     private static final String ACCOUNT_PASSWORD_URL = "/v1/admin/account/{accountId}/password";
     private static final String ACCOUNT_EMAIL_URL = "/v1/admin/account/{accountId}/email";
     private static final String ACCOUNT_WORKSPACES_URL = "/v1/admin/account/{accountId}/workspaces";
-    private static final String ACCOUNT_TEAMS_URL = "/v1/admin/account/{accountId}/teams";
+    private static final String ACCOUNT_PROJECTS_URL = "/v1/admin/account/{accountId}/projects";
     private static final String ADMIN_ACCOUNT_ID = "it-account-admin";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
@@ -393,9 +393,9 @@ class AdminAccountControllerIT extends BaseIT {
     }
 
     @Test
-    void should_list_team_memberships_of_an_account_for_admin() {
+    void should_list_project_memberships_of_an_account_for_admin() {
         EntityExchangeResult<JsonNode> result = restTestClient.get()
-                .uri(ACCOUNT_TEAMS_URL, MEMBER_ACCOUNT_ID)
+                .uri(ACCOUNT_PROJECTS_URL, MEMBER_ACCOUNT_ID)
                 .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(JsonNode.class)
@@ -404,14 +404,14 @@ class AdminAccountControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         JsonNode memberships = result.getResponseBody().path("data");
         assertThat(memberships.size()).isEqualTo(1);
-        assertThat(memberships.get(0).path("teamId").asString()).isEqualTo("it-team");
+        assertThat(memberships.get(0).path("projectId").asString()).isEqualTo("it-project");
         assertThat(memberships.get(0).path("accountId").asString()).isEqualTo(MEMBER_ACCOUNT_ID);
     }
 
     @Test
-    void should_refuse_team_memberships_when_account_does_not_exist() {
+    void should_refuse_project_memberships_when_account_does_not_exist() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(ACCOUNT_TEAMS_URL, UNKNOWN_ACCOUNT_ID)
+                .uri(ACCOUNT_PROJECTS_URL, UNKNOWN_ACCOUNT_ID)
                 .headers(headers -> headers.addAll(buildAdminHeaders(ADMIN_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -422,9 +422,9 @@ class AdminAccountControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_memberships_for_non_admin() {
+    void should_refuse_project_memberships_for_non_admin() {
         EntityExchangeResult<Void> result = restTestClient.get()
-                .uri(ACCOUNT_TEAMS_URL, MEMBER_ACCOUNT_ID)
+                .uri(ACCOUNT_PROJECTS_URL, MEMBER_ACCOUNT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(Void.class)
@@ -434,9 +434,9 @@ class AdminAccountControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_memberships_without_session() {
+    void should_refuse_project_memberships_without_session() {
         EntityExchangeResult<Void> result = restTestClient.get()
-                .uri(ACCOUNT_TEAMS_URL, MEMBER_ACCOUNT_ID)
+                .uri(ACCOUNT_PROJECTS_URL, MEMBER_ACCOUNT_ID)
                 .headers(headers -> headers.addAll(buildGuestHeaders()))
                 .exchange()
                 .expectBody(Void.class)

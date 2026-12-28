@@ -48,8 +48,6 @@ public class SecurityConfiguration {
             "/v1/oauth/google/callback/login",
             "/v1/oauth/google/callback/attach-account",
             "/v1/calendar/event/exports/{shareableKey}",
-            "/v1/project/public-feed/**",
-            "/v1/project/post/comment/list/project/{projectId}/post/{postId}",
             "/v1/captcha/generate",
             "/v1/material/media/{materialId}",
             "/v1/instance-flag/list",
@@ -75,7 +73,6 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(SWAGGER_ENDPOINTS).denyAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers("/v1/domain/validate").hasRole("DOMAINSERVER")
                         .requestMatchers("/v1/robots/**").hasRole("ROBOT")
                         .requestMatchers("/v1/internal/**").hasRole("INTERNAL")
                         .requestMatchers("/v1/admin/**").hasRole("ADMIN")

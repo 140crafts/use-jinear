@@ -1,0 +1,16 @@
+.container {
+    display: flex;
+}
+
+.pickerButton {
+    padding-right: 0.25rem;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.removeButton {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}

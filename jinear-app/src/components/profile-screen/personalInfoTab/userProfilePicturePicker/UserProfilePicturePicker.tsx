@@ -1,11 +1,14 @@
 import Button, { ButtonVariants } from "@/components/button";
+import {PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS} from "@/util/constants";
 import Logger from "@/util/logger";
 import React, { type ChangeEvent, useEffect, useRef } from "react";
 import { FaPen } from "react-icons/fa";
 import { IoCamera } from "react-icons/io5";
+import cn from "classnames";
 import styles from "./UserProfilePicturePicker.module.css";
 
 interface UserProfilePicturePickerProps {
+  isUploading: boolean;
   currentPhotoPath?: string;
   selectedFile: File | undefined;
   setSelectedFile: React.Dispatch<React.SetStateAction<File | undefined>>;
@@ -16,6 +19,7 @@ interface UserProfilePicturePickerProps {
 const logger = Logger("UserProfilePicturePicker");
 
 const UserProfilePicturePicker: React.FC<UserProfilePicturePickerProps> = ({
+  isUploading,
   currentPhotoPath,
   selectedFile,
   setSelectedFile,
@@ -35,6 +39,9 @@ const UserProfilePicturePicker: React.FC<UserProfilePicturePickerProps> = ({
   }, [selectedFile]);
 
   const pickPhoto = () => {
+    if (isUploading) {
+      return;
+    }
     logger.log({ selectedFilePreview });
     setSelectedFile(undefined);
     if (photoPickerButtonRef.current) {
@@ -59,10 +66,16 @@ const UserProfilePicturePicker: React.FC<UserProfilePicturePickerProps> = ({
         <div className={styles.photoContainer}>
           <img
             src={selectedFilePreview ? selectedFilePreview : currentPhotoPath}
-            className={styles.profilePicture}
+            className={cn(styles.profilePicture, isUploading && styles.uploadingPicture)}
             onClick={pickPhoto}
           />
-          <Button className={styles.changeLabel} variant={ButtonVariants.filled2} onClick={pickPhoto}>
+          <Button
+            className={styles.changeLabel}
+            variant={ButtonVariants.filled2}
+            disabled={isUploading}
+            loading={isUploading}
+            onClick={pickPhoto}
+          >
             <FaPen />
           </Button>
         </div>
@@ -75,7 +88,7 @@ const UserProfilePicturePicker: React.FC<UserProfilePicturePickerProps> = ({
         ref={photoPickerButtonRef}
         id={"photo-picker"}
         type="file"
-        accept="image/*"
+        accept={PICTURE_TYPES_THAT_THE_SERVER_ACCEPTS}
         className={styles.photoInput}
         onChange={onSelectFile}
       />

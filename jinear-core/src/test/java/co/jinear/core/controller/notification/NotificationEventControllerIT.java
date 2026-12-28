@@ -22,13 +22,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NotificationEventControllerIT extends BaseIT {
 
     private static final String NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}";
-    private static final String TEAM_NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}/team/{teamId}";
+    private static final String PROJECT_NOTIFICATIONS_URL = "/v1/notification/event/{workspaceId}/project/{projectId}";
     private static final String UNREAD_COUNT_URL = "/v1/notification/event/{workspaceId}/unread-count";
     private static final String PREFETCH_URL = "/v1/workspace/prefetch";
     private static final String IS_READ_SQL = "select is_read from notification_event where notification_event_id = ?";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
-    private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
+    private static final String PROJECT_ID = "it-project";
+    private static final String OUTSIDER_PROJECT_ID = "it-project-outsider";
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
@@ -101,9 +101,9 @@ class NotificationEventControllerIT extends BaseIT {
     }
 
     @Test
-    void should_list_team_notifications_of_the_account() {
+    void should_list_project_notifications_of_the_account() {
         EntityExchangeResult<JsonNode> result = restTestClient.get()
-                .uri(TEAM_NOTIFICATIONS_URL, WORKSPACE_ID, TEAM_ID)
+                .uri(PROJECT_NOTIFICATIONS_URL, WORKSPACE_ID, PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(JsonNode.class)
@@ -115,20 +115,20 @@ class NotificationEventControllerIT extends BaseIT {
     }
 
     @Test
-    void should_mark_listed_team_notifications_as_read() {
+    void should_mark_listed_project_notifications_as_read() {
         EntityExchangeResult<JsonNode> result = restTestClient.get()
-                .uri(TEAM_NOTIFICATIONS_URL, WORKSPACE_ID, TEAM_ID)
+                .uri(PROJECT_NOTIFICATIONS_URL, WORKSPACE_ID, PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(JsonNode.class)
                 .returnResult();
         EntityExchangeResult<RetrieveUnreadNotificationEventCountResponse> countResult = retrieveUnreadCount(OWNER_ACCOUNT_ID);
-        Boolean teamNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-task-created");
-        Boolean noTeamNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-task-closed");
+        Boolean projectNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-task-created");
+        Boolean noProjectNotificationIsRead = jdbcTemplate.queryForObject(IS_READ_SQL, Boolean.class, "it-notification-task-closed");
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(teamNotificationIsRead).isTrue();
-        assertThat(noTeamNotificationIsRead).isFalse();
+        assertThat(projectNotificationIsRead).isTrue();
+        assertThat(noProjectNotificationIsRead).isFalse();
         assertThat(countResult.getResponseBody().getUnreadNotificationCount()).isEqualTo(1L);
     }
 
@@ -142,9 +142,9 @@ class NotificationEventControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_notifications_when_account_has_no_team_access() {
+    void should_refuse_project_notifications_when_account_has_no_project_access() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TEAM_NOTIFICATIONS_URL, WORKSPACE_ID, OUTSIDER_TEAM_ID)
+                .uri(PROJECT_NOTIFICATIONS_URL, WORKSPACE_ID, OUTSIDER_PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)

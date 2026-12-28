@@ -19,12 +19,12 @@ const TaskLinkButton: React.FC<TaskLinkButtonProps> = ({editor, workspace}) => {
     const dispatch = useAppDispatch();
 
     const onTaskSelect = (task: TaskDto) => {
-        const teamTag = task.team?.tag;
-        if (!teamTag) {
+        const projectTag = task.project?.tag;
+        if (!projectTag) {
             return;
         }
-        const href = buildTaskLink(workspace.username, teamTag, task.teamTagNo);
-        insertTaskLink(editor, href, `${teamTag}-${task.teamTagNo}`);
+        const href = buildTaskLink(workspace.username, projectTag, task.projectTagNo);
+        insertTaskLink(editor, href, `${projectTag}-${task.projectTagNo}`);
         dispatch(closeSearchTaskModal());
     };
 

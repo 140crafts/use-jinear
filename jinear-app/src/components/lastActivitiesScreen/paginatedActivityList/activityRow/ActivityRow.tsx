@@ -28,7 +28,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({index = 0, sameGroup, ignoreGr
 
     const openTaskOverviewModal = () => {
         const workspaceName = activity.relatedTask?.workspace?.username;
-        const taskTag = `${activity.relatedTask?.team?.tag}-${activity.relatedTask?.teamTagNo}`;
+        const taskTag = `${activity.relatedTask?.project?.tag}-${activity.relatedTask?.projectTagNo}`;
         dispatch(popTaskOverviewModal({
             taskTag,
             workspaceName,

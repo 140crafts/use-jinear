@@ -23,7 +23,7 @@ class TaskBoardActivityServiceTest extends BaseTest {
     private static final String PERFORMED_BY = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_BOARD_ID = "board-1";
     private static final ZonedDateTime OLD_DUE_DATE = ZonedDateTime.parse("2026-12-08T09:30:00+03:00");
     private static final ZonedDateTime NEW_DUE_DATE = ZonedDateTime.parse("2026-12-11T18:00:00Z");
@@ -172,7 +172,7 @@ class TaskBoardActivityServiceTest extends BaseTest {
     private void assertTaskBoardActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, WorkspaceActivityType type, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getType()).isEqualTo(type);
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceActivityCreateVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceActivityCreateVo.getBoardId()).isEqualTo(TASK_BOARD_ID);
         assertThat(workspaceActivityCreateVo.getRelatedObjectId()).isEqualTo(TASK_BOARD_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
@@ -186,7 +186,7 @@ class TaskBoardActivityServiceTest extends BaseTest {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         taskBoardDto.setTaskBoardId(TASK_BOARD_ID);
         taskBoardDto.setWorkspaceId(WORKSPACE_ID);
-        taskBoardDto.setTeamId(TEAM_ID);
+        taskBoardDto.setProjectId(PROJECT_ID);
         return taskBoardDto;
     }
 }

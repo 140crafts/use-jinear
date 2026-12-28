@@ -8,8 +8,8 @@ import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.notification.NotificationTargetOperationService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.service.reminder.ReminderOperationService;
-import co.jinear.core.service.team.member.TeamMemberService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class AccountUpdateService {
     private final NotificationTargetOperationService notificationTargetOperationService;
     private final PassiveService passiveService;
     private final WorkspaceMemberService workspaceMemberService;
-    private final TeamMemberService teamMemberService;
+    private final ProjectMemberService projectMemberService;
     private final ReminderOperationService reminderOperationService;
 
     @Transactional
@@ -61,7 +61,7 @@ public class AccountUpdateService {
         updateAccountGhostAndSetEmailAsEmpty(accountId);
         removeAccountProfilePictureIfPresent(accountId);
         updateAllNotificationTargetsAsPassive(accountId, passiveId);
-        removeAccountFromAllWorkspacesAndTeams(accountId, passiveId);
+        removeAccountFromAllWorkspacesAndProjects(accountId, passiveId);
         updateAllRemindersAsPassive(accountId, passiveId);
     }
 
@@ -70,10 +70,10 @@ public class AccountUpdateService {
         reminderOperationService.passivizeReminderAndAllActiveJobsRelatedWithOwner(accountId, passiveId);
     }
 
-    private void removeAccountFromAllWorkspacesAndTeams(String accountId, String passiveId) {
-        log.info("Remove account from all workspaces and teams has started.");
+    private void removeAccountFromAllWorkspacesAndProjects(String accountId, String passiveId) {
+        log.info("Remove account from all workspaces and projects has started.");
         workspaceMemberService.removeAllMembershipsOfAnAccount(accountId, passiveId);
-        teamMemberService.removeAllTeamMembershipsOfAnAccount(accountId, passiveId);
+        projectMemberService.removeAllProjectMembershipsOfAnAccount(accountId, passiveId);
     }
 
     private void updateAllNotificationTargetsAsPassive(String accountId, String passiveId) {

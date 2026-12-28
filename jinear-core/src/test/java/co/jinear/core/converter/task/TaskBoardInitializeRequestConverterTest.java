@@ -25,7 +25,7 @@ class TaskBoardInitializeRequestConverterTest extends BaseTest {
         ZonedDateTime dueDate = ZonedDateTime.parse("2026-05-01T10:00:00Z");
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId("workspace-1");
-        request.setTeamId("team-1");
+        request.setProjectId("project-1");
         request.setTitle("Sprint");
         request.setDueDate(dueDate);
         request.setColor("1C7ED6");
@@ -33,7 +33,7 @@ class TaskBoardInitializeRequestConverterTest extends BaseTest {
         InitializeTaskBoardVo result = converter.convert(request, "owner-1", "session-1");
 
         assertThat(result.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(result.getTeamId()).isEqualTo("team-1");
+        assertThat(result.getProjectId()).isEqualTo("project-1");
         assertThat(result.getTitle()).isEqualTo("Sprint");
         assertThat(result.getDueDate()).isEqualTo(dueDate);
         assertThat(result.getColor()).isEqualTo("1C7ED6");

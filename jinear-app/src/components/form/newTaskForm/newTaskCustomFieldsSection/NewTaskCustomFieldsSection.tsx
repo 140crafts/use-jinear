@@ -4,18 +4,18 @@ import NewTaskCustomFieldPillOfType from "./newTaskCustomFieldPillOfType/NewTask
 import type {NewTaskCustomFieldValues} from "./useNewTaskCustomFieldValues";
 
 interface NewTaskCustomFieldsSectionProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     newTaskCustomFieldValues: NewTaskCustomFieldValues;
 }
 
-const NewTaskCustomFieldsSection: React.FC<NewTaskCustomFieldsSectionProps> = ({teamIdOfTask, newTaskCustomFieldValues}) => {
-    const {fieldsOfTeam, editedValuesByTaskCustomFieldId, changeEditedValueOfField} = newTaskCustomFieldValues;
+const NewTaskCustomFieldsSection: React.FC<NewTaskCustomFieldsSectionProps> = ({projectIdOfTask, newTaskCustomFieldValues}) => {
+    const {fieldsOfProject, editedValuesByTaskCustomFieldId, changeEditedValueOfField} = newTaskCustomFieldValues;
     const requiredFieldsFirst = [
-        ...fieldsOfTeam.filter((taskCustomField) => taskCustomField.required),
-        ...fieldsOfTeam.filter((taskCustomField) => !taskCustomField.required)
+        ...fieldsOfProject.filter((taskCustomField) => taskCustomField.required),
+        ...fieldsOfProject.filter((taskCustomField) => !taskCustomField.required)
     ];
 
-    if (fieldsOfTeam.length == 0) {
+    if (fieldsOfProject.length == 0) {
         return null;
     }
 
@@ -24,7 +24,7 @@ const NewTaskCustomFieldsSection: React.FC<NewTaskCustomFieldsSectionProps> = ({
             {requiredFieldsFirst.map((taskCustomField) => (
                 <NewTaskCustomFieldPillOfType
                     key={taskCustomField.taskCustomFieldId}
-                    teamIdOfTask={teamIdOfTask}
+                    projectIdOfTask={projectIdOfTask}
                     taskCustomField={taskCustomField}
                     editedValue={editedValuesByTaskCustomFieldId[taskCustomField.taskCustomFieldId]}
                     onEditedValueChange={(nextEditedValue) => changeEditedValueOfField(taskCustomField.taskCustomFieldId, nextEditedValue)}

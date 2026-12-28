@@ -16,8 +16,8 @@ public class McpBoardView implements McpToolPayload {
     @McpField("Workspace this board belongs to.")
     private String workspaceId;
 
-    @McpField("Team this board belongs to.")
-    private String teamId;
+    @McpField("Project this board belongs to.")
+    private String projectId;
 
     @McpField("Board name.")
     private String title;

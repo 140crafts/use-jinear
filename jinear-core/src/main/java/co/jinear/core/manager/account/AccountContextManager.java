@@ -1,23 +1,23 @@
 package co.jinear.core.manager.account;
 
 import co.jinear.core.model.dto.account.AccountContextDto;
-import co.jinear.core.model.dto.account.AccountContextTeamDto;
+import co.jinear.core.model.dto.account.AccountContextProjectDto;
 import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
 import co.jinear.core.model.dto.account.AccountDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
-import co.jinear.core.model.enumtype.team.TeamStateType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
@@ -45,7 +45,7 @@ public class AccountContextManager {
     private final AccountRetrieveService accountRetrieveService;
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
     private final WorkspaceMemberListingService workspaceMemberListingService;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final TopicRetrieveService topicRetrieveService;
     private final TaskCustomFieldRetrieveService taskCustomFieldRetrieveService;
 
@@ -56,22 +56,22 @@ public class AccountContextManager {
         }
         log.info("Retrieve account context has started. accountId: {}, workspaceId: {}, includeMembers: {}", currentAccountId, workspaceId, includeMembers);
         List<DetailedWorkspaceMemberDto> workspaceMemberships = workspaceMemberListingService.retrieveAccountsWorkspaceMemberships(currentAccountId);
-        List<TeamMemberDto> allTeamMemberships = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(currentAccountId);
-        List<TeamMemberDto> teamMemberships = activeTeamMemberships(allTeamMemberships);
+        List<ProjectMemberDto> allProjectMemberships = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccountId);
+        List<ProjectMemberDto> projectMemberships = activeProjectMemberships(allProjectMemberships);
 
         AccountContextDto accountContextDto = new AccountContextDto();
         populateAccount(accountContextDto, currentAccountId);
-        populateDefaults(accountContextDto, currentAccountId, workspaceMemberships, teamMemberships);
-        populateWorkspaces(accountContextDto, workspaceMemberships, teamMemberships, workspaceId, includeMembers);
+        populateDefaults(accountContextDto, currentAccountId, workspaceMemberships, projectMemberships);
+        populateWorkspaces(accountContextDto, workspaceMemberships, projectMemberships, workspaceId, includeMembers);
         log.info("Retrieve account context has finished. workspaceCount: {}", accountContextDto.getWorkspaces().size());
         return accountContextDto;
     }
 
-    private List<TeamMemberDto> activeTeamMemberships(List<TeamMemberDto> teamMemberships) {
-        List<TeamMemberDto> active = new ArrayList<>();
-        for (TeamMemberDto teamMembership : teamMemberships) {
-            if (TeamStateType.ACTIVE.equals(teamMembership.getTeam().getTeamState())) {
-                active.add(teamMembership);
+    private List<ProjectMemberDto> activeProjectMemberships(List<ProjectMemberDto> projectMemberships) {
+        List<ProjectMemberDto> active = new ArrayList<>();
+        for (ProjectMemberDto projectMembership : projectMemberships) {
+            if (ProjectStateType.ACTIVE.equals(projectMembership.getProject().getProjectState())) {
+                active.add(projectMembership);
             }
         }
         return active;
@@ -91,18 +91,18 @@ public class AccountContextManager {
 
     private void populateDefaults(AccountContextDto accountContextDto, String accountId,
                                   List<DetailedWorkspaceMemberDto> workspaceMemberships,
-                                  List<TeamMemberDto> teamMemberships) {
+                                  List<ProjectMemberDto> projectMemberships) {
         Optional<WorkspaceDisplayPreferenceDto> preference = workspaceDisplayPreferenceService.retrieveAccountPreferredWorkspaceOptional(accountId);
         if (preference.isEmpty()) {
             return;
         }
         String preferredWorkspaceId = preference.get().getPreferredWorkspaceId();
-        String preferredTeamId = preference.get().getPreferredTeamId();
+        String preferredProjectId = preference.get().getPreferredProjectId();
         if (isWorkspaceMember(workspaceMemberships, preferredWorkspaceId)) {
             accountContextDto.setPreferredWorkspaceId(preferredWorkspaceId);
         }
-        if (isTeamMemberWithinWorkspace(teamMemberships, preferredTeamId, accountContextDto.getPreferredWorkspaceId())) {
-            accountContextDto.setPreferredTeamId(preferredTeamId);
+        if (isProjectMemberWithinWorkspace(projectMemberships, preferredProjectId, accountContextDto.getPreferredWorkspaceId())) {
+            accountContextDto.setPreferredProjectId(preferredProjectId);
         }
     }
 
@@ -115,9 +115,9 @@ public class AccountContextManager {
         return false;
     }
 
-    private boolean isTeamMemberWithinWorkspace(List<TeamMemberDto> teamMemberships, String teamId, String workspaceId) {
-        for (TeamMemberDto teamMembership : teamMemberships) {
-            if (teamMembership.getTeamId().equals(teamId) && teamMembership.getWorkspaceId().equals(workspaceId)) {
+    private boolean isProjectMemberWithinWorkspace(List<ProjectMemberDto> projectMemberships, String projectId, String workspaceId) {
+        for (ProjectMemberDto projectMembership : projectMemberships) {
+            if (projectMembership.getProjectId().equals(projectId) && projectMembership.getWorkspaceId().equals(workspaceId)) {
                 return true;
             }
         }
@@ -126,7 +126,7 @@ public class AccountContextManager {
 
     private void populateWorkspaces(AccountContextDto accountContextDto,
                                     List<DetailedWorkspaceMemberDto> workspaceMemberships,
-                                    List<TeamMemberDto> teamMemberships,
+                                    List<ProjectMemberDto> projectMemberships,
                                     String workspaceId, boolean includeMembers) {
         List<AccountContextWorkspaceDto> workspaces = new ArrayList<>();
         for (DetailedWorkspaceMemberDto membership : workspaceMemberships) {
@@ -135,7 +135,7 @@ public class AccountContextManager {
             }
             AccountContextWorkspaceDto accountContextWorkspaceDto = new AccountContextWorkspaceDto();
             populateWorkspace(accountContextWorkspaceDto, membership, includeMembers);
-            populateTeams(accountContextWorkspaceDto, teamMemberships);
+            populateProjects(accountContextWorkspaceDto, projectMemberships);
             workspaces.add(accountContextWorkspaceDto);
         }
         accountContextDto.setWorkspaces(workspaces);
@@ -151,46 +151,46 @@ public class AccountContextManager {
         }
     }
 
-    private void populateTeams(AccountContextWorkspaceDto accountContextWorkspaceDto, List<TeamMemberDto> teamMemberships) {
+    private void populateProjects(AccountContextWorkspaceDto accountContextWorkspaceDto, List<ProjectMemberDto> projectMemberships) {
         String workspaceId = accountContextWorkspaceDto.getMembership().getWorkspaceId();
-        List<AccountContextTeamDto> teams = new ArrayList<>();
-        for (TeamMemberDto teamMembership : teamMemberships) {
-            if (!teamMembership.getWorkspaceId().equals(workspaceId)) {
+        List<AccountContextProjectDto> projects = new ArrayList<>();
+        for (ProjectMemberDto projectMembership : projectMemberships) {
+            if (!projectMembership.getWorkspaceId().equals(workspaceId)) {
                 continue;
             }
-            AccountContextTeamDto accountContextTeamDto = new AccountContextTeamDto();
-            populateTeam(accountContextTeamDto, teamMembership);
-            teams.add(accountContextTeamDto);
+            AccountContextProjectDto accountContextProjectDto = new AccountContextProjectDto();
+            populateProject(accountContextProjectDto, projectMembership);
+            projects.add(accountContextProjectDto);
         }
-        accountContextWorkspaceDto.setTeams(teams);
+        accountContextWorkspaceDto.setProjects(projects);
     }
 
-    private void populateTeam(AccountContextTeamDto accountContextTeamDto, TeamMemberDto teamMembership) {
-        TeamDto team = teamMembership.getTeam();
-        List<TeamWorkflowStatusDto> workflowStatuses = workflowStatusesInBoardOrder(team.getWorkflowStatuses());
-        List<TopicDto> topics = topicRetrieveService.retrieveAllTeamTopics(team.getTeamId());
-        List<TaskCustomFieldDto> workspaceAndTeamCustomFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(team.getWorkspaceId(), team.getTeamId());
-        accountContextTeamDto.setMembership(teamMembership);
-        accountContextTeamDto.setWorkflowStatuses(workflowStatuses);
-        accountContextTeamDto.setTopics(topics);
-        accountContextTeamDto.setWorkspaceAndTeamCustomFieldsCombined(workspaceAndTeamCustomFieldsCombined);
+    private void populateProject(AccountContextProjectDto accountContextProjectDto, ProjectMemberDto projectMembership) {
+        ProjectDto project = projectMembership.getProject();
+        List<ProjectWorkflowStatusDto> workflowStatuses = workflowStatusesInBoardOrder(project.getWorkflowStatuses());
+        List<TopicDto> topics = topicRetrieveService.retrieveAllProjectTopics(project.getProjectId());
+        List<TaskCustomFieldDto> workspaceAndProjectCustomFieldsCombined = taskCustomFieldRetrieveService.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(project.getWorkspaceId(), project.getProjectId());
+        accountContextProjectDto.setMembership(projectMembership);
+        accountContextProjectDto.setWorkflowStatuses(workflowStatuses);
+        accountContextProjectDto.setTopics(topics);
+        accountContextProjectDto.setWorkspaceAndProjectCustomFieldsCombined(workspaceAndProjectCustomFieldsCombined);
     }
 
-    private List<TeamWorkflowStatusDto> workflowStatusesInBoardOrder(Set<TeamWorkflowStatusDto> workflowStatuses) {
-        List<TeamWorkflowStatusDto> ordered = new ArrayList<>();
+    private List<ProjectWorkflowStatusDto> workflowStatusesInBoardOrder(Set<ProjectWorkflowStatusDto> workflowStatuses) {
+        List<ProjectWorkflowStatusDto> ordered = new ArrayList<>();
         if (Objects.isNull(workflowStatuses)) {
             return ordered;
         }
-        for (TeamWorkflowStateGroup workflowStateGroup : TeamWorkflowStateGroup.values()) {
-            List<TeamWorkflowStatusDto> groupStatuses = statusesOfGroupByOrder(workflowStatuses, workflowStateGroup);
+        for (ProjectWorkflowStateGroup workflowStateGroup : ProjectWorkflowStateGroup.values()) {
+            List<ProjectWorkflowStatusDto> groupStatuses = statusesOfGroupByOrder(workflowStatuses, workflowStateGroup);
             ordered.addAll(groupStatuses);
         }
         return ordered;
     }
 
-    private List<TeamWorkflowStatusDto> statusesOfGroupByOrder(Set<TeamWorkflowStatusDto> workflowStatuses, TeamWorkflowStateGroup workflowStateGroup) {
-        List<TeamWorkflowStatusDto> groupStatuses = new ArrayList<>();
-        for (TeamWorkflowStatusDto workflowStatus : workflowStatuses) {
+    private List<ProjectWorkflowStatusDto> statusesOfGroupByOrder(Set<ProjectWorkflowStatusDto> workflowStatuses, ProjectWorkflowStateGroup workflowStateGroup) {
+        List<ProjectWorkflowStatusDto> groupStatuses = new ArrayList<>();
+        for (ProjectWorkflowStatusDto workflowStatus : workflowStatuses) {
             if (workflowStateGroup.equals(workflowStatus.getWorkflowStateGroup())) {
                 insertByOrder(groupStatuses, workflowStatus);
             }
@@ -198,7 +198,7 @@ public class AccountContextManager {
         return groupStatuses;
     }
 
-    private void insertByOrder(List<TeamWorkflowStatusDto> groupStatuses, TeamWorkflowStatusDto workflowStatus) {
+    private void insertByOrder(List<ProjectWorkflowStatusDto> groupStatuses, ProjectWorkflowStatusDto workflowStatus) {
         int index = 0;
         while (index < groupStatuses.size() && orderOf(groupStatuses.get(index)) <= orderOf(workflowStatus)) {
             index++;
@@ -206,7 +206,7 @@ public class AccountContextManager {
         groupStatuses.add(index, workflowStatus);
     }
 
-    private int orderOf(TeamWorkflowStatusDto workflowStatus) {
+    private int orderOf(ProjectWorkflowStatusDto workflowStatus) {
         return Objects.isNull(workflowStatus.getOrder()) ? Integer.MAX_VALUE : workflowStatus.getOrder();
     }
 }

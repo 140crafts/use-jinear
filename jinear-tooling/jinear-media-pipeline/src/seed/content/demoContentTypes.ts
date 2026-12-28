@@ -1,18 +1,18 @@
-import type {NotebookVisibilityType, TaskCustomFieldType, TeamWorkflowStateGroup} from "@jinear-core/types";
+import type {NotebookVisibilityType, TaskCustomFieldType, ProjectWorkflowStateGroup} from "@jinear-core/types";
 import type {PersonRole} from "../scenario";
 import type {DemoDay} from "./demoDays";
 
-export type DemoTeam = "company" | "product" | "marketing";
+export type DemoProject = "company" | "product" | "marketing";
 
 export interface DemoWorkflowStatus {
-    team: DemoTeam;
+    project: DemoProject;
     name: string;
-    group: TeamWorkflowStateGroup;
+    group: ProjectWorkflowStateGroup;
 }
 
 export interface DemoTopic {
     key: string;
-    team: DemoTeam;
+    project: DemoProject;
     createdBy: PersonRole;
     name: string;
     tag: string;
@@ -21,7 +21,7 @@ export interface DemoTopic {
 
 export interface DemoBoard {
     key: string;
-    team: DemoTeam;
+    project: DemoProject;
     createdBy: PersonRole;
     title: string;
     due: DemoDay;
@@ -36,7 +36,7 @@ export interface DemoCustomFieldOption {
 
 export interface DemoCustomField {
     key: string;
-    team?: DemoTeam;
+    project?: DemoProject;
     createdBy: PersonRole;
     name: string;
     description: string;
@@ -66,7 +66,7 @@ export interface DemoComment {
 
 export interface DemoTask {
     key: string;
-    team: DemoTeam;
+    project: DemoProject;
     createdBy: PersonRole;
     title: string;
     status: string;

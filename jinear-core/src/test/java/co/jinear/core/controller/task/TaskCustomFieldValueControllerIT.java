@@ -32,18 +32,18 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
     private static final String WORKSPACE_NUMBER_FIELD_ID = "it-cf-ws-number";
     private static final String WORKSPACE_DATE_FIELD_ID = "it-cf-ws-date";
     private static final String DELETED_FIELD_ID = "it-cf-ws-deleted";
-    private static final String TEAM_SELECT_FIELD_ID = "it-cf-team-select";
-    private static final String TEAM_MEMBER_FIELD_ID = "it-cf-team-member";
-    private static final String TEAM_CHECKBOX_FIELD_ID = "it-cf-team-checkbox";
-    private static final String TEAM_TAGS_FIELD_ID = "it-cf-team-tags";
-    private static final String OTHER_TEAM_FIELD_ID = "it-cf-design-text";
+    private static final String PROJECT_SELECT_FIELD_ID = "it-cf-project-select";
+    private static final String PROJECT_MEMBER_FIELD_ID = "it-cf-project-member";
+    private static final String PROJECT_CHECKBOX_FIELD_ID = "it-cf-project-checkbox";
+    private static final String PROJECT_TAGS_FIELD_ID = "it-cf-project-tags";
+    private static final String OTHER_PROJECT_FIELD_ID = "it-cf-design-text";
     private static final String OTHER_WORKSPACE_FIELD_ID = "it-cf-outsider-text";
     private static final String HIGH_OPTION_ID = "it-cf-option-high";
     private static final String LOW_OPTION_ID = "it-cf-option-low";
     private static final String DELETED_OPTION_ID = "it-cf-option-old";
     private static final String BACKEND_OPTION_ID = "it-cf-option-backend";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
-    private static final String NOT_AVAILABLE_IN_TASK_TEAM_ERROR_CODE = "21005";
+    private static final String NOT_AVAILABLE_IN_TASK_PROJECT_ERROR_CODE = "21005";
     private static final String REQUIRED_CANNOT_CLEAR_ERROR_CODE = "21203";
     private static final String VALUE_MISSING_ERROR_CODE = "21204";
     private static final String VALUE_NOT_FOR_TYPE_ERROR_CODE = "21205";
@@ -53,7 +53,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
     private static final String SINGLE_VALUE_ONLY_ERROR_CODE = "21209";
     private static final String DUPLICATE_ID_ERROR_CODE = "21210";
     private static final String OPTION_NOT_ACTIVE_IN_FIELD_ERROR_CODE = "21211";
-    private static final String NOT_TEAM_MEMBER_ERROR_CODE = "21212";
+    private static final String NOT_PROJECT_MEMBER_ERROR_CODE = "21212";
 
     @Test
     void should_set_trimmed_text_value_and_return_it_on_task() {
@@ -87,7 +87,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         assertThat(persistedTaskDto.getCustomFieldsWithValues())
                 .extracting(TaskCustomFieldWithValuesDto::getTaskCustomField)
                 .extracting(TaskCustomFieldDto::getTaskCustomFieldId)
-                .containsExactly(WORKSPACE_TEXT_FIELD_ID, WORKSPACE_DATE_FIELD_ID, TEAM_SELECT_FIELD_ID);
+                .containsExactly(WORKSPACE_TEXT_FIELD_ID, WORKSPACE_DATE_FIELD_ID, PROJECT_SELECT_FIELD_ID);
     }
 
     @Test
@@ -138,11 +138,11 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         List<String> optionIds = List.of(HIGH_OPTION_ID);
         request.setOptionIds(optionIds);
 
-        EntityExchangeResult<TaskResponse> result = putValue(TEAM_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<TaskResponse> result = putValue(PROJECT_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskDto persistedTaskDto = retrieveTask();
-        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, PROJECT_SELECT_FIELD_ID);
         assertThat(persistedValues)
                 .extracting(TaskCustomFieldValueDto::getOptionId)
                 .containsExactly(HIGH_OPTION_ID);
@@ -155,12 +155,12 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         List<String> optionIds = List.of(HIGH_OPTION_ID, LOW_OPTION_ID);
         request.setOptionIds(optionIds);
 
-        EntityExchangeResult<BaseResponse> result = putValueExpectingError(TEAM_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> result = putValueExpectingError(PROJECT_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(SINGLE_VALUE_ONLY_ERROR_CODE);
         TaskDto persistedTaskDto = retrieveTask();
-        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, PROJECT_SELECT_FIELD_ID);
         assertThat(persistedValues)
                 .extracting(TaskCustomFieldValueDto::getOptionId)
                 .containsExactly(LOW_OPTION_ID);
@@ -172,7 +172,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         List<String> optionIds = List.of(DELETED_OPTION_ID);
         request.setOptionIds(optionIds);
 
-        EntityExchangeResult<BaseResponse> result = putValueExpectingError(TEAM_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> result = putValueExpectingError(PROJECT_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(OPTION_NOT_ACTIVE_IN_FIELD_ERROR_CODE);
@@ -184,7 +184,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         List<String> optionIds = List.of(BACKEND_OPTION_ID);
         request.setOptionIds(optionIds);
 
-        EntityExchangeResult<BaseResponse> result = putValueExpectingError(TEAM_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> result = putValueExpectingError(PROJECT_SELECT_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(OPTION_NOT_ACTIVE_IN_FIELD_ERROR_CODE);
@@ -196,38 +196,38 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         List<String> optionIds = List.of(BACKEND_OPTION_ID, BACKEND_OPTION_ID);
         request.setOptionIds(optionIds);
 
-        EntityExchangeResult<BaseResponse> result = putValueExpectingError(TEAM_TAGS_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> result = putValueExpectingError(PROJECT_TAGS_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(DUPLICATE_ID_ERROR_CODE);
     }
 
     @Test
-    void should_set_team_members_as_member_values_ordered_by_username() {
+    void should_set_project_members_as_member_values_ordered_by_username() {
         TaskCustomFieldValueRequest request = new TaskCustomFieldValueRequest();
         List<String> accountIds = List.of(OWNER_ACCOUNT_ID, MEMBER_ACCOUNT_ID);
         request.setAccountIds(accountIds);
 
-        EntityExchangeResult<TaskResponse> result = putValue(TEAM_MEMBER_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<TaskResponse> result = putValue(PROJECT_MEMBER_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskDto persistedTaskDto = retrieveTask();
-        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, TEAM_MEMBER_FIELD_ID);
+        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, PROJECT_MEMBER_FIELD_ID);
         assertThat(persistedValues)
                 .extracting(TaskCustomFieldValueDto::getAccountId)
                 .containsExactly(MEMBER_ACCOUNT_ID, OWNER_ACCOUNT_ID);
     }
 
     @Test
-    void should_refuse_member_value_when_account_is_not_in_task_team() {
+    void should_refuse_member_value_when_account_is_not_in_task_project() {
         TaskCustomFieldValueRequest request = new TaskCustomFieldValueRequest();
         List<String> accountIds = List.of(OUTSIDER_ACCOUNT_ID);
         request.setAccountIds(accountIds);
 
-        EntityExchangeResult<BaseResponse> result = putValueExpectingError(TEAM_MEMBER_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> result = putValueExpectingError(PROJECT_MEMBER_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_TEAM_MEMBER_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_PROJECT_MEMBER_ERROR_CODE);
     }
 
     @Test
@@ -235,11 +235,11 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         TaskCustomFieldValueRequest request = new TaskCustomFieldValueRequest();
         request.setBooleanValue(false);
 
-        EntityExchangeResult<TaskResponse> result = putValue(TEAM_CHECKBOX_FIELD_ID, request, MEMBER_ACCOUNT_ID);
+        EntityExchangeResult<TaskResponse> result = putValue(PROJECT_CHECKBOX_FIELD_ID, request, MEMBER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskDto persistedTaskDto = retrieveTask();
-        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, TEAM_CHECKBOX_FIELD_ID);
+        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, PROJECT_CHECKBOX_FIELD_ID);
         assertThat(persistedValues)
                 .extracting(TaskCustomFieldValueDto::getBooleanValue)
                 .containsExactly(false);
@@ -312,14 +312,14 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_value_for_field_of_another_team() {
+    void should_refuse_value_for_field_of_another_project() {
         TaskCustomFieldValueRequest request = new TaskCustomFieldValueRequest();
         request.setTextValue("https://figma.test/file");
 
-        EntityExchangeResult<BaseResponse> result = putValueExpectingError(OTHER_TEAM_FIELD_ID, request, OWNER_ACCOUNT_ID);
+        EntityExchangeResult<BaseResponse> result = putValueExpectingError(OTHER_PROJECT_FIELD_ID, request, OWNER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_AVAILABLE_IN_TASK_TEAM_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_AVAILABLE_IN_TASK_PROJECT_ERROR_CODE);
     }
 
     @Test
@@ -330,7 +330,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
         EntityExchangeResult<BaseResponse> result = putValueExpectingError(OTHER_WORKSPACE_FIELD_ID, request, OWNER_ACCOUNT_ID);
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_AVAILABLE_IN_TASK_TEAM_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_AVAILABLE_IN_TASK_PROJECT_ERROR_CODE);
     }
 
     @Test
@@ -357,7 +357,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
     @Test
     void should_clear_values_of_optional_field() {
         EntityExchangeResult<TaskResponse> result = restTestClient.delete()
-                .uri(CUSTOM_FIELD_VALUE_URL, TASK_ID, TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_VALUE_URL, TASK_ID, PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(TaskResponse.class)
@@ -365,10 +365,10 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         TaskDto responseTaskDto = result.getResponseBody().getTaskDto();
-        List<TaskCustomFieldValueDto> responseValues = valuesOf(responseTaskDto, TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldValueDto> responseValues = valuesOf(responseTaskDto, PROJECT_SELECT_FIELD_ID);
         assertThat(responseValues).isEmpty();
         TaskDto persistedTaskDto = retrieveTask();
-        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, TEAM_SELECT_FIELD_ID);
+        List<TaskCustomFieldValueDto> persistedValues = valuesOf(persistedTaskDto, PROJECT_SELECT_FIELD_ID);
         assertThat(persistedValues).isEmpty();
     }
 
@@ -394,7 +394,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
     @Test
     void should_refuse_clearing_values_when_account_is_not_in_workspace() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
-                .uri(CUSTOM_FIELD_VALUE_URL, TASK_ID, TEAM_SELECT_FIELD_ID)
+                .uri(CUSTOM_FIELD_VALUE_URL, TASK_ID, PROJECT_SELECT_FIELD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -426,7 +426,7 @@ class TaskCustomFieldValueControllerIT extends BaseIT {
 
     private TaskDto retrieveTask() {
         EntityExchangeResult<TaskResponse> result = restTestClient.get()
-                .uri("/v1/task/from-workspace/{workspaceName}/{teamTag}-{tagNo}", "jinear-it", "jit", 1)
+                .uri("/v1/task/from-workspace/{workspaceName}/{projectTag}-{tagNo}", "jinear-it", "jit", 1)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(TaskResponse.class)

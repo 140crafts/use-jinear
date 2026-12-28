@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import {queryStateShortDateParser, useQueryState} from "@/hooks/useQueryState";
 import useWindowSize from "@/hooks/useWindowSize";
-import {useWorkspaceLastSelectedTeamOrFirstTeam} from "@/hooks/useWorkspaceLastSelectedTeamOrFirstTeam";
+import {useWorkspaceLastSelectedProjectOrFirstProject} from "@/hooks/useWorkspaceLastSelectedProjectOrFirstProject";
 import type {WorkspaceDto} from "@/model/be/jinear-core";
 import {popNewTaskModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
@@ -34,22 +34,22 @@ const DayView: React.FC<DayViewProps> = ({workspace}) => {
 
     const {periodStart, periodEnd, days: weekDays} = useMemo(() => computeWeekViewPeriod(viewingDate), [viewingDate]);
 
-    const lastSelectedTeamOrFirstTeam = useWorkspaceLastSelectedTeamOrFirstTeam(workspace?.workspaceId);
+    const lastSelectedProjectOrFirstProject = useWorkspaceLastSelectedProjectOrFirstProject(workspace?.workspaceId);
 
-    const {eventsOfVisibleTeamsAndCalendars, isFetching} = useFilteredCalendarEvents({
+    const {eventsOfVisibleProjectsAndCalendars, isFetching} = useFilteredCalendarEvents({
         workspaceId: workspace?.workspaceId,
         periodStart,
         periodEnd
     });
 
     const viewingDayEvents = useMemo(
-        () => filterEventsThatIntersectDay(eventsOfVisibleTeamsAndCalendars, viewingDate),
-        [eventsOfVisibleTeamsAndCalendars, viewingDate]
+        () => filterEventsThatIntersectDay(eventsOfVisibleProjectsAndCalendars, viewingDate),
+        [eventsOfVisibleProjectsAndCalendars, viewingDate]
     );
 
     const eventCountsByDayTime = useMemo(
-        () => Object.fromEntries(weekDays.map((day) => [day.getTime(), filterEventsThatIntersectDay(eventsOfVisibleTeamsAndCalendars, day)?.length ?? 0])),
-        [weekDays, eventsOfVisibleTeamsAndCalendars]
+        () => Object.fromEntries(weekDays.map((day) => [day.getTime(), filterEventsThatIntersectDay(eventsOfVisibleProjectsAndCalendars, day)?.length ?? 0])),
+        [weekDays, eventsOfVisibleProjectsAndCalendars]
     );
 
     const eventCountLabel =
@@ -61,7 +61,7 @@ const DayView: React.FC<DayViewProps> = ({workspace}) => {
         dispatch(popNewTaskModal({
             visible: true,
             workspace,
-            team: lastSelectedTeamOrFirstTeam,
+            project: lastSelectedProjectOrFirstProject,
             initialAssignedDate: assignedDate
         }));
     };

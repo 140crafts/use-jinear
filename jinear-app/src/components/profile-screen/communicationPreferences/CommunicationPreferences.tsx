@@ -1,5 +1,5 @@
 import { useRetrievePermissionsQuery, useSetPermissionsMutation } from "@/store/api/accountCommunicationPermissionApi";
-import { changeLoadingModalVisibility, popNotificationPermissionModal } from "@/store/slice/modalSlice";
+import { popNotificationPermissionModal } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, { useEffect, useState } from "react";
@@ -27,10 +27,6 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
   const { data: permissionsResponse, isFetching } = useRetrievePermissionsQuery();
   const [setPermissions, { isLoading: isSetPermissionsLoading }] = useSetPermissionsMutation();
   const [browserPermission, setBrowserPermission] = useState<BrowserPermissionState>("unknown");
-
-  useEffect(() => {
-    dispatch(changeLoadingModalVisibility({ visible: isSetPermissionsLoading }));
-  }, [isSetPermissionsLoading]);
 
   useEffect(() => {
     if (!isNotificationSupported()) {
@@ -90,6 +86,7 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
         label={t("communicationPreferencesEmail")}
         text={t("communicationPreferencesEmailText")}
         checked={permissionsResponse?.data?.email || false}
+        disabled={isSetPermissionsLoading}
         onChange={onEmailPrefChange}
       />
 
@@ -98,6 +95,7 @@ const CommunicationPreferences: React.FC<CommunicationPreferencesProps> = ({ tit
         label={t("communicationPreferencesPushNotifications")}
         text={t("communicationPreferencesPushNotificationsText")}
         checked={permissionsResponse?.data?.pushNotification || false}
+        disabled={isSetPermissionsLoading}
         onChange={onPushNotifPrefChange}
       />
 

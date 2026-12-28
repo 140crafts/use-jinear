@@ -1,9 +1,9 @@
-import type {TaskBoardDto, TeamDto, WorkspaceDto} from "@/be/jinear-core";
+import type {TaskBoardDto, ProjectDto, WorkspaceDto} from "@/be/jinear-core";
 import {useFilterFromTaskBoardQuery} from "@/api/taskBoardEntryApi";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import {
-    isTaskBoardQuickFilterEmpty,
-    type TaskBoardQuickFilter,
+    isTaskBoardFilterEmpty,
+    type TaskBoardFilter,
     type TaskBoardViewType
 } from "@/components/taskLists/taskBoardList/useTaskBoardDisplayState";
 import {popNewTaskModal} from "@/slice/modalSlice";
@@ -17,15 +17,15 @@ import TaskBoardHeader from "./taskBoardHeader/TaskBoardHeader";
 
 interface TaskBoardProps {
     taskBoard: TaskBoardDto;
-    team: TeamDto;
+    project: ProjectDto;
     workspace: WorkspaceDto;
     viewType: TaskBoardViewType;
-    filter: TaskBoardQuickFilter;
+    filter: TaskBoardFilter;
     page: number;
     onPageChange: (nextPage?: number) => void;
 }
 
-const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, team, workspace, viewType, filter, page, onPageChange}) => {
+const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, project, workspace, viewType, filter, page, onPageChange}) => {
     const dispatch = useAppDispatch();
     const boardIsOpen = taskBoard.state == "OPEN";
 
@@ -40,14 +40,14 @@ const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, team, workspace, viewTy
     const boardHasMatchingTasks = entriesResponse != null && !boardHasNoMatchingTasks;
 
     const openNewTaskModal = () => {
-        dispatch(popNewTaskModal({visible: true, workspace, team, initialBoard: taskBoard}));
+        dispatch(popNewTaskModal({visible: true, workspace, project, initialBoard: taskBoard}));
     };
 
     return (
         <section className={styles.container}>
             <TaskBoardHeader
                 taskBoard={taskBoard}
-                team={team}
+                project={project}
                 workspace={workspace}
                 hoverActionClassName={styles.hoverAction}
                 onCreateTaskClick={openNewTaskModal}
@@ -58,7 +58,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, team, workspace, viewTy
                 </div>}
             {boardHasNoMatchingTasks &&
                 <TaskBoardEmptyState
-                    filterIsEmpty={isTaskBoardQuickFilterEmpty(filter)}
+                    filterIsEmpty={isTaskBoardFilterEmpty(filter)}
                     onCreateTaskClick={boardIsOpen ? openNewTaskModal : undefined}
                 />}
             {boardHasMatchingTasks && viewType == "list" &&
@@ -74,7 +74,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, team, workspace, viewTy
             {boardHasMatchingTasks && viewType == "column" &&
                 <TaskBoardColumnView
                     taskBoardId={taskBoard.taskBoardId}
-                    teamId={team.teamId}
+                    projectId={project.projectId}
                     entriesResponse={entriesResponse}
                     isFetching={isFetching}
                     page={page}

@@ -18,7 +18,7 @@ public class TaskCustomFieldDto extends BaseDto {
     private String taskCustomFieldId;
     private String workspaceId;
     @Nullable
-    private String teamId;
+    private String projectId;
     private String name;
     @Nullable
     private String description;

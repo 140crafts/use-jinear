@@ -1,40 +1,40 @@
 import type {TaskCustomFieldDto, TaskInitializeCustomFieldValueRequest} from "@/model/be/jinear-core";
-import {useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery} from "@/store/api/taskCustomFieldApi";
+import {useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery} from "@/store/api/taskCustomFieldApi";
 import {useState} from "react";
 import {type EditedTaskCustomFieldValue, valueRequestOrNullWhenEmpty} from "./editedTaskCustomFieldValue";
 
-interface EditedValuesOfTeam {
-    teamId: string;
+interface EditedValuesOfProject {
+    projectId: string;
     editedValuesByTaskCustomFieldId: Record<string, EditedTaskCustomFieldValue>;
 }
 
-const emptyEditedValuesOfTeam = (teamId: string): EditedValuesOfTeam => ({
-    teamId,
+const emptyEditedValuesOfProject = (projectId: string): EditedValuesOfProject => ({
+    projectId,
     editedValuesByTaskCustomFieldId: {}
 });
 
-export const useNewTaskCustomFieldValues = (teamId: string) => {
-    const {currentData: workspaceAndTeamFieldsCombinedResponse} = useRetrieveCustomFieldsWorkspaceAndTeamFieldsCombinedQuery({teamId});
-    const fieldsOfTeam = workspaceAndTeamFieldsCombinedResponse?.data ?? [];
-    const [editedValuesOfLastEditedTeam, setEditedValuesOfLastEditedTeam] = useState<EditedValuesOfTeam>(() => emptyEditedValuesOfTeam(teamId));
+export const useNewTaskCustomFieldValues = (projectId: string) => {
+    const {currentData: workspaceAndProjectFieldsCombinedResponse} = useRetrieveCustomFieldsWorkspaceAndProjectFieldsCombinedQuery({projectId});
+    const fieldsOfProject = workspaceAndProjectFieldsCombinedResponse?.data ?? [];
+    const [editedValuesOfLastEditedProject, setEditedValuesOfLastEditedProject] = useState<EditedValuesOfProject>(() => emptyEditedValuesOfProject(projectId));
 
-    const editedValuesOfCurrentTeam = (editedValuesOfTeam: EditedValuesOfTeam) =>
-        editedValuesOfTeam.teamId == teamId ? editedValuesOfTeam : emptyEditedValuesOfTeam(teamId);
-    const {editedValuesByTaskCustomFieldId} = editedValuesOfCurrentTeam(editedValuesOfLastEditedTeam);
+    const editedValuesOfCurrentProject = (editedValuesOfProject: EditedValuesOfProject) =>
+        editedValuesOfProject.projectId == projectId ? editedValuesOfProject : emptyEditedValuesOfProject(projectId);
+    const {editedValuesByTaskCustomFieldId} = editedValuesOfCurrentProject(editedValuesOfLastEditedProject);
 
     const valueRequestOrNullOfField = (taskCustomField: TaskCustomFieldDto) =>
         valueRequestOrNullWhenEmpty(taskCustomField.fieldType, editedValuesByTaskCustomFieldId[taskCustomField.taskCustomFieldId]);
-    const requiredFieldsWithoutValue = fieldsOfTeam.filter(
+    const requiredFieldsWithoutValue = fieldsOfProject.filter(
         (taskCustomField) => taskCustomField.required && valueRequestOrNullOfField(taskCustomField) == null
     );
 
     const changeEditedValueOfField = (taskCustomFieldId: string, editedValue: EditedTaskCustomFieldValue) => {
-        setEditedValuesOfLastEditedTeam((previousEditedValuesOfTeam) => {
-            const previousEditedValuesOfCurrentTeam = editedValuesOfCurrentTeam(previousEditedValuesOfTeam);
+        setEditedValuesOfLastEditedProject((previousEditedValuesOfProject) => {
+            const previousEditedValuesOfCurrentProject = editedValuesOfCurrentProject(previousEditedValuesOfProject);
             return {
-                ...previousEditedValuesOfCurrentTeam,
+                ...previousEditedValuesOfCurrentProject,
                 editedValuesByTaskCustomFieldId: {
-                    ...previousEditedValuesOfCurrentTeam.editedValuesByTaskCustomFieldId,
+                    ...previousEditedValuesOfCurrentProject.editedValuesByTaskCustomFieldId,
                     [taskCustomFieldId]: editedValue
                 }
             };
@@ -42,13 +42,13 @@ export const useNewTaskCustomFieldValues = (teamId: string) => {
     };
 
     const valueRequestsOfFilledFields = (): TaskInitializeCustomFieldValueRequest[] =>
-        fieldsOfTeam.flatMap((taskCustomField) => {
+        fieldsOfProject.flatMap((taskCustomField) => {
             const valueRequestOrNull = valueRequestOrNullOfField(taskCustomField);
             return valueRequestOrNull ? [{...valueRequestOrNull, taskCustomFieldId: taskCustomField.taskCustomFieldId}] : [];
         });
 
     return {
-        fieldsOfTeam,
+        fieldsOfProject,
         editedValuesByTaskCustomFieldId,
         changeEditedValueOfField,
         requiredFieldsWithoutValue,

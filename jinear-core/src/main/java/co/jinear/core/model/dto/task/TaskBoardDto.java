@@ -16,7 +16,7 @@ public class TaskBoardDto extends BaseDto {
 
     private String taskBoardId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String ownerId;
     private String title;
     private ZonedDateTime dueDate;

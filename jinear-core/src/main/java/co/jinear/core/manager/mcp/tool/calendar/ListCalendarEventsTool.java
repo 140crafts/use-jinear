@@ -54,7 +54,7 @@ public class ListCalendarEventsTool implements McpTool {
         request.setWorkspaceId(input.getWorkspaceId());
         request.setTimespanStart(input.getFrom());
         request.setTimespanEnd(input.getTo());
-        request.setTeamIdList(nullIfEmpty(input.getTeamIds()));
+        request.setProjectIdList(nullIfEmpty(input.getProjectIds()));
         request.setCalendarIdList(nullIfEmpty(input.getCalendarIds()));
         request.setCollaboratorIds(nullIfEmpty(input.getCollaboratorIds()));
         context.setWorkspaceId(input.getWorkspaceId());

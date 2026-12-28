@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -31,14 +33,25 @@ public class TaskRetrieveService {
                 .orElseThrow(NotFoundException::new);
     }
 
+    public List<TaskDto> retrieveEachPlainOrderedByTaskId(String workspaceId, Set<String> taskIds) {
+        List<TaskDto> taskDtos = taskRepository.findAllByWorkspaceIdAndTaskIdIsInAndPassiveIdIsNullOrderByTaskIdAsc(workspaceId, taskIds)
+                .stream()
+                .map(taskDtoDetailedConverter::map)
+                .toList();
+        if (taskDtos.size() != taskIds.size()) {
+            throw new NotFoundException();
+        }
+        return taskDtos;
+    }
+
     public TaskDto retrieve(String taskId) {
         return taskRepository.findByTaskIdAndPassiveIdIsNull(taskId)
                 .map(taskDtoDetailedConverter::mapAndRetrieveProfilePicturesAndTaskDetail)
                 .orElseThrow(NotFoundException::new);
     }
 
-    public TaskDto retrieve(String workspaceId, String teamId, Integer teamTagNo) {
-        return taskRepository.findByWorkspaceIdAndTeamIdAndTeamTagNoAndPassiveIdIsNull(workspaceId, teamId, teamTagNo)
+    public TaskDto retrieve(String workspaceId, String projectId, Integer projectTagNo) {
+        return taskRepository.findByWorkspaceIdAndProjectIdAndProjectTagNoAndPassiveIdIsNull(workspaceId, projectId, projectTagNo)
                 .map(taskDtoDetailedConverter::mapAndRetrieveProfilePicturesAndTaskDetail)
                 .orElseThrow(NotFoundException::new);
     }

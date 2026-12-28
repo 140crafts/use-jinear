@@ -11,7 +11,6 @@ import {
     useAdminRetrieveWorkspaceMembersQuery
 } from "@/store/api/adminWorkspaceApi";
 import {
-    changeLoadingModalVisibility,
     closeAdminWorkspaceMembersModal,
     closeDialogModal,
     popAdminAccountPickerModal,
@@ -44,16 +43,12 @@ const AdminWorkspaceMembersModal: React.FC<AdminWorkspaceMembersModalProps> = ({
         {skip: !visible || !workspaceId}
     );
     const [adminAddWorkspaceMember, {isLoading: isAddLoading, isSuccess: isAddSuccess}] = useAdminAddWorkspaceMemberMutation();
-    const [adminRemoveWorkspaceMember, {isLoading: isRemoveLoading, isSuccess: isRemoveSuccess}] = useAdminRemoveWorkspaceMemberMutation();
+    const [adminRemoveWorkspaceMember, {isLoading: isRemoveLoading, isSuccess: isRemoveSuccess, originalArgs: removedMember}] = useAdminRemoveWorkspaceMemberMutation();
 
     useEffect(() => {
         setPage(0);
         setPickedAccount(undefined);
     }, [workspaceId]);
-
-    useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isAddLoading || isRemoveLoading}));
-    }, [isAddLoading, isRemoveLoading]);
 
     useEffect(() => {
         if (isAddSuccess) {
@@ -148,6 +143,8 @@ const AdminWorkspaceMembersModal: React.FC<AdminWorkspaceMembersModalProps> = ({
                                         <Button
                                             heightVariant={ButtonHeight.short}
                                             variant={ButtonVariants.filled}
+                                            disabled={isRemoveLoading}
+                                            loading={isRemoveLoading && removedMember?.workspaceMemberId == member.workspaceMemberId}
                                             onClick={() => popRemoveDialog(member)}
                                         >
                                             {t("adminMembersModalRemoveButtonLabel")}

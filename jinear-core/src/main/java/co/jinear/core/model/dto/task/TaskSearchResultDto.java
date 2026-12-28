@@ -1,7 +1,7 @@
 package co.jinear.core.model.dto.task;
 
 import co.jinear.core.model.dto.BaseDto;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,7 +17,7 @@ public class TaskSearchResultDto extends BaseDto {
     private String taskId;
     private String topicId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String ownerId;
     private String workflowStatusId;
     private String assignedTo;
@@ -25,10 +25,10 @@ public class TaskSearchResultDto extends BaseDto {
     private ZonedDateTime dueDate;
     private Boolean hasPreciseAssignedDate;
     private Boolean hasPreciseDueDate;
-    private Integer teamTagNo;
+    private Integer projectTagNo;
     private Integer topicTagNo;
     private String title;
-    private String teamTag;
+    private String projectTag;
     private String workflowStateName;
-    private TeamWorkflowStateGroup workflowStateGroup;
+    private ProjectWorkflowStateGroup workflowStateGroup;
 }

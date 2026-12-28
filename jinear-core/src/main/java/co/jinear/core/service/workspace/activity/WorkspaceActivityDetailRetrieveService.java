@@ -4,25 +4,23 @@ import co.jinear.core.config.properties.FeProperties;
 import co.jinear.core.converter.task.TaskTagConverter;
 import co.jinear.core.converter.workspace.WorkspaceActivityConverter;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import co.jinear.core.model.entity.workspace.WorkspaceActivity;
 import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.service.account.AccountRetrieveService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
 import co.jinear.core.service.project.ProjectRetrieveService;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextRetrieveService;
 import co.jinear.core.service.task.checklist.ChecklistItemService;
 import co.jinear.core.service.task.checklist.ChecklistRetrieveService;
 import co.jinear.core.service.task.media.TaskMediaRetrieveService;
 import co.jinear.core.service.task.relation.TaskRelationRetrieveService;
-import co.jinear.core.service.team.TeamRetrieveService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.system.NormalizeHelper;
@@ -88,13 +86,11 @@ public class WorkspaceActivityDetailRetrieveService {
             TASK_BOARD_ENTRY_REMOVED,
             TASK_BOARD_ENTRY_ORDER_CHANGE,
             TASK_NEW_COMMENT,
-            TASK_PROJECT_ASSIGNMENT_UPDATE,
-            TASK_MILESTONE_ASSIGNMENT_UPDATE,
             TASK_UPDATE_CUSTOM_FIELD
     );
 
     private final RichTextRetrieveService richTextRetrieveService;
-    private final TeamWorkflowStatusRetrieveService teamWorkflowStatusRetrieveService;
+    private final ProjectWorkflowStatusRetrieveService projectWorkflowStatusRetrieveService;
     private final TopicRetrieveService topicRetrieveService;
     private final AccountRetrieveService accountRetrieveService;
     private final TaskRelationRetrieveService taskRelationRetrieveService;
@@ -104,16 +100,14 @@ public class WorkspaceActivityDetailRetrieveService {
     private final TaskTagConverter taskTagConverter;
     private final TaskMediaRetrieveService taskMediaRetrieveService;
     private final WorkspaceRetrieveService workspaceRetrieveService;
-    private final TeamRetrieveService teamRetrieveService;
-    private final FeProperties feProperties;
     private final ProjectRetrieveService projectRetrieveService;
-    private final MilestoneRetrieveService milestoneRetrieveService;
+    private final FeProperties feProperties;
 
     public WorkspaceActivityDto retrieveDetailsAndMap(WorkspaceActivity workspaceActivity) {
         return Optional.of(workspaceActivity)
                 .map(workspaceActivityConverter::map)
                 .map(this::retrieveWorkspace)
-                .map(this::retrieveTeam)
+                .map(this::retrieveProject)
                 .map(this::retrieveTaskDescriptionChanges)
                 .map(this::retrieveWorkflowStatusChanges)
                 .map(this::retrieveTopicChanges)
@@ -123,8 +117,6 @@ public class WorkspaceActivityDetailRetrieveService {
                 .map(this::retrieveRelatedChecklist)
                 .map(this::retrieveRelatedChecklistItem)
                 .map(this::retrieveRelatedTaskMedia)
-                .map(this::retrieveProjectInfo)
-                .map(this::retrieveMilestoneInfo)
                 .map(this::retrieveCollaborators)
                 .map(this::decideGroupAttributes)
                 .orElse(null);
@@ -139,11 +131,11 @@ public class WorkspaceActivityDetailRetrieveService {
         return workspaceActivityDto;
     }
 
-    private WorkspaceActivityDto retrieveTeam(WorkspaceActivityDto workspaceActivityDto) {
-        String teamId = workspaceActivityDto.getTeamId();
-        if (Objects.nonNull(teamId)) {
-            TeamDto teamDto = teamRetrieveService.retrieveTeam(teamId);
-            workspaceActivityDto.setTeamDto(teamDto);
+    private WorkspaceActivityDto retrieveProject(WorkspaceActivityDto workspaceActivityDto) {
+        String projectId = workspaceActivityDto.getProjectId();
+        if (Objects.nonNull(projectId)) {
+            ProjectDto projectDto = projectRetrieveService.retrieveProject(projectId);
+            workspaceActivityDto.setProjectDto(projectDto);
         }
         return workspaceActivityDto;
     }
@@ -162,8 +154,8 @@ public class WorkspaceActivityDetailRetrieveService {
         if (TASK_UPDATE_WORKFLOW_STATUS.equals(workspaceActivityDto.getType())) {
             String oldWorkflowStatusId = workspaceActivityDto.getOldState();
             String newWorkflowStatusId = workspaceActivityDto.getNewState();
-            teamWorkflowStatusRetrieveService.retrieveOptional(oldWorkflowStatusId).ifPresent(workspaceActivityDto::setOldWorkflowStatusDto);
-            teamWorkflowStatusRetrieveService.retrieveOptional(newWorkflowStatusId).ifPresent(workspaceActivityDto::setNewWorkflowStatusDto);
+            projectWorkflowStatusRetrieveService.retrieveOptional(oldWorkflowStatusId).ifPresent(workspaceActivityDto::setOldWorkflowStatusDto);
+            projectWorkflowStatusRetrieveService.retrieveOptional(newWorkflowStatusId).ifPresent(workspaceActivityDto::setNewWorkflowStatusDto);
         }
         return workspaceActivityDto;
     }
@@ -226,42 +218,6 @@ public class WorkspaceActivityDetailRetrieveService {
         if (TASK_MEDIA_RELATED_TYPES.contains(workspaceActivityDto.getType())) {
             MediaDto mediaDto = taskMediaRetrieveService.retrieveInclDeleted(workspaceActivityDto.getTaskId(), workspaceActivityDto.getRelatedObjectId());
             workspaceActivityDto.setRelatedTaskMedia(mediaDto);
-        }
-        return workspaceActivityDto;
-    }
-
-    private WorkspaceActivityDto retrieveProjectInfo(WorkspaceActivityDto workspaceActivityDto) {
-        if (TASK_PROJECT_ASSIGNMENT_UPDATE.equals(workspaceActivityDto.getType())) {
-            Optional.of(workspaceActivityDto)
-                    .map(WorkspaceActivityDto::getOldState)
-                    .map(projectRetrieveService::retrieveOptional)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .ifPresent(workspaceActivityDto::setOldProject);
-            Optional.of(workspaceActivityDto)
-                    .map(WorkspaceActivityDto::getNewState)
-                    .map(projectRetrieveService::retrieveOptional)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .ifPresent(workspaceActivityDto::setNewProject);
-        }
-        return workspaceActivityDto;
-    }
-
-    private WorkspaceActivityDto retrieveMilestoneInfo(WorkspaceActivityDto workspaceActivityDto) {
-        if (TASK_MILESTONE_ASSIGNMENT_UPDATE.equals(workspaceActivityDto.getType())) {
-            Optional.of(workspaceActivityDto)
-                    .map(WorkspaceActivityDto::getOldState)
-                    .map(milestoneRetrieveService::retrieveOptional)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .ifPresent(workspaceActivityDto::setOldMilestoneDto);
-            Optional.of(workspaceActivityDto)
-                    .map(WorkspaceActivityDto::getNewState)
-                    .map(milestoneRetrieveService::retrieveOptional)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .ifPresent(workspaceActivityDto::setNewMilestoneDto);
         }
         return workspaceActivityDto;
     }

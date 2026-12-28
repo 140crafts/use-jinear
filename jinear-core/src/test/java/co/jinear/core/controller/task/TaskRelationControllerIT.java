@@ -111,7 +111,7 @@ class TaskRelationControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_relation_between_tasks_of_different_teams() {
+    void should_refuse_task_relation_between_tasks_of_different_projects() {
         TaskRelationInitializeRequest request = buildRequest(FIRST_TASK_ID, PRIVATE_TASK_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -128,7 +128,7 @@ class TaskRelationControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_relation_when_related_task_is_hidden_from_team_member() {
+    void should_refuse_task_relation_when_related_task_is_hidden_from_project_member() {
         TaskRelationInitializeRequest request = buildRequest(HIDDEN_PARENT_TASK_ID, HIDDEN_CHILD_TASK_ID);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -211,7 +211,7 @@ class TaskRelationControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_relation_deletion_when_task_is_hidden_from_team_member() {
+    void should_refuse_task_relation_deletion_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.delete()
                 .uri(TASK_RELATION_URL + "/{relationId}", HIDDEN_RELATION_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))

@@ -40,7 +40,7 @@ class NotebookOperationControllerIT extends BaseIT {
     private static final String COUNT_ACTIVE_MEMBERS_OF_NOTEBOOK_SQL = "SELECT COUNT(*) FROM notebook_member WHERE notebook_id = ? AND passive_id IS NULL";
     private static final String COUNT_ACTIVE_TAG_ASSIGNMENTS_SQL = "SELECT COUNT(*) FROM note_tag_assignment WHERE note_tag_assignment_id = ? AND passive_id IS NULL";
     private static final String NOTEBOOK_PASSIVE_ID_SQL = "SELECT passive_id FROM notebook WHERE notebook_id = ?";
-    private static final String NOTEBOOK_ACTIVITY_SQL = "SELECT workspace_id, team_id, note_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state FROM workspace_activity WHERE notebook_id = ? AND activity_type = ?";
+    private static final String NOTEBOOK_ACTIVITY_SQL = "SELECT workspace_id, project_id, note_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state FROM workspace_activity WHERE notebook_id = ? AND activity_type = ?";
     private static final String NOTEBOOK_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE notebook_id = ?";
     private static final String COUNT_NOTES_WITH_PASSIVE_ID_SQL = "SELECT COUNT(*) FROM note WHERE passive_id = ?";
 
@@ -80,7 +80,7 @@ class NotebookOperationControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(NOTEBOOK_ACTIVITY_SQL, notebookId, "NOTEBOOK_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("note_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)

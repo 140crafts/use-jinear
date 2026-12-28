@@ -3,12 +3,12 @@ package co.jinear.core.manager.workspace;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.workspace.WorkspaceActivitySearchVoConverter;
 import co.jinear.core.exception.BusinessException;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityChangedDomainsDto;
 import co.jinear.core.model.response.workspace.WorkspaceActivityChangedDomainsResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivitySearchVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivitySearchService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +36,7 @@ class WorkspaceActivityChangedDomainsManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private WorkspaceActivitySearchService workspaceActivitySearchService;
     @Mock
@@ -49,7 +49,7 @@ class WorkspaceActivityChangedDomainsManagerTest extends BaseTest {
         workspaceActivityChangedDomainsManager = new WorkspaceActivityChangedDomainsManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 workspaceActivitySearchService,
                 workspaceActivitySearchVoConverter
         );
@@ -59,12 +59,12 @@ class WorkspaceActivityChangedDomainsManagerTest extends BaseTest {
 
     @Test
     void should_return_changed_domains_of_search_from_the_perspective_of_current_account_without_its_own_session() {
-        List<TeamMemberDto> teamMembershipsOfAccount = List.of(new TeamMemberDto());
+        List<ProjectMemberDto> projectMembershipsOfAccount = List.of(new ProjectMemberDto());
         WorkspaceActivitySearchVo workspaceActivitySearchVo = new WorkspaceActivitySearchVo();
         WorkspaceActivityChangedDomainsDto workspaceActivityChangedDomainsDto = new WorkspaceActivityChangedDomainsDto();
         when(workspaceValidator.isWorkspaceAdminOrOwner(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(true);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(teamMembershipsOfAccount);
-        when(workspaceActivitySearchVoConverter.convert(WORKSPACE_ID, ACCOUNT_ID, true, teamMembershipsOfAccount, SESSION_ID)).thenReturn(workspaceActivitySearchVo);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(projectMembershipsOfAccount);
+        when(workspaceActivitySearchVoConverter.convert(WORKSPACE_ID, ACCOUNT_ID, true, projectMembershipsOfAccount, SESSION_ID)).thenReturn(workspaceActivitySearchVo);
         when(workspaceActivitySearchService.retrieveChangedDomainsAfterCursor(workspaceActivitySearchVo, CURSOR)).thenReturn(workspaceActivityChangedDomainsDto);
 
         WorkspaceActivityChangedDomainsResponse response = workspaceActivityChangedDomainsManager.retrieveChangedDomains(WORKSPACE_ID, CURSOR);
@@ -80,6 +80,6 @@ class WorkspaceActivityChangedDomainsManagerTest extends BaseTest {
         assertThatThrownBy(() -> workspaceActivityChangedDomainsManager.retrieveChangedDomains(WORKSPACE_ID, CURSOR))
                 .isInstanceOf(BusinessException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService, workspaceActivitySearchVoConverter, workspaceActivitySearchService);
+        verifyNoInteractions(projectMemberRetrieveService, workspaceActivitySearchVoConverter, workspaceActivitySearchService);
     }
 }

@@ -1,7 +1,7 @@
 package co.jinear.core.manager.workspace;
 
 import co.jinear.core.converter.workspace.WorkspaceInitializeVoConverter;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -17,9 +17,9 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.media.MediaValidator;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.workspace.*;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -38,12 +38,12 @@ public class WorkspaceManager {
 
     private final WorkspaceInitializeService workspaceInitializeService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
     private final WorkspaceRetrieveService workspaceRetrieveService;
     private final SessionInfoService sessionInfoService;
     private final MediaRetrieveService mediaRetrieveService;
     private final WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
-    private final TeamRetrieveService teamRetrieveService;
+    private final ProjectRetrieveService projectRetrieveService;
     private final WorkspaceInitializeVoConverter workspaceInitializeVoConverter;
     private final MediaValidator mediaValidator;
     private final WorkspaceMediaService workspaceMediaService;
@@ -55,6 +55,7 @@ public class WorkspaceManager {
         instanceFlagService.validateFlagValueMatches(InstanceFlagType.WORKSPACE_INIT, Boolean.TRUE);
         log.info("Initialize workspace has started with request: {}", workspaceInitializeRequest);
         String accountId = sessionInfoService.currentAccountId();
+        Optional.ofNullable(logo).ifPresent(mediaValidator::validateImageTypeAndSize);
         Optional.ofNullable(logo).ifPresent(mediaValidator::validateForSafeImage);
         WorkspaceDto workspaceDto = initializeWorkspace(workspaceInitializeRequest, accountId);
         setLogoIfPresents(logo, workspaceDto);
@@ -111,11 +112,11 @@ public class WorkspaceManager {
         return mapResponse(workspaceDisplayPreferenceDto);
     }
 
-    public WorkspaceDisplayPreferenceResponse updatePreferredTeam(String teamId) {
+    public WorkspaceDisplayPreferenceResponse updatePreferredProject(String projectId) {
         String accountId = sessionInfoService.currentAccountId();
-        teamAccessValidator.validateTeamAccess(accountId, teamId);
-        log.info("Update preferred team has started. teamId: {}, accountId: {}", teamId, accountId);
-        WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceService.setAccountPreferredTeamId(accountId, teamId);
+        projectAccessValidator.validateProjectAccess(accountId, projectId);
+        log.info("Update preferred project has started. projectId: {}, accountId: {}", projectId, accountId);
+        WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = workspaceDisplayPreferenceService.setAccountPreferredProjectId(accountId, projectId);
         return mapResponse(workspaceDisplayPreferenceDto);
     }
 
@@ -125,11 +126,11 @@ public class WorkspaceManager {
         return updatePreferredWorkspace(workspaceDto.getWorkspaceId());
     }
 
-    public WorkspaceDisplayPreferenceResponse updatePreferredTeamWithUsername(String workspaceUsername, String teamUsername) {
-        log.info("Update preferred team with username has started. workspaceUsername: {}, teamUsername: {}", workspaceUsername, teamUsername);
+    public WorkspaceDisplayPreferenceResponse updatePreferredProjectWithUsername(String workspaceUsername, String projectUsername) {
+        log.info("Update preferred project with username has started. workspaceUsername: {}, projectUsername: {}", workspaceUsername, projectUsername);
         WorkspaceDto workspaceDto = workspaceRetrieveService.retrieveWorkspaceWithUsername(workspaceUsername);
-        TeamDto teamDto = teamRetrieveService.retrieveActiveTeamByUsername(teamUsername, workspaceDto.getWorkspaceId());
-        return updatePreferredTeam(teamDto.getTeamId());
+        ProjectDto projectDto = projectRetrieveService.retrieveActiveProjectByUsername(projectUsername, workspaceDto.getWorkspaceId());
+        return updatePreferredProject(projectDto.getProjectId());
     }
 
     public BaseResponse updateTitle(String workspaceId, WorkspaceTitleUpdateRequest workspaceTitleUpdateRequest) {

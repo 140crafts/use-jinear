@@ -10,8 +10,8 @@ import lombok.Setter;
 public class McpCreateTopicInput extends McpWorkspaceScopedInput {
 
     @NotBlank
-    @McpField(value = McpInputDescriptions.TEAM_ID, hint = "Call list_teams to find it.")
-    private String teamId;
+    @McpField(value = McpInputDescriptions.PROJECT_ID, hint = "Call list_projects to find it.")
+    private String projectId;
 
     @NotBlank
     @McpField("Topic name, for example Bug or Marketing.")

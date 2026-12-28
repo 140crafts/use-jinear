@@ -15,19 +15,23 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.MEMBER_LEFT,
             WorkspaceActivityType.MEMBER_REMOVED,
             WorkspaceActivityType.MEMBER_REQUESTED_ACCESS,
-            WorkspaceActivityType.TEAM_MEMBER_ADDED,
-            WorkspaceActivityType.TEAM_MEMBER_JOINED,
-            WorkspaceActivityType.TEAM_MEMBER_LEFT,
-            WorkspaceActivityType.TEAM_MEMBER_REMOVED,
+            WorkspaceActivityType.PROJECT_MEMBER_ADDED,
+            WorkspaceActivityType.PROJECT_MEMBER_JOINED,
+            WorkspaceActivityType.PROJECT_MEMBER_LEFT,
+            WorkspaceActivityType.PROJECT_MEMBER_REMOVED,
             WorkspaceActivityType.WORKSPACE_MEMBER_JOINED,
             WorkspaceActivityType.WORKSPACE_MEMBER_LEFT,
             WorkspaceActivityType.WORKSPACE_MEMBER_REMOVED,
             WorkspaceActivityType.WORKSPACE_OWNERSHIP_TRANSFERRED
     );
-    private static final List<WorkspaceActivityType> TEAM_TYPES = List.of(
-            WorkspaceActivityType.TEAM_INITIALIZED,
-            WorkspaceActivityType.TEAM_TASK_VISIBILITY_TYPE_CHANGED,
-            WorkspaceActivityType.TEAM_STATE_CHANGED
+    private static final List<WorkspaceActivityType> PROJECT_TYPES = List.of(
+            WorkspaceActivityType.PROJECT_INITIALIZED,
+            WorkspaceActivityType.PROJECT_TASK_VISIBILITY_TYPE_CHANGED,
+            WorkspaceActivityType.PROJECT_STATE_CHANGED,
+            WorkspaceActivityType.PROJECT_ICON_CHANGED,
+            WorkspaceActivityType.PROJECT_ICON_COLOR_CHANGED,
+            WorkspaceActivityType.PROJECT_PROFILE_PICTURE_CHANGED,
+            WorkspaceActivityType.PROJECT_COVER_IMAGE_CHANGED
     );
     private static final List<WorkspaceActivityType> TASK_BOARD_TYPES = List.of(
             WorkspaceActivityType.TASK_BOARD_ENTRY_INIT,
@@ -68,13 +72,13 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.TOPIC_COLOR_CHANGED,
             WorkspaceActivityType.TOPIC_DELETED
     );
-    private static final List<WorkspaceActivityType> TEAM_WORKFLOW_STATUS_TYPES = List.of(
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_INITIALIZED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_NAME_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_ORDER_CHANGED,
-            WorkspaceActivityType.TEAM_WORKFLOW_STATUS_REMOVED
+    private static final List<WorkspaceActivityType> PROJECT_WORKFLOW_STATUS_TYPES = List.of(
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_INITIALIZED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_NAME_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ORDER_CHANGED,
+            WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_REMOVED
     );
     private static final List<WorkspaceActivityType> TASK_CUSTOM_FIELD_TYPES = List.of(
             WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED,
@@ -106,17 +110,17 @@ class WorkspaceActivityTypeTest extends BaseTest {
     );
 
     @Test
-    void should_put_member_team_member_and_workspace_member_types_in_member_domain() {
+    void should_put_member_project_member_and_workspace_member_types_in_member_domain() {
         assertThat(MEMBER_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
                 .containsOnly(WorkspaceActivityDomain.MEMBER);
     }
 
     @Test
-    void should_put_team_types_in_team_domain() {
-        assertThat(TEAM_TYPES)
+    void should_put_project_types_in_project_domain() {
+        assertThat(PROJECT_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
-                .containsOnly(WorkspaceActivityDomain.TEAM);
+                .containsOnly(WorkspaceActivityDomain.PROJECT);
     }
 
     @Test
@@ -148,10 +152,10 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
-    void should_put_team_workflow_status_types_in_team_workflow_status_domain() {
-        assertThat(TEAM_WORKFLOW_STATUS_TYPES)
+    void should_put_project_workflow_status_types_in_project_workflow_status_domain() {
+        assertThat(PROJECT_WORKFLOW_STATUS_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
-                .containsOnly(WorkspaceActivityDomain.TEAM_WORKFLOW_STATUS);
+                .containsOnly(WorkspaceActivityDomain.PROJECT_WORKFLOW_STATUS);
     }
 
     @Test
@@ -172,13 +176,13 @@ class WorkspaceActivityTypeTest extends BaseTest {
     void should_put_every_other_type_in_task_domain() {
         List<WorkspaceActivityType> typesOutsideOtherDomains = Arrays.stream(WorkspaceActivityType.values())
                 .filter(type -> !MEMBER_TYPES.contains(type))
-                .filter(type -> !TEAM_TYPES.contains(type))
+                .filter(type -> !PROJECT_TYPES.contains(type))
                 .filter(type -> !TASK_BOARD_TYPES.contains(type))
                 .filter(type -> !NOTE_TYPES.contains(type))
                 .filter(type -> !NOTEBOOK_TYPES.contains(type))
                 .filter(type -> !MATERIAL_TYPES.contains(type))
                 .filter(type -> !TOPIC_TYPES.contains(type))
-                .filter(type -> !TEAM_WORKFLOW_STATUS_TYPES.contains(type))
+                .filter(type -> !PROJECT_WORKFLOW_STATUS_TYPES.contains(type))
                 .filter(type -> !TASK_CUSTOM_FIELD_TYPES.contains(type))
                 .toList();
 

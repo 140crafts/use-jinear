@@ -5,40 +5,45 @@ import {
     useSetQueryState,
     useSetQueryStateMultiple
 } from "@/hooks/useQueryState";
-import type {TeamWorkflowStateGroup} from "@/model/be/jinear-core";
-import {useRetrieveAllFromTeamQuery} from "@/store/api/teamWorkflowStatusApi";
+import {useHasMoreToScrollHorizontally} from "@/hooks/useHasMoreToScrollHorizontally";
+import type {ProjectWorkflowStateGroup} from "@/model/be/jinear-core";
+import {useRetrieveAllFromProjectQuery} from "@/store/api/projectWorkflowStatusApi";
 import {endOfMonth, endOfWeek, isSameDay, startOfMonth, startOfToday, startOfWeek} from "date-fns";
 import useTranslation from "@/locales/useTranslation";
-import React from "react";
-import {useListsTasksOfMultipleTeams, useTeam} from "../context/TaskListFilterBarContext";
+import React, {useRef} from "react";
+import {useListsTasksOfMultipleProjects, useProject} from "../context/TaskListFilterBarContext";
 import styles from "./QuickFilterBar.module.css";
 import Logger from "@/util/logger";
 import cn from "classnames";
+import {LuChevronLeft, LuChevronRight} from "react-icons/lu";
 import {useTypedSelector} from "@/store";
 import {selectCurrentAccountId} from "@/store/slice/accountSlice";
 import {isOnlyAssigneeTheAccount} from "@/util/allTasksHelper";
 
 interface QuickFilterBarProps {
-    className?: string
 }
 
 const logger = Logger("QuickFilterBar");
 
-const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
+const SCROLLED_PART_OF_VISIBLE_WIDTH = 0.6;
+
+const QuickFilterBar: React.FC<QuickFilterBarProps> = ({}) => {
     const {t} = useTranslation();
-    const team = useTeam();
-    const listsTasksOfMultipleTeams = useListsTasksOfMultipleTeams();
+    const filterListRef = useRef<HTMLDivElement>(null);
+    const {hasMoreOnLeft, hasMoreOnRight} = useHasMoreToScrollHorizontally(filterListRef);
+    const project = useProject();
+    const listsTasksOfMultipleProjects = useListsTasksOfMultipleProjects();
     const setQueryState = useSetQueryState();
     const setQueryStateMultiple = useSetQueryStateMultiple();
-    const {data: teamWorkflowStatusListResponse, isFetching} = useRetrieveAllFromTeamQuery(
-        {teamId: team?.teamId || ""},
-        {skip: team == null || listsTasksOfMultipleTeams}
+    const {data: projectWorkflowStatusListResponse, isFetching} = useRetrieveAllFromProjectQuery(
+        {projectId: project?.projectId || ""},
+        {skip: project == null || listsTasksOfMultipleProjects}
     );
 
-    const statusFilterQueryStateKey = listsTasksOfMultipleTeams ? "workflowStateGroups" : "workflowStatusIdList";
-    const statusIdsOrGroupsToFilter = (groups: TeamWorkflowStateGroup[]): string[] => listsTasksOfMultipleTeams ?
+    const statusFilterQueryStateKey = listsTasksOfMultipleProjects ? "workflowStateGroups" : "workflowStatusIdList";
+    const statusIdsOrGroupsToFilter = (groups: ProjectWorkflowStateGroup[]): string[] => listsTasksOfMultipleProjects ?
         groups :
-        groups.flatMap((group) => (teamWorkflowStatusListResponse?.data.groupedTeamWorkflowStatuses[group] || []).map((tws) => tws.teamWorkflowStatusId));
+        groups.flatMap((group) => (projectWorkflowStatusListResponse?.data.groupedProjectWorkflowStatuses[group] || []).map((tws) => tws.projectWorkflowStatusId));
 
     const activeStatusIdsOrGroups = statusIdsOrGroupsToFilter(["NOT_STARTED", "STARTED"]);
     const undoneStatusIdsOrGroups = statusIdsOrGroupsToFilter(["BACKLOG", "NOT_STARTED", "STARTED"]);
@@ -46,8 +51,8 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
     const archivedStatusIdsOrGroups = statusIdsOrGroupsToFilter(["COMPLETED", "CANCELLED"]);
 
     const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser);
-    const workflowStateGroups = useQueryState<TeamWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
-    const selectedStatusIdsOrGroups = listsTasksOfMultipleTeams ? workflowStateGroups : workflowStatusIdList;
+    const workflowStateGroups = useQueryState<ProjectWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
+    const selectedStatusIdsOrGroups = listsTasksOfMultipleProjects ? workflowStateGroups : workflowStatusIdList;
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
     const currentAccountId = useTypedSelector(selectCurrentAccountId);
     const timespanStart = useQueryState<Date>("timespanStart", queryStateIsoDateParser);
@@ -72,26 +77,6 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
         timespanStart,
         timespanEnd
     });
-
-    const resetState = () => {
-        const teamIdListResetIfMultipleTeams: [string, undefined][] = listsTasksOfMultipleTeams ? [["teamIdList", undefined]] : [];
-        setQueryStateMultiple(
-            new Map([
-                ...teamIdListResetIfMultipleTeams,
-                ["page", undefined],
-                ["topicIds", undefined],
-                ["ownerIds", undefined],
-                ["assigneeIds", undefined],
-                ["collaboratorIds", undefined],
-                ["workflowStatusIdList", undefined],
-                ["workflowStateGroups", undefined],
-                ["timespanStart", undefined],
-                ["hasPreciseFromDate", undefined],
-                ["timespanEnd", undefined],
-                ["hasPreciseToDate", undefined]
-            ])
-        );
-    };
 
     const resetDateStates = () => {
         setQueryStateMultiple(
@@ -162,70 +147,102 @@ const QuickFilterBar: React.FC<QuickFilterBarProps> = ({className}) => {
         setQueryState("assigneeIds", isAssignedToMeSelected ? undefined : queryStateAnyToStringConverter([currentAccountId]));
     };
 
+    const scrollFilterList = (direction: 1 | -1) => {
+        const visibleWidth = filterListRef.current?.clientWidth ?? 0;
+        filterListRef.current?.scrollBy({left: direction * visibleWidth * SCROLLED_PART_OF_VISIBLE_WIDTH, behavior: "smooth"});
+    };
+
+    const scrollToLeft = () => scrollFilterList(-1);
+
+    const scrollToRight = () => scrollFilterList(1);
+
     return (
-        <div className={cn(styles.container, className)}>
-            <Button
-                className={cn(styles.button, isThisWeekSelected && styles.selected)}
-                heightVariant={ButtonHeight.short}
-                variant={ButtonVariants.default}
-                onClick={setFilterThisWeek}
+        <div className={styles.container}>
+            <div
+                ref={filterListRef}
+                className={cn(styles.filterList, hasMoreOnLeft && styles.fadedOnLeft, hasMoreOnRight && styles.fadedOnRight)}
             >
-                {t("quickFilterBarThisWeek")}
-            </Button>
-            <Button
-                className={cn(styles.button, isThisMonthSelected && styles.selected)}
-                heightVariant={ButtonHeight.short}
-                variant={ButtonVariants.default}
-                onClick={setFilterThisMonth}
-            >
-                {t("quickFilterBarThisMonth")}
-            </Button>
-            <Button
-                className={cn(styles.button, isActiveSelected && styles.selected)}
-                heightVariant={ButtonHeight.short}
-                variant={ButtonVariants.default}
-                onClick={setActiveStatusesAsFiltered}
-            >
-                {t("quickFilterBarActive")}
-            </Button>
-            <Button
-                className={cn(styles.button, isUndoneSelected && styles.selected)}
-                heightVariant={ButtonHeight.short}
-                variant={ButtonVariants.default}
-                onClick={setUndoneStatusesAsFiltered}
-            >
-                {t("quickFilterBarUndone")}
-            </Button>
-            <Button
-                className={cn(styles.button, isBacklogSelected && styles.selected)}
-                heightVariant={ButtonHeight.short}
-                variant={ButtonVariants.default}
-                onClick={setBacklogStatusesAsFiltered}
-            >
-                {t("quickFilterBarBacklog")}
-            </Button>
-            <Button
-                className={cn(styles.button, isArchivedSelected && styles.selected)}
-                heightVariant={ButtonHeight.short}
-                variant={ButtonVariants.default}
-                onClick={setArchivedStatusesAsFiltered}
-            >
-                {t("quickFilterBarArchived")}
-            </Button>
-            {listsTasksOfMultipleTeams && currentAccountId && (
                 <Button
-                    className={cn(styles.button, isAssignedToMeSelected && styles.selected)}
+                    className={cn(styles.button, isThisWeekSelected && styles.selected)}
                     heightVariant={ButtonHeight.short}
                     variant={ButtonVariants.default}
-                    onClick={setAssignedToMeAsFiltered}
+                    onClick={setFilterThisWeek}
                 >
-                    {t("quickFilterBarAssignedToMe")}
+                    {t("quickFilterBarThisWeek")}
+                </Button>
+                <Button
+                    className={cn(styles.button, isThisMonthSelected && styles.selected)}
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.default}
+                    onClick={setFilterThisMonth}
+                >
+                    {t("quickFilterBarThisMonth")}
+                </Button>
+                <Button
+                    className={cn(styles.button, isActiveSelected && styles.selected)}
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.default}
+                    onClick={setActiveStatusesAsFiltered}
+                >
+                    {t("quickFilterBarActive")}
+                </Button>
+                <Button
+                    className={cn(styles.button, isUndoneSelected && styles.selected)}
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.default}
+                    onClick={setUndoneStatusesAsFiltered}
+                >
+                    {t("quickFilterBarUndone")}
+                </Button>
+                <Button
+                    className={cn(styles.button, isBacklogSelected && styles.selected)}
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.default}
+                    onClick={setBacklogStatusesAsFiltered}
+                >
+                    {t("quickFilterBarBacklog")}
+                </Button>
+                <Button
+                    className={cn(styles.button, isArchivedSelected && styles.selected)}
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.default}
+                    onClick={setArchivedStatusesAsFiltered}
+                >
+                    {t("quickFilterBarArchived")}
+                </Button>
+                {listsTasksOfMultipleProjects && currentAccountId && (
+                    <Button
+                        className={cn(styles.button, isAssignedToMeSelected && styles.selected)}
+                        heightVariant={ButtonHeight.short}
+                        variant={ButtonVariants.default}
+                        onClick={setAssignedToMeAsFiltered}
+                    >
+                        {t("quickFilterBarAssignedToMe")}
+                    </Button>
+                )}
+            </div>
+            {hasMoreOnLeft && (
+                <Button
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.filled}
+                    className={cn(styles.scrollButton, styles.scrollLeftButton)}
+                    onClick={scrollToLeft}
+                    aria-label={t("quickFilterBarScrollLeft")}
+                >
+                    <LuChevronLeft className={"icon"}/>
                 </Button>
             )}
-            <Button className={styles.button} heightVariant={ButtonHeight.short} variant={ButtonVariants.default}
-                    onClick={resetState}>
-                {t("quickFilterBarClearAll")}
-            </Button>
+            {hasMoreOnRight && (
+                <Button
+                    heightVariant={ButtonHeight.short}
+                    variant={ButtonVariants.filled}
+                    className={cn(styles.scrollButton, styles.scrollRightButton)}
+                    onClick={scrollToRight}
+                    aria-label={t("quickFilterBarScrollRight")}
+                >
+                    <LuChevronRight className={"icon"}/>
+                </Button>
+            )}
         </div>
     );
 };

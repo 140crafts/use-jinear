@@ -1,6 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
-import type { TeamDto, WorkspaceDto } from "@/model/be/jinear-core";
-import { popTeamPickerModal } from "@/store/slice/modalSlice";
+import type { ProjectDto, WorkspaceDto } from "@/model/be/jinear-core";
+import { popProjectPickerModal } from "@/store/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
@@ -9,16 +9,16 @@ import styles from "./LastActivitiesScreenHeader.module.css";
 
 interface LastActivitiesScreenHeaderProps {
   workspace: WorkspaceDto;
-  filterBy?: TeamDto;
-  setFilterBy?: React.Dispatch<React.SetStateAction<TeamDto | undefined>>;
+  filterBy?: ProjectDto;
+  setFilterBy?: React.Dispatch<React.SetStateAction<ProjectDto | undefined>>;
 }
 
 const LastActivitiesScreenHeader: React.FC<LastActivitiesScreenHeaderProps> = ({ workspace, filterBy, setFilterBy }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
-  const popFilterTeamModal = () => {
-    dispatch(popTeamPickerModal({ workspaceId: workspace.workspaceId, visible: true, onPick: setFilterBy }));
+  const popFilterProjectModal = () => {
+    dispatch(popProjectPickerModal({ workspaceId: workspace.workspaceId, visible: true, onPick: setFilterBy }));
   };
 
   const clearFilter = () => {
@@ -27,18 +27,18 @@ const LastActivitiesScreenHeader: React.FC<LastActivitiesScreenHeaderProps> = ({
 
   return (
     <div className={styles.container}>
-      <h2>{filterBy ? t("lastActivitiesScreenFilteredTitle") : t("lastActivitiesScreenAllTeamsTitle")}</h2>
+      <h2>{filterBy ? t("lastActivitiesScreenFilteredTitle") : t("lastActivitiesScreenAllProjectsTitle")}</h2>
       <div className={styles.actionBar}>
         <div
           className={styles.subtext}
           dangerouslySetInnerHTML={{
             __html: filterBy
-              ? t("lastActivitiesScreenFilteredText").replace("${teamName}", filterBy.name)
-              : t("lastActivitiesScreenAllTeamsText"),
+              ? t("lastActivitiesScreenFilteredText").replace("${projectName}", filterBy.name)
+              : t("lastActivitiesScreenAllProjectsText"),
           }}
         />
         <Button
-          onClick={filterBy ? clearFilter : popFilterTeamModal}
+          onClick={filterBy ? clearFilter : popFilterProjectModal}
           variant={ButtonVariants.filled}
           heightVariant={ButtonHeight.short}
           className={filterBy ? styles.filterButtonWithActiveFilter : undefined}

@@ -6,19 +6,19 @@ import styles from "./TopicScreenNavigationBar.module.css";
 
 interface TopicScreenNavigationBarProps {
     workspaceUsername: string;
-    teamUsername: string;
+    projectUsername: string;
 }
 
-const TopicScreenNavigationBar: React.FC<TopicScreenNavigationBarProps> = ({workspaceUsername, teamUsername}) => {
+const TopicScreenNavigationBar: React.FC<TopicScreenNavigationBarProps> = ({workspaceUsername, projectUsername}) => {
     const {t} = useTranslation();
-    const teamSettingsTopicsTabPath = `/${workspaceUsername}/tasks/${encodeURIComponent(teamUsername)}/settings?tab=topics`;
+    const projectSettingsTopicsTabPath = `/${workspaceUsername}/tasks/${encodeURIComponent(projectUsername)}/settings?tab=topics`;
 
     return (
         <div className={styles.container}>
             <Button
                 className={styles.backButton}
                 variant={ButtonVariants.hoverFilled2}
-                href={teamSettingsTopicsTabPath}
+                href={projectSettingsTopicsTabPath}
             >
                 <LuArrowLeft/>
                 {t("topicScreenBackToTopicsButton")}

@@ -1,7 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
 import ProfilePhoto from "@/components/profilePhoto";
-import { popChangeTaskAssigneeModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
@@ -13,19 +12,16 @@ interface ChangeAssigneeButtonProps {
 
 const ChangeAssigneeButton: React.FC<ChangeAssigneeButtonProps> = ({ className }) => {
   const task = useTask();
+  const openMenu = useOpenTaskActionMenu(task, "assignee");
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-
-  const popChangeAssigneeModal = () => {
-    dispatch(popChangeTaskAssigneeModal({ visible: true, task }));
-  };
 
   return (
     <Button
       variant={ButtonVariants.outline}
       heightVariant={ButtonHeight.short}
       className={className}
-      onClick={popChangeAssigneeModal}
+      onClick={openMenu}
+      aria-haspopup="menu"
     >
       {task.assignedToAccount ? (
         <>

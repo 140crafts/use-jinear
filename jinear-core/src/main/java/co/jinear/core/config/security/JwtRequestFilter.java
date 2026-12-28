@@ -40,7 +40,7 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 public class JwtRequestFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
-    private static final Set<String> SERVICE_AUTHORITIES = Set.of("ROLE_INTERNAL", "ROLE_DOMAINSERVER");
+    private static final Set<String> SERVICE_AUTHORITIES = Set.of("ROLE_INTERNAL");
 
     private final JwtHelper jwtHelper;
     private final RobotTokenValidator robotTokenValidator;

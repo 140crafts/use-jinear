@@ -1,7 +1,7 @@
 package co.jinear.core.model.entity.task;
 
-import co.jinear.core.converter.workspace.TeamTaskVisibilityTypeConverter;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.converter.workspace.ProjectTaskVisibilityTypeConverter;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,8 +23,8 @@ public class TaskFts {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
-    private String teamId;
+    @Column(name = "project_id")
+    private String projectId;
 
     @Column(name = "passive_id")
     private String passiveId;
@@ -41,9 +41,9 @@ public class TaskFts {
     @Column(name = "task_description")
     private String taskDescription;
 
-    @Convert(converter = TeamTaskVisibilityTypeConverter.class)
-    @Column(name = "team_task_visibility")
-    private TeamTaskVisibilityType teamTaskVisibility;
+    @Convert(converter = ProjectTaskVisibilityTypeConverter.class)
+    @Column(name = "project_task_visibility")
+    private ProjectTaskVisibilityType projectTaskVisibility;
 
     @Column(name = "comments_meta")
     private String commentsMeta;

@@ -23,6 +23,6 @@ public class AccountContextDto {
     @Nullable
     private String preferredWorkspaceId;
     @Nullable
-    private String preferredTeamId;
+    private String preferredProjectId;
     private List<AccountContextWorkspaceDto> workspaces;
 }

@@ -97,7 +97,7 @@ public class TaskSubscriptionNotificationSendConverter {
         NotificationSendVo notificationSendVo = new NotificationSendVo();
         notificationSendVo.setAccountId(subscription.getAccountId());
         notificationSendVo.setWorkspaceId(taskDto.getWorkspaceId());
-        notificationSendVo.setTeamId(taskDto.getTeamId());
+        notificationSendVo.setProjectId(taskDto.getProjectId());
         notificationSendVo.setTaskId(taskDto.getTaskId());
         notificationSendVo.setTaskTag(taskTag);
         notificationSendVo.setTitle(title);

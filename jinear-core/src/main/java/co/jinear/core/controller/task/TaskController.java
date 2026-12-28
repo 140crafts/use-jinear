@@ -23,11 +23,11 @@ public class TaskController {
         return taskInitializeManager.initializeTask(taskInitializeRequest);
     }
 
-    @GetMapping("/from-workspace/{workspaceName}/{teamTag}-{tagNo}")
+    @GetMapping("/from-workspace/{workspaceName}/{projectTag}-{tagNo}")
     @ResponseStatus(HttpStatus.OK)
-    public TaskResponse retrieveWithWorkspaceNameAndTeamTagNo(@PathVariable String workspaceName,
-                                                              @PathVariable String teamTag,
-                                                              @PathVariable Integer tagNo) {
-        return taskRetrieveManager.retrieveWithWorkspaceNameAndTeamTagNo(workspaceName, teamTag, tagNo);
+    public TaskResponse retrieveWithWorkspaceNameAndProjectTagNo(@PathVariable String workspaceName,
+                                                                 @PathVariable String projectTag,
+                                                                 @PathVariable Integer tagNo) {
+        return taskRetrieveManager.retrieveWithWorkspaceNameAndProjectTagNo(workspaceName, projectTag, tagNo);
     }
 }
