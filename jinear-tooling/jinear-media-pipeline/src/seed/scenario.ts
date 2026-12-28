@@ -31,6 +31,7 @@ export interface ScenarioProject {
     tag: string;
     icon: AppIconEnumType;
     iconColor: string;
+    coverFileKey?: string;
     members: ScenarioProjectMember[];
 }
 
@@ -77,11 +78,45 @@ export const scenario: Scenario = {
             tag: "mkt",
             icon: "MEGAPHONE",
             iconColor: "f97316",
+            coverFileKey: "marketingCover",
             members: [
                 {role: "marketingLead", projectRole: "ADMIN"},
                 {role: "writer", projectRole: "MEMBER"},
                 {role: "productLead", projectRole: "MEMBER"},
                 {role: "designer", projectRole: "MEMBER"}
+            ]
+        },
+        {
+            name: "Design System",
+            username: "design-system",
+            tag: "dsg",
+            icon: "PALETTE",
+            iconColor: "a855f7",
+            members: [
+                {role: "designer", projectRole: "ADMIN"},
+                {role: "productLead", projectRole: "MEMBER"}
+            ]
+        },
+        {
+            name: "Infrastructure",
+            username: "infrastructure",
+            tag: "inf",
+            icon: "SERVER",
+            iconColor: "16a34a",
+            members: [
+                {role: "backendEngineer", projectRole: "ADMIN"},
+                {role: "productLead", projectRole: "MEMBER"}
+            ]
+        },
+        {
+            name: "Support",
+            username: "support",
+            tag: "sup",
+            icon: "LIFE_BUOY",
+            iconColor: "ef4444",
+            members: [
+                {role: "writer", projectRole: "ADMIN"},
+                {role: "productLead", projectRole: "MEMBER"}
             ]
         }
     ]

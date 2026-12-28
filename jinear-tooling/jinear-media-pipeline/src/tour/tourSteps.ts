@@ -25,6 +25,8 @@ export interface TourStep {
 
 const PROJECT_USERNAME = "product";
 const OTHER_PROJECT_NAME = "Marketing";
+const OTHER_PROJECT_USERNAME = "marketing";
+const LAST_PROJECT_NAME = "Support";
 const PROJECT_NAME = "Product";
 const RESTING_POINT = {x: 1000, y: 640};
 const OPENING_HOLD_MILLIS = 700;
@@ -124,6 +126,7 @@ const projects: TourStep = {
         split: {en: "A workspace is split into projects.", tr: "Bir çalışma alanı projelere ayrılır."},
         ownPeople: {en: "Each project has its own people and its own tasks.", tr: "Her projenin kendi kişileri ve kendi görevleri vardır."},
         otherProject: {en: `This is the ${OTHER_PROJECT_NAME} project. Its tasks start with MKT.`, tr: `Bu, ${OTHER_PROJECT_NAME} projesi. Görevleri MKT ile başlar.`},
+        star: {en: "Star the projects you use most. They stay at the top.", tr: "En çok kullandığınız projeleri yıldızlayın. Listenin en üstünde dururlar."},
         thisProject: {en: `And ${PROJECT_NAME}. Its tasks start with PRD.`, tr: `Bu da ${PROJECT_NAME} projesi. Görevleri PRD ile başlar.`},
         statuses: {en: "Every column is a step of this project's work, called a status.", tr: "Her sütun, bu projenin işindeki bir adımdır. Buna durum denir."}
     },
@@ -134,7 +137,7 @@ const projects: TourStep = {
         const performer = director.performer;
         await performer.pause(OPENING_HOLD_MILLIS);
         await director.caption("split");
-        const projectList = await unionBoxOf([sideMenuProjectsTitle(page), sideMenuProject(page, OTHER_PROJECT_NAME)]);
+        const projectList = await unionBoxOf([sideMenuProjectsTitle(page), sideMenuProject(page, LAST_PROJECT_NAME)]);
         await director.zoomTo(projectList, 2);
         await director.spotlight(projectList);
         await director.caption("ownPeople");
@@ -144,6 +147,14 @@ const projects: TourStep = {
         await page.getByRole("heading", {name: OTHER_PROJECT_NAME}).first().waitFor({state: "visible"});
         await director.caption("otherProject");
         await performer.pause(900);
+        await director.caption("star");
+        await performer.click(page.getByRole("heading", {name: OTHER_PROJECT_NAME}).locator("xpath=..").getByRole("button", {name: "Star project", exact: true}));
+        const starredProjects = await unionBoxOf([page.getByText("Starred", {exact: true}), sideMenuProject(page, OTHER_PROJECT_NAME)]);
+        await director.zoomTo(starredProjects, 2);
+        await director.spotlight(starredProjects);
+        await director.finish();
+        await director.clearSpotlight();
+        director.zoomOut();
         await performer.click(sideMenuProject(page, PROJECT_NAME));
         await page.getByText("QA", {exact: true}).first().waitFor({state: "visible"});
         await director.caption("thisProject");
@@ -162,7 +173,8 @@ const projects: TourStep = {
         director.zoomOut();
         await performer.moveTo(RESTING_POINT);
         await performer.pause(CLOSING_HOLD_MILLIS);
-    }
+    },
+    resetState: ({api}) => api.removeStarOfProject(OTHER_PROJECT_USERNAME)
 };
 
 const NEW_TASK_TITLE = "Send a weekly progress email";
@@ -270,14 +282,15 @@ const taskDetail: TourStep = {
         await director.zoomTo(peopleAndDates, 1.7);
         await director.spotlight(peopleAndDates);
         await director.finish();
+        director.zoomOut();
         await director.caption("status");
         const statusButton = page.getByRole("button", {name: OPENED_TASK_STATUS, exact: true}).last();
         await director.spotlight(statusButton);
         await performer.pause(500);
         await director.clearSpotlight();
         await performer.click(statusButton);
-        director.zoomOut();
-        await performer.click(page.getByText(OPENED_TASK_NEXT_STATUS, {exact: true}).first());
+        await performer.click(page.getByRole("menu").getByText(OPENED_TASK_NEXT_STATUS, {exact: true}));
+        await page.getByRole("button", {name: OPENED_TASK_NEXT_STATUS, exact: true}).last().waitFor({state: "visible"});
         await performer.pause(700);
         await performer.click(modalTitle.locator("xpath=preceding-sibling::div[1]//button"));
         await director.caption("moved");
@@ -331,7 +344,7 @@ const subtasks: TourStep = {
         await director.finish();
         await director.clearSpotlight();
         director.zoomOut();
-        const subTasksHeading = page.getByText("Sub Tasks", {exact: true});
+        const subTasksHeading = page.getByRole("heading", {name: "Sub Tasks", exact: true});
         const subTasksBox = await subTasksHeading.boundingBox();
         await performer.scrollBy((subTasksBox?.y ?? SUB_TASKS_TOP_PIXELS) - SUB_TASKS_TOP_PIXELS);
         await director.caption("list");
@@ -387,9 +400,13 @@ const topics: TourStep = {
         await director.clearSpotlight();
         director.zoomOut();
         await director.caption("filter");
-        await performer.click(page.getByRole("button", {name: "Topic", exact: true}));
-        await performer.click(page.getByText(FILTER_TOPIC_NAME, {exact: true}).first());
-        await performer.click(page.getByRole("button", {name: "Select", exact: true}));
+        await performer.click(page.getByRole("button", {name: "Filter", exact: true}));
+        await performer.click(page.getByRole("menuitem", {name: "Topic", exact: true}));
+        const selectButton = page.getByRole("button", {name: "Select", exact: true});
+        await selectButton.waitFor({state: "visible"});
+        const topicPicker = selectButton.locator("xpath=ancestor::*[.//input][1]");
+        await performer.click(topicPicker.getByText(FILTER_TOPIC_NAME, {exact: true}).first());
+        await performer.click(selectButton);
         await performer.moveTo(RESTING_POINT);
         await director.caption("filtered");
         await performer.pause(1_200);

@@ -100,6 +100,30 @@ const appStoreDraft = (company: string) => `
     ].map(({headline, content, background}) => `<div style="width:330px;height:680px;border-radius:28px;background:${background};display:flex;flex-direction:column;align-items:center;padding:28px 0;gap:22px"><div style="font-size:22px;font-weight:800;text-align:center;padding:0 24px">${headline}</div><div style="transform:scale(.82);transform-origin:top center">${phoneOf(`<div class="muted">${company}</div>${content}`)}</div></div>`).join("")}
 </div>`;
 
+interface CoverWave {
+    path: string;
+    color: string;
+}
+
+const coverOf = (backgroundFrom: string, backgroundTo: string, waves: CoverWave[]) => `
+<svg width="1600" height="500" viewBox="0 0 1600 500" preserveAspectRatio="none" style="display:block">
+  <defs><linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${backgroundFrom}"/><stop offset="1" stop-color="${backgroundTo}"/></linearGradient></defs>
+  <rect width="1600" height="500" fill="url(#background)"/>
+  ${waves.map(({path, color}) => `<path d="${path}" fill="${color}"/>`).join("")}
+</svg>`;
+
+const COVER_WAVE_PATHS = [
+    "M0 210 C 260 90 520 330 800 220 S 1340 90 1600 230 V 500 H 0 Z",
+    "M0 300 C 300 420 560 190 860 300 S 1360 400 1600 280 V 500 H 0 Z",
+    "M0 400 C 240 320 540 460 820 390 S 1340 330 1600 410 V 500 H 0 Z"
+];
+
+const wavesOf = (colors: string[]): CoverWave[] => COVER_WAVE_PATHS.map((path, index) => ({path, color: colors[index]}));
+
+const productCover = () => coverOf("#dfe6ff", "#c9d6ff", wavesOf(["#9db2ff", "#6d87ff", BRAND_BLUE]));
+
+const marketingCover = () => coverOf("#fff1d6", "#ffd9b0", wavesOf(["#ffc887", "#ff9f5a", "#f97316"]));
+
 const appIcon = (company: string) => `
 <div style="width:256px;height:256px;background:linear-gradient(135deg,${BRAND_BLUE},#9a6bff 60%,${BRAND_WARM});display:flex;align-items:center;justify-content:center;color:#fff;font-size:160px;font-weight:800">${company.charAt(0).toUpperCase()}</div>`;
 
@@ -192,6 +216,8 @@ const imageSpecsOf = (company: string): ImageFileSpec[] => [
     {key: "widgetMockups", fileName: "widget-mockups.png", width: 1200, height: 760, html: widgetMockups(company)},
     {key: "onboardingFlow", fileName: "onboarding-flow-v3.png", width: 1200, height: 760, html: onboardingFlow()},
     {key: "appStoreDraft", fileName: "app-store-screenshots-draft.png", width: 1200, height: 760, html: appStoreDraft(company)},
+    {key: "productCover", fileName: "product-cover.png", width: 1600, height: 500, html: productCover()},
+    {key: "marketingCover", fileName: "marketing-cover.png", width: 1600, height: 500, html: marketingCover()},
     {key: "appIcon", fileName: "app-icon.png", width: 256, height: 256, html: appIcon(company)},
     {key: "logo", fileName: `${company.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-logo.png`, width: 800, height: 800, html: logo(company)}
 ];

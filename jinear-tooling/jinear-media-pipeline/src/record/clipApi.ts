@@ -32,6 +32,7 @@ export interface ClipApi {
     changeTaskBoardEntryOrder: (taskBoardEntryId: string, order: number) => Promise<void>;
     deleteWorkspaceFilesNamed: (folderName: string, fileName: string) => Promise<void>;
     deleteWorkflowStatusNamed: (projectUsername: string, statusName: string) => Promise<void>;
+    removeStarOfProject: (projectUsername: string) => Promise<void>;
     deleteProjectCustomFieldNamed: (projectUsername: string, fieldName: string) => Promise<void>;
     retrieveInstanceFlags: () => Promise<InstanceFlagListingResponse["data"]>;
     setInstanceFlag: (instanceFlagType: InstanceFlagType, value: unknown) => Promise<void>;
@@ -95,6 +96,9 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
             await session.send<BaseResponse>("DELETE", `v1/project/workflow-status/${status.projectId}/${status.projectWorkflowStatusId}`);
         }
     };
+    const removeStarOfProject = async (projectUsername: string) => {
+        await session.send<BaseResponse>("DELETE", `v1/project/member/star/${projectIdOf(seedResult, projectUsername)}`);
+    };
     const deleteProjectCustomFieldNamed = async (projectUsername: string, fieldName: string) => {
         const response = await session.send<TaskCustomFieldListingResponse>("GET", `v1/task/custom-field/project/${projectIdOf(seedResult, projectUsername)}/workspace-and-project-fields`);
         const matchingFields = response.data.filter((field) => field.name === fieldName && field.projectId);
@@ -153,6 +157,7 @@ export const openClipApi = async (seedResult: FullSeedResult, login: DemoLogin):
         changeTaskBoardEntryOrder,
         deleteWorkspaceFilesNamed,
         deleteWorkflowStatusNamed,
+        removeStarOfProject,
         deleteProjectCustomFieldNamed,
         retrieveInstanceFlags,
         setInstanceFlag

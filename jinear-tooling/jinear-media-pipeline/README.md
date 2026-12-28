@@ -67,7 +67,7 @@ The seed uses the same REST API as jinear-app. It creates:
 
 - one person for each role in `src/seed/scenario.ts`, with a random password;
 - the workspace, with all people as members of the workspace and of its default project;
-- the projects, with their members and an icon or image;
+- the projects, with their members, an icon or image, and a cover for one of them;
 - the statuses, topics, boards and custom fields;
 - the tasks, with comments, checklists, attachments and dates near today;
 - the notebooks and notes;
@@ -333,37 +333,37 @@ yarn ph-capture dev && yarn ph-recordings dev && yarn ph-gallery && yarn ph-gall
 ## Upload
 
 The site reads the files from
-`https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v5/`, with the
+`https://storage.googleapis.com/jinear-b0/web-assets/jinear-homescreen-images/v6/`, with the
 `images/` and `videos/` folders of `out/site-assets/`. The site does not use the PNG files, so
 the commands do not upload them.
 
 ```bash
-gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/images gs://jinear-b0/web-assets/jinear-homescreen-images/v5/images
-gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/videos gs://jinear-b0/web-assets/jinear-homescreen-images/v5/videos
-gcloud storage objects update "gs://jinear-b0/web-assets/jinear-homescreen-images/v5/**" --add-acl-grant=entity=allUsers,role=READER
+gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/images gs://jinear-b0/web-assets/jinear-homescreen-images/v6/images
+gcloud storage rsync --recursive --exclude='.*\.png$' out/site-assets/videos gs://jinear-b0/web-assets/jinear-homescreen-images/v6/videos
+gcloud storage objects update "gs://jinear-b0/web-assets/jinear-homescreen-images/v6/**" --add-acl-grant=entity=allUsers,role=READER
 ```
 
 The bucket uses object ACLs, so a new file is private until the last command makes it public.
 Add `--dry-run` to the rsync commands to see the file list first. gcloud sets the content type from the file
 extension. Make sure that the AVIF files have `image/avif` and the WebM files `video/webm`.
 When you upload new files with the same names, a browser can show the old files
-until its cache expires. For a large change, use a new folder (`v6`) and change
+until its cache expires. For a large change, use a new folder (`v7`) and change
 `PRODUCT_MEDIA_URL` in `jinear-site/utils/constants.ts`.
 
 The guide pages play the videos in `out/tutorials/` from
-`https://storage.googleapis.com/jinear-b0/web-assets/guides/v1/`:
+`https://storage.googleapis.com/jinear-b0/web-assets/guides/v2/`:
 
 ```bash
-gcloud storage cp out/tutorials/*.mp4 out/tutorials/*-poster.webp gs://jinear-b0/web-assets/guides/v1/ --canned-acl=publicRead
+gcloud storage cp out/tutorials/*.mp4 out/tutorials/*-poster.webp gs://jinear-b0/web-assets/guides/v2/ --canned-acl=publicRead
 ```
 
-For new recordings, use a new folder (`v2`) with all of the videos, and change `GUIDE_MEDIA_URL` in
+For new recordings, use a new folder (`v3`) with all of the videos, and change `GUIDE_MEDIA_URL` in
 `jinear-site/utils/constants.ts`. The `videoName` field of a guide in `jinear-site/content/guides/`
 is the file name without the extension.
 
 | Video | Guide |
 |---|---|
 | `introduction` | `get-started-with-jinear.mdx` |
-| `team-workflow` | `give-each-project-its-own-workflow.mdx` |
+| `project-workflow` | `give-each-project-its-own-workflow.mdx` |
 | `custom-fields` | `add-custom-fields-to-tasks.mdx` |
 | `instance-settings` | `manage-your-jinear-instance.mdx` |

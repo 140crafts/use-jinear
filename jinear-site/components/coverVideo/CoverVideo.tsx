@@ -33,6 +33,7 @@ const CoverVideo = ({ videoUrl, posterUrl, className }: CoverVideoProps) => {
       poster={posterUrl}
       aria-hidden="true"
       preload="none"
+      loop
       muted
       playsInline
     />

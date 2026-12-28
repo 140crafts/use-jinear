@@ -260,10 +260,20 @@ const addPeopleToCompanyProject = async (context: SeedContext, owner: JinearSess
     return seededProjectOf(companyProject);
 };
 
-const uploadImageOfCompanyProject = async (owner: JinearSession, companyProject: SeededProject, image: DemoFile) => {
+const uploadProjectImage = async (owner: JinearSession, projectId: string, imageType: "profile-picture" | "cover-image", image: DemoFile) => {
     const formData = new FormData();
     formData.append("file", new Blob([new Uint8Array(image.bytes)], {type: image.contentType}), image.fileName);
-    await owner.send<BaseResponse>("POST", `v1/project/media/${companyProject.projectId}/profile-picture`, formData);
+    await owner.send<BaseResponse>("POST", `v1/project/media/${projectId}/${imageType}`, formData);
+};
+
+const COMPANY_PROJECT_IMAGE_KEY = "appIcon";
+
+const requireDemoFile = (demoFiles: Map<string, DemoFile>, key: string): DemoFile => {
+    const demoFile = demoFiles.get(key);
+    if (!demoFile) {
+        throw new Error(`There is no demo file ${key}.`);
+    }
+    return demoFile;
 };
 
 const createProject = async (scenario: Scenario, owner: JinearSession, workspace: WorkspaceDto, project: ScenarioProject): Promise<SeededProject> => {
@@ -293,10 +303,13 @@ const addPeopleToProject = async ({admin}: SeedContext, seededProject: SeededPro
     }
 };
 
-const createProjectsWithMembers = async (context: SeedContext, owner: JinearSession, workspace: WorkspaceDto, people: SeededPerson[]): Promise<SeededProject[]> => {
+const createProjectsWithMembers = async (context: SeedContext, owner: JinearSession, workspace: WorkspaceDto, people: SeededPerson[], demoFiles: Map<string, DemoFile>): Promise<SeededProject[]> => {
     const seededProjects: SeededProject[] = [];
     for (const project of context.scenario.projects) {
         const seededProject = await createProject(context.scenario, owner, workspace, project);
+        if (project.coverFileKey) {
+            await uploadProjectImage(owner, seededProject.projectId, "cover-image", requireDemoFile(demoFiles, project.coverFileKey));
+        }
         await addPeopleToProject(context, seededProject, project, people);
         seededProjects.push(seededProject);
     }
@@ -309,7 +322,7 @@ export const seedWorkspace = async (
     adminPassword: string,
     scenario: Scenario,
     company: Company,
-    companyProjectImage: DemoFile
+    demoFiles: Map<string, DemoFile>
 ): Promise<SeededWorkspace> => {
     const admin = await logIn(apiUrl, adminEmail, adminPassword, scenario.locale);
     const context: SeedContext = {apiUrl, scenario, company, admin};
@@ -324,9 +337,9 @@ export const seedWorkspace = async (
     const workspace = await createWorkspace(context, people);
     await addPeopleToWorkspace(context, workspace, people);
     const companyProject = await addPeopleToCompanyProject(context, owner, workspace, people);
-    await uploadImageOfCompanyProject(owner, companyProject, companyProjectImage);
+    await uploadProjectImage(owner, companyProject.projectId, "profile-picture", requireDemoFile(demoFiles, COMPANY_PROJECT_IMAGE_KEY));
     console.log(`Created the workspace ${workspace.username} with ${people.length} members.`);
-    const projects = await createProjectsWithMembers(context, owner, workspace, people);
+    const projects = await createProjectsWithMembers(context, owner, workspace, people, demoFiles);
     console.log(`Created ${projects.length} projects: ${projects.map((project) => project.name).join(", ")}.`);
     const result: SeedResult = {
         apiUrl,

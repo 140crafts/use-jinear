@@ -66,7 +66,7 @@ const taskCard = (page: Page, taskTitle: string) => page.locator("[draggable='tr
 const NEW_STATUS_NAME = "Design sign off";
 
 const projectWorkflow: Tutorial = {
-    name: "team-workflow",
+    name: "project-workflow",
     title: "Give each project its own workflow",
     subtitle: "Add a status in the project settings. The board and your AI agents use it right away.",
     login: "owner",

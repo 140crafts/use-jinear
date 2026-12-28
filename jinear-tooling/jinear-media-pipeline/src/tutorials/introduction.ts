@@ -25,7 +25,7 @@ export const introduction: Introduction = {
         {
             title: "Your own workflow",
             excerpts: [{
-                sceneName: "tutorial-team-workflow",
+                sceneName: "tutorial-project-workflow",
                 fromCaption: "To add a status, open Project settings, then Workflow.",
                 throughCaption: "The board shows the new status as a column."
             }]

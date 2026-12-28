@@ -2,42 +2,10 @@ import type {PaginatedTaskCommentResponse, TaskDateUpdateRequest, ProjectWorkflo
 import type {Page} from "playwright";
 import {demoLoginOf} from "../browser/demoBrowser";
 import {CLAUDE_CLIENT, openMcpClient} from "../mcp/mcpClient";
-import type {Performer, Point} from "../record/performer";
+import type {Performer} from "../record/performer";
 import type {BlogClip, BlogClipContext, BlogSceneContext} from "./blogClip";
-
-const OPENING_HOLD_MILLIS = 700;
-const CLOSING_HOLD_MILLIS = 1_500;
-const REST_POINT: Point = {x: 960, y: 560};
-const PHONE_REST_POINT: Point = {x: 70, y: 140};
-
-const taskTitleOf = ({seedResult, paths}: BlogClipContext, taskKey: string) =>
-    seedResult.content.tasks.find((task) => task.key === taskKey)?.title ?? paths.taskReference(taskKey);
-
-const projectIdOf = ({seedResult}: BlogClipContext, projectUsername: string) => {
-    const project = [seedResult.companyProject, ...seedResult.projects].find((candidate) => candidate.username === projectUsername);
-    if (!project) {
-        throw new Error(`The seed result has no project ${projectUsername}.`);
-    }
-    return project.projectId;
-};
-
-const SCROLL_STEP_MILLIS = 16;
-const SCROLL_MILLIS = 1_100;
-
-const scrollPageBy = async (page: Page, performer: Performer, pixels: number) => {
-    const startScrollY = await page.evaluate(() => window.scrollY);
-    const stepCount = Math.round(SCROLL_MILLIS / SCROLL_STEP_MILLIS);
-    for (let step = 1; step <= stepCount; step += 1) {
-        const easedProgress = (1 - Math.cos(Math.PI * step / stepCount)) / 2;
-        await page.evaluate((scrollY) => window.scrollTo(0, scrollY), startScrollY + pixels * easedProgress);
-        await performer.pause(SCROLL_STEP_MILLIS);
-    }
-};
-
-const scrollToBottomOf = async (page: Page, performer: Performer) => {
-    const remainingPixels = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
-    await scrollPageBy(page, performer, remainingPixels);
-};
+import {CLOSING_HOLD_MILLIS, OPENING_HOLD_MILLIS, PHONE_REST_POINT, projectIdOf, REST_POINT, filterBy, scrollPageBy, scrollToBottomOf, taskTitleOf} from "./blogClipHelpers";
+import {projectClips} from "./projectClips";
 
 const MENTION_TASK_KEY = "widgets";
 const MENTION_SEARCH_TEXT = "@ais";
@@ -130,12 +98,7 @@ const allTasks: BlogClip = {
                 await performer.click(page.getByText("All Tasks", {exact: true}).first());
                 await performer.moveTo({x: 760, y: 420});
                 await performer.pause(1_500);
-                await performer.click(page.getByText("Project", {exact: true}).first());
-                await performer.pause(500);
-                const picker = page.getByPlaceholder(/./).last().locator("xpath=ancestor::*[.//button[normalize-space()='Select']][1]");
-                await performer.click(picker.getByText("Product", {exact: true}).first());
-                await performer.click(picker.getByText("Marketing", {exact: true}).first());
-                await performer.click(picker.getByText("Select", {exact: true}));
+                await filterBy(page, performer, "Project", ["Product", "Marketing"]);
                 await performer.moveTo({x: 760, y: 420});
                 await performer.pause(1_200);
                 await performer.click(page.getByText("Assigned to me", {exact: true}).first());
@@ -495,4 +458,4 @@ const tour: BlogClip = {
     ]
 };
 
-export const blogClips: BlogClip[] = [mentions, allTasks, calendarDay, statusIcons, assistantLabel, sessions, menuOrder, tour];
+export const blogClips: BlogClip[] = [mentions, allTasks, calendarDay, statusIcons, assistantLabel, sessions, menuOrder, tour, ...projectClips];
