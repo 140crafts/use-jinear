@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NoteMentionIT extends BaseIT {
 
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
-    private static final String MENTIONED_ACCOUNT_ID = "01mentionedteammember00000";
+    private static final String MENTIONED_ACCOUNT_ID = "01mentionedprojectmember00";
     private static final String MENTION = "<span data-type=\"mention\" data-account-id=\"" + MENTIONED_ACCOUNT_ID + "\">@mentioned</span>";
     private static final String ROOT_RICH_TEXT_ID = "it-rich-text-root";
     private static final String PRIVATE_RICH_TEXT_ID = "it-rich-text-private";

@@ -6,19 +6,19 @@ import TaskCustomFieldPill from "../taskCustomFieldPill/TaskCustomFieldPill";
 import {usePopTaskCustomFieldOptionPicker} from "./usePopTaskCustomFieldOptionPicker";
 
 interface TaskCustomFieldSelectPillProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     pickedOptions: TaskCustomFieldOptionDto[];
     onPickedOptionsChange: (nextPickedOptionsInFieldOrder: TaskCustomFieldOptionDto[]) => void;
 }
 
 const TaskCustomFieldSelectPill: React.FC<TaskCustomFieldSelectPillProps> = ({
-                                                                                 teamIdOfTask,
+                                                                                 projectIdOfTask,
                                                                                  taskCustomField,
                                                                                  pickedOptions,
                                                                                  onPickedOptionsChange
                                                                              }) => {
-    const popOptionPicker = usePopTaskCustomFieldOptionPicker({teamIdOfTask, taskCustomField, pickedOptions, onPickedOptionsChange});
+    const popOptionPicker = usePopTaskCustomFieldOptionPicker({projectIdOfTask, taskCustomField, pickedOptions, onPickedOptionsChange});
 
     return (
         <TaskCustomFieldPill

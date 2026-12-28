@@ -48,12 +48,12 @@ class McpControllerIT extends BaseIT {
     private static final String OUTSIDER_CONNECTION_ID = "it-oauth-connection-outsider";
     private static final String OWNER_CONNECTION_SESSION_INFO_ID = "it-oauth-session-owner";
     private static final String TOPIC_ACTIVITY_SQL = "select performed_by, performed_by_session_id, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
-    private static final String MENTIONED_ACCOUNT_ID = "01mentionedteammember00000";
+    private static final String MENTIONED_ACCOUNT_ID = "01mentionedprojectmember00";
     private static final String NOTIFICATION_TITLES_SQL = "select title from notification_event where account_id = ?";
     private static final String REVOKED_CONNECTION_ID = "it-oauth-connection-revoked";
     private static final String CLIENT_ID = "https://assistant.jinear.test/client.json";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String RESOURCE_METADATA = "https://api.jinear.test/.well-known/oauth-protected-resource/mcp";
     private static final String EVERY_SCOPE = Arrays.stream(OauthScope.values())
             .map(OauthScope::getValue)
@@ -125,7 +125,7 @@ class McpControllerIT extends BaseIT {
     @Test
     void should_call_a_read_tool_against_the_seeded_workspace() {
         String token = ownerToken(OWNER_SCOPES);
-        String body = toolCall("list_workflow_statuses", "{\"teamId\":\"" + TEAM_ID + "\"}");
+        String body = toolCall("list_workflow_statuses", "{\"projectId\":\"" + PROJECT_ID + "\"}");
 
         EntityExchangeResult<JsonNode> result = postWithToken(token, body);
 
@@ -158,8 +158,8 @@ class McpControllerIT extends BaseIT {
     void should_create_topic_with_a_write_tool_and_read_it_back() {
         String token = ownerToken(OWNER_SCOPES);
         String createBody = toolCall("create_topic",
-                "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"teamId\":\"" + TEAM_ID + "\",\"name\":\"Frontend\",\"tag\":\"FE\",\"color\":\"1C7ED6\"}");
-        String listBody = toolCall("list_topics", "{\"teamId\":\"" + TEAM_ID + "\"}");
+                "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"projectId\":\"" + PROJECT_ID + "\",\"name\":\"Frontend\",\"tag\":\"FE\",\"color\":\"1C7ED6\"}");
+        String listBody = toolCall("list_topics", "{\"projectId\":\"" + PROJECT_ID + "\"}");
 
         EntityExchangeResult<JsonNode> created = postWithToken(token, createBody);
         EntityExchangeResult<JsonNode> listed = postWithToken(token, listBody);
@@ -188,7 +188,7 @@ class McpControllerIT extends BaseIT {
     void should_write_mentions_in_the_documented_form_read_them_back_and_notify() {
         String token = ownerToken(OWNER_SCOPES);
         String mention = McpMentionDescriptions.MENTION_HTML.replace("ACCOUNT_ID", MENTIONED_ACCOUNT_ID);
-        String createTaskArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "teamId", TEAM_ID,
+        String createTaskArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "projectId", PROJECT_ID,
                 "title", "Review the release", "description", "<p>For " + mention + "</p>"));
 
         JsonNode created = postWithToken(token, toolCall("create_task", createTaskArguments)).getResponseBody();
@@ -237,7 +237,7 @@ class McpControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         JsonNode callResult = result.getResponseBody().at("/result");
         assertThat(callResult.path("isError").asBoolean()).isTrue();
-        assertThat(callResult.at("/content/0/text").asString()).contains("teamId");
+        assertThat(callResult.at("/content/0/text").asString()).contains("projectId");
         awaitCallLog("create_topic", McpToolCallStatus.TOOL_ERROR, OWNER_ACCOUNT_ID);
     }
 
@@ -245,7 +245,7 @@ class McpControllerIT extends BaseIT {
     void should_return_tool_error_when_token_owner_is_not_in_the_workspace() {
         String token = oauthTokenHelper.generateAccessToken(OUTSIDER_ACCOUNT_ID, OUTSIDER_CONNECTION_ID, CLIENT_ID,
                 Set.of("workspace:read", "tasks:read"), inOneHour());
-        String body = toolCall("list_workflow_statuses", "{\"teamId\":\"" + TEAM_ID + "\"}");
+        String body = toolCall("list_workflow_statuses", "{\"projectId\":\"" + PROJECT_ID + "\"}");
 
         EntityExchangeResult<JsonNode> result = postWithToken(token, body);
 

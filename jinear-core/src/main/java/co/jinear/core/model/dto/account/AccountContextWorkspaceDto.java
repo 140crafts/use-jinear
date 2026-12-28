@@ -18,5 +18,5 @@ public class AccountContextWorkspaceDto {
     private Long memberCount;
     @Nullable
     private List<WorkspaceMemberDto> members;
-    private List<AccountContextTeamDto> teams;
+    private List<AccountContextProjectDto> projects;
 }

@@ -23,7 +23,7 @@ class TaskBoardListingControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String SPRINT_BOARD_ID = "it-board-sprint";
     private static final String ROADMAP_BOARD_ID = "it-board-roadmap";
     private static final String CLOSED_BOARD_ID = "it-board-closed";
@@ -32,9 +32,9 @@ class TaskBoardListingControllerIT extends BaseIT {
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
 
     @Test
-    void should_list_active_task_boards_of_team_newest_first() {
+    void should_list_active_task_boards_of_project_newest_first() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/team/{teamId}?page=0", WORKSPACE_ID, TEAM_ID)
+                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/project/{projectId}?page=0", WORKSPACE_ID, PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -49,9 +49,9 @@ class TaskBoardListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_task_board_listing_when_account_is_not_team_member() {
+    void should_refuse_project_task_board_listing_when_account_is_not_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/team/{teamId}", WORKSPACE_ID, TEAM_ID)
+                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/project/{projectId}", WORKSPACE_ID, PROJECT_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -89,9 +89,9 @@ class TaskBoardListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_filter_task_boards_of_team_by_name() {
+    void should_filter_task_boards_of_project_by_name() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/team/{teamId}/filter?name={name}", WORKSPACE_ID, TEAM_ID, "road")
+                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/project/{projectId}/filter?name={name}", WORKSPACE_ID, PROJECT_ID, "road")
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -104,9 +104,9 @@ class TaskBoardListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_team_task_board_filter_when_account_is_not_team_member() {
+    void should_refuse_project_task_board_filter_when_account_is_not_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
-                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/team/{teamId}/filter?name={name}", WORKSPACE_ID, TEAM_ID, "road")
+                .uri(TASK_BOARD_LIST_BASE_URL + "/{workspaceId}/project/{projectId}/filter?name={name}", WORKSPACE_ID, PROJECT_ID, "road")
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
@@ -150,7 +150,7 @@ class TaskBoardListingControllerIT extends BaseIT {
     }
 
     @Test
-    void should_return_all_team_boards_as_recent_boards_when_task_is_on_no_board() {
+    void should_return_all_project_boards_as_recent_boards_when_task_is_on_no_board() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(TASK_BOARD_LIST_BASE_URL + "/related-with-task/{taskId}", FREE_TASK_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))

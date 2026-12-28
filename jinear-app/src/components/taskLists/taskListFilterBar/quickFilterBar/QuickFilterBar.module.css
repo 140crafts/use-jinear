@@ -1,12 +1,67 @@
 .container {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    contain: inline-size;
+}
+
+.filterList {
+    --left-fade-width: 0px;
+    --right-fade-width: 0px;
+    --left-hidden-width: 0px;
+    --right-hidden-width: 0px;
+
     display: flex;
-    flex-wrap: wrap;
-    flex-direction: row;
-    /*justify-content: flex-end;*/
-    /* gap: 0.5rem; */
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent var(--left-hidden-width), black var(--left-fade-width), black calc(100% - var(--right-fade-width)), transparent calc(100% - var(--right-hidden-width)));
+}
+
+.fadedOnLeft {
+    --left-fade-width: 4rem;
+}
+
+.fadedOnRight {
+    --right-fade-width: 4rem;
+}
+
+.scrollButton {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+}
+
+.scrollLeftButton {
+    left: 0;
+}
+
+.scrollRightButton {
+    right: 0;
+}
+
+@media (hover: hover) {
+    .fadedOnLeft {
+        --left-hidden-width: 1.75rem;
+    }
+
+    .fadedOnRight {
+        --right-hidden-width: 1.75rem;
+    }
+}
+
+@media (hover: none) {
+    .scrollButton {
+        display: none;
+    }
 }
 
 .button {
+    flex-shrink: 0;
+    white-space: nowrap;
     color: var(--c-link-color) !important;
     padding: 0.25rem 0.75rem !important;
 }

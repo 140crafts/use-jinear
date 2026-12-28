@@ -1,7 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
-import { popChangeTaskDateModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import { format } from "date-fns";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
@@ -12,19 +11,16 @@ interface TaskAssignedDateButtonProps {}
 const TaskAssignedDateButton: React.FC<TaskAssignedDateButtonProps> = ({}) => {
   const { t } = useTranslation();
   const task = useTask();
+  const openMenu = useOpenTaskActionMenu(task, "assignedDate");
   const assignedDate = new Date(task.assignedDate);
-  const dispatch = useAppDispatch();
-
-  const popChangeAssignedDateModal = () => {
-    dispatch(popChangeTaskDateModal({ visible: true, task }));
-  };
 
   return (
     <Button
       variant={ButtonVariants.outline}
       heightVariant={ButtonHeight.short}
       className={styles.button}
-      onClick={popChangeAssignedDateModal}
+      onClick={openMenu}
+      aria-haspopup="menu"
     >
       {task.assignedDate ? (
         <>

@@ -9,8 +9,8 @@ import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.notification.NotificationTargetOperationService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.service.reminder.ReminderOperationService;
-import co.jinear.core.service.team.member.TeamMemberService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ class AccountUpdateServiceTest extends BaseTest {
     @Mock
     private WorkspaceMemberService workspaceMemberService;
     @Mock
-    private TeamMemberService teamMemberService;
+    private ProjectMemberService projectMemberService;
     @Mock
     private ReminderOperationService reminderOperationService;
 
@@ -62,7 +62,7 @@ class AccountUpdateServiceTest extends BaseTest {
                 notificationTargetOperationService,
                 passiveService,
                 workspaceMemberService,
-                teamMemberService,
+                projectMemberService,
                 reminderOperationService
         );
     }
@@ -109,14 +109,14 @@ class AccountUpdateServiceTest extends BaseTest {
         accountUpdateService.anonymizeAccount(ACCOUNT_ID);
 
         ArgumentCaptor<RemoveMediaVo> removeMediaCaptor = ArgumentCaptor.forClass(RemoveMediaVo.class);
-        InOrder inOrder = Mockito.inOrder(passiveService, accountRepository, mediaRetrieveService, mediaOperationService, notificationTargetOperationService, workspaceMemberService, teamMemberService, reminderOperationService);
+        InOrder inOrder = Mockito.inOrder(passiveService, accountRepository, mediaRetrieveService, mediaOperationService, notificationTargetOperationService, workspaceMemberService, projectMemberService, reminderOperationService);
         inOrder.verify(passiveService).createUserActionPassive(ACCOUNT_ID);
         inOrder.verify(accountRepository).updateGhostAndEmailAsEmpty(ACCOUNT_ID);
         inOrder.verify(mediaRetrieveService).retrieveProfilePictureOptional(ACCOUNT_ID);
         inOrder.verify(mediaOperationService).deleteMedia(removeMediaCaptor.capture());
         inOrder.verify(notificationTargetOperationService).updateAllAsPassiveWithAccountId(ACCOUNT_ID, PASSIVE_ID);
         inOrder.verify(workspaceMemberService).removeAllMembershipsOfAnAccount(ACCOUNT_ID, PASSIVE_ID);
-        inOrder.verify(teamMemberService).removeAllTeamMembershipsOfAnAccount(ACCOUNT_ID, PASSIVE_ID);
+        inOrder.verify(projectMemberService).removeAllProjectMembershipsOfAnAccount(ACCOUNT_ID, PASSIVE_ID);
         inOrder.verify(reminderOperationService).passivizeReminderAndAllActiveJobsRelatedWithOwner(ACCOUNT_ID, PASSIVE_ID);
         inOrder.verifyNoMoreInteractions();
         RemoveMediaVo removeMediaVo = removeMediaCaptor.getValue();

@@ -9,13 +9,13 @@ import co.jinear.core.model.response.task.TaskAndTaskBoardRelationResponse;
 import co.jinear.core.model.response.task.TaskBoardListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskBoardRetrieveResponse;
 import co.jinear.core.service.SessionInfoService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.board.TaskBoardListingService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryListingService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.task.TaskAccessValidator;
-import co.jinear.core.validator.team.TeamAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,13 +29,13 @@ import org.springframework.data.domain.PageImpl;
 
 import java.util.List;
 
-import static co.jinear.core.task.HiddenRelatedTaskFixture.TEAM_ID;
+import static co.jinear.core.task.HiddenRelatedTaskFixture.PROJECT_ID;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.VIEWER;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.WORKSPACE_ID;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.assertTheSubtaskOfSomeoneElseIsMasked;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.maskServiceThatRetrievesMembershipsFrom;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.taskOfViewerWithASubtaskOfSomeoneElse;
-import static co.jinear.core.task.HiddenRelatedTaskFixture.viewerSeesOnlyTheirOwnTasksInTheTeam;
+import static co.jinear.core.task.HiddenRelatedTaskFixture.viewerSeesOnlyTheirOwnTasksInTheProject;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -50,7 +50,7 @@ class TaskBoardListingManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private SessionInfoService sessionInfoService;
     @Mock
@@ -64,7 +64,7 @@ class TaskBoardListingManagerTest extends BaseTest {
     @Mock
     private TaskRetrieveService taskRetrieveService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     private TaskBoardListingManager taskBoardListingManager;
 
@@ -72,62 +72,62 @@ class TaskBoardListingManagerTest extends BaseTest {
     void setUp() {
         taskBoardListingManager = new TaskBoardListingManager(
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 sessionInfoService,
                 taskBoardListingService,
                 taskBoardRetrieveService,
                 taskAccessValidator,
                 taskBoardEntryListingService,
                 taskRetrieveService,
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
         );
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
     }
 
     @Test
-    void should_retrieve_board_after_team_access_is_validated() {
+    void should_retrieve_board_after_project_access_is_validated() {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
-        taskBoardDto.setTeamId(TEAM_ID);
+        taskBoardDto.setProjectId(PROJECT_ID);
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(taskBoardDto);
 
         TaskBoardRetrieveResponse response = taskBoardListingManager.retrieve(BOARD_ID);
 
         assertThat(response.getTaskBoardDto()).isSameAs(taskBoardDto);
-        InOrder inOrder = Mockito.inOrder(taskBoardRetrieveService, teamAccessValidator);
+        InOrder inOrder = Mockito.inOrder(taskBoardRetrieveService, projectAccessValidator);
         inOrder.verify(taskBoardRetrieveService).retrieve(BOARD_ID);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(VIEWER, TEAM_ID);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(VIEWER, PROJECT_ID);
     }
 
     @Test
-    void should_throw_exception_when_retrieving_board_without_team_access() {
+    void should_throw_exception_when_retrieving_board_without_project_access() {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
-        taskBoardDto.setTeamId(TEAM_ID);
+        taskBoardDto.setProjectId(PROJECT_ID);
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(taskBoardDto);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(VIEWER, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(VIEWER, PROJECT_ID);
 
         assertThatThrownBy(() -> taskBoardListingManager.retrieve(BOARD_ID))
                 .isInstanceOf(NoAccessException.class);
     }
 
     @Test
-    void should_retrieve_all_boards_of_team_page() {
+    void should_retrieve_all_boards_of_project_page() {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
         Page<TaskBoardDto> boardPage = new PageImpl<>(List.of(taskBoardDto));
-        when(taskBoardListingService.retrieveTaskBoards(WORKSPACE_ID, TEAM_ID, 2)).thenReturn(boardPage);
+        when(taskBoardListingService.retrieveTaskBoards(WORKSPACE_ID, PROJECT_ID, 2)).thenReturn(boardPage);
 
-        TaskBoardListingPaginatedResponse response = taskBoardListingManager.retrieveAllByTeam(WORKSPACE_ID, TEAM_ID, 2);
+        TaskBoardListingPaginatedResponse response = taskBoardListingManager.retrieveAllByProject(WORKSPACE_ID, PROJECT_ID, 2);
 
         assertThat(response.getTaskListDetailedDtoPageDto().getContent()).containsExactly(taskBoardDto);
-        InOrder inOrder = Mockito.inOrder(teamAccessValidator, taskBoardListingService);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(VIEWER, TEAM_ID);
-        inOrder.verify(taskBoardListingService).retrieveTaskBoards(WORKSPACE_ID, TEAM_ID, 2);
+        InOrder inOrder = Mockito.inOrder(projectAccessValidator, taskBoardListingService);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(VIEWER, PROJECT_ID);
+        inOrder.verify(taskBoardListingService).retrieveTaskBoards(WORKSPACE_ID, PROJECT_ID, 2);
     }
 
     @Test
-    void should_throw_exception_when_listing_boards_of_team_without_team_access() {
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(VIEWER, TEAM_ID);
+    void should_throw_exception_when_listing_boards_of_project_without_project_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(VIEWER, PROJECT_ID);
 
-        assertThatThrownBy(() -> taskBoardListingManager.retrieveAllByTeam(WORKSPACE_ID, TEAM_ID, 0))
+        assertThatThrownBy(() -> taskBoardListingManager.retrieveAllByProject(WORKSPACE_ID, PROJECT_ID, 0))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskBoardListingService);
@@ -157,23 +157,23 @@ class TaskBoardListingManagerTest extends BaseTest {
     }
 
     @Test
-    void should_filter_boards_of_team_by_name() {
+    void should_filter_boards_of_project_by_name() {
         TaskBoardDto taskBoardDto = new TaskBoardDto();
-        when(taskBoardListingService.retrieveTaskBoardsFilterByTeamAndName(WORKSPACE_ID, TEAM_ID, "sprint", 1)).thenReturn(new PageImpl<>(List.of(taskBoardDto)));
+        when(taskBoardListingService.retrieveTaskBoardsFilterByProjectAndName(WORKSPACE_ID, PROJECT_ID, "sprint", 1)).thenReturn(new PageImpl<>(List.of(taskBoardDto)));
 
-        TaskBoardListingPaginatedResponse response = taskBoardListingManager.filterAllByTeamAndName(WORKSPACE_ID, TEAM_ID, "sprint", 1);
+        TaskBoardListingPaginatedResponse response = taskBoardListingManager.filterAllByProjectAndName(WORKSPACE_ID, PROJECT_ID, "sprint", 1);
 
         assertThat(response.getTaskListDetailedDtoPageDto().getContent()).containsExactly(taskBoardDto);
-        InOrder inOrder = Mockito.inOrder(teamAccessValidator, taskBoardListingService);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(VIEWER, TEAM_ID);
-        inOrder.verify(taskBoardListingService).retrieveTaskBoardsFilterByTeamAndName(WORKSPACE_ID, TEAM_ID, "sprint", 1);
+        InOrder inOrder = Mockito.inOrder(projectAccessValidator, taskBoardListingService);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(VIEWER, PROJECT_ID);
+        inOrder.verify(taskBoardListingService).retrieveTaskBoardsFilterByProjectAndName(WORKSPACE_ID, PROJECT_ID, "sprint", 1);
     }
 
     @Test
-    void should_throw_exception_when_filtering_boards_of_team_without_team_access() {
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(VIEWER, TEAM_ID);
+    void should_throw_exception_when_filtering_boards_of_project_without_project_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(VIEWER, PROJECT_ID);
 
-        assertThatThrownBy(() -> taskBoardListingManager.filterAllByTeamAndName(WORKSPACE_ID, TEAM_ID, "sprint", 0))
+        assertThatThrownBy(() -> taskBoardListingManager.filterAllByProjectAndName(WORKSPACE_ID, PROJECT_ID, "sprint", 0))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskBoardListingService);
@@ -185,8 +185,8 @@ class TaskBoardListingManagerTest extends BaseTest {
         TaskBoardEntryDetailedDto entry = entryOnBoardWithMaskableTask();
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(plainTask);
         when(taskBoardEntryListingService.retrieveAllEntriesRelatedWithTask(TASK_ID)).thenReturn(List.of(entry));
-        when(taskBoardListingService.retrieveTaskBoardsExcludingSome(List.of(BOARD_ID), WORKSPACE_ID, TEAM_ID, 0)).thenReturn(Page.empty());
-        viewerSeesOnlyTheirOwnTasksInTheTeam(teamMemberRetrieveService);
+        when(taskBoardListingService.retrieveTaskBoardsExcludingSome(List.of(BOARD_ID), WORKSPACE_ID, PROJECT_ID, 0)).thenReturn(Page.empty());
+        viewerSeesOnlyTheirOwnTasksInTheProject(projectMemberRetrieveService);
 
         TaskAndTaskBoardRelationResponse response = taskBoardListingManager.retrieveTasksBoardAndRecentBoards(TASK_ID, null);
 
@@ -201,8 +201,8 @@ class TaskBoardListingManagerTest extends BaseTest {
         TaskBoardDto recentBoard = new TaskBoardDto();
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(plainTask);
         when(taskBoardEntryListingService.retrieveAllEntriesRelatedWithTask(TASK_ID)).thenReturn(List.of(entry));
-        when(taskBoardListingService.retrieveTaskBoardsExcludingSomeAndFilterByName(List.of(BOARD_ID), WORKSPACE_ID, TEAM_ID, "sprint", 0)).thenReturn(new PageImpl<>(List.of(recentBoard)));
-        viewerSeesOnlyTheirOwnTasksInTheTeam(teamMemberRetrieveService);
+        when(taskBoardListingService.retrieveTaskBoardsExcludingSomeAndFilterByName(List.of(BOARD_ID), WORKSPACE_ID, PROJECT_ID, "sprint", 0)).thenReturn(new PageImpl<>(List.of(recentBoard)));
+        viewerSeesOnlyTheirOwnTasksInTheProject(projectMemberRetrieveService);
 
         TaskAndTaskBoardRelationResponse response = taskBoardListingManager.retrieveTasksBoardAndRecentBoards(TASK_ID, "sprint");
 
@@ -212,12 +212,12 @@ class TaskBoardListingManagerTest extends BaseTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "  "})
-    void should_ignore_blank_name_and_list_all_team_boards_when_task_is_on_no_board(String blankName) {
+    void should_ignore_blank_name_and_list_all_project_boards_when_task_is_on_no_board(String blankName) {
         TaskDto plainTask = plainTask();
         TaskBoardDto recentBoard = new TaskBoardDto();
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(plainTask);
         when(taskBoardEntryListingService.retrieveAllEntriesRelatedWithTask(TASK_ID)).thenReturn(List.of());
-        when(taskBoardListingService.retrieveTaskBoards(WORKSPACE_ID, TEAM_ID, 0)).thenReturn(new PageImpl<>(List.of(recentBoard)));
+        when(taskBoardListingService.retrieveTaskBoards(WORKSPACE_ID, PROJECT_ID, 0)).thenReturn(new PageImpl<>(List.of(recentBoard)));
 
         TaskAndTaskBoardRelationResponse response = taskBoardListingManager.retrieveTasksBoardAndRecentBoards(TASK_ID, blankName);
 
@@ -240,7 +240,7 @@ class TaskBoardListingManagerTest extends BaseTest {
     private TaskDto plainTask() {
         TaskDto plainTask = new TaskDto();
         plainTask.setWorkspaceId(WORKSPACE_ID);
-        plainTask.setTeamId(TEAM_ID);
+        plainTask.setProjectId(PROJECT_ID);
         return plainTask;
     }
 

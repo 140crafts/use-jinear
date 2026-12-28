@@ -15,7 +15,7 @@ runCommand(async () => {
     const now = new Date();
     console.log(`Seeding ${company.name} (${company.handle}) on ${environment.JINEAR_API_URL} with ${profile.envFileName}.`);
     const demoFiles = await createDemoFiles(company.name, join(OUT_FOLDER, "demo-files"));
-    const seededWorkspace = await seedWorkspace(environment.JINEAR_API_URL, environment.JINEAR_ADMIN_EMAIL, environment.JINEAR_ADMIN_PASSWORD, scenario, company);
+    const seededWorkspace = await seedWorkspace(environment.JINEAR_API_URL, environment.JINEAR_ADMIN_EMAIL, environment.JINEAR_ADMIN_PASSWORD, scenario, company, demoFiles);
     const content = await seedContent(seededWorkspace, demoContentOf(company.name), demoFiles, now);
     const fullSeedResult: FullSeedResult = {...seededWorkspace.result, seededAt: now.toISOString(), content};
     await mkdir(OUT_FOLDER, {recursive: true});

@@ -8,8 +8,8 @@ import lombok.Setter;
 @Setter
 public class McpListNotificationsInput extends McpWorkspaceScopedInput {
 
-    @McpField("Restrict to one team, from list_teams. Leave out for the whole workspace.")
-    private String teamId;
+    @McpField("Restrict to one project, from list_projects. Leave out for the whole workspace.")
+    private String projectId;
 
     @McpField(value = McpInputDescriptions.PAGE, minimum = 0)
     private Integer page;

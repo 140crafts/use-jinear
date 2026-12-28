@@ -5,7 +5,7 @@ import {
     useRetrieveChecklistQuery,
     useUpdateChecklistLabelMutation
 } from "@/store/api/taskChecklistApi";
-import {changeLoadingModalVisibility, closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
+import {closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React, {type ChangeEvent, type KeyboardEvent, useEffect, useState} from "react";
@@ -40,13 +40,6 @@ const TaskChecklist: React.FC<TaskChecklistProps> = ({initialChecklist}) => {
             setChecklist(retrieveChecklistResponse.data);
         }
     }, [retrieveChecklistResponse]);
-
-    useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isPassivizeChecklistLoading}));
-        if (!isPassivizeChecklistLoading) {
-            dispatch(closeDialogModal());
-        }
-    }, [isPassivizeChecklistLoading]);
 
     const onTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
         const value = event.target.value;

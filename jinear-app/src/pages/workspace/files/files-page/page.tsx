@@ -5,7 +5,7 @@ import {useTypedSelector} from "@/store";
 import {selectWorkspaceFromWorkspaceUsername} from "@/slice/accountSlice";
 import type {MaterialSearchContentFilterType, MaterialSearchSortType, WorkspaceDto} from "@/be/jinear-core";
 import {useQueryState} from "@/hooks/useQueryState";
-import TeamFileList from "@/components/teamFilesScreen/TeamFileList";
+import ProjectFileList from "@/components/projectFilesScreen/ProjectFileList";
 import {useParams} from "react-router-dom";
 
 interface FilesPageProps {
@@ -19,7 +19,7 @@ const FilesPage: React.FC<FilesPageProps> = ({}) => {
     const parentMaterialId = useQueryState<string>("parentMaterialId");
     const materialSearchSortType = useQueryState<MaterialSearchSortType | null>("materialSearchSortType");
     const materialSearchContentFilterType = useQueryState<MaterialSearchContentFilterType | null>("materialSearchContentFilterType");
-    const taskFilesTeamId = useQueryState<string>("taskFilesTeamId");
+    const taskFilesProjectId = useQueryState<string>("taskFilesProjectId");
 
     const filter: IFilesPageFilter = useMemo(() => ({
         parentMaterialId,
@@ -30,8 +30,8 @@ const FilesPage: React.FC<FilesPageProps> = ({}) => {
     return (
         <div className={styles.container}>
             {workspace && (
-                taskFilesTeamId ?
-                    <TeamFileList teamId={taskFilesTeamId}/> :
+                taskFilesProjectId ?
+                    <ProjectFileList projectId={taskFilesProjectId}/> :
                     <WorkspaceFilesPage workspace={workspace} filter={filter}/>
             )}
         </div>

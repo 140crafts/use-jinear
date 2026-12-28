@@ -3,16 +3,15 @@ package co.jinear.core.service.task;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.TaskDtoConverter;
 import co.jinear.core.converter.task.TaskSubscriptionConverter;
-import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.UpdateTaskWorkflowDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.entity.task.Task;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.model.enumtype.task.TaskReminderType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.richtext.InitializeRichTextVo;
 import co.jinear.core.model.vo.richtext.UpdateRichTextVo;
 import co.jinear.core.model.vo.task.TaskAssigneeUpdateVo;
@@ -21,11 +20,11 @@ import co.jinear.core.model.vo.task.TaskDescriptionUpdateVo;
 import co.jinear.core.model.vo.task.TaskSubscriptionInitializeVo;
 import co.jinear.core.model.vo.task.TaskTitleUpdateVo;
 import co.jinear.core.repository.TaskRepository;
+import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextInitializeService;
 import co.jinear.core.service.task.reminder.TaskReminderDateUpdateService;
 import co.jinear.core.service.task.reminder.TaskReminderOperationService;
 import co.jinear.core.service.task.subscription.TaskSubscriptionOperationService;
-import co.jinear.core.service.team.workflow.TeamWorkflowStatusRetrieveService;
 import co.jinear.core.service.topic.TopicSequenceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,8 +58,6 @@ class TaskUpdateServiceTest extends BaseTest {
     private static final String TOPIC_ID = "topic-1";
     private static final Integer NEXT_TOPIC_TAG_NO = 8;
     private static final String ASSIGNEE_ID = "account-member";
-    private static final String PROJECT_ID = "project-1";
-    private static final String MILESTONE_ID = "milestone-1";
     private static final ZonedDateTime ASSIGNED_DATE = ZonedDateTime.parse("2026-12-08T09:00:00Z");
     private static final ZonedDateTime DUE_DATE = ZonedDateTime.parse("2026-12-10T17:00:00Z");
 
@@ -69,7 +66,7 @@ class TaskUpdateServiceTest extends BaseTest {
     @Mock
     private TaskRepository taskRepository;
     @Mock
-    private TeamWorkflowStatusRetrieveService workflowStatusRetrieveService;
+    private ProjectWorkflowStatusRetrieveService workflowStatusRetrieveService;
     @Mock
     private RichTextInitializeService richTextInitializeService;
     @Mock
@@ -197,7 +194,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_answer_with_new_workflow_status_not_the_one_loaded_before_it() {
-        TeamWorkflowStatusDto startedStatus = buildStatus("Started", TeamWorkflowStateGroup.STARTED);
+        ProjectWorkflowStatusDto startedStatus = buildStatus("Started", ProjectWorkflowStateGroup.STARTED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -217,7 +214,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_passivize_reminders_when_task_is_completed() {
-        TeamWorkflowStatusDto completedStatus = buildStatus("Done", TeamWorkflowStateGroup.COMPLETED);
+        ProjectWorkflowStatusDto completedStatus = buildStatus("Done", ProjectWorkflowStateGroup.COMPLETED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -240,7 +237,7 @@ class TaskUpdateServiceTest extends BaseTest {
 
     @Test
     void should_passivize_reminders_when_task_is_cancelled() {
-        TeamWorkflowStatusDto cancelledStatus = buildStatus("Cancelled", TeamWorkflowStateGroup.CANCELLED);
+        ProjectWorkflowStatusDto cancelledStatus = buildStatus("Cancelled", ProjectWorkflowStateGroup.CANCELLED);
         Task task = new Task();
         TaskDto taskDto = new TaskDto();
         UpdateTaskWorkflowDto updateTaskWorkflowDto = new UpdateTaskWorkflowDto();
@@ -380,60 +377,6 @@ class TaskUpdateServiceTest extends BaseTest {
         verify(taskFtsRefreshService).markDirty();
     }
 
-    @Test
-    void should_save_project_and_milestone_when_both_are_given() {
-        Task task = new Task();
-        TaskDto taskDto = new TaskDto();
-        when(taskRetrieveService.retrieveEntity(TASK_ID)).thenReturn(task);
-        when(taskRepository.save(task)).thenReturn(task);
-        when(taskDtoConverter.map(task)).thenReturn(taskDto);
-
-        TaskDto result = taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, PROJECT_ID, MILESTONE_ID);
-
-        assertThat(result).isSameAs(taskDto);
-        assertThat(task.getProjectId()).isEqualTo(PROJECT_ID);
-        assertThat(task.getMilestoneId()).isEqualTo(MILESTONE_ID);
-    }
-
-    @Test
-    void should_clear_project_and_milestone_when_both_are_missing() {
-        Task task = new Task();
-        task.setProjectId(PROJECT_ID);
-        task.setMilestoneId(MILESTONE_ID);
-        TaskDto taskDto = new TaskDto();
-        when(taskRetrieveService.retrieveEntity(TASK_ID)).thenReturn(task);
-        when(taskRepository.save(task)).thenReturn(task);
-        when(taskDtoConverter.map(task)).thenReturn(taskDto);
-
-        taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, null, null);
-
-        assertThat(task.getProjectId()).isNull();
-        assertThat(task.getMilestoneId()).isNull();
-    }
-
-    @Test
-    void should_throw_exception_when_project_is_given_without_milestone() {
-        assertThatThrownBy(() -> taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, PROJECT_ID, " "))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(taskRetrieveService, taskRepository);
-    }
-
-    @Test
-    void should_throw_exception_when_milestone_is_given_without_project() {
-        assertThatThrownBy(() -> taskUpdateService.updateTaskProjectAndMilestone(TASK_ID, null, MILESTONE_ID))
-                .isInstanceOf(BusinessException.class);
-
-        verifyNoInteractions(taskRetrieveService, taskRepository);
-    }
-
-    @Test
-    void should_detach_all_tasks_from_milestone_and_its_project() {
-        taskUpdateService.updateAllMilestoneIdsAndProjectIdsAsNullWithMilestoneId(MILESTONE_ID);
-
-        verify(taskRepository).updateAllMilestoneIdsAndProjectIdsAsNullWithMilestoneId(MILESTONE_ID);
-    }
-
     private TaskDescriptionUpdateVo buildDescriptionUpdateVo() {
         TaskDescriptionUpdateVo taskDescriptionUpdateVo = new TaskDescriptionUpdateVo();
         taskDescriptionUpdateVo.setTaskId(TASK_ID);
@@ -441,10 +384,10 @@ class TaskUpdateServiceTest extends BaseTest {
         return taskDescriptionUpdateVo;
     }
 
-    private TeamWorkflowStatusDto buildStatus(String name, TeamWorkflowStateGroup teamWorkflowStateGroup) {
-        TeamWorkflowStatusDto teamWorkflowStatusDto = new TeamWorkflowStatusDto();
-        teamWorkflowStatusDto.setName(name);
-        teamWorkflowStatusDto.setWorkflowStateGroup(teamWorkflowStateGroup);
-        return teamWorkflowStatusDto;
+    private ProjectWorkflowStatusDto buildStatus(String name, ProjectWorkflowStateGroup projectWorkflowStateGroup) {
+        ProjectWorkflowStatusDto projectWorkflowStatusDto = new ProjectWorkflowStatusDto();
+        projectWorkflowStatusDto.setName(name);
+        projectWorkflowStatusDto.setWorkflowStateGroup(projectWorkflowStateGroup);
+        return projectWorkflowStatusDto;
     }
 }

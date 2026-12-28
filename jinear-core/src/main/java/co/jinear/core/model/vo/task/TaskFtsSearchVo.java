@@ -13,8 +13,8 @@ public class TaskFtsSearchVo {
 
     private String query;
     private String workspaceId;
-    private List<String> visibleToAllTeamIds;
-    private List<String> ownerOrAssigneeTeamIds;
+    private List<String> visibleToAllProjectIds;
+    private List<String> ownerOrAssigneeProjectIds;
     private String assignedTo;
     private String ownerId;
     private int page;

@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TaskBoardRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-tbr-workspace";
-    private static final String TEAM_ID = "jpa-tbr-team";
+    private static final String PROJECT_ID = "jpa-tbr-project";
 
     @Autowired
     private TaskBoardRepository taskBoardRepository;
@@ -50,23 +50,23 @@ class TaskBoardRepositoryTest extends BaseJpaTest {
     }
 
     @Test
-    void should_page_team_boards_newest_first_without_deleted_boards() {
-        Page<TaskBoard> page = taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, PageRequest.of(0, 10));
+    void should_page_project_boards_newest_first_without_deleted_boards() {
+        Page<TaskBoard> page = taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_ID, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-roadmap", "jpa-tbr-sprint");
     }
 
     @Test
-    void should_apply_page_size_and_offset_to_team_boards() {
-        Page<TaskBoard> secondPage = taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, PageRequest.of(1, 1));
+    void should_apply_page_size_and_offset_to_project_boards() {
+        Page<TaskBoard> secondPage = taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_ID, PageRequest.of(1, 1));
 
         assertThat(secondPage.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-sprint");
         assertThat(secondPage.getTotalElements()).isEqualTo(2);
     }
 
     @Test
-    void should_exclude_given_boards_from_team_page() {
-        Page<TaskBoard> page = taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndTeamIdAndPassiveIdIsNullOrderByCreatedDateDesc(List.of("jpa-tbr-roadmap"), WORKSPACE_ID, TEAM_ID, PageRequest.of(0, 10));
+    void should_exclude_given_boards_from_project_page() {
+        Page<TaskBoard> page = taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndProjectIdAndPassiveIdIsNullOrderByCreatedDateDesc(List.of("jpa-tbr-roadmap"), WORKSPACE_ID, PROJECT_ID, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-sprint");
     }
@@ -75,26 +75,26 @@ class TaskBoardRepositoryTest extends BaseJpaTest {
     void should_filter_workspace_boards_by_title_ignoring_case_and_deleted_boards() {
         Page<TaskBoard> page = taskBoardRepository.findAllByWorkspaceIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, "%SPRINT%", PageRequest.of(0, 10));
 
-        assertThat(page.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-other-team", "jpa-tbr-sprint");
+        assertThat(page.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-other-project", "jpa-tbr-sprint");
     }
 
     @Test
-    void should_filter_team_boards_by_title_ignoring_case_and_deleted_boards() {
-        Page<TaskBoard> page = taskBoardRepository.findAllByWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, TEAM_ID, "%sprint%", PageRequest.of(0, 10));
+    void should_filter_project_boards_by_title_ignoring_case_and_deleted_boards() {
+        Page<TaskBoard> page = taskBoardRepository.findAllByWorkspaceIdAndProjectIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, PROJECT_ID, "%sprint%", PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-sprint");
     }
 
     @Test
-    void should_filter_team_boards_by_title_and_exclude_given_boards() {
-        Page<TaskBoard> page = taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndTeamIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(List.of("jpa-tbr-sprint"), WORKSPACE_ID, TEAM_ID, "%o%", PageRequest.of(0, 10));
+    void should_filter_project_boards_by_title_and_exclude_given_boards() {
+        Page<TaskBoard> page = taskBoardRepository.findAllByTaskBoardIdNotInAndWorkspaceIdAndProjectIdAndTitleLikeIgnoreCaseAndPassiveIdIsNullOrderByCreatedDateDesc(List.of("jpa-tbr-sprint"), WORKSPACE_ID, PROJECT_ID, "%o%", PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(TaskBoard::getTaskBoardId).containsExactly("jpa-tbr-roadmap");
     }
 
     @Test
-    void should_count_active_boards_of_workspace_teams_and_ids() {
-        long count = taskBoardRepository.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(TEAM_ID), List.of("jpa-tbr-sprint", "jpa-tbr-deleted", "jpa-tbr-other-team", "jpa-tbr-other-workspace"));
+    void should_count_active_boards_of_workspace_projects_and_ids() {
+        long count = taskBoardRepository.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(PROJECT_ID), List.of("jpa-tbr-sprint", "jpa-tbr-deleted", "jpa-tbr-other-project", "jpa-tbr-other-workspace"));
 
         assertThat(count).isEqualTo(1);
     }

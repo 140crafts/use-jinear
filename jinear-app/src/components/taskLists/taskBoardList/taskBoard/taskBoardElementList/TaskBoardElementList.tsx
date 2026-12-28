@@ -2,11 +2,9 @@ import PaginatedList from "@/components/paginatedList/PaginatedList";
 import type {TaskBoardEntryDto, TaskBoardEntryPaginatedResponse, TaskBoardStateType} from "@/be/jinear-core";
 import {useChangeFilteredBoardEntryOrderMutation} from "@/api/taskBoardEntryApi";
 
-import {changeLoadingModalVisibility} from "@/slice/modalSlice";
-import {useAppDispatch} from "@/store";
 import Logger from "@/util/logger";
 import useTranslation from "@/locals/useTranslation";
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import styles from "./TaskBoardElementList.module.scss";
 import TaskBoardElement from "./taskBoardElement/TaskBoardElement";
 import cn from "classnames";
@@ -34,16 +32,11 @@ const TaskBoardElementList: React.FC<TaskBoardElementListProps> = ({
                                                                      onPageChange
                                                                    }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
 
-  const [changeFilteredBoardEntryOrder, { isLoading: isChangeBoardFilteredEntryOrderLoading }] = useChangeFilteredBoardEntryOrderMutation();
+  const [changeFilteredBoardEntryOrder] = useChangeFilteredBoardEntryOrderMutation();
 
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-
-  useEffect(() => {
-    dispatch(changeLoadingModalVisibility({ visible: isChangeBoardFilteredEntryOrderLoading }));
-  }, [isChangeBoardFilteredEntryOrderLoading]);
 
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, index: number, itemId: string) => {
     setDraggedIndex(index);

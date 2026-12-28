@@ -1,30 +1,34 @@
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
-import { useTask } from "../context/TaskDetailContext";
+import {useTask} from "../context/TaskDetailContext";
+import RelatedTaskRow from "../relatedTaskRow/RelatedTaskRow";
+import {useRelatedTasksWithAllDetails} from "../relatedTaskRow/useRelatedTasksWithAllDetails";
 import styles from "./TaskRelationList.module.css";
-import TaskRelationCell from "./taskRelationCell/TaskRelationCell";
 
-interface TaskRelationListProps {}
+interface TaskRelationListProps {
+}
 
 const TaskRelationList: React.FC<TaskRelationListProps> = ({}) => {
-  const { t } = useTranslation();
-  const task = useTask();
-  const hasRelations = task.relations?.length != 0;
+    const {t} = useTranslation();
+    const task = useTask();
+    const relations = task.relations ?? [];
+    const tasksWithAllDetails = useRelatedTasksWithAllDetails(task.workspaceId, relations.map((relation) => relation.relatedTask));
 
-  return hasRelations ? (
-    <>
-      {/* <Line /> */}
-      <div className={styles.container}>
-        <b>{t("taskRelationListTitle")}</b>
-        <div className="spacer-h-1" />
-        <div className={styles.relationList}>
-          {task.relations?.map((relation) => (
-            <TaskRelationCell key={`task-relation-cell-${relation.taskRelationId}`} {...relation} />
-          ))}
+    return relations.length != 0 ? (
+        <div className={styles.container}>
+            <b>{t("taskRelationListTitle")}</b>
+            <div>
+                {relations.map(({taskRelationId, relatedTask}, index) => (
+                    <RelatedTaskRow
+                        key={taskRelationId}
+                        relatedTask={relatedTask}
+                        taskWithAllDetails={tasksWithAllDetails.get(relatedTask?.taskId ?? "")}
+                        withBottomBorderLine={index != relations.length - 1}
+                    />
+                ))}
+            </div>
         </div>
-      </div>
-    </>
-  ) : null;
+    ) : null;
 };
 
 export default TaskRelationList;

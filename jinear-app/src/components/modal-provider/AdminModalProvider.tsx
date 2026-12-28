@@ -8,12 +8,12 @@ import AdminCreateWorkspaceModal
 import AdminWorkspaceMembersModal
     from "@/components/modal/admin/adminWorkspaceMembersModal/AdminWorkspaceMembersModal.tsx";
 import AdminWorkspaceTierModal from "@/components/modal/admin/adminWorkspaceTierModal/AdminWorkspaceTierModal.tsx";
-import AdminCreateTeamModal from "@/components/modal/admin/adminCreateTeamModal/AdminCreateTeamModal.tsx";
-import AdminTeamMembersModal from "@/components/modal/admin/adminTeamMembersModal/AdminTeamMembersModal.tsx";
+import AdminCreateProjectModal from "@/components/modal/admin/adminCreateProjectModal/AdminCreateProjectModal.tsx";
+import AdminProjectMembersModal from "@/components/modal/admin/adminProjectMembersModal/AdminProjectMembersModal.tsx";
 import AdminCreateAccountModal from "@/components/modal/admin/adminCreateAccountModal/AdminCreateAccountModal.tsx";
 import AdminAccountWorkspacesModal
     from "@/components/modal/admin/adminAccountWorkspacesModal/AdminAccountWorkspacesModal.tsx";
-import AdminAccountTeamsModal from "@/components/modal/admin/adminAccountTeamsModal/AdminAccountTeamsModal.tsx";
+import AdminAccountProjectsModal from "@/components/modal/admin/adminAccountProjectsModal/AdminAccountProjectsModal.tsx";
 
 interface AdminModalProviderProps {
 }
@@ -24,12 +24,12 @@ const adminModals: any = (
         <AdminWorkspaceMembersModal/>
         <AdminWorkspaceTierModal/>
 
-        <AdminCreateTeamModal/>
-        <AdminTeamMembersModal/>
+        <AdminCreateProjectModal/>
+        <AdminProjectMembersModal/>
 
         <AdminCreateAccountModal/>
         <AdminAccountWorkspacesModal/>
-        <AdminAccountTeamsModal/>
+        <AdminAccountProjectsModal/>
 
         <AdminAccountPickerModal/>
         <AdminWorkspacePickerModal/>

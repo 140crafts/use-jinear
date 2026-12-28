@@ -17,7 +17,7 @@ import {
 } from "./appearancePage";
 import {popMirroredPointer, preloadImages} from "./mirroredPointer";
 
-const BOARD_TEAM_USERNAME = "product";
+const BOARD_PROJECT_USERNAME = "product";
 const BOARD_CARD_TASK_KEY = "appleHealth";
 const CARD_AREA_SIDE_MARGIN = 5;
 const CARD_AREA_TOP_ABOVE_CARD = 42;
@@ -76,7 +76,7 @@ interface BoardCardBox {
     height: number;
 }
 
-const boardPathOf = (demo: DemoBrowser) => demoPathsOf(demo.seedResult).team(BOARD_TEAM_USERNAME);
+const boardPathOf = (demo: DemoBrowser) => demoPathsOf(demo.seedResult).project(BOARD_PROJECT_USERNAME);
 
 const boardCardBoxOf = (demo: DemoBrowser): Promise<BoardCardBox> => {
     const taskTitle = demo.seedResult.content.tasks.find((task) => task.key === BOARD_CARD_TASK_KEY)?.title ?? "";

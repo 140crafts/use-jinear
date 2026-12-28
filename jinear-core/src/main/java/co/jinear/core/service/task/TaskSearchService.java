@@ -31,8 +31,8 @@ public class TaskSearchService {
         return taskFtsSearchRepository.search(
                         taskFtsSearchVo.getQuery(),
                         taskFtsSearchVo.getWorkspaceId(),
-                        taskFtsSearchVo.getVisibleToAllTeamIds(),
-                        taskFtsSearchVo.getOwnerOrAssigneeTeamIds(),
+                        taskFtsSearchVo.getVisibleToAllProjectIds(),
+                        taskFtsSearchVo.getOwnerOrAssigneeProjectIds(),
                         taskFtsSearchVo.getAssignedTo(),
                         taskFtsSearchVo.getOwnerId(),
                         pageable)

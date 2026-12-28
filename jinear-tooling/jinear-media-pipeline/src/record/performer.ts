@@ -11,6 +11,7 @@ export interface Performer {
     moveTo: (target: Point, outputMillis?: number) => Promise<void>;
     moveToElement: (locator: Locator, offset?: Partial<Point>) => Promise<Point>;
     click: (locator: Locator, offset?: Partial<Point>) => Promise<void>;
+    rightClick: (locator: Locator, offset?: Partial<Point>) => Promise<void>;
     doubleClick: (locator: Locator, offset?: Partial<Point>) => Promise<void>;
     drag: (from: Locator, to: Locator | Point, outputMillis?: number) => Promise<void>;
     scrollBy: (deltaY: number, outputMillis?: number) => Promise<void>;
@@ -88,6 +89,12 @@ export const createPerformer = (page: Page, playbackRate: number, startPoint: Po
         await page.mouse.up();
         await pause(AFTER_CLICK_OUTPUT_MILLIS);
     };
+    const rightClick = async (locator: Locator, offset?: Partial<Point>) => {
+        const target = await moveToElement(locator, offset);
+        await pause(120);
+        await page.mouse.click(target.x, target.y, {button: "right"});
+        await pause(AFTER_CLICK_OUTPUT_MILLIS);
+    };
     const doubleClick = async (locator: Locator, offset?: Partial<Point>) => {
         const target = await moveToElement(locator, offset);
         await pause(120);
@@ -129,5 +136,5 @@ export const createPerformer = (page: Page, playbackRate: number, startPoint: Po
         await page.keyboard.press(key);
         await pause(AFTER_CLICK_OUTPUT_MILLIS);
     };
-    return {playbackRate, pause, moveTo, moveToElement, click, doubleClick, drag, scrollBy, type, press};
+    return {playbackRate, pause, moveTo, moveToElement, click, rightClick, doubleClick, drag, scrollBy, type, press};
 };

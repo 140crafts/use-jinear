@@ -74,8 +74,9 @@ class WorkspaceMediaManagerTest extends BaseTest {
         ArgumentCaptor<InitializeMediaVo> voCaptor = ArgumentCaptor.forClass(InitializeMediaVo.class);
         InOrder inOrder = Mockito.inOrder(workspaceMemberService, mediaValidator, mediaOperationService);
         inOrder.verify(workspaceMemberService).validateAccountHasRoleInWorkspace(ACCOUNT_ID, WORKSPACE_ID, ADMIN_ROLES);
+        inOrder.verify(mediaValidator).validateImageTypeAndSize(file);
         inOrder.verify(mediaValidator).validateForSafeImage(file);
-        inOrder.verify(mediaOperationService).changeProfilePicture(voCaptor.capture());
+        inOrder.verify(mediaOperationService).initializeMediaAndDeletePreviousOfSameFileType(voCaptor.capture());
         InitializeMediaVo initializeMediaVo = voCaptor.getValue();
         assertThat(initializeMediaVo.getOwnerId()).isEqualTo(ACCOUNT_ID);
         assertThat(initializeMediaVo.getRelatedObjectId()).isEqualTo(WORKSPACE_ID);

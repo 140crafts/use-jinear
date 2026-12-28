@@ -9,6 +9,6 @@ import lombok.ToString;
 @ToString
 public class TaskTagVo {
 
-    private String teamId;
-    private Integer teamTagNo;
+    private String projectId;
+    private Integer projectTagNo;
 }

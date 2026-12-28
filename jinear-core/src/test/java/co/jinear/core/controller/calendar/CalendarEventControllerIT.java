@@ -33,8 +33,8 @@ class CalendarEventControllerIT extends BaseIT {
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
-    private static final String OUTSIDER_TEAM_ID = "it-team-outsider";
-    private static final String TEAM_ID = "it-team";
+    private static final String OUTSIDER_PROJECT_ID = "it-project-outsider";
+    private static final String PROJECT_ID = "it-project";
     private static final String PLANNING_TASK_ID = "it-task-planning";
     private static final String REVIEW_TASK_ID = "it-task-review";
     private static final String OWNER_SHAREABLE_KEY = "it-shareable-key-owner";
@@ -67,9 +67,9 @@ class CalendarEventControllerIT extends BaseIT {
     }
 
     @Test
-    void should_return_the_same_task_events_for_a_team_member() {
+    void should_return_the_same_task_events_for_a_project_member() {
         CalendarEventFilterRequest request = buildFilterRequest();
-        request.setTeamIdList(List.of(TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID));
 
         EntityExchangeResult<JsonNode> result = filter(MEMBER_ACCOUNT_ID, request);
 
@@ -91,9 +91,9 @@ class CalendarEventControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_filter_when_team_id_list_has_a_blank_element() {
+    void should_refuse_filter_when_project_id_list_has_a_blank_element() {
         CalendarEventFilterRequest request = buildFilterRequest();
-        request.setTeamIdList(List.of(TEAM_ID, " "));
+        request.setProjectIdList(List.of(PROJECT_ID, " "));
 
         EntityExchangeResult<BaseResponse> result = filterWithError(OWNER_ACCOUNT_ID, request);
 
@@ -102,9 +102,9 @@ class CalendarEventControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_filter_when_account_is_not_in_a_requested_team() {
+    void should_refuse_filter_when_account_is_not_in_a_requested_project() {
         CalendarEventFilterRequest request = buildFilterRequest();
-        request.setTeamIdList(List.of(OUTSIDER_TEAM_ID));
+        request.setProjectIdList(List.of(OUTSIDER_PROJECT_ID));
 
         EntityExchangeResult<BaseResponse> result = filterWithError(OWNER_ACCOUNT_ID, request);
 

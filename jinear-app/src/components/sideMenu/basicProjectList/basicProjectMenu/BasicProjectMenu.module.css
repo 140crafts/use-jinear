@@ -1,0 +1,21 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.projectName {
+    flex: 1;
+}
+
+.projectActionButtonContainer {
+    display: flex;
+    flex-direction: column;
+    /*gap: 0.25rem;*/
+}
+
+.projectActionButton {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+}

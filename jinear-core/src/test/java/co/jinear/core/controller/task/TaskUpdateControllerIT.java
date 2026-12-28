@@ -82,7 +82,7 @@ class TaskUpdateControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_title_update_when_task_is_hidden_from_team_member() {
+    void should_refuse_title_update_when_task_is_hidden_from_project_member() {
         TaskUpdateTitleRequest request = new TaskUpdateTitleRequest();
         request.setTitle("Not a secret anymore");
 
@@ -173,7 +173,7 @@ class TaskUpdateControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_description_update_when_task_is_hidden_from_team_member() {
+    void should_refuse_description_update_when_task_is_hidden_from_project_member() {
         TaskUpdateDescriptionRequest request = new TaskUpdateDescriptionRequest();
         request.setDescription("<p>Leaked</p>");
 

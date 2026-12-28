@@ -1,6 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
-import { useTaskTopicPicker } from "@/hooks/useTaskTopicPicker";
 import { getTextColor } from "@/util/colorHelper";
+import { useOpenTaskActionMenu } from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
@@ -9,16 +9,16 @@ interface ChangeTopicButtonProps {}
 
 const ChangeTopicButton: React.FC<ChangeTopicButtonProps> = ({}) => {
   const task = useTask();
+  const openMenu = useOpenTaskActionMenu(task, "topic");
   const { t } = useTranslation();
-  const { popTopicPicker, isReady } = useTaskTopicPicker(task);
 
   return (
     <Button
       variant={ButtonVariants.outline}
       heightVariant={ButtonHeight.short}
       data-tooltip-right={t("taskDetailChangeTopicTooltip")}
-      disabled={!isReady}
-      onClick={popTopicPicker}
+      onClick={openMenu}
+      aria-haspopup="menu"
       style={{
         backgroundColor: task.topic ? `#${task.topic?.color}` : undefined,
       }}

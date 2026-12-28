@@ -55,7 +55,7 @@ class MaterialOperationControllerIT extends BaseIT {
     private static final String FILE_NOT_IN_STORAGE_ERROR_CODE = "11006";
     private static final String CANNOT_MOVE_INTO_ITSELF_ERROR_CODE = "14011";
     private static final String DRAFT_MEDIA_ID = "it-media-draft";
-    private static final String MATERIAL_ACTIVITY_SQL = "select workspace_id, team_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where material_id = ? and activity_type = ?";
+    private static final String MATERIAL_ACTIVITY_SQL = "select workspace_id, project_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where material_id = ? and activity_type = ?";
     private static final String MATERIAL_ACTIVITY_TYPES_SQL = "select activity_type from workspace_activity where material_id = ?";
     private static final long FILE_SIZE_OVER_BASIC_STORAGE_LIMIT = 2L * 1024 * 1024 * 1024;
 
@@ -81,7 +81,7 @@ class MaterialOperationControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(MATERIAL_ACTIVITY_SQL, materialId, "MATERIAL_FOLDER_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
                 .containsEntry("related_object_id", materialId)

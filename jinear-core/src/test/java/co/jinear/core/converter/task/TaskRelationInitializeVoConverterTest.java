@@ -28,7 +28,7 @@ class TaskRelationInitializeVoConverterTest extends BaseTest {
         taskRelationInitializeRequest.setRelation(TaskRelationType.SUBTASK);
         TaskDto taskDto = new TaskDto();
         taskDto.setWorkspaceId("workspace-1");
-        taskDto.setTeamId("team-1");
+        taskDto.setProjectId("project-1");
 
         TaskRelationInitializeVo taskRelationInitializeVo = taskRelationInitializeVoConverter.map(taskRelationInitializeRequest, "account-owner", "session-1", taskDto);
 
@@ -38,6 +38,6 @@ class TaskRelationInitializeVoConverterTest extends BaseTest {
         assertThat(taskRelationInitializeVo.getPerformedBy()).isEqualTo("account-owner");
         assertThat(taskRelationInitializeVo.getPerformedBySessionId()).isEqualTo("session-1");
         assertThat(taskRelationInitializeVo.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(taskRelationInitializeVo.getTeamId()).isEqualTo("team-1");
+        assertThat(taskRelationInitializeVo.getProjectId()).isEqualTo("project-1");
     }
 }

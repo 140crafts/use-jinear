@@ -15,7 +15,7 @@ import {
     filterTasksByDay
 } from "@/components/calendar/calendarUtils";
 import {
-    useCalendarNewTaskFromTeam,
+    useCalendarNewTaskFromProject,
     useCalendarWorkspace,
     useDayTimelyViewDragGrabOffsetMinutes,
     useDayTimelyViewDraggingEvent,
@@ -44,7 +44,7 @@ const DayTimelyView: React.FC<DayTimelyViewProps> = ({day, events, minuteInPx}) 
     const dispatch = useAppDispatch();
     const containerRef = useRef<HTMLDivElement>(null);
     const workspace = useCalendarWorkspace();
-    const team = useCalendarNewTaskFromTeam();
+    const project = useCalendarNewTaskFromProject();
 
     const dayTimelyViewDraggingEvent = useDayTimelyViewDraggingEvent();
     const setDayTimelyViewDraggingEvent = useSetDayTimelyViewDraggingEvent();
@@ -98,7 +98,7 @@ const DayTimelyView: React.FC<DayTimelyViewProps> = ({day, events, minuteInPx}) 
             popNewTaskModal({
                 visible: true,
                 workspace,
-                team,
+                project,
                 initialAssignedDate,
                 initialAssignedDateIsPrecise: true,
                 initialDueDate: addHours(initialAssignedDate, 1),

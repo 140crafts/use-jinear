@@ -27,7 +27,7 @@ class InitializeTaskListVoToEntityConverterTest extends BaseTest {
     void should_map_and_open_the_board() {
         InitializeTaskBoardVo initializeTaskBoardVo = new InitializeTaskBoardVo();
         initializeTaskBoardVo.setWorkspaceId("workspace-1");
-        initializeTaskBoardVo.setTeamId("team-1");
+        initializeTaskBoardVo.setProjectId("project-1");
         initializeTaskBoardVo.setOwnerId("account-owner");
         initializeTaskBoardVo.setTitle("Release board");
         initializeTaskBoardVo.setDueDate(DUE_DATE);
@@ -37,7 +37,7 @@ class InitializeTaskListVoToEntityConverterTest extends BaseTest {
 
         assertThat(taskBoard.getTaskBoardId()).isNull();
         assertThat(taskBoard.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(taskBoard.getTeamId()).isEqualTo("team-1");
+        assertThat(taskBoard.getProjectId()).isEqualTo("project-1");
         assertThat(taskBoard.getOwnerId()).isEqualTo("account-owner");
         assertThat(taskBoard.getTitle()).isEqualTo("Release board");
         assertThat(taskBoard.getDueDate()).isEqualTo(DUE_DATE);

@@ -45,7 +45,7 @@ public class TaskRelationRemovalService {
         WorkspaceActivityCreateVo vo = WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskDto.getWorkspaceId())
-                .teamId(taskDto.getTeamId())
+                .projectId(taskDto.getProjectId())
                 .taskId(relation.getTaskId())
                 .performedBy(performedByAccountId)
                 .performedBySessionId(performedBySessionId)
@@ -55,7 +55,7 @@ public class TaskRelationRemovalService {
         WorkspaceActivityCreateVo vo2 = WorkspaceActivityCreateVo
                 .builder()
                 .workspaceId(taskDto.getWorkspaceId())
-                .teamId(taskDto.getTeamId())
+                .projectId(taskDto.getProjectId())
                 .taskId(relation.getRelatedTaskId())
                 .performedBy(performedByAccountId)
                 .performedBySessionId(performedBySessionId)

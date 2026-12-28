@@ -84,8 +84,8 @@ const AdminWorkspaceRow: React.FC<AdminWorkspaceRowProps> = ({workspace}) => {
                     <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled} onClick={popTierModal}>
                         {t("adminWorkspaceRowTier")}
                     </Button>
-                    <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled} href={"/admin/teams"}>
-                        {t("adminWorkspaceRowTeams")}
+                    <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled} href={"/admin/projects"}>
+                        {t("adminWorkspaceRowProjects")}
                     </Button>
                     <Button heightVariant={ButtonHeight.short} variant={ButtonVariants.filled} onClick={popMembersModal}>
                         {t("adminWorkspaceRowMembers")}

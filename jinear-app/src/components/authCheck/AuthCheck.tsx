@@ -20,7 +20,6 @@ const PATHS_EVERYONE_CAN_VISIT_INREGARD_OF_THEIR_LOGIN_STATUS = [
     ["/pricing"],
     ["/terms"],
     ["/debug"],
-    ["/project-feed/"],
     ["/shared/", "/feed/"]
 ];
 

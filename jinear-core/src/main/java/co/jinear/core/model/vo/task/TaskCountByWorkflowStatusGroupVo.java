@@ -1,6 +1,6 @@
 package co.jinear.core.model.vo.task;
 
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,13 +8,13 @@ import lombok.Setter;
 @Setter
 public class TaskCountByWorkflowStatusGroupVo {
 
-    private TeamWorkflowStateGroup workflowStateGroup;
+    private ProjectWorkflowStateGroup workflowStateGroup;
     private Long taskCount;
 
     public TaskCountByWorkflowStatusGroupVo() {
     }
 
-    public TaskCountByWorkflowStatusGroupVo(TeamWorkflowStateGroup workflowStateGroup, Long taskCount) {
+    public TaskCountByWorkflowStatusGroupVo(ProjectWorkflowStateGroup workflowStateGroup, Long taskCount) {
         this.workflowStateGroup = workflowStateGroup;
         this.taskCount = taskCount;
     }

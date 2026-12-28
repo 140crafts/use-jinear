@@ -33,20 +33,20 @@ class TaskBoardControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String SPRINT_BOARD_ID = "it-board-sprint";
     private static final String DELETED_BOARD_ID = "it-board-deleted";
     private static final String INVALID_COLOR_ERROR_CODE = "006";
-    private static final String TASK_BOARD_ACTIVITY_SQL = "select workspace_id, team_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where board_id = ? and activity_type = ?";
+    private static final String TASK_BOARD_ACTIVITY_SQL = "select workspace_id, project_id, task_id, performed_by, performed_by_session_id, related_object_id, old_state, new_state from workspace_activity where board_id = ? and activity_type = ?";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void should_initialize_task_board_when_account_is_team_member() {
+    void should_initialize_task_board_when_account_is_project_member() {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Sprint Two");
         request.setColor("F76707");
 
@@ -66,11 +66,11 @@ class TaskBoardControllerIT extends BaseIT {
         assertThat(persistedTaskBoardDto.getState()).isEqualTo(TaskBoardStateType.OPEN);
         assertThat(persistedTaskBoardDto.getOwnerId()).isEqualTo(MEMBER_ACCOUNT_ID);
         assertThat(persistedTaskBoardDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(persistedTaskBoardDto.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(persistedTaskBoardDto.getProjectId()).isEqualTo(PROJECT_ID);
         Map<String, Object> activity = jdbcTemplate.queryForMap(TASK_BOARD_ACTIVITY_SQL, taskBoardId, "TASK_BOARD_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", TEAM_ID)
+                .containsEntry("project_id", PROJECT_ID)
                 .containsEntry("task_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + MEMBER_ACCOUNT_ID)
@@ -82,7 +82,7 @@ class TaskBoardControllerIT extends BaseIT {
     void should_refuse_task_board_initialization_when_color_is_not_hex() {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Sprint Two");
         request.setColor("GGGGGG");
 
@@ -102,7 +102,7 @@ class TaskBoardControllerIT extends BaseIT {
     void should_refuse_task_board_initialization_when_title_is_blank() {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle(" ");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -117,10 +117,10 @@ class TaskBoardControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_board_initialization_when_account_is_not_team_member() {
+    void should_refuse_task_board_initialization_when_account_is_not_project_member() {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Sprint Two");
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
@@ -138,7 +138,7 @@ class TaskBoardControllerIT extends BaseIT {
     void should_refuse_task_board_initialization_without_session() {
         TaskBoardInitializeRequest request = new TaskBoardInitializeRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamId(TEAM_ID);
+        request.setProjectId(PROJECT_ID);
         request.setTitle("Sprint Two");
 
         EntityExchangeResult<Void> result = restTestClient.post()
@@ -177,7 +177,7 @@ class TaskBoardControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_board_title_update_when_account_is_not_team_member() {
+    void should_refuse_task_board_title_update_when_account_is_not_project_member() {
         TaskBoardUpdateTitleRequest request = new TaskBoardUpdateTitleRequest();
         request.setTaskBoardId(SPRINT_BOARD_ID);
         request.setTitle("Hijacked");
@@ -278,7 +278,7 @@ class TaskBoardControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_board_state_update_when_account_is_not_team_member() {
+    void should_refuse_task_board_state_update_when_account_is_not_project_member() {
         TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
         request.setTaskBoardId(SPRINT_BOARD_ID);
         request.setState(TaskBoardStateType.CLOSED);
@@ -295,7 +295,7 @@ class TaskBoardControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_board_state_update_when_account_is_only_team_member() {
+    void should_refuse_task_board_state_update_when_account_is_only_project_member() {
         TaskBoardUpdateStateRequest request = new TaskBoardUpdateStateRequest();
         request.setTaskBoardId(SPRINT_BOARD_ID);
         request.setState(TaskBoardStateType.CLOSED);
@@ -314,7 +314,7 @@ class TaskBoardControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_task_board_color_update_when_account_is_only_team_member() {
+    void should_refuse_task_board_color_update_when_account_is_only_project_member() {
         String colorBeforeUpdate = retrieveTaskBoard(SPRINT_BOARD_ID).getColor();
         TaskBoardUpdateColorRequest request = new TaskBoardUpdateColorRequest();
         request.setTaskBoardId(SPRINT_BOARD_ID);

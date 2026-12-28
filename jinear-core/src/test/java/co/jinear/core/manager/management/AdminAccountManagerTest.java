@@ -3,7 +3,7 @@ package co.jinear.core.manager.management;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
@@ -13,7 +13,7 @@ import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
 import co.jinear.core.model.response.management.AdminAccountListingResponse;
-import co.jinear.core.model.response.team.TeamMembershipsResponse;
+import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.workspace.AccountWorkspacesResponse;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
 import co.jinear.core.model.vo.account.password.AccountPasswordVo;
@@ -22,8 +22,8 @@ import co.jinear.core.service.account.AccountEmailUpdateService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.session.AccountAccessEndService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,7 +61,7 @@ class AdminAccountManagerTest extends BaseTest {
     @Mock
     private WorkspaceMemberListingService workspaceMemberListingService;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private AccountAccessEndService accountAccessEndService;
 
@@ -76,7 +76,7 @@ class AdminAccountManagerTest extends BaseTest {
                 accountPasswordService,
                 accountEmailUpdateService,
                 workspaceMemberListingService,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 accountAccessEndService
         );
     }
@@ -199,29 +199,29 @@ class AdminAccountManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_team_memberships_after_the_account_is_checked() {
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+    void should_retrieve_project_memberships_after_the_account_is_checked() {
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(TARGET_ACCOUNT_ID)).thenReturn(List.of(teamMemberDto));
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(TARGET_ACCOUNT_ID)).thenReturn(List.of(projectMemberDto));
 
-        TeamMembershipsResponse response = adminAccountManager.retrieveTeamMemberships(TARGET_ACCOUNT_ID);
+        ProjectMembershipsResponse response = adminAccountManager.retrieveProjectMemberships(TARGET_ACCOUNT_ID);
 
-        assertThat(response.getTeamMemberDtoList()).containsExactly(teamMemberDto);
-        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, teamMemberRetrieveService);
+        assertThat(response.getProjectMemberDtoList()).containsExactly(projectMemberDto);
+        InOrder inOrder = Mockito.inOrder(sessionInfoService, accountRetrieveService, projectMemberRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
-        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamMembershipsOfAnAccount(TARGET_ACCOUNT_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveAllProjectMembershipsOfAnAccount(TARGET_ACCOUNT_ID);
         inOrder.verifyNoMoreInteractions();
     }
 
     @Test
-    void should_not_retrieve_team_memberships_when_account_does_not_exist() {
+    void should_not_retrieve_project_memberships_when_account_does_not_exist() {
         when(sessionInfoService.currentAccountId()).thenReturn(ADMIN_ACCOUNT_ID);
         doThrow(new NotFoundException()).when(accountRetrieveService).retrieve(TARGET_ACCOUNT_ID);
 
-        assertThatThrownBy(() -> adminAccountManager.retrieveTeamMemberships(TARGET_ACCOUNT_ID))
+        assertThatThrownBy(() -> adminAccountManager.retrieveProjectMemberships(TARGET_ACCOUNT_ID))
                 .isInstanceOf(NotFoundException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService);
+        verifyNoInteractions(projectMemberRetrieveService);
     }
 }

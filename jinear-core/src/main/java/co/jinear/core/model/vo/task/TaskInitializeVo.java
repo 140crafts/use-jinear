@@ -15,7 +15,7 @@ public class TaskInitializeVo {
 
     private String topicId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String ownerId;
     private String ownerSessionId;
     private String assignedTo;
@@ -29,8 +29,6 @@ public class TaskInitializeVo {
     private String boardId;
     private String feedId;
     private String feedItemId;
-    private String projectId;
-    private String milestoneId;
     private List<String> collaboratorIds;
     private List<TaskCustomFieldValueVo> customFieldValues;
 }

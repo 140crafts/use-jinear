@@ -16,7 +16,7 @@ public interface NotificationEventRepository extends JpaRepository<NotificationE
 
     Page<NotificationEvent> findAllByWorkspaceIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(String workspaceId, String accountId, List<NotificationType> excludeTypes, Pageable pageable);
 
-    Page<NotificationEvent> findAllByWorkspaceIdAndTeamIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(String workspaceId, String teamId, String accountId, List<NotificationType> excludeTypes, Pageable pageable);
+    Page<NotificationEvent> findAllByWorkspaceIdAndProjectIdAndAccountIdAndNotificationTypeIsNotInAndPassiveIdIsNullOrderByCreatedDateDesc(String workspaceId, String projectId, String accountId, List<NotificationType> excludeTypes, Pageable pageable);
 
     Long countAllByWorkspaceIdAndAccountIdAndIsReadAndPassiveIdIsNull(String workspaceId, String accountId, Boolean isRead);
 
@@ -41,12 +41,12 @@ public interface NotificationEventRepository extends JpaRepository<NotificationE
                     where 
                         notificationEvent.accountId = :accountId and 
                         notificationEvent.workspaceId = :workspaceId and 
-                        notificationEvent.teamId = :teamId and 
+                        notificationEvent.projectId = :projectId and 
                         notificationEvent.createdDate < :before and 
                         notificationEvent.passiveId is null
                 """)
-    void updateAllFromTeamBeforeAsRead(@Param("accountId") String accountId,
-                                       @Param("workspaceId") String workspaceId,
-                                       @Param("teamId") String teamId,
-                                       @Param("before") Date before);
+    void updateAllFromProjectBeforeAsRead(@Param("accountId") String accountId,
+                                          @Param("workspaceId") String workspaceId,
+                                          @Param("projectId") String projectId,
+                                          @Param("before") Date before);
 }

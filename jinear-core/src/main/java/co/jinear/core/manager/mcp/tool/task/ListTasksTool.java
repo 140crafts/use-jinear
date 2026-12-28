@@ -37,7 +37,7 @@ public class ListTasksTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("list_tasks")
                 .title("List tasks with filters")
-                .description("Lists tasks in a workspace, optionally narrowed by team, board, topic, creator, assignee, "
+                .description("Lists tasks in a workspace, optionally narrowed by project, board, topic, creator, assignee, "
                              + "collaborator, workflow status, state group or a date range. "
                              + "This is the tool for questions like what is in progress, what is assigned to someone, "
                              + "what is due this week, or what is on a board.")
@@ -55,8 +55,8 @@ public class ListTasksTool implements McpTool {
         request.setWorkspaceId(input.getWorkspaceId());
         request.setPage(args.page());
         request.setSize(args.pageSize(mcpProperties.getMaxPageSize()));
-        request.setTeamIdList(nullIfEmpty(input.getTeamIds()));
-        request.setExcludingTeamIdList(nullIfEmpty(input.getExcludingTeamIds()));
+        request.setProjectIdList(nullIfEmpty(input.getProjectIds()));
+        request.setExcludingProjectIdList(nullIfEmpty(input.getExcludingProjectIds()));
         request.setTaskboardIds(nullIfEmpty(input.getTaskBoardIds()));
         request.setTopicIds(nullIfEmpty(input.getTopicIds()));
         request.setOwnerIds(nullIfEmpty(input.getOwnerIds()));

@@ -20,12 +20,12 @@ class TaskBoardRetrieveControllerIT extends BaseIT {
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String SPRINT_BOARD_ID = "it-board-sprint";
     private static final String DELETED_BOARD_ID = "it-board-deleted";
 
     @Test
-    void should_retrieve_task_board_when_account_is_team_member() {
+    void should_retrieve_task_board_when_account_is_project_member() {
         EntityExchangeResult<TaskBoardRetrieveResponse> result = restTestClient.get()
                 .uri(TASK_BOARD_BASE_URL + "/{taskBoardId}", SPRINT_BOARD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -40,11 +40,11 @@ class TaskBoardRetrieveControllerIT extends BaseIT {
         assertThat(taskBoardDto.getState()).isEqualTo(TaskBoardStateType.OPEN);
         assertThat(taskBoardDto.getColor()).isEqualTo("1C7ED6");
         assertThat(taskBoardDto.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(taskBoardDto.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(taskBoardDto.getProjectId()).isEqualTo(PROJECT_ID);
     }
 
     @Test
-    void should_refuse_task_board_retrieval_when_account_is_not_team_member() {
+    void should_refuse_task_board_retrieval_when_account_is_not_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(TASK_BOARD_BASE_URL + "/{taskBoardId}", SPRINT_BOARD_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OUTSIDER_ACCOUNT_ID)))

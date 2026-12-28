@@ -12,6 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class TaskSubscriptionWithCommunicationPreferencesDto {
 
+    private String taskId;
     private String accountId;
     private String email;
     private LocaleType localeType;

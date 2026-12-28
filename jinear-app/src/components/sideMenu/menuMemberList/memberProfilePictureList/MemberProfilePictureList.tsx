@@ -7,7 +7,7 @@ import cn from "classnames";
 
 interface MemberProfilePictureListProps {
     accountList: AccountDto[] | PlainAccountProfileDto[];
-    type: "workspace" | "team";
+    type: "workspace" | "project";
     profilePicClassname?: string;
     sliceSize?: number
 }

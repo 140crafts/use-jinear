@@ -9,7 +9,7 @@ import {
     selectTaskBoardPickerModalInitialSelectionOnMultiple,
     selectTaskBoardPickerModalMultiple,
     selectTaskBoardPickerModalOnPick,
-    selectTaskBoardPickerModalTeamId,
+    selectTaskBoardPickerModalProjectId,
     selectTaskBoardPickerModalVisible,
     selectTaskBoardPickerModalWorkspaceId,
 } from "@/store/slice/modalSlice";
@@ -29,7 +29,7 @@ const BoardPickerModal: React.FC<BoardPickerModalProps> = ({}) => {
     const {isMobile} = useWindowSize();
     const visible = useTypedSelector(selectTaskBoardPickerModalVisible);
     const workspaceId = useTypedSelector(selectTaskBoardPickerModalWorkspaceId);
-    const teamId = useTypedSelector(selectTaskBoardPickerModalTeamId);
+    const projectId = useTypedSelector(selectTaskBoardPickerModalProjectId);
     const multiple = useTypedSelector(selectTaskBoardPickerModalMultiple);
     const initialSelectionOnMultiple = useTypedSelector(selectTaskBoardPickerModalInitialSelectionOnMultiple);
     const onPick = useTypedSelector(selectTaskBoardPickerModalOnPick);
@@ -39,10 +39,10 @@ const BoardPickerModal: React.FC<BoardPickerModalProps> = ({}) => {
     const [searchValue, setSearchValue] = useState<string>("");
     const [selectedBoards, setSelectedBoards] = useState<TaskBoardDto[]>([]);
 
-    const searchMethod = teamId ? useFilterTaskBoardsQuery : useFilterWorkspaceTaskBoardsQuery;
+    const searchMethod = projectId ? useFilterTaskBoardsQuery : useFilterWorkspaceTaskBoardsQuery;
 
     const {currentData: taskBoardListingResponse, isFetching} = searchMethod(
-        {workspaceId: workspaceId ?? "", teamId: teamId ?? "", name: searchValue},
+        {workspaceId: workspaceId ?? "", projectId: projectId ?? "", name: searchValue},
         {skip: workspaceId == null}
     );
 
@@ -154,7 +154,7 @@ const BoardPickerModal: React.FC<BoardPickerModalProps> = ({}) => {
             {multiple && (
                 <div className={styles.actionBar}>
                     <Button heightVariant={ButtonHeight.short} onClick={close}>
-                        {t("teamMemberPickerModalCancelButton")}
+                        {t("projectMemberPickerModalCancelButton")}
                     </Button>
                     <Button
                         heightVariant={ButtonHeight.short}
@@ -164,7 +164,7 @@ const BoardPickerModal: React.FC<BoardPickerModalProps> = ({}) => {
                         shortcut="pickerConfirm"
                         disabled={selectedBoards?.length == 0 && !multiple}
                     >
-                        {t("teamMemberPickerModalSelectButton")}
+                        {t("projectMemberPickerModalSelectButton")}
                     </Button>
                 </div>
             )}

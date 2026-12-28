@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import type {TaskBoardInitializeRequest, TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
+import type {TaskBoardInitializeRequest, ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import {useInitializeTaskBoardMutation} from "@/store/api/taskBoardApi";
-import {changeLoadingModalVisibility, closeDatePickerModal, popDatePickerModal} from "@/store/slice/modalSlice";
+import {closeDatePickerModal, popDatePickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import Logger from "@/util/logger";
 import {format} from "date-fns";
@@ -9,18 +9,18 @@ import useTranslation from "@/locales/useTranslation";
 import React, {useEffect, useState} from "react";
 import {type SubmitHandler, useForm} from "react-hook-form";
 import {IoClose} from "react-icons/io5";
-import WorkspaceAndTeamInfo from "../common/workspaceAndTeamInfo/WorkspaceAndTeamInfo";
+import WorkspaceAndProjectInfo from "../common/workspaceAndProjectInfo/WorkspaceAndProjectInfo";
 import styles from "./NewTaskBoardForm.module.css";
 
 interface NewTaskBoardFormProps {
     workspace: WorkspaceDto;
-    team: TeamDto;
+    project: ProjectDto;
     onClose: () => void;
 }
 
 const logger = Logger("NewTaskBoardForm");
 
-const NewTaskBoardForm: React.FC<NewTaskBoardFormProps> = ({workspace, team, onClose}) => {
+const NewTaskBoardForm: React.FC<NewTaskBoardFormProps> = ({workspace, project, onClose}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const [date, setDate] = useState<Date | null>();
@@ -33,11 +33,10 @@ const NewTaskBoardForm: React.FC<NewTaskBoardFormProps> = ({workspace, team, onC
     const {register, handleSubmit, setFocus, setValue, watch} = useForm<TaskBoardInitializeRequest>();
 
     useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isInitializeTaskBoardLoading}));
         if (isSuccess) {
             onClose?.();
         }
-    }, [isInitializeTaskBoardLoading, isSuccess]);
+    }, [isSuccess]);
 
     const submit: SubmitHandler<TaskBoardInitializeRequest> = (data) => {
         const req = {...data, color: data?.color?.replace("#", "") ?? undefined};
@@ -63,7 +62,7 @@ const NewTaskBoardForm: React.FC<NewTaskBoardFormProps> = ({workspace, team, onC
               action="#">
             <div className={styles.formContent}>
                 <input type="hidden" value={workspace.workspaceId} {...register("workspaceId")} />
-                <input type="hidden" value={team.teamId} {...register("teamId")} />
+                <input type="hidden" value={project.projectId} {...register("projectId")} />
                 {date && <input type="hidden" value={date?.toISOString?.()} {...register("dueDate")} />}
 
                 <label className={styles.label} htmlFor={"new-task-board-title"}>
@@ -86,11 +85,11 @@ const NewTaskBoardForm: React.FC<NewTaskBoardFormProps> = ({workspace, team, onC
                         </Button>
                     </div>
                 </div>
-                <WorkspaceAndTeamInfo
+                <WorkspaceAndProjectInfo
                     readOnly
                     workspace={workspace}
-                    team={team}
-                    workspaceTitle={t("newTaskListFormWorkspaceAndTeamInfoLabel")}
+                    project={project}
+                    workspaceTitle={t("newTaskListFormWorkspaceAndProjectInfoLabel")}
                 />
                 <div className={styles.footerContainer}>
                     <Button disabled={isInitializeTaskBoardLoading} onClick={onClose} className={styles.footerButton}>

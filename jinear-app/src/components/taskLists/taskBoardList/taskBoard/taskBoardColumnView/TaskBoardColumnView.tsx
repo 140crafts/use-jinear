@@ -1,12 +1,12 @@
 import type {TaskBoardEntryPaginatedResponse} from "@/be/jinear-core";
 import Pagination from "@/components/pagination/Pagination";
-import TeamWorkflowStatusBoard from "@/components/teamWorkflowStatusBoard/TeamWorkflowStatusBoard";
+import ProjectWorkflowStatusBoard from "@/components/projectWorkflowStatusBoard/ProjectWorkflowStatusBoard";
 import React from "react";
 import styles from "./TaskBoardColumnView.module.scss";
 
 interface TaskBoardColumnViewProps {
     taskBoardId: string;
-    teamId: string;
+    projectId: string;
     entriesResponse: TaskBoardEntryPaginatedResponse;
     isFetching: boolean;
     page: number;
@@ -15,7 +15,7 @@ interface TaskBoardColumnViewProps {
 
 const TaskBoardColumnView: React.FC<TaskBoardColumnViewProps> = ({
                                                                      taskBoardId,
-                                                                     teamId,
+                                                                     projectId,
                                                                      entriesResponse,
                                                                      isFetching,
                                                                      page,
@@ -39,8 +39,8 @@ const TaskBoardColumnView: React.FC<TaskBoardColumnViewProps> = ({
                     page={page}
                     setPage={onPageChange}
                 />}
-            <TeamWorkflowStatusBoard
-                teamId={teamId}
+            <ProjectWorkflowStatusBoard
+                projectId={projectId}
                 taskList={entriesPage.content.map((entry) => entry.task)}
             />
         </div>

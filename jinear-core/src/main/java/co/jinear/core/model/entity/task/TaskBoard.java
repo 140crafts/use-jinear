@@ -27,8 +27,8 @@ public class TaskBoard extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
-    private String teamId;
+    @Column(name = "project_id")
+    private String projectId;
 
     @Column(name = "owner_id")
     private String ownerId;

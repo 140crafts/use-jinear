@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import ProfilePhoto from "@/components/profilePhoto";
-import {useTaskCollaboratorPicker} from "@/hooks/useTaskCollaboratorPicker";
+import {useOpenTaskActionMenu} from "@/components/taskActionMenu/useOpenTaskActionMenu";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {useTask} from "../../context/TaskDetailContext";
@@ -14,8 +14,8 @@ const VISIBLE_PROFILE_PHOTO_COUNT = 3;
 
 const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({className}) => {
     const task = useTask();
+    const openMenu = useOpenTaskActionMenu(task, "collaborators");
     const {t} = useTranslation();
-    const {popCollaboratorPicker, isLoading} = useTaskCollaboratorPicker(task);
 
     const collaborators = task.taskCollaborators ?? [];
     const hasCollaborators = collaborators.length != 0;
@@ -25,8 +25,8 @@ const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({cl
             variant={ButtonVariants.outline}
             heightVariant={ButtonHeight.short}
             className={className}
-            onClick={popCollaboratorPicker}
-            loading={isLoading}
+            onClick={openMenu}
+            aria-haspopup="menu"
         >
             {hasCollaborators ? (
                 <>
@@ -34,7 +34,7 @@ const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({cl
                     <div className={styles.profilePicContainer}>
                         {collaborators.slice(0, VISIBLE_PROFILE_PHOTO_COUNT).map((collaborator) => (
                             <ProfilePhoto
-                                key={`task-collaborator-${collaborator.taskCollaboratorId}`}
+                                key={`task-collaborator-${collaborator.accountId}`}
                                 boringAvatarKey={collaborator.accountId}
                                 url={collaborator.collaborator.profilePicture?.url}
                                 wrapperClassName={styles.profilePic}

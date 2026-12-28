@@ -1,0 +1,30 @@
+@use "../../../styles/breakpoints.scss" as *;
+
+.checkbox {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  width: 1.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--c-secondary-shade-1);
+  cursor: var(--cursor-pointer);
+  opacity: 0;
+}
+
+.checkbox:focus-visible,
+.visibleWithoutHover {
+  opacity: 1;
+}
+
+.checkbox[aria-checked="true"] {
+  color: var(--c-accent);
+}
+
+@media (hover: none), (max-width: $tablet) {
+  .checkbox {
+    display: none;
+  }
+}

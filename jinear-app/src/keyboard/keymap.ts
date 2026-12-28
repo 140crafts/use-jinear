@@ -25,7 +25,7 @@ export const shortcuts = {
 
     // No digits or Q below: the title field has focus, and on a Turkish Mac Option + Q types @, Option + digits type #, $, {, [.
     taskTitle: "e",
-    taskTeam: "m",
+    taskProject: "m",
     taskTopic: "t",
     taskAssignee: "a",
     taskCollaborators: "c",
@@ -44,7 +44,8 @@ export const shortcuts = {
     taskMenuCopyLink: "l",
     taskMenuStatus: "s",
     taskMenuTopic: "t",
-    taskMenuDates: "d",
+    taskMenuAssignedDate: "g",
+    taskMenuDueDate: "d",
     taskMenuAssignee: "a",
     taskMenuCollaborators: "c",
     taskMenuBoards: "b",

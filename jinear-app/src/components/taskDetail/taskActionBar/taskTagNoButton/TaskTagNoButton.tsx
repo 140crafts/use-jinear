@@ -15,9 +15,9 @@ const TaskTagNoButton: React.FC<TaskTagNoButtonProps> = ({className}) => {
     const {t} = useTranslation();
 
     const copyToClipboard = () => {
-        const teamTag = task.team?.tag;
-        const teamTagNo = task.teamTagNo;
-        const tag = `${teamTag}-${teamTagNo}`;
+        const projectTag = task.project?.tag;
+        const projectTagNo = task.projectTagNo;
+        const tag = `${projectTag}-${projectTagNo}`;
         const taskLink = `${task.workspace?.username}/task/${tag}`;
         copyTextToClipboard(`${HOST}/${taskLink}`);
         toast(t("newTaskCreatedToastCopiedToClipboard"));
@@ -31,7 +31,7 @@ const TaskTagNoButton: React.FC<TaskTagNoButtonProps> = ({className}) => {
             className={className}
             data-tooltip-right={t("taskDetailCopyLinkTooltip")}
         >
-            <b>{task.team?.tag}-{task.teamTagNo}</b>
+            <b>{task.project?.tag}-{task.projectTagNo}</b>
         </Button>
     );
 };

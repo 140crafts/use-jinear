@@ -7,19 +7,19 @@ import co.jinear.core.manager.material.MaterialListingManager;
 import co.jinear.core.manager.note.NoteFilterManager;
 import co.jinear.core.manager.notebook.NotebookListingManager;
 import co.jinear.core.manager.notification.NotificationEventListingManager;
+import co.jinear.core.manager.project.ProjectMemberManager;
+import co.jinear.core.manager.project.ProjectRetrieveManager;
+import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
 import co.jinear.core.manager.task.TaskCustomFieldManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskMediaManager;
-import co.jinear.core.manager.team.TeamMemberManager;
-import co.jinear.core.manager.team.TeamRetrieveManager;
-import co.jinear.core.manager.team.TeamWorkflowStatusManager;
 import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.model.dto.note.NoteDto;
 import co.jinear.core.model.dto.notebook.NotebookDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.CurrentAccountProjectMembershipDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchDto;
 import co.jinear.core.model.dto.workspace.WorkspacePrefetchNotebookDto;
-import co.jinear.core.model.dto.workspace.WorkspacePrefetchTeamDto;
+import co.jinear.core.model.dto.workspace.WorkspacePrefetchProjectDto;
 import co.jinear.core.model.request.calendar.CalendarEventFilterRequest;
 import co.jinear.core.model.request.material.MaterialSearchRequest;
 import co.jinear.core.model.request.note.NoteFilterRequest;
@@ -35,15 +35,15 @@ import co.jinear.core.model.response.note.NotePaginatedResponse;
 import co.jinear.core.model.response.notebook.NotebookListingResponse;
 import co.jinear.core.model.response.notification.NotificationEventListingResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
+import co.jinear.core.model.response.project.CurrentAccountProjectMembershipsResponse;
+import co.jinear.core.model.response.project.ProjectListingResponse;
+import co.jinear.core.model.response.project.ProjectMemberListingResponse;
+import co.jinear.core.model.response.project.ProjectWorkflowStatusListingResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.response.task.TaskPaginatedMediaResponse;
 import co.jinear.core.model.response.task.customfield.TaskCustomFieldListingResponse;
-import co.jinear.core.model.response.team.TeamListingResponse;
-import co.jinear.core.model.response.team.TeamMemberListingResponse;
-import co.jinear.core.model.response.team.TeamMembershipsResponse;
-import co.jinear.core.model.response.team.TeamWorkflowStatusListingResponse;
 import co.jinear.core.model.response.topic.TopicSearchResponse;
-import co.jinear.core.model.response.topic.TopicsGroupedByTeamIdResponse;
+import co.jinear.core.model.response.topic.TopicsGroupedByProjectIdResponse;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.response.workspace.WorkspaceMediaLimitResponse;
 import co.jinear.core.model.response.workspace.WorkspacePrefetchResponse;
@@ -65,8 +65,8 @@ public class WorkspacePrefetchManager {
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
     private final WorkspacePrefetchRequestConverter workspacePrefetchRequestConverter;
-    private final TeamRetrieveManager teamRetrieveManager;
-    private final TeamMemberManager teamMemberManager;
+    private final ProjectRetrieveManager projectRetrieveManager;
+    private final ProjectMemberManager projectMemberManager;
     private final WorkspaceActivityFilterManager workspaceActivityFilterManager;
     private final TaskListingManager taskListingManager;
     private final NotificationEventListingManager notificationEventListingManager;
@@ -74,7 +74,7 @@ public class WorkspacePrefetchManager {
     private final WorkspaceMediaManager workspaceMediaManager;
     private final CalendarEventManager calendarEventManager;
     private final MaterialListingManager materialListingManager;
-    private final TeamWorkflowStatusManager teamWorkflowStatusManager;
+    private final ProjectWorkflowStatusManager projectWorkflowStatusManager;
     private final TaskMediaManager taskMediaManager;
     private final TopicListingManager topicListingManager;
     private final NotebookListingManager notebookListingManager;
@@ -88,24 +88,24 @@ public class WorkspacePrefetchManager {
         log.info("Workspace prefetch has started. accountId: {}, workspaceId: {}", currentAccountId, workspaceId);
 
         WorkspacePrefetchDto workspacePrefetchDto = new WorkspacePrefetchDto();
-        populateWorkspaceTeams(workspacePrefetchDto, workspaceId);
+        populateWorkspaceProjects(workspacePrefetchDto, workspaceId);
         populateWorkspaceActivities(workspacePrefetchDto, workspaceId);
         populateAssignedTasks(workspacePrefetchDto, workspaceId, currentAccountId);
-        populateTopicsOfAccountActiveTeams(workspacePrefetchDto, workspaceId);
+        populateTopicsOfAccountActiveProjects(workspacePrefetchDto, workspaceId);
         populateNotifications(workspacePrefetchDto, workspaceId);
         populateCalendar(workspacePrefetchDto, request);
         populateWorkspaceMediaLimits(workspacePrefetchDto, workspaceId);
         populateMaterials(workspacePrefetchDto, request);
-        populateTeams(workspacePrefetchDto, request);
+        populateProjects(workspacePrefetchDto, request);
         populateNotebooks(workspacePrefetchDto, workspaceId);
         return mapResponse(workspacePrefetchDto);
     }
 
-    private void populateWorkspaceTeams(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
-        TeamListingResponse workspaceTeams = teamRetrieveManager.retrieveWorkspaceTeams(workspaceId);
-        TeamMembershipsResponse teamMemberships = teamMemberManager.retrieveMemberships(workspaceId);
-        workspacePrefetchDto.setWorkspaceTeams(workspaceTeams);
-        workspacePrefetchDto.setTeamMemberships(teamMemberships);
+    private void populateWorkspaceProjects(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
+        ProjectListingResponse workspaceProjects = projectRetrieveManager.retrieveWorkspaceProjects(workspaceId);
+        CurrentAccountProjectMembershipsResponse projectMemberships = projectMemberManager.retrieveMemberships(workspaceId);
+        workspacePrefetchDto.setWorkspaceProjects(workspaceProjects);
+        workspacePrefetchDto.setProjectMemberships(projectMemberships);
     }
 
     private void populateWorkspaceActivities(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
@@ -120,9 +120,9 @@ public class WorkspacePrefetchManager {
         workspacePrefetchDto.setAssignedTasks(assignedTasks);
     }
 
-    private void populateTopicsOfAccountActiveTeams(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
-        TopicsGroupedByTeamIdResponse topicsOfAccountActiveTeamsGroupedByTeamId = topicListingManager.retrieveTopicsOfAccountActiveTeamsInWorkspaceGroupedByTeamId(workspaceId);
-        workspacePrefetchDto.setTopicsOfAccountActiveTeamsGroupedByTeamId(topicsOfAccountActiveTeamsGroupedByTeamId);
+    private void populateTopicsOfAccountActiveProjects(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
+        TopicsGroupedByProjectIdResponse topicsOfAccountActiveProjectsGroupedByProjectId = topicListingManager.retrieveTopicsOfAccountActiveProjectsInWorkspaceGroupedByProjectId(workspaceId);
+        workspacePrefetchDto.setTopicsOfAccountActiveProjectsGroupedByProjectId(topicsOfAccountActiveProjectsGroupedByProjectId);
     }
 
     private void populateNotifications(WorkspacePrefetchDto workspacePrefetchDto, String workspaceId) {
@@ -167,41 +167,41 @@ public class WorkspacePrefetchManager {
         return materialListingManager.search(materialSearchRequest);
     }
 
-    private void populateTeams(WorkspacePrefetchDto workspacePrefetchDto, WorkspacePrefetchRequest request) {
-        List<TeamMemberDto> memberships = workspacePrefetchDto.getTeamMemberships().getTeamMemberDtoList();
-        List<WorkspacePrefetchTeamDto> teams = new ArrayList<>();
-        for (TeamMemberDto membership : memberships) {
-            if (isTeamLimitReached(request, teams)) {
+    private void populateProjects(WorkspacePrefetchDto workspacePrefetchDto, WorkspacePrefetchRequest request) {
+        List<CurrentAccountProjectMembershipDto> memberships = workspacePrefetchDto.getProjectMemberships().getCurrentAccountProjectMembershipDtoList();
+        List<WorkspacePrefetchProjectDto> projects = new ArrayList<>();
+        for (CurrentAccountProjectMembershipDto membership : memberships) {
+            if (isProjectLimitReached(request, projects)) {
                 break;
             }
-            WorkspacePrefetchTeamDto workspacePrefetchTeamDto = new WorkspacePrefetchTeamDto();
-            populateTeam(workspacePrefetchTeamDto, request, membership.getTeamId());
-            teams.add(workspacePrefetchTeamDto);
+            WorkspacePrefetchProjectDto workspacePrefetchProjectDto = new WorkspacePrefetchProjectDto();
+            populateProject(workspacePrefetchProjectDto, request, membership.getProjectId());
+            projects.add(workspacePrefetchProjectDto);
         }
-        workspacePrefetchDto.setTeams(teams);
+        workspacePrefetchDto.setProjects(projects);
     }
 
-    private boolean isTeamLimitReached(WorkspacePrefetchRequest request, List<WorkspacePrefetchTeamDto> teams) {
-        Integer teamLimit = request.getTeamLimit();
-        return Objects.nonNull(teamLimit) && teams.size() >= teamLimit;
+    private boolean isProjectLimitReached(WorkspacePrefetchRequest request, List<WorkspacePrefetchProjectDto> projects) {
+        Integer projectLimit = request.getProjectLimit();
+        return Objects.nonNull(projectLimit) && projects.size() >= projectLimit;
     }
 
-    private void populateTeam(WorkspacePrefetchTeamDto workspacePrefetchTeamDto, WorkspacePrefetchRequest request, String teamId) {
-        TaskFilterRequest taskFilterRequest = workspacePrefetchRequestConverter.mapTeamTaskFilter(request.getWorkspaceId(), teamId);
+    private void populateProject(WorkspacePrefetchProjectDto workspacePrefetchProjectDto, WorkspacePrefetchRequest request, String projectId) {
+        TaskFilterRequest taskFilterRequest = workspacePrefetchRequestConverter.mapProjectTaskFilter(request.getWorkspaceId(), projectId);
         TaskListingPaginatedResponse tasks = taskListingManager.filterTasks(taskFilterRequest);
-        TeamWorkflowStatusListingResponse workflowStatuses = teamWorkflowStatusManager.retrieveAllFromTeam(teamId);
-        TeamMemberListingResponse members = teamMemberManager.retrieveTeamMembers(teamId, 0);
-        TopicSearchResponse topics = topicListingManager.searchTeamTopics(teamId, "");
-        TaskCustomFieldListingResponse workspaceAndTeamCustomFieldsCombined = taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(teamId);
-        workspacePrefetchTeamDto.setTeamId(teamId);
-        workspacePrefetchTeamDto.setTasks(tasks);
-        workspacePrefetchTeamDto.setWorkflowStatuses(workflowStatuses);
-        workspacePrefetchTeamDto.setMembers(members);
-        workspacePrefetchTeamDto.setTopics(topics);
-        workspacePrefetchTeamDto.setWorkspaceAndTeamCustomFieldsCombined(workspaceAndTeamCustomFieldsCombined);
-        if (request.isIncludeTeamTaskMedia()) {
-            TaskPaginatedMediaResponse taskMedia = taskMediaManager.retrieveTaskMediaListFromTeam(teamId, 0);
-            workspacePrefetchTeamDto.setTaskMedia(taskMedia);
+        ProjectWorkflowStatusListingResponse workflowStatuses = projectWorkflowStatusManager.retrieveAllFromProject(projectId);
+        ProjectMemberListingResponse members = projectMemberManager.retrieveProjectMembers(projectId, 0);
+        TopicSearchResponse topics = topicListingManager.searchProjectTopics(projectId, "");
+        TaskCustomFieldListingResponse workspaceAndProjectCustomFieldsCombined = taskCustomFieldManager.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(projectId);
+        workspacePrefetchProjectDto.setProjectId(projectId);
+        workspacePrefetchProjectDto.setTasks(tasks);
+        workspacePrefetchProjectDto.setWorkflowStatuses(workflowStatuses);
+        workspacePrefetchProjectDto.setMembers(members);
+        workspacePrefetchProjectDto.setTopics(topics);
+        workspacePrefetchProjectDto.setWorkspaceAndProjectCustomFieldsCombined(workspaceAndProjectCustomFieldsCombined);
+        if (request.isIncludeProjectTaskMedia()) {
+            TaskPaginatedMediaResponse taskMedia = taskMediaManager.retrieveTaskMediaListFromProject(projectId, 0);
+            workspacePrefetchProjectDto.setTaskMedia(taskMedia);
         }
     }
 

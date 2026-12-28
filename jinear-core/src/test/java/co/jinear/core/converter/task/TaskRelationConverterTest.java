@@ -2,22 +2,22 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.media.AccessibleMediaDtoConverter;
-import co.jinear.core.converter.team.TeamDtoConverter;
+import co.jinear.core.converter.project.ProjectDtoConverter;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.TeamDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.entity.account.AccountProfileMedia;
 import co.jinear.core.model.entity.media.Media;
+import co.jinear.core.model.entity.project.Project;
+import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskRelation;
-import co.jinear.core.model.entity.team.Team;
-import co.jinear.core.model.entity.team.TeamWorkflowStatus;
 import co.jinear.core.model.entity.username.Username;
 import co.jinear.core.model.entity.workspace.Workspace;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskRelationInitializeVo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 class TaskRelationConverterTest extends BaseTest {
 
     @Mock
-    private TeamDtoConverter teamDtoConverter;
+    private ProjectDtoConverter projectDtoConverter;
     @Mock
     private AccessibleMediaDtoConverter accessibleMediaDtoConverter;
 
@@ -37,7 +37,7 @@ class TaskRelationConverterTest extends BaseTest {
 
     @BeforeEach
     void setUp() {
-        taskRelationConverter = new TaskRelationConverterImpl(teamDtoConverter, accessibleMediaDtoConverter);
+        taskRelationConverter = new TaskRelationConverterImpl(projectDtoConverter, accessibleMediaDtoConverter);
     }
 
     @Test
@@ -47,7 +47,7 @@ class TaskRelationConverterTest extends BaseTest {
         taskRelationInitializeVo.setRelatedTaskId("task-2");
         taskRelationInitializeVo.setRelation(TaskRelationType.SUBTASK);
         taskRelationInitializeVo.setWorkspaceId("workspace-1");
-        taskRelationInitializeVo.setTeamId("team-1");
+        taskRelationInitializeVo.setProjectId("project-1");
         taskRelationInitializeVo.setPerformedBy("account-owner");
 
         TaskRelation taskRelation = taskRelationConverter.map(taskRelationInitializeVo);
@@ -60,9 +60,9 @@ class TaskRelationConverterTest extends BaseTest {
 
     @Test
     void should_map_entity_to_dto_with_both_tasks() {
-        Team team = new Team();
-        TeamDto teamDto = new TeamDto();
-        Task task = buildTask("task-1", "Subtask", team);
+        Project project = new Project();
+        ProjectDto projectDto = new ProjectDto();
+        Task task = buildTask("task-1", "Subtask", project);
         Task relatedTask = buildTask("task-2", "Parent task", null);
         TaskRelation taskRelation = new TaskRelation();
         taskRelation.setTaskRelationId("relation-1");
@@ -71,7 +71,7 @@ class TaskRelationConverterTest extends BaseTest {
         taskRelation.setRelationType(TaskRelationType.SUBTASK);
         taskRelation.setTask(task);
         taskRelation.setRelatedTask(relatedTask);
-        when(teamDtoConverter.map(team)).thenReturn(teamDto);
+        when(projectDtoConverter.map(project)).thenReturn(projectDto);
 
         TaskRelationDto taskRelationDto = taskRelationConverter.map(taskRelation);
 
@@ -82,17 +82,17 @@ class TaskRelationConverterTest extends BaseTest {
         RelatedTaskDto taskOfRelation = taskRelationDto.getTask();
         assertThat(taskOfRelation.getTaskId()).isEqualTo("task-1");
         assertThat(taskOfRelation.getTitle()).isEqualTo("Subtask");
-        assertThat(taskOfRelation.getTeamId()).isEqualTo("team-1");
-        assertThat(taskOfRelation.getTeamTagNo()).isEqualTo(3);
+        assertThat(taskOfRelation.getProjectId()).isEqualTo("project-1");
+        assertThat(taskOfRelation.getProjectTagNo()).isEqualTo(3);
         assertThat(taskOfRelation.getOwnerId()).isEqualTo("account-owner");
         assertThat(taskOfRelation.getOwner().getUsername()).isEqualTo("owner");
         assertThat(taskOfRelation.getWorkspace().getUsername()).isEqualTo("jinear-it");
-        assertThat(taskOfRelation.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.BACKLOG);
-        assertThat(taskOfRelation.getTeam()).isSameAs(teamDto);
+        assertThat(taskOfRelation.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.BACKLOG);
+        assertThat(taskOfRelation.getProject()).isSameAs(projectDto);
         RelatedTaskDto relatedTaskOfRelation = taskRelationDto.getRelatedTask();
         assertThat(relatedTaskOfRelation.getTaskId()).isEqualTo("task-2");
         assertThat(relatedTaskOfRelation.getTitle()).isEqualTo("Parent task");
-        assertThat(relatedTaskOfRelation.getTeam()).isNull();
+        assertThat(relatedTaskOfRelation.getProject()).isNull();
     }
 
     @Test
@@ -135,7 +135,7 @@ class TaskRelationConverterTest extends BaseTest {
         return account;
     }
 
-    private Task buildTask(String taskId, String title, Team team) {
+    private Task buildTask(String taskId, String title, Project project) {
         Username ownerUsername = new Username();
         ownerUsername.setUsername("owner");
         Account owner = new Account();
@@ -145,18 +145,18 @@ class TaskRelationConverterTest extends BaseTest {
         workspaceUsername.setUsername("jinear-it");
         Workspace workspace = new Workspace();
         workspace.setUsername(workspaceUsername);
-        TeamWorkflowStatus workflowStatus = new TeamWorkflowStatus();
-        workflowStatus.setWorkflowStateGroup(TeamWorkflowStateGroup.BACKLOG);
+        ProjectWorkflowStatus workflowStatus = new ProjectWorkflowStatus();
+        workflowStatus.setWorkflowStateGroup(ProjectWorkflowStateGroup.BACKLOG);
         Task task = new Task();
         task.setTaskId(taskId);
         task.setTitle(title);
-        task.setTeamId("team-1");
-        task.setTeamTagNo(3);
+        task.setProjectId("project-1");
+        task.setProjectTagNo(3);
         task.setOwnerId("account-owner");
         task.setOwner(owner);
         task.setWorkspace(workspace);
         task.setWorkflowStatus(workflowStatus);
-        task.setTeam(team);
+        task.setProject(project);
         return task;
     }
 }

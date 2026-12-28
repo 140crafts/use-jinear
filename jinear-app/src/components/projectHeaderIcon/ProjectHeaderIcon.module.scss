@@ -1,0 +1,28 @@
+.imageOrIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+}
+
+.iconBackground {
+  border-radius: 25%;
+  background-color: var(--c-primary-shade-0);
+}
+
+.trigger {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  border-radius: 25%;
+}
+
+.trigger:hover .imageOrIcon {
+  opacity: 0.8;
+}
+
+.imageInput {
+  display: none;
+}

@@ -138,8 +138,8 @@ class GoogleCalendarEventInfoToCalendarEventDtoConverterTest extends BaseTest {
         eventInfo.setStart(dateTime("2026-03-01T10:00:00Z"));
         eventInfo.setEnd(dateTime("2026-03-01T11:00:00Z"));
         GoogleCalendarEventListResponse listResponse = new GoogleCalendarEventListResponse();
-        listResponse.setSummary("Team calendar");
-        listResponse.setDescription("Calendar of the team");
+        listResponse.setSummary("Project calendar");
+        listResponse.setDescription("Calendar of the project");
         listResponse.setTimeZone("Europe/Istanbul");
         listResponse.setAccessRole(GoogleCalendarAccessRoleType.reader);
 
@@ -152,8 +152,8 @@ class GoogleCalendarEventInfoToCalendarEventDtoConverterTest extends BaseTest {
         assertThat(result.getHasPreciseAssignedDate()).isTrue();
         ExternalCalendarSourceDto externalCalendarSourceDto = result.getExternalCalendarSourceDto();
         assertThat(externalCalendarSourceDto.getExternalCalendarSourceId()).isEqualTo(CALENDAR_SOURCE_ID);
-        assertThat(externalCalendarSourceDto.getSummary()).isEqualTo("Team calendar");
-        assertThat(externalCalendarSourceDto.getDescription()).isEqualTo("Calendar of the team");
+        assertThat(externalCalendarSourceDto.getSummary()).isEqualTo("Project calendar");
+        assertThat(externalCalendarSourceDto.getDescription()).isEqualTo("Calendar of the project");
         assertThat(externalCalendarSourceDto.getTimeZone()).isEqualTo("Europe/Istanbul");
         assertThat(externalCalendarSourceDto.getReadOnly()).isTrue();
     }

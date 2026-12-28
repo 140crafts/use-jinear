@@ -14,12 +14,12 @@ public class TaskBoardListingController {
 
     private final TaskBoardListingManager taskBoardListingManager;
 
-    @GetMapping("/{workspaceId}/team/{teamId}")
+    @GetMapping("/{workspaceId}/project/{projectId}")
     @ResponseStatus(HttpStatus.OK)
-    public TaskBoardListingPaginatedResponse retrieveAllByTeam(@PathVariable String workspaceId,
-                                                               @PathVariable String teamId,
-                                                               @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return taskBoardListingManager.retrieveAllByTeam(workspaceId, teamId, page);
+    public TaskBoardListingPaginatedResponse retrieveAllByProject(@PathVariable String workspaceId,
+                                                                  @PathVariable String projectId,
+                                                                  @RequestParam(required = false, defaultValue = "0") Integer page) {
+        return taskBoardListingManager.retrieveAllByProject(workspaceId, projectId, page);
     }
 
     @GetMapping("/{workspaceId}/filter")
@@ -30,13 +30,13 @@ public class TaskBoardListingController {
         return taskBoardListingManager.filterAllByName(workspaceId, name, page);
     }
 
-    @GetMapping("/{workspaceId}/team/{teamId}/filter")
+    @GetMapping("/{workspaceId}/project/{projectId}/filter")
     @ResponseStatus(HttpStatus.OK)
-    public TaskBoardListingPaginatedResponse filterAllByTeamAndName(@PathVariable String workspaceId,
-                                                                    @PathVariable String teamId,
-                                                                    @RequestParam(required = false, defaultValue = "") String name,
-                                                                    @RequestParam(required = false, defaultValue = "0") Integer page) {
-        return taskBoardListingManager.filterAllByTeamAndName(workspaceId, teamId, name, page);
+    public TaskBoardListingPaginatedResponse filterAllByProjectAndName(@PathVariable String workspaceId,
+                                                                       @PathVariable String projectId,
+                                                                       @RequestParam(required = false, defaultValue = "") String name,
+                                                                       @RequestParam(required = false, defaultValue = "0") Integer page) {
+        return taskBoardListingManager.filterAllByProjectAndName(workspaceId, projectId, name, page);
     }
 
     @GetMapping("/related-with-task/{taskId}")

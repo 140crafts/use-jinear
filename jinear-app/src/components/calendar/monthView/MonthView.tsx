@@ -21,7 +21,7 @@ const EMPTY_MONTH_TABLE: ICalendarWeekRowCell[][][] = [[], [], [], [], []];
 const MonthView: React.FC<MonthViewProps> = ({workspace}) => {
     const squeezedView = useSqueezedView();
     const hiddenCalendars = useQueryState<string[]>("hiddenCalendars", queryStateArrayParser) || EMPTY_ARRAY;
-    const hiddenTeams = useQueryState<string[]>("hiddenTeams", queryStateArrayParser) || EMPTY_ARRAY;
+    const hiddenProjects = useQueryState<string[]>("hiddenProjects", queryStateArrayParser) || EMPTY_ARRAY;
     const taskBoards = useQueryState<string[]>("taskBoards", queryStateArrayParser) || EMPTY_ARRAY;
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser) || EMPTY_ARRAY;
     const collaboratorIds = useQueryState<string[]>("collaboratorIds", queryStateArrayParser) || EMPTY_ARRAY;
@@ -50,9 +50,9 @@ const MonthView: React.FC<MonthViewProps> = ({workspace}) => {
             return;
         }
         const responseEvents = filterResponse.data.filter((val) => {
-            const lookUpSource = val.calendarEventSourceType == "TASK" ? hiddenTeams : hiddenCalendars;
+            const lookUpSource = val.calendarEventSourceType == "TASK" ? hiddenProjects : hiddenCalendars;
             const lookUpValue =
-                val.calendarEventSourceType == "TASK" ? val.relatedTask?.teamId : val.externalCalendarSourceDto?.externalCalendarSourceId;
+                val.calendarEventSourceType == "TASK" ? val.relatedTask?.projectId : val.externalCalendarSourceDto?.externalCalendarSourceId;
             return lookUpSource.findIndex((value) => value == lookUpValue) == -1;
         });
 
@@ -62,7 +62,7 @@ const MonthView: React.FC<MonthViewProps> = ({workspace}) => {
         }
 
         return calculateHitMissTable({events, days}) ?? EMPTY_MONTH_TABLE;
-    }, [days, filterResponse, ghostEvent, hiddenTeams, hiddenCalendars]);
+    }, [days, filterResponse, ghostEvent, hiddenProjects, hiddenCalendars]);
 
     return (
         <>

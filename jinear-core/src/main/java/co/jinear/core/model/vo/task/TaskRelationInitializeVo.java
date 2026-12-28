@@ -13,7 +13,7 @@ public class TaskRelationInitializeVo {
     private String relatedTaskId;
     private TaskRelationType relation;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String performedBy;
     private String performedBySessionId;
 }

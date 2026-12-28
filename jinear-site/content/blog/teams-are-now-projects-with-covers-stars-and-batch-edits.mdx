@@ -1,0 +1,132 @@
+---
+title: "Teams Are Now Projects, With Covers, Stars and Batch Edits."
+description: "What Jinear called a team is now a project, with its own icon, image and cover. Star and search your projects, and change many tasks at once."
+pubDate: "2026-12-28"
+tags: ["changelog", "projects", "tasks"]
+author: "Çağdaş Tunca"
+cover: "https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-cover/cover.jpg"
+coverVideo: "https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-cover/cover.mp4"
+---
+
+Until now, a workspace in Jinear was split into teams. But a team in Jinear was never just a
+group of people. It had a board, a workflow, topics and its own task numbers. If I started
+Jinear from zero today, I would call that a project. So now it has that name.
+
+Everything you had is still there: the tasks and their numbers, the members, the boards and
+the settings. Links to your tasks still work. Only the word is different, in the app, in the
+API and for your AI assistants.
+
+## Give a project its own look
+
+A project page now starts with a large picture of the project. Pick an icon and a color, or
+upload an image. Then select **Add cover** to put a wide picture above it. Everyone sees the
+icon in the menu too, so you find the right project without reading.
+
+Project admins can change the picture and the cover. The members and the settings of the
+project are next to its name.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/project-header.mp4" aria-label="Giving the Product project a rocket icon and a cover image" autoPlay loop muted playsInline />
+
+## Star, sort and search your projects
+
+Select the star next to a project, and it moves to the **Starred** group at the top of the
+menu. Drag the projects to put them in the order you want. The stars and the order are only
+yours; nobody else sees them.
+
+When you are in eight projects or more, the menu also has a search field. Type a part of the
+name or the tag, and press Enter to open the first match.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/projects.mp4" aria-label="Starring two projects, changing their order, and finding a third one with the search" autoPlay loop muted playsInline />
+
+## Change many tasks at once
+
+Point at a task in a list, and a checkbox appears. Check one task, hold **Shift** and click
+another one, and you have all the tasks between them. Then right click any of them to change
+the status, the topic, the assignee or the dates of all of them together.
+
+The people who follow those tasks get one message for the whole change, not one for each
+task. Selecting works on a computer. It is not on phones yet.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/select-tasks.mp4" aria-label="Selecting three tasks with Shift and a click, and moving them all from Backlog to Not Started" autoPlay loop muted playsInline />
+
+## Change a task without a window
+
+The status, topic, assignee, collaborators, dates, reminders and boards of a task used to
+open in a window in the middle of the screen. Now each one is a small menu right where you
+clicked. You see the change at once, and Jinear saves it in the background. If the server
+refuses the change, the old value comes back.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/task-menus.mp4" aria-label="Changing the status and the assignee of a task from the menus on the task page" autoPlay loop muted playsInline />
+
+## One button for all filters
+
+The filters of a list took a whole row of buttons, and most of them were empty. Now there is
+one **Filter** button, with the quick filters like **This Week** and **Active** next to it.
+The filters you pick show in a second row. Select the x of a filter to remove only that one.
+
+The Tasks tab and the Boards tab have the same bar, and they share the filter. Pick a topic on
+one, and it is still there on the other.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/filter-bar.mp4" aria-label="Filtering the tasks by topic and by assignee, then removing one of the two filters" autoPlay loop muted playsInline />
+
+## Jump to a part of a task
+
+A long task has a description, fields, subtasks, checklists, files, comments and a history.
+There is now a row of tabs under the task details, and it stays at the top while you scroll.
+Select **Comments**, and you are there. When the whole task fits on your screen, the row does
+not show.
+
+Subtasks and related tasks also look like the rows of a task list now. You can change their
+status or assignee without opening them.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/task-sections.mp4" aria-label="Jumping to the comments and then to the subtasks of a long task" autoPlay loop muted playsInline />
+
+## Right click your files
+
+Right click a file or a folder to open it, copy its link, change who can reach it, rename it,
+move it or delete it. The small buttons at the end of the row are still there.
+
+<video src="https://storage.googleapis.com/jinear-b0/web-assets/blog-posts/jin-687-release/file-menu.mp4" aria-label="Moving a file into the Releases folder from its right-click menu" autoPlay loop muted playsInline />
+
+## Smaller things
+
+- **Fewer waits.** Boards, checklists, settings and member lists show a change in its place.
+  The loading screen that covered the whole page is gone from most of the app.
+- **Fewer requests.** After a change, Jinear loads only the data of the page you have open
+  again. The rest follows a few seconds later.
+- **Pictures.** Jinear tells you right away when a picture is too large or has a type that it
+  cannot show.
+- **Small windows.** The windows of the app stay inside the screen when it is narrow, and long
+  text in the list of sessions wraps.
+- **The tour** and the guide videos show the new names and pages.
+
+## Updating to this version
+
+**Make a backup before you update.** This version renames tables in the database, so the
+backup is the only way to go back:
+
+```bash
+cd ~/jinear
+docker exec jinear-db-backup /backup.sh
+docker compose pull && docker compose up -d
+```
+
+After the update, two things need your attention:
+
+- **Open tabs.** Ask everyone to do a hard refresh. An old tab does not know projects, and it
+  shows errors until it loads again.
+- **AI assistants and scripts.** The tools and the API paths have new names too, for example
+  `list_projects` in place of `list_teams`. Disconnect your assistant and connect it again. If
+  you call the API from your own script, change `team` to `project` in it.
+
+If you are on a version before v0.1.1692, read the entries in the
+[upgrade guide](https://gitlab.com/140crafts/use-jinear/-/blob/main/docs/upgrading.md)
+before you pull.
+
+---
+
+If something still says "team" where it should say "project", tell me. I looked for all of
+them, so there is probably one left.
+
+The whole thing is on [GitLab](https://gitlab.com/140crafts/use-jinear) and
+[GitHub](https://github.com/140crafts/use-jinear).

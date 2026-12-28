@@ -15,8 +15,8 @@ public class McpGetTaskInput {
     private String workspaceUsername;
 
     @NotBlank
-    @McpField("Team tag, the part before the dash in a reference such as ENG-42.")
-    private String teamTag;
+    @McpField("Project tag, the part before the dash in a reference such as ENG-42.")
+    private String projectTag;
 
     @NotNull
     @McpField(value = "Task number, the part after the dash in a reference such as ENG-42.",

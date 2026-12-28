@@ -32,7 +32,7 @@ public class ListWorkspaceMembersTool implements McpTool {
                 .title("List workspace members")
                 .description("Lists the people in a workspace with their account ids and workspace roles. "
                              + "Use it to turn a person's name into an accountId for filters such as the creator or assignee filters of list_tasks, or for a mention in a task, a comment or a note. "
-                             + "The assignee and the collaborators of a task come from list_team_members, because they must be members of the task's team.")
+                             + "The assignee and the collaborators of a task come from list_project_members, because they must be members of the task's project.")
                 .input(McpSchemaGenerator.forInput(McpListWorkspaceMembersInput.class))
                 .output(McpSchemaGenerator.page(McpMemberView.class, "People in this workspace."))
                 .readOnly()

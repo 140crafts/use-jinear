@@ -104,11 +104,11 @@ guesses, and a wrong guess becomes a wrong review or a wrong fix.
 - Do not shorten a name to make the line shorter. Break the line instead.
 - When a change makes a name partly wrong, rename it in the same change.
 
-- Legitimate: `retrieveCustomFieldsWorkspaceAndTeamFieldsCombined(workspaceId, teamId)` for a
+- Legitimate: `retrieveCustomFieldsWorkspaceAndProjectFieldsCombined(workspaceId, projectId)` for a
   method that returns the workspace fields and the fields of one team in one list.
-- Not legitimate: `retrieveTeamFields` for that method, or `teamFields` and `taskFields` for its
+- Not legitimate: `retrieveProjectFields` for that method, or `projectFields` and `taskFields` for its
   result. In the first draft of the custom fields in `TaskInitializeManager`, the name
-  `teamFields` made the reader think that the required workspace fields were not checked.
+  `projectFields` made the reader think that the required workspace fields were not checked.
 
 ## Backend - Java
 
@@ -231,7 +231,7 @@ it is a class in disguise.
 
 - Legitimate: `system/oauth/OauthTokenHelper.java` builds `Map<String, Object>` JWT claims,
   because that is the JJWT library's own API and the keys are open ended.
-- Legitimate: a `Map<TeamWorkflowStateGroup, List<TeamWorkflowStatusDto>>` grouping, where
+- Legitimate: a `Map<ProjectWorkflowStateGroup, List<ProjectWorkflowStatusDto>>` grouping, where
   the key is data.
 - Not legitimate: a method that creates a `LinkedHashMap` and puts eleven literal keys into
   it before returning it. That is a response class. `OauthDiscoveryService` used to do exactly

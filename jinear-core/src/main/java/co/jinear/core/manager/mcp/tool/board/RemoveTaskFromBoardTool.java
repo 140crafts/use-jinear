@@ -25,7 +25,7 @@ public class RemoveTaskFromBoardTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("remove_task_from_board")
                 .title("Remove a task from a board")
-                .description("Takes a task off a board. The task itself is not deleted and keeps its team, status and assignee.")
+                .description("Takes a task off a board. The task itself is not deleted and keeps its project, status and assignee.")
                 .input(McpSchemaGenerator.forInput(McpRemoveTaskFromBoardInput.class))
                 .output(McpSchemaGenerator.acknowledgement("taskBoardEntryId", "The board entry that was removed."))
                 .write()

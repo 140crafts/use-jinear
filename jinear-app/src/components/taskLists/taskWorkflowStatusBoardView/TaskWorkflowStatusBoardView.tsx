@@ -1,4 +1,4 @@
-import TeamWorkflowStatusBoard from "@/components/teamWorkflowStatusBoard/TeamWorkflowStatusBoard";
+import ProjectWorkflowStatusBoard from "@/components/projectWorkflowStatusBoard/ProjectWorkflowStatusBoard";
 import type { TaskDto, TaskListingPaginatedResponse } from "@/model/be/jinear-core";
 import React from "react";
 import styles from "./TaskWorkflowStatusBoardView.module.scss";
@@ -6,7 +6,7 @@ import Pagination from "@/components/pagination/Pagination";
 import type { PaginationPosition } from "@/components/taskLists/baseTaskList/BaseTaskList";
 
 interface TaskWorkflowStatusBoardViewProps {
-  teamId: string;
+  projectId: string;
   taskList: TaskDto[];
   workflowStatusBoardClassName?: string;
   isFetching: boolean;
@@ -21,7 +21,7 @@ interface TaskWorkflowStatusBoardViewProps {
 
 const TaskWorkflowStatusBoardView: React.FC<TaskWorkflowStatusBoardViewProps> = ({
                                                                                    id,
-                                                                                   teamId,
+                                                                                   projectId,
                                                                                    taskList,
                                                                                    workflowStatusBoardClassName,
                                                                                    isFetching,
@@ -54,9 +54,9 @@ const TaskWorkflowStatusBoardView: React.FC<TaskWorkflowStatusBoardViewProps> = 
         )}
       </div>
       <span className={styles.statusBoardContainer}>
-        {teamId && (
-          <TeamWorkflowStatusBoard
-            teamId={teamId}
+        {projectId && (
+          <ProjectWorkflowStatusBoard
+            projectId={projectId}
             taskList={taskList}
             className={workflowStatusBoardClassName}
           />

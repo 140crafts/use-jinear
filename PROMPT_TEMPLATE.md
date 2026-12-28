@@ -8,8 +8,8 @@ Managing team workflow statuses, create, remove, rename and change order of team
 
 ### Goal
 Currently there's pre defined set of workflow statuses exists and they can be renamed. This is managed under 
-TeamWorkflowSettings ([workspaceName]/tasks/[teamName]/settings). Backend endpoints must be ready under 
-TeamWorkflowStatusController on jinear-core and corresponding query calls is probably added to teamWorkflowStatusApi on jinear-app.
+ProjectWorkflowSettings ([workspaceName]/tasks/[projectName]/settings). Backend endpoints must be ready under 
+ProjectWorkflowStatusController on jinear-core and corresponding query calls is probably added to projectWorkflowStatusApi on jinear-app.
 Status order must be changed with dragging. Do not use any library keep it simple with native html drag and drop.
 
 ### Scope

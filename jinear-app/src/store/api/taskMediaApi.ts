@@ -10,8 +10,8 @@ export interface IRetrieveTaskMediaListRequest {
     taskId: string;
 }
 
-export interface IRetrieveTaskMediaListFromTeam {
-    teamId: string;
+export interface IRetrieveTaskMediaListFromProject {
+    projectId: string;
     page?: number;
 }
 
@@ -47,15 +47,15 @@ export const taskMediaApi = api.injectEndpoints({
             ]
         }),
         //
-        retrieveTaskMediaListFromTeam: build.query<TaskPaginatedMediaResponse, IRetrieveTaskMediaListFromTeam>({
+        retrieveTaskMediaListFromProject: build.query<TaskPaginatedMediaResponse, IRetrieveTaskMediaListFromProject>({
             query: ({
-                        teamId,
+                        projectId,
                         page = 0
-                    }: IRetrieveTaskMediaListFromTeam) => `v1/task/media/from-team/${teamId}?page=${page}`,
-            providesTags: (_result, _err, {teamId, page = 0}) => [
+                    }: IRetrieveTaskMediaListFromProject) => `v1/task/media/from-project/${projectId}?page=${page}`,
+            providesTags: (_result, _err, {projectId, page = 0}) => [
                 {
-                    type: "v1/task/media/from-team/{teamId}",
-                    id: `${teamId}-${page}`
+                    type: "v1/task/media/from-project/{projectId}",
+                    id: `${projectId}-${page}`
                 }
             ]
         }),
@@ -68,7 +68,7 @@ export const taskMediaApi = api.injectEndpoints({
             }),
             invalidatesTags: (_result, _err, req) => [
                 {type: "v1/task/media/{taskId}", id: req.taskId},
-                "v1/task/media/from-team/{teamId}",
+                "v1/task/media/from-project/{projectId}",
                 "v1/workspace/activity/filter",
                 `v1/workspace/media/{workspaceId}/limits`
             ]
@@ -81,7 +81,7 @@ export const taskMediaApi = api.injectEndpoints({
             }),
             invalidatesTags: (_result, _err, req) => [
                 {type: "v1/task/media/{taskId}", id: req.taskId},
-                "v1/task/media/from-team/{teamId}",
+                "v1/task/media/from-project/{projectId}",
                 "v1/workspace/activity/filter",
                 `v1/workspace/media/{workspaceId}/limits`
             ]
@@ -106,7 +106,7 @@ export const taskMediaApi = api.injectEndpoints({
             }),
             invalidatesTags: (_result, _err, req) => [
                 {type: "v1/task/media/{taskId}", id: req.taskId},
-                "v1/task/media/from-team/{teamId}",
+                "v1/task/media/from-project/{projectId}",
                 "v1/workspace/activity/filter"
             ]
         }),
@@ -127,7 +127,7 @@ export const taskMediaApi = api.injectEndpoints({
             }),
             invalidatesTags: (_result, _err, req) => [
                 {type: "v1/task/media/{taskId}", id: req.taskId},
-                "v1/task/media/from-team/{teamId}",
+                "v1/task/media/from-project/{projectId}",
                 "v1/workspace/activity/filter",
                 `v1/workspace/media/{workspaceId}/limits`
             ]
@@ -138,7 +138,7 @@ export const taskMediaApi = api.injectEndpoints({
 
 export const {
     useRetrieveTaskMediaListQuery,
-    useRetrieveTaskMediaListFromTeamQuery,
+    useRetrieveTaskMediaListFromProjectQuery,
     useUploadTaskMediaMutation,
     useDeleteTaskMediaMutation,
     useDownloadTaskMediaQuery,

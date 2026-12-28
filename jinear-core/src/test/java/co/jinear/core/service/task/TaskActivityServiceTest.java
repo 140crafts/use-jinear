@@ -16,6 +16,7 @@ import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityCreateVo;
 import co.jinear.core.service.task.taskreachout.TaskReachOutService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityService;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,9 +36,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 class TaskActivityServiceTest extends BaseTest {
 
     private static final String PERFORMED_BY = "account-owner";
+    private static final String PERFORMER_TIME_ZONE = "Europe/Istanbul";
     private static final String SESSION_ID = "session-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String CHECKLIST_ID = "checklist-1";
     private static final String CHECKLIST_ITEM_ID = "checklist-item-1";
@@ -164,7 +166,7 @@ class TaskActivityServiceTest extends BaseTest {
         after.setDueDate(NEW_DATE);
         after.setHasPreciseDueDate(false);
 
-        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
 
         verify(workspaceActivityService, times(2)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
         assertThat(workspaceActivityCreateVoCaptor.getAllValues())
@@ -179,6 +181,30 @@ class TaskActivityServiceTest extends BaseTest {
     }
 
     @Test
+    void should_create_activities_without_notification_and_return_their_types() {
+        TaskDto before = buildTask();
+        before.setAssignedDate(OLD_DATE);
+        TaskDto after = buildTask();
+        after.setAssignedDate(OLD_DATE);
+        after.setDueDate(NEW_DATE);
+
+        WorkspaceActivityType statusActivityType = taskActivityService.initializeStatusUpdateActivityWithoutNotification(PERFORMED_BY, SESSION_ID, before, after);
+        WorkspaceActivityType topicActivityType = taskActivityService.initializeTopicUpdateActivityWithoutNotification(PERFORMED_BY, SESSION_ID, before, after);
+        WorkspaceActivityType assigneeActivityType = taskActivityService.initializeAssigneeUpdateActivityWithoutNotification(PERFORMED_BY, SESSION_ID, before, after);
+        List<WorkspaceActivityType> dateActivityTypes = taskActivityService.initializeDatesUpdateActivitiesWithoutNotification(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
+
+        assertThat(statusActivityType).isEqualTo(WorkspaceActivityType.TASK_UPDATE_WORKFLOW_STATUS);
+        assertThat(topicActivityType).isEqualTo(WorkspaceActivityType.TASK_UPDATE_TOPIC);
+        assertThat(assigneeActivityType).isEqualTo(WorkspaceActivityType.TASK_CHANGE_ASSIGNEE);
+        assertThat(dateActivityTypes).containsExactly(WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
+        verify(workspaceActivityService, times(4)).createWorkspaceActivity(workspaceActivityCreateVoCaptor.capture());
+        assertThat(workspaceActivityCreateVoCaptor.getAllValues())
+                .extracting(WorkspaceActivityCreateVo::getType)
+                .containsExactly(statusActivityType, topicActivityType, assigneeActivityType, WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
+        verifyNoInteractions(taskReachOutService);
+    }
+
+    @Test
     void should_create_no_date_activity_when_dates_did_not_change() {
         TaskDto before = buildTask();
         before.setAssignedDate(OLD_DATE);
@@ -187,9 +213,35 @@ class TaskActivityServiceTest extends BaseTest {
         after.setAssignedDate(OLD_DATE);
         after.setDueDate(NEW_DATE);
 
-        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
 
         verifyNoInteractions(workspaceActivityService, taskReachOutService);
+    }
+
+    @Test
+    void should_create_no_date_activity_when_the_same_day_comes_in_another_time_zone() {
+        ZonedDateTime startOfDayInUtc = ZonedDateTime.parse("2026-12-07T21:00:00Z");
+        TaskDto before = buildTask();
+        before.setAssignedDate(startOfDayInUtc.withZoneSameInstant(ZoneId.of("GMT+3")));
+        TaskDto after = buildTask();
+        after.setAssignedDate(startOfDayInUtc);
+
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
+
+        verifyNoInteractions(workspaceActivityService, taskReachOutService);
+    }
+
+    @Test
+    void should_create_date_activity_with_the_days_of_the_time_zone_of_the_performer() {
+        TaskDto before = buildTask();
+        before.setDueDate(ZonedDateTime.parse("2026-12-07T21:00:00Z"));
+        TaskDto after = buildTask();
+        after.setDueDate(ZonedDateTime.parse("2026-12-10T21:00:00Z"));
+
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
+
+        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
+        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CHANGE_DUE_DATE, "2026-12-08", "2026-12-11");
     }
 
     @Test
@@ -200,7 +252,7 @@ class TaskActivityServiceTest extends BaseTest {
         TaskDto after = buildTask();
         after.setAssignedDate(OLD_DATE);
 
-        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
+        taskActivityService.initializeDatesUpdateActivity(PERFORMED_BY, SESSION_ID, before, after, PERFORMER_TIME_ZONE);
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
         assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CHANGE_DUE_DATE, "2026-12-11", null);
@@ -251,33 +303,6 @@ class TaskActivityServiceTest extends BaseTest {
 
         WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
         assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_CHANGE_COLLABORATOR_LIST, "", "account-1");
-    }
-
-    @Test
-    void should_create_project_assignment_activity_with_old_and_new_project() {
-        TaskDto before = buildTask();
-        before.setProjectId("project-old");
-        TaskDto after = buildTask();
-        after.setProjectId("project-new");
-
-        taskActivityService.initializeTaskProjectAssignmentUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
-
-        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE, "project-old", "project-new");
-        assertNotified(after, WorkspaceActivityType.TASK_PROJECT_ASSIGNMENT_UPDATE);
-    }
-
-    @Test
-    void should_create_milestone_assignment_activity_with_old_and_new_milestone() {
-        TaskDto before = buildTask();
-        before.setMilestoneId("milestone-old");
-        TaskDto after = buildTask();
-
-        taskActivityService.initializeTaskMilestoneAssignmentUpdateActivity(PERFORMED_BY, SESSION_ID, before, after);
-
-        WorkspaceActivityCreateVo workspaceActivityCreateVo = captureActivity();
-        assertTaskActivity(workspaceActivityCreateVo, WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE, "milestone-old", null);
-        assertNotified(after, WorkspaceActivityType.TASK_MILESTONE_ASSIGNMENT_UPDATE);
     }
 
     @Test
@@ -519,7 +544,7 @@ class TaskActivityServiceTest extends BaseTest {
 
     private void assertActivity(WorkspaceActivityCreateVo workspaceActivityCreateVo, String relatedObjectId, WorkspaceActivityType workspaceActivityType, String oldState, String newState) {
         assertThat(workspaceActivityCreateVo.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(workspaceActivityCreateVo.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(workspaceActivityCreateVo.getTaskId()).isEqualTo(TASK_ID);
         assertThat(workspaceActivityCreateVo.getPerformedBy()).isEqualTo(PERFORMED_BY);
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
@@ -533,7 +558,7 @@ class TaskActivityServiceTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         taskDto.setWorkspaceId(WORKSPACE_ID);
-        taskDto.setTeamId(TEAM_ID);
+        taskDto.setProjectId(PROJECT_ID);
         return taskDto;
     }
 
@@ -582,7 +607,7 @@ class TaskActivityServiceTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId("task-1");
         taskDto.setWorkspaceId("ws-1");
-        taskDto.setTeamId("team-1");
+        taskDto.setProjectId("project-1");
         String oldState = "{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[]}";
         String newState = "{\"fieldName\":\"Size\",\"fieldType\":\"SELECT\",\"values\":[{\"optionIdOrAccountId\":\"size-m\",\"label\":\"M\"}]}";
 

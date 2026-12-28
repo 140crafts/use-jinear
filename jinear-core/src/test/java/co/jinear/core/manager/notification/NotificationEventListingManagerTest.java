@@ -6,11 +6,11 @@ import co.jinear.core.model.dto.notification.NotificationEventDto;
 import co.jinear.core.model.response.notification.NotificationEventListingResponse;
 import co.jinear.core.model.response.notification.RetrieveUnreadNotificationEventCountResponse;
 import co.jinear.core.model.vo.notification.NotificationEventListingVo;
-import co.jinear.core.model.vo.notification.TeamNotificationEventListingVo;
+import co.jinear.core.model.vo.notification.ProjectNotificationEventListingVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.notification.NotificationEventListingService;
 import co.jinear.core.service.notification.NotificationEventOperationService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class NotificationEventListingManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private SessionInfoService sessionInfoService;
@@ -46,7 +46,7 @@ class NotificationEventListingManagerTest extends BaseTest {
     @Mock
     private NotificationEventOperationService notificationEventOperationService;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
 
     private NotificationEventListingManager notificationEventListingManager;
 
@@ -57,7 +57,7 @@ class NotificationEventListingManagerTest extends BaseTest {
                 notificationEventListingService,
                 workspaceValidator,
                 notificationEventOperationService,
-                teamAccessValidator
+                projectAccessValidator
         );
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
     }
@@ -104,30 +104,30 @@ class NotificationEventListingManagerTest extends BaseTest {
     }
 
     @Test
-    void should_retrieve_team_notifications_after_team_access_check_then_mark_them_as_read() {
+    void should_retrieve_project_notifications_after_project_access_check_then_mark_them_as_read() {
         NotificationEventDto eventDto = new NotificationEventDto();
-        when(notificationEventListingService.retrieveTeamNotificationEvents(any(TeamNotificationEventListingVo.class))).thenReturn(new PageImpl<>(List.of(eventDto)));
+        when(notificationEventListingService.retrieveProjectNotificationEvents(any(ProjectNotificationEventListingVo.class))).thenReturn(new PageImpl<>(List.of(eventDto)));
 
-        NotificationEventListingResponse response = notificationEventListingManager.retrieveTeamNotifications(WORKSPACE_ID, TEAM_ID, 1);
+        NotificationEventListingResponse response = notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, PROJECT_ID, 1);
 
-        ArgumentCaptor<TeamNotificationEventListingVo> captor = ArgumentCaptor.forClass(TeamNotificationEventListingVo.class);
-        InOrder inOrder = inOrder(teamAccessValidator, notificationEventListingService, notificationEventOperationService);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(notificationEventListingService).retrieveTeamNotificationEvents(captor.capture());
-        inOrder.verify(notificationEventOperationService).updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        ArgumentCaptor<ProjectNotificationEventListingVo> captor = ArgumentCaptor.forClass(ProjectNotificationEventListingVo.class);
+        InOrder inOrder = inOrder(projectAccessValidator, notificationEventListingService, notificationEventOperationService);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(notificationEventListingService).retrieveProjectNotificationEvents(captor.capture());
+        inOrder.verify(notificationEventOperationService).updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
         inOrder.verifyNoMoreInteractions();
         assertThat(captor.getValue().getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(captor.getValue().getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(captor.getValue().getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(captor.getValue().getCurrentAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(captor.getValue().getPage()).isEqualTo(1);
         assertThat(response.getEventDtoPage().getContent()).containsExactly(eventDto);
     }
 
     @Test
-    void should_not_retrieve_team_notifications_when_account_has_no_team_access() {
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+    void should_not_retrieve_project_notifications_when_account_has_no_project_access() {
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> notificationEventListingManager.retrieveTeamNotifications(WORKSPACE_ID, TEAM_ID, 0))
+        assertThatThrownBy(() -> notificationEventListingManager.retrieveProjectNotifications(WORKSPACE_ID, PROJECT_ID, 0))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(notificationEventListingService, notificationEventOperationService);

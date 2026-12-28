@@ -26,8 +26,8 @@ class TaskSearchServiceTest extends BaseTest {
     private static final String QUERY = "release";
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final List<String> VISIBLE_TO_ALL_TEAM_IDS = List.of("team-1");
-    private static final List<String> OWNER_OR_ASSIGNEE_TEAM_IDS = List.of("team-2");
+    private static final List<String> VISIBLE_TO_ALL_PROJECT_IDS = List.of("project-1");
+    private static final List<String> OWNER_OR_ASSIGNEE_PROJECT_IDS = List.of("project-2");
     private static final int PAGE_SIZE = 50;
 
     @Mock
@@ -54,7 +54,7 @@ class TaskSearchServiceTest extends BaseTest {
         taskFts.setTask(task);
         TaskDto taskDto = new TaskDto();
         Page<TaskFts> taskFtsPage = new PageImpl<>(List.of(taskFts), pageable, 101);
-        when(taskFtsSearchRepository.search(QUERY, WORKSPACE_ID, VISIBLE_TO_ALL_TEAM_IDS, OWNER_OR_ASSIGNEE_TEAM_IDS, ACCOUNT_ID, ACCOUNT_ID, pageable)).thenReturn(taskFtsPage);
+        when(taskFtsSearchRepository.search(QUERY, WORKSPACE_ID, VISIBLE_TO_ALL_PROJECT_IDS, OWNER_OR_ASSIGNEE_PROJECT_IDS, ACCOUNT_ID, ACCOUNT_ID, pageable)).thenReturn(taskFtsPage);
         when(taskDtoDetailedConverter.map(task)).thenReturn(taskDto);
 
         Page<TaskDto> result = taskSearchService.search(taskFtsSearchVo);
@@ -91,8 +91,8 @@ class TaskSearchServiceTest extends BaseTest {
         TaskFtsSearchVo taskFtsSearchVo = new TaskFtsSearchVo();
         taskFtsSearchVo.setQuery(query);
         taskFtsSearchVo.setWorkspaceId(WORKSPACE_ID);
-        taskFtsSearchVo.setVisibleToAllTeamIds(VISIBLE_TO_ALL_TEAM_IDS);
-        taskFtsSearchVo.setOwnerOrAssigneeTeamIds(OWNER_OR_ASSIGNEE_TEAM_IDS);
+        taskFtsSearchVo.setVisibleToAllProjectIds(VISIBLE_TO_ALL_PROJECT_IDS);
+        taskFtsSearchVo.setOwnerOrAssigneeProjectIds(OWNER_OR_ASSIGNEE_PROJECT_IDS);
         taskFtsSearchVo.setAssignedTo(ACCOUNT_ID);
         taskFtsSearchVo.setOwnerId(ACCOUNT_ID);
         taskFtsSearchVo.setPage(2);

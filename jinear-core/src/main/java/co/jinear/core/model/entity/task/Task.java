@@ -2,10 +2,8 @@ package co.jinear.core.model.entity.task;
 
 import co.jinear.core.model.entity.BaseEntity;
 import co.jinear.core.model.entity.account.Account;
-import co.jinear.core.model.entity.project.Milestone;
 import co.jinear.core.model.entity.project.Project;
-import co.jinear.core.model.entity.team.Team;
-import co.jinear.core.model.entity.team.TeamWorkflowStatus;
+import co.jinear.core.model.entity.project.ProjectWorkflowStatus;
 import co.jinear.core.model.entity.topic.Topic;
 import co.jinear.core.model.entity.workspace.Workspace;
 import jakarta.persistence.*;
@@ -35,8 +33,8 @@ public class Task extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "team_id")
-    private String teamId;
+    @Column(name = "project_id")
+    private String projectId;
 
     @Column(name = "topic_id")
     private String topicId;
@@ -65,22 +63,16 @@ public class Task extends BaseEntity {
     @Column(name = "topic_tag_no")
     private Integer topicTagNo;
 
-    @Column(name = "team_tag_no")
-    private Integer teamTagNo;
+    @Column(name = "project_tag_no")
+    private Integer projectTagNo;
 
     @Column(name = "title")
     private String title;
 
-    @Column(name = "project_id")
-    private String projectId;
-
-    @Column(name = "milestone_id")
-    private String milestoneId;
-
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "workflow_status_id", insertable = false, updatable = false)
-    private TeamWorkflowStatus workflowStatus;
+    private ProjectWorkflowStatus workflowStatus;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
@@ -89,8 +81,8 @@ public class Task extends BaseEntity {
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "team_id", insertable = false, updatable = false)
-    private Team team;
+    @JoinColumn(name = "project_id", insertable = false, updatable = false)
+    private Project project;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
@@ -138,16 +130,6 @@ public class Task extends BaseEntity {
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
     private Set<TaskBoardEntry> taskBoardEntries;
-
-    @ManyToOne
-    @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "project_id", insertable = false, updatable = false)
-    private Project project;
-
-    @ManyToOne
-    @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "milestone_id", insertable = false, updatable = false)
-    private Milestone milestone;
 
     @OneToMany(mappedBy = "task")
     @SQLRestriction("passive_id is null")

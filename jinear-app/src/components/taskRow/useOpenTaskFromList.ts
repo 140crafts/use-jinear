@@ -9,7 +9,7 @@ export const useOpenTaskFromList = (task: TaskDto) => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const {isMobile} = useWindowSize();
-    const taskTag = `${task.team?.tag}-${task.teamTagNo}`;
+    const taskTag = `${task.project?.tag}-${task.projectTagNo}`;
     const taskPath = `/${task.workspace?.username}/task/${taskTag}`;
 
     const openTaskOverviewModal = () => {

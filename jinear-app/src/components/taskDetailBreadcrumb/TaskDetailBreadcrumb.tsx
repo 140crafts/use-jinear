@@ -10,16 +10,16 @@ interface TaskDetailBreadcrumbProps {
 const TaskDetailBreadcrumb: React.FC<TaskDetailBreadcrumbProps> = ({ task }) => {
   const workspaceTitle = task.workspace?.title || "";
   const workspaceUsername = task.workspace?.username || "";
-  const teamName = task.team?.name || "";
-  const teamUsername = task.team?.username || "";
+  const projectName = task.project?.name || "";
+  const projectUsername = task.project?.username || "";
 
   return (
     <Breadcrumb>
       <BreadcrumbLink label={workspaceTitle} url={`/${workspaceUsername}`} />
-      <BreadcrumbLink label={teamName} url={`/${workspaceUsername}/${teamUsername}`} />
+      <BreadcrumbLink label={projectName} url={`/${workspaceUsername}/${projectUsername}`} />
       <BreadcrumbLink
-        label={`${task.team?.tag}-${task.teamTagNo}`}
-        url={`/${workspaceUsername}/task/${task.team?.tag}-${task.teamTagNo}`}
+        label={`${task.project?.tag}-${task.projectTagNo}`}
+        url={`/${workspaceUsername}/task/${task.project?.tag}-${task.projectTagNo}`}
       />
     </Breadcrumb>
   );

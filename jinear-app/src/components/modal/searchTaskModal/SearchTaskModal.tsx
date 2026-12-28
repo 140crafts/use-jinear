@@ -5,7 +5,7 @@ import {useSearchTaskQuery} from "@/store/api/taskSearchApi";
 import {
     closeSearchTaskModal,
     selectSearchTaskModalOnSelect,
-    selectSearchTaskModalTeamIds,
+    selectSearchTaskModalProjectIds,
     selectSearchTaskModalVisible,
     selectSearchTaskModalWorkspaceId
 } from "@/store/slice/modalSlice";
@@ -28,7 +28,7 @@ const SearchTaskModal: React.FC<SearchTaskModalProps> = ({}) => {
     const {isMobile} = useWindowSize();
     const visible = useTypedSelector(selectSearchTaskModalVisible);
     const workspaceId = useTypedSelector(selectSearchTaskModalWorkspaceId);
-    const teamIds = useTypedSelector(selectSearchTaskModalTeamIds);
+    const projectIds = useTypedSelector(selectSearchTaskModalProjectIds);
     const onSelect = useTypedSelector(selectSearchTaskModalOnSelect);
 
     const inputRef = useRef<HTMLInputElement>(null);
@@ -44,7 +44,7 @@ const SearchTaskModal: React.FC<SearchTaskModalProps> = ({}) => {
         {
             body: {
                 workspaceId: workspaceId || "",
-                teamIdList: teamIds ?? [],
+                projectIdList: projectIds ?? [],
                 query: searchValue
             },
             page: 0
@@ -102,7 +102,7 @@ const SearchTaskModal: React.FC<SearchTaskModalProps> = ({}) => {
                             <WorkflowStatusIcon workflowStatus={taskDto.workflowStatus} size={ICON_SIZE}/>
                         </div>
                         <div className={styles.titleContainer}>
-                            {taskDto.team?.tag ? taskDto.team?.tag + "-" + taskDto.teamTagNo + " " : ""}
+                            {taskDto.project?.tag ? taskDto.project?.tag + "-" + taskDto.projectTagNo + " " : ""}
                             {taskDto.title}
                         </div>
                     </Button>

@@ -18,7 +18,7 @@ public class WorkspaceMemberInviteRequest extends BaseRequest {
     private String workspaceId;
 
     @NotBlank
-    private String initialTeamId;
+    private String initialProjectId;
 
     @NotNull
     private WorkspaceAccountRoleType forRole;

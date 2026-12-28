@@ -2,7 +2,7 @@ package co.jinear.core.controller.task;
 
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskResponse;
 import org.junit.jupiter.api.Test;
@@ -29,12 +29,12 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
     private static final String BACKLOG_STATUS_ID = "it-status-backlog";
     private static final String STARTED_STATUS_ID = "it-status-started";
     private static final String COMPLETED_STATUS_ID = "it-status-completed";
-    private static final String OTHER_TEAM_STATUS_ID = "it-task-hidden-status-backlog";
+    private static final String OTHER_PROJECT_STATUS_ID = "it-task-hidden-status-backlog";
     private static final String OTHER_WORKSPACE_STATUS_ID = "it-outsider-status-started";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
     private static final String NOT_FOUND_ERROR_CODE = "001";
-    private static final String STATUS_NOT_IN_TASK_TEAM_ERROR_CODE = "18501";
+    private static final String STATUS_NOT_IN_TASK_PROJECT_ERROR_CODE = "18501";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -52,7 +52,7 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
         TaskDto taskDto = result.getResponseBody().getTaskDto();
         assertThat(taskDto.getWorkflowStatusId()).isEqualTo(STARTED_STATUS_ID);
         assertThat(taskDto.getWorkflowStatus().getName()).isEqualTo("Started");
-        assertThat(taskDto.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.STARTED);
+        assertThat(taskDto.getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.STARTED);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(STARTED_STATUS_ID);
         Map<String, Object> activity = jdbcTemplate.queryForMap("select old_state, new_state, performed_by from workspace_activity where task_id = ? and activity_type = 'TASK_UPDATE_WORKFLOW_STATUS'", FIRST_TASK_ID);
         assertThat(activity).containsEntry("old_state", BACKLOG_STATUS_ID);
@@ -70,12 +70,12 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(result.getResponseBody().getTaskDto().getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(TeamWorkflowStateGroup.COMPLETED);
+        assertThat(result.getResponseBody().getTaskDto().getWorkflowStatus().getWorkflowStateGroup()).isEqualTo(ProjectWorkflowStateGroup.COMPLETED);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(COMPLETED_STATUS_ID);
     }
 
     @Test
-    void should_refuse_workflow_status_update_when_task_is_hidden_from_team_member() {
+    void should_refuse_workflow_status_update_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
                 .uri(TASK_WORKFLOW_STATUS_URL, HIDDEN_CHILD_TASK_ID, STARTED_STATUS_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
@@ -117,16 +117,16 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_workflow_status_of_another_team_in_the_same_workspace() {
+    void should_refuse_workflow_status_of_another_project_in_the_same_workspace() {
         EntityExchangeResult<BaseResponse> result = restTestClient.put()
-                .uri(TASK_WORKFLOW_STATUS_URL, FIRST_TASK_ID, OTHER_TEAM_STATUS_ID)
+                .uri(TASK_WORKFLOW_STATUS_URL, FIRST_TASK_ID, OTHER_PROJECT_STATUS_ID)
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
                 .exchange()
                 .expectBody(BaseResponse.class)
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_TEAM_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_PROJECT_ERROR_CODE);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(BACKLOG_STATUS_ID);
         assertThat(countStatusUpdateActivities(FIRST_TASK_ID)).isZero();
     }
@@ -141,7 +141,7 @@ class TaskWorkflowStatusControllerIT extends BaseIT {
                 .returnResult();
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_TEAM_ERROR_CODE);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(STATUS_NOT_IN_TASK_PROJECT_ERROR_CODE);
         assertThat(retrieveWorkflowStatusId(FIRST_TASK_ID)).isEqualTo(BACKLOG_STATUS_ID);
         assertThat(countStatusUpdateActivities(FIRST_TASK_ID)).isZero();
     }

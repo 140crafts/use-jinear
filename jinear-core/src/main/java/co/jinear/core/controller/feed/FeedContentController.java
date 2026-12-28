@@ -1,8 +1,8 @@
 package co.jinear.core.controller.feed;
 
 import co.jinear.core.manager.feed.FeedManager;
-import co.jinear.core.model.response.team.FeedContentItemResponse;
-import co.jinear.core.model.response.team.FeedContentResponse;
+import co.jinear.core.model.response.project.FeedContentItemResponse;
+import co.jinear.core.model.response.project.FeedContentResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

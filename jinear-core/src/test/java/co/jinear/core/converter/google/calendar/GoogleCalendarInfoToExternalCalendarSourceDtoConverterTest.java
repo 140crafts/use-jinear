@@ -18,8 +18,8 @@ class GoogleCalendarInfoToExternalCalendarSourceDtoConverterTest extends BaseTes
     void should_map_calendar_info_with_id_as_external_calendar_source_id() {
         GoogleCalendarInfo googleCalendarInfo = new GoogleCalendarInfo();
         googleCalendarInfo.setId("calendar-id@group.calendar.google.com");
-        googleCalendarInfo.setSummary("Team holidays");
-        googleCalendarInfo.setDescription("Public holidays of the team");
+        googleCalendarInfo.setSummary("Project holidays");
+        googleCalendarInfo.setDescription("Public holidays of the project");
         googleCalendarInfo.setLocation("Istanbul");
         googleCalendarInfo.setTimeZone("Europe/Istanbul");
         googleCalendarInfo.setAccessRole(GoogleCalendarAccessRoleType.owner);
@@ -27,8 +27,8 @@ class GoogleCalendarInfoToExternalCalendarSourceDtoConverterTest extends BaseTes
         ExternalCalendarSourceDto result = converter.convert(googleCalendarInfo);
 
         assertThat(result.getExternalCalendarSourceId()).isEqualTo("calendar-id@group.calendar.google.com");
-        assertThat(result.getSummary()).isEqualTo("Team holidays");
-        assertThat(result.getDescription()).isEqualTo("Public holidays of the team");
+        assertThat(result.getSummary()).isEqualTo("Project holidays");
+        assertThat(result.getDescription()).isEqualTo("Public holidays of the project");
         assertThat(result.getLocation()).isEqualTo("Istanbul");
         assertThat(result.getTimeZone()).isEqualTo("Europe/Istanbul");
         assertThat(result.getReadOnly()).isFalse();

@@ -13,6 +13,6 @@ public class McpContextDefaultsView {
     @McpField("Default workspace id, or null when none is set.")
     private String workspaceId;
 
-    @McpField("Default team id, or null when none is set.")
-    private String teamId;
+    @McpField("Default project id, or null when none is set.")
+    private String projectId;
 }

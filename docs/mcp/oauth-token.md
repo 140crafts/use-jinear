@@ -190,8 +190,8 @@ curl -s -X POST "$ROOT/mcp" \
       }'
 ```
 
-Call `get_context` first. It returns every workspace with its teams, workflow statuses and
-topics, plus the account's default workspace and team, so the ids that other tools need come
+Call `get_context` first. It returns every workspace with its projects, workflow statuses and
+topics, plus the account's default workspace and project, so the ids that other tools need come
 from one call.
 
 ### Refreshing
@@ -235,7 +235,7 @@ the `sed` line to see the error.
 
 | Scope | What it opens |
 |---|---|
-| `workspace:read` | Workspaces, teams, members, topics, workflow statuses |
+| `workspace:read` | Workspaces, projects, members, topics, workflow statuses |
 | `tasks:read` | Tasks, boards, comments, attachments |
 | `tasks:write` | Creating and updating tasks, boards, comments, checklists, reminders and topics, and removing checklists and reminders |
 | `calendar:read` | Calendar events |

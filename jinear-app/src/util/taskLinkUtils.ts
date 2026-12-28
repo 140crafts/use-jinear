@@ -22,5 +22,5 @@ export const parseTaskLinkTag = (href: string | null | undefined, workspaceUsern
     return match[2].toLowerCase();
 };
 
-export const buildTaskLink = (workspaceUsername: string, teamTag: string, teamTagNo: number) =>
-    `${HOST}/${workspaceUsername}/task/${teamTag}-${teamTagNo}`;
+export const buildTaskLink = (workspaceUsername: string, projectTag: string, projectTagNo: number) =>
+    `${HOST}/${workspaceUsername}/task/${projectTag}-${projectTagNo}`;

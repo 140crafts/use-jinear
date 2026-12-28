@@ -1,15 +1,13 @@
 import type {
-    TaskAssigneeUpdateRequest,
     TaskCollaboratorUpdateRequest,
     TaskCustomFieldValueRequest,
     TaskDateUpdateRequest,
-    TaskProjectAndMilestoneUpdateRequest,
     TaskResponse,
     TaskUpdateDescriptionRequest,
     TaskUpdateTitleRequest
 } from "@/model/be/jinear-core";
 import {api} from "./api";
-import {calendarEventApi} from "./calendarEventApi";
+import {patchTaskDatesInCachedCalendarEvents} from "./patchTaskDatesInCachedCalendarEvents";
 
 export const taskUpdateApi = api.injectEndpoints({
     endpoints: (build) => ({
@@ -25,7 +23,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -41,7 +39,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -51,51 +49,10 @@ export const taskUpdateApi = api.injectEndpoints({
                 method: "PUT",
                 body: req.body
             }),
-            onQueryStarted(req, {dispatch, queryFulfilled, getState}) {
-                const patches: { undo: () => void }[] = [];
-                const invalidatedEventFilterCaches = calendarEventApi.util.selectInvalidatedBy(getState(), ["v1/calendar/event/filter"]);
-                invalidatedEventFilterCaches
-                    .filter((cache) => cache.endpointName == "filterCalendarEvents")
-                    .forEach((cache) => {
-                        patches.push(
-                            dispatch(
-                                calendarEventApi.util.updateQueryData("filterCalendarEvents", cache.originalArgs, (draft) => {
-                                    draft.data
-                                        .filter((calendarEventDto) => calendarEventDto.calendarEventSourceType == "TASK")
-                                        .filter((calendarEventDto) => calendarEventDto.relatedTask?.taskId == req.taskId)
-                                        .forEach((calendarEventDto) => {
-                                            if (req.body.assignedDate) {
-                                                calendarEventDto.assignedDate = req.body.assignedDate;
-                                                if (calendarEventDto.relatedTask) {
-                                                    calendarEventDto.relatedTask.assignedDate = req.body.assignedDate;
-                                                }
-                                            }
-                                            if (req.body.dueDate) {
-                                                calendarEventDto.dueDate = req.body.dueDate;
-                                                if (calendarEventDto.relatedTask) {
-                                                    calendarEventDto.relatedTask.dueDate = req.body.dueDate;
-                                                }
-                                            }
-                                            if (req.body.hasPreciseAssignedDate) {
-                                                calendarEventDto.hasPreciseAssignedDate = req.body.hasPreciseAssignedDate;
-                                                if (calendarEventDto.relatedTask) {
-                                                    calendarEventDto.relatedTask.hasPreciseAssignedDate = req.body.hasPreciseAssignedDate;
-                                                }
-                                            }
-                                            if (req.body.hasPreciseDueDate) {
-                                                calendarEventDto.hasPreciseDueDate = req.body.hasPreciseDueDate;
-                                                if (calendarEventDto.relatedTask) {
-                                                    calendarEventDto.relatedTask.hasPreciseDueDate = req.body.hasPreciseDueDate;
-                                                }
-                                            }
-                                        });
-                                    return draft;
-                                })
-                            )
-                        );
-                    });
+            onQueryStarted({taskId, body}, {dispatch, queryFulfilled}) {
+                const patch = dispatch(patchTaskDatesInCachedCalendarEvents(taskId, body));
                 // Without this a failed move leaves the task sitting on the day it was dropped on.
-                queryFulfilled.catch(() => patches.forEach((patch) => patch.undo()));
+                queryFulfilled.catch(() => patch.undo());
             },
             invalidatesTags: (_result, _err, req) => [
                 {type: "v1/task/from-workspace/{workspaceName}/{taskTag}"},
@@ -104,24 +61,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
-            ]
-        }),
-        //
-        //
-        updateTaskAssignee: build.mutation<TaskResponse, { taskId: string; body: TaskAssigneeUpdateRequest }>({
-            query: (req: { taskId: string; body: TaskAssigneeUpdateRequest }) => ({
-                url: `v1/task/update/${req.taskId}/assignee`,
-                method: "PUT",
-                body: req.body
-            }),
-            invalidatesTags: (_result, _err, req) => [
-                {type: "v1/task/from-workspace/{workspaceName}/{taskTag}"},
-                {type: "v1/workspace/activity/filter"},
-                {type: "v1/task/list/filter"},
-                {type: "v1/workspace/search"},
-                {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -137,26 +77,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
-            ]
-        }),
-        //
-        updateTaskProjectAnMilestone: build.mutation<TaskResponse, {
-            taskId: string;
-            body: TaskProjectAndMilestoneUpdateRequest
-        }>({
-            query: (req: { taskId: string; body: TaskProjectAndMilestoneUpdateRequest }) => ({
-                url: `v1/task/update/${req.taskId}/project-milestone`,
-                method: "PUT",
-                body: req.body
-            }),
-            invalidatesTags: (_result, _err, req) => [
-                {type: "v1/task/from-workspace/{workspaceName}/{taskTag}"},
-                {type: "v1/workspace/activity/filter"},
-                {type: "v1/task/list/filter"},
-                {type: "v1/workspace/search"},
-                {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"}
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"}
             ]
         }),
         //
@@ -176,7 +97,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"},
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"},
                 {type: "v1/task-board/entry/from-task-board/{taskBoardId}/filter"}
             ]
         }),
@@ -192,7 +113,7 @@ export const taskUpdateApi = api.injectEndpoints({
                 {type: "v1/task/list/filter"},
                 {type: "v1/workspace/search"},
                 {type: "v1/calendar/event/filter"},
-                {type: "v1/task-analytics/{workspaceId}/team/{teamId}"},
+                {type: "v1/task-analytics/{workspaceId}/project/{projectId}"},
                 {type: "v1/task-board/entry/from-task-board/{taskBoardId}/filter"}
             ]
         }),
@@ -204,9 +125,7 @@ export const {
     useUpdateTaskDescriptionMutation,
     useUpdateTaskTitleMutation,
     useUpdateTaskDatesMutation,
-    useUpdateTaskAssigneeMutation,
     useUpdateTaskCollaboratorsMutation,
-    useUpdateTaskProjectAnMilestoneMutation,
     useReplaceTaskCustomFieldValuesMutation,
     useClearTaskCustomFieldValuesMutation
 } = taskUpdateApi;
@@ -216,8 +135,6 @@ export const {
         updateTaskDescription,
         updateTaskTitle,
         updateTaskDates,
-        updateTaskAssignee,
-        updateTaskProjectAnMilestone,
         replaceTaskCustomFieldValues,
         clearTaskCustomFieldValues
     }

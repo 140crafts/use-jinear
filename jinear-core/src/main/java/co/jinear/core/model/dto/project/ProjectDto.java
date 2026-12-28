@@ -2,39 +2,35 @@ package co.jinear.core.model.dto.project;
 
 import co.jinear.core.model.dto.BaseDto;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
-import co.jinear.core.model.dto.richtext.RichTextDto;
-import co.jinear.core.model.dto.workspace.WorkspaceDto;
-import co.jinear.core.model.dto.workspace.WorkspaceMemberDto;
-import co.jinear.core.model.enumtype.project.ProjectPriorityType;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
+import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectVisibilityType;
 import lombok.Getter;
 import lombok.Setter;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import lombok.ToString;
 
-import java.time.ZonedDateTime;
 import java.util.Set;
 
 @Getter
 @Setter
+@ToString(callSuper = true)
 public class ProjectDto extends BaseDto {
-
     private String projectId;
     private String workspaceId;
-    private String title;
-    private String descriptionRichTextId;
+    private String workspaceUsername;
+    private String name;
+    private String username;
+    private String tag;
+    private ProjectVisibilityType visibility;
+    private ProjectJoinMethodType joinMethod;
+    private ProjectTaskVisibilityType taskVisibility;
     private ProjectStateType projectState;
-    private ProjectPriorityType projectPriority;
-    private String leadWorkspaceMemberId;
-    private ZonedDateTime startDate;
-    private ZonedDateTime targetDate;
-    private Boolean archived;
-    private WorkspaceMemberDto leadWorkspaceMember;
-    private RichTextDto description;
-    private Set<ProjectTeamDto> projectTeams;
-    private Set<MilestoneDto> milestones;
-    private WorkspaceDto workspace;
-    private ProjectFeedSettingsDto projectFeedSettings;
-    private Set<ProjectDomainDto> domains;
-    @Nullable
-    private AccessibleMediaDto logo;
+    private AppIconEnumType icon;
+    private String iconColor;
+    private AccessibleMediaDto profilePicture;
+    private AccessibleMediaDto coverImage;
+    private Set<ProjectWorkflowStatusDto> workflowStatuses;
 }

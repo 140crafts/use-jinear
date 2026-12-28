@@ -14,7 +14,7 @@ class WorkspaceInvitationInitializeVoToEntityConverterTest extends BaseTest {
 
     private static final String EMAIL = "invited@jinear.test";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String INITIAL_TEAM_ID = "team-1";
+    private static final String INITIAL_PROJECT_ID = "project-1";
     private static final String INVITED_BY = "account-inviter";
 
     private final WorkspaceInvitationInitializeVoToEntityConverter converter = Mappers.getMapper(WorkspaceInvitationInitializeVoToEntityConverter.class);
@@ -24,7 +24,7 @@ class WorkspaceInvitationInitializeVoToEntityConverterTest extends BaseTest {
         WorkspaceInvitationInitializeVo vo = new WorkspaceInvitationInitializeVo();
         vo.setEmail(EMAIL);
         vo.setWorkspaceId(WORKSPACE_ID);
-        vo.setInitialTeamId(INITIAL_TEAM_ID);
+        vo.setInitialProjectId(INITIAL_PROJECT_ID);
         vo.setInvitedBy(INVITED_BY);
         vo.setForRole(WorkspaceAccountRoleType.MEMBER);
 
@@ -32,7 +32,7 @@ class WorkspaceInvitationInitializeVoToEntityConverterTest extends BaseTest {
 
         assertThat(result.getEmail()).isEqualTo(EMAIL);
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getInitialTeamId()).isEqualTo(INITIAL_TEAM_ID);
+        assertThat(result.getInitialProjectId()).isEqualTo(INITIAL_PROJECT_ID);
         assertThat(result.getInvitedBy()).isEqualTo(INVITED_BY);
         assertThat(result.getForRole()).isEqualTo(WorkspaceAccountRoleType.MEMBER);
         assertThat(result.getStatus()).isEqualTo(WorkspaceInvitationStatusType.WAITING_FOR_ANSWER);

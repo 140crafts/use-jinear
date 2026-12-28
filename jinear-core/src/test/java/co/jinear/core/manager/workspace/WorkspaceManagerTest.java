@@ -5,7 +5,7 @@ import co.jinear.core.converter.workspace.WorkspaceInitializeVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
-import co.jinear.core.model.dto.team.TeamDto;
+import co.jinear.core.model.dto.project.ProjectDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -21,13 +21,13 @@ import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.management.InstanceFlagService;
 import co.jinear.core.service.media.MediaRetrieveService;
 import co.jinear.core.service.media.MediaValidator;
-import co.jinear.core.service.team.TeamRetrieveService;
+import co.jinear.core.service.project.ProjectRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import co.jinear.core.service.workspace.WorkspaceInitializeService;
 import co.jinear.core.service.workspace.WorkspaceMediaService;
 import co.jinear.core.service.workspace.WorkspaceRetrieveService;
 import co.jinear.core.service.workspace.WorkspaceUpdateService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,15 +56,15 @@ class WorkspaceManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String WORKSPACE_USERNAME = "acme";
-    private static final String TEAM_ID = "team-1";
-    private static final String TEAM_USERNAME = "eng";
+    private static final String PROJECT_ID = "project-1";
+    private static final String PROJECT_USERNAME = "eng";
 
     @Mock
     private WorkspaceInitializeService workspaceInitializeService;
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamAccessValidator teamAccessValidator;
+    private ProjectAccessValidator projectAccessValidator;
     @Mock
     private WorkspaceRetrieveService workspaceRetrieveService;
     @Mock
@@ -74,7 +74,7 @@ class WorkspaceManagerTest extends BaseTest {
     @Mock
     private WorkspaceDisplayPreferenceService workspaceDisplayPreferenceService;
     @Mock
-    private TeamRetrieveService teamRetrieveService;
+    private ProjectRetrieveService projectRetrieveService;
     @Mock
     private WorkspaceInitializeVoConverter workspaceInitializeVoConverter;
     @Mock
@@ -95,12 +95,12 @@ class WorkspaceManagerTest extends BaseTest {
         workspaceManager = new WorkspaceManager(
                 workspaceInitializeService,
                 workspaceValidator,
-                teamAccessValidator,
+                projectAccessValidator,
                 workspaceRetrieveService,
                 sessionInfoService,
                 mediaRetrieveService,
                 workspaceDisplayPreferenceService,
-                teamRetrieveService,
+                projectRetrieveService,
                 workspaceInitializeVoConverter,
                 mediaValidator,
                 workspaceMediaService,
@@ -180,6 +180,7 @@ class WorkspaceManagerTest extends BaseTest {
 
         assertThat(response.getWorkspace().getProfilePicture()).isSameAs(profilePicture);
         InOrder inOrder = Mockito.inOrder(mediaValidator, workspaceInitializeService, workspaceMediaService);
+        inOrder.verify(mediaValidator).validateImageTypeAndSize(logo);
         inOrder.verify(mediaValidator).validateForSafeImage(logo);
         inOrder.verify(workspaceInitializeService).initializeWorkspace(workspaceInitializeVo);
         inOrder.verify(workspaceMediaService).changeProfilePicture(logo, WORKSPACE_ID);
@@ -317,25 +318,25 @@ class WorkspaceManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_preferred_team_after_team_access_is_validated() {
+    void should_update_preferred_project_after_project_access_is_validated() {
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = new WorkspaceDisplayPreferenceDto();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceDisplayPreferenceService.setAccountPreferredTeamId(ACCOUNT_ID, TEAM_ID)).thenReturn(workspaceDisplayPreferenceDto);
+        when(workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID)).thenReturn(workspaceDisplayPreferenceDto);
 
-        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredTeam(TEAM_ID);
+        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredProject(PROJECT_ID);
 
         assertThat(response.getWorkspaceDisplayPreferenceDto()).isSameAs(workspaceDisplayPreferenceDto);
-        InOrder inOrder = Mockito.inOrder(teamAccessValidator, workspaceDisplayPreferenceService);
-        inOrder.verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
-        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredTeamId(ACCOUNT_ID, TEAM_ID);
+        InOrder inOrder = Mockito.inOrder(projectAccessValidator, workspaceDisplayPreferenceService);
+        inOrder.verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
+        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID);
     }
 
     @Test
-    void should_throw_exception_when_updating_preferred_team_without_team_access() {
+    void should_throw_exception_when_updating_preferred_project_without_project_access() {
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        doThrow(new NoAccessException()).when(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        doThrow(new NoAccessException()).when(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
 
-        assertThatThrownBy(() -> workspaceManager.updatePreferredTeam(TEAM_ID))
+        assertThatThrownBy(() -> workspaceManager.updatePreferredProject(PROJECT_ID))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(workspaceDisplayPreferenceService);
@@ -357,20 +358,20 @@ class WorkspaceManagerTest extends BaseTest {
     }
 
     @Test
-    void should_update_preferred_team_with_workspace_and_team_usernames() {
+    void should_update_preferred_project_with_workspace_and_project_usernames() {
         WorkspaceDto workspaceDto = buildWorkspaceDto();
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
         WorkspaceDisplayPreferenceDto workspaceDisplayPreferenceDto = new WorkspaceDisplayPreferenceDto();
         when(workspaceRetrieveService.retrieveWorkspaceWithUsername(WORKSPACE_USERNAME)).thenReturn(workspaceDto);
-        when(teamRetrieveService.retrieveActiveTeamByUsername(TEAM_USERNAME, WORKSPACE_ID)).thenReturn(teamDto);
+        when(projectRetrieveService.retrieveActiveProjectByUsername(PROJECT_USERNAME, WORKSPACE_ID)).thenReturn(projectDto);
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(workspaceDisplayPreferenceService.setAccountPreferredTeamId(ACCOUNT_ID, TEAM_ID)).thenReturn(workspaceDisplayPreferenceDto);
+        when(workspaceDisplayPreferenceService.setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID)).thenReturn(workspaceDisplayPreferenceDto);
 
-        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredTeamWithUsername(WORKSPACE_USERNAME, TEAM_USERNAME);
+        WorkspaceDisplayPreferenceResponse response = workspaceManager.updatePreferredProjectWithUsername(WORKSPACE_USERNAME, PROJECT_USERNAME);
 
         assertThat(response.getWorkspaceDisplayPreferenceDto()).isSameAs(workspaceDisplayPreferenceDto);
-        verify(teamAccessValidator).validateTeamAccess(ACCOUNT_ID, TEAM_ID);
+        verify(projectAccessValidator).validateProjectAccess(ACCOUNT_ID, PROJECT_ID);
     }
 
     @Test

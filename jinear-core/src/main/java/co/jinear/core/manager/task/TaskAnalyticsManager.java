@@ -4,7 +4,7 @@ import co.jinear.core.model.dto.task.TaskAnalyticNumbersDto;
 import co.jinear.core.model.response.task.TaskNumbersResponse;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.task.TaskAnalyticsService;
-import co.jinear.core.validator.team.TeamAccessValidator;
+import co.jinear.core.validator.project.ProjectAccessValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,19 +20,19 @@ public class TaskAnalyticsManager {
     private final TaskAnalyticsService taskAnalyticsService;
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamAccessValidator teamAccessValidator;
+    private final ProjectAccessValidator projectAccessValidator;
 
-    public TaskNumbersResponse retrieveTaskNumbers(String workspaceId, String teamId) {
+    public TaskNumbersResponse retrieveTaskNumbers(String workspaceId, String projectId) {
         String currentAccountId = sessionInfoService.currentAccountId();
-        log.info("Retrieve task numbers has started. workspaceId: {}, teamId: {}", workspaceId, teamId);
-        validateAccess(workspaceId, teamId, currentAccountId);
-        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(workspaceId,teamId, ZonedDateTime.now());
+        log.info("Retrieve task numbers has started. workspaceId: {}, projectId: {}", workspaceId, projectId);
+        validateAccess(workspaceId, projectId, currentAccountId);
+        TaskAnalyticNumbersDto taskAnalyticNumbersDto = taskAnalyticsService.retrieveNumbers(workspaceId,projectId, ZonedDateTime.now());
         return mapResponse(taskAnalyticNumbersDto);
     }
 
-    private void validateAccess(String workspaceId, String teamId, String currentAccountId) {
+    private void validateAccess(String workspaceId, String projectId, String currentAccountId) {
         workspaceValidator.validateHasAccess(currentAccountId, workspaceId);
-        teamAccessValidator.validateTeamAccess(currentAccountId, teamId);
+        projectAccessValidator.validateProjectAccess(currentAccountId, projectId);
     }
 
     private TaskNumbersResponse mapResponse(TaskAnalyticNumbersDto taskAnalyticNumbersDto) {

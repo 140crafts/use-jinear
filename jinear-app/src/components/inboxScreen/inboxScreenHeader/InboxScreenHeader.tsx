@@ -1,6 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import type {TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
-import {popTeamPickerModal} from "@/store/slice/modalSlice";
+import type {ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
+import {popProjectPickerModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
@@ -9,16 +9,16 @@ import styles from "./InboxScreenHeader.module.css";
 
 interface InboxScreenHeaderProps {
     workspace?: WorkspaceDto | null;
-    filterBy?: TeamDto;
-    setFilterBy?: React.Dispatch<React.SetStateAction<TeamDto | undefined>>;
+    filterBy?: ProjectDto;
+    setFilterBy?: React.Dispatch<React.SetStateAction<ProjectDto | undefined>>;
 }
 
 const InboxScreenHeader: React.FC<InboxScreenHeaderProps> = ({workspace, filterBy, setFilterBy}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
 
-    const popFilterTeamModal = () => {
-        dispatch(popTeamPickerModal({workspaceId: workspace?.workspaceId, visible: true, onPick: setFilterBy}));
+    const popFilterProjectModal = () => {
+        dispatch(popProjectPickerModal({workspaceId: workspace?.workspaceId, visible: true, onPick: setFilterBy}));
     };
 
     const clearFilter = () => {
@@ -33,12 +33,12 @@ const InboxScreenHeader: React.FC<InboxScreenHeaderProps> = ({workspace, filterB
                     className={styles.subTitle}
                     dangerouslySetInnerHTML={{
                         __html: filterBy
-                            ? t("inboxHeaderFilteredTeamSubtitle").replace("${teamName}", filterBy.name)
-                            : t("inboxHeaderAllTeamsSubtitle"),
+                            ? t("inboxHeaderFilteredProjectSubtitle").replace("${projectName}", filterBy.name)
+                            : t("inboxHeaderAllProjectsSubtitle"),
                     }}
                 />
                 <Button
-                    onClick={filterBy ? clearFilter : popFilterTeamModal}
+                    onClick={filterBy ? clearFilter : popFilterProjectModal}
                     variant={ButtonVariants.filled}
                     heightVariant={ButtonHeight.short}
                     className={filterBy ? styles.filterButtonWithActiveFilter : undefined}
