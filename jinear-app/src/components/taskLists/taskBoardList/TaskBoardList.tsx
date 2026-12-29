@@ -20,7 +20,7 @@ const TaskBoardList: React.FC<TaskBoardListProps> = ({project, workspace}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const [page, setPage] = useState<number>(0);
-    const {filter, viewType, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project.projectId);
+    const {filter, isWaitingForFieldsOfFilters, viewType, changeViewType, pageOf, changePageOf} = useTaskBoardDisplayState(project.projectId);
 
     const {
         currentData: currentBoardsResponse,
@@ -43,6 +43,7 @@ const TaskBoardList: React.FC<TaskBoardListProps> = ({project, workspace}) => {
             workspace={workspace}
             viewType={viewType}
             filter={filter}
+            isWaitingForFieldsOfFilters={isWaitingForFieldsOfFilters}
             page={pageOf(taskBoard.taskBoardId)}
             onPageChange={(nextPage) => changePageOf(taskBoard.taskBoardId, nextPage)}
         />

@@ -2575,6 +2575,50 @@ const translations = {
         en: "Before",
         tr: "Önce"
     },
+    customFieldFilterOptionCount: {
+        en: "${count} options",
+        tr: "${count} seçenek"
+    },
+    customFieldFilterMemberCount: {
+        en: "${count} people",
+        tr: "${count} kişi"
+    },
+    customFieldFilterNumberFrom: {
+        en: "From",
+        tr: "En az"
+    },
+    customFieldFilterNumberTo: {
+        en: "To",
+        tr: "En çok"
+    },
+    customFieldFilterNumberFromLargerThanTo: {
+        en: "The first number cannot be larger than the second one.",
+        tr: "İlk sayı ikinci sayıdan büyük olamaz."
+    },
+    customFieldFilterNumberOrMore: {
+        en: "${number} or more",
+        tr: "${number} ve üzeri"
+    },
+    customFieldFilterNumberOrLess: {
+        en: "${number} or less",
+        tr: "${number} ve altı"
+    },
+    customFieldFilterDateFrom: {
+        en: "From",
+        tr: "Başlangıç"
+    },
+    customFieldFilterDateTo: {
+        en: "To",
+        tr: "Bitiş"
+    },
+    customFieldFilterDateOrLater: {
+        en: "${date} or later",
+        tr: "${date} ve sonrası"
+    },
+    customFieldFilterDateOrEarlier: {
+        en: "${date} or earlier",
+        tr: "${date} ve öncesi"
+    },
     taskListTitleAndViewTypeListLabel: {
         en: "List",
         tr: "Liste"

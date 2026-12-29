@@ -20,6 +20,7 @@ import {materialListingApi} from "@/store/api/materialListingApi";
 import {noteFilterApi} from "@/store/api/noteFilterApi";
 import {notebookListingApi} from "@/store/api/notebookListingApi";
 import {notificationEventApi} from "@/store/api/notificationEventApi";
+import {taskCustomFieldApi} from "@/store/api/taskCustomFieldApi";
 import {taskListingApi} from "@/store/api/taskListingApi";
 import {taskMediaApi} from "@/store/api/taskMediaApi";
 import {projectApi} from "@/store/api/projectApi";
@@ -141,9 +142,10 @@ const buildProjectSeeds = (workspaceId: string, project: WorkspacePrefetchProjec
         hasPreciseToDate: null
     }, project.tasks),
     ...seed(projectWorkflowStatusApi.endpoints.retrieveAllFromProject, {projectId: project.projectId}, project.workflowStatuses),
-    // project task list filter bar (assignee/owner/collaborator + topic pickers)
+    // project task list filter bar (assignee/owner/collaborator + topic pickers, custom fields)
     ...seed(projectMemberApi.endpoints.retrieveProjectMembers, {projectId: project.projectId}, project.members),
     ...seed(topicListingApi.endpoints.searchProjectTopics, {projectId: project.projectId, nameOrTag: ""}, project.topics),
+    ...seed(taskCustomFieldApi.endpoints.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined, {projectId: project.projectId}, project.workspaceAndProjectCustomFieldsCombined),
     // /tasks/:projectUsername/files (ProjectFileList)
     ...seed(taskMediaApi.endpoints.retrieveTaskMediaListFromProject, {projectId: project.projectId, page: 0}, project.taskMedia)
 ];

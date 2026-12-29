@@ -14,6 +14,7 @@ import {useFilterTasksQuery} from "@/store/api/taskListingApi";
 import Logger from "@/util/logger";
 import React, {useEffect, useRef} from "react";
 import BaseTaskList from "../baseTaskList/BaseTaskList";
+import {useCustomFieldFilters} from "../taskListFilterBar/customFieldFilter/useCustomFieldFilters";
 import TaskListFilterBar from "../taskListFilterBar/TaskListFilterBar";
 import TaskListTitleAndViewType, {type TaskDisplayFormat} from "../taskListTitleAndViewType/TaskListTitleAndViewType";
 import TaskWorkflowStatusBoardView from "../taskWorkflowStatusBoardView/TaskWorkflowStatusBoardView";
@@ -75,6 +76,11 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
         activeProjectsOfAccount?.find((activeProject) => activeProject.projectId == projectIdList[0]) :
         undefined;
 
+    const {customFieldFilters, isWaitingForFieldsOfFilters} = useCustomFieldFilters({
+        workspaceId: workspace.workspaceId,
+        projectIdOrUndefinedForWorkspaceFieldsOnly: projectIdList?.length == 1 ? projectIdList[0] : undefined
+    });
+
     const filter = {
         page,
         workspaceId,
@@ -88,7 +94,8 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
         timespanStart,
         timespanEnd,
         hasPreciseFromDate,
-        hasPreciseToDate
+        hasPreciseToDate,
+        customFieldFilters: customFieldFilters.length == 0 ? undefined : customFieldFilters
     };
 
     const filterWithoutPage = JSON.stringify({...filter, page: undefined});
@@ -127,7 +134,7 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
         isFetching,
         isLoading
     } = useFilterTasksQuery(filter, {
-        skip: filter.workspaceId == null || (!listsTasksOfMultipleProjects && (filter.projectIdList == null || filter.projectIdList.length == 0))
+        skip: isWaitingForFieldsOfFilters || filter.workspaceId == null || (!listsTasksOfMultipleProjects && (filter.projectIdList == null || filter.projectIdList.length == 0))
     });
 
     const filterResponse = currentFilterResponse ?? retainedFilterResponse;
@@ -148,7 +155,7 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
                     name={""}
                     response={filterResponse}
                     isFetching={isFetching}
-                    isLoading={isLoading}
+                    isLoading={isLoading || isWaitingForFieldsOfFilters}
                     page={page}
                     setPage={setPage}
                     paginationPosition="TOP"
@@ -161,7 +168,7 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
                     taskList={filterResponse?.data?.content || []}
                     workflowStatusBoardClassName={workflowStatusBoardClassName}
                     isFetching={isFetching}
-                    isLoading={isLoading}
+                    isLoading={isLoading || isWaitingForFieldsOfFilters}
                     page={page}
                     setPage={setPage}
                     response={filterResponse}

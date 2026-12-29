@@ -1917,6 +1917,7 @@ export interface TaskBoardEntryFilterRequest extends BaseRequest {
     workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
     timespanStart?: Date | null;
     timespanEnd?: Date | null;
+    customFieldFilters?: TaskCustomFieldFilterRequest[] | null;
 }
 
 export interface TaskBoardEntryInitializeRequest extends BaseRequest {
@@ -1983,6 +1984,7 @@ export interface TaskFilterRequest extends BaseRequest {
     timespanEnd?: Date | null;
     sort?: FilterSort | null;
     externalCalendarList?: TaskExternalCalendarFilterDto[] | null;
+    customFieldFilters?: TaskCustomFieldFilterRequest[] | null;
     /**
      * @deprecated
      */
@@ -2051,6 +2053,17 @@ export interface TaskUpdateTitleRequest extends BaseRequest {
 
 export interface UpdateChecklistTitleRequest extends BaseRequest {
     title: string;
+}
+
+export interface TaskCustomFieldFilterRequest extends BaseRequest {
+    taskCustomFieldId: string;
+    optionIds?: string[] | null;
+    accountIds?: string[] | null;
+    booleanValue?: boolean | null;
+    numberFrom?: number | null;
+    numberTo?: number | null;
+    dateFrom?: string | null;
+    dateTo?: string | null;
 }
 
 export interface TaskCustomFieldInitializeRequest extends BaseRequest {

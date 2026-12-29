@@ -7,6 +7,7 @@ import {
     useQueryState,
     useSetQueryState
 } from "@/hooks/useQueryState";
+import {useCustomFieldFilters} from "@/components/taskLists/taskListFilterBar/customFieldFilter/useCustomFieldFilters";
 
 export type TaskBoardViewType = "list" | "column";
 
@@ -30,7 +31,7 @@ const readStoredViewType = (projectId?: string) => (projectId ? viewTypeFrom(loc
 
 export const isTaskBoardFilterEmpty = (filter: TaskBoardFilter) => Object.values(filter).every((value) => value == null);
 
-const useTaskBoardFilter = (): TaskBoardFilter => {
+const useTaskBoardFilter = (projectId?: string) => {
     const topicIds = useQueryState<string[]>("topicIds", queryStateArrayParser);
     const ownerIds = useQueryState<string[]>("ownerIds", queryStateArrayParser);
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
@@ -38,12 +39,23 @@ const useTaskBoardFilter = (): TaskBoardFilter => {
     const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser);
     const timespanStart = useQueryState<Date>("timespanStart", queryStateIsoDateParser);
     const timespanEnd = useQueryState<Date>("timespanEnd", queryStateIsoDateParser);
-    return {topicIds, ownerIds, assigneeIds, collaboratorIds, workflowStatusIdList, timespanStart, timespanEnd};
+    const {customFieldFilters, isWaitingForFieldsOfFilters} = useCustomFieldFilters({projectIdOrUndefinedForWorkspaceFieldsOnly: projectId});
+    const filter: TaskBoardFilter = {
+        topicIds,
+        ownerIds,
+        assigneeIds,
+        collaboratorIds,
+        workflowStatusIdList,
+        timespanStart,
+        timespanEnd,
+        customFieldFilters: customFieldFilters.length == 0 ? undefined : customFieldFilters
+    };
+    return {filter, isWaitingForFieldsOfFilters};
 };
 
 export const useTaskBoardDisplayState = (projectId?: string) => {
     const setQueryState = useSetQueryState();
-    const filter = useTaskBoardFilter();
+    const {filter, isWaitingForFieldsOfFilters} = useTaskBoardFilter(projectId);
     const filterKey = JSON.stringify(filter);
     const viewTypeInUrl = useQueryState<string>(VIEW_TYPE_QUERY_KEY);
     const pageNumbersInUrl = useQueryState<PageNumbersOfFilter>(PAGE_NUMBERS_QUERY_KEY, queryStateJsonObjectParser);
@@ -64,5 +76,5 @@ export const useTaskBoardDisplayState = (projectId?: string) => {
         setQueryState(PAGE_NUMBERS_QUERY_KEY, queryStateObjectToJsonStringConverter({filterKey, pageNumbers: nextPageNumbers}));
     };
 
-    return {filter, viewType, changeViewType, pageOf, changePageOf};
+    return {filter, isWaitingForFieldsOfFilters, viewType, changeViewType, pageOf, changePageOf};
 };

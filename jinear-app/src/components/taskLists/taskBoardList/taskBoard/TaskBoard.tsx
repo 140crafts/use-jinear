@@ -21,11 +21,21 @@ interface TaskBoardProps {
     workspace: WorkspaceDto;
     viewType: TaskBoardViewType;
     filter: TaskBoardFilter;
+    isWaitingForFieldsOfFilters: boolean;
     page: number;
     onPageChange: (nextPage?: number) => void;
 }
 
-const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, project, workspace, viewType, filter, page, onPageChange}) => {
+const TaskBoard: React.FC<TaskBoardProps> = ({
+                                                 taskBoard,
+                                                 project,
+                                                 workspace,
+                                                 viewType,
+                                                 filter,
+                                                 isWaitingForFieldsOfFilters,
+                                                 page,
+                                                 onPageChange
+                                             }) => {
     const dispatch = useAppDispatch();
     const boardIsOpen = taskBoard.state == "OPEN";
 
@@ -34,7 +44,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, project, workspace, vie
         data: retainedEntriesResponse,
         isFetching,
         isLoading
-    } = useFilterFromTaskBoardQuery({taskBoardId: taskBoard.taskBoardId, page, body: filter});
+    } = useFilterFromTaskBoardQuery({taskBoardId: taskBoard.taskBoardId, page, body: filter}, {skip: isWaitingForFieldsOfFilters});
     const entriesResponse = currentEntriesResponse ?? retainedEntriesResponse;
     const boardHasNoMatchingTasks = entriesResponse != null && entriesResponse.data.totalElements == 0;
     const boardHasMatchingTasks = entriesResponse != null && !boardHasNoMatchingTasks;
@@ -52,7 +62,7 @@ const TaskBoard: React.FC<TaskBoardProps> = ({taskBoard, project, workspace, vie
                 hoverActionClassName={styles.hoverAction}
                 onCreateTaskClick={openNewTaskModal}
             />
-            {entriesResponse == null && isFetching &&
+            {entriesResponse == null && (isFetching || isWaitingForFieldsOfFilters) &&
                 <div className={styles.loading}>
                     <CircularLoading size={12}/>
                 </div>}
