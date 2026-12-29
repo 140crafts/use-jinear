@@ -28,7 +28,7 @@ export const useDraftNoteAck = ({workspace, urlNoteId, notebookId}: IUseDraftNot
         setAckedNoteId(submittedNoteId);
         // Keep whichever notebook segment the draft was opened under; a notebook-born note stays in
         // its notebook, a workspace-level one keeps the sentinel. Only the note id becomes canonical.
-        window.history.replaceState(null, "",
+        window.history.replaceState(window.history.state, "",
             `/${workspace.username}/notebook/${notebookId || DRAFTS_NOTEBOOK_ID}/note/${submittedNoteId}`);
         dispatch(clearSubmittedDraft({draftId: urlNoteId}));
     }, [submittedNoteId, urlNoteId, notebookId, workspace.username, dispatch]);

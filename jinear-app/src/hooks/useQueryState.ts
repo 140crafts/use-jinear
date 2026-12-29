@@ -33,13 +33,13 @@ export const useSetQueryStateMultiple = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
-  return (pairs: Map<string, string | undefined>) => {
+  return (pairs: Map<string, string | undefined>, navigationOptions?: SetQueryStateNavigationOptions) => {
     const urlSearchParams = new URLSearchParams(searchParams);
     pairs.forEach((value, key) => {
       value ? urlSearchParams.set(key, value) : urlSearchParams.delete(key);
     });
     if (urlSearchParams.toString() === searchParams.toString()) return;
-    navigate(createUrl(pathname, urlSearchParams), { preventScrollReset: true });
+    navigate(createUrl(pathname, urlSearchParams), { preventScrollReset: true, ...navigationOptions });
   };
 };
 

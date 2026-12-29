@@ -48,7 +48,7 @@ const WorkspaceAndProjectChangeListener: React.FC<WorkspaceAndProjectChangeListe
         logger.log({data});
         const errorCode = data?.errorCode;
         if (errorCode && [NOT_A_WORKSPACE_MEMBER_ERROR_CODE, "001"].includes(errorCode)) {
-            navigate(ROUTE_IF_LOGGED_IN);
+            navigate(ROUTE_IF_LOGGED_IN, {replace: true});
         }
     }, [error, navigate]);
 
