@@ -10,7 +10,7 @@ import lombok.Setter;
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public class McpWorkflowStatusView implements McpToolPayload {
 
-    @McpField("Status id. This is what set_task_status takes.")
+    @McpField("Status id. This is what set_task_status and batch_set_task_status take.")
     private String workflowStatusId;
 
     @McpField("Project this status belongs to.")

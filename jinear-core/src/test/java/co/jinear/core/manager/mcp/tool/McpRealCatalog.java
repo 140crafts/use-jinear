@@ -50,6 +50,10 @@ import co.jinear.core.manager.mcp.tool.note.UpdateNoteTitleTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskAttachmentTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskCommentTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskReminderTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskAssigneeTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskDatesTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskStatusTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskTopicTool;
 import co.jinear.core.manager.mcp.tool.task.CompleteTaskAttachmentUploadTool;
 import co.jinear.core.manager.mcp.tool.task.CreateTaskTool;
 import co.jinear.core.manager.mcp.tool.task.GetTaskTool;
@@ -76,6 +80,7 @@ import co.jinear.core.manager.note.NoteSearchManager;
 import co.jinear.core.manager.richtext.RichTextVersionManager;
 import co.jinear.core.manager.notebook.NotebookListingManager;
 import co.jinear.core.manager.reminder.TaskReminderManager;
+import co.jinear.core.manager.task.TaskBatchUpdateManager;
 import co.jinear.core.manager.task.TaskBoardEntryManager;
 import co.jinear.core.manager.task.TaskBoardListingManager;
 import co.jinear.core.manager.task.TaskBoardManager;
@@ -162,6 +167,10 @@ public final class McpRealCatalog {
                 new CreateTaskTool(mock(TaskInitializeManager.class), viewConverter),
                 new UpdateTaskTool(mock(TaskUpdateManager.class), mock(TaskCustomFieldValueManager.class)),
                 new SetTaskStatusTool(mock(TaskUpdateManager.class), viewConverter),
+                new BatchSetTaskStatusTool(mock(TaskBatchUpdateManager.class)),
+                new BatchSetTaskTopicTool(mock(TaskBatchUpdateManager.class)),
+                new BatchSetTaskAssigneeTool(mock(TaskBatchUpdateManager.class)),
+                new BatchSetTaskDatesTool(mock(TaskBatchUpdateManager.class)),
                 new ListTaskCommentsTool(mock(TaskCommentManager.class), viewConverter),
                 new AddTaskCommentTool(mock(TaskCommentManager.class)),
                 new ListTaskAttachmentsTool(mock(TaskMediaManager.class), viewConverter, linkConverter),

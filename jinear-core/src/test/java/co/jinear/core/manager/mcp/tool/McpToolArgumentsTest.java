@@ -314,6 +314,20 @@ class McpToolArgumentsTest extends BaseTest {
     }
 
     @Test
+    void should_tell_if_each_item_of_a_list_has_the_given_fields() {
+        McpToolArguments arguments = McpToolFixtures.arguments("""
+                {"complete":[{"from":"1","to":""},{"from":"2","to":"3"}],
+                 "missing":[{"from":"1","to":"2"},{"from":"2"}],
+                 "null":[{"from":"1","to":null}]}
+                """);
+
+        assertThat(arguments.hasInEachItem("complete", "from", "to")).isTrue();
+        assertThat(arguments.hasInEachItem("missing", "from", "to")).isFalse();
+        assertThat(arguments.hasInEachItem("null", "from", "to")).isFalse();
+        assertThat(arguments.hasInEachItem("absent", "from", "to")).isFalse();
+    }
+
+    @Test
     void should_treat_an_explicit_null_as_absent() {
         McpToolArguments arguments = McpToolFixtures.arguments("{\"title\":null,\"name\":\"\"}");
 

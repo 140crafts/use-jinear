@@ -118,7 +118,7 @@ public class TaskBatchUpdateManager {
                 .map(TaskIdWithDatesUpdateRequest::getTaskId)
                 .collect(Collectors.toSet());
         if (taskIds.size() != datesOfTasks.size()) {
-            throw new NotValidException();
+            throw new NotValidException("task.batch-update.task-given-more-than-once");
         }
         return taskIds;
     }
