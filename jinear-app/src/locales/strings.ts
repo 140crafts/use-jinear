@@ -534,10 +534,6 @@ const translations = {
         en: "Project Options",
         tr: "Proje Seçenekleri"
     },
-    projectSelectMenu: {
-        en: "Projects",
-        tr: "Projeler"
-    },
     projectOptionsCurrentProject: {
         en: "(Current)",
         tr: "(Şuanki)"
@@ -2158,7 +2154,7 @@ const translations = {
         en: "There isn't any activity",
         tr: "Hiçbir aktivite bulunamadı"
     },
-    projectPickerModalPickAProject: {
+    projectPickerMenuLabel: {
         en: "Pick a project",
         tr: "Bir proje seçin"
     },
