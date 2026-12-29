@@ -1,7 +1,6 @@
 import useWidthLimit, {MOBILE_LAYOUT_BREAKPOINT} from "@/hooks/useWidthLimit";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useTypedSelector} from "@/store";
-import isPwa from "@/util/pwaHelper";
 import React from "react";
 import {useLocation, useParams} from "react-router-dom";
 import WorkspaceUpgradeButton from "../workspaceUpgradeButton/WorkspaceUpgradeButton";
@@ -13,15 +12,13 @@ import SearchButton from "./searchButton/SearchButton";
 import WorkspaceMenu from "./workspaceMenu/WorkspaceMenu";
 import styles from "./WorkspaceLayoutHeader.module.scss";
 
-// $laptop: 1024px;
-const UPGRADE_BUTTON_BREAKPOINT = 1024;
-const UPGRADE_BUTTON_PWA_BREAKPOINT = 1280;
+const UPGRADE_BUTTON_BREAKPOINT = 1280;
 
 const WorkspaceLayoutHeader: React.FC = () => {
     const {workspaceName} = useParams();
     const {pathname} = useLocation();
     const isMobile = useWidthLimit({limit: MOBILE_LAYOUT_BREAKPOINT});
-    const isUpgradeInMenu = useWidthLimit({limit: isPwa() ? UPGRADE_BUTTON_PWA_BREAKPOINT : UPGRADE_BUTTON_BREAKPOINT});
+    const isUpgradeInMenu = useWidthLimit({limit: UPGRADE_BUTTON_BREAKPOINT});
     const workspace = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceName));
     const inboxPath = `/${workspace?.username}/inbox`;
 
@@ -29,8 +26,8 @@ const WorkspaceLayoutHeader: React.FC = () => {
         <div className={styles.container}>
             <div className={styles.leftContent}>
                 {workspace && <WorkspaceMenu workspace={workspace} hasUpgradeItem={isUpgradeInMenu}/>}
-                {workspace && isPwa() && <BackButton/>}
-                {workspace && isPwa() && <RefreshButton/>}
+                {workspace && <BackButton/>}
+                {workspace && <RefreshButton/>}
                 {workspace && !isUpgradeInMenu && (
                     <WorkspaceUpgradeButton workspace={workspace} variant="FULL" className={styles.upgradeButton}/>
                 )}
