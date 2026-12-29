@@ -31,4 +31,5 @@ public class TaskInitializeVo {
     private String feedItemId;
     private List<String> collaboratorIds;
     private List<TaskCustomFieldValueVo> customFieldValues;
+    private List<InitializeChecklistOfNewTaskVo> checklists;
 }

@@ -5,14 +5,18 @@ import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.entity.task.Checklist;
 import co.jinear.core.model.vo.task.InitializeChecklistItemVo;
+import co.jinear.core.model.vo.task.InitializeChecklistOfNewTaskVo;
 import co.jinear.core.model.vo.task.InitializeChecklistVo;
 import co.jinear.core.repository.task.ChecklistRepository;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.system.util.DateHelper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -35,6 +39,22 @@ public class ChecklistService {
         Checklist saved = checklistRepository.saveAndFlush(checklist);
         ChecklistItemDto initialItem = createInitialChecklistItem(initializeChecklistVo, saved);
         return convertAndSetInitialItem(checklist, initialItem);
+    }
+
+    @Transactional
+    public void initializeChecklistsOfNewTask(String taskId, String ownerId, List<InitializeChecklistOfNewTaskVo> checklistsInDisplayOrder) {
+        log.info("Initialize checklists of new task has started. taskId: {}, ownerId: {}, checklistCount: {}", taskId, ownerId, checklistsInDisplayOrder.size());
+        long firstCreatedTime = DateHelper.now().getTime();
+        for (int index = 0; index < checklistsInDisplayOrder.size(); index++) {
+            InitializeChecklistOfNewTaskVo initializeChecklistOfNewTaskVo = checklistsInDisplayOrder.get(index);
+            Checklist checklist = new Checklist();
+            checklist.setTaskId(taskId);
+            checklist.setOwnerId(ownerId);
+            checklist.setTitle(initializeChecklistOfNewTaskVo.getTitle());
+            checklist.setCreatedDate(new Date(firstCreatedTime + index));
+            Checklist saved = checklistRepository.saveAndFlush(checklist);
+            checklistItemService.initializeItemsOfNewChecklist(saved.getChecklistId(), initializeChecklistOfNewTaskVo.getItemLabels());
+        }
     }
 
     public String passivizeChecklist(String checklistId) {
