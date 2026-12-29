@@ -35,7 +35,7 @@ public class ListWorkflowStatusesTool implements McpTool {
                 .named("list_workflow_statuses")
                 .title("List a project's workflow statuses")
                 .description("Lists the workflow statuses a project's tasks can be in, such as Backlog, In Progress or Done. "
-                             + "Statuses are defined per project and referenced by id, so read this before calling set_task_status.")
+                             + "Statuses are defined per project and referenced by id, so read this before calling set_task_status or batch_set_task_status.")
                 .input(McpSchemaGenerator.forInput(McpListWorkflowStatusesInput.class))
                 .output(McpSchemaGenerator.list(McpWorkflowStatusView.class, "Statuses this project's tasks can be in, in board order."))
                 .readOnly()

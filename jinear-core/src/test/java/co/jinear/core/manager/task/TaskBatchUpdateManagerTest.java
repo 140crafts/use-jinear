@@ -214,7 +214,8 @@ class TaskBatchUpdateManagerTest extends BaseTest {
         TaskBatchDatesUpdateRequest request = buildDatesRequest(buildDates(FIRST_TASK_ID), buildDates(FIRST_TASK_ID));
 
         assertThatThrownBy(() -> taskBatchUpdateManager.updateDatesOfEachTask(request))
-                .isInstanceOf(NotValidException.class);
+                .isInstanceOf(NotValidException.class)
+                .hasMessage("task.batch-update.task-given-more-than-once");
 
         verifyNoInteractions(taskRetrieveService, taskBatchUpdateService, taskReachOutService);
     }

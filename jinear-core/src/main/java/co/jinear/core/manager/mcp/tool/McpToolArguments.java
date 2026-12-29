@@ -15,6 +15,7 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -223,8 +224,13 @@ public class McpToolArguments {
     }
 
     public boolean has(String field) {
-        JsonNode value = get(field);
-        return Objects.nonNull(value) && !value.isNull();
+        return hasValue(node, field);
+    }
+
+    public boolean hasInEachItem(String listField, String... itemFields) {
+        JsonNode items = get(listField);
+        return Objects.nonNull(items) && items.valueStream()
+                .allMatch(item -> Arrays.stream(itemFields).allMatch(itemField -> hasValue(item, itemField)));
     }
 
     public int page() {
@@ -245,6 +251,10 @@ public class McpToolArguments {
 
     private JsonNode get(String field) {
         return Objects.isNull(node) ? null : node.get(field);
+    }
+
+    private boolean hasValue(JsonNode parent, String field) {
+        return Objects.nonNull(parent) && parent.hasNonNull(field);
     }
 
     private Date tryParse(String raw, String pattern) {

@@ -476,6 +476,208 @@
       "openWorldHint" : false
     }
   }, {
+    "name" : "batch_set_task_assignee",
+    "title" : "Assign or unassign many tasks",
+    "description" : "Assigns many tasks to one person with one call, or unassigns all of them. Suited to two or more tasks that get the same assignee; update_task changes one task. The tasks can be in different projects of the workspace. If one of the tasks is refused, no task changes. A person who follows more than one of the tasks gets one summary message.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "taskIds" : {
+          "type" : "array",
+          "description" : "Ids of the tasks to change, from list_tasks or search_tasks. All of them must be in the given workspace. Up to 250.",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "assignedTo" : {
+          "type" : "string",
+          "description" : "Account id of the assignee for every task, from list_project_members. The assignee must be a member of the project of each task. Pass an empty string to unassign every task."
+        }
+      },
+      "required" : [ "workspaceId", "taskIds", "assignedTo" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskCount" : {
+          "type" : "integer",
+          "description" : "Number of tasks in the call. Each of them has the new value now, including a task that had it before."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Assign or unassign many tasks",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "batch_set_task_dates",
+    "title" : "Change the dates of many tasks",
+    "description" : "Changes the start and due dates of many tasks with one call. Each task gets its own dates, for example when a plan moves by a week. Suited to two or more tasks; update_task changes one task. The new dates replace both dates of the task. The tasks can be in different projects of the workspace. If one of the tasks is refused, no task changes. A person who follows more than one of the tasks gets one summary message.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "tasks" : {
+          "type" : "array",
+          "description" : "One entry for each task to change, with its own dates. All tasks must be in the given workspace, and each task can be in the list only once. Up to 250.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "taskId" : {
+                "type" : "string",
+                "description" : "Task id."
+              },
+              "startDate" : {
+                "type" : "string",
+                "format" : "date-time",
+                "description" : "New start. Supply together with dueDate, since Jinear stores the pair. Pass an empty string for no start date."
+              },
+              "dueDate" : {
+                "type" : "string",
+                "format" : "date-time",
+                "description" : "New due date. Supply together with startDate, since Jinear stores the pair. Pass an empty string for no due date."
+              }
+            },
+            "required" : [ "taskId" ],
+            "additionalProperties" : false
+          }
+        }
+      },
+      "required" : [ "workspaceId", "tasks" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskCount" : {
+          "type" : "integer",
+          "description" : "Number of tasks in the call. Each of them has the new value now, including a task that had it before."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Change the dates of many tasks",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "batch_set_task_status",
+    "title" : "Move many tasks to a workflow status",
+    "description" : "Moves many tasks into one workflow status with one call, for example every finished task from In Review to Done. Suited to two or more tasks that get the same status; set_task_status moves one task and returns it. A status belongs to one project, so all the tasks must be in the project of the status. If one of the tasks is refused, no task changes. A person who follows more than one of the tasks gets one summary message.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "taskIds" : {
+          "type" : "array",
+          "description" : "Ids of the tasks to change, from list_tasks or search_tasks. All of them must be in the given workspace. Up to 250.",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "workflowStatusId" : {
+          "type" : "string",
+          "description" : "Status id for every task, from list_workflow_statuses for the project of the tasks."
+        }
+      },
+      "required" : [ "workspaceId", "taskIds", "workflowStatusId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskCount" : {
+          "type" : "integer",
+          "description" : "Number of tasks in the call. Each of them has the new value now, including a task that had it before."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Move many tasks to a workflow status",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "batch_set_task_topic",
+    "title" : "Set or remove the topic of many tasks",
+    "description" : "Gives many tasks one topic with one call, or removes the topic from all of them. Suited to two or more tasks that get the same topic; update_task changes one task. A topic belongs to one project, so all the tasks must be in the project of the topic. If one of the tasks is refused, no task changes. A person who follows more than one of the tasks gets one summary message.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "workspaceId" : {
+          "type" : "string",
+          "description" : "Workspace id, from list_workspaces."
+        },
+        "taskIds" : {
+          "type" : "array",
+          "description" : "Ids of the tasks to change, from list_tasks or search_tasks. All of them must be in the given workspace. Up to 250.",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "topicId" : {
+          "type" : "string",
+          "description" : "Topic id for every task, from list_topics on the project of the tasks. Pass an empty string to remove the topic from every task."
+        }
+      },
+      "required" : [ "workspaceId", "taskIds", "topicId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskCount" : {
+          "type" : "integer",
+          "description" : "Number of tasks in the call. Each of them has the new value now, including a task that had it before."
+        },
+        "ok" : {
+          "type" : "boolean",
+          "description" : "True when the operation completed."
+        }
+      },
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Set or remove the topic of many tasks",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
+      "idempotentHint" : true,
+      "openWorldHint" : false
+    }
+  }, {
     "name" : "complete_file_upload",
     "title" : "Complete a file upload to the workspace files",
     "description" : "Completes an upload started with start_file_upload. Checks that the file is in storage and makes it ready in the workspace files. Only the account that started the upload can complete it. Fails while the file is not uploaded. Returns the file's id, name, type, size and a Jinear download link for the person.",
@@ -1462,7 +1664,7 @@
                         "properties" : {
                           "workflowStatusId" : {
                             "type" : "string",
-                            "description" : "Status id. This is what set_task_status takes."
+                            "description" : "Status id. This is what set_task_status and batch_set_task_status take."
                           },
                           "name" : {
                             "type" : "string",
@@ -3736,7 +3938,7 @@
   }, {
     "name" : "list_workflow_statuses",
     "title" : "List a project's workflow statuses",
-    "description" : "Lists the workflow statuses a project's tasks can be in, such as Backlog, In Progress or Done. Statuses are defined per project and referenced by id, so read this before calling set_task_status.",
+    "description" : "Lists the workflow statuses a project's tasks can be in, such as Backlog, In Progress or Done. Statuses are defined per project and referenced by id, so read this before calling set_task_status or batch_set_task_status.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -3759,7 +3961,7 @@
             "properties" : {
               "workflowStatusId" : {
                 "type" : "string",
-                "description" : "Status id. This is what set_task_status takes."
+                "description" : "Status id. This is what set_task_status and batch_set_task_status take."
               },
               "projectId" : {
                 "type" : "string",
@@ -4884,7 +5086,7 @@
   }, {
     "name" : "set_task_status",
     "title" : "Move a task to a workflow status",
-    "description" : "Moves a task into one of its project's workflow statuses, for example from In Progress to Done. Statuses are per project and referenced by id, so call list_workflow_statuses for the task's project first. Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group.",
+    "description" : "Moves a task into one of its project's workflow statuses, for example from In Progress to Done. Statuses are per project and referenced by id, so call list_workflow_statuses for the task's project first. Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group. For two or more tasks that get the same status, batch_set_task_status needs only one call.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -5247,7 +5449,7 @@
   }, {
     "name" : "update_task",
     "title" : "Update a task",
-    "description" : "Changes a task's title, body, dates, assignee, topic, collaborators or custom field values. Supply only the fields to change; anything omitted is left alone. Dates are the one exception: Jinear stores start and due as a pair, so supply both together. Use set_task_status to move a task between workflow statuses.",
+    "description" : "Changes a task's title, body, dates, assignee, topic, collaborators or custom field values. Supply only the fields to change; anything omitted is left alone. Dates are the one exception: Jinear stores start and due as a pair, so supply both together. Use set_task_status to move a task between workflow statuses. To change the assignee, the topic or the dates of two or more tasks, batch_set_task_assignee, batch_set_task_topic and batch_set_task_dates need only one call each.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -5427,6 +5629,10 @@
     "add_task_reminder" : [ "tasks:write" ],
     "add_task_to_board" : [ "tasks:write" ],
     "append_to_note" : [ "notes:write" ],
+    "batch_set_task_assignee" : [ "tasks:write" ],
+    "batch_set_task_dates" : [ "tasks:write" ],
+    "batch_set_task_status" : [ "tasks:write" ],
+    "batch_set_task_topic" : [ "tasks:write" ],
     "complete_file_upload" : [ "files:write" ],
     "complete_task_attachment_upload" : [ "tasks:write" ],
     "create_note" : [ "notes:write" ],
