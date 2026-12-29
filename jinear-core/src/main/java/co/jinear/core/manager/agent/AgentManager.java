@@ -80,6 +80,7 @@ public class AgentManager {
 
     public BaseResponse changeAgentProfilePicture(String agentId, MultipartFile file) {
         AgentDto agentDto = retrieveAgentAndValidateAdminAccess(agentId);
+        mediaValidator.validateImageTypeAndSize(file);
         mediaValidator.validateForSafeImage(file);
         InitializeMediaVo initializeMediaVo = new InitializeMediaVo();
         initializeMediaVo.setOwnerId(agentDto.getAccountId());
@@ -88,7 +89,7 @@ public class AgentManager {
         initializeMediaVo.setFileType(FileType.PROFILE_PIC);
         initializeMediaVo.setMediaOwnerType(MediaOwnerType.USER);
         initializeMediaVo.setVisibility(MediaVisibilityType.PUBLIC);
-        mediaOperationService.changeProfilePicture(initializeMediaVo);
+        mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
         return new BaseResponse();
     }
 

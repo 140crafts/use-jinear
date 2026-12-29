@@ -6,7 +6,7 @@ import MenuGroupTitle from "@/components/sideMenu/menuGroupTitle/MenuGroupTitle"
 import useTranslation from "@/locals/useTranslation";
 import Button, {ButtonVariants} from "@/components/button";
 import {LuCamera, LuFileText, LuHaze,  LuHouse, LuSendToBack, LuTrash} from "react-icons/lu";
-import TeamTaskFiles from "@/components/filesSectionSideMenu/teamTaskFiles/TeamTaskFiles";
+import ProjectTaskFiles from "@/components/filesSectionSideMenu/projectTaskFiles/ProjectTaskFiles";
 import {useQueryState, useSetQueryStateMultiple} from "@/hooks/useQueryState";
 import Logger from "@/util/logger";
 import type {MaterialSearchContentFilterType, MaterialSearchSortType} from "@/be/jinear-core";
@@ -42,13 +42,13 @@ const FilesSectionSideMenu: React.FC<FilesSectionSideMenuProps> = ({containerCla
         parentMaterialId?: string,
         materialSearchSortType?: MaterialSearchSortType,
         materialSearchContentFilterType?: MaterialSearchContentFilterType,
-        taskFilesTeamId?: string) => {
+        taskFilesProjectId?: string) => {
         setQueryStateMultiple(
             new Map([
                 ["parentMaterialId", parentMaterialId],
                 ["materialSearchSortType", materialSearchSortType],
                 ["materialSearchContentFilterType", materialSearchContentFilterType],
-                ["taskFilesTeamId", taskFilesTeamId]
+                ["taskFilesProjectId", taskFilesProjectId]
             ])
         );
     };
@@ -77,8 +77,8 @@ const FilesSectionSideMenu: React.FC<FilesSectionSideMenuProps> = ({containerCla
         cd(undefined, "IDATE_DESC", "RECENTLY_DELETED", undefined);
     };
 
-    const cdTeamTaskFiles = (teamId: string) => {
-        cd(undefined, undefined, undefined, teamId);
+    const cdProjectTaskFiles = (projectId: string) => {
+        cd(undefined, undefined, undefined, projectId);
     };
 
     const clearFilters = () => {
@@ -156,7 +156,7 @@ const FilesSectionSideMenu: React.FC<FilesSectionSideMenuProps> = ({containerCla
                         {/*</Button>*/}
                     </div>
 
-                    <TeamTaskFiles workspaceId={workspace.workspaceId} onTeamClick={cdTeamTaskFiles}/>
+                    <ProjectTaskFiles workspaceId={workspace.workspaceId} onProjectClick={cdProjectTaskFiles}/>
 
                     <MediaLimitUsage workspace={workspace}/>
                 </>

@@ -39,7 +39,7 @@ headers with data about you.
     "managementEnabled": true,
     "accounts": "SIX_TO_TWENTY_FIVE",
     "workspaces": "ONE",
-    "teams": "TWO_TO_FIVE",
+    "projects": "TWO_TO_FIVE",
     "tasksCreatedLast30Days": "TWENTY_SIX_TO_HUNDRED",
     "javaVersion": "21",
     "postgresVersion": "15",
@@ -60,7 +60,7 @@ When only the update check is on, `usage` is `null`.
 | `pushNotificationsEnabled` | Whether Firebase push is configured. |
 | `mailConfigured` | Whether SMTP is set. The hosts `localhost` and `smtp.example.com` and the username `change-me` are placeholders and count as not set. The host and the username are not sent. |
 | `managementEnabled` | Whether the admin panel is on. |
-| `accounts`, `workspaces`, `teams` | A size range, never an exact count: `ZERO`, `ONE`, `TWO_TO_FIVE`, `SIX_TO_TWENTY_FIVE`, `TWENTY_SIX_TO_HUNDRED`, `HUNDRED_ONE_TO_FIVE_HUNDRED`, `OVER_FIVE_HUNDRED`. |
+| `accounts`, `workspaces`, `projects` | A size range, never an exact count: `ZERO`, `ONE`, `TWO_TO_FIVE`, `SIX_TO_TWENTY_FIVE`, `TWENTY_SIX_TO_HUNDRED`, `HUNDRED_ONE_TO_FIVE_HUNDRED`, `OVER_FIVE_HUNDRED`. |
 | `tasksCreatedLast30Days` | The same kind of range, for tasks created in the last 30 days. It shows whether an instance is in use. |
 | `javaVersion`, `postgresVersion`, `osArch` | Major Java version, major Postgres version and CPU architecture. They help me plan upgrades. |
 
@@ -68,7 +68,7 @@ When only the update check is on, `usage` is `null`.
 
 - IP addresses, hostnames or domains
 - Names, emails or any other account data
-- Workspace, team, task, note or file content, or their titles
+- Workspace, project, task, note or file content, or their titles
 - Exact counts
 - Your SMTP, storage or OAuth settings
 

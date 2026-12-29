@@ -23,7 +23,7 @@ class NotificationEventOperationServiceTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
 
     @Mock
     private NotificationEventRepository notificationEventRepository;
@@ -41,7 +41,7 @@ class NotificationEventOperationServiceTest extends BaseTest {
         sendVo.setAccountId(ACCOUNT_ID);
         sendVo.setSenderSessionId("session-1");
         sendVo.setWorkspaceId(WORKSPACE_ID);
-        sendVo.setTeamId(TEAM_ID);
+        sendVo.setProjectId(PROJECT_ID);
         sendVo.setTaskId("task-1");
         sendVo.setThreadId("thread-1");
         sendVo.setTitle("Title");
@@ -61,7 +61,7 @@ class NotificationEventOperationServiceTest extends BaseTest {
         assertThat(event.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(event.getSenderSessionId()).isEqualTo("session-1");
         assertThat(event.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(event.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(event.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(event.getTaskId()).isEqualTo("task-1");
         assertThat(event.getThreadId()).isEqualTo("thread-1");
         assertThat(event.getTitle()).isEqualTo("Title");
@@ -109,13 +109,13 @@ class NotificationEventOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_mark_team_notifications_as_read_before_now() {
+    void should_mark_project_notifications_as_read_before_now() {
         Date startedAt = new Date();
 
-        notificationEventOperationService.updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, TEAM_ID);
+        notificationEventOperationService.updateAllAsRead(ACCOUNT_ID, WORKSPACE_ID, PROJECT_ID);
 
         ArgumentCaptor<Date> captor = ArgumentCaptor.forClass(Date.class);
-        verify(notificationEventRepository).updateAllFromTeamBeforeAsRead(eq(ACCOUNT_ID), eq(WORKSPACE_ID), eq(TEAM_ID), captor.capture());
+        verify(notificationEventRepository).updateAllFromProjectBeforeAsRead(eq(ACCOUNT_ID), eq(WORKSPACE_ID), eq(PROJECT_ID), captor.capture());
         assertThat(captor.getValue()).isAfterOrEqualTo(new Date(startedAt.getTime() - 1000));
     }
 }

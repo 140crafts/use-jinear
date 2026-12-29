@@ -22,22 +22,22 @@ class WorkspaceActivityRepositoryTest extends BaseJpaTest {
     private WorkspaceActivityRepository workspaceActivityRepository;
 
     @Test
-    void should_find_latest_active_activity_of_given_teams() {
-        Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of("jpa-wa-team-1", "jpa-wa-team-2"));
+    void should_find_latest_active_activity_of_given_projects() {
+        Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of("jpa-wa-project-1", "jpa-wa-project-2"));
 
-        assertThat(latest).map(WorkspaceActivity::getWorkspaceActivityId).contains("jpa-wa-team-2-latest");
+        assertThat(latest).map(WorkspaceActivity::getWorkspaceActivityId).contains("jpa-wa-project-2-latest");
     }
 
     @Test
     void should_skip_removed_activity_and_activity_of_other_workspace() {
-        Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of("jpa-wa-team-1"));
+        Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of("jpa-wa-project-1"));
 
-        assertThat(latest).map(WorkspaceActivity::getWorkspaceActivityId).contains("jpa-wa-team-1-old");
+        assertThat(latest).map(WorkspaceActivity::getWorkspaceActivityId).contains("jpa-wa-project-1-old");
     }
 
     @Test
-    void should_find_nothing_when_team_list_is_empty() {
-        Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndTeamIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of());
+    void should_find_nothing_when_project_list_is_empty() {
+        Optional<WorkspaceActivity> latest = workspaceActivityRepository.findFirstByWorkspaceIdAndProjectIdIsInAndPassiveIdIsNullOrderByCreatedDateDesc(WORKSPACE_ID, List.of());
 
         assertThat(latest).isEmpty();
     }

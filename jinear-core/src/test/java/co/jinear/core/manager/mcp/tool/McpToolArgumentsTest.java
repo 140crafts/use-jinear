@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class McpToolArgumentsTest extends BaseTest {
 
-    private static final String TASK_JSON_PREFIX = "{\"workspaceId\":\"w\",\"teamId\":\"t\",\"title\":\"x\",";
+    private static final String TASK_JSON_PREFIX = "{\"workspaceId\":\"w\",\"projectId\":\"t\",\"title\":\"x\",";
 
     @Test
     void should_bind_a_date_with_an_offset_as_the_same_instant() {
@@ -64,7 +64,7 @@ class McpToolArgumentsTest extends BaseTest {
 
     @Test
     void should_report_the_field_hint_when_a_required_argument_is_missing() {
-        McpToolArguments arguments = McpToolFixtures.arguments("{\"workspaceUsername\":\"w\",\"teamTag\":\"ENG\"}");
+        McpToolArguments arguments = McpToolFixtures.arguments("{\"workspaceUsername\":\"w\",\"projectTag\":\"ENG\"}");
 
         assertThatThrownBy(() -> arguments.bind(McpGetTaskInput.class))
                 .isInstanceOfSatisfying(McpToolException.class, exception -> {
@@ -88,7 +88,7 @@ class McpToolArgumentsTest extends BaseTest {
 
     @Test
     void should_throw_mcp_tool_exception_when_a_value_has_the_wrong_type() {
-        McpToolArguments arguments = McpToolFixtures.arguments("{\"workspaceUsername\":\"w\",\"teamTag\":\"ENG\",\"taskNumber\":\"forty two\"}");
+        McpToolArguments arguments = McpToolFixtures.arguments("{\"workspaceUsername\":\"w\",\"projectTag\":\"ENG\",\"taskNumber\":\"forty two\"}");
 
         assertThatThrownBy(() -> arguments.bind(McpGetTaskInput.class))
                 .isInstanceOfSatisfying(McpToolException.class, exception -> {
@@ -311,6 +311,20 @@ class McpToolArgumentsTest extends BaseTest {
                     assertThat(exception.getErrorCode()).isEqualTo("missing_argument");
                     assertThat(exception.getMessage()).isEqualTo("mcp.error.argument.date-required");
                 });
+    }
+
+    @Test
+    void should_tell_if_each_item_of_a_list_has_the_given_fields() {
+        McpToolArguments arguments = McpToolFixtures.arguments("""
+                {"complete":[{"from":"1","to":""},{"from":"2","to":"3"}],
+                 "missing":[{"from":"1","to":"2"},{"from":"2"}],
+                 "null":[{"from":"1","to":null}]}
+                """);
+
+        assertThat(arguments.hasInEachItem("complete", "from", "to")).isTrue();
+        assertThat(arguments.hasInEachItem("missing", "from", "to")).isFalse();
+        assertThat(arguments.hasInEachItem("null", "from", "to")).isFalse();
+        assertThat(arguments.hasInEachItem("absent", "from", "to")).isFalse();
     }
 
     @Test

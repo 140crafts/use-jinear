@@ -5,20 +5,9 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
-    <changeSet author="cagdas.tunca" id="jin-692-add-agent-to-account">
-        <addColumn tableName="account">
-            <column name="agent" type="boolean" defaultValueBoolean="false">
-                <constraints nullable="false"/>
-            </column>
-        </addColumn>
-        <rollback>
-            <dropColumn tableName="account" columnName="agent"/>
-        </rollback>
-    </changeSet>
-
-    <changeSet author="cagdas.tunca" id="jin-692-initialize-agent">
-        <createTable tableName="agent">
-            <column name="agent_id" type="char(26)">
+    <changeSet author="cagdas.tunca" id="jin-696-create-task-quick-filter">
+        <createTable tableName="task_quick_filter">
+            <column name="task_quick_filter_id" type="char(26)">
                 <constraints nullable="false" primaryKey="true" unique="true"/>
             </column>
             <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
@@ -26,41 +15,114 @@
             </column>
             <column name="udate" type="datetime"/>
             <column name="passive_id" type="char(26)"/>
-            <column name="account_id" type="char(26)">
-                <constraints nullable="false"/>
-            </column>
             <column name="workspace_id" type="char(26)">
                 <constraints nullable="false"/>
             </column>
-            <column name="owner_account_id" type="char(26)">
+            <column name="project_id" type="char(26)">
                 <constraints nullable="false"/>
             </column>
-            <column name="name" type="varchar(255)">
+            <column name="name" type="varchar(255)"/>
+            <column name="quick_filter_type" type="int">
                 <constraints nullable="false"/>
             </column>
-            <column name="hashed_token" type="char(64)">
+            <column name="order" type="int">
                 <constraints nullable="false"/>
             </column>
-            <column name="oauth_connection_id" type="char(26)">
+            <column name="is_hidden" type="boolean" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
         </createTable>
-
-        <createIndex indexName="agent_ux_hashed_token" tableName="agent" unique="true">
-            <column name="hashed_token"/>
+        <createIndex tableName="task_quick_filter" indexName="idx_task_quick_filter_project_id">
+            <column name="project_id"/>
         </createIndex>
-
-        <createIndex indexName="agent_ix_workspace_id" tableName="agent">
-            <column name="workspace_id"/>
-        </createIndex>
-
-        <createIndex indexName="agent_ix_account_id" tableName="agent">
-            <column name="account_id"/>
-        </createIndex>
-
         <rollback>
-            <dropTable tableName="agent"/>
+            <dropTable tableName="task_quick_filter"/>
         </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-696-create-task-quick-filter-value">
+        <createTable tableName="task_quick_filter_value">
+            <column name="task_quick_filter_value_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="task_quick_filter_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value_type" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="topic_id" type="char(26)"/>
+            <column name="account_id" type="char(26)"/>
+            <column name="is_current_account" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_status_id" type="char(26)"/>
+            <column name="workflow_state_group" type="varchar(255)"/>
+            <column name="relative_timespan" type="int"/>
+            <column name="timespan_start" type="datetime"/>
+            <column name="timespan_end" type="datetime"/>
+            <column name="task_custom_field_id" type="char(26)"/>
+            <column name="task_custom_field_option_id" type="char(26)"/>
+            <column name="boolean_value" type="boolean"/>
+            <column name="number_from" type="numeric(24, 6)"/>
+            <column name="number_to" type="numeric(24, 6)"/>
+            <column name="date_from" type="date"/>
+            <column name="date_to" type="date"/>
+        </createTable>
+        <createIndex tableName="task_quick_filter_value" indexName="idx_task_quick_filter_value_task_quick_filter_id">
+            <column name="task_quick_filter_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="task_quick_filter_value"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet author="cagdas.tunca" id="jin-696-give-default-quick-filters-to-existing-projects">
+        <sql>
+            insert into task_quick_filter (task_quick_filter_id, idate, workspace_id, project_id, quick_filter_type, "order", is_hidden)
+            select substring(replace(cast(gen_random_uuid() as varchar(36)), '-', ''), 1, 26),
+                   current_timestamp,
+                   project.workspace_id,
+                   project.project_id,
+                   default_quick_filter.quick_filter_type,
+                   default_quick_filter.position,
+                   false
+            from project
+                     cross join (values (1, 0),
+                                        (2, 1),
+                                        (3, 2),
+                                        (4, 3),
+                                        (5, 4),
+                                        (6, 5)) as default_quick_filter(quick_filter_type, position)
+            where project.passive_id is null;
+
+            insert into task_quick_filter_value (task_quick_filter_value_id, idate, task_quick_filter_id, value_type, is_current_account, relative_timespan, workflow_state_group)
+            select substring(replace(cast(gen_random_uuid() as varchar(36)), '-', ''), 1, 26),
+                   current_timestamp,
+                   task_quick_filter.task_quick_filter_id,
+                   default_value.value_type,
+                   false,
+                   default_value.relative_timespan,
+                   default_value.workflow_state_group
+            from task_quick_filter
+                     inner join (values (1, 6, 0, null),
+                                        (2, 6, 1, null),
+                                        (3, 5, null, 'NOT_STARTED'),
+                                        (3, 5, null, 'STARTED'),
+                                        (4, 5, null, 'BACKLOG'),
+                                        (4, 5, null, 'NOT_STARTED'),
+                                        (4, 5, null, 'STARTED'),
+                                        (5, 5, null, 'BACKLOG'),
+                                        (6, 5, null, 'COMPLETED'),
+                                        (6, 5, null, 'CANCELLED')) as default_value(quick_filter_type, value_type, relative_timespan, workflow_state_group)
+                                on default_value.quick_filter_type = task_quick_filter.quick_filter_type;
+        </sql>
+        <rollback/>
     </changeSet>
 
 </databaseChangeLog>

@@ -1,5 +1,6 @@
 import type {TaskInitializeRequest, TaskResponse} from "@/model/be/jinear-core";
 import {api} from "./api";
+import {withUnsavedTaskChanges} from "./unsavedTaskChanges";
 
 export const taskApi = api.injectEndpoints({
     endpoints: (build) => ({
@@ -15,16 +16,16 @@ export const taskApi = api.injectEndpoints({
                 "v1/task/list/filter",
                 "v1/calendar/event/filter",
                 "v1/workspace/activity/filter",
-                "v1/task-analytics/{workspaceId}/team/{teamId}",
+                "v1/task-analytics/{workspaceId}/project/{projectId}",
                 "v1/task/search/${workspaceId}",
                 "v1/workspace/search",
                 "v1/notification/event/{workspaceId}",
-                "v1/notification/event/{workspaceId}/team/{teamId}",
+                "v1/notification/event/{workspaceId}/project/{projectId}",
                 "v1/notification/event/{workspaceId}/unread-count",
             ],
         }),
         //
-        retrieveWithWorkspaceNameAndTeamTagNo: build.query<
+        retrieveWithWorkspaceNameAndProjectTagNo: build.query<
             TaskResponse,
             {
                 workspaceName: string;
@@ -35,6 +36,7 @@ export const taskApi = api.injectEndpoints({
                 workspaceName: string;
                 taskTag: string
             }) => `v1/task/from-workspace/${req.workspaceName}/${req.taskTag}`,
+            transformResponse: (response: TaskResponse) => ({...response, data: withUnsavedTaskChanges(response.data)}),
             providesTags: (_result, _err, req) => [
                 {
                     type: "v1/task/from-workspace/{workspaceName}/{taskTag}",
@@ -45,8 +47,8 @@ export const taskApi = api.injectEndpoints({
     }),
 });
 
-export const {useInitializeTaskMutation, useRetrieveWithWorkspaceNameAndTeamTagNoQuery} = taskApi;
+export const {useInitializeTaskMutation, useRetrieveWithWorkspaceNameAndProjectTagNoQuery} = taskApi;
 
 export const {
-    endpoints: {initializeTask, retrieveWithWorkspaceNameAndTeamTagNo},
+    endpoints: {initializeTask, retrieveWithWorkspaceNameAndProjectTagNo},
 } = taskApi;

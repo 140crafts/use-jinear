@@ -55,7 +55,7 @@ class TaskFeedItemControllerIT extends BaseIT {
     }
 
     @Test
-    void should_refuse_feed_item_retrieval_when_task_is_hidden_from_team_member() {
+    void should_refuse_feed_item_retrieval_when_task_is_hidden_from_project_member() {
         EntityExchangeResult<BaseResponse> result = restTestClient.get()
                 .uri(TASK_FEED_ITEM_URL, "it-task-hidden-child")
                 .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))

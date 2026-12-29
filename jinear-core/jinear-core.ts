@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-06 18:35:15.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-29 20:40:21.
 
 export interface BaseDto {
     createdDate: Date;
@@ -35,22 +35,22 @@ export interface AccountContextDto {
     timeZone: string;
     now: Date;
     preferredWorkspaceId?: string | null;
-    preferredTeamId?: string | null;
+    preferredProjectId?: string | null;
     workspaces: AccountContextWorkspaceDto[];
 }
 
-export interface AccountContextTeamDto {
-    membership: TeamMemberDto;
-    workflowStatuses: TeamWorkflowStatusDto[];
+export interface AccountContextProjectDto {
+    membership: ProjectMemberDto;
+    workflowStatuses: ProjectWorkflowStatusDto[];
     topics: TopicDto[];
-    workspaceAndTeamCustomFieldsCombined: TaskCustomFieldDto[];
+    workspaceAndProjectCustomFieldsCombined: TaskCustomFieldDto[];
 }
 
 export interface AccountContextWorkspaceDto {
     membership: DetailedWorkspaceMemberDto;
     memberCount: number;
     members?: WorkspaceMemberDto[] | null;
-    teams: AccountContextTeamDto[];
+    projects: AccountContextProjectDto[];
 }
 
 export interface AccountDeleteEligibilityDto {
@@ -440,6 +440,18 @@ export interface WaitingMediaResultDto {
 export interface WaitingMediaResultDtoBuilder {
 }
 
+export interface MentionDto extends BaseDto {
+    mentionId: string;
+    workspaceId: string;
+    sourceType: MentionSourceType;
+    sourceId: string;
+    mentionedAccountId: string;
+    mentionedByAccountId: string;
+    mentionedBySessionId?: string | null;
+    notificationState: MentionNotificationState;
+    mentionCountBeforeChange?: number | null;
+}
+
 export interface ChannelDto extends PlainChannelDto {
     settings: ChannelSettingsDto[];
     members: ChannelMemberDto[];
@@ -704,7 +716,7 @@ export interface NotificationEventParamDto extends BaseDto {
 
 export interface NotificationMessageExternalDataDto {
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     taskId: string;
     taskTag: string;
     notificationType: NotificationType;
@@ -824,112 +836,54 @@ export interface SubscriptionPaymentInfoDto extends BaseDto {
     parsedNextBillDate: Date;
 }
 
-export interface AccountProjectPermissionFlags {
-    canInitializePost: boolean;
-    canComment: boolean;
-    accountWorkspaceAdminOrOwner: boolean;
-    accountIsProjectTeamsMember: boolean;
-    accountIsProjectTeamsAdmin: boolean;
-}
-
-export interface AccountProjectPermissionFlagsBuilder {
-}
-
-export interface MilestoneDto extends BaseDto {
-    milestoneId: string;
-    projectId: string;
-    title: string;
-    descriptionRichTextId: string;
-    milestoneOrder: number;
-    targetDate: Date;
-    description: RichTextDto;
-    milestoneState: MilestoneStateType;
-}
-
-export interface MilestoneInitializeDto {
-    title: string;
-    targetDate?: Date | null;
-}
-
-export interface ProjectDomainDto extends BaseDto {
-    projectDomainId: string;
-    projectId: string;
-    domain: string;
-    domainType: ProjectDomainType;
-    cnameCheckResult: ProjectDomainCnameCheckResultType;
-}
-
 export interface ProjectDto extends BaseDto {
     projectId: string;
     workspaceId: string;
-    title: string;
-    descriptionRichTextId: string;
+    workspaceUsername: string;
+    name: string;
+    username: string;
+    tag: string;
+    visibility: ProjectVisibilityType;
+    joinMethod: ProjectJoinMethodType;
+    taskVisibility: ProjectTaskVisibilityType;
     projectState: ProjectStateType;
-    projectPriority: ProjectPriorityType;
-    leadWorkspaceMemberId: string;
-    startDate: Date;
-    targetDate: Date;
-    archived: boolean;
-    leadWorkspaceMember: WorkspaceMemberDto;
-    description: RichTextDto;
-    projectTeams: ProjectTeamDto[];
-    milestones: MilestoneDto[];
-    workspace: WorkspaceDto;
-    projectFeedSettings: ProjectFeedSettingsDto;
-    domains: ProjectDomainDto[];
-    logo?: AccessibleMediaDto | null;
+    icon: AppIconEnumType;
+    iconColor: string;
+    profilePicture: AccessibleMediaDto;
+    coverImage: AccessibleMediaDto;
+    workflowStatuses: ProjectWorkflowStatusDto[];
 }
 
-export interface ProjectFeedSettingsDto extends BaseDto {
-    projectFeedSettingsId: string;
-    projectId: string;
-    projectFeedAccessType: ProjectFeedAccessType;
-    projectPostInitializeAccessType: ProjectPostInitializeAccessType;
-    projectPostCommentPolicyType: ProjectPostCommentPolicyType;
-    infoRichTextId: string;
-    infoWebsiteUrl: string;
-    accessKey: string;
-    info: RichTextDto;
+export interface CurrentAccountProjectMembershipDto extends ProjectMemberDto {
+    isStarred: boolean;
+    order: number;
 }
 
-export interface ProjectPostCommentDto extends BaseDto {
-    projectPostCommentId: string;
-    projectPostId: string;
+export interface ProjectMemberDto extends BaseDto {
+    projectMemberId: string;
     accountId: string;
-    commentBodyRichTextId: string;
-    account: PlainAccountProfileDto;
-    commentBody: RichTextDto;
-    quote: ProjectPostCommentDto;
-}
-
-export interface ProjectPostDto extends BaseDto {
-    projectPostId: string;
+    workspaceId: string;
     projectId: string;
-    accountId: string;
-    feedAccessKey: string;
-    account: PlainAccountProfileDto;
-    postBody: RichTextDto;
-    files: AccessibleMediaDto[];
-    commentCount: number;
-    slug: string;
+    role: ProjectMemberRoleType;
+    project: ProjectDto;
+    account: AccountDto;
 }
 
-export interface ProjectTeamDto extends BaseDto {
-    projectTeamId: string;
-    projectId: string;
-    teamId: string;
-    team: TeamDto;
+export interface GroupedProjectWorkflowStatusListDto {
+    groupedProjectWorkflowStatuses: { [P in ProjectWorkflowStateGroup]?: ProjectWorkflowStatusDto[] };
 }
 
-export interface PublicProjectDto extends BaseDto {
+export interface ProjectWorkflowStatusDto {
+    projectWorkflowStatusId: string;
     projectId: string;
     workspaceId: string;
-    workspaceUsername: string;
-    title: string;
-    archived: boolean;
-    info?: RichTextDto | null;
-    accountProjectPermissionFlags: AccountProjectPermissionFlags;
-    logo?: AccessibleMediaDto | null;
+    workflowStateGroup: ProjectWorkflowStateGroup;
+    name: string;
+    order: number;
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
+    editable: boolean;
+    removable: boolean;
 }
 
 export interface ReminderDto extends BaseDto {
@@ -1020,6 +974,11 @@ export interface AccountSessionDto {
     currentSession: boolean;
 }
 
+export interface ChangedTaskDto {
+    taskDto: TaskDto;
+    workspaceActivityTypes: WorkspaceActivityType[];
+}
+
 export interface ChecklistDto extends BaseDto {
     checklistId: string;
     taskId: string;
@@ -1065,7 +1024,7 @@ export interface RelatedTaskDto extends BaseDto {
     taskId: string;
     topicId: string;
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     ownerId: string;
     workflowStatusId: string;
     assignedTo: string;
@@ -1073,18 +1032,16 @@ export interface RelatedTaskDto extends BaseDto {
     dueDate: Date;
     hasPreciseAssignedDate: boolean;
     hasPreciseDueDate: boolean;
-    teamTagNo: number;
+    projectTagNo: number;
     topicTagNo: number;
     title: string;
     url: string;
-    projectId?: string | null;
-    milestoneId?: string | null;
     topic?: TopicDto | null;
     owner?: PlainAccountProfileDto | null;
     assignedToAccount?: PlainAccountProfileDto | null;
     workspace?: WorkspaceDto | null;
-    team?: TeamDto | null;
-    workflowStatus: TeamWorkflowStatusDto;
+    project?: ProjectDto | null;
+    workflowStatus: ProjectWorkflowStatusDto;
 }
 
 export interface TaskAnalyticNumbersDto {
@@ -1093,7 +1050,7 @@ export interface TaskAnalyticNumbersDto {
     totalOpenTaskCount: number;
     totalClosedTaskCount: number;
     totalTaskCount: number;
-    statusCounts: { [P in TeamWorkflowStateGroup]?: number };
+    statusCounts: { [P in ProjectWorkflowStateGroup]?: number };
 }
 
 export interface TaskAndTaskBoardRelationDto extends BaseDto {
@@ -1108,7 +1065,7 @@ export interface TaskBoardDetailedDto extends TaskBoardDto {
 export interface TaskBoardDto extends BaseDto {
     taskBoardId: string;
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     ownerId: string;
     title: string;
     dueDate: Date;
@@ -1139,7 +1096,7 @@ export interface TaskDto extends BaseDto {
     taskId: string;
     topicId: string;
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     ownerId: string;
     workflowStatusId: string;
     assignedTo: string;
@@ -1147,26 +1104,22 @@ export interface TaskDto extends BaseDto {
     dueDate: Date;
     hasPreciseAssignedDate: boolean;
     hasPreciseDueDate: boolean;
-    teamTagNo: number;
+    projectTagNo: number;
     topicTagNo: number;
     title: string;
     url: string;
-    projectId?: string | null;
-    milestoneId?: string | null;
     description?: RichTextDto | null;
     topic?: TopicDto | null;
     owner?: PlainAccountProfileDto | null;
     assignedToAccount?: PlainAccountProfileDto | null;
     workspace?: WorkspaceDto | null;
-    team?: TeamDto | null;
-    workflowStatus: TeamWorkflowStatusDto;
+    project?: ProjectDto | null;
+    workflowStatus: ProjectWorkflowStatusDto;
     relations?: TaskRelationDto[] | null;
     relatedIn?: TaskRelationDto[] | null;
     taskReminders?: TaskReminderDto[] | null;
     checklists?: ChecklistDto[] | null;
     taskBoardEntries?: PlainTaskBoardEntryDto[] | null;
-    project?: ProjectDto | null;
-    milestone?: MilestoneDto | null;
     taskCollaborators?: TaskCollaboratorDto[] | null;
     customFieldsWithValues?: TaskCustomFieldWithValuesDto[] | null;
     viaClientName?: string | null;
@@ -1216,7 +1169,7 @@ export interface TaskSearchResultDto extends BaseDto {
     taskId: string;
     topicId: string;
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     ownerId: string;
     workflowStatusId: string;
     assignedTo: string;
@@ -1224,12 +1177,12 @@ export interface TaskSearchResultDto extends BaseDto {
     dueDate: Date;
     hasPreciseAssignedDate: boolean;
     hasPreciseDueDate: boolean;
-    teamTagNo: number;
+    projectTagNo: number;
     topicTagNo: number;
     title: string;
-    teamTag: string;
+    projectTag: string;
     workflowStateName: string;
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
 }
 
 export interface TaskSearchResultDtoBuilder {
@@ -1243,6 +1196,7 @@ export interface TaskSubscriptionDto extends BaseDto {
 }
 
 export interface TaskSubscriptionWithCommunicationPreferencesDto {
+    taskId: string;
     accountId: string;
     email: string;
     localeType: LocaleType;
@@ -1259,7 +1213,7 @@ export interface UpdateTaskWorkflowDto {
 export interface TaskCustomFieldDto extends BaseDto {
     taskCustomFieldId: string;
     workspaceId: string;
-    teamId?: string | null;
+    projectId?: string | null;
     name: string;
     description?: string | null;
     fieldType: TaskCustomFieldType;
@@ -1301,45 +1255,43 @@ export interface TaskCustomFieldWithValuesDto {
     values: TaskCustomFieldValueDto[];
 }
 
-export interface TeamDto extends BaseDto {
-    teamId: string;
-    workspaceId: string;
-    workspaceUsername: string;
-    name: string;
-    username: string;
-    tag: string;
-    visibility: TeamVisibilityType;
-    joinMethod: TeamJoinMethodType;
-    taskVisibility: TeamTaskVisibilityType;
-    teamState: TeamStateType;
-    workflowStatuses: TeamWorkflowStatusDto[];
+export interface TaskQuickFilterCriteriaDto {
+    topicIds: string[];
+    ownerIds: string[];
+    ownersIncludeCurrentAccount: boolean;
+    assigneeIds: string[];
+    assigneesIncludeCurrentAccount: boolean;
+    collaboratorIds: string[];
+    collaboratorsIncludeCurrentAccount: boolean;
+    workflowStatusIds: string[];
+    workflowStateGroups: ProjectWorkflowStateGroup[];
+    relativeTimespan?: TaskQuickFilterRelativeTimespan | null;
+    timespanStart?: Date | null;
+    timespanEnd?: Date | null;
+    customFieldFilters: TaskQuickFilterCustomFieldFilterDto[];
 }
 
-export interface TeamMemberDto extends BaseDto {
-    teamMemberId: string;
-    accountId: string;
-    workspaceId: string;
-    teamId: string;
-    role: TeamMemberRoleType;
-    team: TeamDto;
-    account: AccountDto;
+export interface TaskQuickFilterCustomFieldFilterDto {
+    taskCustomFieldId: string;
+    optionIds: string[];
+    accountIds: string[];
+    accountsIncludeCurrentAccount: boolean;
+    booleanValue?: boolean | null;
+    numberFrom?: number | null;
+    numberTo?: number | null;
+    dateFrom?: string | null;
+    dateTo?: string | null;
 }
 
-export interface GroupedTeamWorkflowStatusListDto {
-    groupedTeamWorkflowStatuses: { [P in TeamWorkflowStateGroup]?: TeamWorkflowStatusDto[] };
-}
-
-export interface TeamWorkflowStatusDto {
-    teamWorkflowStatusId: string;
-    teamId: string;
+export interface TaskQuickFilterDto extends BaseDto {
+    taskQuickFilterId: string;
     workspaceId: string;
-    workflowStateGroup: TeamWorkflowStateGroup;
-    name: string;
+    projectId: string;
+    name?: string | null;
+    quickFilterType: TaskQuickFilterType;
     order: number;
-    icon?: AppIconEnumType | null;
-    iconColor?: string | null;
-    editable: boolean;
-    removable: boolean;
+    isHidden: boolean;
+    criteria: TaskQuickFilterCriteriaDto;
 }
 
 export interface InstanceReportResultDto {
@@ -1359,7 +1311,7 @@ export interface TokenDto extends BaseDto {
 export interface TopicDto extends BaseDto {
     topicId: string;
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     ownerId: string;
     color: string;
     name: string;
@@ -1389,7 +1341,7 @@ export interface WorkspaceActivityChangedDomainsDto {
 export interface WorkspaceActivityDto extends BaseDto {
     workspaceActivityId: string;
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     taskId: string;
     type: WorkspaceActivityType;
     performedBy: string;
@@ -1402,12 +1354,12 @@ export interface WorkspaceActivityDto extends BaseDto {
     performedByAccount: PlainAccountProfileDto;
     viaClientName?: string | null;
     workspaceDto?: WorkspaceDto | null;
-    teamDto?: TeamDto | null;
+    projectDto?: ProjectDto | null;
     relatedAccount?: PlainAccountProfileDto | null;
     oldDescription?: RichTextDto | null;
     newDescription?: RichTextDto | null;
-    oldWorkflowStatusDto?: TeamWorkflowStatusDto | null;
-    newWorkflowStatusDto?: TeamWorkflowStatusDto | null;
+    oldWorkflowStatusDto?: ProjectWorkflowStatusDto | null;
+    newWorkflowStatusDto?: ProjectWorkflowStatusDto | null;
     oldTopicDto?: TopicDto | null;
     newTopicDto?: TopicDto | null;
     oldAssignedToAccount?: PlainAccountProfileDto | null;
@@ -1419,10 +1371,6 @@ export interface WorkspaceActivityDto extends BaseDto {
     relatedTask?: TaskDto | null;
     taskBoard?: TaskBoardDto | null;
     relatedTaskMedia?: MediaDto | null;
-    oldProject?: ProjectDto | null;
-    newProject?: ProjectDto | null;
-    oldMilestoneDto?: MilestoneDto | null;
-    newMilestoneDto?: MilestoneDto | null;
     oldCollaborators?: PlainAccountProfileDto[] | null;
     newCollaborators?: PlainAccountProfileDto[] | null;
 }
@@ -1430,11 +1378,11 @@ export interface WorkspaceActivityDto extends BaseDto {
 export interface WorkspaceDisplayPreferenceDto {
     accountId: string;
     preferredWorkspaceId?: string | null;
-    preferredTeamId?: string | null;
+    preferredProjectId?: string | null;
     workspace?: WorkspaceDto | null;
-    team?: TeamDto | null;
+    project?: ProjectDto | null;
     workspaceRole?: WorkspaceAccountRoleType | null;
-    teamRole?: TeamMemberRoleType | null;
+    projectRole?: ProjectMemberRoleType | null;
 }
 
 export interface WorkspaceDto extends BaseDto {
@@ -1478,11 +1426,11 @@ export interface WorkspaceMemberDto extends BaseDto {
 }
 
 export interface WorkspacePrefetchDto {
-    workspaceTeams: TeamListingResponse;
-    teamMemberships: TeamMembershipsResponse;
+    workspaceProjects: ProjectListingResponse;
+    projectMemberships: CurrentAccountProjectMembershipsResponse;
     workspaceActivities: WorkspaceActivityListResponse;
     assignedTasks: TaskListingPaginatedResponse;
-    topicsOfAccountActiveTeamsGroupedByTeamId: TopicsGroupedByTeamIdResponse;
+    topicsOfAccountActiveProjectsGroupedByProjectId: TopicsGroupedByProjectIdResponse;
     notifications: NotificationEventListingResponse;
     unreadNotificationCount: RetrieveUnreadNotificationEventCountResponse;
     calendarMemberships: CalendarMemberListingResponse;
@@ -1491,7 +1439,7 @@ export interface WorkspacePrefetchDto {
     draftNotes: NotePaginatedResponse;
     calendarEvents: CalendarEventListingResponse[];
     materials: ParentMaterialDtoResponse[];
-    teams: WorkspacePrefetchTeamDto[];
+    projects: WorkspacePrefetchProjectDto[];
     notebookNotes: WorkspacePrefetchNotebookDto[];
 }
 
@@ -1500,14 +1448,14 @@ export interface WorkspacePrefetchNotebookDto {
     notes: NotePaginatedResponse;
 }
 
-export interface WorkspacePrefetchTeamDto {
-    teamId: string;
+export interface WorkspacePrefetchProjectDto {
+    projectId: string;
     tasks: TaskListingPaginatedResponse;
-    workflowStatuses: TeamWorkflowStatusListingResponse;
+    workflowStatuses: ProjectWorkflowStatusListingResponse;
     taskMedia?: TaskPaginatedMediaResponse | null;
-    members: TeamMemberListingResponse;
+    members: ProjectMemberListingResponse;
     topics: TopicSearchResponse;
-    workspaceAndTeamCustomFieldsCombined: TaskCustomFieldListingResponse;
+    workspaceAndProjectCustomFieldsCombined: TaskCustomFieldListingResponse;
 }
 
 export interface WorkspaceSearchDto {
@@ -1591,12 +1539,6 @@ export interface LoginWithPasswordRequest extends BaseRequest {
     timeZone?: string | null;
 }
 
-export interface SingleUseTokenLoginRequest extends BaseRequest {
-    uniqueToken: string;
-    commonToken: string;
-    timeZone?: string | null;
-}
-
 export interface CalendarEventDateUpdateRequest {
     calendarId: string;
     calendarSourceId: string;
@@ -1609,8 +1551,8 @@ export interface CalendarEventDateUpdateRequest {
 
 export interface CalendarEventFilterRequest extends BaseRequest {
     workspaceId: string;
-    teamIdList?: string[] | null;
-    excludingTeamIdList?: string[] | null;
+    projectIdList?: string[] | null;
+    excludingProjectIdList?: string[] | null;
     calendarIdList?: string[] | null;
     taskboardIds?: string[] | null;
     timespanStart: Date;
@@ -1660,12 +1602,12 @@ export interface AdminAccountPasswordUpdateRequest extends BaseRequest {
     newPassword: string;
 }
 
-export interface AdminTeamMemberAddRequest extends BaseRequest {
+export interface AdminProjectMemberAddRequest extends BaseRequest {
     accountId: string;
-    role: TeamMemberRoleType;
+    role: ProjectMemberRoleType;
 }
 
-export interface AdminTeamRenameRequest extends BaseRequest {
+export interface AdminProjectRenameRequest extends BaseRequest {
     name: string;
 }
 
@@ -1882,11 +1824,11 @@ export interface OauthAuthorizeRequest {
     codeChallenge: string;
     codeChallengeMethod: string;
     resource: string;
+    code_challenge_method: string;
+    response_type: string;
     client_id: string;
     redirect_uri: string;
     code_challenge: string;
-    response_type: string;
-    code_challenge_method: string;
 }
 
 export interface OauthClientRegistrationRequest {
@@ -1925,107 +1867,53 @@ export interface OauthTokenRequest {
     resource: string;
     client_id: string;
     redirect_uri: string;
-    refresh_token: string;
-    code_verifier: string;
     grant_type: string;
+    code_verifier: string;
+    refresh_token: string;
 }
 
-export interface RetrieveMobileLoginRedirectInfoRequest extends BaseRequest {
-    csrf: string;
-}
-
-export interface InitializeMilestoneRequest extends BaseRequest {
+export interface AddProjectMemberRequest extends BaseRequest {
+    accountId: string;
     projectId: string;
-    title: string;
-    description?: string | null;
-    targetDate?: Date | null;
+    role: ProjectMemberRoleType;
 }
 
-export interface MilestoneUpdateRequest extends BaseRequest {
-    milestoneId: string;
-    title?: string | null;
-    description?: string | null;
-    targetDate?: Date | null;
-    order?: number | null;
-    milestoneState?: MilestoneStateType | null;
+export interface InitializeProjectWorkflowStatusRequest extends BaseRequest {
+    workflowStateGroup: ProjectWorkflowStateGroup;
+    name: string;
 }
 
-export interface ProjectDatesUpdateRequest extends BaseRequest {
-    startDate?: Date | null;
-    updateStartDate?: boolean | null;
-    targetDate?: Date | null;
-    updateTargetDate?: boolean | null;
-}
-
-export interface ProjectDescriptionUpdateRequest extends BaseRequest {
-    description?: string | null;
-}
-
-export interface ProjectDomainInitializeRequest extends BaseRequest {
-    projectId: string;
-    domain: string;
-}
-
-export interface ProjectFeedSettingsOperationRequest extends BaseRequest {
-    projectId: string;
-    projectTitle?: string | null;
-    projectFeedAccessType?: ProjectFeedAccessType | null;
-    projectPostInitializeAccessType?: ProjectPostInitializeAccessType | null;
-    projectPostCommentPolicyType?: ProjectPostCommentPolicyType | null;
-    info?: string | null;
-    infoWebsiteUrl?: string | null;
+export interface ProjectIconAndIconColorChangeRequest extends BaseRequest {
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
 }
 
 export interface ProjectInitializeRequest extends BaseRequest {
     workspaceId: string;
-    title: string;
-    description?: string | null;
-    projectState?: ProjectStateType | null;
-    projectPriority?: ProjectPriorityType | null;
-    leadWorkspaceMemberId?: string | null;
-    startDate?: Date | null;
-    targetDate?: Date | null;
-    teamIds: string[];
-    milestones?: MilestoneInitializeDto[] | null;
+    name: string;
+    username: string;
+    tag: string;
+    visibility: ProjectVisibilityType;
+    joinMethod: ProjectJoinMethodType;
+    taskVisibility: ProjectTaskVisibilityType;
 }
 
-export interface ProjectPostAddCommentRequest extends BaseRequest {
-    projectId: string;
-    postId: string;
-    body: string;
-    quoteId?: string | null;
+export interface ProjectNameUpdateRequest extends BaseRequest {
+    name: string;
 }
 
-export interface ProjectPostInitializeRequest extends BaseRequest {
-    projectId: string;
-    body: string;
-    slug: string;
-    files?: MultipartFile[] | null;
+export interface ProjectWorkflowStatusIconAndIconColorChangeRequest extends BaseRequest {
+    icon?: AppIconEnumType | null;
+    iconColor?: string | null;
 }
 
-export interface ProjectPriorityUpdateRequest extends BaseRequest {
-    projectPriority: ProjectPriorityType;
+export interface ProjectWorkflowStatusNameChangeRequest extends BaseRequest {
+    name: string;
 }
 
-export interface ProjectStateUpdateRequest extends BaseRequest {
-    projectState: ProjectStateType;
-}
-
-export interface ProjectTeamOperationRequest extends BaseRequest {
-    projectId: string;
-    teamIds: string[];
-}
-
-export interface ProjectTitleUpdateRequest extends BaseRequest {
-    title: string;
-}
-
-export interface ProjectUpdateArchivedRequest extends BaseRequest {
-    archived: boolean;
-}
-
-export interface ProjectUpdateLeadRequest extends BaseRequest {
-    workspaceMemberId?: string | null;
+export interface ProjectWorkflowStatusReorderRequest extends BaseRequest {
+    workflowStateGroup: ProjectWorkflowStateGroup;
+    orderedProjectWorkflowStatusIds: string[];
 }
 
 export interface TaskReminderInitializeRequest extends BaseRequest {
@@ -2080,15 +1968,39 @@ export interface TaskAssigneeUpdateRequest extends BaseRequest {
     assigneeId?: string | null;
 }
 
+export interface TaskBatchAssigneeUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    taskIds: string[];
+    assigneeId?: string | null;
+}
+
+export interface TaskBatchDatesUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    datesOfTasks: TaskIdWithDatesUpdateRequest[];
+}
+
+export interface TaskBatchTopicUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    taskIds: string[];
+    topicId?: string | null;
+}
+
+export interface TaskBatchWorkflowStatusUpdateRequest extends BaseRequest {
+    workspaceId: string;
+    taskIds: string[];
+    workflowStatusId: string;
+}
+
 export interface TaskBoardEntryFilterRequest extends BaseRequest {
     topicIds?: string[] | null;
     ownerIds?: string[] | null;
     assigneeIds?: string[] | null;
     collaboratorIds?: string[] | null;
     workflowStatusIdList?: string[] | null;
-    workflowStateGroups?: TeamWorkflowStateGroup[] | null;
+    workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
     timespanStart?: Date | null;
     timespanEnd?: Date | null;
+    customFieldFilters?: TaskCustomFieldFilterRequest[] | null;
 }
 
 export interface TaskBoardEntryInitializeRequest extends BaseRequest {
@@ -2098,7 +2010,7 @@ export interface TaskBoardEntryInitializeRequest extends BaseRequest {
 
 export interface TaskBoardInitializeRequest extends BaseRequest {
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     title: string;
     dueDate?: Date | null;
     color?: string | null;
@@ -2139,28 +2051,25 @@ export interface TaskFilterRequest extends BaseRequest {
     page?: number | null;
     size?: number | null;
     workspaceId: string;
-    teamIdList?: string[] | null;
-    excludingTeamIdList?: string[] | null;
+    projectIdList?: string[] | null;
+    excludingProjectIdList?: string[] | null;
     topicIds?: string[] | null;
     ownerIds?: string[] | null;
     assigneeIds?: string[] | null;
     collaboratorIds?: string[] | null;
     workflowStatusIdList?: string[] | null;
-    workflowStateGroups?: TeamWorkflowStateGroup[] | null;
+    workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
     timespanStart?: Date | null;
     timespanEnd?: Date | null;
     sort?: FilterSort | null;
     externalCalendarList?: TaskExternalCalendarFilterDto[] | null;
-    /**
-     * @deprecated
-     */
-    projectIds?: string[] | null;
-    /**
-     * @deprecated
-     */
-    milestoneIds?: string[] | null;
     taskboardIds?: string[] | null;
     taskTags?: string[] | null;
+    customFieldFilters?: TaskCustomFieldFilterRequest[] | null;
+}
+
+export interface TaskIdWithDatesUpdateRequest extends TaskDateUpdateRequest {
+    taskId: string;
 }
 
 export interface TaskInitializeReminderRequest {
@@ -2173,7 +2082,7 @@ export interface TaskInitializeReminderRequest {
 
 export interface TaskInitializeRequest extends BaseRequest {
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     topicId?: string | null;
     assignedTo?: string | null;
     assignedDate?: Date | null;
@@ -2186,16 +2095,9 @@ export interface TaskInitializeRequest extends BaseRequest {
     boardId?: string | null;
     feedId?: string | null;
     feedItemId?: string | null;
-    projectId?: string | null;
-    milestoneId?: string | null;
     collaboratorIds?: string[] | null;
     reminder?: TaskInitializeReminderRequest | null;
     customFieldValues?: TaskInitializeCustomFieldValueRequest[] | null;
-}
-
-export interface TaskProjectAndMilestoneUpdateRequest {
-    projectId?: string | null;
-    milestoneId?: string | null;
 }
 
 export interface TaskRelationInitializeRequest extends BaseRequest {
@@ -2206,13 +2108,13 @@ export interface TaskRelationInitializeRequest extends BaseRequest {
 
 export interface TaskRetrieveAllRequest extends BaseRequest {
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     page: number;
 }
 
 export interface TaskSearchRequest extends BaseRequest {
     workspaceId: string;
-    teamIdList?: string[] | null;
+    projectIdList?: string[] | null;
     query: string;
 }
 
@@ -2236,6 +2138,17 @@ export interface TaskUpdateTitleRequest extends BaseRequest {
 
 export interface UpdateChecklistTitleRequest extends BaseRequest {
     title: string;
+}
+
+export interface TaskCustomFieldFilterRequest extends BaseRequest {
+    taskCustomFieldId: string;
+    optionIds?: string[] | null;
+    accountIds?: string[] | null;
+    booleanValue?: boolean | null;
+    numberFrom?: number | null;
+    numberTo?: number | null;
+    dateFrom?: string | null;
+    dateTo?: string | null;
 }
 
 export interface TaskCustomFieldInitializeRequest extends BaseRequest {
@@ -2289,43 +2202,33 @@ export interface TaskInitializeCustomFieldValueRequest extends TaskCustomFieldVa
     taskCustomFieldId: string;
 }
 
-export interface AddTeamMemberRequest extends BaseRequest {
-    accountId: string;
-    teamId: string;
-    role: TeamMemberRoleType;
+export interface TaskQuickFilterCriteriaRequest extends BaseRequest {
+    topicIds?: string[] | null;
+    ownerIds?: string[] | null;
+    ownersIncludeCurrentAccount?: boolean | null;
+    assigneeIds?: string[] | null;
+    assigneesIncludeCurrentAccount?: boolean | null;
+    collaboratorIds?: string[] | null;
+    collaboratorsIncludeCurrentAccount?: boolean | null;
+    workflowStatusIds?: string[] | null;
+    workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
+    relativeTimespan?: TaskQuickFilterRelativeTimespan | null;
+    timespanStart?: Date | null;
+    timespanEnd?: Date | null;
+    customFieldFilters?: TaskQuickFilterCustomFieldFilterRequest[] | null;
 }
 
-export interface InitializeTeamWorkflowStatusRequest extends BaseRequest {
-    workflowStateGroup: TeamWorkflowStateGroup;
+export interface TaskQuickFilterCustomFieldFilterRequest extends TaskCustomFieldFilterRequest {
+    accountsIncludeCurrentAccount?: boolean | null;
+}
+
+export interface TaskQuickFilterInitializeRequest extends BaseRequest {
     name: string;
+    criteria: TaskQuickFilterCriteriaRequest;
 }
 
-export interface TeamInitializeRequest extends BaseRequest {
-    workspaceId: string;
+export interface TaskQuickFilterNameUpdateRequest extends BaseRequest {
     name: string;
-    username: string;
-    tag: string;
-    visibility: TeamVisibilityType;
-    joinMethod: TeamJoinMethodType;
-    taskVisibility: TeamTaskVisibilityType;
-}
-
-export interface TeamNameUpdateRequest extends BaseRequest {
-    name: string;
-}
-
-export interface TeamWorkflowStatusIconAndIconColorChangeRequest extends BaseRequest {
-    icon?: AppIconEnumType | null;
-    iconColor?: string | null;
-}
-
-export interface TeamWorkflowStatusNameChangeRequest extends BaseRequest {
-    name: string;
-}
-
-export interface TeamWorkflowStatusReorderRequest extends BaseRequest {
-    workflowStateGroup: TeamWorkflowStateGroup;
-    orderedTeamWorkflowStatusIds: string[];
 }
 
 export interface InstanceReportRequest {
@@ -2344,7 +2247,7 @@ export interface InstanceUsageReportRequest {
     managementEnabled: boolean;
     accounts: SizeBucket;
     workspaces: SizeBucket;
-    teams: SizeBucket;
+    projects: SizeBucket;
     tasksCreatedLast30Days: SizeBucket;
     javaVersion?: string | null;
     postgresVersion?: string | null;
@@ -2357,7 +2260,7 @@ export interface RetrieveTopicListRequest extends BaseRequest {
 
 export interface TopicInitializeRequest extends BaseRequest {
     workspaceId: string;
-    teamId: string;
+    projectId: string;
     name: string;
     tag: string;
     color: string;
@@ -2374,7 +2277,7 @@ export interface WorkspaceActivityFilterRequest extends BaseRequest {
     page?: number | null;
     size?: number | null;
     workspaceId: string;
-    teamIdList?: string[] | null;
+    projectIdList?: string[] | null;
     taskIds?: string[] | null;
 }
 
@@ -2394,7 +2297,7 @@ export interface WorkspaceMemberInvitationRespondRequest extends BaseRequest {
 export interface WorkspaceMemberInviteRequest extends BaseRequest {
     email: string;
     workspaceId: string;
-    initialTeamId: string;
+    initialProjectId: string;
     forRole: WorkspaceAccountRoleType;
 }
 
@@ -2407,8 +2310,8 @@ export interface WorkspacePrefetchRequest extends BaseRequest {
     workspaceId: string;
     calendarTimespans: WorkspacePrefetchTimespanRequest[];
     materialFilters: WorkspacePrefetchMaterialFilterRequest[];
-    teamLimit?: number | null;
-    includeTeamTaskMedia: boolean;
+    projectLimit?: number | null;
+    includeProjectTaskMedia: boolean;
 }
 
 export interface WorkspacePrefetchTimespanRequest {
@@ -2419,7 +2322,7 @@ export interface WorkspacePrefetchTimespanRequest {
 export interface WorkspaceSearchRequest extends BaseRequest {
     workspaceId: string;
     query: string;
-    teamIdList?: string[] | null;
+    projectIdList?: string[] | null;
     types?: WorkspaceSearchType[] | null;
 }
 
@@ -2723,32 +2626,36 @@ export interface RetrieveSubscriptionInfoResponse extends BaseResponse {
     data: SubscriptionInfoDto;
 }
 
-export interface AccountProjectPermissionFlagsResponse extends BaseResponse {
-    data: AccountProjectPermissionFlags;
+export interface CurrentAccountProjectMembershipsResponse extends BaseResponse {
+    data: CurrentAccountProjectMembershipDto[];
 }
 
-export interface ProjectFeedPaginatedResponse extends BaseResponse {
-    data: PageDto<ProjectPostDto>;
+export interface FeedContentItemResponse extends BaseResponse {
+    data: FeedContentItemDto;
 }
 
-export interface ProjectFeedPostResponse extends BaseResponse {
-    data: ProjectPostDto;
+export interface FeedContentResponse extends BaseResponse {
+    data: FeedContentDto;
 }
 
-export interface ProjectListingPaginatedResponse extends BaseResponse {
-    data: PageDto<ProjectDto>;
+export interface ProjectListingResponse extends BaseResponse {
+    data: ProjectDto[];
 }
 
-export interface ProjectPostPaginatedCommentResponse extends BaseResponse {
-    data: PageDto<ProjectPostCommentDto>;
+export interface ProjectMemberListingResponse extends BaseResponse {
+    data: PageDto<ProjectMemberDto>;
 }
 
-export interface ProjectRetrieveResponse extends BaseResponse {
+export interface ProjectMembershipsResponse extends BaseResponse {
+    data: ProjectMemberDto[];
+}
+
+export interface ProjectResponse extends BaseResponse {
     data: ProjectDto;
 }
 
-export interface PublicProjectRetrieveResponse extends BaseResponse {
-    data: PublicProjectDto;
+export interface ProjectWorkflowStatusListingResponse extends BaseResponse {
+    data: GroupedProjectWorkflowStatusListDto;
 }
 
 export interface ReminderJobResponse extends BaseResponse {
@@ -2887,32 +2794,12 @@ export interface TaskCustomFieldResponse extends BaseResponse {
     data: TaskCustomFieldDto;
 }
 
-export interface FeedContentItemResponse extends BaseResponse {
-    data: FeedContentItemDto;
+export interface TaskQuickFilterListingResponse extends BaseResponse {
+    data: TaskQuickFilterDto[];
 }
 
-export interface FeedContentResponse extends BaseResponse {
-    data: FeedContentDto;
-}
-
-export interface TeamListingResponse extends BaseResponse {
-    data: TeamDto[];
-}
-
-export interface TeamMemberListingResponse extends BaseResponse {
-    data: PageDto<TeamMemberDto>;
-}
-
-export interface TeamMembershipsResponse extends BaseResponse {
-    data: TeamMemberDto[];
-}
-
-export interface TeamResponse extends BaseResponse {
-    data: TeamDto;
-}
-
-export interface TeamWorkflowStatusListingResponse extends BaseResponse {
-    data: GroupedTeamWorkflowStatusListDto;
+export interface TaskQuickFilterResponse extends BaseResponse {
+    data: TaskQuickFilterDto;
 }
 
 export interface InstanceReportResponse extends BaseResponse {
@@ -2931,7 +2818,7 @@ export interface TopicSearchResponse extends BaseResponse {
     data: TopicDto[];
 }
 
-export interface TopicsGroupedByTeamIdResponse extends BaseResponse {
+export interface TopicsGroupedByProjectIdResponse extends BaseResponse {
     data: { [index: string]: TopicDto[] };
 }
 
@@ -3046,16 +2933,6 @@ export interface CaptchaResolveVo {
     nonce: number;
 }
 
-export interface MultipartFile extends InputStreamSource {
-    contentType: string;
-    originalFilename: string;
-    name: string;
-    bytes: any;
-    empty: boolean;
-    resource: Resource;
-    size: number;
-}
-
 export interface McpToolDescriptor {
     name: string;
     title: string;
@@ -3157,6 +3034,7 @@ export interface Note extends BaseEntity {
     notebookId: string;
     workspaceId: string;
     ownerId: string;
+    ownerSessionId: string;
     parentNoteId: string;
     title: string;
     richTextId: string;
@@ -3172,22 +3050,6 @@ export interface BaseEntity {
     createdDate: Date;
     lastUpdatedDate: Date;
     passiveId: string;
-}
-
-export interface Resource extends InputStreamSource {
-    description: string;
-    uri: URI;
-    contentAsByteArray: any;
-    filename: string;
-    filePath: Path;
-    open: boolean;
-    file: any;
-    readable: boolean;
-    url: URL;
-}
-
-export interface InputStreamSource {
-    inputStream: any;
 }
 
 export interface McpSchemaNode {
@@ -3282,7 +3144,7 @@ export interface Workspace extends BaseEntity {
     tier: WorkspaceTier;
     username: Username;
     settings: WorkspaceSetting;
-    teams: Team[];
+    projects: Project[];
     feeds: Feed[];
     workspaceMembers: WorkspaceMember[];
 }
@@ -3295,18 +3157,10 @@ export interface Account extends BaseEntity {
     timeZone: string;
     ghost: boolean;
     roles: AccountRole[];
+    accountFlags: AccountFlag[];
     username: Username;
     accountPassword: AccountPassword;
     accountProfileMedia: AccountProfileMedia;
-}
-
-export interface URI extends Comparable<URI>, Serializable {
-}
-
-export interface Path extends Comparable<Path>, Iterable<Path>, Watchable {
-}
-
-export interface URL extends Serializable {
 }
 
 export interface GoogleCalendarConferenceSolutionKey {
@@ -3335,20 +3189,22 @@ export interface WorkspaceSetting extends BaseEntity {
     workspace: Workspace;
 }
 
-export interface Team extends BaseEntity {
-    teamId: string;
+export interface Project extends BaseEntity {
+    projectId: string;
     workspaceId: string;
     initializedBy: string;
     name: string;
     tag: string;
     username: string;
-    visibility: TeamVisibilityType;
-    joinMethod: TeamJoinMethodType;
-    taskVisibility: TeamTaskVisibilityType;
-    teamState: TeamStateType;
+    visibility: ProjectVisibilityType;
+    joinMethod: ProjectJoinMethodType;
+    taskVisibility: ProjectTaskVisibilityType;
+    projectState: ProjectStateType;
+    icon: AppIconEnumType;
+    iconColor: string;
     workspace: Workspace;
-    teamMembers: TeamMember[];
-    workflowStatuses: TeamWorkflowStatus[];
+    projectMembers: ProjectMember[];
+    workflowStatuses: ProjectWorkflowStatus[];
 }
 
 export interface Feed extends BaseEntity {
@@ -3377,11 +3233,19 @@ export interface AccountRole extends BaseEntity {
     role: RoleType;
 }
 
+export interface AccountFlag extends BaseEntity {
+    accountFlagId: string;
+    accountId: string;
+    flagType: AccountFlagType;
+    flagValue: number;
+}
+
 export interface AccountPassword extends BaseEntity {
     accountPasswordId: string;
     accountId: string;
     password: string;
     autoGenerated: boolean;
+    changeRequired: boolean;
 }
 
 export interface AccountProfileMedia {
@@ -3391,31 +3255,29 @@ export interface AccountProfileMedia {
     media: Media;
 }
 
-export interface Serializable {
-}
-
-export interface Watchable {
-}
-
-export interface TeamMember extends BaseEntity {
-    teamMemberId: string;
+export interface ProjectMember extends BaseEntity {
+    projectMemberId: string;
     accountId: string;
     workspaceId: string;
-    teamId: string;
-    role: TeamMemberRoleType;
+    projectId: string;
+    role: ProjectMemberRoleType;
+    isStarred: boolean;
+    order: number;
     account: Account;
     workspace: Workspace;
-    team: Team;
+    project: Project;
 }
 
-export interface TeamWorkflowStatus extends BaseEntity {
-    teamWorkflowStatusId: string;
-    teamId: string;
+export interface ProjectWorkflowStatus extends BaseEntity {
+    projectWorkflowStatusId: string;
+    projectId: string;
     workspaceId: string;
-    workflowStateGroup: TeamWorkflowStateGroup;
+    workflowStateGroup: ProjectWorkflowStateGroup;
     name: string;
     order: number;
-    team: Team;
+    icon: AppIconEnumType;
+    iconColor: string;
+    project: Project;
 }
 
 export interface IntegrationInfo extends BaseEntity {
@@ -3457,12 +3319,6 @@ export interface Media extends BaseEntity {
     uploadMethod: MediaFileUploadMethodType;
     uploadStatus: MediaFileUploadStatusType;
     uploadWindowExpiresAt: Date;
-}
-
-export interface Comparable<T> {
-}
-
-export interface Iterable<T> {
 }
 
 export interface IntegrationScope extends BaseEntity {
@@ -3514,11 +3370,11 @@ export type IntegrationProvider = "GOOGLE";
 
 export type IntegrationScopeType = "LOGIN" | "EMAIL" | "CALENDAR";
 
-export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MAIL_TEXT" | "MAIL_CONFIRMATION_TITLE" | "MAIL_CONFIRMATION_TEXT" | "MAIL_CONFIRMATION_CTA_LABEL" | "PASSWORD_RESET_TITLE" | "PASSWORD_RESET_TEXT" | "PASSWORD_RESET_CTA_LABEL" | "NEW_PASSWORD_TITLE" | "NEW_PASSWORD_TEXT" | "TEAM_WORKFLOW_STATUS_BACKLOG" | "TEAM_WORKFLOW_STATUS_NOT_STARTED" | "TEAM_WORKFLOW_STATUS_STARTED" | "TEAM_WORKFLOW_STATUS_COMPLETED" | "TEAM_WORKFLOW_STATUS_CANCELLED" | "TASK_REMINDER_TITLE" | "TASK_REMINDER_TEXT" | "TASK_REMINDER_TYPE_ASSIGNED_DATE" | "TASK_REMINDER_TYPE_DUE_DATE" | "TASK_REMINDER_TYPE_SPECIFIC_DATE" | "TASK_REMINDER_GO_TO_TASK" | "WORKSPACE_INVITATION_TITLE_MAIL" | "WORKSPACE_INVITATION_TITLE_BODY" | "WORKSPACE_INVITATION_TEXT" | "WORKSPACE_INVITATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CLOSED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_TITLE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_DESC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_TOPIC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_WORKFLOW_STATUS" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNEE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNED_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_DUE_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_SUBTEXT_VISIT_TASK_PAGE_TO_GET_MORE_DETAIL" | "WORKSPACE_ACTIVITY_NOTIFICATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_GENERIC_ACTIVITY" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_TITLE_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_LABEL_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_ADDED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_DELETED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD" | "ACCOUNT_DELETION_MAIL_TITLE" | "ACCOUNT_DELETION_MAIL_TEXT" | "ACCOUNT_DELETION_MAIL_SUBTEXT" | "ACCOUNT_DELETION_MAIL_CTA_LABEL";
+export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MAIL_TEXT" | "MAIL_CONFIRMATION_TITLE" | "MAIL_CONFIRMATION_TEXT" | "MAIL_CONFIRMATION_CTA_LABEL" | "PASSWORD_RESET_TITLE" | "PASSWORD_RESET_TEXT" | "PASSWORD_RESET_CTA_LABEL" | "NEW_PASSWORD_TITLE" | "NEW_PASSWORD_TEXT" | "PROJECT_WORKFLOW_STATUS_BACKLOG" | "PROJECT_WORKFLOW_STATUS_NOT_STARTED" | "PROJECT_WORKFLOW_STATUS_STARTED" | "PROJECT_WORKFLOW_STATUS_COMPLETED" | "PROJECT_WORKFLOW_STATUS_CANCELLED" | "TASK_REMINDER_TITLE" | "TASK_REMINDER_TEXT" | "TASK_REMINDER_TYPE_ASSIGNED_DATE" | "TASK_REMINDER_TYPE_DUE_DATE" | "TASK_REMINDER_TYPE_SPECIFIC_DATE" | "TASK_REMINDER_GO_TO_TASK" | "WORKSPACE_INVITATION_TITLE_MAIL" | "WORKSPACE_INVITATION_TITLE_BODY" | "WORKSPACE_INVITATION_TEXT" | "WORKSPACE_INVITATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CLOSED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_TITLE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_EDIT_TASK_DESC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_TOPIC" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_WORKFLOW_STATUS" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNEE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_ASSIGNED_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_CHANGE_DUE_DATE" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_RELATION_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_SUBTEXT_VISIT_TASK_PAGE_TO_GET_MORE_DETAIL" | "WORKSPACE_ACTIVITY_NOTIFICATION_CTA_LABEL" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_GENERIC_ACTIVITY" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_TITLE_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_LABEL_CHANGED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_REMOVED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_CHECKLIST_ITEM_INITIALIZED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_NEW_COMMENT" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_ADDED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_ATTACHMENT_DELETED" | "WORKSPACE_ACTIVITY_NOTIFICATION_TITLE_TASK_UPDATE_CUSTOM_FIELD" | "CHANGED_TASKS_NOTIFICATION_TASK_COUNT" | "CHANGED_TASKS_NOTIFICATION_SUBTEXT" | "CHANGED_TASKS_NOTIFICATION_CTA_LABEL" | "TASK_MENTION_NOTIFICATION_TITLE_TASK_DESCRIPTION" | "TASK_MENTION_NOTIFICATION_TITLE_TASK_COMMENT" | "NOTE_MENTION_NOTIFICATION_TITLE" | "NOTE_MENTION_NOTIFICATION_UNTITLED_NOTE" | "NOTE_MENTION_NOTIFICATION_SUBTEXT" | "NOTE_MENTION_NOTIFICATION_CTA_LABEL" | "ACCOUNT_DELETION_MAIL_TITLE" | "ACCOUNT_DELETION_MAIL_TEXT" | "ACCOUNT_DELETION_MAIL_SUBTEXT" | "ACCOUNT_DELETION_MAIL_CTA_LABEL";
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "TEAM_TASK_INIT" | "TEAM_WORKFLOW_STATUS" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "PROJECT_MILESTONE" | "PROJECT_DOMAIN" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "PROJECT_TASK_INIT" | "PROJECT_WORKFLOW_STATUS" | "PROJECT_MEMBERSHIP_ORDERS_OF_ACCOUNT" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK" | "TASK_QUICK_FILTERS_OF_PROJECT";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 
@@ -3532,7 +3388,7 @@ export type MaterialType = "FILE" | "FOLDER";
 
 export type McpToolCallStatus = "OK" | "TOOL_ERROR" | "PROTOCOL_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "RATE_LIMITED" | "SERVER_ERROR";
 
-export type FileType = "PROFILE_PIC" | "TASK_FILE" | "PROJECT_POST_FILE" | "PROJECT_LOGO" | "RICH_TEXT_IMAGE" | "MATERIAL_MEDIA" | "MEME_MEDIA" | "MEME_THUMB";
+export type FileType = "PROFILE_PIC" | "TASK_FILE" | "PROJECT_POST_FILE" | "PROJECT_LOGO" | "RICH_TEXT_IMAGE" | "MATERIAL_MEDIA" | "MEME_MEDIA" | "MEME_THUMB" | "PROJECT_COVER_IMAGE";
 
 export type MediaFileOwnershipStatusType = "WAITING" | "OWNED";
 
@@ -3545,6 +3401,10 @@ export type MediaFileUploadStatusType = "WAITING" | "COMPLETED" | "FAILED";
 export type MediaOwnerType = "USER" | "WORKSPACE" | "TASK" | "PROJECT_POST" | "PROJECT" | "RICH_TEXT" | "MATERIAL" | "MEME";
 
 export type MediaVisibilityType = "PUBLIC" | "PRIVATE" | "TEMP_PUBLIC";
+
+export type MentionNotificationState = "NOTIFIED" | "NO_ACCESS" | "PENDING" | "NO_NEW_MENTION";
+
+export type MentionSourceType = "TASK_DESCRIPTION" | "TASK_COMMENT" | "NOTE";
 
 export type ChannelMemberRoleType = "OWNER" | "ADMIN" | "MEMBER" | "ROBOT";
 
@@ -3570,29 +3430,25 @@ export type NotificationProviderType = "ONE_SIGNAL" | "FIREBASE" | "EXPO";
 
 export type NotificationTargetType = "WEB" | "WEBVIEW";
 
-export type NotificationType = "TASK_REMINDER" | "WORKSPACE_ACTIVITY" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "TASK_NEW_COMMENT" | "TASK_ATTACHMENT_ADDED" | "TASK_ATTACHMENT_DELETED" | "TASK_UPDATE_CUSTOM_FIELD" | "MESSAGING_NEW_MESSAGE_THREAD" | "MESSAGING_NEW_MESSAGE_CONVERSATION";
+export type NotificationType = "TASK_REMINDER" | "WORKSPACE_ACTIVITY" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "TASK_NEW_COMMENT" | "TASK_ATTACHMENT_ADDED" | "TASK_ATTACHMENT_DELETED" | "TASK_UPDATE_CUSTOM_FIELD" | "TASK_DESCRIPTION_MENTION" | "TASK_COMMENT_MENTION" | "NOTE_MENTION" | "MESSAGING_NEW_MESSAGE_THREAD" | "MESSAGING_NEW_MESSAGE_CONVERSATION";
 
 export type OauthClientRegistrationType = "DCR" | "CIMD" | "STATIC";
 
-export type OauthScope = "WORKSPACE_READ" | "TASKS_READ" | "TASKS_WRITE" | "CALENDAR_READ" | "NOTES_READ" | "NOTES_WRITE" | "FILES_READ" | "OFFLINE_ACCESS";
+export type OauthScope = "WORKSPACE_READ" | "TASKS_READ" | "TASKS_WRITE" | "CALENDAR_READ" | "NOTES_READ" | "NOTES_WRITE" | "FILES_READ" | "FILES_WRITE" | "OFFLINE_ACCESS";
 
 export type PassiveReason = "SYSTEM" | "USER_ACTION" | "FREEZE_ACCOUNT" | "DELETE_ACCOUNT" | "BANNED_ACCOUNT" | "SUSPENDED_ACCOUNT" | "REQUEST_RESPONSE" | "SMS_LOGIN_TOKEN_USED" | "PHONE_CHANGED" | "EMAIL_LOGIN_TOKEN_EXPIRED" | "EMAIL_LOGIN_TOKEN_USED" | "EMAIL_ATTACH_TOKEN_USED" | "REMOVE_FEATURE" | "REPORT_RESOLVE_GUILTY" | "REPORT_RESOLVE_NOT_GUILTY" | "UNFOLLOW" | "SINGLE_LOGIN_TOKEN_USED" | "TICKET_RESOLVE" | "WAIT_LIST_PASSCODE_USED" | "PROFILE_PIC_UPDATE" | "PAYMENT_ISSUE";
 
-export type MilestoneStateType = "IN_PROGRESS" | "COMPLETED";
+export type ProjectJoinMethodType = "SYNC_MEMBERS_WITH_WORKSPACE" | "ON_DEMAND" | "FROM_PROJECT_ADMIN";
 
-export type ProjectDomainCnameCheckResultType = "CNAME_CHECK_OK_READY_FOR_MANAGER" | "CNAME_CHECK_FAILED" | "SETUP_COMPLETED" | "CANCELLED_CNAME_NOT_SETUP_IN_TIME";
+export type ProjectMemberRoleType = "ADMIN" | "MEMBER" | "GUEST";
 
-export type ProjectDomainType = "AUTO_GENERATED" | "CUSTOM";
+export type ProjectStateType = "ARCHIVED" | "ACTIVE";
 
-export type ProjectFeedAccessType = "PRIVATE" | "PUBLIC" | "GUESTS_ONLY";
+export type ProjectTaskVisibilityType = "VISIBLE_TO_ALL_PROJECT_MEMBERS" | "OWNER_ASSIGNEE_AND_ADMINS";
 
-export type ProjectPostCommentPolicyType = "WORKSPACE_ADMINS" | "PROJECT_LEAD" | "PROJECT_TEAM_ADMINS" | "PROJECT_TEAM_MEMBERS" | "WORKSPACE_MEMBERS" | "ANY_LOGGED_IN_USER";
+export type ProjectVisibilityType = "VISIBLE" | "HIDDEN";
 
-export type ProjectPostInitializeAccessType = "WORKSPACE_ADMINS" | "PROJECT_LEAD" | "PROJECT_TEAM_ADMINS" | "PROJECT_TEAM_MEMBERS" | "WORKSPACE_MEMBERS";
-
-export type ProjectPriorityType = "NONE" | "URGENT" | "HIGH" | "MEDIUM" | "LOW";
-
-export type ProjectStateType = "BACKLOG" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+export type ProjectWorkflowStateGroup = "BACKLOG" | "NOT_STARTED" | "STARTED" | "COMPLETED" | "CANCELLED";
 
 export type ReminderJobStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "FAILED";
 
@@ -3612,6 +3468,12 @@ export type TaskBoardStateType = "OPEN" | "CLOSED";
 
 export type TaskCustomFieldType = "TEXT" | "NUMBER" | "SELECT" | "MEMBER" | "DATE" | "CHECKBOX";
 
+export type TaskQuickFilterRelativeTimespan = "THIS_WEEK" | "THIS_MONTH";
+
+export type TaskQuickFilterType = "USER_DEFINED" | "THIS_WEEK" | "THIS_MONTH" | "ACTIVE" | "OPEN" | "BACKLOG" | "CLOSED";
+
+export type TaskQuickFilterValueType = "TOPIC" | "OWNER" | "ASSIGNEE" | "COLLABORATOR" | "WORKFLOW_STATUS" | "WORKFLOW_STATE_GROUP" | "TIMESPAN" | "CUSTOM_FIELD";
+
 export type TaskRelationType = "SUBTASK";
 
 export type TaskReminderType = "ASSIGNED_DATE" | "DUE_DATE" | "SPECIFIC_DATE";
@@ -3619,18 +3481,6 @@ export type TaskReminderType = "ASSIGNED_DATE" | "DUE_DATE" | "SPECIFIC_DATE";
 export type TaskSource = "GOOGLE_CALENDAR";
 
 export type TaskState = "TO_DO" | "IN_PROGRESS" | "IN_TEST" | "WONT_DO" | "DONE";
-
-export type TeamJoinMethodType = "SYNC_MEMBERS_WITH_WORKSPACE" | "ON_DEMAND" | "FROM_TEAM_ADMIN";
-
-export type TeamMemberRoleType = "ADMIN" | "MEMBER" | "GUEST";
-
-export type TeamStateType = "ARCHIVED" | "ACTIVE";
-
-export type TeamTaskVisibilityType = "VISIBLE_TO_ALL_TEAM_MEMBERS" | "OWNER_ASSIGNEE_AND_ADMINS";
-
-export type TeamVisibilityType = "VISIBLE" | "HIDDEN";
-
-export type TeamWorkflowStateGroup = "BACKLOG" | "NOT_STARTED" | "STARTED" | "COMPLETED" | "CANCELLED";
 
 export type SizeBucket = "ZERO" | "ONE" | "TWO_TO_FIVE" | "SIX_TO_TWENTY_FIVE" | "TWENTY_SIX_TO_HUNDRED" | "HUNDRED_ONE_TO_FIVE_HUNDRED" | "OVER_FIVE_HUNDRED";
 
@@ -3642,9 +3492,9 @@ export type UsernameRelatedObjectType = "ACCOUNT" | "WORKSPACE";
 
 export type WorkspaceAccountRoleType = "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
 
-export type WorkspaceActivityDomain = "MEMBER" | "TASK" | "TASK_BOARD" | "NOTE" | "NOTEBOOK" | "MATERIAL" | "TOPIC" | "TEAM_WORKFLOW_STATUS" | "TASK_CUSTOM_FIELD" | "TEAM";
+export type WorkspaceActivityDomain = "MEMBER" | "TASK" | "TASK_BOARD" | "NOTE" | "NOTEBOOK" | "MATERIAL" | "TOPIC" | "PROJECT_WORKFLOW_STATUS" | "TASK_CUSTOM_FIELD" | "TASK_QUICK_FILTER" | "PROJECT";
 
-export type WorkspaceActivityType = "MEMBER_JOIN" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "MEMBER_REQUESTED_ACCESS" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "TASK_CHANGE_COLLABORATOR_LIST" | "TASK_NEW_COMMENT" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED" | "TASK_PROJECT_ASSIGNMENT_UPDATE" | "TASK_MILESTONE_ASSIGNMENT_UPDATE" | "TASK_BOARD_ENTRY_INIT" | "TASK_BOARD_ENTRY_REMOVED" | "TASK_BOARD_ENTRY_ORDER_CHANGE" | "TASK_UPDATE_CUSTOM_FIELD" | "NOTE_INITIALIZED" | "NOTE_TITLE_CHANGED" | "NOTE_NOTEBOOK_CHANGED" | "NOTE_PARENT_NOTE_CHANGED" | "NOTE_DELETED" | "NOTE_TAG_INITIALIZED" | "NOTE_TAG_NAME_CHANGED" | "NOTE_TAG_COLOR_CHANGED" | "NOTE_TAG_DELETED" | "NOTE_TAG_ASSIGNED" | "NOTE_TAG_UNASSIGNED" | "NOTEBOOK_INITIALIZED" | "NOTEBOOK_TITLE_CHANGED" | "NOTEBOOK_DESCRIPTION_CHANGED" | "NOTEBOOK_VISIBILITY_CHANGED" | "NOTEBOOK_DELETED" | "NOTEBOOK_MEMBER_ADDED" | "NOTEBOOK_MEMBER_REMOVED" | "MATERIAL_FOLDER_INITIALIZED" | "MATERIAL_FILE_UPLOAD_COMPLETED" | "MATERIAL_NAME_CHANGED" | "MATERIAL_PARENT_MATERIAL_CHANGED" | "MATERIAL_ACCESS_TYPE_CHANGED" | "MATERIAL_DELETED" | "MATERIAL_ACCESS_GIVEN" | "MATERIAL_ACCESS_REVOKED" | "TASK_COMMENT_DELETED" | "ATTACHMENT_VISIBILITY_CHANGED" | "TASK_REMINDER_INITIALIZED" | "TASK_REMINDER_REMOVED" | "TASK_BOARD_INITIALIZED" | "TASK_BOARD_TITLE_CHANGED" | "TASK_BOARD_DUE_DATE_CHANGED" | "TASK_BOARD_STATE_CHANGED" | "TASK_BOARD_COLOR_CHANGED" | "TOPIC_INITIALIZED" | "TOPIC_NAME_CHANGED" | "TOPIC_TAG_CHANGED" | "TOPIC_COLOR_CHANGED" | "TOPIC_DELETED" | "TEAM_WORKFLOW_STATUS_INITIALIZED" | "TEAM_WORKFLOW_STATUS_NAME_CHANGED" | "TEAM_WORKFLOW_STATUS_ICON_CHANGED" | "TEAM_WORKFLOW_STATUS_ICON_COLOR_CHANGED" | "TEAM_WORKFLOW_STATUS_ORDER_CHANGED" | "TEAM_WORKFLOW_STATUS_REMOVED" | "TASK_CUSTOM_FIELD_INITIALIZED" | "TASK_CUSTOM_FIELD_NAME_CHANGED" | "TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED" | "TASK_CUSTOM_FIELD_MEMBERS_CAN_ADD_OPTIONS_CHANGED" | "TASK_CUSTOM_FIELD_MAX_DECIMAL_PLACES_CHANGED" | "TASK_CUSTOM_FIELD_REQUIRED_CHANGED" | "TASK_CUSTOM_FIELD_SHOW_ON_CARD_CHANGED" | "TASK_CUSTOM_FIELD_ICON_CHANGED" | "TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_REMOVED" | "TASK_CUSTOM_FIELD_OPTION_INITIALIZED" | "TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_REMOVED" | "TEAM_INITIALIZED" | "TEAM_TASK_VISIBILITY_TYPE_CHANGED" | "TEAM_STATE_CHANGED" | "TEAM_MEMBER_ADDED" | "TEAM_MEMBER_JOINED" | "TEAM_MEMBER_LEFT" | "TEAM_MEMBER_REMOVED" | "WORKSPACE_MEMBER_JOINED" | "WORKSPACE_MEMBER_LEFT" | "WORKSPACE_MEMBER_REMOVED" | "WORKSPACE_OWNERSHIP_TRANSFERRED";
+export type WorkspaceActivityType = "MEMBER_JOIN" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "MEMBER_REQUESTED_ACCESS" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "TASK_CHANGE_COLLABORATOR_LIST" | "TASK_NEW_COMMENT" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED" | "TASK_PROJECT_ASSIGNMENT_UPDATE" | "TASK_MILESTONE_ASSIGNMENT_UPDATE" | "TASK_BOARD_ENTRY_INIT" | "TASK_BOARD_ENTRY_REMOVED" | "TASK_BOARD_ENTRY_ORDER_CHANGE" | "TASK_UPDATE_CUSTOM_FIELD" | "NOTE_INITIALIZED" | "NOTE_TITLE_CHANGED" | "NOTE_NOTEBOOK_CHANGED" | "NOTE_PARENT_NOTE_CHANGED" | "NOTE_DELETED" | "NOTE_TAG_INITIALIZED" | "NOTE_TAG_NAME_CHANGED" | "NOTE_TAG_COLOR_CHANGED" | "NOTE_TAG_DELETED" | "NOTE_TAG_ASSIGNED" | "NOTE_TAG_UNASSIGNED" | "NOTEBOOK_INITIALIZED" | "NOTEBOOK_TITLE_CHANGED" | "NOTEBOOK_DESCRIPTION_CHANGED" | "NOTEBOOK_VISIBILITY_CHANGED" | "NOTEBOOK_DELETED" | "NOTEBOOK_MEMBER_ADDED" | "NOTEBOOK_MEMBER_REMOVED" | "MATERIAL_FOLDER_INITIALIZED" | "MATERIAL_FILE_UPLOAD_COMPLETED" | "MATERIAL_NAME_CHANGED" | "MATERIAL_PARENT_MATERIAL_CHANGED" | "MATERIAL_ACCESS_TYPE_CHANGED" | "MATERIAL_DELETED" | "MATERIAL_ACCESS_GIVEN" | "MATERIAL_ACCESS_REVOKED" | "TASK_COMMENT_DELETED" | "ATTACHMENT_VISIBILITY_CHANGED" | "TASK_REMINDER_INITIALIZED" | "TASK_REMINDER_REMOVED" | "TASK_BOARD_INITIALIZED" | "TASK_BOARD_TITLE_CHANGED" | "TASK_BOARD_DUE_DATE_CHANGED" | "TASK_BOARD_STATE_CHANGED" | "TASK_BOARD_COLOR_CHANGED" | "TOPIC_INITIALIZED" | "TOPIC_NAME_CHANGED" | "TOPIC_TAG_CHANGED" | "TOPIC_COLOR_CHANGED" | "TOPIC_DELETED" | "PROJECT_WORKFLOW_STATUS_INITIALIZED" | "PROJECT_WORKFLOW_STATUS_NAME_CHANGED" | "PROJECT_WORKFLOW_STATUS_ICON_CHANGED" | "PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED" | "PROJECT_WORKFLOW_STATUS_ORDER_CHANGED" | "PROJECT_WORKFLOW_STATUS_REMOVED" | "TASK_CUSTOM_FIELD_INITIALIZED" | "TASK_CUSTOM_FIELD_NAME_CHANGED" | "TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED" | "TASK_CUSTOM_FIELD_MEMBERS_CAN_ADD_OPTIONS_CHANGED" | "TASK_CUSTOM_FIELD_MAX_DECIMAL_PLACES_CHANGED" | "TASK_CUSTOM_FIELD_REQUIRED_CHANGED" | "TASK_CUSTOM_FIELD_SHOW_ON_CARD_CHANGED" | "TASK_CUSTOM_FIELD_ICON_CHANGED" | "TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_REMOVED" | "TASK_CUSTOM_FIELD_OPTION_INITIALIZED" | "TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_REMOVED" | "TASK_QUICK_FILTER_INITIALIZED" | "TASK_QUICK_FILTER_NAME_CHANGED" | "TASK_QUICK_FILTER_CRITERIA_CHANGED" | "TASK_QUICK_FILTER_IS_HIDDEN_CHANGED" | "TASK_QUICK_FILTER_ORDER_CHANGED" | "TASK_QUICK_FILTER_REMOVED" | "PROJECT_INITIALIZED" | "PROJECT_TASK_VISIBILITY_TYPE_CHANGED" | "PROJECT_STATE_CHANGED" | "PROJECT_ICON_CHANGED" | "PROJECT_ICON_COLOR_CHANGED" | "PROJECT_PROFILE_PICTURE_CHANGED" | "PROJECT_COVER_IMAGE_CHANGED" | "PROJECT_MEMBER_ADDED" | "PROJECT_MEMBER_JOINED" | "PROJECT_MEMBER_LEFT" | "PROJECT_MEMBER_REMOVED" | "WORKSPACE_MEMBER_JOINED" | "WORKSPACE_MEMBER_LEFT" | "WORKSPACE_MEMBER_REMOVED" | "WORKSPACE_OWNERSHIP_TRANSFERRED";
 
 export type WorkspaceContentVisibilityType = "VISIBLE" | "HIDDEN";
 

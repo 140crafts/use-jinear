@@ -1,0 +1,36 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.inputs {
+  display: flex;
+  gap: 1rem;
+}
+
+.inputWithLabel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.input {
+  min-width: 0;
+}
+
+.error {
+  color: var(--c-ERROR_RED);
+}
+
+.actionBar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.selectButton {
+  width: 6rem;
+}

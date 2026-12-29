@@ -2,8 +2,6 @@ import Button, {ButtonVariants} from "@/components/button";
 import SegmentedControl from "@/components/segmentedControl/SegmentedControl";
 import type {NotebookInitializeRequest, NotebookVisibilityType, WorkspaceDto} from "@/model/be/jinear-core";
 import {useInitializeNotebookMutation} from "@/store/api/notebookOperationApi";
-import {changeLoadingModalVisibility} from "@/store/slice/modalSlice";
-import {useAppDispatch} from "@/store";
 import cn from "classnames";
 import useTranslation from "@/locales/useTranslation";
 import React, {useEffect, useState} from "react";
@@ -19,7 +17,6 @@ const VISIBILITY_TYPES: NotebookVisibilityType[] = ["PUBLIC_WITHIN_WORKSPACE", "
 
 const NotebookInitializeForm: React.FC<NotebookInitializeFormProps> = ({workspace, close}) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
     const [initializeNotebook, {data: initializeResponse, isLoading}] = useInitializeNotebookMutation();
     const {register, setFocus, handleSubmit} = useForm<NotebookInitializeRequest>();
     const [visibility, setVisibility] = useState<NotebookVisibilityType>("PUBLIC_WITHIN_WORKSPACE");

@@ -25,6 +25,7 @@ class AccountMediaControllerIT extends BaseIT {
 
     private static final String PROFILE_PICTURE_URL = "/v1/account/media/profile-picture";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
+    private static final String IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE = "11007";
     private static final String UNKNOWN_ERROR_CODE = "99999";
 
     @Autowired
@@ -32,7 +33,7 @@ class AccountMediaControllerIT extends BaseIT {
 
     @Test
     void should_refuse_profile_picture_change_without_session() {
-        MultiValueMap<String, HttpEntity<?>> multipartBody = buildMultipartBody();
+        MultiValueMap<String, HttpEntity<?>> multipartBody = buildMultipartBody(MediaType.IMAGE_PNG);
 
         EntityExchangeResult<Void> result = restTestClient.post()
                 .uri(PROFILE_PICTURE_URL)
@@ -49,7 +50,7 @@ class AccountMediaControllerIT extends BaseIT {
 
     @Test
     void should_store_no_media_row_when_the_file_storage_refuses_the_picture() {
-        MultiValueMap<String, HttpEntity<?>> multipartBody = buildMultipartBody();
+        MultiValueMap<String, HttpEntity<?>> multipartBody = buildMultipartBody(MediaType.IMAGE_PNG);
 
         EntityExchangeResult<BaseResponse> result = restTestClient.post()
                 .uri(PROFILE_PICTURE_URL)
@@ -67,7 +68,25 @@ class AccountMediaControllerIT extends BaseIT {
         assertThat(mediaRowCount).isZero();
     }
 
-    private MultiValueMap<String, HttpEntity<?>> buildMultipartBody() {
+    @Test
+    void should_refuse_profile_picture_change_when_file_is_not_an_image() {
+        MultiValueMap<String, HttpEntity<?>> multipartBody = buildMultipartBody(MediaType.TEXT_PLAIN);
+
+        EntityExchangeResult<BaseResponse> result = restTestClient.post()
+                .uri(PROFILE_PICTURE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .headers(headers -> headers.remove(HttpHeaders.CONTENT_TYPE))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(multipartBody)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(IMAGE_TYPE_OR_SIZE_NOT_VALID_ERROR_CODE);
+    }
+
+    private MultiValueMap<String, HttpEntity<?>> buildMultipartBody(MediaType contentType) {
         byte[] content = "not-an-image".getBytes(StandardCharsets.UTF_8);
         ByteArrayResource resource = new ByteArrayResource(content) {
             @Override
@@ -76,7 +95,7 @@ class AccountMediaControllerIT extends BaseIT {
             }
         };
         MultipartBodyBuilder multipartBodyBuilder = new MultipartBodyBuilder();
-        multipartBodyBuilder.part("file", resource, MediaType.IMAGE_PNG);
+        multipartBodyBuilder.part("file", resource, contentType);
         return multipartBodyBuilder.build();
     }
 }

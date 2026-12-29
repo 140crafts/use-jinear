@@ -21,6 +21,7 @@ public interface TaskSubscriptionRepository extends JpaRepository<TaskSubscripti
 
     @Query("""
             select new co.jinear.core.model.dto.task.TaskSubscriptionWithCommunicationPreferencesDto(
+                ts.taskId,
                 acc.accountId,
                 acc.email,
                 acc.localeType,
@@ -38,4 +39,24 @@ public interface TaskSubscriptionRepository extends JpaRepository<TaskSubscripti
             """)
     List<TaskSubscriptionWithCommunicationPreferencesDto> retrieveSubscribersWithCommunicationInfo(@Param("taskId") String taskId);
 
+    @Query("""
+            select new co.jinear.core.model.dto.task.TaskSubscriptionWithCommunicationPreferencesDto(
+                ts.taskId,
+                acc.accountId,
+                acc.email,
+                acc.localeType,
+                acc.timeZone,
+                acp.email,
+                acp.pushNotification)
+                    from TaskSubscription ts, Account acc, AccountCommunicationPermission acp
+                        where
+                            ts.taskId in :taskIds and
+                            ts.accountId = acc.accountId and
+                            ts.accountId = acp.accountId and
+                            ts.passiveId is null and
+                            acc.passiveId is null and
+                            acp.passiveId is null
+                        order by ts.taskId, acc.accountId
+            """)
+    List<TaskSubscriptionWithCommunicationPreferencesDto> retrieveSubscribersOfEachTaskWithCommunicationInfo(@Param("taskIds") List<String> taskIds);
 }

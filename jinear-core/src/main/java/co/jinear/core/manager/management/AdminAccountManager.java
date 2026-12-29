@@ -2,7 +2,7 @@ package co.jinear.core.manager.management;
 
 import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.account.AccountDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.enumtype.auth.SessionEndReason;
 import co.jinear.core.model.request.management.AdminAccountCreateRequest;
@@ -11,7 +11,7 @@ import co.jinear.core.model.request.management.AdminAccountPasswordUpdateRequest
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.account.AccountRetrieveResponse;
 import co.jinear.core.model.response.management.AdminAccountListingResponse;
-import co.jinear.core.model.response.team.TeamMembershipsResponse;
+import co.jinear.core.model.response.project.ProjectMembershipsResponse;
 import co.jinear.core.model.response.workspace.AccountWorkspacesResponse;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
 import co.jinear.core.model.vo.account.password.AccountPasswordVo;
@@ -20,8 +20,8 @@ import co.jinear.core.service.account.AccountEmailUpdateService;
 import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountPasswordService;
 import co.jinear.core.service.account.AccountRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.session.AccountAccessEndService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.service.workspace.member.WorkspaceMemberListingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +41,7 @@ public class AdminAccountManager {
     private final AccountPasswordService accountPasswordService;
     private final AccountEmailUpdateService accountEmailUpdateService;
     private final WorkspaceMemberListingService workspaceMemberListingService;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final AccountAccessEndService accountAccessEndService;
 
     public AdminAccountListingResponse retrieveAllAccounts(Integer page) {
@@ -101,13 +101,13 @@ public class AdminAccountManager {
         return accountWorkspacesResponse;
     }
 
-    public TeamMembershipsResponse retrieveTeamMemberships(String targetAccountId) {
+    public ProjectMembershipsResponse retrieveProjectMemberships(String targetAccountId) {
         String accountId = sessionInfoService.currentAccountId();
-        log.info("Admin retrieve account team memberships has started. accountId: {}, targetAccountId: {}", accountId, targetAccountId);
+        log.info("Admin retrieve account project memberships has started. accountId: {}, targetAccountId: {}", accountId, targetAccountId);
         accountRetrieveService.retrieve(targetAccountId);
-        List<TeamMemberDto> teamMemberDtoList = teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(targetAccountId);
-        TeamMembershipsResponse teamMembershipsResponse = new TeamMembershipsResponse();
-        teamMembershipsResponse.setTeamMemberDtoList(teamMemberDtoList);
-        return teamMembershipsResponse;
+        List<ProjectMemberDto> projectMemberDtoList = projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(targetAccountId);
+        ProjectMembershipsResponse projectMembershipsResponse = new ProjectMembershipsResponse();
+        projectMembershipsResponse.setProjectMemberDtoList(projectMemberDtoList);
+        return projectMembershipsResponse;
     }
 }

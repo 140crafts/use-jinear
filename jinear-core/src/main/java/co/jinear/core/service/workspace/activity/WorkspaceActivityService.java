@@ -18,7 +18,7 @@ public class WorkspaceActivityService {
         log.info("Create workspace activity has started. workspaceActivityCreateVo: {}", workspaceActivityCreateVo);
         WorkspaceActivity workspaceActivity = new WorkspaceActivity();
         workspaceActivity.setWorkspaceId(workspaceActivityCreateVo.getWorkspaceId());
-        workspaceActivity.setTeamId(workspaceActivityCreateVo.getTeamId());
+        workspaceActivity.setProjectId(workspaceActivityCreateVo.getProjectId());
         workspaceActivity.setTaskId(workspaceActivityCreateVo.getTaskId());
         workspaceActivity.setBoardId(workspaceActivityCreateVo.getBoardId());
         workspaceActivity.setNotebookId(workspaceActivityCreateVo.getNotebookId());

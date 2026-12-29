@@ -3,12 +3,12 @@ package co.jinear.core.converter.mcp;
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.dto.task.TaskBoardDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.dto.task.TaskRelationDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
@@ -53,7 +53,7 @@ class McpActivityViewConverterTest extends BaseTest {
     void should_carry_the_identity_fields_and_the_performer() {
         WorkspaceActivityDto dto = activity(WorkspaceActivityType.EDIT_TASK_TITLE, "Old title", "New title");
         dto.setWorkspaceId("workspace-1");
-        dto.setTeamId("team-1");
+        dto.setProjectId("project-1");
         dto.setTaskId("task-1");
         dto.setGroupLink("https://app.jinear.co/acme/task/ENG-1");
         dto.setPerformedBy("account-1");
@@ -68,7 +68,7 @@ class McpActivityViewConverterTest extends BaseTest {
         assertThat(view.getPerformedBy()).isEqualTo("account-1");
         assertThat(view.getPerformedByUsername()).isEqualTo("ali");
         assertThat(view.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(view.getTeamId()).isEqualTo("team-1");
+        assertThat(view.getProjectId()).isEqualTo("project-1");
         assertThat(view.getTaskId()).isEqualTo("task-1");
         assertThat(view.getTaskUrl()).isEqualTo("https://app.jinear.co/acme/task/ENG-1");
         assertThat(view.getOldValue()).isEqualTo("Old title");
@@ -193,8 +193,8 @@ class McpActivityViewConverterTest extends BaseTest {
         return dto;
     }
 
-    private TeamWorkflowStatusDto status(String name) {
-        TeamWorkflowStatusDto dto = new TeamWorkflowStatusDto();
+    private ProjectWorkflowStatusDto status(String name) {
+        ProjectWorkflowStatusDto dto = new ProjectWorkflowStatusDto();
         dto.setName(name);
         return dto;
     }

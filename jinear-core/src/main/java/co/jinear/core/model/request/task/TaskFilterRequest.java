@@ -2,8 +2,10 @@ package co.jinear.core.model.request.task;
 
 import co.jinear.core.model.dto.calendar.TaskExternalCalendarFilterDto;
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.BaseRequest;
+import co.jinear.core.model.request.task.customfield.TaskCustomFieldFilterRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -36,9 +38,9 @@ public class TaskFilterRequest extends BaseRequest {
     @NotBlank
     private String workspaceId;
     @Nullable
-    private List<String> teamIdList;
+    private List<String> projectIdList;
     @Nullable
-    private List<String> excludingTeamIdList;
+    private List<String> excludingProjectIdList;
     @Nullable
     private List<String> topicIds;
     @Nullable
@@ -50,7 +52,7 @@ public class TaskFilterRequest extends BaseRequest {
     @Nullable
     private List<String> workflowStatusIdList;
     @Nullable
-    private List<TeamWorkflowStateGroup> workflowStateGroups;
+    private List<ProjectWorkflowStateGroup> workflowStateGroups;
     @Nullable
     private ZonedDateTime timespanStart;
     @Nullable
@@ -59,15 +61,12 @@ public class TaskFilterRequest extends BaseRequest {
     private FilterSort sort = IDATE_DESC;
     @Nullable
     private List<TaskExternalCalendarFilterDto> externalCalendarList;
-    @Deprecated(forRemoval = true)
-    @Nullable
-    private List<String> projectIds;
-    @Deprecated(forRemoval = true)
-    @Nullable
-    private List<String> milestoneIds;
     @Nullable
     private List<String> taskboardIds;
     @Size(max = 250)
     @Nullable
     private List<@NotNull @Pattern(regexp = TASK_TAG_PATTERN) String> taskTags;
+    @Size(max = 50)
+    @Nullable
+    private List<@NotNull @Valid TaskCustomFieldFilterRequest> customFieldFilters;
 }

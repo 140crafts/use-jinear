@@ -4,9 +4,11 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.entity.task.TaskBoardEntry;
 import co.jinear.core.model.entity.task.TaskCollaborator;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.entity.task.TaskCustomFieldValue;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.model.vo.task.TaskTagVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import jakarta.persistence.criteria.AbstractQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -18,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -38,25 +41,25 @@ public class TaskSearchCriteriaBuilder {
         }
     }
 
-    public void addTeamId(String teamId, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(teamId)) {
-            Predicate predicate = criteriaBuilder.equal(root.<String>get("teamId"), teamId);
+    public void addProjectId(String projectId, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(projectId)) {
+            Predicate predicate = criteriaBuilder.equal(root.<String>get("projectId"), projectId);
             predicateList.add(predicate);
         }
     }
 
-    public void addTeamIdList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(teamIdList) && !teamIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("teamId"));
-            teamIdList.forEach(in::value);
+    public void addProjectIdList(List<String> projectIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(projectIdList) && !projectIdList.isEmpty()) {
+            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("projectId"));
+            projectIdList.forEach(in::value);
             predicateList.add(in);
         }
     }
 
-    public void addTeamIdNotInList(List<String> teamIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(teamIdList) && !teamIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("teamId"));
-            teamIdList.forEach(in::value);
+    public void addProjectIdNotInList(List<String> projectIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(projectIdList) && !projectIdList.isEmpty()) {
+            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("projectId"));
+            projectIdList.forEach(in::value);
             Predicate notIn = criteriaBuilder.not(in);
             predicateList.add(notIn);
         }
@@ -73,9 +76,9 @@ public class TaskSearchCriteriaBuilder {
     }
 
     private Predicate getTaskTagPredicate(TaskTagVo taskTag, CriteriaBuilder criteriaBuilder, Root<Task> root) {
-        Predicate teamIdPredicate = criteriaBuilder.equal(root.<String>get("teamId"), taskTag.getTeamId());
-        Predicate teamTagNoPredicate = criteriaBuilder.equal(root.<Integer>get("teamTagNo"), taskTag.getTeamTagNo());
-        return criteriaBuilder.and(teamIdPredicate, teamTagNoPredicate);
+        Predicate projectIdPredicate = criteriaBuilder.equal(root.<String>get("projectId"), taskTag.getProjectId());
+        Predicate projectTagNoPredicate = criteriaBuilder.equal(root.<Integer>get("projectTagNo"), taskTag.getProjectTagNo());
+        return criteriaBuilder.and(projectIdPredicate, projectTagNoPredicate);
     }
 
     public void addTopicIdList(List<String> topicIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
@@ -111,10 +114,10 @@ public class TaskSearchCriteriaBuilder {
         }
     }
 
-    public void addWorkflowStateGroupList(List<TeamWorkflowStateGroup> workflowStateGroups, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
+    public void addWorkflowStateGroupList(List<ProjectWorkflowStateGroup> workflowStateGroups, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(workflowStateGroups) && !workflowStateGroups.isEmpty()) {
             CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("workflowStatus").get("workflowStateGroup").as(String.class));
-            workflowStateGroups.forEach(teamWorkflowStateGroup -> in.value(teamWorkflowStateGroup.toString()));
+            workflowStateGroups.forEach(projectWorkflowStateGroup -> in.value(projectWorkflowStateGroup.toString()));
             predicateList.add(in);
         }
     }
@@ -156,6 +159,54 @@ public class TaskSearchCriteriaBuilder {
         return criteriaBuilder.exists(subquery);
     }
 
+    public void addCustomFieldFilters(List<TaskCustomFieldFilterVo> customFieldFilters, CriteriaBuilder criteriaBuilder, AbstractQuery<?> abstractQuery, Root<Task> root, List<Predicate> predicateList) {
+        if (Objects.nonNull(customFieldFilters)) {
+            customFieldFilters.stream()
+                    .map(customFieldFilter -> getCustomFieldFilterPredicate(customFieldFilter, criteriaBuilder, abstractQuery, root))
+                    .forEach(predicateList::add);
+        }
+    }
+
+    private Predicate getCustomFieldFilterPredicate(TaskCustomFieldFilterVo customFieldFilter, CriteriaBuilder criteriaBuilder, AbstractQuery<?> abstractQuery, Root<Task> root) {
+        Subquery<String> subquery = abstractQuery.subquery(String.class);
+        Root<TaskCustomFieldValue> valueRoot = subquery.from(TaskCustomFieldValue.class);
+        List<Predicate> valuePredicateList = new ArrayList<>();
+        valuePredicateList.add(criteriaBuilder.equal(valueRoot.get("taskId"), root.get("taskId")));
+        valuePredicateList.add(criteriaBuilder.equal(valueRoot.get("taskCustomFieldId"), customFieldFilter.getTaskCustomFieldId()));
+        valuePredicateList.add(criteriaBuilder.isNull(valueRoot.get("passiveId")));
+        addCustomFieldValueInList("optionId", customFieldFilter.getOptionIds(), valueRoot, valuePredicateList);
+        addCustomFieldValueInList("accountId", customFieldFilter.getAccountIds(), valueRoot, valuePredicateList);
+        addCustomFieldValueBetween("numberValue", customFieldFilter.getNumberFrom(), customFieldFilter.getNumberTo(), criteriaBuilder, valueRoot, valuePredicateList);
+        addCustomFieldValueBetween("dateValue", customFieldFilter.getDateFrom(), customFieldFilter.getDateTo(), criteriaBuilder, valueRoot, valuePredicateList);
+        Boolean booleanValue = customFieldFilter.getBooleanValue();
+        if (Objects.nonNull(booleanValue)) {
+            valuePredicateList.add(criteriaBuilder.isTrue(valueRoot.get("booleanValue")));
+        }
+        subquery.select(valueRoot.get("taskCustomFieldValueId"))
+                .where(valuePredicateList.toArray(Predicate[]::new));
+        Predicate matchingValueExists = criteriaBuilder.exists(subquery);
+        // A task that never had a value counts as not checked.
+        return Boolean.FALSE.equals(booleanValue) ? criteriaBuilder.not(matchingValueExists) : matchingValueExists;
+    }
+
+    private void addCustomFieldValueInList(String valueAttribute, List<String> values, Root<TaskCustomFieldValue> valueRoot, List<Predicate> valuePredicateList) {
+        if (Objects.nonNull(values) && !values.isEmpty()) {
+            Predicate valueInList = valueRoot.get(valueAttribute).in(values);
+            valuePredicateList.add(valueInList);
+        }
+    }
+
+    private <T extends Comparable<? super T>> void addCustomFieldValueBetween(String valueAttribute, T from, T to, CriteriaBuilder criteriaBuilder, Root<TaskCustomFieldValue> valueRoot, List<Predicate> valuePredicateList) {
+        if (Objects.nonNull(from)) {
+            Predicate valueAtOrAfterFrom = criteriaBuilder.greaterThanOrEqualTo(valueRoot.<T>get(valueAttribute), from);
+            valuePredicateList.add(valueAtOrAfterFrom);
+        }
+        if (Objects.nonNull(to)) {
+            Predicate valueAtOrBeforeTo = criteriaBuilder.lessThanOrEqualTo(valueRoot.<T>get(valueAttribute), to);
+            valuePredicateList.add(valueAtOrBeforeTo);
+        }
+    }
+
     public void addDatePredicates(ZonedDateTime start, ZonedDateTime end, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
         if (Objects.nonNull(start) && Objects.nonNull(end)) {
             addIntersectingTasksPredicates(start, end, criteriaBuilder, root, predicateList);
@@ -167,22 +218,6 @@ public class TaskSearchCriteriaBuilder {
             Predicate assignedDateOrDueDateBeforePredicate = getAssignedDateOrDueDateBeforePredicate(end, criteriaBuilder, root);
             Optional.ofNullable(assignedDateOrDueDateBeforePredicate)
                     .ifPresent(predicateList::add);
-        }
-    }
-
-    public void addProjectIdList(List<String> projectIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(projectIdList) && !projectIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("projectId"));
-            projectIdList.forEach(in::value);
-            predicateList.add(in);
-        }
-    }
-
-    public void addMilestoneIdList(List<String> milestoneIdList, CriteriaBuilder criteriaBuilder, Root<Task> root, List<Predicate> predicateList) {
-        if (Objects.nonNull(milestoneIdList) && !milestoneIdList.isEmpty()) {
-            CriteriaBuilder.In<String> in = criteriaBuilder.in(root.get("milestoneId"));
-            milestoneIdList.forEach(in::value);
-            predicateList.add(in);
         }
     }
 

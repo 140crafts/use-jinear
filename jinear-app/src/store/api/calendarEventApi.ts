@@ -8,12 +8,17 @@ import type {
     CalendarShareableKeyResponse
 } from "@/model/be/jinear-core";
 import {api} from "./api";
+import {withUnsavedTaskChanges} from "./unsavedTaskChanges";
 
 export const calendarEventApi = api.injectEndpoints({
     endpoints: (build) => ({
         //
         filterCalendarEvents: build.query<CalendarEventListingResponse, CalendarEventFilterRequest>({
             query: (req) => ({url: `v1/calendar/event/filter`, method: "POST", body: req}),
+            transformResponse: (response: CalendarEventListingResponse) => ({
+                ...response,
+                data: response.data.map((event) => ({...event, relatedTask: withUnsavedTaskChanges(event.relatedTask)}))
+            }),
             providesTags: (_result, _err, req) => [
                 {
                     type: "v1/calendar/event/filter",

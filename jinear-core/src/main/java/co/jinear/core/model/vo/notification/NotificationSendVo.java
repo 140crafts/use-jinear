@@ -16,7 +16,7 @@ public class NotificationSendVo {
     @EqualsAndHashCode.Include
     private String accountId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String taskId;
     private String threadId;
     private String taskTag;

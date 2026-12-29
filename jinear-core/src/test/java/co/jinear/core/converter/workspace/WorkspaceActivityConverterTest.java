@@ -24,7 +24,7 @@ class WorkspaceActivityConverterTest extends BaseTest {
 
     private static final String ACTIVITY_ID = "activity-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String PERFORMED_BY_ACCOUNT_ID = "account-performer";
     private static final String PERFORMED_BY_USERNAME = "performer";
@@ -60,7 +60,7 @@ class WorkspaceActivityConverterTest extends BaseTest {
         WorkspaceActivity workspaceActivity = new WorkspaceActivity();
         workspaceActivity.setWorkspaceActivityId(ACTIVITY_ID);
         workspaceActivity.setWorkspaceId(WORKSPACE_ID);
-        workspaceActivity.setTeamId(TEAM_ID);
+        workspaceActivity.setProjectId(PROJECT_ID);
         workspaceActivity.setTaskId(TASK_ID);
         workspaceActivity.setType(WorkspaceActivityType.TASK_UPDATE_TOPIC);
         workspaceActivity.setPerformedBy(PERFORMED_BY_ACCOUNT_ID);
@@ -79,7 +79,7 @@ class WorkspaceActivityConverterTest extends BaseTest {
 
         assertThat(result.getWorkspaceActivityId()).isEqualTo(ACTIVITY_ID);
         assertThat(result.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(result.getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(result.getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(result.getTaskId()).isEqualTo(TASK_ID);
         assertThat(result.getType()).isEqualTo(WorkspaceActivityType.TASK_UPDATE_TOPIC);
         assertThat(result.getPerformedBy()).isEqualTo(PERFORMED_BY_ACCOUNT_ID);

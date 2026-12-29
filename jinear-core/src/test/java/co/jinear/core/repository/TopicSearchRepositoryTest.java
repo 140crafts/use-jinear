@@ -18,8 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TopicSearchRepositoryTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-workspace";
-    private static final String TEAM_ID = "jpa-team";
-    private static final String OTHER_TEAM_ID = "jpa-other-team";
+    private static final String PROJECT_ID = "jpa-project";
+    private static final String OTHER_PROJECT_ID = "jpa-other-project";
 
     @Autowired
     private TopicSearchRepository topicSearchRepository;
@@ -28,26 +28,26 @@ class TopicSearchRepositoryTest extends BaseJpaTest {
     void should_return_active_topics_of_the_workspace_newest_first() {
         List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, null, null);
 
-        assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-other-team", "jpa-topic-frontend", "jpa-topic-backend");
+        assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-other-project", "jpa-topic-frontend", "jpa-topic-backend");
     }
 
     @Test
-    void should_filter_by_team() {
-        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, OTHER_TEAM_ID, null);
+    void should_filter_by_project() {
+        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, OTHER_PROJECT_ID, null);
 
-        assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-other-team");
+        assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-other-project");
     }
 
     @Test
     void should_filter_by_part_of_the_name_ignoring_case() {
-        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, TEAM_ID, "ACK");
+        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, PROJECT_ID, "ACK");
 
         assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-backend");
     }
 
     @Test
     void should_filter_by_part_of_the_tag_ignoring_case() {
-        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, TEAM_ID, "FE");
+        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, PROJECT_ID, "FE");
 
         assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-frontend");
     }
@@ -56,12 +56,12 @@ class TopicSearchRepositoryTest extends BaseJpaTest {
     void should_return_topic_when_only_the_tag_matches() {
         List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, null, "ds");
 
-        assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-other-team");
+        assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-other-project");
     }
 
     @Test
     void should_leave_out_deleted_topics() {
-        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, TEAM_ID, "del");
+        List<Topic> topics = topicSearchRepository.filterBy(WORKSPACE_ID, PROJECT_ID, "del");
 
         assertThat(topics).isEmpty();
     }

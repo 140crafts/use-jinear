@@ -88,7 +88,7 @@ class InstanceReportServiceTest extends BaseTest {
         usage.setManagementEnabled(Boolean.TRUE);
         usage.setAccounts(SizeBucket.ONE);
         usage.setWorkspaces(SizeBucket.TWO_TO_FIVE);
-        usage.setTeams(SizeBucket.SIX_TO_TWENTY_FIVE);
+        usage.setProjects(SizeBucket.SIX_TO_TWENTY_FIVE);
         usage.setTasksCreatedLast30Days(SizeBucket.OVER_FIVE_HUNDRED);
         usage.setJavaVersion("25");
         usage.setPostgresVersion("16");
@@ -106,7 +106,7 @@ class InstanceReportServiceTest extends BaseTest {
         assertThat(saved.getManagementEnabled()).isTrue();
         assertThat(saved.getAccountsBucket()).isEqualTo(SizeBucket.ONE);
         assertThat(saved.getWorkspacesBucket()).isEqualTo(SizeBucket.TWO_TO_FIVE);
-        assertThat(saved.getTeamsBucket()).isEqualTo(SizeBucket.SIX_TO_TWENTY_FIVE);
+        assertThat(saved.getProjectsBucket()).isEqualTo(SizeBucket.SIX_TO_TWENTY_FIVE);
         assertThat(saved.getTasksCreatedLast30DaysBucket()).isEqualTo(SizeBucket.OVER_FIVE_HUNDRED);
         assertThat(saved.getJavaVersion()).isEqualTo("25");
         assertThat(saved.getPostgresVersion()).isEqualTo("16");

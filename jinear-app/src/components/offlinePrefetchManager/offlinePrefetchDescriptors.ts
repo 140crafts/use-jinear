@@ -9,9 +9,9 @@ import type {
     WorkspacePrefetchDto,
     WorkspacePrefetchMaterialFilterRequest,
     WorkspacePrefetchRequest,
-    WorkspacePrefetchTeamDto
+    WorkspacePrefetchProjectDto
 } from "@/model/be/jinear-core";
-import type {AppDispatch} from "@/store";
+import type {AppDispatch, RootState} from "@/store";
 import type {DeviceTier} from "@/util/deviceProfile";
 import {api} from "@/store/api/api";
 import {calendarEventApi} from "@/store/api/calendarEventApi";
@@ -20,28 +20,25 @@ import {materialListingApi} from "@/store/api/materialListingApi";
 import {noteFilterApi} from "@/store/api/noteFilterApi";
 import {notebookListingApi} from "@/store/api/notebookListingApi";
 import {notificationEventApi} from "@/store/api/notificationEventApi";
+import {taskCustomFieldApi} from "@/store/api/taskCustomFieldApi";
 import {taskListingApi} from "@/store/api/taskListingApi";
 import {taskMediaApi} from "@/store/api/taskMediaApi";
-import {teamApi} from "@/store/api/teamApi";
-import {teamMemberApi} from "@/store/api/teamMemberApi";
-import {teamWorkflowStatusApi} from "@/store/api/teamWorkflowStatusApi";
+import {projectApi} from "@/store/api/projectApi";
+import {projectMemberApi} from "@/store/api/projectMemberApi";
+import {projectWorkflowStatusApi} from "@/store/api/projectWorkflowStatusApi";
 import {topicListingApi} from "@/store/api/topicListingApi";
 import {workspaceActivityApi} from "@/store/api/workspaceActivityApi";
 import {workspaceMediaApi} from "@/store/api/workspaceMediaApi";
 import {addDays, addMonths, addWeeks, startOfDay, startOfMonth, startOfWeek} from "date-fns";
 
-export interface PrefetchSubscription {
-    unsubscribe: () => void;
-}
-
 export interface PrefetchSeed {
     entry: { endpointName: string; arg: unknown; value: unknown };
-    subscribe?: (dispatch: AppDispatch) => PrefetchSubscription;
+    isMissingInCache: (state: RootState) => boolean;
 }
 
 interface SeedableEndpoint<TArg, TResult> {
     name: string;
-    initiate: (arg: TArg, options?: { subscriptionOptions?: { refetchOnFocus?: boolean } }) => any;
+    select: (arg: TArg) => (state: RootState) => { isUninitialized: boolean };
     Types: { QueryArg: TArg; ResultType: TResult };
 }
 
@@ -49,27 +46,30 @@ const seed = <TArg, TResult>(
     endpoint: SeedableEndpoint<TArg, TResult>,
     arg: TArg,
     data: TResult | null | undefined
-): PrefetchSeed[] =>
-    data
-        ? [{
-            entry: {endpointName: endpoint.name, arg, value: data},
-            subscribe: (dispatch) => dispatch(endpoint.initiate(arg, {subscriptionOptions: {refetchOnFocus: false}}))
-        }]
-        : [];
-
-const seedWithoutSubscription = <TArg, TResult>(
-    endpoint: SeedableEndpoint<TArg, TResult>,
-    arg: TArg,
-    data: TResult | null | undefined
-): PrefetchSeed[] => seed(endpoint, arg, data).map(({entry}) => ({entry}));
+): PrefetchSeed[] => {
+    if (!data) {
+        return [];
+    }
+    const selectCachedQuery = endpoint.select(arg);
+    return [{
+        entry: {endpointName: endpoint.name, arg, value: data},
+        isMissingInCache: (state) => selectCachedQuery(state).isUninitialized
+    }];
+};
 
 // Upsert all entries in one action so seeding costs one store update and one render pass.
-// Subscribing afterwards finds fresh data and skips the network; the subscription keeps the
-// entry alive through tag invalidation, which drops unsubscribed entries.
-export const seedPrefetchCache = (dispatch: AppDispatch, seeds: PrefetchSeed[]): PrefetchSubscription[] => {
+// Without a subscription, a change of the data drops an entry that no page shows instead of fetching it again.
+export const seedPrefetchCache = (seeds: PrefetchSeed[]) => (dispatch: AppDispatch) => {
     dispatch(api.util.upsertQueryEntries(seeds.map(({entry}) => entry) as never));
-    return seeds.flatMap(({subscribe}) => subscribe ? [subscribe(dispatch)] : []);
 };
+
+export const seedMissingEntriesOfPrefetchCache = (seeds: PrefetchSeed[]) => (dispatch: AppDispatch, getState: () => RootState) => {
+    const state = getState();
+    dispatch(seedPrefetchCache(seeds.filter(({isMissingInCache}) => isMissingInCache(state))));
+};
+
+export const anyQueryStartedAfter = (timestamp: number) => (_dispatch: AppDispatch, getState: () => RootState): boolean =>
+    Object.values(getState().api.queries).some((query) => (query?.startedTimeStamp ?? 0) > timestamp);
 
 // Args must serialize to the exact same cache keys as the page components' queries.
 // undefined fields drop out of the key, null fields do NOT (useQueryState yields null
@@ -105,9 +105,9 @@ const materialFilters: WorkspacePrefetchMaterialFilterRequest[] = [
     {materialSearchSortType: "IDATE_DESC", materialSearchContentFilterType: "SHARED"}
 ];
 
-// Low tier warms only the first few teams and skips their file listings; the team
-// task list and workflow statuses stay because they back the default team route.
-const LOW_TIER_TEAM_LIMIT = 3;
+// Low tier warms only the first few projects and skips their file listings; the project
+// task list and workflow statuses stay because they back the default project route.
+const LOW_TIER_PROJECT_LIMIT = 3;
 
 export const buildPrefetchRequest = ({workspaceId, tier = "high"}: {
     workspaceId: string;
@@ -120,16 +120,16 @@ export const buildPrefetchRequest = ({workspaceId, tier = "high"}: {
     })),
     // Low tier warms only the root folder, the quick filters load on demand.
     materialFilters: tier === "low" ? materialFilters.slice(0, 1) : materialFilters,
-    teamLimit: tier === "low" ? LOW_TIER_TEAM_LIMIT : null,
-    includeTeamTaskMedia: tier !== "low"
+    projectLimit: tier === "low" ? LOW_TIER_PROJECT_LIMIT : null,
+    includeProjectTaskMedia: tier !== "low"
 });
 
-const buildTeamSeeds = (workspaceId: string, team: WorkspacePrefetchTeamDto): PrefetchSeed[] => [
-    // /tasks/:teamUsername/tasks (MultiViewTaskList); nulls mirror useQueryState defaults
-    ...seed<ExtendedTaskFilterRequest, typeof team.tasks>(taskListingApi.endpoints.filterTasks, {
+const buildProjectSeeds = (workspaceId: string, project: WorkspacePrefetchProjectDto): PrefetchSeed[] => [
+    // /tasks/:projectUsername/tasks (MultiViewTaskList); nulls mirror useQueryState defaults
+    ...seed<ExtendedTaskFilterRequest, typeof project.tasks>(taskListingApi.endpoints.filterTasks, {
         page: 0,
         workspaceId,
-        teamIdList: [team.teamId],
+        projectIdList: [project.projectId],
         topicIds: null,
         ownerIds: null,
         assigneeIds: null,
@@ -140,13 +140,14 @@ const buildTeamSeeds = (workspaceId: string, team: WorkspacePrefetchTeamDto): Pr
         timespanEnd: null,
         hasPreciseFromDate: null,
         hasPreciseToDate: null
-    }, team.tasks),
-    ...seed(teamWorkflowStatusApi.endpoints.retrieveAllFromTeam, {teamId: team.teamId}, team.workflowStatuses),
-    // team task list filter bar (assignee/owner/collaborator + topic pickers)
-    ...seed(teamMemberApi.endpoints.retrieveTeamMembers, {teamId: team.teamId}, team.members),
-    ...seed(topicListingApi.endpoints.searchTeamTopics, {teamId: team.teamId, nameOrTag: ""}, team.topics),
-    // /tasks/:teamUsername/files (TeamFileList)
-    ...seed(taskMediaApi.endpoints.retrieveTaskMediaListFromTeam, {teamId: team.teamId, page: 0}, team.taskMedia)
+    }, project.tasks),
+    ...seed(projectWorkflowStatusApi.endpoints.retrieveAllFromProject, {projectId: project.projectId}, project.workflowStatuses),
+    // project task list filter bar (assignee/owner/collaborator + topic pickers, custom fields)
+    ...seed(projectMemberApi.endpoints.retrieveProjectMembers, {projectId: project.projectId}, project.members),
+    ...seed(topicListingApi.endpoints.searchProjectTopics, {projectId: project.projectId, nameOrTag: ""}, project.topics),
+    ...seed(taskCustomFieldApi.endpoints.retrieveCustomFieldsWorkspaceAndProjectFieldsCombined, {projectId: project.projectId}, project.workspaceAndProjectCustomFieldsCombined),
+    // /tasks/:projectUsername/files (ProjectFileList)
+    ...seed(taskMediaApi.endpoints.retrieveTaskMediaListFromProject, {projectId: project.projectId, page: 0}, project.taskMedia)
 ];
 
 export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
@@ -156,16 +157,16 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
 }): PrefetchSeed[] => {
     const {workspaceId} = request;
     return [
-        // /tasks (WorkspaceTasksPage) redirects to the first team once this resolves
-        ...seed(teamApi.endpoints.retrieveWorkspaceTeams, workspaceId, prefetch.workspaceTeams),
-        ...seed(teamMemberApi.endpoints.retrieveMemberships, {workspaceId}, prefetch.teamMemberships),
+        // /tasks (WorkspaceTasksPage) redirects to the first project once this resolves
+        ...seed(projectApi.endpoints.retrieveWorkspaceProjects, workspaceId, prefetch.workspaceProjects),
+        ...seed(projectMemberApi.endpoints.retrieveMemberships, {workspaceId}, prefetch.projectMemberships),
         // /tasks/last-activities (LastWorkspaceActivitiesList)
         ...seed(workspaceActivityApi.endpoints.filterWorkspaceActivities, {workspaceId, page: 0}, prefetch.workspaceActivities),
         // /tasks/all-tasks?assigneeIds=<accountId> (Assignments -> MultiViewTaskList)
         ...seed<ExtendedTaskFilterRequest, typeof prefetch.assignedTasks>(taskListingApi.endpoints.filterTasks, {
             page: 0,
             workspaceId,
-            teamIdList: undefined,
+            projectIdList: undefined,
             topicIds: null,
             ownerIds: null,
             assigneeIds: [accountId],
@@ -177,10 +178,9 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
             hasPreciseFromDate: null,
             hasPreciseToDate: null
         }, prefetch.assignedTasks),
-        ...seed(topicListingApi.endpoints.retrieveTopicsOfAccountActiveTeamsGroupedByTeamId, workspaceId, prefetch.topicsOfAccountActiveTeamsGroupedByTeamId),
+        ...seed(topicListingApi.endpoints.retrieveTopicsOfAccountActiveProjectsGroupedByProjectId, workspaceId, prefetch.topicsOfAccountActiveProjectsGroupedByProjectId),
         // /inbox + InboxButton badge
-        // Each fetch of this list marks the notifications as read, so a subscription here would clear the badge on every refetch.
-        ...seedWithoutSubscription(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
+        ...seed(notificationEventApi.endpoints.retrieveNotifications, {workspaceId, page: 0}, prefetch.notifications),
         ...seed(notificationEventApi.endpoints.retrieveUnreadNotificationCount, {workspaceId}, prefetch.unreadNotificationCount),
         // calendar + files side menus
         ...seed(calendarMemberApi.endpoints.retrieveCalendarMemberships, {workspaceId}, prefetch.calendarMemberships),
@@ -205,7 +205,7 @@ export const buildPrefetchSeeds = ({request, prefetch, accountId}: {
                 ...materialFilter
             }, prefetch.materials[index])
         ),
-        ...prefetch.teams.flatMap((team) => buildTeamSeeds(workspaceId, team)),
+        ...prefetch.projects.flatMap((project) => buildProjectSeeds(workspaceId, project)),
         // /notebook (useFirstAvailableNote): drafts, then each notebook in order until one has a note;
         // the per-notebook keys also back NoteHierarchyList, whose undefined parentNoteId drops out
         ...seed(notebookListingApi.endpoints.listWorkspaceNotebooks, {workspaceId, page: 0}, prefetch.notebooks),

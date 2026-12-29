@@ -45,7 +45,7 @@ class WorkspaceSearchManagerTest extends BaseTest {
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "ws-1";
     private static final String QUERY = "launch plan";
-    private static final String TEAM_ID = "team-eng";
+    private static final String PROJECT_ID = "project-eng";
     private static final String TASK_ID = "task-1";
     private static final String NOTE_ID = "note-1";
     private static final String MATERIAL_ID = "material-1";
@@ -92,7 +92,7 @@ class WorkspaceSearchManagerTest extends BaseTest {
     }
 
     @Test
-    void should_pass_query_teams_and_page_to_each_search() {
+    void should_pass_query_projects_and_page_to_each_search() {
         WorkspaceSearchRequest request = buildRequest();
         stubTaskSearch();
         stubNoteSearch();
@@ -111,7 +111,7 @@ class WorkspaceSearchManagerTest extends BaseTest {
         MaterialTextSearchRequest materialTextSearchRequest = materialRequestCaptor.getValue();
         assertThat(taskSearchRequest.getWorkspaceId()).isEqualTo(WORKSPACE_ID);
         assertThat(taskSearchRequest.getQuery()).isEqualTo(QUERY);
-        assertThat(taskSearchRequest.getTeamIdList()).containsExactly(TEAM_ID);
+        assertThat(taskSearchRequest.getProjectIdList()).containsExactly(PROJECT_ID);
         assertThat(noteSearchRequest.getQuery()).isEqualTo(QUERY);
         assertThat(noteSearchRequest.getNotebookId()).isNull();
         assertThat(materialTextSearchRequest.getQuery()).isEqualTo(QUERY);
@@ -181,7 +181,7 @@ class WorkspaceSearchManagerTest extends BaseTest {
         WorkspaceSearchRequest request = new WorkspaceSearchRequest();
         request.setWorkspaceId(WORKSPACE_ID);
         request.setQuery(QUERY);
-        request.setTeamIdList(List.of(TEAM_ID));
+        request.setProjectIdList(List.of(PROJECT_ID));
         return request;
     }
 

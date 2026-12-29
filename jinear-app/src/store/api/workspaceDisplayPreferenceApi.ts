@@ -12,9 +12,9 @@ export const workspaceDisplayPreferenceApi = api.injectEndpoints({
       invalidatesTags: [
         "v1/account",
         "v1/workspace/member/{workspaceId}/list",
-        "v1/team/from-workspace/{workspaceId}",
-        "v1/team/member/list/{teamId}",
-        "v1/topic/list/{teamId}",
+        "v1/project/from-workspace/{workspaceId}",
+        "v1/project/member/list/{projectId}",
+        "v1/topic/list/{projectId}",
       ],
     }),
     //
@@ -30,9 +30,9 @@ export const workspaceDisplayPreferenceApi = api.injectEndpoints({
       invalidatesTags: [
         "v1/account",
         "v1/workspace/member/{workspaceId}/list",
-        "v1/team/from-workspace/{workspaceId}",
-        "v1/team/member/list/{teamId}",
-        "v1/topic/list/{teamId}",
+        "v1/project/from-workspace/{workspaceId}",
+        "v1/project/member/list/{projectId}",
+        "v1/topic/list/{projectId}",
       ],
     }),
     //

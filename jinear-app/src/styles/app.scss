@@ -535,6 +535,12 @@ mark {
 
 }
 
+@media (hover: none) {
+  *[aria-haspopup="menu"]:hover:after {
+    display: none;
+  }
+}
+
 /* endregion */
 
 blockquote {

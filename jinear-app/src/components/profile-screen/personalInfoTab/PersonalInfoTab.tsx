@@ -1,7 +1,7 @@
 import {useLogoutDialog} from "@/hooks/useLogoutDialog";
 import {useUpdateProfilePictureMutation} from "@/store/api/accountMediaApi";
 import {selectCurrentAccount} from "@/store/slice/accountSlice";
-import {changeLoadingModalVisibility, popPasswordChangeModal} from "@/store/slice/modalSlice";
+import {popPasswordChangeModal} from "@/store/slice/modalSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import Logger from "@/util/logger";
 import cn from "classnames";
@@ -25,11 +25,7 @@ const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({}) => {
     const [selectedFile, setSelectedFile] = useState<File | undefined>();
     const [selectedFilePreview, setSelectedFilePreview] = useState<string | undefined>();
 
-    const [updateProfilePicture, {
-        isSuccess,
-        isLoading: isUpdateProfilePictureLoading,
-        isError
-    }] = useUpdateProfilePictureMutation();
+    const [updateProfilePicture, {isLoading: isUpdateProfilePictureLoading}] = useUpdateProfilePictureMutation();
     const {popLogoutDialog, isLogoutLoading} = useLogoutDialog();
 
     const popChangePasswordModal = () => {
@@ -43,21 +39,16 @@ const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({}) => {
             if (selectedFile) {
                 formData.append("file", selectedFile);
             }
-            dispatch(changeLoadingModalVisibility({visible: true}));
-            updateProfilePicture({formData});
+            updateProfilePicture({formData}).then(({error}) => error && setSelectedFile(undefined));
         }
     }, [selectedFile]);
-
-    useEffect(() => {
-        logger.log({isUpdateProfilePictureLoading});
-        dispatch(changeLoadingModalVisibility({visible: isUpdateProfilePictureLoading}));
-    }, [isUpdateProfilePictureLoading]);
 
     return (
         <div className={styles.container}>
             <h2>{t("userProfilePersonalInfoTitle")}</h2>
             <div className={styles.profileContainer}>
                 <UserProfilePicturePicker
+                    isUploading={isUpdateProfilePictureLoading}
                     currentPhotoPath={
                         currentAccount?.profilePicture?.url ? currentAccount?.profilePicture?.url : undefined
                     }

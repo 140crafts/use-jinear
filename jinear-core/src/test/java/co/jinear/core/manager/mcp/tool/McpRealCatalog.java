@@ -50,6 +50,10 @@ import co.jinear.core.manager.mcp.tool.note.UpdateNoteTitleTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskAttachmentTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskCommentTool;
 import co.jinear.core.manager.mcp.tool.task.AddTaskReminderTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskAssigneeTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskDatesTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskStatusTool;
+import co.jinear.core.manager.mcp.tool.task.BatchSetTaskTopicTool;
 import co.jinear.core.manager.mcp.tool.task.CompleteTaskAttachmentUploadTool;
 import co.jinear.core.manager.mcp.tool.task.CreateTaskTool;
 import co.jinear.core.manager.mcp.tool.task.GetTaskTool;
@@ -64,8 +68,8 @@ import co.jinear.core.manager.mcp.tool.task.StartTaskAttachmentUploadTool;
 import co.jinear.core.manager.mcp.tool.task.UpdateTaskTool;
 import co.jinear.core.manager.mcp.tool.workspace.GetContextTool;
 import co.jinear.core.manager.mcp.tool.workspace.GetWorkspaceTool;
-import co.jinear.core.manager.mcp.tool.workspace.ListTeamMembersTool;
-import co.jinear.core.manager.mcp.tool.workspace.ListTeamsTool;
+import co.jinear.core.manager.mcp.tool.workspace.ListProjectMembersTool;
+import co.jinear.core.manager.mcp.tool.workspace.ListProjectsTool;
 import co.jinear.core.manager.mcp.tool.workspace.ListWorkflowStatusesTool;
 import co.jinear.core.manager.mcp.tool.workspace.ListWorkspaceMembersTool;
 import co.jinear.core.manager.mcp.tool.workspace.ListWorkspacesTool;
@@ -76,6 +80,7 @@ import co.jinear.core.manager.note.NoteSearchManager;
 import co.jinear.core.manager.richtext.RichTextVersionManager;
 import co.jinear.core.manager.notebook.NotebookListingManager;
 import co.jinear.core.manager.reminder.TaskReminderManager;
+import co.jinear.core.manager.task.TaskBatchUpdateManager;
 import co.jinear.core.manager.task.TaskBoardEntryManager;
 import co.jinear.core.manager.task.TaskBoardListingManager;
 import co.jinear.core.manager.task.TaskBoardManager;
@@ -87,9 +92,9 @@ import co.jinear.core.manager.task.TaskMediaManager;
 import co.jinear.core.manager.task.TaskRetrieveManager;
 import co.jinear.core.manager.task.TaskSearchManager;
 import co.jinear.core.manager.task.TaskUpdateManager;
-import co.jinear.core.manager.team.TeamMemberManager;
-import co.jinear.core.manager.team.TeamRetrieveManager;
-import co.jinear.core.manager.team.TeamWorkflowStatusManager;
+import co.jinear.core.manager.project.ProjectMemberManager;
+import co.jinear.core.manager.project.ProjectRetrieveManager;
+import co.jinear.core.manager.project.ProjectWorkflowStatusManager;
 import co.jinear.core.manager.topic.TopicListingManager;
 import co.jinear.core.manager.workspace.WorkspaceManager;
 import co.jinear.core.manager.workspace.WorkspaceMemberRetrieveManager;
@@ -151,10 +156,10 @@ public final class McpRealCatalog {
                 new GetContextTool(mock(AccountContextManager.class), new McpContextViewConverter()),
                 new ListWorkspacesTool(mock(WorkspaceManager.class), viewConverter),
                 new GetWorkspaceTool(mock(WorkspaceManager.class), viewConverter),
-                new ListTeamsTool(mock(TeamRetrieveManager.class), viewConverter),
-                new ListWorkflowStatusesTool(mock(TeamWorkflowStatusManager.class), viewConverter),
+                new ListProjectsTool(mock(ProjectRetrieveManager.class), viewConverter),
+                new ListWorkflowStatusesTool(mock(ProjectWorkflowStatusManager.class), viewConverter),
                 new ListWorkspaceMembersTool(mock(WorkspaceMemberRetrieveManager.class), viewConverter),
-                new ListTeamMembersTool(mock(TeamMemberManager.class), viewConverter),
+                new ListProjectMembersTool(mock(ProjectMemberManager.class), viewConverter),
 
                 new SearchTasksTool(mock(TaskSearchManager.class), viewConverter),
                 new ListTasksTool(mock(TaskListingManager.class), properties(), viewConverter),
@@ -162,6 +167,10 @@ public final class McpRealCatalog {
                 new CreateTaskTool(mock(TaskInitializeManager.class), viewConverter),
                 new UpdateTaskTool(mock(TaskUpdateManager.class), mock(TaskCustomFieldValueManager.class)),
                 new SetTaskStatusTool(mock(TaskUpdateManager.class), viewConverter),
+                new BatchSetTaskStatusTool(mock(TaskBatchUpdateManager.class)),
+                new BatchSetTaskTopicTool(mock(TaskBatchUpdateManager.class)),
+                new BatchSetTaskAssigneeTool(mock(TaskBatchUpdateManager.class)),
+                new BatchSetTaskDatesTool(mock(TaskBatchUpdateManager.class)),
                 new ListTaskCommentsTool(mock(TaskCommentManager.class), viewConverter),
                 new AddTaskCommentTool(mock(TaskCommentManager.class)),
                 new ListTaskAttachmentsTool(mock(TaskMediaManager.class), viewConverter, linkConverter),

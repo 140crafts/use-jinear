@@ -67,7 +67,7 @@ confirmation mail before it can log in with a password.
 ## Instance Management (Admin Panel)
 
 Jinear can expose an instance admin panel at `https://your-domain.com/admin`, where a
-single admin account manages workspaces, teams, accounts and instance flags. It is
+single admin account manages workspaces, projects, accounts and instance flags. It is
 optional and disabled by default; the installer offers to set it up.
 
 If you enabled it during install, the login is written to `.secrets` under

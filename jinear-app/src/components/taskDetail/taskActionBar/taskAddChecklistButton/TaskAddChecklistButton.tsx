@@ -1,9 +1,7 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
 import { useInitializeChecklistMutation } from "@/store/api/taskChecklistApi";
-import { changeLoadingModalVisibility } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
-import React, { useEffect } from "react";
+import React from "react";
 import { useTask } from "../../context/TaskDetailContext";
 
 interface TaskAddChecklistButtonProps {
@@ -11,15 +9,10 @@ interface TaskAddChecklistButtonProps {
 }
 
 const TaskAddChecklistButton: React.FC<TaskAddChecklistButtonProps> = ({ className }) => {
-  const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const task = useTask();
 
   const [initializeChecklist, { isLoading: isInitializeChecklistLoading }] = useInitializeChecklistMutation();
-
-  useEffect(() => {
-    dispatch(changeLoadingModalVisibility({ visible: isInitializeChecklistLoading }));
-  }, [isInitializeChecklistLoading]);
 
   const addChecklist = () => {
     const checklistCount = task.checklists?.length != null ? task.checklists.length : 0;
@@ -31,7 +24,14 @@ const TaskAddChecklistButton: React.FC<TaskAddChecklistButtonProps> = ({ classNa
   };
 
   return (
-    <Button className={className} variant={ButtonVariants.outline} heightVariant={ButtonHeight.short} onClick={addChecklist}>
+    <Button
+      className={className}
+      variant={ButtonVariants.outline}
+      heightVariant={ButtonHeight.short}
+      disabled={isInitializeChecklistLoading}
+      loading={isInitializeChecklistLoading}
+      onClick={addChecklist}
+    >
       {t("taskDetailAddChecklistButtonLabel")}
     </Button>
   );

@@ -42,21 +42,21 @@ class TaskReminderNotificationConverterTest extends BaseTest {
     @Test
     void should_map_task_and_subscriber_to_notification() {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
         when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TYPE_DUE_DATE, LocaleType.TR)).thenReturn("Due soon");
 
         NotificationSendVo result = taskReminderNotificationConverter.convert(subscriber(true), taskDto, reminder(TaskReminderType.DUE_DATE));
 
         assertThat(result.getAccountId()).isEqualTo("account-1");
         assertThat(result.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(result.getTeamId()).isEqualTo("team-1");
+        assertThat(result.getProjectId()).isEqualTo("project-1");
         assertThat(result.getTaskId()).isEqualTo("task-1");
-        assertThat(result.getTaskTag()).isEqualTo("TEAM-7");
-        assertThat(result.getRelatedTaskTag()).isEqualTo("TEAM-7");
+        assertThat(result.getTaskTag()).isEqualTo("PROJECT-7");
+        assertThat(result.getRelatedTaskTag()).isEqualTo("PROJECT-7");
         assertThat(result.getLocaleType()).isEqualTo(LocaleType.TR);
-        assertThat(result.getTitle()).isEqualTo("[TEAM-7] Write tests");
+        assertThat(result.getTitle()).isEqualTo("[PROJECT-7] Write tests");
         assertThat(result.getText()).isEqualTo("Due soon");
-        assertThat(result.getLaunchUrl()).isEqualTo("https://app.example.com/acme/tasks/TEAM-7");
+        assertThat(result.getLaunchUrl()).isEqualTo("https://app.example.com/acme/tasks/PROJECT-7");
         assertThat(result.getNotificationType()).isEqualTo(NotificationType.TASK_REMINDER);
         assertThat(result.getIsSilent()).isFalse();
     }
@@ -69,7 +69,7 @@ class TaskReminderNotificationConverterTest extends BaseTest {
     })
     void should_pick_locale_string_of_reminder_type(TaskReminderType taskReminderType, LocaleStringType localeStringType) {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
         when(localeStringService.retrieveLocalString(localeStringType, LocaleType.TR)).thenReturn("text-" + localeStringType);
 
         NotificationSendVo result = taskReminderNotificationConverter.convert(subscriber(true), taskDto, reminder(taskReminderType));
@@ -80,7 +80,7 @@ class TaskReminderNotificationConverterTest extends BaseTest {
     @Test
     void should_send_silent_notification_when_push_permission_is_false() {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
         when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TYPE_DUE_DATE, LocaleType.TR)).thenReturn("Due soon");
 
         NotificationSendVo result = taskReminderNotificationConverter.convert(subscriber(false), taskDto, reminder(TaskReminderType.DUE_DATE));
@@ -91,7 +91,7 @@ class TaskReminderNotificationConverterTest extends BaseTest {
     @Test
     void should_send_audible_notification_when_push_permission_is_unknown() {
         TaskDto taskDto = task();
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
         when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TYPE_DUE_DATE, LocaleType.TR)).thenReturn("Due soon");
 
         NotificationSendVo result = taskReminderNotificationConverter.convert(subscriber(null), taskDto, reminder(TaskReminderType.DUE_DATE));
@@ -103,12 +103,12 @@ class TaskReminderNotificationConverterTest extends BaseTest {
     void should_use_empty_workspace_name_in_url_when_task_has_no_workspace() {
         TaskDto taskDto = task();
         taskDto.setWorkspace(null);
-        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("TEAM-7");
+        when(taskTagConverter.retrieveTaskTag(taskDto)).thenReturn("PROJECT-7");
         when(localeStringService.retrieveLocalString(LocaleStringType.TASK_REMINDER_TYPE_DUE_DATE, LocaleType.TR)).thenReturn("Due soon");
 
         NotificationSendVo result = taskReminderNotificationConverter.convert(subscriber(true), taskDto, reminder(TaskReminderType.DUE_DATE));
 
-        assertThat(result.getLaunchUrl()).isEqualTo("https://app.example.com//tasks/TEAM-7");
+        assertThat(result.getLaunchUrl()).isEqualTo("https://app.example.com//tasks/PROJECT-7");
     }
 
     private TaskDto task() {
@@ -117,7 +117,7 @@ class TaskReminderNotificationConverterTest extends BaseTest {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId("task-1");
         taskDto.setWorkspaceId("workspace-1");
-        taskDto.setTeamId("team-1");
+        taskDto.setProjectId("project-1");
         taskDto.setTitle("Write tests");
         taskDto.setWorkspace(workspaceDto);
         return taskDto;

@@ -1,7 +1,7 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import SectionTitle from "@/components/sectionTitle/SectionTitle";
 import {useDeleteCalendarMutation} from "@/store/api/calendarApi";
-import {changeLoadingModalVisibility, closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
+import {closeDialogModal, popDialogModal} from "@/store/slice/modalSlice";
 import {useAppDispatch} from "@/store";
 import {ROUTE_IF_LOGGED_IN} from "@/util/constants";
 import useTranslation from "@/locales/useTranslation";
@@ -20,11 +20,10 @@ const DeleteCalendarCard: React.FC<DeleteCalendarCardProps> = ({calendarId}) => 
     const [deleteCalendar, {isLoading, isSuccess}] = useDeleteCalendarMutation();
 
     useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isLoading}));
         if (isSuccess) {
             navigate(ROUTE_IF_LOGGED_IN, {replace: true});
         }
-    }, [isLoading, isSuccess]);
+    }, [isSuccess]);
 
     const popAreYouSure = () => {
         dispatch(

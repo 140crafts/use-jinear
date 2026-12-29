@@ -2,10 +2,10 @@ import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
 import TaskRow from "@/components/taskRow/TaskRow";
 import type { TaskBoardEntryDto } from "@/be/jinear-core";
 import { useDeleteTaskBoardEntryMutation } from "@/api/taskBoardEntryApi";
-import { changeLoadingModalVisibility, closeDialogModal, popDialogModal } from "@/slice/modalSlice";
+import { closeDialogModal, popDialogModal } from "@/slice/modalSlice";
 import { useAppDispatch } from "@/store";
 import useTranslation from "@/locals/useTranslation";
-import React, { useEffect } from "react";
+import React from "react";
 import { IoRemoveCircleOutline } from "react-icons/io5";
 import styles from "./TaskBoardElement.module.scss";
 
@@ -17,11 +17,7 @@ const TaskBoardElement: React.FC<TaskBoardElementProps> = ({ item }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
-  const [deleteTaskBoardEntry, { isLoading: isDeleteEntryLoading }] = useDeleteTaskBoardEntryMutation();
-
-  useEffect(() => {
-    dispatch(changeLoadingModalVisibility({ visible: isDeleteEntryLoading }));
-  }, [isDeleteEntryLoading]);
+  const [deleteTaskBoardEntry] = useDeleteTaskBoardEntryMutation();
 
   const removeElementFromBoard = () => {
     dispatch(closeDialogModal());

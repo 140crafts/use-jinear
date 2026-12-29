@@ -6,7 +6,7 @@ import type {
     AdminAccountListingResponse,
     AdminAccountPasswordUpdateRequest,
     BaseResponse,
-    TeamMembershipsResponse
+    ProjectMembershipsResponse
 } from "@/model/be/jinear-core";
 import {api} from "./api";
 
@@ -64,11 +64,11 @@ export const adminAccountApi = api.injectEndpoints({
             ],
         }),
         //
-        adminRetrieveAccountTeams: build.query<TeamMembershipsResponse, { accountId: string }>({
-            query: ({accountId}) => `v1/admin/account/${accountId}/teams`,
+        adminRetrieveAccountProjects: build.query<ProjectMembershipsResponse, { accountId: string }>({
+            query: ({accountId}) => `v1/admin/account/${accountId}/projects`,
             providesTags: (_result, _err, {accountId}) => [
                 {
-                    type: "v1/admin/account/{accountId}/teams",
+                    type: "v1/admin/account/{accountId}/projects",
                     id: accountId,
                 },
             ],
@@ -83,7 +83,7 @@ export const {
     useAdminUpdateAccountPasswordMutation,
     useAdminUpdateAccountEmailMutation,
     useAdminRetrieveAccountWorkspacesQuery,
-    useAdminRetrieveAccountTeamsQuery
+    useAdminRetrieveAccountProjectsQuery
 } = adminAccountApi;
 
 export const {
@@ -93,6 +93,6 @@ export const {
         adminUpdateAccountPassword,
         adminUpdateAccountEmail,
         adminRetrieveAccountWorkspaces,
-        adminRetrieveAccountTeams
+        adminRetrieveAccountProjects
     },
 } = adminAccountApi;

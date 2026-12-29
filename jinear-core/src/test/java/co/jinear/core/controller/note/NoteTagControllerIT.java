@@ -42,7 +42,7 @@ class NoteTagControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String ACTIVE_TAG_IDS_OF_NOTE_SQL = "SELECT note_tag_id FROM note_tag_assignment WHERE note_id = ? AND passive_id IS NULL ORDER BY note_tag_id";
-    private static final String NOTE_TAG_ACTIVITY_SQL = "SELECT workspace_id, team_id, notebook_id, note_id, performed_by, performed_by_session_id, old_state, new_state FROM workspace_activity WHERE related_object_id = ? AND activity_type = ?";
+    private static final String NOTE_TAG_ACTIVITY_SQL = "SELECT workspace_id, project_id, notebook_id, note_id, performed_by, performed_by_session_id, old_state, new_state FROM workspace_activity WHERE related_object_id = ? AND activity_type = ?";
     private static final String NOTE_TAG_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE related_object_id = ?";
     private static final String COUNT_ASSIGNMENTS_WITH_PASSIVE_ID_SQL = "SELECT COUNT(*) FROM note_tag_assignment WHERE passive_id IS NOT NULL AND note_tag_id = ?";
 
@@ -122,7 +122,7 @@ class NoteTagControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(NOTE_TAG_ACTIVITY_SQL, noteTagId, "NOTE_TAG_INITIALIZED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("notebook_id", PUBLIC_NOTEBOOK_ID)
                 .containsEntry("note_id", null)
                 .containsEntry("performed_by", MEMBER_ACCOUNT_ID)

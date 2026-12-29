@@ -2,7 +2,7 @@ import type {TaskCustomFieldType} from "@/model/be/jinear-core";
 
 export const TASK_CUSTOM_FIELD_TYPES: TaskCustomFieldType[] = ["TEXT", "NUMBER", "SELECT", "MEMBER", "DATE", "CHECKBOX"];
 
-export const MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_TEAM_SCOPE = 50;
+export const MAX_TASK_CUSTOM_FIELD_COUNT_OF_WORKSPACE_OR_PROJECT_SCOPE = 50;
 
 export const MAX_DECIMAL_PLACES_OF_NUMBER_FIELD = 6;
 

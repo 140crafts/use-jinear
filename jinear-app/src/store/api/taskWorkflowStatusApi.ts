@@ -8,14 +8,14 @@ export const taskWorkflowStatusApi = api.injectEndpoints({
                 url: `v1/task/workflow-status/${body.taskId}/${body.workflowStatusId}`,
                 method: "PUT",
             }),
-            invalidatesTags: (_result, _err, req) => [
+            invalidatesTags: (_result, _err, _req) => [
                 "v1/task/from-workspace/{workspaceName}/{taskTag}",
                 "v1/task/list/filter",
                 "v1/workspace/search",
                 "v1/calendar/event/filter",
                 "v1/task-board/entry/from-task-board/{taskBoardId}/filter",
                 "v1/workspace/activity/filter",
-                "v1/task-analytics/{workspaceId}/team/{teamId}",
+                "v1/task-analytics/{workspaceId}/project/{projectId}",
             ],
         }),
         //

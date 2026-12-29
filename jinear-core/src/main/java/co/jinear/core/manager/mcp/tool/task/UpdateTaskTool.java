@@ -42,7 +42,9 @@ public class UpdateTaskTool implements McpTool {
                 .description("Changes a task's title, body, dates, assignee, topic, collaborators or custom field values. "
                              + "Supply only the fields to change; anything omitted is left alone. "
                              + "Dates are the one exception: Jinear stores start and due as a pair, so supply "
-                             + "both together. Use set_task_status to move a task between workflow statuses.")
+                             + "both together. Use set_task_status to move a task between workflow statuses. "
+                             + "To change the assignee, the topic or the dates of two or more tasks, batch_set_task_assignee, "
+                             + "batch_set_task_topic and batch_set_task_dates need only one call each.")
                 .input(McpSchemaGenerator.forInput(McpUpdateTaskInput.class))
                 .output(McpSchemaGenerator.acknowledgement("taskId", "The task that was updated."))
                 .write()

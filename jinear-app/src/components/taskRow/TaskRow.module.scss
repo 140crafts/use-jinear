@@ -13,6 +13,14 @@
   background-color: var(--c-primary-shade-0-op05);
 }
 
+.container:hover .selectionCheckbox {
+  opacity: 1;
+}
+
+.selectedRow {
+  background-color: var(--c-primary-shade-1-op05);
+}
+
 .container button {
   position: relative;
   z-index: 1;
@@ -22,7 +30,7 @@
   container: task-row / inline-size;
 }
 
-.archivedButton {
+.closedButton {
   opacity: 0.35 !important;
 }
 
@@ -41,6 +49,7 @@
   gap: 0.5rem !important;
   width: 100% !important;
   min-width: 0 !important;
+  z-index: 0 !important;
 }
 
 .button:hover {
@@ -88,7 +97,7 @@
   -webkit-line-clamp: 1;
 }
 
-.archivedTitle {
+.closedTitle {
   text-decoration: line-through;
 }
 

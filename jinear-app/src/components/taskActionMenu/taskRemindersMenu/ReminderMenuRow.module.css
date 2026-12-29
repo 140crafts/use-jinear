@@ -1,0 +1,25 @@
+.container {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+    padding-left: 0.6rem;
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+}
+
+.typeAndRepeat {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.date {
+    flex-shrink: 0;
+    color: var(--c-secondary-shade-0);
+}

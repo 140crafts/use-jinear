@@ -25,7 +25,7 @@ public class WorkspaceActivityFilterRequest extends BaseRequest {
     @NotBlank
     private String workspaceId;
     @Nullable
-    private List<String> teamIdList;
+    private List<String> projectIdList;
     @Nullable
     private List<String> taskIds;
 }

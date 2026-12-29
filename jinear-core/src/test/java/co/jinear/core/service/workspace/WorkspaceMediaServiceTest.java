@@ -36,13 +36,13 @@ class WorkspaceMediaServiceTest extends BaseTest {
     void should_store_logo_as_public_profile_picture_owned_by_workspace() {
         MockMultipartFile logo = new MockMultipartFile("logo", "logo.png", "image/png", new byte[]{1, 2});
         AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
-        when(mediaOperationService.changeProfilePicture(any(InitializeMediaVo.class))).thenReturn(accessibleMediaDto);
+        when(mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(any(InitializeMediaVo.class))).thenReturn(accessibleMediaDto);
 
         AccessibleMediaDto result = workspaceMediaService.changeProfilePicture(logo, WORKSPACE_ID);
 
         assertThat(result).isSameAs(accessibleMediaDto);
         ArgumentCaptor<InitializeMediaVo> voCaptor = ArgumentCaptor.forClass(InitializeMediaVo.class);
-        verify(mediaOperationService).changeProfilePicture(voCaptor.capture());
+        verify(mediaOperationService).initializeMediaAndDeletePreviousOfSameFileType(voCaptor.capture());
         InitializeMediaVo initializeMediaVo = voCaptor.getValue();
         assertThat(initializeMediaVo.getOwnerId()).isEqualTo(WORKSPACE_ID);
         assertThat(initializeMediaVo.getRelatedObjectId()).isEqualTo(WORKSPACE_ID);

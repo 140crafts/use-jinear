@@ -34,6 +34,7 @@ const NotebookList: React.FC<NotebookListProps> = ({workspace}) => {
             <MenuGroupTitle
                 label={t("sideMenuYourNotebooksTitle")}
                 hasAddButton={true}
+                addButtonLabel={t("notebookInitializeModalTitle")}
                 onAddButtonClick={openNewNotebookModal}
             />
             {isLoading && <InfiniteLineLoading className={styles.lineLoading}/>}

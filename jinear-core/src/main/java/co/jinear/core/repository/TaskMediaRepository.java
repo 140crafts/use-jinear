@@ -38,16 +38,16 @@ public interface TaskMediaRepository extends JpaRepository<Media, String> {
             where
              media.relatedObjectId = task.taskId and
              task.workspaceId = :workspaceId and
-             task.teamId = :teamId and
+             task.projectId = :projectId and
              task.passiveId is null and
              media.passiveId is null and
              media.uploadStatus = :uploadStatus
              order by media.createdDate
             """)
-    Page<TaskMediaVo> retrieveAllFromWorkspaceAndTeam(@Param("workspaceId") String workspaceId,
-                                                      @Param("teamId") String teamId,
-                                                      @Param("uploadStatus") MediaFileUploadStatusType uploadStatus,
-                                                      Pageable pageable);
+    Page<TaskMediaVo> retrieveAllFromWorkspaceAndProject(@Param("workspaceId") String workspaceId,
+                                                         @Param("projectId") String projectId,
+                                                         @Param("uploadStatus") MediaFileUploadStatusType uploadStatus,
+                                                         Pageable pageable);
 
     @Query("""
             select new co.jinear.core.model.vo.task.TaskMediaVo(task,media)
@@ -55,16 +55,16 @@ public interface TaskMediaRepository extends JpaRepository<Media, String> {
             where
              media.relatedObjectId = task.taskId and
              task.workspaceId = :workspaceId and
-             task.teamId = :teamId and
+             task.projectId = :projectId and
              task.passiveId is null and
              media.passiveId is null and
              media.uploadStatus = :uploadStatus and
              (task.ownerId = :requestingAccountId or task.assignedTo = :requestingAccountId)
              order by media.createdDate
             """)
-    Page<TaskMediaVo> retrieveAllFromWorkspaceAndTeamAndOwnerOrAssignee(@Param("workspaceId") String workspaceId,
-                                                                        @Param("teamId") String teamId,
-                                                                        @Param("requestingAccountId") String requestingAccountId,
-                                                                        @Param("uploadStatus") MediaFileUploadStatusType uploadStatus,
-                                                                        Pageable pageable);
+    Page<TaskMediaVo> retrieveAllFromWorkspaceAndProjectAndOwnerOrAssignee(@Param("workspaceId") String workspaceId,
+                                                                           @Param("projectId") String projectId,
+                                                                           @Param("requestingAccountId") String requestingAccountId,
+                                                                           @Param("uploadStatus") MediaFileUploadStatusType uploadStatus,
+                                                                           Pageable pageable);
 }

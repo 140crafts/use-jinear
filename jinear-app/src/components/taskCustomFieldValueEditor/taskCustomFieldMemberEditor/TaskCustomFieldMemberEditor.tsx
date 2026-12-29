@@ -6,7 +6,7 @@ import styles from "./TaskCustomFieldMemberEditor.module.css";
 import {type MemberShownInField, useTaskCustomFieldMemberPicker} from "./useTaskCustomFieldMemberPicker";
 
 interface TaskCustomFieldMemberEditorProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     pickedMembers: MemberShownInField[];
     disabled: boolean;
@@ -14,14 +14,14 @@ interface TaskCustomFieldMemberEditorProps {
 }
 
 const TaskCustomFieldMemberEditor: React.FC<TaskCustomFieldMemberEditorProps> = ({
-                                                                                     teamIdOfTask,
+                                                                                     projectIdOfTask,
                                                                                      taskCustomField,
                                                                                      pickedMembers,
                                                                                      disabled,
                                                                                      onPickedMembersChange
                                                                                  }) => {
-    const {popMemberPicker, teamMembersAreLoaded} = useTaskCustomFieldMemberPicker({
-        teamIdOfTask,
+    const {popMemberPicker, projectMembersAreLoaded} = useTaskCustomFieldMemberPicker({
+        projectIdOfTask,
         taskCustomField,
         pickedMembers,
         onPickedMembersChange
@@ -30,7 +30,7 @@ const TaskCustomFieldMemberEditor: React.FC<TaskCustomFieldMemberEditorProps> = 
     return (
         <TaskCustomFieldValueButton
             shownValueIsEmpty={pickedMembers.length == 0}
-            disabled={disabled || !teamMembersAreLoaded}
+            disabled={disabled || !projectMembersAreLoaded}
             onClick={popMemberPicker}
         >
             <span className={styles.memberList}>

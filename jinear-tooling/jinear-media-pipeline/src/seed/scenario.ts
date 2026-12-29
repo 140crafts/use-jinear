@@ -1,6 +1,7 @@
 import type {
+    AppIconEnumType,
     LocaleType,
-    TeamMemberRoleType,
+    ProjectMemberRoleType,
     WorkspaceAccountRoleType
 } from "@jinear-core/types";
 
@@ -19,16 +20,19 @@ export interface ScenarioPerson {
     workspaceRole: WorkspaceAccountRoleType;
 }
 
-export interface ScenarioTeamMember {
+export interface ScenarioProjectMember {
     role: PersonRole;
-    teamRole: TeamMemberRoleType;
+    projectRole: ProjectMemberRoleType;
 }
 
-export interface ScenarioTeam {
+export interface ScenarioProject {
     name: string;
     username: string;
     tag: string;
-    members: ScenarioTeamMember[];
+    icon: AppIconEnumType;
+    iconColor: string;
+    coverFileKey?: string;
+    members: ScenarioProjectMember[];
 }
 
 export interface Scenario {
@@ -36,7 +40,7 @@ export interface Scenario {
     defaultCompanyName: string;
     workspaceDescription: string;
     people: ScenarioPerson[];
-    teams: ScenarioTeam[];
+    projects: ScenarioProject[];
 }
 
 export const scenario: Scenario = {
@@ -53,28 +57,66 @@ export const scenario: Scenario = {
         {role: "marketingLead", workspaceRole: "MEMBER"},
         {role: "writer", workspaceRole: "MEMBER"}
     ],
-    teams: [
+    projects: [
         {
             name: "Product",
             username: "product",
             tag: "prd",
+            icon: "SMARTPHONE",
+            iconColor: "3b82f6",
             members: [
-                {role: "productLead", teamRole: "ADMIN"},
-                {role: "designer", teamRole: "MEMBER"},
-                {role: "iosEngineer", teamRole: "MEMBER"},
-                {role: "androidEngineer", teamRole: "MEMBER"},
-                {role: "backendEngineer", teamRole: "MEMBER"}
+                {role: "productLead", projectRole: "ADMIN"},
+                {role: "designer", projectRole: "MEMBER"},
+                {role: "iosEngineer", projectRole: "MEMBER"},
+                {role: "androidEngineer", projectRole: "MEMBER"},
+                {role: "backendEngineer", projectRole: "MEMBER"}
             ]
         },
         {
             name: "Marketing",
             username: "marketing",
             tag: "mkt",
+            icon: "MEGAPHONE",
+            iconColor: "f97316",
+            coverFileKey: "marketingCover",
             members: [
-                {role: "marketingLead", teamRole: "ADMIN"},
-                {role: "writer", teamRole: "MEMBER"},
-                {role: "productLead", teamRole: "MEMBER"},
-                {role: "designer", teamRole: "MEMBER"}
+                {role: "marketingLead", projectRole: "ADMIN"},
+                {role: "writer", projectRole: "MEMBER"},
+                {role: "productLead", projectRole: "MEMBER"},
+                {role: "designer", projectRole: "MEMBER"}
+            ]
+        },
+        {
+            name: "Design System",
+            username: "design-system",
+            tag: "dsg",
+            icon: "PALETTE",
+            iconColor: "a855f7",
+            members: [
+                {role: "designer", projectRole: "ADMIN"},
+                {role: "productLead", projectRole: "MEMBER"}
+            ]
+        },
+        {
+            name: "Infrastructure",
+            username: "infrastructure",
+            tag: "inf",
+            icon: "SERVER",
+            iconColor: "16a34a",
+            members: [
+                {role: "backendEngineer", projectRole: "ADMIN"},
+                {role: "productLead", projectRole: "MEMBER"}
+            ]
+        },
+        {
+            name: "Support",
+            username: "support",
+            tag: "sup",
+            icon: "LIFE_BUOY",
+            iconColor: "ef4444",
+            members: [
+                {role: "writer", projectRole: "ADMIN"},
+                {role: "productLead", projectRole: "MEMBER"}
             ]
         }
     ]

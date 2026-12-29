@@ -34,7 +34,7 @@ class NotebookMemberControllerIT extends BaseIT {
     private static final String NOT_FOUND_ERROR_CODE = "001";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String NOTEBOOK_MEMBER_ACTIVITY_SQL = "SELECT workspace_id, team_id, performed_by, performed_by_session_id, related_object_id FROM workspace_activity WHERE notebook_id = ? AND activity_type = ?";
+    private static final String NOTEBOOK_MEMBER_ACTIVITY_SQL = "SELECT workspace_id, project_id, performed_by, performed_by_session_id, related_object_id FROM workspace_activity WHERE notebook_id = ? AND activity_type = ?";
     private static final String NOTEBOOK_ACTIVITY_TYPES_SQL = "SELECT activity_type FROM workspace_activity WHERE notebook_id = ?";
     private static final ParameterizedTypeReference<PageDtoResponse<NotebookMemberDto>> NOTEBOOK_MEMBER_PAGE = new ParameterizedTypeReference<>() {
     };
@@ -115,7 +115,7 @@ class NotebookMemberControllerIT extends BaseIT {
         Map<String, Object> activity = jdbcTemplate.queryForMap(NOTEBOOK_MEMBER_ACTIVITY_SQL, SHARED_EMPTY_NOTEBOOK_ID, "NOTEBOOK_MEMBER_ADDED");
         assertThat(activity)
                 .containsEntry("workspace_id", WORKSPACE_ID)
-                .containsEntry("team_id", null)
+                .containsEntry("project_id", null)
                 .containsEntry("performed_by", OWNER_ACCOUNT_ID)
                 .containsEntry("performed_by_session_id", "session-of-" + OWNER_ACCOUNT_ID)
                 .containsEntry("related_object_id", MEMBER_ACCOUNT_ID);

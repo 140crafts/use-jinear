@@ -3,6 +3,7 @@ package co.jinear.core.model.request.telemetry;
 import co.jinear.core.model.enumtype.management.InstanceFlagType;
 import co.jinear.core.model.enumtype.media.MediaFileProviderType;
 import co.jinear.core.model.enumtype.telemetry.SizeBucket;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -46,7 +47,9 @@ public class InstanceUsageReportRequest {
     private SizeBucket workspaces;
 
     @NotNull
-    private SizeBucket teams;
+    // Older instances send "teams". A refused report also stops their update notice.
+    @JsonAlias("teams")
+    private SizeBucket projects;
 
     @NotNull
     private SizeBucket tasksCreatedLast30Days;

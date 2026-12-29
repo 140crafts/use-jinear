@@ -27,7 +27,7 @@ class TaskCustomFieldDtoConverterTest extends BaseTest {
         TaskCustomField field = new TaskCustomField();
         field.setTaskCustomFieldId("field-1");
         field.setWorkspaceId("workspace-1");
-        field.setTeamId("team-1");
+        field.setProjectId("project-1");
         field.setName("Points");
         field.setDescription("Story points");
         field.setFieldType(TaskCustomFieldType.NUMBER);
@@ -44,7 +44,7 @@ class TaskCustomFieldDtoConverterTest extends BaseTest {
 
         assertThat(dto.getTaskCustomFieldId()).isEqualTo("field-1");
         assertThat(dto.getWorkspaceId()).isEqualTo("workspace-1");
-        assertThat(dto.getTeamId()).isEqualTo("team-1");
+        assertThat(dto.getProjectId()).isEqualTo("project-1");
         assertThat(dto.getName()).isEqualTo("Points");
         assertThat(dto.getDescription()).isEqualTo("Story points");
         assertThat(dto.getFieldType()).isEqualTo(TaskCustomFieldType.NUMBER);

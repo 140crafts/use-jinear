@@ -23,7 +23,7 @@ public class InstanceUsageReportVo {
     private Boolean managementEnabled;
     private SizeBucket accounts;
     private SizeBucket workspaces;
-    private SizeBucket teams;
+    private SizeBucket projects;
     private SizeBucket tasksCreatedLast30Days;
     private String javaVersion;
     private String postgresVersion;

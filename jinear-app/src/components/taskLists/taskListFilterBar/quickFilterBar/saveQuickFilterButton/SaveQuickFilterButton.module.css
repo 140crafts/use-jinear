@@ -1,0 +1,4 @@
+.button,
+.button:hover {
+    color: var(--c-link-color);
+}

@@ -28,10 +28,10 @@ public class GetContextTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("get_context")
                 .title("Get the account's working context")
-                .description("Returns the signed in account, its default workspace and team, every workspace it belongs to "
-                             + "with teams, workflow statuses and topics, and the scopes this connection was granted. "
+                .description("Returns the signed in account, its default workspace and project, every workspace it belongs to "
+                             + "with projects, workflow statuses and topics, and the scopes this connection was granted. "
                              + "Call this first, before any other Jinear tool. Use the ids from here directly instead of "
-                             + "calling list_workspaces, list_teams, list_workflow_statuses or list_topics.")
+                             + "calling list_workspaces, list_projects, list_workflow_statuses or list_topics.")
                 .input(McpSchemaGenerator.forInput(McpGetContextInput.class))
                 .output(McpSchemaGenerator.forType(McpContextView.class))
                 .readOnly()

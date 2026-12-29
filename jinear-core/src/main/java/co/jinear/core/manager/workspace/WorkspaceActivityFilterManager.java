@@ -4,16 +4,16 @@ import co.jinear.core.converter.workspace.WorkspaceActivityFilterRequestConverte
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.PageDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceActivityDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.request.workspace.WorkspaceActivityFilterRequest;
 import co.jinear.core.model.response.workspace.WorkspaceActivityListResponse;
 import co.jinear.core.model.vo.workspace.WorkspaceActivityFilterVo;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.workspace.activity.WorkspaceActivityFilterService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static co.jinear.core.model.enumtype.team.TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS;
+import static co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS;
 
 @Slf4j
 @Service
@@ -37,37 +37,37 @@ public class WorkspaceActivityFilterManager {
 
     private final SessionInfoService sessionInfoService;
     private final WorkspaceValidator workspaceValidator;
-    private final TeamMemberRetrieveService teamMemberRetrieveService;
+    private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final WorkspaceActivityFilterRequestConverter workspaceActivityFilterRequestConverter;
     private final WorkspaceActivityFilterService workspaceActivityFilterService;
-    private final TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     public WorkspaceActivityListResponse filterActivities(WorkspaceActivityFilterRequest workspaceActivityFilterRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
         validateWorkspaceAccess(currentAccount, workspaceActivityFilterRequest.getWorkspaceId());
 
-        validateTeamIdListHasNoBlankElement(workspaceActivityFilterRequest);
-        List<TeamMemberDto> memberships = retrieveMemberships(workspaceActivityFilterRequest, currentAccount);
-        validateAccountMembershipsInRequestedTeams(workspaceActivityFilterRequest, memberships);
-        validateTeamTaskVisibilityAndMemberRoleForAll(memberships);
+        validateProjectIdListHasNoBlankElement(workspaceActivityFilterRequest);
+        List<ProjectMemberDto> memberships = retrieveMemberships(workspaceActivityFilterRequest, currentAccount);
+        validateAccountMembershipsInRequestedProjects(workspaceActivityFilterRequest, memberships);
+        validateProjectTaskVisibilityAndMemberRoleForAll(memberships);
         WorkspaceActivityFilterVo workspaceActivityFilterVo = workspaceActivityFilterRequestConverter.convert(workspaceActivityFilterRequest, memberships);
         Page<WorkspaceActivityDto> workspaceActivityDtoPage = workspaceActivityFilterService.filterActivities(workspaceActivityFilterVo);
         Page<WorkspaceActivityDto> workspaceActivityDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccountInActivities(currentAccount, memberships, workspaceActivityDtoPage);
         return mapResponse(workspaceActivityDtoPageWithHiddenRelationsMasked);
     }
 
-    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInActivities(String accountId, List<TeamMemberDto> teamMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
-        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, teamMembershipsOfAccount, workspaceActivityDtoPage.getContent());
+    private Page<WorkspaceActivityDto> maskRelationsHiddenFromAccountInActivities(String accountId, List<ProjectMemberDto> projectMembershipsOfAccount, Page<WorkspaceActivityDto> workspaceActivityDtoPage) {
+        List<WorkspaceActivityDto> activitiesWithHiddenRelationsMasked = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachActivity(accountId, projectMembershipsOfAccount, workspaceActivityDtoPage.getContent());
         return new PageImpl<>(activitiesWithHiddenRelationsMasked, workspaceActivityDtoPage.getPageable(), workspaceActivityDtoPage.getTotalElements());
     }
 
-    private List<TeamMemberDto> retrieveMemberships(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, String currentAccount) {
+    private List<ProjectMemberDto> retrieveMemberships(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, String currentAccount) {
         String workspaceId = workspaceActivityFilterRequest.getWorkspaceId();
         return Optional.of(workspaceActivityFilterRequest)
-                .map(WorkspaceActivityFilterRequest::getTeamIdList)
-                .filter(teamIds -> !teamIds.isEmpty())
-                .map(teamIds -> teamMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, teamIds))
-                .orElseGet(() -> teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(currentAccount, workspaceId));
+                .map(WorkspaceActivityFilterRequest::getProjectIdList)
+                .filter(projectIds -> !projectIds.isEmpty())
+                .map(projectIds -> projectMemberRetrieveService.retrieveMemberships(workspaceId, currentAccount, projectIds))
+                .orElseGet(() -> projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(currentAccount, workspaceId));
 
     }
 
@@ -75,32 +75,32 @@ public class WorkspaceActivityFilterManager {
         workspaceValidator.validateHasAccess(accountId, workspaceId);
     }
 
-    private void validateTeamTaskVisibilityAndMemberRoleForAll(List<TeamMemberDto> memberships) {
-        memberships.forEach(this::validateTeamTaskVisibilityAndMemberRole);
+    private void validateProjectTaskVisibilityAndMemberRoleForAll(List<ProjectMemberDto> memberships) {
+        memberships.forEach(this::validateProjectTaskVisibilityAndMemberRole);
     }
 
-    private void validateAccountMembershipsInRequestedTeams(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, List<TeamMemberDto> memberships) {
-        List<String> teamIdList = workspaceActivityFilterRequest.getTeamIdList();
-        if (Objects.nonNull(teamIdList) && memberships.size() != teamIdList.size()) {
+    private void validateAccountMembershipsInRequestedProjects(WorkspaceActivityFilterRequest workspaceActivityFilterRequest, List<ProjectMemberDto> memberships) {
+        List<String> projectIdList = workspaceActivityFilterRequest.getProjectIdList();
+        if (Objects.nonNull(projectIdList) && memberships.size() != projectIdList.size()) {
             throw new NoAccessException();
         }
     }
 
-    private void validateTeamTaskVisibilityAndMemberRole(TeamMemberDto teamMemberDto) {
-        TeamDto teamDto = teamMemberDto.getTeam();
-        TeamMemberRoleType role = teamMemberDto.getRole();
+    private void validateProjectTaskVisibilityAndMemberRole(ProjectMemberDto projectMemberDto) {
+        ProjectDto projectDto = projectMemberDto.getProject();
+        ProjectMemberRoleType role = projectMemberDto.getRole();
 
-        if (OWNER_ASSIGNEE_AND_ADMINS.equals(teamDto.getTaskVisibility()) && !List.of(TeamMemberRoleType.ADMIN, TeamMemberRoleType.MEMBER).contains(role)) {
+        if (OWNER_ASSIGNEE_AND_ADMINS.equals(projectDto.getTaskVisibility()) && !List.of(ProjectMemberRoleType.ADMIN, ProjectMemberRoleType.MEMBER).contains(role)) {
             throw new NoAccessException();
         }
     }
 
-    private void validateTeamIdListHasNoBlankElement(WorkspaceActivityFilterRequest workspaceActivityFilterRequest) {
+    private void validateProjectIdListHasNoBlankElement(WorkspaceActivityFilterRequest workspaceActivityFilterRequest) {
         Optional.of(workspaceActivityFilterRequest)
-                .map(WorkspaceActivityFilterRequest::getTeamIdList)
+                .map(WorkspaceActivityFilterRequest::getProjectIdList)
                 .map(Collection::stream)
-                .filter(teamIdStream -> teamIdStream.anyMatch(StringUtils::isBlank))
-                .ifPresent(teamIdStream -> {
+                .filter(projectIdStream -> projectIdStream.anyMatch(StringUtils::isBlank))
+                .ifPresent(projectIdStream -> {
                     throw new NotValidException();
                 });
     }

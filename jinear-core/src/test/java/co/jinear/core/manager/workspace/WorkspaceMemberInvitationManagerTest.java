@@ -310,7 +310,7 @@ class WorkspaceMemberInvitationManagerTest extends BaseTest {
         WorkspaceMemberInviteRequest request = new WorkspaceMemberInviteRequest();
         request.setWorkspaceId(WORKSPACE_ID);
         request.setEmail(EMAIL);
-        request.setInitialTeamId("team-1");
+        request.setInitialProjectId("project-1");
         request.setForRole(forRole);
         return request;
     }

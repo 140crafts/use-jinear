@@ -1,7 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
-import type {TeamDto, WorkspaceDto} from "@/model/be/jinear-core";
-import {popTeamPickerModal} from "@/store/slice/modalSlice";
-import {useAppDispatch} from "@/store";
+import ProjectPickerButton from "@/components/projectPickerMenu/ProjectPickerButton";
+import type {ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {IoClose} from "react-icons/io5";
@@ -9,17 +8,12 @@ import styles from "./InboxScreenHeader.module.css";
 
 interface InboxScreenHeaderProps {
     workspace?: WorkspaceDto | null;
-    filterBy?: TeamDto;
-    setFilterBy?: React.Dispatch<React.SetStateAction<TeamDto | undefined>>;
+    filterBy?: ProjectDto;
+    setFilterBy?: React.Dispatch<React.SetStateAction<ProjectDto | undefined>>;
 }
 
 const InboxScreenHeader: React.FC<InboxScreenHeaderProps> = ({workspace, filterBy, setFilterBy}) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
-
-    const popFilterTeamModal = () => {
-        dispatch(popTeamPickerModal({workspaceId: workspace?.workspaceId, visible: true, onPick: setFilterBy}));
-    };
 
     const clearFilter = () => {
         setFilterBy?.(undefined);
@@ -33,26 +27,32 @@ const InboxScreenHeader: React.FC<InboxScreenHeaderProps> = ({workspace, filterB
                     className={styles.subTitle}
                     dangerouslySetInnerHTML={{
                         __html: filterBy
-                            ? t("inboxHeaderFilteredTeamSubtitle").replace("${teamName}", filterBy.name)
-                            : t("inboxHeaderAllTeamsSubtitle"),
+                            ? t("inboxHeaderFilteredProjectSubtitle").replace("${projectName}", filterBy.name)
+                            : t("inboxHeaderAllProjectsSubtitle"),
                     }}
                 />
-                <Button
-                    onClick={filterBy ? clearFilter : popFilterTeamModal}
-                    variant={ButtonVariants.filled}
-                    heightVariant={ButtonHeight.short}
-                    className={filterBy ? styles.filterButtonWithActiveFilter : undefined}
-                >
-                    {filterBy ? (
-                        <>
-                            <IoClose/>
-                            <div className="spacer-w-1"/>
-                            {t("inboxScreenClearFilterButton")}
-                        </>
-                    ) : (
-                        t("inboxScreenFilterButton")
-                    )}
-                </Button>
+                {filterBy ? (
+                    <Button
+                        onClick={clearFilter}
+                        variant={ButtonVariants.filled}
+                        heightVariant={ButtonHeight.short}
+                        className={styles.filterButtonWithActiveFilter}
+                    >
+                        <IoClose/>
+                        <div className="spacer-w-1"/>
+                        {t("inboxScreenClearFilterButton")}
+                    </Button>
+                ) : (
+                    <ProjectPickerButton
+                        workspaceId={workspace?.workspaceId ?? ""}
+                        align="right"
+                        disabled={!workspace}
+                        heightVariant={ButtonHeight.short}
+                        onPick={(pickedProject) => setFilterBy?.(pickedProject)}
+                    >
+                        {t("inboxScreenFilterButton")}
+                    </ProjectPickerButton>
+                )}
             </div>
         </div>
     );

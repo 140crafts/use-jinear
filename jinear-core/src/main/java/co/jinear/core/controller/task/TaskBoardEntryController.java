@@ -47,7 +47,7 @@ public class TaskBoardEntryController {
     @PostMapping("/from-task-board/{taskBoardId}/filter")
     @ResponseStatus(HttpStatus.OK)
     public TaskBoardEntryPaginatedResponse filterFromTaskBoard(@PathVariable String taskBoardId,
-                                                               @RequestBody TaskBoardEntryFilterRequest taskBoardEntryFilterRequest,
+                                                               @Valid @RequestBody TaskBoardEntryFilterRequest taskBoardEntryFilterRequest,
                                                                @RequestParam(required = false, defaultValue = "0") Integer page) {
         return taskBoardEntryManager.filterFromTaskBoard(taskBoardId, taskBoardEntryFilterRequest, page);
     }

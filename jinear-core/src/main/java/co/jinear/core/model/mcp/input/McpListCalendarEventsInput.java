@@ -24,8 +24,8 @@ public class McpListCalendarEventsInput extends McpWorkspaceScopedInput {
     @McpField(value = "End of the window.", hint = "For example 2026-08-29 or 2026-08-29T14:00:00Z.")
     private ZonedDateTime to;
 
-    @McpField("Restrict to the calendars of these teams.")
-    private List<String> teamIds;
+    @McpField("Restrict to the calendars of these projects.")
+    private List<String> projectIds;
 
     @McpField("Restrict to these calendars.")
     private List<String> calendarIds;

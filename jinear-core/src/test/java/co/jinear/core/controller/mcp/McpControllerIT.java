@@ -48,12 +48,14 @@ class McpControllerIT extends BaseIT {
     private static final String OUTSIDER_CONNECTION_ID = "it-oauth-connection-outsider";
     private static final String OWNER_CONNECTION_SESSION_INFO_ID = "it-oauth-session-owner";
     private static final String TOPIC_ACTIVITY_SQL = "select performed_by, performed_by_session_id, new_state from workspace_activity where related_object_id = ? and activity_type = ?";
-    private static final String MENTIONED_ACCOUNT_ID = "01mentionedteammember00000";
+    private static final String MENTIONED_ACCOUNT_ID = "01mentionedprojectmember00";
     private static final String NOTIFICATION_TITLES_SQL = "select title from notification_event where account_id = ?";
+    private static final String BATCH_CHANGED_TASKS_SQL = "select workflow_status_id, topic_id, assigned_to, assigned_date, extract(day from due_date) as due_day "
+            + "from task where task_id in ('it-task-first', 'it-task-subtask') order by task_id";
     private static final String REVOKED_CONNECTION_ID = "it-oauth-connection-revoked";
     private static final String CLIENT_ID = "https://assistant.jinear.test/client.json";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String RESOURCE_METADATA = "https://api.jinear.test/.well-known/oauth-protected-resource/mcp";
     private static final String EVERY_SCOPE = Arrays.stream(OauthScope.values())
             .map(OauthScope::getValue)
@@ -125,7 +127,7 @@ class McpControllerIT extends BaseIT {
     @Test
     void should_call_a_read_tool_against_the_seeded_workspace() {
         String token = ownerToken(OWNER_SCOPES);
-        String body = toolCall("list_workflow_statuses", "{\"teamId\":\"" + TEAM_ID + "\"}");
+        String body = toolCall("list_workflow_statuses", "{\"projectId\":\"" + PROJECT_ID + "\"}");
 
         EntityExchangeResult<JsonNode> result = postWithToken(token, body);
 
@@ -158,8 +160,8 @@ class McpControllerIT extends BaseIT {
     void should_create_topic_with_a_write_tool_and_read_it_back() {
         String token = ownerToken(OWNER_SCOPES);
         String createBody = toolCall("create_topic",
-                "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"teamId\":\"" + TEAM_ID + "\",\"name\":\"Frontend\",\"tag\":\"FE\",\"color\":\"1C7ED6\"}");
-        String listBody = toolCall("list_topics", "{\"teamId\":\"" + TEAM_ID + "\"}");
+                "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"projectId\":\"" + PROJECT_ID + "\",\"name\":\"Frontend\",\"tag\":\"FE\",\"color\":\"1C7ED6\"}");
+        String listBody = toolCall("list_topics", "{\"projectId\":\"" + PROJECT_ID + "\"}");
 
         EntityExchangeResult<JsonNode> created = postWithToken(token, createBody);
         EntityExchangeResult<JsonNode> listed = postWithToken(token, listBody);
@@ -188,7 +190,7 @@ class McpControllerIT extends BaseIT {
     void should_write_mentions_in_the_documented_form_read_them_back_and_notify() {
         String token = ownerToken(OWNER_SCOPES);
         String mention = McpMentionDescriptions.MENTION_HTML.replace("ACCOUNT_ID", MENTIONED_ACCOUNT_ID);
-        String createTaskArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "teamId", TEAM_ID,
+        String createTaskArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "projectId", PROJECT_ID,
                 "title", "Review the release", "description", "<p>For " + mention + "</p>"));
 
         JsonNode created = postWithToken(token, toolCall("create_task", createTaskArguments)).getResponseBody();
@@ -228,6 +230,71 @@ class McpControllerIT extends BaseIT {
     }
 
     @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/task_revert.sql")
+    void should_change_many_tasks_with_each_batch_tool() {
+        String token = ownerToken(OWNER_SCOPES);
+        List<String> taskIds = List.of("it-task-first", "it-task-subtask");
+        String statusArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "taskIds", taskIds, "workflowStatusId", "it-status-started"));
+        String topicArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "taskIds", taskIds, "topicId", ""));
+        String assigneeArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "taskIds", taskIds, "assignedTo", OWNER_ACCOUNT_ID));
+        String datesArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "tasks", List.of(
+                Map.of("taskId", "it-task-first", "startDate", "2026-12-08T09:00:00Z", "dueDate", "2026-12-10T17:00:00Z"),
+                Map.of("taskId", "it-task-subtask", "startDate", "", "dueDate", "2026-12-11T17:00:00Z"))));
+
+        List<JsonNode> results = List.of(
+                postWithToken(token, toolCall("batch_set_task_status", statusArguments)).getResponseBody(),
+                postWithToken(token, toolCall("batch_set_task_topic", topicArguments)).getResponseBody(),
+                postWithToken(token, toolCall("batch_set_task_assignee", assigneeArguments)).getResponseBody(),
+                postWithToken(token, toolCall("batch_set_task_dates", datesArguments)).getResponseBody());
+
+        List<Map<String, Object>> tasks = jdbcTemplate.queryForList(BATCH_CHANGED_TASKS_SQL);
+        jdbcTemplate.update("delete from task_subscription where task_id in ('it-task-first', 'it-task-subtask')");
+        assertThat(results).allSatisfy(result -> {
+            assertThat(result.at("/result/isError").asBoolean()).isFalse();
+            assertThat(result.at("/result/structuredContent/taskCount").asInt()).isEqualTo(2);
+            assertThat(result.at("/result/structuredContent/ok").asBoolean()).isTrue();
+        });
+        assertThat(tasks).hasSize(2).allSatisfy(task -> assertThat(task)
+                .containsEntry("workflow_status_id", "it-status-started")
+                .containsEntry("topic_id", null)
+                .containsEntry("assigned_to", OWNER_ACCOUNT_ID));
+        assertThat(tasks).extracting(task -> ((Number) task.get("due_day")).intValue()).containsExactly(10, 11);
+        assertThat(tasks.getLast()).containsEntry("assigned_date", null);
+        List.of("batch_set_task_status", "batch_set_task_topic", "batch_set_task_assignee", "batch_set_task_dates")
+                .forEach(toolName -> awaitCallLog(toolName, McpToolCallStatus.OK, OWNER_ACCOUNT_ID));
+    }
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = "classpath:sql/task_revert.sql")
+    void should_change_no_task_and_tell_the_reason_when_one_task_of_a_batch_is_refused() {
+        String token = ownerToken(OWNER_SCOPES);
+        String taskOfOtherProjectArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID,
+                "taskIds", List.of("it-task-first", "it-task-hidden-child"), "workflowStatusId", "it-status-started"));
+        String taskOfOtherWorkspaceArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID,
+                "taskIds", List.of("it-task-first", "it-task-outsider"), "assignedTo", OWNER_ACCOUNT_ID));
+        Map<String, String> datesOfFirstTask = Map.of("taskId", "it-task-first", "startDate", "", "dueDate", "");
+        String sameTaskTwiceArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "tasks", List.of(datesOfFirstTask, datesOfFirstTask)));
+
+        JsonNode otherProject = postWithToken(token, toolCall("batch_set_task_status", taskOfOtherProjectArguments)).getResponseBody();
+        JsonNode otherWorkspace = postWithToken(token, toolCall("batch_set_task_assignee", taskOfOtherWorkspaceArguments)).getResponseBody();
+        JsonNode sameTaskTwice = postWithToken(token, toolCall("batch_set_task_dates", sameTaskTwiceArguments)).getResponseBody();
+
+        Map<String, Object> firstTask = jdbcTemplate.queryForMap("select workflow_status_id, assigned_to, due_date from task where task_id = 'it-task-first'");
+        assertThat(List.of(otherProject, otherWorkspace, sameTaskTwice)).allSatisfy(result -> assertThat(result.at("/result/isError").asBoolean()).isTrue());
+        assertThat(otherProject.at("/result/content/0/text").asString()).contains("This workflow status is not in the project of the task.");
+        assertThat(otherWorkspace.at("/result/content/0/text").asString()).contains("No such record.");
+        assertThat(sameTaskTwice.at("/result/content/0/text").asString()).contains("Each task can be in the list only once.");
+        assertThat(firstTask)
+                .containsEntry("workflow_status_id", "it-status-backlog")
+                .containsEntry("assigned_to", MEMBER_ACCOUNT_ID);
+        assertThat(firstTask.get("due_date")).isNotNull();
+    }
+
+    @Test
     void should_return_tool_error_when_a_required_argument_is_missing() {
         String token = ownerToken(OWNER_SCOPES);
         String body = toolCall("create_topic", "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"name\":\"Frontend\",\"tag\":\"FE\"}");
@@ -237,7 +304,7 @@ class McpControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
         JsonNode callResult = result.getResponseBody().at("/result");
         assertThat(callResult.path("isError").asBoolean()).isTrue();
-        assertThat(callResult.at("/content/0/text").asString()).contains("teamId");
+        assertThat(callResult.at("/content/0/text").asString()).contains("projectId");
         awaitCallLog("create_topic", McpToolCallStatus.TOOL_ERROR, OWNER_ACCOUNT_ID);
     }
 
@@ -245,7 +312,7 @@ class McpControllerIT extends BaseIT {
     void should_return_tool_error_when_token_owner_is_not_in_the_workspace() {
         String token = oauthTokenHelper.generateAccessToken(OUTSIDER_ACCOUNT_ID, OUTSIDER_CONNECTION_ID, CLIENT_ID,
                 Set.of("workspace:read", "tasks:read"), inOneHour());
-        String body = toolCall("list_workflow_statuses", "{\"teamId\":\"" + TEAM_ID + "\"}");
+        String body = toolCall("list_workflow_statuses", "{\"projectId\":\"" + PROJECT_ID + "\"}");
 
         EntityExchangeResult<JsonNode> result = postWithToken(token, body);
 

@@ -61,6 +61,11 @@
     opacity: 0.6;
 }
 
+.taskCount {
+    padding: 0.45rem 0.6rem;
+    color: var(--c-secondary-shade-1);
+}
+
 .separator {
     height: 1px;
     margin: 0.25rem 0;

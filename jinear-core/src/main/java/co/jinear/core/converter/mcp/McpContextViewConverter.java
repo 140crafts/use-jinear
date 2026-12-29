@@ -1,13 +1,13 @@
 package co.jinear.core.converter.mcp;
 
 import co.jinear.core.model.dto.account.AccountContextDto;
-import co.jinear.core.model.dto.account.AccountContextTeamDto;
+import co.jinear.core.model.dto.account.AccountContextProjectDto;
 import co.jinear.core.model.dto.account.AccountContextWorkspaceDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldOptionDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.DetailedWorkspaceMemberDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
@@ -17,7 +17,7 @@ import co.jinear.core.model.mcp.view.McpContextCustomFieldOptionView;
 import co.jinear.core.model.mcp.view.McpContextCustomFieldView;
 import co.jinear.core.model.mcp.view.McpContextDefaultsView;
 import co.jinear.core.model.mcp.view.McpContextMemberView;
-import co.jinear.core.model.mcp.view.McpContextTeamView;
+import co.jinear.core.model.mcp.view.McpContextProjectView;
 import co.jinear.core.model.mcp.view.McpContextTopicView;
 import co.jinear.core.model.mcp.view.McpContextView;
 import co.jinear.core.model.mcp.view.McpContextWorkflowStatusView;
@@ -67,7 +67,7 @@ public class McpContextViewConverter {
     private McpContextDefaultsView defaults(AccountContextDto dto) {
         McpContextDefaultsView view = new McpContextDefaultsView();
         view.setWorkspaceId(dto.getPreferredWorkspaceId());
-        view.setTeamId(dto.getPreferredTeamId());
+        view.setProjectId(dto.getPreferredProjectId());
         return view;
     }
 
@@ -94,12 +94,12 @@ public class McpContextViewConverter {
             List<McpContextMemberView> members = members(dto.getMembers());
             view.setMembers(members);
         }
-        List<McpContextTeamView> teams = new ArrayList<>();
-        for (AccountContextTeamDto teamDto : dto.getTeams()) {
-            McpContextTeamView team = team(teamDto);
-            teams.add(team);
+        List<McpContextProjectView> projects = new ArrayList<>();
+        for (AccountContextProjectDto projectDto : dto.getProjects()) {
+            McpContextProjectView project = project(projectDto);
+            projects.add(project);
         }
-        view.setTeams(teams);
+        view.setProjects(projects);
         return view;
     }
 
@@ -116,16 +116,16 @@ public class McpContextViewConverter {
         return members;
     }
 
-    private McpContextTeamView team(AccountContextTeamDto dto) {
-        TeamMemberDto membership = dto.getMembership();
-        TeamDto team = membership.getTeam();
+    private McpContextProjectView project(AccountContextProjectDto dto) {
+        ProjectMemberDto membership = dto.getMembership();
+        ProjectDto project = membership.getProject();
         List<McpContextWorkflowStatusView> statuses = workflowStatuses(dto.getWorkflowStatuses());
         List<McpContextTopicView> topics = topics(dto.getTopics());
-        List<McpContextCustomFieldView> customFields = customFields(dto.getWorkspaceAndTeamCustomFieldsCombined());
-        McpContextTeamView view = new McpContextTeamView();
-        view.setTeamId(team.getTeamId());
-        view.setName(team.getName());
-        view.setTag(team.getTag());
+        List<McpContextCustomFieldView> customFields = customFields(dto.getWorkspaceAndProjectCustomFieldsCombined());
+        McpContextProjectView view = new McpContextProjectView();
+        view.setProjectId(project.getProjectId());
+        view.setName(project.getName());
+        view.setTag(project.getTag());
         view.setRole(name(membership.getRole()));
         view.setStatuses(statuses);
         view.setTopics(topics);
@@ -133,11 +133,11 @@ public class McpContextViewConverter {
         return view;
     }
 
-    private List<McpContextWorkflowStatusView> workflowStatuses(List<TeamWorkflowStatusDto> dtos) {
+    private List<McpContextWorkflowStatusView> workflowStatuses(List<ProjectWorkflowStatusDto> dtos) {
         List<McpContextWorkflowStatusView> statuses = new ArrayList<>();
-        for (TeamWorkflowStatusDto dto : dtos) {
+        for (ProjectWorkflowStatusDto dto : dtos) {
             McpContextWorkflowStatusView view = new McpContextWorkflowStatusView();
-            view.setWorkflowStatusId(dto.getTeamWorkflowStatusId());
+            view.setWorkflowStatusId(dto.getProjectWorkflowStatusId());
             view.setName(dto.getName());
             view.setStateGroup(name(dto.getWorkflowStateGroup()));
             statuses.add(view);
@@ -175,7 +175,7 @@ public class McpContextViewConverter {
         view.setRequired(dto.getRequired());
         view.setAllowMultipleValues(dto.getAllowMultipleValues());
         view.setMaxDecimalPlaces(dto.getMaxDecimalPlaces());
-        view.setWorkspaceField(Objects.isNull(dto.getTeamId()));
+        view.setWorkspaceField(Objects.isNull(dto.getProjectId()));
         view.setActiveOptions(activeOptions);
         return view;
     }

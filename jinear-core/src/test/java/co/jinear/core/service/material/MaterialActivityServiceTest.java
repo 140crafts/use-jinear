@@ -174,7 +174,7 @@ class MaterialActivityServiceTest extends BaseTest {
         assertThat(workspaceActivityCreateVo.getPerformedBySessionId()).isEqualTo(SESSION_ID);
         assertThat(workspaceActivityCreateVo.getOldState()).isEqualTo(oldState);
         assertThat(workspaceActivityCreateVo.getNewState()).isEqualTo(newState);
-        assertThat(workspaceActivityCreateVo.getTeamId()).isNull();
+        assertThat(workspaceActivityCreateVo.getProjectId()).isNull();
         assertThat(workspaceActivityCreateVo.getTaskId()).isNull();
         assertThat(workspaceActivityCreateVo.getNotebookId()).isNull();
         assertThat(workspaceActivityCreateVo.getNoteId()).isNull();

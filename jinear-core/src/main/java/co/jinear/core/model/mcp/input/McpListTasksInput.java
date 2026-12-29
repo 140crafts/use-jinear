@@ -1,7 +1,7 @@
 package co.jinear.core.model.mcp.input;
 
 import co.jinear.core.model.enumtype.FilterSort;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.schema.McpField;
 import co.jinear.core.model.mcp.schema.McpZonedDateTimeDeserializer;
 import lombok.Getter;
@@ -15,11 +15,11 @@ import java.util.List;
 @Setter
 public class McpListTasksInput extends McpWorkspaceScopedInput {
 
-    @McpField("Restrict to these teams, from list_teams. Leave out for every active team of the account; the tasks of an archived team come only when its id is given here.")
-    private List<String> teamIds;
+    @McpField("Restrict to these projects, from list_projects. Leave out for every active project of the account; the tasks of an archived project come only when its id is given here.")
+    private List<String> projectIds;
 
-    @McpField("Leave out the tasks of these teams.")
-    private List<String> excludingTeamIds;
+    @McpField("Leave out the tasks of these projects.")
+    private List<String> excludingProjectIds;
 
     @McpField("Restrict to tasks on these boards, from list_task_boards.")
     private List<String> taskBoardIds;
@@ -40,7 +40,7 @@ public class McpListTasksInput extends McpWorkspaceScopedInput {
     private List<String> workflowStatusIds;
 
     @McpField("Restrict by state group.")
-    private List<TeamWorkflowStateGroup> stateGroups;
+    private List<ProjectWorkflowStateGroup> stateGroups;
 
     @JsonDeserialize(using = McpZonedDateTimeDeserializer.class)
     @McpField("Only tasks whose dates fall on or after this instant.")
@@ -49,6 +49,9 @@ public class McpListTasksInput extends McpWorkspaceScopedInput {
     @JsonDeserialize(using = McpZonedDateTimeDeserializer.class)
     @McpField("Only tasks whose dates fall on or before this instant.")
     private ZonedDateTime to;
+
+    @McpField("Restrict by custom fields. A task must match every entry. A field that belongs to one project needs exactly that project in projectIds; a workspace field works for all projects.")
+    private List<McpCustomFieldFilterInput> customFieldFilters;
 
     @McpField("Order of the results. IDATE_DESC (newest first) when left out. ASSIGNED_DATE sorts by the assigned date. "
               + "TASK_BOARD_ORDER is the order on the board and needs exactly one id in taskBoardIds.")

@@ -8,7 +8,8 @@ public enum WorkspaceActivityDomain {
     NOTEBOOK,
     MATERIAL,
     TOPIC,
-    TEAM_WORKFLOW_STATUS,
+    PROJECT_WORKFLOW_STATUS,
     TASK_CUSTOM_FIELD,
-    TEAM
+    TASK_QUICK_FILTER,
+    PROJECT
 }

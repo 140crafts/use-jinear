@@ -84,7 +84,7 @@ export const MCP_NOTES: McpNote[] = [
 ];
 
 export const MCP_SCOPES: McpScope[] = [
-  { scope: "workspace:read", label: "Workspaces", text: "Workspaces, teams, members, topics and workflow statuses." },
+  { scope: "workspace:read", label: "Workspaces", text: "Workspaces, projects, members, topics and workflow statuses." },
   { scope: "tasks:read", label: "Read tasks", text: "Tasks, boards and comments." },
   { scope: "tasks:write", label: "Write tasks", text: "Creating and updating tasks, boards, comments, checklists, reminders and topics, and removing checklists and reminders." },
   { scope: "calendar:read", label: "Read calendar", text: "Calendar events, including any synced from Google Calendar." },

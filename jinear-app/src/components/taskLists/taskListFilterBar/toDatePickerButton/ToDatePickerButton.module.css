@@ -27,7 +27,7 @@
   border-left-color: var(--c-primary-shade-1);
   padding: 0.25rem 0.75rem;
   font-weight: 600;
-  background-color: var(--c-primary-shade-1) !important;
+  background-color: var(--c-primary-shade-0) !important;
 }
 
 .minuteSelectClassName {
@@ -37,7 +37,7 @@
   border-right-color: var(--c-primary-shade-1);
   padding: 0.25rem 0.75rem;
   font-weight: 600;
-  background-color: var(--c-primary-shade-1) !important;
+  background-color: var(--c-primary-shade-0) !important;
 }
 
 .labelButton {
@@ -50,5 +50,5 @@
 
 .timePickerContainerClassName {
   font-weight: 600;
-  background-color: var(--c-primary-shade-1) !important;
+  background-color: var(--c-primary-shade-0) !important;
 }

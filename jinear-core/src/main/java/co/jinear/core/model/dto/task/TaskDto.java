@@ -2,12 +2,10 @@ package co.jinear.core.model.dto.task;
 
 import co.jinear.core.model.dto.BaseDto;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
-import co.jinear.core.model.dto.project.MilestoneDto;
 import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.workflow.ProjectWorkflowStatusDto;
 import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.dto.task.customfield.TaskCustomFieldWithValuesDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.workflow.TeamWorkflowStatusDto;
 import co.jinear.core.model.dto.topic.TopicDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDto;
 import lombok.Getter;
@@ -27,7 +25,7 @@ public class TaskDto extends BaseDto {
     private String taskId;
     private String topicId;
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String ownerId;
     private String workflowStatusId;
     private String assignedTo;
@@ -35,14 +33,10 @@ public class TaskDto extends BaseDto {
     private ZonedDateTime dueDate;
     private Boolean hasPreciseAssignedDate;
     private Boolean hasPreciseDueDate;
-    private Integer teamTagNo;
+    private Integer projectTagNo;
     private Integer topicTagNo;
     private String title;
     private String url;
-    @Nullable
-    private String projectId;
-    @Nullable
-    private String milestoneId;
     @Nullable
     private RichTextDto description;
     @Nullable
@@ -54,8 +48,8 @@ public class TaskDto extends BaseDto {
     @Nullable
     private WorkspaceDto workspace;
     @Nullable
-    private TeamDto team;
-    private TeamWorkflowStatusDto workflowStatus;
+    private ProjectDto project;
+    private ProjectWorkflowStatusDto workflowStatus;
     @Nullable
     private Set<TaskRelationDto> relations;
     @Nullable
@@ -66,10 +60,6 @@ public class TaskDto extends BaseDto {
     private Set<ChecklistDto> checklists;
     @Nullable
     private Set<PlainTaskBoardEntryDto> taskBoardEntries;
-    @Nullable
-    private ProjectDto project;
-    @Nullable
-    private MilestoneDto milestone;
     @Nullable
     private Set<TaskCollaboratorDto> taskCollaborators;
     @Nullable

@@ -15,8 +15,8 @@ public class McpSearchTasksInput extends McpWorkspaceScopedInput {
     @McpField("Keywords to find in task titles and bodies. Every word must appear as a whole word or as the start of a word.")
     private String query;
 
-    @McpField("Restrict the search to these teams. Omit to search the whole workspace.")
-    private List<String> teamIds;
+    @McpField("Restrict the search to these projects. Omit to search the whole workspace.")
+    private List<String> projectIds;
 
     @McpField(value = McpInputDescriptions.PAGE, minimum = 0)
     private Integer page;

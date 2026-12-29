@@ -1,4 +1,4 @@
-import type {TaskBoardDto, TaskDto, TeamDto, WorkspaceDto} from "@/be/jinear-core";
+import type {TaskBoardDto, TaskDto, ProjectDto, WorkspaceDto} from "@/be/jinear-core";
 import {useInitializeTaskBoardEntryMutation} from "@/api/taskBoardEntryApi";
 import {
     useUpdateColorMutation,
@@ -8,11 +8,10 @@ import {
 } from "@/api/taskBoardApi";
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import Line from "@/components/line/Line";
-import {useCurrentAccountsTeamRoleIsAdmin} from "@/hooks/useCurrentAccountsTeamRole";
+import {useCurrentAccountsProjectRoleIsAdmin} from "@/hooks/useCurrentAccountsProjectRole";
 import {useDebouncedEffect} from "@/hooks/useDebouncedEffect";
 import useTranslation from "@/locals/useTranslation";
 import {
-    changeLoadingModalVisibility,
     closeBasicTextInputModal,
     closeDatePickerModal,
     closeSearchTaskModal,
@@ -24,14 +23,14 @@ import {useAppDispatch} from "@/store";
 import getCssVariable from "@/util/cssHelper";
 import cn from "classnames";
 import {differenceInDays, format, isToday, startOfToday} from "date-fns";
-import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
+import React, {type ChangeEvent, useRef, useState} from "react";
 import {IoLockClosed, IoLockClosedOutline} from "react-icons/io5";
 import {LuCalendarClock, LuPencil, LuSearch, LuSquarePen} from "react-icons/lu";
 import styles from "./TaskBoardHeader.module.scss";
 
 interface TaskBoardHeaderProps {
     taskBoard: TaskBoardDto;
-    team: TeamDto;
+    project: ProjectDto;
     workspace: WorkspaceDto;
     hoverActionClassName: string;
     onCreateTaskClick: () => void;
@@ -41,7 +40,7 @@ const COLOR_UPDATE_DELAY_MILLIS = 500;
 
 const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
                                                              taskBoard,
-                                                             team,
+                                                             project,
                                                              workspace,
                                                              hoverActionClassName,
                                                              onCreateTaskClick
@@ -55,19 +54,14 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
     const boardIsOpen = taskBoard.state == "OPEN";
     const boardColor = chosenColor ?? taskBoard.color;
     const dueDate = taskBoard.dueDate ? new Date(taskBoard.dueDate) : null;
-    const isTeamAdmin = useCurrentAccountsTeamRoleIsAdmin({workspaceId: workspace.workspaceId, teamId: team.teamId});
-    const canChangeColor = boardIsOpen && isTeamAdmin;
+    const isProjectAdmin = useCurrentAccountsProjectRoleIsAdmin({workspaceId: workspace.workspaceId, projectId: project.projectId});
+    const canChangeColor = boardIsOpen && isProjectAdmin;
 
     const [initializeTaskBoardEntry, {isLoading: isInitializeLoading}] = useInitializeTaskBoardEntryMutation();
     const [updateState, {isLoading: isUpdateStateLoading}] = useUpdateStateMutation();
     const [updateDueDate, {isLoading: isUpdateDueDateLoading}] = useUpdateDueDateMutation();
     const [updateTitle, {isLoading: isUpdateTitleLoading}] = useUpdateTitleMutation();
     const [updateColor] = useUpdateColorMutation();
-    const isAnyUpdateLoading = isInitializeLoading || isUpdateStateLoading || isUpdateDueDateLoading || isUpdateTitleLoading;
-
-    useEffect(() => {
-        dispatch(changeLoadingModalVisibility({visible: isAnyUpdateLoading}));
-    }, [isAnyUpdateLoading, dispatch]);
 
     useDebouncedEffect(() => {
         if (chosenColor != null && chosenColor != taskBoard.color) {
@@ -76,15 +70,15 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
     }, [chosenColor], COLOR_UPDATE_DELAY_MILLIS);
 
     const addExistingTaskToBoard = (selectedTask: TaskDto) => {
-        initializeTaskBoardEntry({taskBoardId, taskId: selectedTask.taskId})
-            .finally(() => dispatch(closeSearchTaskModal()));
+        dispatch(closeSearchTaskModal());
+        initializeTaskBoardEntry({taskBoardId, taskId: selectedTask.taskId});
     };
 
     const openSearchTaskModal = () => {
         dispatch(popSearchTaskModal({
             visible: true,
             workspaceId: workspace.workspaceId,
-            teamIds: [team.teamId],
+            projectIds: [project.projectId],
             onSelect: addExistingTaskToBoard
         }));
     };
@@ -140,11 +134,13 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
     };
 
     const renderLockButtonOrLockedIndicator = () => {
-        if (isTeamAdmin) {
+        if (isProjectAdmin) {
             return (
                 <Button
                     heightVariant={ButtonHeight.short}
-                    className={cn(styles.iconButton, boardIsOpen && hoverActionClassName)}
+                    className={cn(styles.iconButton, boardIsOpen && !isUpdateStateLoading && hoverActionClassName)}
+                    disabled={isUpdateStateLoading}
+                    loading={isUpdateStateLoading}
                     onClick={toggleBoardState}
                     data-tooltip-right={t(`taskBoardLockButtonTooltip_${taskBoard.state}`)}
                     aria-label={t(`taskBoardLockButtonTooltip_${taskBoard.state}`)}
@@ -195,7 +191,9 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
                     {boardIsOpen &&
                         <Button
                             heightVariant={ButtonHeight.short}
-                            className={cn(styles.iconButton, hoverActionClassName)}
+                            className={cn(styles.iconButton, !isUpdateTitleLoading && hoverActionClassName)}
+                            disabled={isUpdateTitleLoading}
+                            loading={isUpdateTitleLoading}
                             onClick={popTitleChangeModal}
                             data-tooltip={t("taskBoardChangeTitleModalTitle")}
                             aria-label={t("taskBoardChangeTitleModalTitle")}
@@ -208,7 +206,8 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
                     <Button
                         heightVariant={ButtonHeight.short}
                         className={styles.mutedButton}
-                        disabled={!boardIsOpen}
+                        disabled={!boardIsOpen || isUpdateDueDateLoading}
+                        loading={isUpdateDueDateLoading}
                         onClick={popDueDatePicker}
                         data-tooltip-right={dueDate ? format(dueDate, t("dateFormat")) : undefined}
                     >
@@ -219,7 +218,13 @@ const TaskBoardHeader: React.FC<TaskBoardHeaderProps> = ({
             </div>
             {boardIsOpen &&
                 <div className={styles.actionRow}>
-                    <Button heightVariant={ButtonHeight.short} className={styles.mutedButton} onClick={openSearchTaskModal}>
+                    <Button
+                        heightVariant={ButtonHeight.short}
+                        className={styles.mutedButton}
+                        disabled={isInitializeLoading}
+                        loading={isInitializeLoading}
+                        onClick={openSearchTaskModal}
+                    >
                         <LuSearch className={"icon"}/>
                         {t("taskBoardSearchTaskButtonTooltip")}
                     </Button>

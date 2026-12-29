@@ -26,19 +26,19 @@ const WeekAgenda: React.FC<WeekAgendaProps> = ({workspace, periodStart, periodEn
     const {t, dateFnsLocale} = useTranslation();
     const scrollerRef = useRef<HTMLDivElement>(null);
 
-    const {eventsOfVisibleTeamsAndCalendars, isFetching} = useFilteredCalendarEvents({
+    const {eventsOfVisibleProjectsAndCalendars, isFetching} = useFilteredCalendarEvents({
         workspaceId: workspace?.workspaceId,
         periodStart,
         periodEnd
     });
 
     const eventsByDayTime = useMemo(
-        () => new Map(days.map((day) => [day.getTime(), filterEventsThatIntersectDay(eventsOfVisibleTeamsAndCalendars, day)])),
-        [days, eventsOfVisibleTeamsAndCalendars]
+        () => new Map(days.map((day) => [day.getTime(), filterEventsThatIntersectDay(eventsOfVisibleProjectsAndCalendars, day)])),
+        [days, eventsOfVisibleProjectsAndCalendars]
     );
 
     useElementDocumentTopCssVariable(scrollerRef, "--week-agenda-scroller-document-top");
-    useViewingDateAndScrolledDaySectionSync(scrollerRef, viewingDate, eventsOfVisibleTeamsAndCalendars != null);
+    useViewingDateAndScrolledDaySectionSync(scrollerRef, viewingDate, eventsOfVisibleProjectsAndCalendars != null);
 
     const firstDay = days[0];
     const lastDay = days[days.length - 1];

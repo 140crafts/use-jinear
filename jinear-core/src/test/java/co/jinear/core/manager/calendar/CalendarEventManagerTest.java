@@ -9,11 +9,11 @@ import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.exception.NotValidException;
 import co.jinear.core.model.dto.calendar.CalendarEventDto;
 import co.jinear.core.model.dto.calendar.CalendarShareKeyDto;
+import co.jinear.core.model.dto.project.ProjectDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.task.TaskDto;
-import co.jinear.core.model.dto.team.TeamDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
-import co.jinear.core.model.enumtype.team.TeamTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.calendar.CalendarEventFilterRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.calendar.CalendarEventListingResponse;
@@ -22,10 +22,10 @@ import co.jinear.core.model.vo.calendar.CalendarEventSearchFilterVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.calendar.CalendarExternalEventRetrieveService;
 import co.jinear.core.service.calendar.CalendarShareKeyService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskListingService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
 import co.jinear.core.service.task.board.TaskBoardListingService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,7 +55,7 @@ import static org.mockito.Mockito.when;
 class CalendarEventManagerTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String SHAREABLE_KEY = "key-1";
     private static final String ICS_CONTENT = "BEGIN:VCALENDAR";
 
@@ -64,7 +64,7 @@ class CalendarEventManagerTest extends BaseTest {
     @Mock
     private WorkspaceValidator workspaceValidator;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private CalendarEventFilterRequestToTaskSearchFilterVoConverter calendarEventFilterRequestToTaskSearchFilterVoConverter;
     @Mock
@@ -80,7 +80,7 @@ class CalendarEventManagerTest extends BaseTest {
     @Mock
     private TaskBoardListingService taskBoardListingService;
     @Mock
-    private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     private CalendarEventManager calendarEventManager;
 
@@ -89,7 +89,7 @@ class CalendarEventManagerTest extends BaseTest {
         calendarEventManager = new CalendarEventManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 calendarEventFilterRequestToTaskSearchFilterVoConverter,
                 taskListingService,
                 taskDtoToCalendarEventDtoMapper,
@@ -97,7 +97,7 @@ class CalendarEventManagerTest extends BaseTest {
                 calendarShareKeyService,
                 calendarEventsToICalConverter,
                 taskBoardListingService,
-                taskTeamVisibilityMaskService
+                taskProjectVisibilityMaskService
         );
     }
 
@@ -106,7 +106,7 @@ class CalendarEventManagerTest extends BaseTest {
         CalendarEventManager managerWithRealMask = new CalendarEventManager(
                 sessionInfoService,
                 workspaceValidator,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 calendarEventFilterRequestToTaskSearchFilterVoConverter,
                 taskListingService,
                 new TaskDtoToCalendarEventDtoMapper(),
@@ -114,27 +114,27 @@ class CalendarEventManagerTest extends BaseTest {
                 calendarShareKeyService,
                 calendarEventsToICalConverter,
                 taskBoardListingService,
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
         );
         CalendarEventFilterRequest request = new CalendarEventFilterRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        List<TeamMemberDto> membershipsOfViewer = List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks());
+        List<ProjectMemberDto> membershipsOfViewer = List.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks());
         CalendarEventSearchFilterVo calendarEventSearchFilterVo = new CalendarEventSearchFilterVo();
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(membershipsOfViewer);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(VIEWER, WORKSPACE_ID)).thenReturn(membershipsOfViewer);
         when(calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(request, membershipsOfViewer)).thenReturn(calendarEventSearchFilterVo);
         when(taskListingService.filterTasks(calendarEventSearchFilterVo)).thenReturn(new PageImpl<>(List.of(taskOfViewerWithASubtaskOfSomeoneElse())));
 
         CalendarEventListingResponse response = managerWithRealMask.filterCalendarEvents(request);
 
         assertTheSubtaskOfSomeoneElseIsMasked(response.getCalendarEventDtoList().getFirst().getRelatedTask());
-        verify(teamMemberRetrieveService, never()).retrieveMemberships(any(), any(), any());
+        verify(projectMemberRetrieveService, never()).retrieveMemberships(any(), any(), any());
     }
 
     @Test
     void should_return_task_events_followed_by_external_events() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         TaskDto taskDto = new TaskDto();
         CalendarEventDto taskEvent = new CalendarEventDto();
@@ -142,40 +142,40 @@ class CalendarEventManagerTest extends BaseTest {
         CalendarEventDto externalEvent = new CalendarEventDto();
         externalEvent.setTitle("external event");
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(request, memberships)).thenReturn(filterVo);
         when(taskListingService.filterTasks(filterVo)).thenReturn(new PageImpl<>(List.of(taskDto)));
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of(taskDto))).thenReturn(List.of(taskDto));
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of(taskDto))).thenReturn(List.of(taskDto));
         when(taskDtoToCalendarEventDtoMapper.map(taskDto)).thenReturn(taskEvent);
         when(calendarExternalEventRetrieveService.retrieveExternalCalendarTasks(ACCOUNT_ID, filterVo)).thenReturn(List.of(externalEvent));
 
         CalendarEventListingResponse response = calendarEventManager.filterCalendarEvents(request);
 
         assertThat(response.getCalendarEventDtoList()).extracting(CalendarEventDto::getTitle).containsExactly("task event", "external event");
-        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, teamMemberRetrieveService, calendarEventFilterRequestToTaskSearchFilterVoConverter, taskListingService, calendarExternalEventRetrieveService);
+        InOrder inOrder = inOrder(sessionInfoService, workspaceValidator, projectMemberRetrieveService, calendarEventFilterRequestToTaskSearchFilterVoConverter, taskListingService, calendarExternalEventRetrieveService);
         inOrder.verify(sessionInfoService).currentAccountId();
         inOrder.verify(workspaceValidator).validateHasAccess(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(teamMemberRetrieveService).retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
+        inOrder.verify(projectMemberRetrieveService).retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
         inOrder.verify(calendarEventFilterRequestToTaskSearchFilterVoConverter).convert(request, memberships);
         inOrder.verify(taskListingService).filterTasks(filterVo);
         inOrder.verify(calendarExternalEventRetrieveService).retrieveExternalCalendarTasks(ACCOUNT_ID, filterVo);
     }
 
     @Test
-    void should_retrieve_memberships_of_the_requested_teams_when_team_ids_are_given() {
-        CalendarEventFilterRequest request = buildFilterRequest(List.of(TEAM_ID));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+    void should_retrieve_memberships_of_the_requested_projects_when_project_ids_are_given() {
+        CalendarEventFilterRequest request = buildFilterRequest(List.of(PROJECT_ID));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(TEAM_ID))).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(PROJECT_ID))).thenReturn(memberships);
         when(calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(request, memberships)).thenReturn(filterVo);
         when(taskListingService.filterTasks(filterVo)).thenReturn(new PageImpl<>(List.of()));
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of())).thenReturn(List.of());
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of())).thenReturn(List.of());
 
         CalendarEventListingResponse response = calendarEventManager.filterCalendarEvents(request);
 
         assertThat(response.getCalendarEventDtoList()).isEmpty();
-        verify(teamMemberRetrieveService, never()).retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
+        verify(projectMemberRetrieveService, never()).retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID);
     }
 
     @Test
@@ -187,26 +187,26 @@ class CalendarEventManagerTest extends BaseTest {
         assertThatThrownBy(() -> calendarEventManager.filterCalendarEvents(request))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService, taskListingService, calendarExternalEventRetrieveService);
+        verifyNoInteractions(projectMemberRetrieveService, taskListingService, calendarExternalEventRetrieveService);
     }
 
     @Test
-    void should_not_filter_when_a_team_id_is_blank() {
-        CalendarEventFilterRequest request = buildFilterRequest(List.of(TEAM_ID, " "));
+    void should_not_filter_when_a_project_id_is_blank() {
+        CalendarEventFilterRequest request = buildFilterRequest(List.of(PROJECT_ID, " "));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
 
         assertThatThrownBy(() -> calendarEventManager.filterCalendarEvents(request))
                 .isInstanceOf(NotValidException.class);
 
-        verifyNoInteractions(teamMemberRetrieveService, taskListingService);
+        verifyNoInteractions(projectMemberRetrieveService, taskListingService);
     }
 
     @Test
-    void should_not_filter_when_account_is_not_a_member_of_every_requested_team() {
-        CalendarEventFilterRequest request = buildFilterRequest(List.of(TEAM_ID, "team-2"));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+    void should_not_filter_when_account_is_not_a_member_of_every_requested_project() {
+        CalendarEventFilterRequest request = buildFilterRequest(List.of(PROJECT_ID, "project-2"));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(TEAM_ID, "team-2"))).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(PROJECT_ID, "project-2"))).thenReturn(memberships);
 
         assertThatThrownBy(() -> calendarEventManager.filterCalendarEvents(request))
                 .isInstanceOf(NoAccessException.class);
@@ -215,11 +215,11 @@ class CalendarEventManagerTest extends BaseTest {
     }
 
     @Test
-    void should_not_filter_when_guest_is_in_a_team_that_shows_only_own_tasks() {
+    void should_not_filter_when_guest_is_in_a_project_that_shows_only_own_tasks() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.GUEST, TeamTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.GUEST, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
 
         assertThatThrownBy(() -> calendarEventManager.filterCalendarEvents(request))
                 .isInstanceOf(NoAccessException.class);
@@ -228,13 +228,13 @@ class CalendarEventManagerTest extends BaseTest {
     }
 
     @Test
-    void should_not_filter_when_a_requested_task_board_is_not_in_the_teams_of_the_account() {
+    void should_not_filter_when_a_requested_task_board_is_not_in_the_projects_of_the_account() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
         request.setTaskboardIds(List.of("board-1", "board-2"));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
-        when(taskBoardListingService.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(TEAM_ID), List.of("board-1", "board-2"))).thenReturn(1L);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(taskBoardListingService.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(PROJECT_ID), List.of("board-1", "board-2"))).thenReturn(1L);
 
         assertThatThrownBy(() -> calendarEventManager.filterCalendarEvents(request))
                 .isInstanceOf(NoAccessException.class);
@@ -243,17 +243,17 @@ class CalendarEventManagerTest extends BaseTest {
     }
 
     @Test
-    void should_filter_when_every_requested_task_board_is_in_the_teams_of_the_account() {
+    void should_filter_when_every_requested_task_board_is_in_the_projects_of_the_account() {
         CalendarEventFilterRequest request = buildFilterRequest(null);
         request.setTaskboardIds(List.of("board-1"));
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         when(sessionInfoService.currentAccountId()).thenReturn(ACCOUNT_ID);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
-        when(taskBoardListingService.countAllByWorkspaceIdAndTeamIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(TEAM_ID), List.of("board-1"))).thenReturn(1L);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(taskBoardListingService.countAllByWorkspaceIdAndProjectIdInAndTaskBoardIdInAndPassiveIdIsNull(WORKSPACE_ID, List.of(PROJECT_ID), List.of("board-1"))).thenReturn(1L);
         when(calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(request, memberships)).thenReturn(filterVo);
         when(taskListingService.filterTasks(filterVo)).thenReturn(new PageImpl<>(List.of()));
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of())).thenReturn(List.of());
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of())).thenReturn(List.of());
 
         CalendarEventListingResponse response = calendarEventManager.filterCalendarEvents(request);
 
@@ -314,15 +314,15 @@ class CalendarEventManagerTest extends BaseTest {
         CalendarShareKeyDto calendarShareKeyDto = new CalendarShareKeyDto();
         calendarShareKeyDto.setAccountId(ACCOUNT_ID);
         calendarShareKeyDto.setWorkspaceId(WORKSPACE_ID);
-        List<TeamMemberDto> memberships = List.of(buildMembership(TeamMemberRoleType.MEMBER, TeamTaskVisibilityType.VISIBLE_TO_ALL_TEAM_MEMBERS));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS));
         CalendarEventSearchFilterVo filterVo = new CalendarEventSearchFilterVo();
         TaskDto taskDto = new TaskDto();
         CalendarEventDto taskEvent = new CalendarEventDto();
         when(calendarShareKeyService.retrieveShareableKey(SHAREABLE_KEY)).thenReturn(calendarShareKeyDto);
-        when(teamMemberRetrieveService.retrieveAllTeamMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
+        when(projectMemberRetrieveService.retrieveAllProjectMembershipsOfAnAccount(ACCOUNT_ID, WORKSPACE_ID)).thenReturn(memberships);
         when(calendarEventFilterRequestToTaskSearchFilterVoConverter.convert(any(String.class), any(ZonedDateTime.class), any(ZonedDateTime.class), any())).thenReturn(filterVo);
         when(taskListingService.filterTasks(filterVo)).thenReturn(new PageImpl<>(List.of(taskDto)));
-        when(taskTeamVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of(taskDto))).thenReturn(List.of(taskDto));
+        when(taskProjectVisibilityMaskService.maskRelationsHiddenFromAccountInEachTask(ACCOUNT_ID, memberships, List.of(taskDto))).thenReturn(List.of(taskDto));
         when(taskDtoToCalendarEventDtoMapper.map(taskDto)).thenReturn(taskEvent);
         when(calendarEventsToICalConverter.getICalendarString(WORKSPACE_ID, List.of(taskEvent))).thenReturn(ICS_CONTENT);
 
@@ -357,24 +357,24 @@ class CalendarEventManagerTest extends BaseTest {
         verifyNoInteractions(taskListingService, calendarEventsToICalConverter);
     }
 
-    private CalendarEventFilterRequest buildFilterRequest(List<String> teamIdList) {
+    private CalendarEventFilterRequest buildFilterRequest(List<String> projectIdList) {
         CalendarEventFilterRequest request = new CalendarEventFilterRequest();
         request.setWorkspaceId(WORKSPACE_ID);
-        request.setTeamIdList(teamIdList);
+        request.setProjectIdList(projectIdList);
         return request;
     }
 
-    private TeamMemberDto buildMembership(TeamMemberRoleType role, TeamTaskVisibilityType taskVisibility) {
-        TeamDto teamDto = new TeamDto();
-        teamDto.setTeamId(TEAM_ID);
-        teamDto.setWorkspaceId(WORKSPACE_ID);
-        teamDto.setTaskVisibility(taskVisibility);
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
-        teamMemberDto.setAccountId(ACCOUNT_ID);
-        teamMemberDto.setWorkspaceId(WORKSPACE_ID);
-        teamMemberDto.setTeamId(TEAM_ID);
-        teamMemberDto.setTeam(teamDto);
-        teamMemberDto.setRole(role);
-        return teamMemberDto;
+    private ProjectMemberDto buildMembership(ProjectMemberRoleType role, ProjectTaskVisibilityType taskVisibility) {
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setProjectId(PROJECT_ID);
+        projectDto.setWorkspaceId(WORKSPACE_ID);
+        projectDto.setTaskVisibility(taskVisibility);
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
+        projectMemberDto.setAccountId(ACCOUNT_ID);
+        projectMemberDto.setWorkspaceId(WORKSPACE_ID);
+        projectMemberDto.setProjectId(PROJECT_ID);
+        projectMemberDto.setProject(projectDto);
+        projectMemberDto.setRole(role);
+        return projectMemberDto;
     }
 }

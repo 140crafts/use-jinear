@@ -9,11 +9,12 @@ import {
     useSetQueryState,
     useSetQueryStateMultiple
 } from "@/hooks/useQueryState";
-import type {TaskFilterRequest, TeamDto, TeamWorkflowStateGroup, WorkspaceDto} from "@/model/be/jinear-core";
+import type {TaskFilterRequest, ProjectDto, ProjectWorkflowStateGroup, WorkspaceDto} from "@/model/be/jinear-core";
 import {useFilterTasksQuery} from "@/store/api/taskListingApi";
 import Logger from "@/util/logger";
 import React, {useEffect, useRef} from "react";
 import BaseTaskList from "../baseTaskList/BaseTaskList";
+import {useCustomFieldFilters} from "../taskListFilterBar/customFieldFilter/useCustomFieldFilters";
 import TaskListFilterBar from "../taskListFilterBar/TaskListFilterBar";
 import TaskListTitleAndViewType, {type TaskDisplayFormat} from "../taskListTitleAndViewType/TaskListTitleAndViewType";
 import TaskWorkflowStatusBoardView from "../taskWorkflowStatusBoardView/TaskWorkflowStatusBoardView";
@@ -25,8 +26,8 @@ import {selectWorkspaceFromWorkspaceUsername} from "@/slice/accountSlice.ts";
 
 interface MultiViewTaskListProps {
     workspace: WorkspaceDto;
-    team?: TeamDto;
-    activeTeamsOfAccount?: TeamDto[];
+    project?: ProjectDto;
+    activeProjectsOfAccount?: ProjectDto[];
     workflowStatusBoardClassName?: string;
 }
 
@@ -35,10 +36,10 @@ export interface ExtendedTaskFilterRequest extends TaskFilterRequest {
     hasPreciseToDate?: boolean | null;
 }
 
-const getTeamDefaultDisplayFormat = (teamUsername: string): TaskDisplayFormat => {
+const getProjectDefaultDisplayFormat = (projectUsername: string): TaskDisplayFormat => {
     const defaultViewFormat = "WFS_COLUMN";
     if (typeof window === "object") {
-        const viewFormat = localStorage.getItem(`df-${teamUsername}`) || defaultViewFormat;
+        const viewFormat = localStorage.getItem(`df-${projectUsername}`) || defaultViewFormat;
         return ["LIST", "WFS_COLUMN"].indexOf(viewFormat) != -1 ? viewFormat as TaskDisplayFormat : defaultViewFormat;
     }
     return defaultViewFormat;
@@ -48,37 +49,42 @@ const logger = Logger("MultiViewTaskList");
 
 const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
                                                                  workspace,
-                                                                 team,
-                                                                 activeTeamsOfAccount,
+                                                                 project,
+                                                                 activeProjectsOfAccount,
                                                                  workflowStatusBoardClassName
                                                              }) => {
-    const listsTasksOfMultipleTeams = team == null;
+    const listsTasksOfMultipleProjects = project == null;
     const [, setSearchParams] = useSearchParams();
     const setQueryState = useSetQueryState();
     const setQueryStateMultiple = useSetQueryStateMultiple();
     const page = useQueryState<number>("page", queryStateIntParser) || 0;
     const workspaceId = useQueryState<string>("workspaceId") || workspace.workspaceId;
-    const teamIdList = useQueryState<string[]>("teamIdList", queryStateArrayParser) || (team ? [team.teamId] : undefined);
+    const projectIdList = useQueryState<string[]>("projectIdList", queryStateArrayParser) || (project ? [project.projectId] : undefined);
     const topicIds = useQueryState<string[]>("topicIds", queryStateArrayParser);
     const ownerIds = useQueryState<string[]>("ownerIds", queryStateArrayParser);
     const assigneeIds = useQueryState<string[]>("assigneeIds", queryStateArrayParser);
     const collaboratorIds = useQueryState<string[]>("collaboratorIds", queryStateArrayParser);
     const workflowStatusIdList = useQueryState<string[]>("workflowStatusIdList", queryStateArrayParser);
-    const workflowStateGroups = useQueryState<TeamWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
+    const workflowStateGroups = useQueryState<ProjectWorkflowStateGroup[]>("workflowStateGroups", queryStateArrayParser);
     const timespanStart = useQueryState<Date>("timespanStart", queryStateIsoDateParser);
     const timespanEnd = useQueryState<Date>("timespanEnd", queryStateIsoDateParser);
     const hasPreciseFromDate = useQueryState<boolean>("hasPreciseFromDate", queryStateBooleanParser);
     const hasPreciseToDate = useQueryState<boolean>("hasPreciseToDate", queryStateBooleanParser);
     const displayFormatInUrl = useQueryState<TaskDisplayFormat>("displayFormat");
-    const displayFormat: TaskDisplayFormat = team ? displayFormatInUrl || getTeamDefaultDisplayFormat(team.username) : "LIST";
-    const singleSelectedTeamOfMultipleTeams = listsTasksOfMultipleTeams && teamIdList?.length == 1 ?
-        activeTeamsOfAccount?.find((activeTeam) => activeTeam.teamId == teamIdList[0]) :
+    const displayFormat: TaskDisplayFormat = project ? displayFormatInUrl || getProjectDefaultDisplayFormat(project.username) : "LIST";
+    const singleSelectedProjectOfMultipleProjects = listsTasksOfMultipleProjects && projectIdList?.length == 1 ?
+        activeProjectsOfAccount?.find((activeProject) => activeProject.projectId == projectIdList[0]) :
         undefined;
+
+    const {customFieldFilters, isWaitingForFieldsOfFilters} = useCustomFieldFilters({
+        workspaceId: workspace.workspaceId,
+        projectIdOrUndefinedForWorkspaceFieldsOnly: projectIdList?.length == 1 ? projectIdList[0] : undefined
+    });
 
     const filter = {
         page,
         workspaceId,
-        teamIdList,
+        projectIdList,
         topicIds,
         ownerIds,
         assigneeIds,
@@ -88,7 +94,8 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
         timespanStart,
         timespanEnd,
         hasPreciseFromDate,
-        hasPreciseToDate
+        hasPreciseToDate,
+        customFieldFilters: customFieldFilters.length == 0 ? undefined : customFieldFilters
     };
 
     const filterWithoutPage = JSON.stringify({...filter, page: undefined});
@@ -106,15 +113,16 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
     }, [filterWithoutPage]);
 
     useEffect(() => {
-        if (team && workspace) {
+        if (project && workspace) {
             setQueryStateMultiple(
                 new Map([
                     ["workspaceId", queryStateAnyToStringConverter(workspace.workspaceId)],
-                    ["teamIdList", queryStateAnyToStringConverter([team.teamId])]
-                ])
+                    ["projectIdList", queryStateAnyToStringConverter([project.projectId])]
+                ]),
+                {replace: true}
             );
         }
-    }, [team, workspace]);
+    }, [project, workspace]);
 
     const setPage = (nextPage?: number) => {
         setQueryState("page", queryStateAnyToStringConverter(nextPage));
@@ -126,7 +134,7 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
         isFetching,
         isLoading
     } = useFilterTasksQuery(filter, {
-        skip: filter.workspaceId == null || (!listsTasksOfMultipleTeams && (filter.teamIdList == null || filter.teamIdList.length == 0))
+        skip: isWaitingForFieldsOfFilters || filter.workspaceId == null || (!listsTasksOfMultipleProjects && (filter.projectIdList == null || filter.projectIdList.length == 0))
     });
 
     const filterResponse = currentFilterResponse ?? retainedFilterResponse;
@@ -135,32 +143,32 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
         <div className={styles.container}>
             <TaskListFilterBar
                 workspace={workspace}
-                team={team ?? singleSelectedTeamOfMultipleTeams}
+                project={project ?? singleSelectedProjectOfMultipleProjects}
                 displayFormat={displayFormat}
-                listsTasksOfMultipleTeams={listsTasksOfMultipleTeams}
-                activeTeamsOfAccount={activeTeamsOfAccount}
+                listsTasksOfMultipleProjects={listsTasksOfMultipleProjects}
+                activeProjectsOfAccount={activeProjectsOfAccount}
             />
             <Line/>
             {displayFormat == "LIST" && (
                 <BaseTaskList
-                    id={`filtered-tasks-${workspace?.workspaceId}-${team?.teamId ?? "multiple-teams"}`}
+                    id={`filtered-tasks-${workspace?.workspaceId}-${project?.projectId ?? "multiple-projects"}`}
                     name={""}
                     response={filterResponse}
                     isFetching={isFetching}
-                    isLoading={isLoading}
+                    isLoading={isLoading || isWaitingForFieldsOfFilters}
                     page={page}
                     setPage={setPage}
                     paginationPosition="TOP"
                 />
             )}
-            {displayFormat == "WFS_COLUMN" && team && (
+            {displayFormat == "WFS_COLUMN" && project && (
                 <TaskWorkflowStatusBoardView
-                    id={`filtered-tasks-wfs-column-view-${workspace?.workspaceId}-${team?.teamId}`}
-                    teamId={team.teamId}
+                    id={`filtered-tasks-wfs-column-view-${workspace?.workspaceId}-${project?.projectId}`}
+                    projectId={project.projectId}
                     taskList={filterResponse?.data?.content || []}
                     workflowStatusBoardClassName={workflowStatusBoardClassName}
                     isFetching={isFetching}
-                    isLoading={isLoading}
+                    isLoading={isLoading || isWaitingForFieldsOfFilters}
                     page={page}
                     setPage={setPage}
                     response={filterResponse}

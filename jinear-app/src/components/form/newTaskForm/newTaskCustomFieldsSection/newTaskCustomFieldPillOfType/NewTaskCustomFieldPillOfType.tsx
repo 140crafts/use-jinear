@@ -9,14 +9,14 @@ import React from "react";
 import type {EditedTaskCustomFieldValue} from "../editedTaskCustomFieldValue";
 
 interface NewTaskCustomFieldPillOfTypeProps {
-    teamIdOfTask: string;
+    projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     editedValue: EditedTaskCustomFieldValue | undefined;
     onEditedValueChange: (nextEditedValue: EditedTaskCustomFieldValue) => void;
 }
 
 const NewTaskCustomFieldPillOfType: React.FC<NewTaskCustomFieldPillOfTypeProps> = ({
-                                                                                       teamIdOfTask,
+                                                                                       projectIdOfTask,
                                                                                        taskCustomField,
                                                                                        editedValue,
                                                                                        onEditedValueChange
@@ -49,7 +49,7 @@ const NewTaskCustomFieldPillOfType: React.FC<NewTaskCustomFieldPillOfTypeProps> 
         case "SELECT":
             return (
                 <TaskCustomFieldSelectPill
-                    teamIdOfTask={teamIdOfTask}
+                    projectIdOfTask={projectIdOfTask}
                     taskCustomField={taskCustomField}
                     pickedOptions={editedValue?.pickedOptions ?? []}
                     onPickedOptionsChange={(pickedOptions) => onEditedValueChange({pickedOptions})}
@@ -58,7 +58,7 @@ const NewTaskCustomFieldPillOfType: React.FC<NewTaskCustomFieldPillOfTypeProps> 
         case "MEMBER":
             return (
                 <TaskCustomFieldMemberPill
-                    teamIdOfTask={teamIdOfTask}
+                    projectIdOfTask={projectIdOfTask}
                     taskCustomField={taskCustomField}
                     pickedMembers={editedValue?.pickedMembers ?? []}
                     onPickedMembersChange={(pickedMembers) => onEditedValueChange({pickedMembers})}

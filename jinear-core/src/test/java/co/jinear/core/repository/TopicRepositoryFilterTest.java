@@ -18,21 +18,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TopicRepositoryFilterTest extends BaseJpaTest {
 
     private static final String WORKSPACE_ID = "jpa-workspace";
-    private static final String TEAM_ID = "jpa-team";
+    private static final String PROJECT_ID = "jpa-project";
     private static final String OWNER_ID = "jpa-account";
 
     @Autowired
     private TopicRepository topicRepository;
 
     @Test
-    void should_find_active_topic_by_team_workspace_and_tag() {
-        Optional<Topic> active = topicRepository.findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(TEAM_ID, WORKSPACE_ID, "be");
-        Optional<Topic> deleted = topicRepository.findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(TEAM_ID, WORKSPACE_ID, "del");
-        Optional<Topic> otherTeam = topicRepository.findByTeamIdAndWorkspaceIdAndTagAndPassiveIdIsNull(TEAM_ID, WORKSPACE_ID, "ds");
+    void should_find_active_topic_by_project_workspace_and_tag() {
+        Optional<Topic> active = topicRepository.findByProjectIdAndWorkspaceIdAndTagAndPassiveIdIsNull(PROJECT_ID, WORKSPACE_ID, "be");
+        Optional<Topic> deleted = topicRepository.findByProjectIdAndWorkspaceIdAndTagAndPassiveIdIsNull(PROJECT_ID, WORKSPACE_ID, "del");
+        Optional<Topic> otherProject = topicRepository.findByProjectIdAndWorkspaceIdAndTagAndPassiveIdIsNull(PROJECT_ID, WORKSPACE_ID, "ds");
 
         assertThat(active).map(Topic::getTopicId).contains("jpa-topic-backend");
         assertThat(deleted).isEmpty();
-        assertThat(otherTeam).isEmpty();
+        assertThat(otherProject).isEmpty();
     }
 
     @Test
@@ -43,17 +43,17 @@ class TopicRepositoryFilterTest extends BaseJpaTest {
     }
 
     @Test
-    void should_search_team_topics_by_name_part_oldest_first_without_deleted_topics() {
-        Page<Topic> page = topicRepository.findAllByNameContainingAndTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc("e", TEAM_ID, PageRequest.of(0, 10));
-        Page<Topic> noMatch = topicRepository.findAllByNameContainingAndTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc("zzz", TEAM_ID, PageRequest.of(0, 10));
+    void should_search_project_topics_by_name_part_oldest_first_without_deleted_topics() {
+        Page<Topic> page = topicRepository.findAllByNameContainingAndProjectIdAndPassiveIdIsNullOrderByCreatedDateAsc("e", PROJECT_ID, PageRequest.of(0, 10));
+        Page<Topic> noMatch = topicRepository.findAllByNameContainingAndProjectIdAndPassiveIdIsNullOrderByCreatedDateAsc("zzz", PROJECT_ID, PageRequest.of(0, 10));
 
         assertThat(page.getContent()).extracting(Topic::getTopicId).containsExactly("jpa-topic-backend", "jpa-topic-frontend");
         assertThat(noMatch.getContent()).isEmpty();
     }
 
     @Test
-    void should_list_active_team_topics_oldest_first() {
-        List<Topic> topics = topicRepository.findAllByTeamIdAndPassiveIdIsNullOrderByCreatedDateAsc(TEAM_ID);
+    void should_list_active_project_topics_oldest_first() {
+        List<Topic> topics = topicRepository.findAllByProjectIdAndPassiveIdIsNullOrderByCreatedDateAsc(PROJECT_ID);
 
         assertThat(topics).extracting(Topic::getTopicId).containsExactly("jpa-topic-backend", "jpa-topic-frontend");
     }

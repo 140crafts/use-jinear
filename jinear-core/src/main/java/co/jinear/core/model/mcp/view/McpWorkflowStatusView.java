@@ -10,11 +10,11 @@ import lombok.Setter;
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public class McpWorkflowStatusView implements McpToolPayload {
 
-    @McpField("Status id. This is what set_task_status takes.")
+    @McpField("Status id. This is what set_task_status and batch_set_task_status take.")
     private String workflowStatusId;
 
-    @McpField("Team this status belongs to.")
-    private String teamId;
+    @McpField("Project this status belongs to.")
+    private String projectId;
 
     @McpField("Display name, for example In Progress.")
     private String name;
@@ -22,6 +22,6 @@ public class McpWorkflowStatusView implements McpToolPayload {
     @McpField("BACKLOG, NOT_STARTED, STARTED, COMPLETED or CANCELLED.")
     private String stateGroup;
 
-    @McpField("Position in the team's board, left to right.")
+    @McpField("Position in the project's board, left to right.")
     private Integer order;
 }

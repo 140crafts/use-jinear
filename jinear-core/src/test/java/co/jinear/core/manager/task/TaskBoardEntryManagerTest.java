@@ -18,17 +18,19 @@ import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskBoardEntryPaginatedResponse;
 import co.jinear.core.model.vo.task.InitializeTaskBoardEntryVo;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskActivityService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskRetrieveService;
 import co.jinear.core.service.task.board.TaskBoardRetrieveService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
+import co.jinear.core.validator.task.TaskCustomFieldFilterValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,7 +45,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 
-import static co.jinear.core.task.HiddenRelatedTaskFixture.TEAM_ID;
+import static co.jinear.core.task.HiddenRelatedTaskFixture.PROJECT_ID;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.VIEWER;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.WORKSPACE_ID;
 import static co.jinear.core.task.HiddenRelatedTaskFixture.assertTheSubtaskOfSomeoneElseIsMasked;
@@ -88,9 +90,12 @@ class TaskBoardEntryManagerTest extends BaseTest {
     @Mock
     private TaskBoardEntryFilterRequestToTaskSearchFilterVoConverter taskBoardEntryFilterRequestToTaskSearchFilterVoConverter;
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
     @Mock
     private TaskListingService taskListingService;
+
+    @Mock
+    private TaskCustomFieldFilterValidator taskCustomFieldFilterValidator;
 
     private TaskBoardEntryManager taskBoardEntryManager;
 
@@ -108,10 +113,11 @@ class TaskBoardEntryManagerTest extends BaseTest {
                 taskActivityService,
                 taskRetrieveService,
                 taskBoardEntryFilterRequestToTaskSearchFilterVoConverter,
-                teamMemberRetrieveService,
+                projectMemberRetrieveService,
                 taskListingService,
                 new TaskDtoToTaskBoardEntryDtoConverter(),
-                maskServiceThatRetrievesMembershipsFrom(teamMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService),
+                taskCustomFieldFilterValidator
         );
     }
 
@@ -305,7 +311,7 @@ class TaskBoardEntryManagerTest extends BaseTest {
         TaskBoardDto board = new TaskBoardDto();
         board.setTaskBoardId(BOARD_ID);
         board.setWorkspaceId(WORKSPACE_ID);
-        board.setTeamId(TEAM_ID);
+        board.setProjectId(PROJECT_ID);
         PlainTaskBoardEntryDto entryOnBoard = new PlainTaskBoardEntryDto();
         entryOnBoard.setTaskBoardEntryId(ENTRY_ID);
         entryOnBoard.setTaskBoardId(BOARD_ID);
@@ -313,14 +319,36 @@ class TaskBoardEntryManagerTest extends BaseTest {
         taskOnBoard.setTaskBoardEntries(Set.of(entryOnBoard));
         TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
-        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
         when(taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(Mockito.eq(BOARD_ID), Mockito.any(), Mockito.eq(0), Mockito.anyList())).thenReturn(taskSearchFilterVo);
         when(taskListingService.filterTasks(taskSearchFilterVo)).thenReturn(new PageImpl<>(List.of(taskOnBoard)));
 
         TaskBoardEntryPaginatedResponse response = taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0);
 
         assertTheSubtaskOfSomeoneElseIsMasked(response.getTaskListEntryDtoPageDto().getContent().getFirst().getTask());
-        Mockito.verify(teamMemberRetrieveService, never()).retrieveMemberships(Mockito.any(), Mockito.any(), Mockito.any());
+        Mockito.verify(projectMemberRetrieveService, never()).retrieveMemberships(Mockito.any(), Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    void should_refuse_filter_when_a_custom_field_filter_is_not_valid_in_project_of_board() {
+        when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
+        TaskBoardDto board = new TaskBoardDto();
+        board.setTaskBoardId(BOARD_ID);
+        board.setWorkspaceId(WORKSPACE_ID);
+        board.setProjectId(PROJECT_ID);
+        List<TaskCustomFieldFilterVo> customFieldFilters = List.of(new TaskCustomFieldFilterVo());
+        TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
+        taskSearchFilterVo.setCustomFieldFilters(customFieldFilters);
+        when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+        when(taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(Mockito.eq(BOARD_ID), Mockito.any(), Mockito.eq(0), Mockito.anyList())).thenReturn(taskSearchFilterVo);
+        doThrow(new BusinessException("task.custom-field.filter.field-not-available")).when(taskCustomFieldFilterValidator).validateFieldsAreAvailableAndFiltersMatchFieldTypes(customFieldFilters, WORKSPACE_ID, PROJECT_ID);
+
+        assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("task.custom-field.filter.field-not-available");
+
+        verifyNoInteractions(taskListingService);
     }
 
     @Test
@@ -333,18 +361,18 @@ class TaskBoardEntryManagerTest extends BaseTest {
         assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
                 .isInstanceOf(NoAccessException.class);
 
-        verifyNoInteractions(taskListingService, teamMemberRetrieveService);
+        verifyNoInteractions(taskListingService, projectMemberRetrieveService);
     }
 
     @Test
-    void should_throw_exception_when_filtering_entries_without_team_membership() {
+    void should_throw_exception_when_filtering_entries_without_project_membership() {
         when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
         TaskBoardDto board = new TaskBoardDto();
         board.setTaskBoardId(BOARD_ID);
         board.setWorkspaceId(WORKSPACE_ID);
-        board.setTeamId(TEAM_ID);
+        board.setProjectId(PROJECT_ID);
         when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
-        when(teamMemberRetrieveService.retrieveMembership(WORKSPACE_ID, TEAM_ID, VIEWER)).thenReturn(Optional.empty());
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, VIEWER)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
                 .isInstanceOf(NoSuchElementException.class);

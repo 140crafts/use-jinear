@@ -33,6 +33,6 @@ public class McpContextWorkspaceView {
     @McpField("People in this workspace. Present only when includeMembers is true.")
     private List<McpContextMemberView> members;
 
-    @McpField("Teams in this workspace the caller is a member of. Archived teams are left out.")
-    private List<McpContextTeamView> teams;
+    @McpField("Projects in this workspace the caller is a member of. Archived projects are left out.")
+    private List<McpContextProjectView> projects;
 }

@@ -9,19 +9,19 @@ import co.jinear.core.converter.workspace.WorkspaceInvitationMailVoConverter;
 import co.jinear.core.exception.NoAccessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
-import co.jinear.core.model.dto.team.member.TeamMemberDto;
+import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.dto.token.TokenDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationDto;
 import co.jinear.core.model.dto.workspace.WorkspaceInvitationInfoDto;
 import co.jinear.core.model.entity.workspace.WorkspaceInvitation;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
-import co.jinear.core.model.enumtype.team.TeamMemberRoleType;
+import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.token.TokenType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceAccountRoleType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceInvitationStatusType;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
 import co.jinear.core.model.vo.mail.WorkspaceInvitationMailVo;
-import co.jinear.core.model.vo.team.member.TeamMemberAddVo;
+import co.jinear.core.model.vo.project.member.ProjectMemberAddVo;
 import co.jinear.core.model.vo.workspace.InitializeWorkspaceMemberVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInvitationInitializeVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInvitationRespondVo;
@@ -31,8 +31,8 @@ import co.jinear.core.service.account.AccountInitializeService;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.mail.MailService;
 import co.jinear.core.service.passive.PassiveService;
-import co.jinear.core.service.team.member.TeamMemberActivityService;
-import co.jinear.core.service.team.member.TeamMemberService;
+import co.jinear.core.service.project.member.ProjectMemberActivityService;
+import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.service.token.TokenService;
 import co.jinear.core.service.workspace.WorkspaceDisplayPreferenceService;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,7 +58,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
 
     private static final String INVITATION_ID = "invitation-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String ACCOUNT_ID = "account-1";
     private static final String SESSION_ID = "session-1";
     private static final String EMAIL = "guest@jinear.test";
@@ -85,7 +85,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
     @Mock
     private WorkspaceMemberService workspaceMemberService;
     @Mock
-    private TeamMemberService teamMemberService;
+    private ProjectMemberService projectMemberService;
     @Mock
     private AccountInitializeService accountInitializeService;
     @Mock
@@ -101,7 +101,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
     @Mock
     private WorkspaceMemberActivityService workspaceMemberActivityService;
     @Mock
-    private TeamMemberActivityService teamMemberActivityService;
+    private ProjectMemberActivityService projectMemberActivityService;
 
     private WorkspaceInvitationOperationService workspaceInvitationOperationService;
 
@@ -117,7 +117,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
                 tokenService,
                 workspaceInvitationRetrieveService,
                 workspaceMemberService,
-                teamMemberService,
+                projectMemberService,
                 accountInitializeService,
                 accountEmailOwnershipService,
                 initializeWorkspaceMemberVoConverter,
@@ -125,7 +125,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
                 workspaceDisplayPreferenceService,
                 passiveService,
                 workspaceMemberActivityService,
-                teamMemberActivityService
+                projectMemberActivityService
         );
     }
 
@@ -252,35 +252,35 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
     }
 
     @Test
-    void should_accept_invitation_of_existing_account_join_workspace_and_team_and_initialize_activities() {
+    void should_accept_invitation_of_existing_account_join_workspace_and_project_and_initialize_activities() {
         WorkspaceInvitation workspaceInvitation = buildInvitation(ACCOUNT_ID);
         workspaceInvitation.setForRole(WorkspaceAccountRoleType.ADMIN);
         WorkspaceInvitationRespondVo workspaceInvitationRespondVo = buildRespondVo(Boolean.TRUE, EMAIL);
         workspaceInvitationRespondVo.setCurrentAccountSessionId(SESSION_ID);
         InitializeWorkspaceMemberVo initializeWorkspaceMemberVo = new InitializeWorkspaceMemberVo();
-        TeamMemberDto teamMemberDto = new TeamMemberDto();
+        ProjectMemberDto projectMemberDto = new ProjectMemberDto();
         when(tokenService.retrieveValidToken(TOKEN, TokenType.WORKSPACE_INVITATION)).thenReturn(buildToken());
         when(workspaceInvitationRetrieveService.retrieveEntity(INVITATION_ID)).thenReturn(workspaceInvitation);
         when(initializeWorkspaceMemberVoConverter.convert(workspaceInvitation, ACCOUNT_ID)).thenReturn(initializeWorkspaceMemberVo);
-        when(teamMemberService.addTeamMember(any(TeamMemberAddVo.class))).thenReturn(teamMemberDto);
+        when(projectMemberService.addProjectMember(any(ProjectMemberAddVo.class))).thenReturn(projectMemberDto);
 
         workspaceInvitationOperationService.decideAndFinalizeInvitation(workspaceInvitationRespondVo);
 
         assertThat(workspaceInvitation.getStatus()).isEqualTo(WorkspaceInvitationStatusType.ACCEPTED);
-        ArgumentCaptor<TeamMemberAddVo> teamMemberCaptor = ArgumentCaptor.forClass(TeamMemberAddVo.class);
-        InOrder inOrder = Mockito.inOrder(workspaceInvitationRepository, accountEmailOwnershipService, workspaceMemberService, workspaceMemberActivityService, teamMemberService, teamMemberActivityService, workspaceDisplayPreferenceService);
+        ArgumentCaptor<ProjectMemberAddVo> projectMemberCaptor = ArgumentCaptor.forClass(ProjectMemberAddVo.class);
+        InOrder inOrder = Mockito.inOrder(workspaceInvitationRepository, accountEmailOwnershipService, workspaceMemberService, workspaceMemberActivityService, projectMemberService, projectMemberActivityService, workspaceDisplayPreferenceService);
         inOrder.verify(workspaceInvitationRepository).save(workspaceInvitation);
         inOrder.verify(accountEmailOwnershipService).confirmEmailOwnership(ACCOUNT_ID);
         inOrder.verify(workspaceMemberService).initializeWorkspaceMember(initializeWorkspaceMemberVo);
         inOrder.verify(workspaceMemberActivityService).initializeWorkspaceMemberJoinedActivity(ACCOUNT_ID, SESSION_ID, WORKSPACE_ID, ACCOUNT_ID, WorkspaceAccountRoleType.ADMIN);
-        inOrder.verify(teamMemberService).addTeamMember(teamMemberCaptor.capture());
-        inOrder.verify(teamMemberActivityService).initializeTeamMemberJoinedActivity(ACCOUNT_ID, SESSION_ID, teamMemberDto);
+        inOrder.verify(projectMemberService).addProjectMember(projectMemberCaptor.capture());
+        inOrder.verify(projectMemberActivityService).initializeProjectMemberJoinedActivity(ACCOUNT_ID, SESSION_ID, projectMemberDto);
         inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredWorkspace(ACCOUNT_ID, WORKSPACE_ID);
-        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredTeamId(ACCOUNT_ID, TEAM_ID);
-        TeamMemberAddVo teamMemberAddVo = teamMemberCaptor.getValue();
-        assertThat(teamMemberAddVo.getAccountId()).isEqualTo(ACCOUNT_ID);
-        assertThat(teamMemberAddVo.getTeamId()).isEqualTo(TEAM_ID);
-        assertThat(teamMemberAddVo.getRole()).isEqualTo(TeamMemberRoleType.MEMBER);
+        inOrder.verify(workspaceDisplayPreferenceService).setAccountPreferredProjectId(ACCOUNT_ID, PROJECT_ID);
+        ProjectMemberAddVo projectMemberAddVo = projectMemberCaptor.getValue();
+        assertThat(projectMemberAddVo.getAccountId()).isEqualTo(ACCOUNT_ID);
+        assertThat(projectMemberAddVo.getProjectId()).isEqualTo(PROJECT_ID);
+        assertThat(projectMemberAddVo.getRole()).isEqualTo(ProjectMemberRoleType.MEMBER);
         verifyNoInteractions(accountRetrieveService, accountInitializeService);
     }
 
@@ -333,7 +333,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
 
         assertThat(workspaceInvitation.getStatus()).isEqualTo(WorkspaceInvitationStatusType.DECLINED);
         verify(workspaceInvitationRepository).save(workspaceInvitation);
-        verifyNoInteractions(workspaceMemberService, teamMemberService, workspaceDisplayPreferenceService, accountEmailOwnershipService, workspaceMemberActivityService, teamMemberActivityService);
+        verifyNoInteractions(workspaceMemberService, projectMemberService, workspaceDisplayPreferenceService, accountEmailOwnershipService, workspaceMemberActivityService, projectMemberActivityService);
     }
 
     @Test
@@ -392,7 +392,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
         WorkspaceInvitationInitializeVo workspaceInvitationInitializeVo = new WorkspaceInvitationInitializeVo();
         workspaceInvitationInitializeVo.setEmail(EMAIL);
         workspaceInvitationInitializeVo.setWorkspaceId(WORKSPACE_ID);
-        workspaceInvitationInitializeVo.setInitialTeamId(TEAM_ID);
+        workspaceInvitationInitializeVo.setInitialProjectId(PROJECT_ID);
         return workspaceInvitationInitializeVo;
     }
 
@@ -400,7 +400,7 @@ class WorkspaceInvitationOperationServiceTest extends BaseTest {
         WorkspaceInvitation workspaceInvitation = new WorkspaceInvitation();
         workspaceInvitation.setWorkspaceInvitationId(INVITATION_ID);
         workspaceInvitation.setWorkspaceId(WORKSPACE_ID);
-        workspaceInvitation.setInitialTeamId(TEAM_ID);
+        workspaceInvitation.setInitialProjectId(PROJECT_ID);
         workspaceInvitation.setEmail(EMAIL);
         workspaceInvitation.setAccountId(accountId);
         workspaceInvitation.setStatus(WorkspaceInvitationStatusType.WAITING_FOR_ANSWER);

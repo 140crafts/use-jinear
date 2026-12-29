@@ -1,13 +1,15 @@
 package co.jinear.core.model.entity.project;
 
-import co.jinear.core.converter.project.ProjectPriorityTypeConverter;
-import co.jinear.core.converter.project.ProjectStateTypeConverter;
+import co.jinear.core.converter.icon.AppIconEnumTypeConverter;
+import co.jinear.core.converter.workspace.ProjectStateTypeConverter;
+import co.jinear.core.converter.workspace.ProjectTaskVisibilityTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
-import co.jinear.core.model.entity.richtext.RichText;
 import co.jinear.core.model.entity.workspace.Workspace;
-import co.jinear.core.model.entity.workspace.WorkspaceMember;
-import co.jinear.core.model.enumtype.project.ProjectPriorityType;
+import co.jinear.core.model.enumtype.icon.AppIconEnumType;
+import co.jinear.core.model.enumtype.project.ProjectJoinMethodType;
 import co.jinear.core.model.enumtype.project.ProjectStateType;
+import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
+import co.jinear.core.model.enumtype.project.ProjectVisibilityType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +18,6 @@ import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 import org.hibernate.annotations.SQLRestriction;
 
-import java.time.ZonedDateTime;
 import java.util.Set;
 
 @Getter
@@ -36,66 +37,53 @@ public class Project extends BaseEntity {
     @Column(name = "workspace_id")
     private String workspaceId;
 
-    @Column(name = "title")
-    private String title;
+    @Column(name = "initialized_by")
+    private String initializedBy;
 
-    @Column(name = "description_rich_text_id")
-    private String descriptionRichTextId;
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "tag")
+    private String tag;
+
+    @Column(name = "username")
+    private String username;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "visibility")
+    private ProjectVisibilityType visibility;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "join_method")
+    private ProjectJoinMethodType joinMethod;
+
+    @Convert(converter = ProjectTaskVisibilityTypeConverter.class)
+    @Column(name = "task_visibility")
+    private ProjectTaskVisibilityType taskVisibility;
 
     @Convert(converter = ProjectStateTypeConverter.class)
     @Column(name = "project_state")
     private ProjectStateType projectState;
 
-    @Convert(converter = ProjectPriorityTypeConverter.class)
-    @Column(name = "project_priority")
-    private ProjectPriorityType projectPriority;
+    @Column(name = "icon")
+    @Convert(converter = AppIconEnumTypeConverter.class)
+    private AppIconEnumType icon;
 
-    @Column(name = "lead_workspace_member_id")
-    private String leadWorkspaceMemberId;
-
-    @Column(name = "start_date")
-    private ZonedDateTime startDate;
-
-    @Column(name = "target_date")
-    private ZonedDateTime targetDate;
-
-    @Column(name = "archived")
-    private Boolean archived;
+    @Column(name = "icon_color")
+    private String iconColor;
 
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
-    @SQLRestriction("passive_id is null")
-    @JoinColumn(name = "lead_workspace_member_id", referencedColumnName = "workspace_member_id", insertable = false, updatable = false)
-    private WorkspaceMember leadWorkspaceMember;
-
-    @ManyToOne
-    @NotFound(action = NotFoundAction.IGNORE)
-    @SQLRestriction("passive_id is null")
-    @JoinColumn(name = "description_rich_text_id", referencedColumnName = "rich_text_id", insertable = false, updatable = false)
-    private RichText description;
-
-    @OneToMany(mappedBy = "project")
-    @SQLRestriction("passive_id is null")
-    @OrderBy("createdDate ASC")
-    private Set<ProjectTeam> projectTeams;
-
-    @OneToMany(mappedBy = "project")
-    @SQLRestriction("passive_id is null")
-    @OrderBy("targetDate ASC, createdDate ASC, milestoneOrder ASC")
-    private Set<Milestone> milestones;
-
-    @ManyToOne
-    @NotFound(action = NotFoundAction.IGNORE)
-    @SQLRestriction("passive_id is null")
-    @JoinColumn(name = "workspace_id", referencedColumnName = "workspace_id", insertable = false, updatable = false)
+    @JoinColumn(name = "workspace_id", insertable = false, updatable = false)
     private Workspace workspace;
 
-    @OneToOne(mappedBy = "project")
-    @NotFound(action = NotFoundAction.IGNORE)
-    private ProjectFeedSettings projectFeedSettings;
+    @OneToMany(mappedBy = "project")
+    @SQLRestriction("passive_id is null")
+    @OrderBy("createdDate ASC")
+    private Set<ProjectMember> projectMembers;
 
     @OneToMany(mappedBy = "project")
     @SQLRestriction("passive_id is null")
     @OrderBy("createdDate ASC")
-    private Set<ProjectDomain> domains;
+    private Set<ProjectWorkflowStatus> workflowStatuses;
 }

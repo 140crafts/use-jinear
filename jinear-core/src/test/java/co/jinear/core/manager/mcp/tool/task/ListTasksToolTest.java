@@ -12,7 +12,7 @@ import co.jinear.core.model.dto.PageDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.oauth.OauthScope;
-import co.jinear.core.model.enumtype.team.TeamWorkflowStateGroup;
+import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolException;
@@ -21,13 +21,13 @@ import co.jinear.core.model.mcp.schema.McpSchemaNode;
 import co.jinear.core.model.mcp.view.McpPageView;
 import co.jinear.core.model.mcp.view.McpTaskView;
 import co.jinear.core.model.request.task.TaskFilterRequest;
+import co.jinear.core.model.request.task.customfield.TaskCustomFieldFilterRequest;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.service.SessionInfoService;
-import co.jinear.core.service.project.MilestoneRetrieveService;
-import co.jinear.core.service.project.ProjectTeamListingService;
+import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskListingService;
-import co.jinear.core.service.task.TaskTeamVisibilityMaskService;
-import co.jinear.core.service.team.member.TeamMemberRetrieveService;
+import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
+import co.jinear.core.validator.task.TaskCustomFieldFilterValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,19 +65,16 @@ class ListTasksToolTest extends BaseTest {
     private TaskListingService taskListingService;
 
     @Mock
-    private TeamMemberRetrieveService teamMemberRetrieveService;
+    private ProjectMemberRetrieveService projectMemberRetrieveService;
 
     @Mock
     private TaskFilterRequestConverter taskFilterRequestConverter;
 
     @Mock
-    private ProjectTeamListingService projectTeamListingService;
+    private TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
 
     @Mock
-    private MilestoneRetrieveService milestoneRetrieveService;
-
-    @Mock
-    private TaskTeamVisibilityMaskService taskTeamVisibilityMaskService;
+    private TaskCustomFieldFilterValidator taskCustomFieldFilterValidator;
 
     private McpProperties mcpProperties;
 
@@ -92,8 +89,8 @@ class ListTasksToolTest extends BaseTest {
         McpViewConverter mcpViewConverter = new McpViewConverter();
         listTasksTool = new ListTasksTool(taskListingManager, mcpProperties, mcpViewConverter);
         TaskListingManager realTaskListingManager = new TaskListingManager(sessionInfoService, workspaceValidator,
-                taskListingService, teamMemberRetrieveService, taskFilterRequestConverter, projectTeamListingService,
-                milestoneRetrieveService, taskTeamVisibilityMaskService);
+                taskListingService, projectMemberRetrieveService, taskFilterRequestConverter,
+                taskProjectVisibilityMaskService, taskCustomFieldFilterValidator);
         listTasksToolOverRealManager = new ListTasksTool(realTaskListingManager, mcpProperties, mcpViewConverter);
     }
 
@@ -129,7 +126,7 @@ class ListTasksToolTest extends BaseTest {
         when(taskListingManager.filterTasks(any(TaskFilterRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","taskBoardIds":["b"],"topicIds":["t"],"ownerIds":["o"],"excludingTeamIds":["x"],"sort":"TASK_BOARD_ORDER"}
+                {"workspaceId":"w","taskBoardIds":["b"],"topicIds":["t"],"ownerIds":["o"],"excludingProjectIds":["x"],"sort":"TASK_BOARD_ORDER"}
                 """);
 
         listTasksTool.call(context, arguments);
@@ -138,8 +135,38 @@ class ListTasksToolTest extends BaseTest {
         assertThat(request.getTaskboardIds()).containsExactly("b");
         assertThat(request.getTopicIds()).containsExactly("t");
         assertThat(request.getOwnerIds()).containsExactly("o");
-        assertThat(request.getExcludingTeamIdList()).containsExactly("x");
+        assertThat(request.getExcludingProjectIdList()).containsExactly("x");
         assertThat(request.getSort()).isEqualTo(FilterSort.TASK_BOARD_ORDER);
+    }
+
+    @Test
+    void should_pass_the_custom_field_filters() {
+        TaskListingPaginatedResponse response = response(Page.empty());
+        when(taskListingManager.filterTasks(any(TaskFilterRequest.class))).thenReturn(response);
+        McpToolContext context = McpToolFixtures.context();
+        McpToolArguments arguments = McpToolFixtures.arguments("""
+                {"workspaceId":"w","customFieldFilters":[
+                  {"fieldId":"select","optionIds":["high","low"],"accountIds":[]},
+                  {"fieldId":"member","accountIds":["a"]},
+                  {"fieldId":"checkbox","checked":false},
+                  {"fieldId":"number","numberFrom":1.5,"numberTo":8},
+                  {"fieldId":"date","dateFrom":"2026-12-01","dateTo":"2026-12-31"}]}
+                """);
+
+        listTasksTool.call(context, arguments);
+
+        List<TaskCustomFieldFilterRequest> customFieldFilters = sentRequest().getCustomFieldFilters();
+        assertThat(customFieldFilters)
+                .extracting(TaskCustomFieldFilterRequest::getTaskCustomFieldId)
+                .containsExactly("select", "member", "checkbox", "number", "date");
+        assertThat(customFieldFilters.get(0).getOptionIds()).containsExactly("high", "low");
+        assertThat(customFieldFilters.get(0).getAccountIds()).isNull();
+        assertThat(customFieldFilters.get(1).getAccountIds()).containsExactly("a");
+        assertThat(customFieldFilters.get(2).getBooleanValue()).isFalse();
+        assertThat(customFieldFilters.get(3).getNumberFrom()).isEqualByComparingTo("1.5");
+        assertThat(customFieldFilters.get(3).getNumberTo()).isEqualByComparingTo("8");
+        assertThat(customFieldFilters.get(4).getDateFrom()).isEqualTo("2026-12-01");
+        assertThat(customFieldFilters.get(4).getDateTo()).isEqualTo("2026-12-31");
     }
 
     @Test
@@ -172,18 +199,18 @@ class ListTasksToolTest extends BaseTest {
         when(taskListingManager.filterTasks(any(TaskFilterRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","teamIds":["team-1"],"assigneeIds":["a"],"collaboratorIds":["c"],"workflowStatusIds":["s"],
+                {"workspaceId":"w","projectIds":["project-1"],"assigneeIds":["a"],"collaboratorIds":["c"],"workflowStatusIds":["s"],
                  "stateGroups":["STARTED"],"from":"2026-12-01","to":"2026-12-31T23:00:00Z","page":2,"pageSize":50,"topicIds":[]}
                 """);
 
         McpToolResult result = listTasksTool.call(context, arguments);
 
         TaskFilterRequest request = sentRequest();
-        assertThat(request.getTeamIdList()).containsExactly("team-1");
+        assertThat(request.getProjectIdList()).containsExactly("project-1");
         assertThat(request.getAssigneeIds()).containsExactly("a");
         assertThat(request.getCollaboratorIds()).containsExactly("c");
         assertThat(request.getWorkflowStatusIdList()).containsExactly("s");
-        assertThat(request.getWorkflowStateGroups()).containsExactly(TeamWorkflowStateGroup.STARTED);
+        assertThat(request.getWorkflowStateGroups()).containsExactly(ProjectWorkflowStateGroup.STARTED);
         assertThat(request.getTimespanStart().toInstant()).isEqualTo(Instant.parse("2026-12-01T00:00:00Z"));
         assertThat(request.getTimespanEnd().toInstant()).isEqualTo(Instant.parse("2026-12-31T23:00:00Z"));
         assertThat(request.getPage()).isEqualTo(2);

@@ -6,7 +6,7 @@ import styles from "./GetStarted.module.scss";
 
 const PICKED_GUIDE_SLUGS = [
   "get-started-with-jinear",
-  "give-each-team-its-own-workflow",
+  "give-each-project-its-own-workflow",
   "add-custom-fields-to-tasks",
   "manage-your-jinear-instance",
 ];

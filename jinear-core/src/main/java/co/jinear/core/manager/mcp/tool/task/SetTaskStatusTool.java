@@ -29,9 +29,10 @@ public class SetTaskStatusTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("set_task_status")
                 .title("Move a task to a workflow status")
-                .description("Moves a task into one of its team's workflow statuses, for example from In Progress to Done. "
-                             + "Statuses are per team and referenced by id, so call list_workflow_statuses for the task's team first. "
-                             + "Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group.")
+                .description("Moves a task into one of its project's workflow statuses, for example from In Progress to Done. "
+                             + "Statuses are per project and referenced by id, so call list_workflow_statuses for the task's project first. "
+                             + "Jinear does not delete tasks; retiring one means moving it to a status in the CANCELLED group. "
+                             + "For two or more tasks that get the same status, batch_set_task_status needs only one call.")
                 .input(McpSchemaGenerator.forInput(McpSetTaskStatusInput.class))
                 .output(McpSchemaGenerator.single("task", "The task in its new status.", McpTaskView.class))
                 .write()

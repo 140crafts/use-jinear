@@ -1,0 +1,16 @@
+@use "../../../../../styles/breakpoints.scss" as *;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.content {
+}
+
+
+@container (max-width: 850px) {
+  .content {
+  }
+}

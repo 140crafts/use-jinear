@@ -16,7 +16,7 @@ public class McpAddTaskRelationInput {
     private String taskId;
 
     @NotBlank
-    @McpField(value = "Task id of the right side of the relation. It must be in the same team as taskId.", hint = "Call search_tasks to find it.")
+    @McpField(value = "Task id of the right side of the relation. It must be in the same project as taskId.", hint = "Call search_tasks to find it.")
     private String relatedTaskId;
 
     @NotNull

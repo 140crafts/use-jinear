@@ -1,8 +1,8 @@
 import InboxScreenHeader from "@/components/inboxScreen/inboxScreenHeader/InboxScreenHeader";
 import NotificationList from "@/components/inboxScreen/notificationList/NotificationList";
-import type {TeamDto} from "@/model/be/jinear-core";
+import type {ProjectDto} from "@/model/be/jinear-core";
 import {api} from "@/store/api/api";
-import {useRetrieveNotificationsQuery, useRetrieveTeamNotificationsQuery} from "@/store/api/notificationEventApi";
+import {useRetrieveNotificationsQuery, useRetrieveProjectNotificationsQuery} from "@/store/api/notificationEventApi";
 import {selectWorkspaceFromWorkspaceUsername} from "@/store/slice/accountSlice";
 import {useAppDispatch, useTypedSelector} from "@/store";
 import React, {useEffect, useState} from "react";
@@ -17,7 +17,7 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
     const dispatch = useAppDispatch();
     const workspace = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceName));
 
-    const [filterBy, setFilterBy] = useState<TeamDto>();
+    const [filterBy, setFilterBy] = useState<ProjectDto>();
 
     const [page, setPage] = useState<number>(0);
 
@@ -36,13 +36,13 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
     const workspaceNotificationsResponse = currentWorkspaceNotificationsResponse ?? retainedWorkspaceNotificationsResponse;
 
     const {
-        // Strict currentData: retained data could belong to another team after a filter switch.
-        currentData: teamNotificationsResponse,
-        fulfilledTimeStamp: teamNotificationsFulfilledTimeStamp,
-        isLoading: isTeamNotificationsLoading,
-        isFetching: isTeamNotificationsFetching,
-    } = useRetrieveTeamNotificationsQuery(
-        {workspaceId: workspace?.workspaceId || "", teamId: filterBy?.teamId || "", page},
+        // Strict currentData: retained data could belong to another project after a filter switch.
+        currentData: projectNotificationsResponse,
+        fulfilledTimeStamp: projectNotificationsFulfilledTimeStamp,
+        isLoading: isProjectNotificationsLoading,
+        isFetching: isProjectNotificationsFetching,
+    } = useRetrieveProjectNotificationsQuery(
+        {workspaceId: workspace?.workspaceId || "", projectId: filterBy?.projectId || "", page},
         {skip: workspace == null || filterBy == null}
     );
 
@@ -51,10 +51,10 @@ const InboxScreen: React.FC<InboxScreenProps> = ({}) => {
         setPage(0);
     };
 
-    const fulfilledTimeStamp = filterBy ? teamNotificationsFulfilledTimeStamp : workspaceNotificationsFulfilledTimeStamp;
-    const isLoading = filterBy ? isTeamNotificationsLoading : isWorkspaceNotificationsLoading;
-    const isFetching = filterBy ? isTeamNotificationsFetching : isWorkspaceNotificationsFetching;
-    const response = filterBy ? teamNotificationsResponse : workspaceNotificationsResponse;
+    const fulfilledTimeStamp = filterBy ? projectNotificationsFulfilledTimeStamp : workspaceNotificationsFulfilledTimeStamp;
+    const isLoading = filterBy ? isProjectNotificationsLoading : isWorkspaceNotificationsLoading;
+    const isFetching = filterBy ? isProjectNotificationsFetching : isWorkspaceNotificationsFetching;
+    const response = filterBy ? projectNotificationsResponse : workspaceNotificationsResponse;
 
     useEffect(() => {
         dispatch(api.util.invalidateTags(["v1/notification/event/{workspaceId}/unread-count"]));

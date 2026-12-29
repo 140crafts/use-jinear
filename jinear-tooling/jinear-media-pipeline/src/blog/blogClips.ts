@@ -1,43 +1,11 @@
-import type {PaginatedTaskCommentResponse, TaskDateUpdateRequest, TeamWorkflowStatusListingResponse, BaseResponse} from "@jinear-core/types";
+import type {PaginatedTaskCommentResponse, TaskDateUpdateRequest, ProjectWorkflowStatusListingResponse, BaseResponse} from "@jinear-core/types";
 import type {Page} from "playwright";
 import {demoLoginOf} from "../browser/demoBrowser";
 import {CLAUDE_CLIENT, openMcpClient} from "../mcp/mcpClient";
-import type {Performer, Point} from "../record/performer";
+import type {Performer} from "../record/performer";
 import type {BlogClip, BlogClipContext, BlogSceneContext} from "./blogClip";
-
-const OPENING_HOLD_MILLIS = 700;
-const CLOSING_HOLD_MILLIS = 1_500;
-const REST_POINT: Point = {x: 960, y: 560};
-const PHONE_REST_POINT: Point = {x: 70, y: 140};
-
-const taskTitleOf = ({seedResult, paths}: BlogClipContext, taskKey: string) =>
-    seedResult.content.tasks.find((task) => task.key === taskKey)?.title ?? paths.taskReference(taskKey);
-
-const teamIdOf = ({seedResult}: BlogClipContext, teamUsername: string) => {
-    const team = [seedResult.companyTeam, ...seedResult.teams].find((candidate) => candidate.username === teamUsername);
-    if (!team) {
-        throw new Error(`The seed result has no team ${teamUsername}.`);
-    }
-    return team.teamId;
-};
-
-const SCROLL_STEP_MILLIS = 16;
-const SCROLL_MILLIS = 1_100;
-
-const scrollPageBy = async (page: Page, performer: Performer, pixels: number) => {
-    const startScrollY = await page.evaluate(() => window.scrollY);
-    const stepCount = Math.round(SCROLL_MILLIS / SCROLL_STEP_MILLIS);
-    for (let step = 1; step <= stepCount; step += 1) {
-        const easedProgress = (1 - Math.cos(Math.PI * step / stepCount)) / 2;
-        await page.evaluate((scrollY) => window.scrollTo(0, scrollY), startScrollY + pixels * easedProgress);
-        await performer.pause(SCROLL_STEP_MILLIS);
-    }
-};
-
-const scrollToBottomOf = async (page: Page, performer: Performer) => {
-    const remainingPixels = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
-    await scrollPageBy(page, performer, remainingPixels);
-};
+import {CLOSING_HOLD_MILLIS, OPENING_HOLD_MILLIS, PHONE_REST_POINT, projectIdOf, REST_POINT, filterBy, scrollPageBy, scrollToBottomOf, taskTitleOf} from "./blogClipHelpers";
+import {projectClips} from "./projectClips";
 
 const MENTION_TASK_KEY = "widgets";
 const MENTION_SEARCH_TEXT = "@ais";
@@ -95,7 +63,7 @@ const mentions: BlogClip = {
             login: "iosEngineer",
             device: "computer",
             startPoint: REST_POINT,
-            open: ({demo, paths}) => demo.openApp(paths.team("product")),
+            open: ({demo, paths}) => demo.openApp(paths.project("product")),
             perform: async ({demo}, performer) => {
                 const page = demo.page;
                 await performer.pause(900);
@@ -123,19 +91,14 @@ const allTasks: BlogClip = {
             login: "productLead",
             device: "computer",
             startPoint: REST_POINT,
-            open: ({demo, paths}) => demo.openApp(paths.team("product")),
+            open: ({demo, paths}) => demo.openApp(paths.project("product")),
             perform: async ({demo}, performer) => {
                 const page = demo.page;
                 await performer.pause(OPENING_HOLD_MILLIS);
                 await performer.click(page.getByText("All Tasks", {exact: true}).first());
                 await performer.moveTo({x: 760, y: 420});
                 await performer.pause(1_500);
-                await performer.click(page.getByText("Team", {exact: true}).first());
-                await performer.pause(500);
-                const picker = page.getByPlaceholder(/./).last().locator("xpath=ancestor::*[.//button[normalize-space()='Select']][1]");
-                await performer.click(picker.getByText("Product", {exact: true}).first());
-                await performer.click(picker.getByText("Marketing", {exact: true}).first());
-                await performer.click(picker.getByText("Select", {exact: true}));
+                await filterBy(page, performer, "Project", ["Product", "Marketing"]);
                 await performer.moveTo({x: 760, y: 420});
                 await performer.pause(1_200);
                 await performer.click(page.getByText("Assigned to me", {exact: true}).first());
@@ -241,11 +204,11 @@ const ICON_SEARCH_TEXT = "eye";
 
 const clearStatusIcon = async (context: BlogClipContext) => {
     const {session} = await context.apiOf("productLead");
-    const teamId = teamIdOf(context, "product");
-    const statuses = await session.send<TeamWorkflowStatusListingResponse>("GET", `v1/team/workflow-status/${teamId}/list`);
-    const status = Object.values(statuses.data.groupedTeamWorkflowStatuses).flat().find((candidate) => candidate.name === ICON_STATUS_NAME);
+    const projectId = projectIdOf(context, "product");
+    const statuses = await session.send<ProjectWorkflowStatusListingResponse>("GET", `v1/project/workflow-status/${projectId}/list`);
+    const status = Object.values(statuses.data.groupedProjectWorkflowStatuses).flat().find((candidate) => candidate.name === ICON_STATUS_NAME);
     if (status?.icon || status?.iconColor) {
-        await session.send<BaseResponse>("PUT", `v1/team/workflow-status/${teamId}/${status.teamWorkflowStatusId}/icon`, {});
+        await session.send<BaseResponse>("PUT", `v1/project/workflow-status/${projectId}/${status.projectWorkflowStatusId}/icon`, {});
     }
 };
 
@@ -256,7 +219,7 @@ const statusIcons: BlogClip = {
             login: "productLead",
             device: "computer",
             startPoint: REST_POINT,
-            open: ({demo, paths}) => demo.openApp(`${paths.team("product")}/settings?tab=workflow`),
+            open: ({demo, paths}) => demo.openApp(`${paths.project("product")}/settings?tab=workflow`),
             perform: async ({demo}, performer) => {
                 const page = demo.page;
                 const statusRow = page.locator("[draggable='true']").filter({hasText: ICON_STATUS_NAME}).first();
@@ -297,7 +260,7 @@ const assistantLabel: BlogClip = {
         };
         const {task} = await callTool("create_task", {
             workspaceId: context.seedResult.workspace.workspaceId,
-            teamId: teamIdOf(context, "product"),
+            projectId: projectIdOf(context, "product"),
             title: ASSISTANT_TASK_TITLE,
             description: "<p>The widget timeline reloads after each check. Measure the battery use over one day on an iPhone 12 and an iPhone 13.</p>"
         });
@@ -385,7 +348,7 @@ const sessions: BlogClip = {
             startPoint: REST_POINT,
             open: async (context) => {
                 await logInFromSampleBrowsers(context);
-                await context.demo.openApp(context.paths.team("product"));
+                await context.demo.openApp(context.paths.project("product"));
             },
             perform: async ({demo}, performer) => {
                 const page = demo.page;
@@ -472,7 +435,7 @@ const tour: BlogClip = {
             open: async (context) => {
                 await context.demo.context.addInitScript(playVideosAtRate, TOUR_VIDEO_PLAYBACK_RATE);
                 await offerTourToAccount(context);
-                await context.demo.openApp(context.paths.team("product"));
+                await context.demo.openApp(context.paths.project("product"));
             },
             perform: async ({demo}, performer) => {
                 const page = demo.page;
@@ -495,4 +458,4 @@ const tour: BlogClip = {
     ]
 };
 
-export const blogClips: BlogClip[] = [mentions, allTasks, calendarDay, statusIcons, assistantLabel, sessions, menuOrder, tour];
+export const blogClips: BlogClip[] = [mentions, allTasks, calendarDay, statusIcons, assistantLabel, sessions, menuOrder, tour, ...projectClips];

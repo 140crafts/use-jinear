@@ -4,7 +4,7 @@ import type {DemoContent, DemoTask} from "./demoContentTypes";
 const productTasks = (company: string): DemoTask[] => [
     {
         key: "notificationCrash",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "iosEngineer",
         topic: "ios",
@@ -21,7 +21,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "syncMigration",
-        team: "product",
+        project: "product",
         createdBy: "backendEngineer",
         assignee: "backendEngineer",
         topic: "backend",
@@ -33,7 +33,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "streakFreezeDesign",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "designer",
         topic: "design",
@@ -48,7 +48,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "widgets",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "iosEngineer",
         collaborators: ["designer"],
@@ -79,7 +79,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "widgetCheckButton",
-        team: "product",
+        project: "product",
         createdBy: "iosEngineer",
         assignee: "iosEngineer",
         topic: "ios",
@@ -91,7 +91,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "widgetDarkMode",
-        team: "product",
+        project: "product",
         createdBy: "iosEngineer",
         assignee: "designer",
         topic: "design",
@@ -104,7 +104,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "appleHealth",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "iosEngineer",
         topic: "ios",
@@ -123,7 +123,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "streakFreeze",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "backendEngineer",
         collaborators: ["iosEngineer", "androidEngineer"],
@@ -142,7 +142,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "onboarding",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "designer",
         topic: "design",
@@ -171,7 +171,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "android15",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "androidEngineer",
         topic: "android",
@@ -184,7 +184,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "dstReminders",
-        team: "product",
+        project: "product",
         createdBy: "owner",
         assignee: "androidEngineer",
         topic: "android",
@@ -202,7 +202,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "paywallTest",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "productLead",
         topic: "backend",
@@ -215,7 +215,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "releaseQa",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "productLead",
         collaborators: ["iosEngineer", "androidEngineer"],
@@ -238,7 +238,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "designReview",
-        team: "product",
+        project: "product",
         createdBy: "productLead",
         assignee: "designer",
         collaborators: ["owner", "iosEngineer"],
@@ -251,7 +251,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "ipadStats",
-        team: "product",
+        project: "product",
         createdBy: "designer",
         assignee: "iosEngineer",
         topic: "ios",
@@ -263,7 +263,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "voiceOver",
-        team: "product",
+        project: "product",
         createdBy: "designer",
         assignee: "designer",
         topic: "design",
@@ -275,7 +275,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "rateLimit",
-        team: "product",
+        project: "product",
         createdBy: "backendEngineer",
         assignee: "backendEngineer",
         topic: "backend",
@@ -286,7 +286,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "csvExport",
-        team: "product",
+        project: "product",
         createdBy: "owner",
         topic: "backend",
         board: "sprint25",
@@ -297,7 +297,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "starterHabits",
-        team: "product",
+        project: "product",
         createdBy: "designer",
         topic: "design",
         title: "Habit templates: 10 starter habits with icons",
@@ -306,7 +306,7 @@ const productTasks = (company: string): DemoTask[] => [
     },
     {
         key: "socialFeed",
-        team: "product",
+        project: "product",
         createdBy: "owner",
         title: "Experiment: a feed of friends' streaks",
         status: "Cancelled",
@@ -317,7 +317,7 @@ const productTasks = (company: string): DemoTask[] => [
 const marketingTasks = (company: string): DemoTask[] => [
     {
         key: "reviewReplies",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "writer",
         topic: "social",
@@ -328,7 +328,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "launchPlan",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "marketingLead",
         topic: "launch",
@@ -356,7 +356,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "blogPost",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "writer",
         collaborators: ["productLead"],
@@ -374,7 +374,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "appStoreScreens",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "designer",
         topic: "launch",
@@ -388,7 +388,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "pressKit",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "designer",
         topic: "launch",
@@ -400,7 +400,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "newsletter",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "writer",
         topic: "content",
@@ -413,7 +413,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "widgetVideo",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "marketingLead",
         collaborators: ["designer"],
@@ -427,7 +427,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "creatorOutreach",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         assignee: "marketingLead",
         topic: "social",
@@ -449,7 +449,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "releaseNotes",
-        team: "marketing",
+        project: "marketing",
         createdBy: "productLead",
         assignee: "writer",
         topic: "content",
@@ -460,7 +460,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "pricingCopy",
-        team: "marketing",
+        project: "marketing",
         createdBy: "writer",
         assignee: "writer",
         topic: "content",
@@ -470,7 +470,7 @@ const marketingTasks = (company: string): DemoTask[] => [
     },
     {
         key: "challenge",
-        team: "marketing",
+        project: "marketing",
         createdBy: "marketingLead",
         topic: "social",
         title: "Idea: 30 day habit challenge campaign",
@@ -482,7 +482,7 @@ const marketingTasks = (company: string): DemoTask[] => [
 const companyTasks = (company: string): DemoTask[] => [
     {
         key: "hostingInvoice",
-        team: "company",
+        project: "company",
         createdBy: "owner",
         assignee: "owner",
         title: "Pay the cloud hosting invoice",
@@ -491,7 +491,7 @@ const companyTasks = (company: string): DemoTask[] => [
     },
     {
         key: "hiring",
-        team: "company",
+        project: "company",
         createdBy: "owner",
         assignee: "productLead",
         collaborators: ["androidEngineer"],
@@ -506,7 +506,7 @@ const companyTasks = (company: string): DemoTask[] => [
     },
     {
         key: "developerAccount",
-        team: "company",
+        project: "company",
         createdBy: "owner",
         assignee: "owner",
         title: "Renew the Apple Developer Program membership",
@@ -516,7 +516,7 @@ const companyTasks = (company: string): DemoTask[] => [
     },
     {
         key: "allHands",
-        team: "company",
+        project: "company",
         createdBy: "owner",
         assignee: "owner",
         collaborators: ["productLead", "marketingLead"],
@@ -528,7 +528,7 @@ const companyTasks = (company: string): DemoTask[] => [
     },
     {
         key: "goals",
-        team: "company",
+        project: "company",
         createdBy: "owner",
         assignee: "owner",
         title: "Set the goals for next quarter",
@@ -537,7 +537,7 @@ const companyTasks = (company: string): DemoTask[] => [
     },
     {
         key: "offsite",
-        team: "company",
+        project: "company",
         createdBy: "owner",
         assignee: "marketingLead",
         title: `Plan the ${company} team offsite`,
@@ -556,7 +556,7 @@ const companyTasks = (company: string): DemoTask[] => [
     },
     {
         key: "handbook",
-        team: "company",
+        project: "company",
         createdBy: "productLead",
         title: "Update the handbook: remote work policy",
         status: "Backlog"
@@ -680,23 +680,23 @@ const quarterGoalsNote = () => `
 
 export const demoContentOf = (company: string): DemoContent => ({
     workflowStatuses: [
-        {team: "product", name: "In review", group: "STARTED"},
-        {team: "product", name: "QA", group: "STARTED"}
+        {project: "product", name: "In review", group: "STARTED"},
+        {project: "product", name: "QA", group: "STARTED"}
     ],
     topics: [
-        {key: "ios", team: "product", createdBy: "productLead", name: "iOS app", tag: "ios", color: "2863d9"},
-        {key: "android", team: "product", createdBy: "productLead", name: "Android app", tag: "android", color: "3a9a4f"},
-        {key: "backend", team: "product", createdBy: "productLead", name: "Backend", tag: "backend", color: "8a4fc4"},
-        {key: "design", team: "product", createdBy: "productLead", name: "Design", tag: "design", color: "e08a2c"},
-        {key: "launch", team: "marketing", createdBy: "marketingLead", name: "Launch", tag: "launch", color: "d9453b"},
-        {key: "content", team: "marketing", createdBy: "marketingLead", name: "Content", tag: "content", color: "2863d9"},
-        {key: "social", team: "marketing", createdBy: "marketingLead", name: "Social", tag: "social", color: "3a9a4f"}
+        {key: "ios", project: "product", createdBy: "productLead", name: "iOS app", tag: "ios", color: "2863d9"},
+        {key: "android", project: "product", createdBy: "productLead", name: "Android app", tag: "android", color: "3a9a4f"},
+        {key: "backend", project: "product", createdBy: "productLead", name: "Backend", tag: "backend", color: "8a4fc4"},
+        {key: "design", project: "product", createdBy: "productLead", name: "Design", tag: "design", color: "e08a2c"},
+        {key: "launch", project: "marketing", createdBy: "marketingLead", name: "Launch", tag: "launch", color: "d9453b"},
+        {key: "content", project: "marketing", createdBy: "marketingLead", name: "Content", tag: "content", color: "2863d9"},
+        {key: "social", project: "marketing", createdBy: "marketingLead", name: "Social", tag: "social", color: "3a9a4f"}
     ],
     boards: [
-        {key: "sprint", team: "product", createdBy: "productLead", title: "Sprint 24", due: day(7), color: "2863d9"},
-        {key: "launch", team: "marketing", createdBy: "marketingLead", title: "2.4 launch", due: day(9), color: "e08a2c"},
-        {key: "bugBash", team: "product", createdBy: "iosEngineer", title: "Bug bash", due: day(4), color: "d9453b"},
-        {key: "sprint25", team: "product", createdBy: "productLead", title: "Sprint 25", due: day(17), color: "30a46c"}
+        {key: "sprint", project: "product", createdBy: "productLead", title: "Sprint 24", due: day(7), color: "2863d9"},
+        {key: "launch", project: "marketing", createdBy: "marketingLead", title: "2.4 launch", due: day(9), color: "e08a2c"},
+        {key: "bugBash", project: "product", createdBy: "iosEngineer", title: "Bug bash", due: day(4), color: "d9453b"},
+        {key: "sprint25", project: "product", createdBy: "productLead", title: "Sprint 25", due: day(17), color: "30a46c"}
     ],
     customFields: [
         {
@@ -723,7 +723,7 @@ export const demoContentOf = (company: string): DemoContent => ({
         },
         {
             key: "platform",
-            team: "product",
+            project: "product",
             createdBy: "productLead",
             name: "Platform",
             description: "Where the change ships.",
@@ -738,7 +738,7 @@ export const demoContentOf = (company: string): DemoContent => ({
         },
         {
             key: "reviewer",
-            team: "product",
+            project: "product",
             createdBy: "productLead",
             name: "Reviewer",
             description: "Who reviews the work before it is done.",
@@ -746,7 +746,7 @@ export const demoContentOf = (company: string): DemoContent => ({
         },
         {
             key: "channel",
-            team: "marketing",
+            project: "marketing",
             createdBy: "marketingLead",
             name: "Channel",
             description: "Where this goes out.",

@@ -33,7 +33,7 @@ class NotificationCreateServiceTest extends BaseTest {
 
     private static final String ACCOUNT_ID = "account-1";
     private static final String WORKSPACE_ID = "workspace-1";
-    private static final String TEAM_ID = "team-1";
+    private static final String PROJECT_ID = "project-1";
     private static final String TASK_ID = "task-1";
     private static final String SENDER_SESSION_ID = "session-1";
 
@@ -82,7 +82,7 @@ class NotificationCreateServiceTest extends BaseTest {
         assertThat(message.getLaunchUrl()).isEqualTo("https://app.example/task");
         assertThat(message.getIsSilent()).isFalse();
         assertThat(message.getData().getWorkspaceId()).isEqualTo(WORKSPACE_ID);
-        assertThat(message.getData().getTeamId()).isEqualTo(TEAM_ID);
+        assertThat(message.getData().getProjectId()).isEqualTo(PROJECT_ID);
         assertThat(message.getData().getTaskId()).isEqualTo(TASK_ID);
         assertThat(message.getData().getTaskTag()).isEqualTo("JIT-1");
         assertThat(message.getData().getNotificationType()).isEqualTo(NotificationType.TASK_INITIALIZED);
@@ -160,7 +160,7 @@ class NotificationCreateServiceTest extends BaseTest {
         NotificationSendVo sendVo = new NotificationSendVo();
         sendVo.setAccountId(ACCOUNT_ID);
         sendVo.setWorkspaceId(WORKSPACE_ID);
-        sendVo.setTeamId(TEAM_ID);
+        sendVo.setProjectId(PROJECT_ID);
         sendVo.setTaskId(TASK_ID);
         sendVo.setTaskTag("JIT-1");
         sendVo.setTitle("Title");

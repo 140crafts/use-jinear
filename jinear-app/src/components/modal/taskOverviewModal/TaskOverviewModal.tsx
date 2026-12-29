@@ -1,6 +1,6 @@
 import TaskDetail from "@/components/taskDetail/TaskDetail";
 import useWindowSize from "@/hooks/useWindowSize";
-import {useRetrieveWithWorkspaceNameAndTeamTagNoQuery} from "@/store/api/taskApi";
+import {useRetrieveWithWorkspaceNameAndProjectTagNoQuery} from "@/store/api/taskApi";
 import {
     closeTaskOverviewModal,
     selectTaskOverviewModalTask,
@@ -35,7 +35,7 @@ const TaskOverviewModal: React.FC<TaskOverviewModalProps> = ({}) => {
         currentData: taskResponse,
         isFetching: isTaskResponseFetching,
         fulfilledTimeStamp: taskFetchedAt,
-    } = useRetrieveWithWorkspaceNameAndTeamTagNoQuery(
+    } = useRetrieveWithWorkspaceNameAndProjectTagNoQuery(
         {workspaceName: workspaceName || "", taskTag: taskTag || ""},
         {skip: workspaceName == null || taskTag == null}
     );

@@ -24,13 +24,13 @@ class AgentControllerIT extends BaseIT {
     private static final String OWNER_ACCOUNT_ID = "it-account-owner";
     private static final String MEMBER_ACCOUNT_ID = "it-account-member";
     private static final String WORKSPACE_ID = "it-workspace";
-    private static final String TEAM_ID = "it-team";
+    private static final String PROJECT_ID = "it-project";
     private static final String MCP_URL = "/mcp";
     private static final List<String> TASK_SCOPES = List.of("workspace:read", "tasks:read", "tasks:write");
     private static final List<String> READ_SCOPES = List.of("workspace:read", "tasks:read");
     private static final String LIST_WORKSPACES = toolCall("list_workspaces", "{}");
     private static final String CREATE_TOPIC = toolCall("create_topic",
-            "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"teamId\":\"" + TEAM_ID + "\",\"name\":\"Agents\",\"tag\":\"AG\",\"color\":\"1C7ED6\"}");
+            "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"projectId\":\"" + PROJECT_ID + "\",\"name\":\"Agents\",\"tag\":\"AG\",\"color\":\"1C7ED6\"}");
 
     @Autowired
     private JsonMapper jsonMapper;
@@ -93,7 +93,7 @@ class AgentControllerIT extends BaseIT {
         EntityExchangeResult<JsonNode> created = createAgent(OWNER_ACCOUNT_ID, "Review Bot", List.of("tasks:read", "offline_access"));
 
         assertThat(created.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
-        assertThat(created.getResponseBody().path("errorCode").asString()).isEqualTo("22001");
+        assertThat(created.getResponseBody().path("errorCode").asString()).isEqualTo("23001");
         assertThat(count("select count(*) from agent")).isZero();
     }
 
@@ -109,14 +109,14 @@ class AgentControllerIT extends BaseIT {
     }
 
     @Test
-    void should_show_the_agent_as_the_author_of_its_activities_after_it_is_added_to_a_team() {
+    void should_show_the_agent_as_the_author_of_its_activities_after_it_is_added_to_a_project() {
         JsonNode credential = createAgent(OWNER_ACCOUNT_ID, "Review Bot", TASK_SCOPES).getResponseBody().path("data");
         String agentAccountId = credential.path("accountId").asString();
         String agentSessionId = jdbcTemplate.queryForObject("select session_info_id from session_info where account_id = ?", String.class, agentAccountId);
-        String addTeamMember = "{\"accountId\":\"" + agentAccountId + "\",\"teamId\":\"" + TEAM_ID + "\",\"role\":\"MEMBER\"}";
-        EntityExchangeResult<JsonNode> added = exchange(restTestClient.post().uri("/v1/team/member")
+        String addProjectMember = "{\"accountId\":\"" + agentAccountId + "\",\"projectId\":\"" + PROJECT_ID + "\",\"role\":\"MEMBER\"}";
+        EntityExchangeResult<JsonNode> added = exchange(restTestClient.post().uri("/v1/project/member")
                 .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
-                .body(jsonMapper.readTree(addTeamMember)));
+                .body(jsonMapper.readTree(addProjectMember)));
 
         EntityExchangeResult<JsonNode> result = postToMcp(credential.path("token").asString(), CREATE_TOPIC);
 

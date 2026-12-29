@@ -21,7 +21,7 @@ export const withTourBrowser = async <TResult>(
         await addDemoCursor(demo.context);
         const paths = demoPathsOf(seedResult);
         const api = await openClipApi(seedResult, demo.login);
-        await openWithAppearance(demo, paths.team("product"), appearance.preferences);
+        await openWithAppearance(demo, paths.project("product"), appearance.preferences);
         return await useTourBrowser({demo, paths, api, state: new Map()});
     } finally {
         await demo.close();

@@ -25,7 +25,7 @@ class CalendarDtoConverterTest extends BaseTest {
     private static final String WORKSPACE_ID = "workspace-1";
     private static final String INITIALIZED_BY = "account-1";
     private static final String INTEGRATION_INFO_ID = "integration-info-1";
-    private static final String CALENDAR_NAME = "Team calendar";
+    private static final String CALENDAR_NAME = "Project calendar";
 
     @Mock
     private IntegrationInfoDtoConverter integrationInfoDtoConverter;

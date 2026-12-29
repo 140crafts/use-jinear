@@ -33,17 +33,17 @@ const DayspanTimelyView: React.FC<DayspanTimelyViewProps> = ({
                                                                  withDayHeaders = true
                                                              }) => {
     const weekViewContainerRef = useRef<HTMLDivElement>(null);
-    const {eventsOfVisibleTeamsAndCalendars, isFetching} = useFilteredCalendarEvents({
+    const {eventsOfVisibleProjectsAndCalendars, isFetching} = useFilteredCalendarEvents({
         workspaceId: workspace?.workspaceId,
         periodStart,
         periodEnd
     });
 
     const weekTableWithoutPreciseDates: ICalendarWeekRowCell[][][] | undefined = useMemo(() => {
-        if (!eventsOfVisibleTeamsAndCalendars) {
+        if (!eventsOfVisibleProjectsAndCalendars) {
             return;
         }
-        const events = [...eventsOfVisibleTeamsAndCalendars];
+        const events = [...eventsOfVisibleProjectsAndCalendars];
         if (ghostEvent) {
             events.unshift(ghostEvent);
         }
@@ -55,12 +55,12 @@ const DayspanTimelyView: React.FC<DayspanTimelyViewProps> = ({
             excludePreciseDueDates: true,
             rowCount: 1
         });
-    }, [days, eventsOfVisibleTeamsAndCalendars, ghostEvent]);
+    }, [days, eventsOfVisibleProjectsAndCalendars, ghostEvent]);
 
     const weekTasksWithPreciseDates = useMemo(
         () =>
-            eventsOfVisibleTeamsAndCalendars?.filter((event) => event.hasPreciseAssignedDate || event.hasPreciseDueDate) || [],
-        [eventsOfVisibleTeamsAndCalendars]
+            eventsOfVisibleProjectsAndCalendars?.filter((event) => event.hasPreciseAssignedDate || event.hasPreciseDueDate) || [],
+        [eventsOfVisibleProjectsAndCalendars]
     );
 
     useEffect(() => {

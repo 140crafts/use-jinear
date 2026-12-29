@@ -30,7 +30,7 @@ public class CreateTopicTool implements McpTool {
         return McpToolDefinitionBuilder
                 .named("create_topic")
                 .title("Create a topic")
-                .description("Creates a topic in a team, the label create_task and update_task take as topicId. Returns the topic with its id.")
+                .description("Creates a topic in a project, the label create_task and update_task take as topicId. Returns the topic with its id.")
                 .input(McpSchemaGenerator.forInput(McpCreateTopicInput.class))
                 .output(McpSchemaGenerator.single("topic", "The created topic.", McpTopicView.class))
                 .write()
@@ -44,7 +44,7 @@ public class CreateTopicTool implements McpTool {
         context.setWorkspaceId(input.getWorkspaceId());
         TopicInitializeRequest request = new TopicInitializeRequest();
         request.setWorkspaceId(input.getWorkspaceId());
-        request.setTeamId(input.getTeamId());
+        request.setProjectId(input.getProjectId());
         request.setName(input.getName());
         request.setTag(input.getTag());
         request.setColor(input.getColor());

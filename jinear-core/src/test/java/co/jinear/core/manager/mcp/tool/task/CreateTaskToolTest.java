@@ -65,7 +65,7 @@ class CreateTaskToolTest extends BaseTest {
         when(taskInitializeManager.initializeTask(any(TaskInitializeRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","teamId":"t","title":"New","description":"<p>Body</p>","assignedTo":"a",
+                {"workspaceId":"w","projectId":"t","title":"New","description":"<p>Body</p>","assignedTo":"a",
                  "startDate":"2026-12-01T09:00:00Z","dueDate":"2026-12-05","topicId":"topic-1","boardId":"board-1"}
                 """);
 
@@ -73,7 +73,7 @@ class CreateTaskToolTest extends BaseTest {
 
         TaskInitializeRequest request = sentRequest();
         assertThat(request.getWorkspaceId()).isEqualTo("w");
-        assertThat(request.getTeamId()).isEqualTo("t");
+        assertThat(request.getProjectId()).isEqualTo("t");
         assertThat(request.getTitle()).isEqualTo("New");
         assertThat(request.getDescription()).isEqualTo("<p>Body</p>");
         assertThat(request.getAssignedTo()).isEqualTo("a");
@@ -97,7 +97,7 @@ class CreateTaskToolTest extends BaseTest {
         when(taskInitializeManager.initializeTask(any(TaskInitializeRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","teamId":"t","title":"New"}
+                {"workspaceId":"w","projectId":"t","title":"New"}
                 """);
 
         createTaskTool.call(context, arguments);
@@ -116,7 +116,7 @@ class CreateTaskToolTest extends BaseTest {
         when(taskInitializeManager.initializeTask(any(TaskInitializeRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","teamId":"t","title":"Child","parentTaskId":"parent-1","collaboratorIds":["a"]}
+                {"workspaceId":"w","projectId":"t","title":"Child","parentTaskId":"parent-1","collaboratorIds":["a"]}
                 """);
 
         createTaskTool.call(context, arguments);
@@ -133,7 +133,7 @@ class CreateTaskToolTest extends BaseTest {
         when(taskInitializeManager.initializeTask(any(TaskInitializeRequest.class))).thenReturn(response);
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
-                {"workspaceId":"w","teamId":"t","title":"New","customFieldValues":[
+                {"workspaceId":"w","projectId":"t","title":"New","customFieldValues":[
                     {"fieldId":"size","optionIds":["size-m"]},
                     {"fieldId":"approved","checked":false}
                 ]}
@@ -150,7 +150,7 @@ class CreateTaskToolTest extends BaseTest {
     }
 
     @Test
-    void should_throw_mcp_tool_exception_when_team_id_is_missing() {
+    void should_throw_mcp_tool_exception_when_project_id_is_missing() {
         McpToolContext context = McpToolFixtures.context();
         McpToolArguments arguments = McpToolFixtures.arguments("""
                 {"workspaceId":"w","title":"New"}
@@ -159,7 +159,7 @@ class CreateTaskToolTest extends BaseTest {
         assertThatThrownBy(() -> createTaskTool.call(context, arguments))
                 .isInstanceOfSatisfying(McpToolException.class, exception -> {
                     assertThat(exception.getMessage()).isEqualTo("mcp.error.argument.constraint");
-                    assertThat(exception.getArguments()[0]).isEqualTo("teamId");
+                    assertThat(exception.getArguments()[0]).isEqualTo("projectId");
                 });
 
         verifyNoInteractions(taskInitializeManager);

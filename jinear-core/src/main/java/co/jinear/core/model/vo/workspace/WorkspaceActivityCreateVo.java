@@ -12,7 +12,7 @@ import lombok.ToString;
 @ToString
 public class WorkspaceActivityCreateVo {
     private String workspaceId;
-    private String teamId;
+    private String projectId;
     private String taskId;
     private String boardId;
     private String notebookId;
