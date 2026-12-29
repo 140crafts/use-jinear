@@ -4,6 +4,8 @@ import co.jinear.core.model.dto.calendar.TaskExternalCalendarFilterDto;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.request.BaseRequest;
+import co.jinear.core.model.request.task.customfield.TaskCustomFieldFilterRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -64,4 +66,7 @@ public class TaskFilterRequest extends BaseRequest {
     @Size(max = 250)
     @Nullable
     private List<@NotNull @Pattern(regexp = TASK_TAG_PATTERN) String> taskTags;
+    @Size(max = 50)
+    @Nullable
+    private List<@NotNull @Valid TaskCustomFieldFilterRequest> customFieldFilters;
 }

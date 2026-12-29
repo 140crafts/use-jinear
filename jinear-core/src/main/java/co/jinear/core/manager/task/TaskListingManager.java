@@ -13,10 +13,12 @@ import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.response.task.TaskListingListedResponse;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
+import co.jinear.core.validator.task.TaskCustomFieldFilterValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +46,7 @@ public class TaskListingManager {
     private final ProjectMemberRetrieveService projectMemberRetrieveService;
     private final TaskFilterRequestConverter taskFilterRequestConverter;
     private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
+    private final TaskCustomFieldFilterValidator taskCustomFieldFilterValidator;
 
     public TaskListingPaginatedResponse filterTasks(TaskFilterRequest taskFilterRequest) {
         String currentAccount = sessionInfoService.currentAccountId();
@@ -55,8 +58,19 @@ public class TaskListingManager {
         validateProjectTaskVisibilityAndMemberRoleForAll(memberships);
 
         TaskSearchFilterVo taskSearchFilterVo = taskFilterRequestConverter.convert(taskFilterRequest, memberships);
+        validateCustomFieldFilters(taskFilterRequest, taskSearchFilterVo);
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
         return mapResponseWithRelationsHiddenFromAccountMasked(currentAccount, memberships, taskDtoPage);
+    }
+
+    private void validateCustomFieldFilters(TaskFilterRequest taskFilterRequest, TaskSearchFilterVo taskSearchFilterVo) {
+        String onlyRequestedProjectIdOrNull = Optional.of(taskFilterRequest)
+                .map(TaskFilterRequest::getProjectIdList)
+                .filter(projectIds -> projectIds.size() == 1)
+                .map(List::getFirst)
+                .orElse(null);
+        List<TaskCustomFieldFilterVo> customFieldFilters = taskSearchFilterVo.getCustomFieldFilters();
+        taskCustomFieldFilterValidator.validateFieldsAreAvailableAndFiltersMatchFieldTypes(customFieldFilters, taskFilterRequest.getWorkspaceId(), onlyRequestedProjectIdOrNull);
     }
 
     private void validateTaskBoardOrder(TaskFilterRequest taskFilterRequest) {

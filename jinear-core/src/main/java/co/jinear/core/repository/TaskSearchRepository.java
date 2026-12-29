@@ -88,6 +88,7 @@ public class TaskSearchRepository {
             taskSearchCriteriaBuilder.addWorkflowStatusIdList(taskSearchFilterVo.getWorkflowStatusIdList(), criteriaBuilder, taskRoot, predicateList);
             taskSearchCriteriaBuilder.addWorkflowStateGroupList(taskSearchFilterVo.getWorkflowStateGroups(), criteriaBuilder, taskRoot, predicateList);
             taskSearchCriteriaBuilder.addDatePredicates(taskSearchFilterVo.getTimespanStart(), taskSearchFilterVo.getTimespanEnd(), criteriaBuilder, taskRoot, predicateList);
+            taskSearchCriteriaBuilder.addCustomFieldFilters(taskSearchFilterVo.getCustomFieldFilters(), criteriaBuilder, abstractQuery, taskRoot, predicateList);
             addTaskBoardIdListWithJoin(taskSearchFilterVo.getTaskboardIds(), taskRoot, predicateList);
             return criteriaBuilder.and(predicateList.toArray(Predicate[]::new));
         }
@@ -152,6 +153,7 @@ public class TaskSearchRepository {
                 taskSearchCriteriaBuilder.addWorkflowStatusIdList(taskSearchFilterVo.getWorkflowStatusIdList(), criteriaBuilder, taskRoot, projectPredicateList);
                 taskSearchCriteriaBuilder.addWorkflowStateGroupList(taskSearchFilterVo.getWorkflowStateGroups(), criteriaBuilder, taskRoot, projectPredicateList);
                 taskSearchCriteriaBuilder.addDatePredicates(taskSearchFilterVo.getTimespanStart(), taskSearchFilterVo.getTimespanEnd(), criteriaBuilder, taskRoot, projectPredicateList);
+                taskSearchCriteriaBuilder.addCustomFieldFilters(taskSearchFilterVo.getCustomFieldFilters(), criteriaBuilder, abstractQuery, taskRoot, projectPredicateList);
                 addTaskBoardIdListWithJoin(taskSearchFilterVo.getTaskboardIds(), taskRoot, projectPredicateList);
                 Predicate projectPredicate = criteriaBuilder.and(projectPredicateList.toArray(Predicate[]::new));
                 mainPredicateList.add(projectPredicate);

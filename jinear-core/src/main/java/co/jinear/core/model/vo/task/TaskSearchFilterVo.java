@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -36,4 +37,5 @@ public class TaskSearchFilterVo {
     private FilterSort sort = IDATE_DESC;
     private List<String> taskboardIds;
     private List<TaskTagVo> taskTags;
+    private List<TaskCustomFieldFilterVo> customFieldFilters;
 }

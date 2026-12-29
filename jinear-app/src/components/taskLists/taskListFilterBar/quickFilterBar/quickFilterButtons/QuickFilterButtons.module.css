@@ -75,3 +75,10 @@
     border-style: solid;
     border-color: var(--c-link-color);
 }
+
+.editButton {
+    flex-shrink: 0;
+    gap: 0.35rem;
+    white-space: nowrap;
+    color: var(--c-secondary-shade-0);
+}

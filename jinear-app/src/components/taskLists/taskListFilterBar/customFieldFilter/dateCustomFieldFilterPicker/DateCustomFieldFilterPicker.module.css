@@ -1,0 +1,29 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ends {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.endButton {
+  flex: 1;
+  gap: 0.25rem;
+}
+
+.actionBar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.unpickButton {
+  margin-right: auto;
+}
+
+.selectButton {
+  width: 6rem;
+}

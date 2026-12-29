@@ -79,6 +79,10 @@ const TAG_TYPES_OF_TASK_CUSTOM_FIELDS = [
     "v1/task/custom-field/project/{projectId}/workspace-and-project-fields"
 ];
 
+const TAG_TYPES_OF_TASK_QUICK_FILTERS = [
+    "v1/task/quick-filter/project/{projectId}"
+];
+
 const tagTypesToInvalidateByWorkspaceActivityDomain: Record<WorkspaceActivityDomain, string[]> = {
     MEMBER: EVERY_TAG_TYPE_BECAUSE_WHAT_THE_ACCOUNT_CAN_SEE_CAN_CHANGE,
     PROJECT: EVERY_TAG_TYPE_BECAUSE_WHAT_THE_ACCOUNT_CAN_SEE_CAN_CHANGE,
@@ -89,7 +93,8 @@ const tagTypesToInvalidateByWorkspaceActivityDomain: Record<WorkspaceActivityDom
     MATERIAL: TAG_TYPES_OF_MATERIALS_AND_MATERIAL_ACCESSES,
     TOPIC: [...TAG_TYPES_OF_TOPICS, ...TAG_TYPES_OF_QUERIES_THAT_SHOW_TASKS],
     PROJECT_WORKFLOW_STATUS: [...TAG_TYPES_OF_PROJECT_WORKFLOW_STATUSES, ...TAG_TYPES_OF_QUERIES_THAT_SHOW_TASKS],
-    TASK_CUSTOM_FIELD: [...TAG_TYPES_OF_TASK_CUSTOM_FIELDS, ...TAG_TYPES_OF_QUERIES_THAT_SHOW_TASKS]
+    TASK_CUSTOM_FIELD: [...TAG_TYPES_OF_TASK_CUSTOM_FIELDS, ...TAG_TYPES_OF_QUERIES_THAT_SHOW_TASKS],
+    TASK_QUICK_FILTER: TAG_TYPES_OF_TASK_QUICK_FILTERS
 };
 
 const retrieveTagTypesToInvalidateOfDomain = (changedDomain: WorkspaceActivityDomain): string[] =>

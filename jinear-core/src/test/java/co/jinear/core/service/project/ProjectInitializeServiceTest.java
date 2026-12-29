@@ -20,6 +20,7 @@ import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.service.project.member.ProjectMemberSyncService;
 import co.jinear.core.service.project.workflow.ProjectWorkflowStatusService;
 import co.jinear.core.service.slack.SlackService;
+import co.jinear.core.service.task.quickfilter.TaskQuickFilterOperationService;
 import co.jinear.core.validator.project.ProjectValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,6 +64,8 @@ class ProjectInitializeServiceTest extends BaseTest {
     private ProjectMemberService projectMemberService;
     @Mock
     private SlackService slackService;
+    @Mock
+    private TaskQuickFilterOperationService taskQuickFilterOperationService;
 
     private ProjectInitializeService projectInitializeService;
 
@@ -77,7 +80,8 @@ class ProjectInitializeServiceTest extends BaseTest {
                 projectConverter,
                 projectDtoConverter,
                 projectMemberService,
-                slackService
+                slackService,
+                taskQuickFilterOperationService
         );
     }
 
@@ -119,6 +123,16 @@ class ProjectInitializeServiceTest extends BaseTest {
         projectInitializeService.initializeProject(projectInitializeVo);
 
         verify(projectMemberSyncService).syncProjectMembersWithWorkspace(PROJECT_ID, ACCOUNT_ID);
+    }
+
+    @Test
+    void should_create_default_quick_filters() {
+        ProjectInitializeVo projectInitializeVo = buildInitializeVo("QA", "core");
+        stubSaveAndWorkflow(projectInitializeVo, ProjectJoinMethodType.ON_DEMAND);
+
+        projectInitializeService.initializeProject(projectInitializeVo);
+
+        verify(taskQuickFilterOperationService).initializeDefaultQuickFiltersOfNewProject(WORKSPACE_ID, PROJECT_ID);
     }
 
     @Test

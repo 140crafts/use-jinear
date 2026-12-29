@@ -1,12 +1,17 @@
 import DropdownMenu from "@/components/dropdownMenu/DropdownMenu";
 import DropdownMenuItem from "@/components/dropdownMenu/DropdownMenuItem";
+import DropdownMenuSeparator from "@/components/dropdownMenu/DropdownMenuSeparator";
 import ProjectIcon from "@/components/projectIcon/ProjectIcon";
+import TaskCustomFieldIcon from "@/components/taskCustomFieldIcon/TaskCustomFieldIcon";
 import useTranslation from "@/locales/useTranslation";
 import type {ProjectDto, WorkspaceDto} from "@/model/be/jinear-core";
 import React, {useState} from "react";
 import {IoPlaySkipBackOutline, IoPlaySkipForwardOutline} from "react-icons/io5";
 import {LuCheck, LuCircleEllipsis, LuListFilter, LuTag, LuUser, LuUsers} from "react-icons/lu";
 import {useListsTasksOfMultipleProjects} from "../context/TaskListFilterBarContext";
+import CustomFieldFilterPicker from "../customFieldFilter/customFieldFilterPicker/CustomFieldFilterPicker";
+import {useCustomFieldFilterPicker} from "../customFieldFilter/useCustomFieldFilterPicker";
+import {useCustomFieldFiltersOfFilterBar} from "../customFieldFilter/useCustomFieldFiltersOfFilterBar";
 import {useTimespanDateFilter} from "../dateFilter/useTimespanDateFilter";
 import {useMemberFilterSelection} from "../memberFilter/useMemberFilterSelection";
 import MultipleProjectsTopicFilterPicker from "../multipleProjectsTopicFilterButton/MultipleProjectsTopicFilterPicker";
@@ -43,6 +48,8 @@ const TaskListFilterMenu: React.FC<TaskListFilterMenuProps> = ({workspace, activ
     const {popPicker: popCollaboratorPicker} = useMemberFilterSelection("collaboratorIds");
     const {popPicker: popOwnerPicker} = useMemberFilterSelection("ownerIds");
     const {popPicker: popTopicPicker} = useTopicFilterSelection();
+    const {filterableFields, retrieveFilterOfField} = useCustomFieldFiltersOfFilterBar();
+    const {popPicker: popCustomFieldPicker, fieldOfOpenPicker, closePicker: closeCustomFieldPicker} = useCustomFieldFilterPicker();
 
     const projectItem: TaskListFilterMenuItem = {
         queryStateKey: "projectIdList",
@@ -118,7 +125,21 @@ const TaskListFilterMenu: React.FC<TaskListFilterMenuProps> = ({workspace, activ
                         onSelect={popPicker}
                     />
                 ))}
+                {filterableFields.length != 0 && <DropdownMenuSeparator/>}
+                {filterableFields.map((taskCustomField) => (
+                    <DropdownMenuItem
+                        key={taskCustomField.taskCustomFieldId}
+                        icon={<TaskCustomFieldIcon taskCustomField={taskCustomField} size={12}/>}
+                        label={taskCustomField.name}
+                        title={taskCustomField.name}
+                        endIcon={retrieveFilterOfField(taskCustomField.taskCustomFieldId) && <LuCheck/>}
+                        onSelect={() => popCustomFieldPicker(taskCustomField)}
+                    />
+                ))}
             </DropdownMenu>
+            {fieldOfOpenPicker && (
+                <CustomFieldFilterPicker taskCustomField={fieldOfOpenPicker} requestClose={closeCustomFieldPicker}/>
+            )}
             {workflowStateGroupPickerVisible && (
                 <WorkflowStateGroupFilterPicker requestClose={() => setWorkflowStateGroupPickerVisible(false)}/>
             )}
