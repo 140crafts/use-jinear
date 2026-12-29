@@ -15,12 +15,13 @@ import styles from "./WorkspaceLayoutHeader.module.scss";
 
 // $laptop: 1024px;
 const UPGRADE_BUTTON_BREAKPOINT = 1024;
+const UPGRADE_BUTTON_PWA_BREAKPOINT = 1280;
 
 const WorkspaceLayoutHeader: React.FC = () => {
     const {workspaceName} = useParams();
     const {pathname} = useLocation();
     const isMobile = useWidthLimit({limit: MOBILE_LAYOUT_BREAKPOINT});
-    const isUpgradeInMenu = useWidthLimit({limit: UPGRADE_BUTTON_BREAKPOINT});
+    const isUpgradeInMenu = useWidthLimit({limit: isPwa() ? UPGRADE_BUTTON_PWA_BREAKPOINT : UPGRADE_BUTTON_BREAKPOINT});
     const workspace = useTypedSelector(selectWorkspaceFromWorkspaceUsername(workspaceName));
     const inboxPath = `/${workspace?.username}/inbox`;
 
