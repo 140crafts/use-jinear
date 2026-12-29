@@ -22,7 +22,7 @@ const BasicProjectButton: React.FC<BasicProjectButtonProps> = ({project, close})
     return (
         <Button onClick={onClick} className={styles.container}>
             <ProjectIcon project={project}/>
-            {project.name}
+            <span className="single-line">{project.name}</span>
         </Button>
     );
 };

@@ -10,6 +10,8 @@ import { IoHomeOutline } from "react-icons/io5";
 import { LuChevronRight } from "react-icons/lu";
 import styles from "./WorkspaceAndProjectInfo.module.css";
 
+const PROJECT_ICON_SIZE = 12;
+
 interface WorkspaceAndProjectInfoProps {
   workspace: WorkspaceDto;
   project?: ProjectDto;
@@ -82,7 +84,7 @@ const WorkspaceAndProjectInfo: React.FC<WorkspaceAndProjectInfoProps> = ({
             heightVariant={heightVariant}
             onClick={popChangeProjectModal}
           >
-            <ProjectIcon project={project} className={styles.icon} />
+            <ProjectIcon project={project} size={PROJECT_ICON_SIZE} />
             <b className="single-line">{shortenStringIfMoreThanMaxLength({ text: project?.name || "", maxLength: 24 })}</b>
           </Button>
         </>}
