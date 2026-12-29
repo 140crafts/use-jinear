@@ -14,10 +14,12 @@ import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.request.task.TaskFilterRequest;
 import co.jinear.core.model.response.task.TaskListingPaginatedResponse;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
 import co.jinear.core.service.task.TaskListingService;
 import co.jinear.core.service.task.TaskProjectVisibilityMaskService;
+import co.jinear.core.validator.task.TaskCustomFieldFilterValidator;
 import co.jinear.core.validator.workspace.WorkspaceValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,8 @@ class TaskListingManagerTest extends BaseTest {
     private TaskFilterRequestConverter taskFilterRequestConverter;
     @Mock
     private TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
+    @Mock
+    private TaskCustomFieldFilterValidator taskCustomFieldFilterValidator;
 
     private TaskListingManager taskListingManager;
 
@@ -69,7 +73,8 @@ class TaskListingManagerTest extends BaseTest {
                 taskListingService,
                 projectMemberRetrieveService,
                 taskFilterRequestConverter,
-                taskProjectVisibilityMaskService
+                taskProjectVisibilityMaskService,
+                taskCustomFieldFilterValidator
         );
     }
 
@@ -251,6 +256,40 @@ class TaskListingManagerTest extends BaseTest {
         taskListingManager.filterTasks(request);
 
         verify(taskListingService).filterTasks(taskSearchFilterVo);
+    }
+
+    @Test
+    void should_accept_custom_fields_of_the_project_when_exactly_one_project_is_requested() {
+        TaskFilterRequest request = buildRequest();
+        request.setProjectIdList(List.of(PROJECT_ID));
+        List<ProjectMemberDto> memberships = List.of(buildMembership(PROJECT_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER));
+        List<TaskCustomFieldFilterVo> customFieldFilters = List.of(new TaskCustomFieldFilterVo());
+        TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
+        taskSearchFilterVo.setCustomFieldFilters(customFieldFilters);
+        givenAccountAndListing(memberships, request, taskSearchFilterVo);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(PROJECT_ID))).thenReturn(memberships);
+
+        taskListingManager.filterTasks(request);
+
+        verify(taskCustomFieldFilterValidator).validateFieldsAreAvailableAndFiltersMatchFieldTypes(customFieldFilters, WORKSPACE_ID, PROJECT_ID);
+    }
+
+    @Test
+    void should_accept_only_workspace_custom_fields_when_more_than_one_project_is_requested() {
+        TaskFilterRequest request = buildRequest();
+        request.setProjectIdList(List.of(PROJECT_ID, OTHER_PROJECT_ID));
+        List<ProjectMemberDto> memberships = List.of(
+                buildMembership(PROJECT_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER),
+                buildMembership(OTHER_PROJECT_ID, ProjectTaskVisibilityType.VISIBLE_TO_ALL_PROJECT_MEMBERS, ProjectMemberRoleType.MEMBER));
+        List<TaskCustomFieldFilterVo> customFieldFilters = List.of(new TaskCustomFieldFilterVo());
+        TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
+        taskSearchFilterVo.setCustomFieldFilters(customFieldFilters);
+        givenAccountAndListing(memberships, request, taskSearchFilterVo);
+        when(projectMemberRetrieveService.retrieveMemberships(WORKSPACE_ID, ACCOUNT_ID, List.of(PROJECT_ID, OTHER_PROJECT_ID))).thenReturn(memberships);
+
+        taskListingManager.filterTasks(request);
+
+        verify(taskCustomFieldFilterValidator).validateFieldsAreAvailableAndFiltersMatchFieldTypes(customFieldFilters, WORKSPACE_ID, null);
     }
 
     private void givenAccountAndListing(List<ProjectMemberDto> memberships, TaskFilterRequest request, TaskSearchFilterVo taskSearchFilterVo) {

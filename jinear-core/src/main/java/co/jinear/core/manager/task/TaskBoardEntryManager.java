@@ -30,6 +30,7 @@ import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
+import co.jinear.core.validator.task.TaskCustomFieldFilterValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -59,6 +60,7 @@ public class TaskBoardEntryManager {
     private final TaskListingService taskListingService;
     private final TaskDtoToTaskBoardEntryDtoConverter taskDtoToTaskBoardEntryDtoConverter;
     private final TaskProjectVisibilityMaskService taskProjectVisibilityMaskService;
+    private final TaskCustomFieldFilterValidator taskCustomFieldFilterValidator;
 
     public BaseResponse initializeTaskBoardEntry(TaskBoardEntryInitializeRequest taskBoardInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
@@ -116,6 +118,7 @@ public class TaskBoardEntryManager {
         log.info("Filter task board entries from task board has started. currentAccountId: {}", currentAccountId);
         ProjectMemberDto projectMemberDto = projectMemberRetrieveService.retrieveMembership(taskBoardDto.getWorkspaceId(), taskBoardDto.getProjectId(), currentAccountId).orElseThrow();
         TaskSearchFilterVo taskSearchFilterVo = taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(taskBoardId, taskBoardEntryFilterRequest, page, List.of(projectMemberDto));
+        taskCustomFieldFilterValidator.validateFieldsAreAvailableAndFiltersMatchFieldTypes(taskSearchFilterVo.getCustomFieldFilters(), taskBoardDto.getWorkspaceId(), taskBoardDto.getProjectId());
         Page<TaskDto> taskDtoPage = taskListingService.filterTasks(taskSearchFilterVo);
         Page<TaskDto> taskDtoPageWithHiddenRelationsMasked = maskRelationsHiddenFromAccount(currentAccountId, projectMemberDto, taskDtoPage);
         Page<TaskBoardEntryDto> results = taskDtoToTaskBoardEntryDtoConverter.convert(taskDtoPageWithHiddenRelationsMasked, taskBoardId);

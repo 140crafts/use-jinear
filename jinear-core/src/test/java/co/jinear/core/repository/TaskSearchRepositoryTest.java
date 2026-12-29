@@ -4,12 +4,14 @@ import co.jinear.core.configuration.BaseJpaTest;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.project.member.ProjectMemberDto;
 import co.jinear.core.model.entity.task.Task;
+import co.jinear.core.model.entity.task.TaskCustomFieldValue;
 import co.jinear.core.model.enumtype.FilterSort;
 import co.jinear.core.model.enumtype.project.ProjectMemberRoleType;
 import co.jinear.core.model.enumtype.project.ProjectTaskVisibilityType;
 import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
 import co.jinear.core.model.vo.task.TaskTagVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import co.jinear.core.repository.criteriabuilder.TaskSearchCriteriaBuilder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.test.context.jdbc.Sql;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -372,6 +376,153 @@ class TaskSearchRepositoryTest extends BaseJpaTest {
 
         assertThatThrownBy(() -> taskSearchRepository.filterBy(taskSearchFilterVo))
                 .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void should_filter_by_any_of_the_selected_custom_field_options() {
+        givenOptionValue("jpa-task-open-1", "jpa-task-option-high", null);
+        givenOptionValue("jpa-task-open-2", "jpa-task-option-low", null);
+        givenOptionValue("jpa-task-open-3", "jpa-task-option-none", null);
+        givenOptionValue("jpa-task-open-4", "jpa-task-option-high", "jpa-passive");
+        TaskCustomFieldFilterVo customFieldFilter = buildCustomFieldFilter("jpa-task-field-select");
+        customFieldFilter.setOptionIds(List.of("jpa-task-option-high", "jpa-task-option-low"));
+
+        assertThat(retrieveIdsOfOpenProjectTasks(customFieldFilter)).containsExactly("jpa-task-open-2", "jpa-task-open-1");
+    }
+
+    @Test
+    void should_filter_by_any_of_the_selected_custom_field_accounts() {
+        TaskCustomFieldValue memberValue = buildCustomFieldValue("jpa-task-open-1", "jpa-task-field-member");
+        memberValue.setAccountId(MEMBER_ID);
+        testEntityManager.persistAndFlush(memberValue);
+        TaskCustomFieldValue ownerValue = buildCustomFieldValue("jpa-task-open-2", "jpa-task-field-member");
+        ownerValue.setAccountId(OWNER_ID);
+        testEntityManager.persistAndFlush(ownerValue);
+        TaskCustomFieldFilterVo customFieldFilter = buildCustomFieldFilter("jpa-task-field-member");
+        customFieldFilter.setAccountIds(List.of(MEMBER_ID));
+
+        assertThat(retrieveIdsOfOpenProjectTasks(customFieldFilter)).containsExactly("jpa-task-open-1");
+    }
+
+    @Test
+    void should_count_tasks_without_a_value_as_not_checked() {
+        TaskCustomFieldValue checkedValue = buildCustomFieldValue("jpa-task-open-1", "jpa-task-field-checkbox");
+        checkedValue.setBooleanValue(true);
+        testEntityManager.persistAndFlush(checkedValue);
+        TaskCustomFieldValue notCheckedValue = buildCustomFieldValue("jpa-task-open-2", "jpa-task-field-checkbox");
+        notCheckedValue.setBooleanValue(false);
+        testEntityManager.persistAndFlush(notCheckedValue);
+        TaskCustomFieldFilterVo checkedFilter = buildCustomFieldFilter("jpa-task-field-checkbox");
+        checkedFilter.setBooleanValue(true);
+        TaskCustomFieldFilterVo notCheckedFilter = buildCustomFieldFilter("jpa-task-field-checkbox");
+        notCheckedFilter.setBooleanValue(false);
+
+        assertThat(retrieveIdsOfOpenProjectTasks(checkedFilter)).containsExactly("jpa-task-open-1");
+        assertThat(retrieveIdsOfOpenProjectTasks(notCheckedFilter)).containsExactly("jpa-task-open-4", "jpa-task-open-3", "jpa-task-open-2");
+    }
+
+    @Test
+    void should_filter_by_custom_number_range_with_both_ends_included() {
+        givenNumberValue("jpa-task-open-1", "1");
+        givenNumberValue("jpa-task-open-2", "2.5");
+        givenNumberValue("jpa-task-open-3", "5");
+        TaskCustomFieldFilterVo rangeFilter = buildCustomFieldFilter("jpa-task-field-number");
+        rangeFilter.setNumberFrom(new BigDecimal("1"));
+        rangeFilter.setNumberTo(new BigDecimal("2.5"));
+        TaskCustomFieldFilterVo openEndedFilter = buildCustomFieldFilter("jpa-task-field-number");
+        openEndedFilter.setNumberFrom(new BigDecimal("2"));
+
+        assertThat(retrieveIdsOfOpenProjectTasks(rangeFilter)).containsExactly("jpa-task-open-2", "jpa-task-open-1");
+        assertThat(retrieveIdsOfOpenProjectTasks(openEndedFilter)).containsExactly("jpa-task-open-3", "jpa-task-open-2");
+    }
+
+    @Test
+    void should_filter_by_custom_date_range_with_both_ends_included() {
+        givenDateValue("jpa-task-open-1", LocalDate.of(2026, 3, 1));
+        givenDateValue("jpa-task-open-2", LocalDate.of(2026, 3, 31));
+        givenDateValue("jpa-task-open-3", LocalDate.of(2026, 4, 1));
+        TaskCustomFieldFilterVo rangeFilter = buildCustomFieldFilter("jpa-task-field-date");
+        rangeFilter.setDateFrom(LocalDate.of(2026, 3, 1));
+        rangeFilter.setDateTo(LocalDate.of(2026, 3, 31));
+        TaskCustomFieldFilterVo openEndedFilter = buildCustomFieldFilter("jpa-task-field-date");
+        openEndedFilter.setDateTo(LocalDate.of(2026, 3, 30));
+
+        assertThat(retrieveIdsOfOpenProjectTasks(rangeFilter)).containsExactly("jpa-task-open-2", "jpa-task-open-1");
+        assertThat(retrieveIdsOfOpenProjectTasks(openEndedFilter)).containsExactly("jpa-task-open-1");
+    }
+
+    @Test
+    void should_retrieve_only_tasks_that_match_every_custom_field_filter() {
+        givenOptionValue("jpa-task-open-1", "jpa-task-option-high", null);
+        givenOptionValue("jpa-task-open-2", "jpa-task-option-high", null);
+        givenNumberValue("jpa-task-open-2", "8");
+        TaskCustomFieldFilterVo optionFilter = buildCustomFieldFilter("jpa-task-field-select");
+        optionFilter.setOptionIds(List.of("jpa-task-option-high"));
+        TaskCustomFieldFilterVo numberFilter = buildCustomFieldFilter("jpa-task-field-number");
+        numberFilter.setNumberFrom(new BigDecimal("8"));
+
+        assertThat(retrieveIdsOfOpenProjectTasks(optionFilter, numberFilter)).containsExactly("jpa-task-open-2");
+    }
+
+    @Test
+    void should_not_show_hidden_tasks_of_closed_project_when_custom_field_filter_matches_them() {
+        givenOptionValue("jpa-task-closed-owned-by-member", "jpa-task-option-high", null);
+        givenOptionValue("jpa-task-closed-other", "jpa-task-option-high", null);
+        ProjectMemberDto closedProjectMembership = buildMembership(MEMBER_ID, CLOSED_PROJECT_ID, ProjectMemberRoleType.MEMBER);
+        TaskCustomFieldFilterVo customFieldFilter = buildCustomFieldFilter("jpa-task-field-select");
+        customFieldFilter.setOptionIds(List.of("jpa-task-option-high"));
+        TaskSearchFilterVo taskSearchFilterVo = buildFilter(null, closedProjectMembership);
+        taskSearchFilterVo.setCustomFieldFilters(List.of(customFieldFilter));
+
+        Page<Task> taskPage = taskSearchRepository.filterBy(taskSearchFilterVo);
+
+        assertThat(taskPage.getContent())
+                .extracting(Task::getTaskId)
+                .containsExactly("jpa-task-closed-owned-by-member");
+        assertThat(taskPage.getTotalElements()).isEqualTo(1L);
+    }
+
+    private List<String> retrieveIdsOfOpenProjectTasks(TaskCustomFieldFilterVo... customFieldFilters) {
+        TaskSearchFilterVo taskSearchFilterVo = buildFilter(openProjectMembership(), null);
+        taskSearchFilterVo.setCustomFieldFilters(List.of(customFieldFilters));
+        Page<Task> taskPage = taskSearchRepository.filterBy(taskSearchFilterVo);
+        assertThat(taskPage.getTotalElements()).isEqualTo(taskPage.getContent().size());
+        return taskPage.getContent()
+                .stream()
+                .map(Task::getTaskId)
+                .toList();
+    }
+
+    private TaskCustomFieldFilterVo buildCustomFieldFilter(String taskCustomFieldId) {
+        TaskCustomFieldFilterVo customFieldFilter = new TaskCustomFieldFilterVo();
+        customFieldFilter.setTaskCustomFieldId(taskCustomFieldId);
+        return customFieldFilter;
+    }
+
+    private void givenOptionValue(String taskId, String optionId, String passiveId) {
+        TaskCustomFieldValue value = buildCustomFieldValue(taskId, "jpa-task-field-select");
+        value.setOptionId(optionId);
+        value.setPassiveId(passiveId);
+        testEntityManager.persistAndFlush(value);
+    }
+
+    private void givenNumberValue(String taskId, String number) {
+        TaskCustomFieldValue value = buildCustomFieldValue(taskId, "jpa-task-field-number");
+        value.setNumberValue(new BigDecimal(number));
+        testEntityManager.persistAndFlush(value);
+    }
+
+    private void givenDateValue(String taskId, LocalDate date) {
+        TaskCustomFieldValue value = buildCustomFieldValue(taskId, "jpa-task-field-date");
+        value.setDateValue(date);
+        testEntityManager.persistAndFlush(value);
+    }
+
+    private TaskCustomFieldValue buildCustomFieldValue(String taskId, String taskCustomFieldId) {
+        TaskCustomFieldValue value = new TaskCustomFieldValue();
+        value.setTaskId(taskId);
+        value.setTaskCustomFieldId(taskCustomFieldId);
+        return value;
     }
 
     private TaskSearchFilterVo buildFilter(ProjectMemberDto visibleToAllMembership, ProjectMemberDto ownerAssigneeAndAdminsMembership) {

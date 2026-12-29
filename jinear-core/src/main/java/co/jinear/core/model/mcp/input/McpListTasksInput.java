@@ -50,6 +50,9 @@ public class McpListTasksInput extends McpWorkspaceScopedInput {
     @McpField("Only tasks whose dates fall on or before this instant.")
     private ZonedDateTime to;
 
+    @McpField("Restrict by custom fields. A task must match every entry. A field that belongs to one project needs exactly that project in projectIds; a workspace field works for all projects.")
+    private List<McpCustomFieldFilterInput> customFieldFilters;
+
     @McpField("Order of the results. IDATE_DESC (newest first) when left out. ASSIGNED_DATE sorts by the assigned date. "
               + "TASK_BOARD_ORDER is the order on the board and needs exactly one id in taskBoardIds.")
     private FilterSort sort;

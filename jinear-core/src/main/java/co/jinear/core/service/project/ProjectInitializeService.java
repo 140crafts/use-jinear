@@ -19,6 +19,7 @@ import co.jinear.core.service.project.member.ProjectMemberService;
 import co.jinear.core.service.project.member.ProjectMemberSyncService;
 import co.jinear.core.service.project.workflow.ProjectWorkflowStatusService;
 import co.jinear.core.service.slack.SlackService;
+import co.jinear.core.service.task.quickfilter.TaskQuickFilterOperationService;
 import co.jinear.core.system.NormalizeHelper;
 import co.jinear.core.validator.project.ProjectValidator;
 import jakarta.transaction.Transactional;
@@ -43,6 +44,7 @@ public class ProjectInitializeService {
     private final ProjectDtoConverter projectDtoConverter;
     private final ProjectMemberService projectMemberService;
     private final SlackService slackService;
+    private final TaskQuickFilterOperationService taskQuickFilterOperationService;
 
     @Transactional
     public ProjectDto initializeProject(ProjectInitializeVo projectInitializeVo) {
@@ -55,6 +57,7 @@ public class ProjectInitializeService {
         Project saved = projectRepository.saveAndFlush(project);
         checkAndSyncMembersWithWorkspace(saved);
         initializeDefaultWorkflow(saved.getProjectId(), saved.getWorkspaceId(), projectInitializeVo.getLocale());
+        taskQuickFilterOperationService.initializeDefaultQuickFiltersOfNewProject(saved.getWorkspaceId(), saved.getProjectId());
         log.info("Initialize project has finished. projectId: {}", saved.getProjectId());
         slackService.sendEventMessage(String.format("New Project with username: %s", project.getUsername()));
         return projectDtoConverter.map(saved);

@@ -30,7 +30,8 @@ public enum LockSourceType {
     MANAGEMENT_ADMIN_ACCOUNT_SYNC("management:admin-account:sync", 30, TimeUnit.SECONDS),
     TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE("task-custom-field:definitions-of-workspace", 10, TimeUnit.SECONDS),
     TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD("task-custom-field:options-of-field", 10, TimeUnit.SECONDS),
-    TASK_CUSTOM_FIELD_VALUES_OF_TASK("task-custom-field:values-of-task", 10, TimeUnit.SECONDS);
+    TASK_CUSTOM_FIELD_VALUES_OF_TASK("task-custom-field:values-of-task", 10, TimeUnit.SECONDS),
+    TASK_QUICK_FILTERS_OF_PROJECT("task-quick-filter:filters-of-project", 10, TimeUnit.SECONDS);
 
     private final String key;
     private final int ttl;

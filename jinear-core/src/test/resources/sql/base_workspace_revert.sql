@@ -68,6 +68,8 @@ TRUNCATE TABLE "task_custom_field";
 TRUNCATE TABLE "task_custom_field_option";
 TRUNCATE TABLE "task_custom_field_value";
 TRUNCATE TABLE "task_feed_item";
+TRUNCATE TABLE "task_quick_filter";
+TRUNCATE TABLE "task_quick_filter_value";
 TRUNCATE TABLE "task_relation";
 TRUNCATE TABLE "task_reminder";
 TRUNCATE TABLE "task_subscription";
