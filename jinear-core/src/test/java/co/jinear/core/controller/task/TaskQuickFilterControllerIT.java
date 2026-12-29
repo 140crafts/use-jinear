@@ -145,9 +145,9 @@ class TaskQuickFilterControllerIT extends BaseIT {
                 .containsExactly(
                         tuple(TaskQuickFilterType.THIS_MONTH, false),
                         tuple(TaskQuickFilterType.ACTIVE, false),
-                        tuple(TaskQuickFilterType.UNDONE, false),
+                        tuple(TaskQuickFilterType.OPEN, false),
                         tuple(TaskQuickFilterType.BACKLOG, false),
-                        tuple(TaskQuickFilterType.ARCHIVED, false),
+                        tuple(TaskQuickFilterType.CLOSED, false),
                         tuple(TaskQuickFilterType.THIS_WEEK, true));
         assertThat(countActivities("TASK_QUICK_FILTER_IS_HIDDEN_CHANGED", thisWeekId)).isEqualTo(1);
     }

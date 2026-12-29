@@ -114,7 +114,7 @@ class TaskQuickFilterValueAndDtoConverterTest extends BaseTest {
     void should_read_a_type_that_this_version_does_not_know_as_null() {
         assertThat(new TaskQuickFilterTypeConverter().convertToEntityAttribute(99)).isNull();
         assertThat(new TaskQuickFilterTypeConverter().convertToEntityAttribute(0)).isEqualTo(TaskQuickFilterType.USER_DEFINED);
-        assertThat(new TaskQuickFilterTypeConverter().convertToDatabaseColumn(TaskQuickFilterType.ARCHIVED)).isEqualTo(6);
+        assertThat(new TaskQuickFilterTypeConverter().convertToDatabaseColumn(TaskQuickFilterType.CLOSED)).isEqualTo(6);
         assertThat(new TaskQuickFilterRelativeTimespanConverter().convertToEntityAttribute(99)).isNull();
         assertThat(new TaskQuickFilterRelativeTimespanConverter().convertToEntityAttribute(null)).isNull();
         assertThat(new TaskQuickFilterRelativeTimespanConverter().convertToEntityAttribute(1)).isEqualTo(TaskQuickFilterRelativeTimespan.THIS_MONTH);

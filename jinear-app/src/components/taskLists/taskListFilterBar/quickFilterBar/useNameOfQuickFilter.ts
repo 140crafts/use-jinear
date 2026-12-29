@@ -5,9 +5,9 @@ const TRANSLATION_KEYS_OF_DEFAULT_QUICK_FILTERS = {
     THIS_WEEK: "quickFilterBarThisWeek",
     THIS_MONTH: "quickFilterBarThisMonth",
     ACTIVE: "quickFilterBarActive",
-    UNDONE: "quickFilterBarUndone",
+    OPEN: "quickFilterBarOpen",
     BACKLOG: "quickFilterBarBacklog",
-    ARCHIVED: "quickFilterBarArchived"
+    CLOSED: "quickFilterBarClosed"
 } as const satisfies Record<Exclude<TaskQuickFilterType, "USER_DEFINED">, string>;
 
 export const useNameOfQuickFilter = () => {

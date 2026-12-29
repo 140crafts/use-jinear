@@ -454,10 +454,6 @@ const translations = {
         en: "All",
         tr: "Tümü"
     },
-    sideMenuProjectArchive: {
-        en: "Archive",
-        tr: "Arşiv"
-    },
     sideMenuCalendar: {
         en: "Calendar",
         tr: "Takvim"
@@ -1089,10 +1085,6 @@ const translations = {
     taskListScreenBreadcrumb_backlog: {
         en: "Backlog",
         tr: "Geri Plan"
-    },
-    taskListScreenBreadcrumb_archive: {
-        en: "Archive",
-        tr: "Arşiv"
     },
     taskListScreenBreadcrumb_all: {
         en: "All Tasks",
@@ -2655,10 +2647,6 @@ const translations = {
         en: "Active Tasks",
         tr: "Aktif Görevler"
     },
-    archivedTasksPageTitle: {
-        en: "Archived Tasks",
-        tr: "Arşivlenmiş Görevler"
-    },
     backlogTasksPageTitle: {
         en: "Backlogged Tasks",
         tr: "Geri Plandaki Görevler"
@@ -2675,13 +2663,13 @@ const translations = {
         en: "Active",
         tr: "Aktif"
     },
-    quickFilterBarUndone: {
-        en: "Undone",
-        tr: "Tamamlanmamış"
+    quickFilterBarOpen: {
+        en: "Open",
+        tr: "Açık"
     },
-    quickFilterBarArchived: {
-        en: "Archive",
-        tr: "Arşiv"
+    quickFilterBarClosed: {
+        en: "Closed",
+        tr: "Kapatılmış"
     },
     quickFilterBarBacklog: {
         en: "Backlog",

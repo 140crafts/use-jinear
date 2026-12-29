@@ -3470,7 +3470,7 @@ export type TaskCustomFieldType = "TEXT" | "NUMBER" | "SELECT" | "MEMBER" | "DAT
 
 export type TaskQuickFilterRelativeTimespan = "THIS_WEEK" | "THIS_MONTH";
 
-export type TaskQuickFilterType = "USER_DEFINED" | "THIS_WEEK" | "THIS_MONTH" | "ACTIVE" | "UNDONE" | "BACKLOG" | "ARCHIVED";
+export type TaskQuickFilterType = "USER_DEFINED" | "THIS_WEEK" | "THIS_MONTH" | "ACTIVE" | "OPEN" | "BACKLOG" | "CLOSED";
 
 export type TaskQuickFilterValueType = "TOPIC" | "OWNER" | "ASSIGNEE" | "COLLABORATOR" | "WORKFLOW_STATUS" | "WORKFLOW_STATE_GROUP" | "TIMESPAN" | "CUSTOM_FIELD";
 

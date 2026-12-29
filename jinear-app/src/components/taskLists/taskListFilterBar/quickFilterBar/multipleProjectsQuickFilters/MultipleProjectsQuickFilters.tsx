@@ -8,9 +8,9 @@ const MultipleProjectsQuickFilters: React.FC = () => {
         {id: "thisWeek", name: t("quickFilterBarThisWeek"), criteria: {relativeTimespan: "THIS_WEEK"}},
         {id: "thisMonth", name: t("quickFilterBarThisMonth"), criteria: {relativeTimespan: "THIS_MONTH"}},
         {id: "active", name: t("quickFilterBarActive"), criteria: {workflowStateGroups: ["NOT_STARTED", "STARTED"]}},
-        {id: "undone", name: t("quickFilterBarUndone"), criteria: {workflowStateGroups: ["BACKLOG", "NOT_STARTED", "STARTED"]}},
+        {id: "open", name: t("quickFilterBarOpen"), criteria: {workflowStateGroups: ["BACKLOG", "NOT_STARTED", "STARTED"]}},
         {id: "backlog", name: t("quickFilterBarBacklog"), criteria: {workflowStateGroups: ["BACKLOG"]}},
-        {id: "archived", name: t("quickFilterBarArchived"), criteria: {workflowStateGroups: ["COMPLETED", "CANCELLED"]}},
+        {id: "closed", name: t("quickFilterBarClosed"), criteria: {workflowStateGroups: ["COMPLETED", "CANCELLED"]}},
         {id: "assignedToMe", name: t("quickFilterBarAssignedToMe"), criteria: {assigneesIncludeCurrentAccount: true}}
     ];
 

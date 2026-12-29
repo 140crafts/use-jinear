@@ -13,9 +13,9 @@ public enum TaskQuickFilterType {
     THIS_WEEK(1, TaskQuickFilterRelativeTimespan.THIS_WEEK, List.of()),
     THIS_MONTH(2, TaskQuickFilterRelativeTimespan.THIS_MONTH, List.of()),
     ACTIVE(3, null, List.of(ProjectWorkflowStateGroup.NOT_STARTED, ProjectWorkflowStateGroup.STARTED)),
-    UNDONE(4, null, List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.NOT_STARTED, ProjectWorkflowStateGroup.STARTED)),
+    OPEN(4, null, List.of(ProjectWorkflowStateGroup.BACKLOG, ProjectWorkflowStateGroup.NOT_STARTED, ProjectWorkflowStateGroup.STARTED)),
     BACKLOG(5, null, List.of(ProjectWorkflowStateGroup.BACKLOG)),
-    ARCHIVED(6, null, List.of(ProjectWorkflowStateGroup.COMPLETED, ProjectWorkflowStateGroup.CANCELLED));
+    CLOSED(6, null, List.of(ProjectWorkflowStateGroup.COMPLETED, ProjectWorkflowStateGroup.CANCELLED));
 
     private final int value;
     private final TaskQuickFilterRelativeTimespan relativeTimespan;

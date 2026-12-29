@@ -64,9 +64,9 @@ class TaskQuickFilterOperationServiceTest extends BaseJpaTest {
                         tuple(TaskQuickFilterType.THIS_WEEK, 0, TaskQuickFilterRelativeTimespan.THIS_WEEK),
                         tuple(TaskQuickFilterType.THIS_MONTH, 1, TaskQuickFilterRelativeTimespan.THIS_MONTH),
                         tuple(TaskQuickFilterType.ACTIVE, 2, null),
-                        tuple(TaskQuickFilterType.UNDONE, 3, null),
+                        tuple(TaskQuickFilterType.OPEN, 3, null),
                         tuple(TaskQuickFilterType.BACKLOG, 4, null),
-                        tuple(TaskQuickFilterType.ARCHIVED, 5, null));
+                        tuple(TaskQuickFilterType.CLOSED, 5, null));
         assertThat(quickFilters.get(2).getCriteria().getWorkflowStateGroups())
                 .containsExactlyInAnyOrder(ProjectWorkflowStateGroup.NOT_STARTED, ProjectWorkflowStateGroup.STARTED);
         assertThat(quickFilters.get(5).getCriteria().getWorkflowStateGroups())
