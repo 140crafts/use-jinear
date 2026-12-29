@@ -6,6 +6,7 @@ import React from "react";
 import {useLocation, useParams} from "react-router-dom";
 import WorkspaceUpgradeButton from "../workspaceUpgradeButton/WorkspaceUpgradeButton";
 import AccountMenu from "./accountMenu/AccountMenu";
+import BackButton from "./backButton/BackButton";
 import InboxButton from "./inboxButton/InboxButton";
 import RefreshButton from "./refreshButton/RefreshButton";
 import SearchButton from "./searchButton/SearchButton";
@@ -27,13 +28,14 @@ const WorkspaceLayoutHeader: React.FC = () => {
         <div className={styles.container}>
             <div className={styles.leftContent}>
                 {workspace && <WorkspaceMenu workspace={workspace} hasUpgradeItem={isUpgradeInMenu}/>}
+                {workspace && isPwa() && <BackButton/>}
+                {workspace && isPwa() && <RefreshButton/>}
                 {workspace && !isUpgradeInMenu && (
                     <WorkspaceUpgradeButton workspace={workspace} variant="FULL" className={styles.upgradeButton}/>
                 )}
             </div>
             {workspace && !isMobile && <SearchButton workspace={workspace}/>}
             <div className={styles.rightContent}>
-                {workspace && isPwa() && <RefreshButton/>}
                 {workspace && <InboxButton isActive={inboxPath == pathname} workspace={workspace}/>}
                 <AccountMenu/>
             </div>

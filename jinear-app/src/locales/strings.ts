@@ -7245,6 +7245,10 @@ const translations = {
         en: "Done",
         tr: "Tamam"
     },
+    backButtonLabel: {
+        en: "Back",
+        tr: "Geri"
+    },
     refreshButtonLabel: {
         en: "Refresh",
         tr: "Yenile"

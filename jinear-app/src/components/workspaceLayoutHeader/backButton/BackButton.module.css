@@ -1,0 +1,9 @@
+.button {
+    flex-shrink: 0;
+    width: var(--workspace-header-button-height);
+    padding: 0;
+}
+
+.button:disabled {
+    opacity: 0.4;
+}
