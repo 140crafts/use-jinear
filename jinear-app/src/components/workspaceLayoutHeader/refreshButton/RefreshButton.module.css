@@ -1,4 +1,5 @@
 .button {
+    flex-shrink: 0;
     width: var(--workspace-header-button-height);
     padding: 0;
 }

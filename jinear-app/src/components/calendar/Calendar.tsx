@@ -59,7 +59,7 @@ const Calendar: React.FC<CalendarProps> = ({workspace, className}) => {
             nextQueryState.set("viewingDate", queryStateDateToShortDateConverter(initialDay) as string);
         }
         logger.log({nextQueryState, viewType});
-        setQueryStateMultiple(nextQueryState);
+        setQueryStateMultiple(nextQueryState, {replace: true});
     }, [JSON.stringify(viewType), JSON.stringify(viewingDate), defaultCalendarViewType]);
 
     const contextValue = useMemo(

@@ -111,7 +111,8 @@ const MultiViewTaskList: React.FC<MultiViewTaskListProps> = ({
                 new Map([
                     ["workspaceId", queryStateAnyToStringConverter(workspace.workspaceId)],
                     ["projectIdList", queryStateAnyToStringConverter([project.projectId])]
-                ])
+                ]),
+                {replace: true}
             );
         }
     }, [project, workspace]);
