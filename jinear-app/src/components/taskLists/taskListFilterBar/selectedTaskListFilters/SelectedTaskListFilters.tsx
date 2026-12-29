@@ -5,6 +5,7 @@ import React from "react";
 import AssigneeFilterButton from "../assigneeFilterButton/AssigneeFilterButton";
 import CollaboratorFilterButton from "../collaboratorFilterButton/CollaboratorFilterButton";
 import {useListsTasksOfMultipleProjects} from "../context/TaskListFilterBarContext";
+import SaveQuickFilterButton from "../quickFilterBar/saveQuickFilterButton/SaveQuickFilterButton";
 import SelectedCustomFieldFilters from "../customFieldFilter/SelectedCustomFieldFilters";
 import FromDatePickerButton from "../fromDatePickerButton/FromDatePickerButton";
 import MultipleProjectsTopicFilterButton from "../multipleProjectsTopicFilterButton/MultipleProjectsTopicFilterButton";
@@ -50,6 +51,7 @@ const SelectedTaskListFilters: React.FC<SelectedTaskListFiltersProps> = ({worksp
             <Button heightVariant={ButtonHeight.short} className={styles.clearButton} onClick={clearFilters}>
                 {t("quickFilterBarClearAll")}
             </Button>
+            {!listsTasksOfMultipleProjects && <SaveQuickFilterButton/>}
         </div>
     );
 };

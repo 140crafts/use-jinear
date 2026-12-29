@@ -2699,6 +2699,90 @@ const translations = {
         en: "Scroll right",
         tr: "Sağa kaydır"
     },
+    quickFilterBarEdit: {
+        en: "Edit",
+        tr: "Düzenle"
+    },
+    quickFilterSave: {
+        en: "Save as quick filter",
+        tr: "Hızlı filtre olarak kaydet"
+    },
+    quickFilterSaveTitle: {
+        en: "New quick filter",
+        tr: "Yeni hızlı filtre"
+    },
+    quickFilterSaveInfo: {
+        en: "Everyone in this project can use this filter.",
+        tr: "Bu projedeki herkes bu filtreyi kullanabilir."
+    },
+    quickFilterName: {
+        en: "Name",
+        tr: "Ad"
+    },
+    quickFilterFollowsAccountThatUsesIt: {
+        en: "Replace me with the person who uses the filter",
+        tr: "Benim yerime filtreyi kullanan kişiyi koy"
+    },
+    quickFilterFollowsAccountThatUsesItDetail: {
+        en: "Each person then sees their own tasks.",
+        tr: "Böylece herkes kendi işlerini görür."
+    },
+    quickFilterSaveButton: {
+        en: "Save",
+        tr: "Kaydet"
+    },
+    quickFilterEditTitle: {
+        en: "Quick filters",
+        tr: "Hızlı filtreler"
+    },
+    quickFilterEditInfo: {
+        en: "Hide the filters that you do not need, or drag a filter to move it. This changes the bar for everyone in this project.",
+        tr: "Gerekmeyen filtreleri gizle, yerini değiştirmek için filtreyi sürükle. Bu, çubuğu projedeki herkes için değiştirir."
+    },
+    quickFilterEditShow: {
+        en: "Show",
+        tr: "Göster"
+    },
+    quickFilterEditHide: {
+        en: "Hide",
+        tr: "Gizle"
+    },
+    quickFilterEditMenu: {
+        en: "Actions for ${name}",
+        tr: "${name} için işlemler"
+    },
+    quickFilterRename: {
+        en: "Rename",
+        tr: "Yeniden adlandır"
+    },
+    quickFilterReplaceCriteria: {
+        en: "Replace with selected filters",
+        tr: "Seçili filtrelerle değiştir"
+    },
+    quickFilterReplaceCriteriaTitle: {
+        en: "Replace the filters of \"${name}\"?",
+        tr: "\"${name}\" içindeki filtreler değiştirilsin mi?"
+    },
+    quickFilterReplaceCriteriaText: {
+        en: "\"${name}\" will use the filters that are selected now. This changes it for everyone in this project.",
+        tr: "\"${name}\" artık şu anda seçili olan filtreleri kullanır. Bu, projedeki herkes için değişir."
+    },
+    quickFilterReplaceCriteriaConfirm: {
+        en: "Replace",
+        tr: "Değiştir"
+    },
+    quickFilterRemove: {
+        en: "Delete",
+        tr: "Sil"
+    },
+    quickFilterRemoveTitle: {
+        en: "Delete \"${name}\"?",
+        tr: "\"${name}\" silinsin mi?"
+    },
+    quickFilterRemoveText: {
+        en: "This deletes the quick filter for everyone in this project. No task changes.",
+        tr: "Bu, hızlı filtreyi projedeki herkes için siler. Hiçbir iş değişmez."
+    },
     quickFilterBarClearAll: {
         en: "Clear",
         tr: "Temizle"

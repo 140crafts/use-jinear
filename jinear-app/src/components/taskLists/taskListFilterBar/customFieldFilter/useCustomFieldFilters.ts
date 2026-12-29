@@ -44,11 +44,13 @@ export const useCustomFieldFilters = ({workspaceId, projectIdOrUndefinedForWorks
     const filterableFields = availableFields?.filter((taskCustomField) => taskCustomField.fieldType != "TEXT");
     const areFieldsLoading = availableFields == null && (isFetchingWorkspaceAndProjectFields || isFetchingWorkspaceFieldsOnly);
 
-    // The backend refuses the whole request when a field is deleted or belongs to another project.
-    const customFieldFilters = filterableFields == null ?
-        customFieldFiltersInUrl :
-        customFieldFiltersInUrl.filter(({taskCustomFieldId}) =>
+    const removeFiltersOfUnavailableFields = <FILTER extends { taskCustomFieldId: string }>(filters: FILTER[]) => filterableFields == null ?
+        filters :
+        filters.filter(({taskCustomFieldId}) =>
             filterableFields.some((filterableField) => filterableField.taskCustomFieldId == taskCustomFieldId));
+
+    // The backend refuses the whole request when a field is deleted or belongs to another project.
+    const customFieldFilters = removeFiltersOfUnavailableFields(customFieldFiltersInUrl);
 
     const setCustomFieldFilters = (nextCustomFieldFilters: TaskCustomFieldFilterRequest[]) => {
         setQueryState(
@@ -74,7 +76,9 @@ export const useCustomFieldFilters = ({workspaceId, projectIdOrUndefinedForWorks
     return {
         customFieldFilters,
         filterableFields: filterableFields ?? [],
+        areFieldsLoading,
         isWaitingForFieldsOfFilters: customFieldFiltersInUrl.length != 0 && areFieldsLoading,
+        removeFiltersOfUnavailableFields,
         retrieveFilterOfField,
         setFilterOfField,
         removeFilterOfField

@@ -1,4 +1,5 @@
 import type {CurrentAccountProjectMembershipDto, ProjectDto} from "@/model/be/jinear-core";
+import {retrieveOrderAfterMove} from "./orderAfterMove";
 
 const NOT_FOUND = -1;
 
@@ -13,19 +14,6 @@ export const changeStarOfMembership = (
     sortStarredFirstThenByOrder(
         memberships.map((membership) => (membership.projectId == projectId ? {...membership, isStarred} : membership))
     );
-
-const retrieveOrderAfterMove = (order: number, currentOrder: number, newOrder: number) => {
-    if (order == currentOrder) {
-        return newOrder;
-    }
-    if (order > currentOrder && order <= newOrder) {
-        return order - 1;
-    }
-    if (order < currentOrder && order >= newOrder) {
-        return order + 1;
-    }
-    return order;
-};
 
 export const changeOrderOfMembership = (
     memberships: CurrentAccountProjectMembershipDto[],

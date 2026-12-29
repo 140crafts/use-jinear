@@ -4,7 +4,7 @@ import {useListsTasksOfMultipleProjects} from "./context/TaskListFilterBarContex
 import {CUSTOM_FIELD_FILTERS_QUERY_STATE_KEY} from "./customFieldFilter/useCustomFieldFilters";
 import {useCustomFieldFiltersOfFilterBar} from "./customFieldFilter/useCustomFieldFiltersOfFilterBar";
 
-const FILTER_QUERY_STATE_KEYS = [
+export const FILTER_QUERY_STATE_KEYS = [
     "topicIds",
     "ownerIds",
     "assigneeIds",
