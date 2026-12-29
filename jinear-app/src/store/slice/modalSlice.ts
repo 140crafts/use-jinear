@@ -47,7 +47,6 @@ import type {
     TaskContextMenuState,
     TaskActionMenuState,
     ProjectMemberPickerModalState,
-    ProjectPickerModalState,
     ProjectPickerModalV2State,
     ProjectWorkflowStatusPickerModalState,
     TopicPickerModalState,
@@ -132,9 +131,6 @@ const initialState = {
         visible: false
     },
     taskActionMenu: {
-        visible: false
-    },
-    projectPickerModal: {
         visible: false
     },
     workspacePickerModal: {
@@ -307,7 +303,6 @@ const initialState = {
     taskOverviewModal: null | TaskOverviewModalState;
     taskContextMenu: null | TaskContextMenuState;
     taskActionMenu: null | TaskActionMenuState;
-    projectPickerModal: null | ProjectPickerModalState;
     workspacePickerModal: null | WorkspacePickerModalState;
     newTaskBoardModal: null | NewTaskBoardModalState;
     basicTextInputModal: null | BasicTextInputModalState;
@@ -499,13 +494,6 @@ const slice = createSlice({
         },
         closeTaskActionMenu: (state, action: PayloadAction<void>) => {
             state.taskActionMenu = initialState.taskActionMenu;
-        },
-
-        popProjectPickerModal: (state, action: PayloadAction<ProjectPickerModalState>) => {
-            state.projectPickerModal = {...action.payload, visible: true};
-        },
-        closeProjectPickerModal: (state, action: PayloadAction<void>) => {
-            state.projectPickerModal = initialState.projectPickerModal;
         },
 
         popWorkspacePickerModal: (state, action: PayloadAction<WorkspacePickerModalState>) => {
@@ -938,8 +926,6 @@ export const {
     closeTaskContextMenu,
     popTaskActionMenu,
     closeTaskActionMenu,
-    popProjectPickerModal,
-    closeProjectPickerModal,
     popWorkspacePickerModal,
     closeWorkspacePickerModal,
     popNewTaskBoardModal,
@@ -1166,10 +1152,6 @@ export const selectTaskContextMenu = (state: RootState) => state.modal.taskConte
 
 export const selectTaskActionMenu = (state: RootState) => state.modal.taskActionMenu;
 
-export const selectProjectPickerModalVisible = (state: RootState) => state.modal.projectPickerModal?.visible;
-export const selectProjectPickerModalWorkspaceId = (state: RootState) => state.modal.projectPickerModal?.workspaceId;
-export const selectProjectPickerModalFilterActiveProjects = (state: RootState) => state.modal.projectPickerModal?.filterActiveProjects;
-export const selectProjectPickerModalOnPick = (state: RootState) => state.modal.projectPickerModal?.onPick;
 
 export const selectWorkspacePickerModalVisible = (state: RootState) => state.modal.workspacePickerModal?.visible;
 export const selectWorkspacePickerModalCurrentWorkspaceId = (state: RootState) =>

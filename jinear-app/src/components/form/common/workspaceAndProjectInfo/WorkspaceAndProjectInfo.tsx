@@ -1,14 +1,15 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
 import type { ProjectDto, WorkspaceDto } from "@/model/be/jinear-core";
-import { popProjectPickerModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import { shortenStringIfMoreThanMaxLength } from "@/util/textUtil";
 import ProjectIcon from "@/components/projectIcon/ProjectIcon";
+import ProjectPickerButton from "@/components/projectPickerMenu/ProjectPickerButton";
 import cn from "classnames";
 import React from "react";
 import { IoHomeOutline } from "react-icons/io5";
 import { LuChevronRight } from "react-icons/lu";
 import styles from "./WorkspaceAndProjectInfo.module.css";
+
+const PROJECT_ICON_SIZE = 12;
 
 interface WorkspaceAndProjectInfoProps {
   workspace: WorkspaceDto;
@@ -33,23 +34,6 @@ const WorkspaceAndProjectInfo: React.FC<WorkspaceAndProjectInfoProps> = ({
                                                                      omitProjectButton = false,
                                                                      additionalLabel
                                                                    }) => {
-  const dispatch = useAppDispatch();
-
-  const onProjectPick = (project: ProjectDto) => {
-    onProjectChange?.(project);
-  };
-
-  const popChangeProjectModal = () => {
-    dispatch(
-      popProjectPickerModal({
-        visible: true,
-        workspaceId: workspace.workspaceId,
-        filterActiveProjects: true,
-        onPick: onProjectPick
-      })
-    );
-  };
-
   return (
     <div className={styles.container}>
       {workspaceTitle && (
@@ -75,16 +59,17 @@ const WorkspaceAndProjectInfo: React.FC<WorkspaceAndProjectInfoProps> = ({
         </Button>
         {!omitProjectButton && project && <>
           <LuChevronRight className={styles.icon} />
-          <Button
+          <ProjectPickerButton
+            workspaceId={workspace.workspaceId}
+            currentProjectId={project.projectId}
             disabled={readOnly}
             className={styles.button}
-            variant={ButtonVariants.filled}
             heightVariant={heightVariant}
-            onClick={popChangeProjectModal}
+            onPick={(pickedProject) => onProjectChange?.(pickedProject)}
           >
-            <ProjectIcon project={project} className={styles.icon} />
+            <ProjectIcon project={project} size={PROJECT_ICON_SIZE} />
             <b className="single-line">{shortenStringIfMoreThanMaxLength({ text: project?.name || "", maxLength: 24 })}</b>
-          </Button>
+          </ProjectPickerButton>
         </>}
         {additionalLabel && (
           <>

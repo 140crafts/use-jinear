@@ -25,7 +25,6 @@ import WorkspaceMemberPickerModal from "@/components/modal/workspaceMemberPicker
 import NewCalendarIntegrationModal
     from "@/components/modal/newCalendarIntegrationModal/NewCalendarIntegrationModal.tsx";
 import NewTaskBoardModal from "@/components/modal/newTaskBoardModal/NewTaskBoardModal.tsx";
-import ProjectPickerModal from "@/components/modal/projectPickerModal/ProjectPickerModal.tsx";
 import ProjectPickerModalV2 from "@/components/modal/projectPickerModalV2/ProjectPickerModalV2.tsx";
 import WorkspacePickerModal from "@/components/modal/workspacePickerModal/WorkspacePickerModal.tsx";
 import ProjectMemberPickerModal from "@/components/modal/projectMemberPickerModal/ProjectMemberPickerModal.tsx";
@@ -78,7 +77,6 @@ const workspaceModals: any = (
         <NewCalendarIntegrationModal/>
         <NewTaskBoardModal/>
 
-        <ProjectPickerModal/>
         <ProjectPickerModalV2/>
         <WorkspacePickerModal/>
         <ProjectMemberPickerModal/>

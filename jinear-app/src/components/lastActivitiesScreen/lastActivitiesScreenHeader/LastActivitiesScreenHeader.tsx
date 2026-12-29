@@ -1,7 +1,6 @@
 import Button, { ButtonHeight, ButtonVariants } from "@/components/button";
+import ProjectPickerButton from "@/components/projectPickerMenu/ProjectPickerButton";
 import type { ProjectDto, WorkspaceDto } from "@/model/be/jinear-core";
-import { popProjectPickerModal } from "@/store/slice/modalSlice";
-import { useAppDispatch } from "@/store";
 import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import { IoClose } from "react-icons/io5";
@@ -15,11 +14,6 @@ interface LastActivitiesScreenHeaderProps {
 
 const LastActivitiesScreenHeader: React.FC<LastActivitiesScreenHeaderProps> = ({ workspace, filterBy, setFilterBy }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-
-  const popFilterProjectModal = () => {
-    dispatch(popProjectPickerModal({ workspaceId: workspace.workspaceId, visible: true, onPick: setFilterBy }));
-  };
 
   const clearFilter = () => {
     setFilterBy?.(undefined);
@@ -37,22 +31,27 @@ const LastActivitiesScreenHeader: React.FC<LastActivitiesScreenHeaderProps> = ({
               : t("lastActivitiesScreenAllProjectsText"),
           }}
         />
-        <Button
-          onClick={filterBy ? clearFilter : popFilterProjectModal}
-          variant={ButtonVariants.filled}
-          heightVariant={ButtonHeight.short}
-          className={filterBy ? styles.filterButtonWithActiveFilter : undefined}
-        >
-          {filterBy ? (
-            <>
-              <IoClose />
-              <div className="spacer-w-1" />
-              {t("lastActivitiesScreenClearFilterButton")}
-            </>
-          ) : (
-            t("lastActivitiesScreenFilterButton")
-          )}
-        </Button>
+        {filterBy ? (
+          <Button
+            onClick={clearFilter}
+            variant={ButtonVariants.filled}
+            heightVariant={ButtonHeight.short}
+            className={styles.filterButtonWithActiveFilter}
+          >
+            <IoClose />
+            <div className="spacer-w-1" />
+            {t("lastActivitiesScreenClearFilterButton")}
+          </Button>
+        ) : (
+          <ProjectPickerButton
+            workspaceId={workspace.workspaceId}
+            align="right"
+            heightVariant={ButtonHeight.short}
+            onPick={(pickedProject) => setFilterBy?.(pickedProject)}
+          >
+            {t("lastActivitiesScreenFilterButton")}
+          </ProjectPickerButton>
+        )}
       </div>
     </div>
   );
