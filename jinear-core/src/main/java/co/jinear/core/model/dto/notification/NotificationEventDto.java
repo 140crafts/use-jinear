@@ -15,6 +15,7 @@ public class NotificationEventDto extends BaseDto {
 
     private String notificationEventId;
     private String accountId;
+    private String taskId;
     private Boolean isRead;
     private NotificationEventState eventState;
     private NotificationType notificationType;

@@ -19,6 +19,7 @@ class NotificationEventDtoConverterTest extends BaseTest {
         NotificationEvent notificationEvent = new NotificationEvent();
         notificationEvent.setNotificationEventId("event-1");
         notificationEvent.setAccountId("account-1");
+        notificationEvent.setTaskId("task-1");
         notificationEvent.setIsRead(Boolean.TRUE);
         notificationEvent.setEventState(NotificationEventState.SENT);
         notificationEvent.setNotificationType(NotificationType.TASK_NEW_COMMENT);
@@ -30,6 +31,7 @@ class NotificationEventDtoConverterTest extends BaseTest {
 
         assertThat(result.getNotificationEventId()).isEqualTo("event-1");
         assertThat(result.getAccountId()).isEqualTo("account-1");
+        assertThat(result.getTaskId()).isEqualTo("task-1");
         assertThat(result.getIsRead()).isTrue();
         assertThat(result.getEventState()).isEqualTo(NotificationEventState.SENT);
         assertThat(result.getNotificationType()).isEqualTo(NotificationType.TASK_NEW_COMMENT);

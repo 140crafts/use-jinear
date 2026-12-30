@@ -686,6 +686,7 @@ export interface NoteTagDto extends BaseDto {
 export interface NotificationEventDto extends BaseDto {
     notificationEventId: string;
     accountId: string;
+    taskId: string;
     isRead: boolean;
     eventState: NotificationEventState;
     notificationType: NotificationType;

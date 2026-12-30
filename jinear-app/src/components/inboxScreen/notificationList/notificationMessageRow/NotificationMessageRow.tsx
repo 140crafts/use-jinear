@@ -1,4 +1,4 @@
-import Button from "@/components/button";
+import Button, { ButtonVariants } from "@/components/button";
 import Line from "@/components/line/Line";
 import type { NotificationEventDto, NotificationType } from "@/model/be/jinear-core";
 import Logger from "@/util/logger";
@@ -7,6 +7,7 @@ import useTranslation from "@/locales/useTranslation";
 import React from "react";
 import {
   IoAlarmOutline,
+  IoArrowForward,
   IoAtOutline,
   IoChatboxOutline, IoDocumentAttachOutline,
   IoNotificationsOutline,
@@ -19,6 +20,9 @@ import { LuMessagesSquare } from "react-icons/lu";
 interface NotificationMessageRowProps {
   notificationEvent: NotificationEventDto;
   withDateTitle: boolean;
+  withTaskGroupTitle: boolean;
+  isInTaskGroup: boolean;
+  withBottomLine: boolean;
 }
 
 const NOTIFICATION_ICON_MAP = {
@@ -61,27 +65,50 @@ export const getNotificationIcon = (templateType?: NotificationType) => {
   return templateType ? NOTIFICATION_ICON_MAP?.[templateType] || NOTIFICATION_ICON_MAP.default : NOTIFICATION_ICON_MAP.default;
 };
 
-const NotificationMessageRow: React.FC<NotificationMessageRowProps> = ({ notificationEvent, withDateTitle = false }) => {
+const NotificationMessageRow: React.FC<NotificationMessageRowProps> = ({
+  notificationEvent,
+  withDateTitle = false,
+  withTaskGroupTitle,
+  isInTaskGroup,
+  withBottomLine
+}) => {
   const { t } = useTranslation();
   const Icon = getNotificationIcon(notificationEvent?.notificationType);
+  const isTaskReminder = notificationEvent.notificationType == "TASK_REMINDER";
+  const taskTagAndTitle = isTaskReminder ? notificationEvent.title : notificationEvent.text;
+  const whatHappened = isTaskReminder ? notificationEvent.text : notificationEvent.title;
+  const time = format(new Date(notificationEvent.createdDate), t("timeFormat"));
   return (
     <>
       {withDateTitle && (
         <div className={styles.dateTitle}>{format(new Date(notificationEvent.createdDate), t("dateFormat"))}</div>
       )}
+      {withTaskGroupTitle && (
+        <Button className={styles.taskGroupTitle} variant={ButtonVariants.filled} href={notificationEvent.launchUrl}>
+          <b className={styles.taskTagAndTitle}>{taskTagAndTitle}</b>
+          <IoArrowForward className={styles.taskGroupTitleIcon} />
+        </Button>
+      )}
       <Button className={styles.container} href={notificationEvent.launchUrl}>
         <div className={styles.iconContainer}>
           <Icon size={17} />
         </div>
-        <div className={styles.contentContainer}>
-          <div>
-            <b>{notificationEvent.title}</b>
+        {isInTaskGroup ? (
+          <div className={styles.taskGroupRowContent}>
+            <div className={styles.whatHappened}>{whatHappened}</div>
+            <div>{time}</div>
           </div>
-          <div className={styles.text}>{notificationEvent.text}</div>
-          <div className={styles.date}>{format(new Date(notificationEvent.createdDate), t("timeFormat"))}</div>
-        </div>
+        ) : (
+          <div className={styles.contentContainer}>
+            <div>
+              <b>{notificationEvent.title}</b>
+            </div>
+            <div className={styles.text}>{notificationEvent.text}</div>
+            <div className={styles.date}>{time}</div>
+          </div>
+        )}
       </Button>
-      <Line className={styles.line} />
+      {withBottomLine && <Line className={styles.line} />}
     </>
   );
 };

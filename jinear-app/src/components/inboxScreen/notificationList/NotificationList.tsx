@@ -16,6 +16,12 @@ interface NotificationListProps {
     setPage: React.Dispatch<React.SetStateAction<number>>;
 }
 
+const isSameDayAndTask = (notificationEvent: NotificationEventDto, neighbor?: NotificationEventDto | null) =>
+    neighbor != null &&
+    notificationEvent.taskId != null &&
+    notificationEvent.taskId == neighbor.taskId &&
+    isSameDay(new Date(notificationEvent.createdDate), new Date(neighbor.createdDate));
+
 const NotificationList: React.FC<NotificationListProps> = ({data, isFetching, isLoading, page, setPage}) => {
     const {t} = useTranslation();
     return (
@@ -43,11 +49,16 @@ const NotificationList: React.FC<NotificationListProps> = ({data, isFetching, is
                 {data?.content.map((notificationEvent, i) => {
                     const oneBefore = i == 0 ? null : data.content?.[i - 1];
                     const datesEqual = oneBefore && isSameDay(new Date(oneBefore.createdDate), new Date(notificationEvent.createdDate));
+                    const sameTaskAsOneBefore = isSameDayAndTask(notificationEvent, oneBefore);
+                    const sameTaskAsOneAfter = isSameDayAndTask(notificationEvent, data.content?.[i + 1]);
                     return (
                         <NotificationMessageRow
                             key={`${notificationEvent.notificationEventId}`}
                             notificationEvent={notificationEvent}
                             withDateTitle={!datesEqual}
+                            withTaskGroupTitle={!sameTaskAsOneBefore && sameTaskAsOneAfter}
+                            isInTaskGroup={sameTaskAsOneBefore || sameTaskAsOneAfter}
+                            withBottomLine={!sameTaskAsOneAfter}
                         />
                     );
                 })}

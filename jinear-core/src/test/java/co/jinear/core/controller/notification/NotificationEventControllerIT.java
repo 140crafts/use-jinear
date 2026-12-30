@@ -34,6 +34,7 @@ class NotificationEventControllerIT extends BaseIT {
     private static final String OUTSIDER_ACCOUNT_ID = "it-account-outsider";
     private static final String NOTIFICATION_IDS_PATH = "$.data.content[*].notificationEventId";
     private static final String NOTIFICATION_TYPES_PATH = "$.data.content[*].notificationType";
+    private static final String NOTIFICATION_TASK_IDS_PATH = "$.data.content[*].taskId";
     private static final String NOT_A_WORKSPACE_MEMBER_ERROR_CODE = "14001";
     private static final String NO_ACCESS_ERROR_CODE = "002";
 
@@ -50,6 +51,15 @@ class NotificationEventControllerIT extends BaseIT {
         List<String> notificationTypes = JsonPath.read(body, NOTIFICATION_TYPES_PATH);
         assertThat(notificationIds).containsExactly("it-notification-task-closed", "it-notification-task-created", "it-notification-read");
         assertThat(notificationTypes).containsExactly("TASK_CLOSED", "TASK_INITIALIZED", "TASK_NEW_COMMENT");
+    }
+
+    @Test
+    void should_return_the_task_id_of_notifications_that_have_a_task() {
+        EntityExchangeResult<JsonNode> result = retrieveNotifications(OWNER_ACCOUNT_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        List<String> taskIds = JsonPath.read(result.getResponseBody().toString(), NOTIFICATION_TASK_IDS_PATH);
+        assertThat(taskIds).containsExactly("it-notification-task");
     }
 
     @Test
