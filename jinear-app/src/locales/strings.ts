@@ -6688,9 +6688,25 @@ const translations = {
         en: "More space",
         tr: "Daha fazla alan"
     },
-    themePickerTextSizeSample: {
-        en: "Plan the week, then share it with the team before Monday",
-        tr: "Bu ay ne işin var, bak ve ekiple planla"
+    themePickerTextSizeSamplePlan: {
+        en: "Plan",
+        tr: "Planla"
+    },
+    themePickerTextSizeSampleDraft: {
+        en: "Draft",
+        tr: "Yaz"
+    },
+    themePickerTextSizeSampleEdit: {
+        en: "Edit",
+        tr: "Düzelt"
+    },
+    themePickerTextSizeSampleShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    themePickerTextSizeSampleSend: {
+        en: "Send",
+        tr: "Gönder"
     },
     themePickerTextSizeStepLabel: {
         en: "Text size ${step} of ${stepCount}",

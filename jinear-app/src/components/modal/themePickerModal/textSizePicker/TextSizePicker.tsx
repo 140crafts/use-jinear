@@ -1,11 +1,19 @@
 import Button from "@/components/button";
 import {useThemeSettings} from "@/components/themeProvider/ThemeProvider";
-import useTranslation from "@/locales/useTranslation";
+import useTranslation, {type StringKeys} from "@/locales/useTranslation";
 import {findTextSize, TEXT_SIZE_LABEL_KEYS, THEME_TEXT_SIZES} from "@/theme/themeTextSizes";
 import type {ThemeTextSize} from "@/theme/themeTypes";
 import cn from "classnames";
 import React from "react";
 import styles from "./TextSizePicker.module.css";
+
+const SAMPLE_TASK_KEYS: StringKeys[] = [
+    "themePickerTextSizeSamplePlan",
+    "themePickerTextSizeSampleDraft",
+    "themePickerTextSizeSampleEdit",
+    "themePickerTextSizeSampleShare",
+    "themePickerTextSizeSampleSend",
+];
 
 const TextSizePicker: React.FC = () => {
     const {t} = useTranslation();
@@ -30,14 +38,16 @@ const TextSizePicker: React.FC = () => {
                 {THEME_TEXT_SIZES.map((textSize, stepIndex) => (
                     <Button
                         key={textSize.id}
-                        className={styles.step}
+                        className={cn(styles.step, textSize.id == currentTextSize.id && styles.selectedStep)}
                         aria-label={accessibleLabelOf(textSize, stepIndex)}
                         aria-pressed={textSize.id == currentTextSize.id}
                         onClick={() => setTextSizeId(textSize.id)}
                     >
-                        <span className={cn(styles.preview, textSize.id == currentTextSize.id && styles.selectedPreview)}>
-                            <span className={styles.sample} style={{fontSize: sampleFontSizeOf(textSize)}}>
-                                {t("themePickerTextSizeSample")}
+                        <span className={styles.preview}>
+                            <span className={styles.window} style={{fontSize: sampleFontSizeOf(textSize)}}>
+                                {SAMPLE_TASK_KEYS.map(sampleTaskKey => (
+                                    <span key={sampleTaskKey} className={styles.sampleTask}>{t(sampleTaskKey)}</span>
+                                ))}
                             </span>
                         </span>
                         {TEXT_SIZE_LABEL_KEYS[textSize.id] && <span className={styles.stepLabel}>{t(TEXT_SIZE_LABEL_KEYS[textSize.id])}</span>}
