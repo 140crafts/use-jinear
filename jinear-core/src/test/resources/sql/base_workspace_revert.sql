@@ -86,6 +86,7 @@ TRUNCATE TABLE "v_channel_info";
 TRUNCATE TABLE "v_conversation_message_info";
 TRUNCATE TABLE "v_conversation_participant_info";
 TRUNCATE TABLE "v_thread_message_info";
+TRUNCATE TABLE "vcs_connection";
 TRUNCATE TABLE "workspace";
 TRUNCATE TABLE "workspace_activity";
 TRUNCATE TABLE "workspace_display_preference";

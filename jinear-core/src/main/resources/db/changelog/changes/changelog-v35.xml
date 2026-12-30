@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="chiko.tunca" id="jin-655-create-vcs-connection">
+        <createTable tableName="vcs_connection">
+            <column name="vcs_connection_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="workspace_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_url" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="encrypted_access_token" type="varchar(2048)"/>
+            <column name="token_write_access" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="vcs_connection" indexName="idx_vcs_connection_workspace_id">
+            <column name="workspace_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="vcs_connection"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

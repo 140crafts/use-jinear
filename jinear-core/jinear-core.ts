@@ -1325,6 +1325,14 @@ export interface UsernameDto {
     relatedObjectType: UsernameRelatedObjectType;
 }
 
+export interface VcsConnectionDto extends BaseDto {
+    vcsConnectionId: string;
+    workspaceId: string;
+    provider: VcsProvider;
+    baseUrl: string;
+    tokenWriteAccess: VcsTokenWriteAccess;
+}
+
 export interface AccountsWorkspacePerspectiveDto extends WorkspaceDto {
     role: WorkspaceAccountRoleType;
 }
@@ -2273,6 +2281,12 @@ export interface TopicUpdateRequest extends BaseRequest {
     tag: string;
 }
 
+export interface VcsConnectionInitializeRequest extends BaseRequest {
+    provider: VcsProvider;
+    baseUrl?: string | null;
+    accessToken: string;
+}
+
 export interface WorkspaceActivityFilterRequest extends BaseRequest {
     page?: number | null;
     size?: number | null;
@@ -2820,6 +2834,14 @@ export interface TopicSearchResponse extends BaseResponse {
 
 export interface TopicsGroupedByProjectIdResponse extends BaseResponse {
     data: { [index: string]: TopicDto[] };
+}
+
+export interface VcsConnectionListingResponse extends BaseResponse {
+    data: VcsConnectionDto[];
+}
+
+export interface VcsConnectionResponse extends BaseResponse {
+    data: VcsConnectionDto;
 }
 
 export interface AccountWorkspacesResponse extends BaseResponse {
@@ -3489,6 +3511,10 @@ export type TokenType = "SMS_LOGIN" | "EMAIL_LOGIN" | "WEB_USERNAME_LOGIN" | "BO
 export type TopicVisibility = "SHARED" | "PRIVATE";
 
 export type UsernameRelatedObjectType = "ACCOUNT" | "WORKSPACE";
+
+export type VcsProvider = "GITHUB" | "GITLAB";
+
+export type VcsTokenWriteAccess = "UNKNOWN" | "READ_ONLY" | "CAN_WRITE";
 
 export type WorkspaceAccountRoleType = "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
 

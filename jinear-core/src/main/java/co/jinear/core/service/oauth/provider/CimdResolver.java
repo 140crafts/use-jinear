@@ -5,6 +5,7 @@ import co.jinear.core.converter.oauth.OauthClientMetadataVoConverter;
 import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.request.oauth.OauthClientRegistrationRequest;
 import co.jinear.core.model.vo.oauth.OauthClientMetadataVo;
+import co.jinear.core.system.util.NetworkAddressHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -119,13 +120,7 @@ public class CimdResolver {
         }
         try {
             for (InetAddress address : InetAddress.getAllByName(host)) {
-                boolean unreachable = address.isLoopbackAddress()
-                        || address.isSiteLocalAddress()
-                        || address.isLinkLocalAddress()
-                        || address.isAnyLocalAddress()
-                        || address.isMulticastAddress()
-                        || isUniqueLocalIpv6(address);
-                if (unreachable) {
+                if (NetworkAddressHelper.isNotPublicAddress(address)) {
                     log.warn("[OAUTH] Refusing to fetch a CIMD document from a private address. host: {}", host);
                     throw new BusinessException("oauth.error.invalid-client");
                 }
@@ -133,11 +128,6 @@ public class CimdResolver {
         } catch (UnknownHostException exception) {
             throw new BusinessException("oauth.error.invalid-client");
         }
-    }
-
-    private boolean isUniqueLocalIpv6(InetAddress address) {
-        byte[] bytes = address.getAddress();
-        return bytes.length == 16 && (bytes[0] & 0xFE) == 0xFC;
     }
 
     private String fetch(URI uri) {
