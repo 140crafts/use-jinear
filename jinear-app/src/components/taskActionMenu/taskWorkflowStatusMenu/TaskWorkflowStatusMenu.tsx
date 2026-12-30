@@ -10,6 +10,7 @@ import {useUpdateWorkflowStatusOfTasksMutation} from "@/store/api/taskBatchUpdat
 import React from "react";
 import {LuCheck} from "react-icons/lu";
 import type {TaskActionMenuProps} from "../taskActionMenuProps";
+import usePlayEffectOfCompletedTasks from "@/hooks/usePlayEffectOfCompletedTasks";
 import {useUpdateTasksOptimistically} from "@/hooks/useUpdateTaskOptimistically";
 
 const STATE_GROUPS_IN_ORDER: ProjectWorkflowStateGroup[] = ["BACKLOG", "NOT_STARTED", "STARTED", "COMPLETED", "CANCELLED"];
@@ -18,6 +19,7 @@ const STATE_GROUPS_THAT_REMOVE_REMINDERS: ProjectWorkflowStateGroup[] = ["COMPLE
 const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, onClose}) => {
     const {t} = useTranslation();
     const updateTasksOptimistically = useUpdateTasksOptimistically();
+    const playEffectOfCompletedTasks = usePlayEffectOfCompletedTasks();
     const [updateWorkflowStatusOfTasks] = useUpdateWorkflowStatusOfTasksMutation();
     const {currentData: workflowStatusesResponse} = useRetrieveAllFromProjectQuery({projectId: tasks[0].projectId});
 
@@ -33,14 +35,17 @@ const TaskWorkflowStatusMenu: React.FC<TaskActionMenuProps> = ({tasks, anchor, o
     const removesReminders = (workflowStatus: ProjectWorkflowStatusDto) =>
         !isCurrent(workflowStatus) && STATE_GROUPS_THAT_REMOVE_REMINDERS.includes(workflowStatus.workflowStateGroup);
 
-    const changeWorkflowStatus = (workflowStatus: ProjectWorkflowStatusDto) => {
+    const changeWorkflowStatus = async (workflowStatus: ProjectWorkflowStatusDto) => {
         const workflowStatusId = workflowStatus.projectWorkflowStatusId;
         const tasksToChange = tasks.filter((task) => !taskHasWorkflowStatus(task, workflowStatus));
-        updateTasksOptimistically(
+        const updated = await updateTasksOptimistically(
             tasksToChange,
             () => ({workflowStatusId, workflowStatus}),
             () => updateWorkflowStatusOfTasks({workspaceId: tasks[0].workspaceId, taskIds: tasksToChange.map(({taskId}) => taskId), workflowStatusId})
         );
+        if (updated) {
+            playEffectOfCompletedTasks(tasksToChange, workflowStatus.workflowStateGroup);
+        }
     };
 
     return (

@@ -4,6 +4,12 @@ export type ThemeOrigin = "jinear" | "vscode" | "jetbrains" | "popular";
 
 export type CaretShape = "auto" | "bar" | "block" | "underscore";
 
+export type MissionPassedEffect = "missionWestCoast" | "missionNeonCity" | "missionBlockbuster";
+
+export type TaskCompletedEffect = "none" | "confetti" | MissionPassedEffect;
+
+export type AmbientEffect = "none" | "snow" | "palmShadow" | "blindsShadow";
+
 /**
  * A theme is plain data so it can be serialized and shared later.
  * Optional colors are derived from the required ones when a theme leaves them out.
@@ -46,4 +52,12 @@ export interface ThemePreferences {
     fontId: string;
     caretShape: CaretShape;
     cursorId: string;
+    taskCompletedEffect: TaskCompletedEffect;
+    ambientEffect: AmbientEffect;
+}
+
+export interface PlayingTaskCompletedEffect {
+    playId: number;
+    effect: TaskCompletedEffect;
+    taskTitle?: string;
 }

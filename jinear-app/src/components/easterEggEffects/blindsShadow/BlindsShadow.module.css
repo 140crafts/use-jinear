@@ -1,0 +1,33 @@
+.blinds {
+    --slat-color: var(--c-text-color);
+    position: absolute;
+    inset: -30%;
+    background-image: repeating-linear-gradient(to bottom, var(--slat-color) 0 22px, transparent 28px 44px, var(--slat-color) 50px);
+    mask-image: linear-gradient(100deg, transparent 22%, black 34% 52%, transparent 53% 54.5%, black 55.5% 72%, transparent 84%);
+    animation: driftWithSun 14s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.shadow {
+    opacity: 0.08;
+}
+
+.light {
+    opacity: 0.07;
+}
+
+@keyframes driftWithSun {
+    from {
+        transform: skewY(-14deg) translateY(-10px);
+    }
+    to {
+        transform: skewY(-12deg) translateY(10px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blinds {
+        animation: none;
+        transform: skewY(-13deg);
+    }
+}

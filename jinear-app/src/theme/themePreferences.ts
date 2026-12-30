@@ -1,3 +1,4 @@
+import {isKnownAmbientEffect, isKnownTaskCompletedEffect} from "@/theme/easterEggs";
 import {isKnownCursor, SYSTEM_CURSOR_ID} from "@/theme/themeCursors";
 import {DEFAULT_FONT_ID} from "@/theme/themeFonts";
 import {DEFAULT_THEME_IDS, findTheme} from "@/theme/themeRegistry";
@@ -15,6 +16,8 @@ const defaultPreferences = (): ThemePreferences => ({
     fontId: DEFAULT_FONT_ID,
     caretShape: "auto",
     cursorId: SYSTEM_CURSOR_ID,
+    taskCompletedEffect: "none",
+    ambientEffect: "none",
 });
 
 // Before themes, the app stored only "light" or "dark".
@@ -40,6 +43,8 @@ export const loadThemePreferences = (): ThemePreferences => {
             fontId: parsed.fontId ?? defaults.fontId,
             caretShape: parsed.caretShape ?? defaults.caretShape,
             cursorId: isKnownCursor(parsed.cursorId) ? parsed.cursorId! : defaults.cursorId,
+            taskCompletedEffect: isKnownTaskCompletedEffect(parsed.taskCompletedEffect) ? parsed.taskCompletedEffect! : defaults.taskCompletedEffect,
+            ambientEffect: isKnownAmbientEffect(parsed.ambientEffect) ? parsed.ambientEffect! : defaults.ambientEffect,
         };
     } catch {
         return defaultPreferences();

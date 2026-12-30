@@ -6628,6 +6628,66 @@ const translations = {
         en: "Font & cursor",
         tr: "Yazı tipi ve imleç"
     },
+    themePickerTabEasterEggs: {
+        en: "Easter eggs",
+        tr: "Sürprizler"
+    },
+    easterEggTaskCompletedEffectLabel: {
+        en: "When you complete a task",
+        tr: "Bir görevi tamamladığınızda"
+    },
+    easterEggAmbientEffectLabel: {
+        en: "Ambient effect",
+        tr: "Ortam efekti"
+    },
+    easterEggPickToPreviewHint: {
+        en: "Pick one to see it",
+        tr: "Görmek için birini seçin"
+    },
+    easterEggReducedMotionHint: {
+        en: "Confetti and snow do not play, because this device asks for less motion.",
+        tr: "Bu cihazda hareketi azalt ayarı açık olduğu için konfeti ve kar oynatılmaz."
+    },
+    easterEggEffectNone: {
+        en: "None",
+        tr: "Yok"
+    },
+    easterEggTaskCompletedConfetti: {
+        en: "Confetti",
+        tr: "Konfeti"
+    },
+    easterEggTaskCompletedMissionWestCoast: {
+        en: "West Coast",
+        tr: "Batı Yakası"
+    },
+    easterEggTaskCompletedMissionNeonCity: {
+        en: "Neon city",
+        tr: "Neon şehir"
+    },
+    easterEggTaskCompletedMissionBlockbuster: {
+        en: "Blockbuster",
+        tr: "Gişe filmi"
+    },
+    easterEggAmbientSnow: {
+        en: "Falling snow",
+        tr: "Kar yağışı"
+    },
+    easterEggAmbientPalmShadow: {
+        en: "Palm tree shadow",
+        tr: "Palmiye gölgesi"
+    },
+    easterEggAmbientBlindsShadow: {
+        en: "Window blinds",
+        tr: "Jaluzi gölgesi"
+    },
+    easterEggMissionPassed: {
+        en: "Mission passed!",
+        tr: "Görev tamamlandı!"
+    },
+    easterEggRespect: {
+        en: "Respect +",
+        tr: "Respect +"
+    },
     themePickerSearchPlaceholder: {
         en: "Search themes",
         tr: "Tema ara"

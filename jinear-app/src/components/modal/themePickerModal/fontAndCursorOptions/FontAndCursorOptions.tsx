@@ -1,11 +1,12 @@
 import Button from "@/components/button";
 import {useThemeSettings} from "@/components/themeProvider/ThemeProvider";
+import useFontStylesheets from "@/hooks/useFontStylesheets";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
 import {SYSTEM_CURSOR_ID, THEME_CURSORS} from "@/theme/themeCursors";
-import {buildFontStylesheetUrl, findFont, THEME_FONTS} from "@/theme/themeFonts";
+import {findFont, THEME_FONTS} from "@/theme/themeFonts";
 import type {CaretShape, ThemeFont} from "@/theme/themeTypes";
 import cn from "classnames";
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {RiCursorFill} from "react-icons/ri";
 import styles from "./FontAndCursorOptions.module.css";
 
@@ -35,29 +36,11 @@ const isMonospaceFont = (font: ThemeFont) => font.family.includes("monospace");
 
 const cursorImageUrlOf = (cursorId: string) => `/cursors/${cursorId}-cursor-default.svg`;
 
-const addFontPreviewStylesheet = (href: string) => {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = href;
-    document.head.appendChild(link);
-    return link;
-};
-
-const useFontPreviewStylesheets = () => {
-    useEffect(() => {
-        const fontPreviewLinks = THEME_FONTS
-            .map(buildFontStylesheetUrl)
-            .filter((href): href is string => href != undefined)
-            .map(addFontPreviewStylesheet);
-        return () => fontPreviewLinks.forEach(link => link.remove());
-    }, []);
-};
-
 const FontAndCursorOptions: React.FC = () => {
     const {t} = useTranslation();
     const {preferences, setFontId, setCaretShape, setCursorId} = useThemeSettings();
     const [hoveredFontId, setHoveredFontId] = useState<string | null>(null);
-    useFontPreviewStylesheets();
+    useFontStylesheets(THEME_FONTS);
 
     const previewFont = findFont(hoveredFontId ?? preferences.fontId);
     const deviceHasMouseCursor = hasMouseCursor();
