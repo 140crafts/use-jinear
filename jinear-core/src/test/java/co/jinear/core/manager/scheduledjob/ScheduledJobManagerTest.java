@@ -17,6 +17,7 @@ import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
+import co.jinear.core.service.task.taskreachout.PendingTaskNotificationSendService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -70,6 +71,8 @@ class ScheduledJobManagerTest extends BaseTest {
     private InstanceReportSendManager instanceReportSendManager;
     @Mock
     private NoteMentionNotifyService noteMentionNotifyService;
+    @Mock
+    private PendingTaskNotificationSendService pendingTaskNotificationSendService;
 
     private ScheduledJobManager scheduledJobManager;
 
@@ -87,7 +90,8 @@ class ScheduledJobManagerTest extends BaseTest {
                 mcpRetentionService,
                 oauthRetentionService,
                 instanceReportSendManager,
-                noteMentionNotifyService
+                noteMentionNotifyService,
+                pendingTaskNotificationSendService
         );
     }
 
@@ -96,6 +100,13 @@ class ScheduledJobManagerTest extends BaseTest {
         scheduledJobManager.notifyPendingNoteMentions();
 
         verify(noteMentionNotifyService).notifyPendingMentionsOfNotesNotBeingEdited();
+    }
+
+    @Test
+    void should_send_pending_task_notifications() {
+        scheduledJobManager.sendPendingTaskNotifications();
+
+        verify(pendingTaskNotificationSendService).sendPendingNotificationsOfTasksNotBeingChanged();
     }
 
     @Test

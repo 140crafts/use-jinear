@@ -15,6 +15,7 @@ import co.jinear.core.service.mention.NoteMentionNotifyService;
 import co.jinear.core.service.note.NoteFtsRefreshService;
 import co.jinear.core.service.oauth.provider.OauthRetentionService;
 import co.jinear.core.service.task.TaskFtsRefreshService;
+import co.jinear.core.service.task.taskreachout.PendingTaskNotificationSendService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -42,6 +43,7 @@ public class ScheduledJobManager {
     private final OauthRetentionService oauthRetentionService;
     private final InstanceReportSendManager instanceReportSendManager;
     private final NoteMentionNotifyService noteMentionNotifyService;
+    private final PendingTaskNotificationSendService pendingTaskNotificationSendService;
 
     @Async
     @Scheduled(fixedRate = 1440, initialDelay = 10, timeUnit = TimeUnit.MINUTES)
@@ -128,6 +130,12 @@ public class ScheduledJobManager {
     @Scheduled(fixedRate = 15, timeUnit = TimeUnit.SECONDS)
     public void notifyPendingNoteMentions() {
         noteMentionNotifyService.notifyPendingMentionsOfNotesNotBeingEdited();
+    }
+
+    @Async
+    @Scheduled(fixedRate = 15, timeUnit = TimeUnit.SECONDS)
+    public void sendPendingTaskNotifications() {
+        pendingTaskNotificationSendService.sendPendingNotificationsOfTasksNotBeingChanged();
     }
 
     @Async

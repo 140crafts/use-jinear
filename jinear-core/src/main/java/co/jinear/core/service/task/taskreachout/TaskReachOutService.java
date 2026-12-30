@@ -1,6 +1,8 @@
 package co.jinear.core.service.task.taskreachout;
 
 import co.jinear.core.converter.task.ChangedTasksNotificationConverter;
+import co.jinear.core.converter.task.CombinedTaskChangesNotificationConverter;
+import co.jinear.core.converter.task.PendingTaskNotificationConverter;
 import co.jinear.core.converter.task.TaskSubscriptionMailSendConverter;
 import co.jinear.core.converter.task.TaskSubscriptionNotificationSendConverter;
 import co.jinear.core.model.dto.task.ChangedTaskDto;
@@ -10,6 +12,7 @@ import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.mail.GenericInfoWithSubInfoMailWithCtaButtonVo;
 import co.jinear.core.model.vo.notification.NotificationSendVo;
 import co.jinear.core.model.vo.task.ChangedTasksOfSubscriberVo;
+import co.jinear.core.model.vo.task.InitializePendingTaskNotificationVo;
 import co.jinear.core.model.vo.task.NotifySubscribersOfChangedTasksVo;
 import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.service.mail.MailService;
@@ -34,11 +37,26 @@ public class TaskReachOutService {
     private final TaskSubscriptionNotificationSendConverter taskSubscriptionNotificationSendConverter;
     private final TaskSubscriptionMailSendConverter taskSubscriptionMailSendConverter;
     private final ChangedTasksNotificationConverter changedTasksNotificationConverter;
+    private final CombinedTaskChangesNotificationConverter combinedTaskChangesNotificationConverter;
+    private final PendingTaskNotificationConverter pendingTaskNotificationConverter;
+    private final PendingTaskNotificationOperationService pendingTaskNotificationOperationService;
 
     public void notifyTaskSubscribers(NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
         log.info("Notify task subscribers has started. notifyTaskSubscribersVo: {}", notifyTaskSubscribersVo);
         List<TaskSubscriptionWithCommunicationPreferencesDto> taskSubscribers = taskSubscriptionListingService.retrieveSubscribersWithCommunicationInfo(notifyTaskSubscribersVo.getTaskDto().getTaskId());
-        notifySubscribers(taskSubscribers, notifyTaskSubscribersVo);
+        notifyNowOrSaveAsPending(taskSubscribers, notifyTaskSubscribersVo);
+    }
+
+    public void notifySubscriberOfCombinedChanges(TaskSubscriptionWithCommunicationPreferencesDto subscriber, List<NotifyTaskSubscribersVo> changesOfTask) {
+        log.info("Notify subscriber of combined changes has started. accountId: {}, taskId: {}, changeCount: {}", subscriber.getAccountId(), subscriber.getTaskId(), changesOfTask.size());
+        if (Boolean.TRUE.equals(subscriber.getHasPushNotificationPermission())) {
+            NotificationSendVo notificationSendVo = combinedTaskChangesNotificationConverter.mapToNotificationSendVo(subscriber, changesOfTask);
+            createPushNotification(notificationSendVo);
+        }
+        if (Boolean.TRUE.equals(subscriber.getHasEmailPermission())) {
+            GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = combinedTaskChangesNotificationConverter.mapToMailVo(subscriber, changesOfTask);
+            createMail(mailVo);
+        }
     }
 
     public void notifySubscribersOfChangedTasks(NotifySubscribersOfChangedTasksVo notifySubscribersOfChangedTasksVo) {
@@ -75,7 +93,25 @@ public class TaskReachOutService {
         changedTask.getWorkspaceActivityTypes()
                 .stream()
                 .map(activityType -> mapToNotifyTaskSubscribersVo(changedTask.getTaskDto(), activityType, performingAccountSessionId))
-                .forEach(notifyTaskSubscribersVo -> notifySubscribers(List.of(subscriber), notifyTaskSubscribersVo));
+                .forEach(notifyTaskSubscribersVo -> notifyNowOrSaveAsPending(List.of(subscriber), notifyTaskSubscribersVo));
+    }
+
+    private void notifyNowOrSaveAsPending(List<TaskSubscriptionWithCommunicationPreferencesDto> taskSubscribers, NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
+        if (WorkspaceActivityType.TASK_NEW_COMMENT.equals(notifyTaskSubscribersVo.getWorkspaceActivityType())) {
+            notifySubscribers(taskSubscribers, notifyTaskSubscribersVo);
+            return;
+        }
+        saveAsPendingForReachableSubscribers(taskSubscribers, notifyTaskSubscribersVo);
+    }
+
+    private void saveAsPendingForReachableSubscribers(List<TaskSubscriptionWithCommunicationPreferencesDto> taskSubscribers, NotifyTaskSubscribersVo notifyTaskSubscribersVo) {
+        List<InitializePendingTaskNotificationVo> initializePendingTaskNotificationVos = taskSubscribers.stream()
+                .filter(subscriber -> Boolean.TRUE.equals(subscriber.getHasPushNotificationPermission()) || Boolean.TRUE.equals(subscriber.getHasEmailPermission()))
+                .map(subscriber -> pendingTaskNotificationConverter.mapToInitializeVo(subscriber.getAccountId(), notifyTaskSubscribersVo))
+                .toList();
+        if (!initializePendingTaskNotificationVos.isEmpty()) {
+            pendingTaskNotificationOperationService.initializeAll(initializePendingTaskNotificationVos);
+        }
     }
 
     private void notifySubscribers(List<TaskSubscriptionWithCommunicationPreferencesDto> taskSubscribers, NotifyTaskSubscribersVo notifyTaskSubscribersVo) {

@@ -28,6 +28,7 @@ interface FirebaseConfigrationProps {
 const logger = Logger("FirebaseConfigration");
 
 const TASK_UPDATE_NOTIFICATIONS = [
+    "WORKSPACE_ACTIVITY",
     "EDIT_TASK_TITLE",
     "EDIT_TASK_DESC",
     "TASK_UPDATE_TOPIC",

@@ -49,6 +49,7 @@ TRUNCATE TABLE "oauth_client";
 TRUNCATE TABLE "oauth_connection";
 TRUNCATE TABLE "oauth_refresh_token";
 TRUNCATE TABLE "passive";
+TRUNCATE TABLE "pending_task_notification";
 TRUNCATE TABLE "payment_settings";
 TRUNCATE TABLE "reminder";
 TRUNCATE TABLE "reminder_job";

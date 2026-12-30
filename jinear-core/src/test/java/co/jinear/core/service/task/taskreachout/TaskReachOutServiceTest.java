@@ -2,6 +2,8 @@ package co.jinear.core.service.task.taskreachout;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.converter.task.ChangedTasksNotificationConverter;
+import co.jinear.core.converter.task.CombinedTaskChangesNotificationConverter;
+import co.jinear.core.converter.task.PendingTaskNotificationConverter;
 import co.jinear.core.converter.task.TaskSubscriptionMailSendConverter;
 import co.jinear.core.converter.task.TaskSubscriptionNotificationSendConverter;
 import co.jinear.core.model.dto.task.ChangedTaskDto;
@@ -12,6 +14,7 @@ import co.jinear.core.model.enumtype.workspace.WorkspaceActivityType;
 import co.jinear.core.model.vo.mail.GenericInfoWithSubInfoMailWithCtaButtonVo;
 import co.jinear.core.model.vo.notification.NotificationSendVo;
 import co.jinear.core.model.vo.task.ChangedTasksOfSubscriberVo;
+import co.jinear.core.model.vo.task.InitializePendingTaskNotificationVo;
 import co.jinear.core.model.vo.task.NotifySubscribersOfChangedTasksVo;
 import co.jinear.core.model.vo.task.NotifyTaskSubscribersVo;
 import co.jinear.core.service.mail.MailService;
@@ -19,6 +22,7 @@ import co.jinear.core.service.notification.NotificationCreateService;
 import co.jinear.core.service.task.subscription.TaskSubscriptionListingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -27,7 +31,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -57,10 +60,14 @@ class TaskReachOutServiceTest extends BaseTest {
     private TaskSubscriptionMailSendConverter taskSubscriptionMailSendConverter;
     @Mock
     private ChangedTasksNotificationConverter changedTasksNotificationConverter;
+    @Mock
+    private CombinedTaskChangesNotificationConverter combinedTaskChangesNotificationConverter;
+    @Mock
+    private PendingTaskNotificationOperationService pendingTaskNotificationOperationService;
     @Captor
     private ArgumentCaptor<ChangedTasksOfSubscriberVo> changedTasksOfSubscriberVoCaptor;
     @Captor
-    private ArgumentCaptor<NotifyTaskSubscribersVo> notifyTaskSubscribersVoCaptor;
+    private ArgumentCaptor<List<InitializePendingTaskNotificationVo>> initializePendingTaskNotificationVosCaptor;
 
     private TaskReachOutService taskReachOutService;
 
@@ -72,13 +79,16 @@ class TaskReachOutServiceTest extends BaseTest {
                 mailService,
                 taskSubscriptionNotificationSendConverter,
                 taskSubscriptionMailSendConverter,
-                changedTasksNotificationConverter
+                changedTasksNotificationConverter,
+                combinedTaskChangesNotificationConverter,
+                Mappers.getMapper(PendingTaskNotificationConverter.class),
+                pendingTaskNotificationOperationService
         );
     }
 
     @Test
-    void should_push_to_subscribers_with_push_permission_and_mail_subscribers_with_email_permission() throws Exception {
-        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo();
+    void should_push_a_comment_at_once_to_subscribers_with_push_permission_and_mail_subscribers_with_email_permission() throws Exception {
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo(WorkspaceActivityType.TASK_NEW_COMMENT);
         TaskSubscriptionWithCommunicationPreferencesDto pushOnlySubscriber = buildSubscriber(PUSH_ONLY_ACCOUNT_ID, false, true);
         TaskSubscriptionWithCommunicationPreferencesDto mailOnlySubscriber = buildSubscriber(MAIL_ONLY_ACCOUNT_ID, true, false);
         TaskSubscriptionWithCommunicationPreferencesDto silentSubscriber = buildSubscriber(SILENT_ACCOUNT_ID, false, false);
@@ -97,11 +107,12 @@ class TaskReachOutServiceTest extends BaseTest {
         verify(taskSubscriptionNotificationSendConverter, never()).mapToNotificationSendVo(silentSubscriber, notifyTaskSubscribersVo);
         verify(taskSubscriptionMailSendConverter, never()).mapToGenericMailWithSubInfoMailVo(pushOnlySubscriber, notifyTaskSubscribersVo);
         verify(taskSubscriptionMailSendConverter, never()).mapToGenericMailWithSubInfoMailVo(silentSubscriber, notifyTaskSubscribersVo);
+        verifyNoInteractions(pendingTaskNotificationOperationService);
     }
 
     @Test
     void should_still_send_mail_when_push_notification_fails() throws Exception {
-        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo();
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo(WorkspaceActivityType.TASK_NEW_COMMENT);
         TaskSubscriptionWithCommunicationPreferencesDto subscriber = buildSubscriber(PUSH_ONLY_ACCOUNT_ID, true, true);
         List<TaskSubscriptionWithCommunicationPreferencesDto> subscribers = List.of(subscriber);
         NotificationSendVo notificationSendVo = new NotificationSendVo();
@@ -118,7 +129,7 @@ class TaskReachOutServiceTest extends BaseTest {
 
     @Test
     void should_swallow_mail_failure() throws Exception {
-        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo();
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo(WorkspaceActivityType.TASK_NEW_COMMENT);
         TaskSubscriptionWithCommunicationPreferencesDto subscriber = buildSubscriber(MAIL_ONLY_ACCOUNT_ID, true, false);
         List<TaskSubscriptionWithCommunicationPreferencesDto> subscribers = List.of(subscriber);
         GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = new GenericInfoWithSubInfoMailWithCtaButtonVo();
@@ -133,7 +144,7 @@ class TaskReachOutServiceTest extends BaseTest {
 
     @Test
     void should_reach_nobody_when_task_has_no_subscriber() {
-        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo();
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo(WorkspaceActivityType.TASK_NEW_COMMENT);
         when(taskSubscriptionListingService.retrieveSubscribersWithCommunicationInfo(TASK_ID)).thenReturn(List.of());
 
         taskReachOutService.notifyTaskSubscribers(notifyTaskSubscribersVo);
@@ -176,32 +187,88 @@ class TaskReachOutServiceTest extends BaseTest {
     }
 
     @Test
-    void should_send_the_message_of_one_task_when_subscriber_follows_only_one_of_the_changed_tasks() {
+    void should_save_a_change_as_pending_only_for_subscribers_with_a_permission() {
+        NotifyTaskSubscribersVo notifyTaskSubscribersVo = buildNotifyTaskSubscribersVo(WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD);
+        notifyTaskSubscribersVo.setCustomFieldName("Priority");
+        notifyTaskSubscribersVo.setPerformingAccountSessionId(SESSION_ID);
+        when(taskSubscriptionListingService.retrieveSubscribersWithCommunicationInfo(TASK_ID)).thenReturn(List.of(
+                buildSubscriber(PUSH_ONLY_ACCOUNT_ID, false, true),
+                buildSubscriber(MAIL_ONLY_ACCOUNT_ID, true, false),
+                buildSubscriber(SILENT_ACCOUNT_ID, false, false)));
+
+        taskReachOutService.notifyTaskSubscribers(notifyTaskSubscribersVo);
+
+        verify(pendingTaskNotificationOperationService).initializeAll(initializePendingTaskNotificationVosCaptor.capture());
+        assertThat(initializePendingTaskNotificationVosCaptor.getValue())
+                .allSatisfy(pending -> assertThat(pending.getTaskId()).isEqualTo(TASK_ID))
+                .allSatisfy(pending -> assertThat(pending.getWorkspaceActivityType()).isEqualTo(WorkspaceActivityType.TASK_UPDATE_CUSTOM_FIELD))
+                .allSatisfy(pending -> assertThat(pending.getCustomFieldName()).isEqualTo("Priority"))
+                .allSatisfy(pending -> assertThat(pending.getPerformingAccountSessionId()).isEqualTo(SESSION_ID))
+                .extracting(InitializePendingTaskNotificationVo::getAccountId)
+                .containsExactly(PUSH_ONLY_ACCOUNT_ID, MAIL_ONLY_ACCOUNT_ID);
+        verifyNoInteractions(notificationCreateService, mailService);
+    }
+
+    @Test
+    void should_save_nothing_when_no_subscriber_has_a_permission() {
+        when(taskSubscriptionListingService.retrieveSubscribersWithCommunicationInfo(TASK_ID)).thenReturn(List.of(buildSubscriber(SILENT_ACCOUNT_ID, false, false)));
+
+        taskReachOutService.notifyTaskSubscribers(buildNotifyTaskSubscribersVo(WorkspaceActivityType.EDIT_TASK_TITLE));
+
+        verifyNoInteractions(pendingTaskNotificationOperationService, notificationCreateService, mailService);
+    }
+
+    @Test
+    void should_save_each_change_as_pending_when_subscriber_follows_only_one_of_the_changed_tasks() {
         ChangedTaskDto firstTask = buildChangedTask(TASK_ID, WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE, WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
         ChangedTaskDto secondTask = buildChangedTask(SECOND_TASK_ID, WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
         TaskSubscriptionWithCommunicationPreferencesDto subscription = buildSubscription(TASK_ID, PUSH_ONLY_ACCOUNT_ID, false, true);
         when(taskSubscriptionListingService.retrieveSubscribersOfEachTaskWithCommunicationInfo(List.of(TASK_ID, SECOND_TASK_ID))).thenReturn(List.of(subscription));
-        when(taskSubscriptionNotificationSendConverter.mapToNotificationSendVo(eq(subscription), any())).thenReturn(new NotificationSendVo());
 
         taskReachOutService.notifySubscribersOfChangedTasks(buildNotifySubscribersOfChangedTasksVo(firstTask, secondTask));
 
-        verify(taskSubscriptionNotificationSendConverter, times(2)).mapToNotificationSendVo(eq(subscription), notifyTaskSubscribersVoCaptor.capture());
-        assertThat(notifyTaskSubscribersVoCaptor.getAllValues())
-                .extracting(NotifyTaskSubscribersVo::getWorkspaceActivityType)
+        verify(pendingTaskNotificationOperationService, times(2)).initializeAll(initializePendingTaskNotificationVosCaptor.capture());
+        assertThat(initializePendingTaskNotificationVosCaptor.getAllValues())
+                .flatExtracting(pendingNotifications -> pendingNotifications)
+                .allSatisfy(pending -> assertThat(pending.getTaskId()).isEqualTo(TASK_ID))
+                .allSatisfy(pending -> assertThat(pending.getPerformingAccountSessionId()).isEqualTo(SESSION_ID))
+                .extracting(InitializePendingTaskNotificationVo::getWorkspaceActivityType)
                 .containsExactly(WorkspaceActivityType.TASK_CHANGE_ASSIGNED_DATE, WorkspaceActivityType.TASK_CHANGE_DUE_DATE);
-        assertThat(notifyTaskSubscribersVoCaptor.getAllValues())
-                .allSatisfy(notifyTaskSubscribersVo -> assertThat(notifyTaskSubscribersVo.getTaskDto()).isSameAs(firstTask.getTaskDto()))
-                .allSatisfy(notifyTaskSubscribersVo -> assertThat(notifyTaskSubscribersVo.getPerformingAccountSessionId()).isEqualTo(SESSION_ID));
-        verify(notificationCreateService, times(2)).create(any());
-        verifyNoInteractions(changedTasksNotificationConverter, mailService);
+        verifyNoInteractions(changedTasksNotificationConverter, notificationCreateService, mailService);
     }
 
-    private NotifyTaskSubscribersVo buildNotifyTaskSubscribersVo() {
+    @Test
+    void should_send_one_push_and_one_mail_for_combined_changes() throws Exception {
+        TaskSubscriptionWithCommunicationPreferencesDto subscriber = buildSubscriber(PUSH_ONLY_ACCOUNT_ID, true, true);
+        List<NotifyTaskSubscribersVo> changesOfTask = List.of(
+                buildNotifyTaskSubscribersVo(WorkspaceActivityType.EDIT_TASK_TITLE),
+                buildNotifyTaskSubscribersVo(WorkspaceActivityType.TASK_CHANGE_ASSIGNEE));
+        NotificationSendVo notificationSendVo = new NotificationSendVo();
+        GenericInfoWithSubInfoMailWithCtaButtonVo mailVo = new GenericInfoWithSubInfoMailWithCtaButtonVo();
+        when(combinedTaskChangesNotificationConverter.mapToNotificationSendVo(subscriber, changesOfTask)).thenReturn(notificationSendVo);
+        when(combinedTaskChangesNotificationConverter.mapToMailVo(subscriber, changesOfTask)).thenReturn(mailVo);
+
+        taskReachOutService.notifySubscriberOfCombinedChanges(subscriber, changesOfTask);
+
+        verify(notificationCreateService).create(notificationSendVo);
+        verify(mailService).sendGenericInfoWithSubInfoWithCtaButtonMail(mailVo);
+    }
+
+    @Test
+    void should_send_no_combined_message_when_the_permissions_were_removed_in_the_meantime() {
+        TaskSubscriptionWithCommunicationPreferencesDto subscriber = buildSubscriber(SILENT_ACCOUNT_ID, false, false);
+
+        taskReachOutService.notifySubscriberOfCombinedChanges(subscriber, List.of(buildNotifyTaskSubscribersVo(WorkspaceActivityType.EDIT_TASK_TITLE)));
+
+        verifyNoInteractions(notificationCreateService, mailService, combinedTaskChangesNotificationConverter);
+    }
+
+    private NotifyTaskSubscribersVo buildNotifyTaskSubscribersVo(WorkspaceActivityType workspaceActivityType) {
         TaskDto taskDto = new TaskDto();
         taskDto.setTaskId(TASK_ID);
         NotifyTaskSubscribersVo notifyTaskSubscribersVo = new NotifyTaskSubscribersVo();
         notifyTaskSubscribersVo.setTaskDto(taskDto);
-        notifyTaskSubscribersVo.setWorkspaceActivityType(WorkspaceActivityType.EDIT_TASK_TITLE);
+        notifyTaskSubscribersVo.setWorkspaceActivityType(workspaceActivityType);
         return notifyTaskSubscribersVo;
     }
 

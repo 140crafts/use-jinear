@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="cagdas.tunca" id="jin-699-create-pending_task_notification">
+        <createTable tableName="pending_task_notification">
+            <column name="pending_task_notification_id" type="char(26)">
+                <constraints nullable="false" primaryKey="true" unique="true"/>
+            </column>
+            <column name="idate" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="udate" type="datetime"/>
+            <column name="passive_id" type="char(26)"/>
+            <column name="task_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_id" type="char(26)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workspace_activity_type" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="custom_field_name" type="varchar(255)"/>
+            <column name="performing_account_session_id" type="char(26)"/>
+        </createTable>
+        <createIndex tableName="pending_task_notification" indexName="idx_pending_task_notification_task_id_account_id">
+            <column name="task_id"/>
+            <column name="account_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="pending_task_notification"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

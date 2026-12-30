@@ -24,6 +24,7 @@ public enum LockSourceType {
     NOTE_FTS_REFRESH("note-fts:refresh", 10, TimeUnit.MINUTES),
     MATERIAL_FTS_REFRESH("material-fts:refresh", 10, TimeUnit.MINUTES),
     NOTE_MENTION_NOTIFY("note-mention:notify", 10, TimeUnit.MINUTES),
+    PENDING_TASK_NOTIFICATION_SEND("pending-task-notification:send", 10, TimeUnit.MINUTES),
     RICH_TEXT_SYNC("rich-text:sync", 30, TimeUnit.SECONDS),
     NOTE_INIT("note:init", 30, TimeUnit.SECONDS),
     NOTE_UPDATE("note:update", 30, TimeUnit.SECONDS),
