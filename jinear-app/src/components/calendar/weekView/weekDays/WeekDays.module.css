@@ -11,7 +11,8 @@
 
 .weekdayHeader {
   flex: 1;
-  padding: 0.25rem 0.5rem;
+  min-width: 0;
+  padding: 0.25rem min(0.5rem, 1.5vw);
   font-weight: 700;
 }
 

@@ -30,7 +30,7 @@ const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({cl
         >
             {hasCollaborators ? (
                 <>
-                    <div>{t("taskDetailCollaborators")}</div>
+                    <div className={styles.label}>{t("taskDetailCollaborators")}</div>
                     <div className={styles.profilePicContainer}>
                         {collaborators.slice(0, VISIBLE_PROFILE_PHOTO_COUNT).map((collaborator) => (
                             <ProfilePhoto
@@ -41,7 +41,7 @@ const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({cl
                             />
                         ))}
                     </div>
-                    <b>
+                    <b className={"single-line"}>
                         {collaborators.length == 1
                             ? collaborators[0].collaborator.username
                             : `${collaborators.length}`}

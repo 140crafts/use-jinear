@@ -37,7 +37,7 @@
     position: relative;
     transition: color 0.5s ease;
     height: 100%;
-    padding: 0.25rem 1rem;
+    padding: 0.25rem min(1rem, 4vw);
     text-align: center;
 }
 
