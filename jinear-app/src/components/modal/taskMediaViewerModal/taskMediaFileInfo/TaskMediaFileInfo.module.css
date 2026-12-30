@@ -1,0 +1,47 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 32rem);
+  max-height: 100%;
+  padding: 1rem;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--c-secondary-shade-1);
+}
+
+.fileName {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  text-align: left;
+}
+
+.details dt {
+  color: var(--c-secondary-shade-1);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reason {
+  color: var(--c-secondary-shade-1);
+}
+
+.downloadButton {
+  flex-shrink: 0;
+  gap: 0.5rem;
+}

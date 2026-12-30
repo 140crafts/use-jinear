@@ -2995,6 +2995,66 @@ const translations = {
         en: "There isn't any attachments.",
         tr: "Herhangi bir ek bulunmuyor."
     },
+    taskDetailMediaListView: {
+        en: "List view",
+        tr: "Liste görünümü"
+    },
+    taskDetailMediaIconView: {
+        en: "Icon view",
+        tr: "Simge görünümü"
+    },
+    taskDetailMediaDownload: {
+        en: "Download",
+        tr: "İndir"
+    },
+    taskDetailMediaShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    taskDetailMediaActions: {
+        en: "File actions",
+        tr: "Dosya işlemleri"
+    },
+    taskMediaViewerTitle: {
+        en: "File viewer",
+        tr: "Dosya görüntüleyici"
+    },
+    taskMediaViewerClose: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    taskMediaViewerPrevious: {
+        en: "Previous file",
+        tr: "Önceki dosya"
+    },
+    taskMediaViewerNext: {
+        en: "Next file",
+        tr: "Sonraki dosya"
+    },
+    taskMediaViewerNoPreview: {
+        en: "This file type cannot be previewed.",
+        tr: "Bu dosya türü önizlenemiyor."
+    },
+    taskMediaViewerTooLarge: {
+        en: "This file is too large to preview.",
+        tr: "Bu dosya önizleme için çok büyük."
+    },
+    taskMediaViewerFailed: {
+        en: "This file could not be displayed.",
+        tr: "Bu dosya görüntülenemedi."
+    },
+    taskMediaViewerFileType: {
+        en: "Type",
+        tr: "Tür"
+    },
+    taskMediaViewerFileSize: {
+        en: "Size",
+        tr: "Boyut"
+    },
+    taskMediaViewerUnknownFileType: {
+        en: "Unknown",
+        tr: "Bilinmiyor"
+    },
     apiFileTooLargeError: {
         en: "File is too large. Maximum file size is 32Mb",
         tr: "Dosya maksimum boyutun üzerinde. Maksimum dosya boyutu 32Mb"

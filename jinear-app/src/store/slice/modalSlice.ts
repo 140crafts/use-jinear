@@ -43,6 +43,7 @@ import type {
     GlobalSearchModalState,
     SearchTaskModalState,
     TaskBoardPickerModalState,
+    TaskMediaViewerModalState,
     TaskOverviewModalState,
     TaskContextMenuState,
     TaskActionMenuState,
@@ -235,6 +236,9 @@ const initialState = {
     noteHistoryModal: {
         visible: false
     },
+    taskMediaViewerModal: {
+        visible: false
+    },
     taskCustomFieldEditorModal: {
         visible: false
     },
@@ -337,6 +341,7 @@ const initialState = {
     notebookPickerModal: null | NotebookPickerModalState,
     noteTagPickerModal: null | NoteTagPickerModalState,
     noteHistoryModal: null | NoteHistoryModalState,
+    taskMediaViewerModal: null | TaskMediaViewerModalState,
     taskCustomFieldEditorModal: null | TaskCustomFieldEditorModalState,
     taskCustomFieldOptionPickerModal: null | TaskCustomFieldOptionPickerModalState,
     iconAndColorPickerModal: null | IconAndColorPickerModalState,
@@ -731,6 +736,12 @@ const slice = createSlice({
         closeNoteHistoryModal: (state, action: PayloadAction<void>) => {
             state.noteHistoryModal = initialState.noteHistoryModal;
         },
+        popTaskMediaViewerModal: (state, action: PayloadAction<TaskMediaViewerModalState>) => {
+            state.taskMediaViewerModal = {...action.payload, visible: true};
+        },
+        closeTaskMediaViewerModal: (state, action: PayloadAction<void>) => {
+            state.taskMediaViewerModal = initialState.taskMediaViewerModal;
+        },
         popTaskCustomFieldEditorModal: (state, action: PayloadAction<TaskCustomFieldEditorModalState>) => {
             state.taskCustomFieldEditorModal = {...action.payload, visible: true};
         },
@@ -994,6 +1005,8 @@ export const {
     closeNoteTagPickerModal,
     popNoteHistoryModal,
     closeNoteHistoryModal,
+    popTaskMediaViewerModal,
+    closeTaskMediaViewerModal,
     popTaskCustomFieldEditorModal,
     closeTaskCustomFieldEditorModal,
     popTaskCustomFieldOptionPickerModal,
@@ -1325,6 +1338,10 @@ export const selectNoteHistoryModalWorkspace = (state: RootState) => state.modal
 export const selectNoteHistoryModalRichTextId = (state: RootState) => state.modal.noteHistoryModal?.richTextId;
 export const selectNoteHistoryModalNoteTitle = (state: RootState) => state.modal.noteHistoryModal?.noteTitle;
 export const selectNoteHistoryModalOnRestore = (state: RootState) => state.modal.noteHistoryModal?.onRestore;
+
+export const selectTaskMediaViewerModalVisible = (state: RootState) => state.modal.taskMediaViewerModal?.visible;
+export const selectTaskMediaViewerModalTaskId = (state: RootState) => state.modal.taskMediaViewerModal?.taskId;
+export const selectTaskMediaViewerModalMediaId = (state: RootState) => state.modal.taskMediaViewerModal?.mediaId;
 
 export const selectTaskCustomFieldEditorModalVisible = (state: RootState) => state.modal.taskCustomFieldEditorModal?.visible;
 export const selectTaskCustomFieldEditorModalWorkspace = (state: RootState) => state.modal.taskCustomFieldEditorModal?.workspace;

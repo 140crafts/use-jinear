@@ -11,6 +11,10 @@ import React, {type ChangeEvent, useRef, useState} from "react";
 import {useTask} from "../context/TaskDetailContext";
 import styles from "./TaskMediaList.module.css";
 import TaskMediaItem from "./taskMediaItem/TaskMediaItem";
+import TaskMediaGridItem from "./taskMediaGridItem/TaskMediaGridItem";
+import TaskMediaViewSwitch from "./taskMediaViewSwitch/TaskMediaViewSwitch";
+import {selectTaskAttachmentView} from "@/slice/displayPreferenceSlice";
+import {useTypedSelector} from "@/store";
 import TaskSectionHeader from "@/components/taskDetail/taskSectionHeader/TaskSectionHeader";
 
 interface TaskMediaListProps {
@@ -22,6 +26,7 @@ const TaskMediaList: React.FC<TaskMediaListProps> = ({handleAttachmentUpload}) =
     const {t} = useTranslation();
     const attachmentPickerRef = useRef<HTMLInputElement>(null);
     const task = useTask();
+    const showsIcons = useTypedSelector(selectTaskAttachmentView) == "icons";
     const {currentData: retrieveTaskMediaListResponse, isFetching: isMediaListFetching} = useRetrieveTaskMediaListQuery({
         taskId: task.taskId
     });
@@ -48,6 +53,7 @@ const TaskMediaList: React.FC<TaskMediaListProps> = ({handleAttachmentUpload}) =
     return (
         <div className={styles.container}>
             <TaskSectionHeader title={t("taskDetailMediaTitle")}>
+                {!!retrieveTaskMediaListResponse?.data?.length && <TaskMediaViewSwitch/>}
                 <Button
                     disabled={isUploading}
                     variant={ButtonVariants.outline}
@@ -66,10 +72,16 @@ const TaskMediaList: React.FC<TaskMediaListProps> = ({handleAttachmentUpload}) =
                     onChange={onSelectFile}
                     multiple={true}
                 />
+            {showsIcons && !!retrieveTaskMediaListResponse?.data?.length &&
+                <div className={styles.mediaGridContainer}>
+                    {retrieveTaskMediaListResponse.data.map((taskMedia) => (
+                        <TaskMediaGridItem key={`task-media-icon-${task.taskId}-${taskMedia.mediaId}`} media={taskMedia}/>
+                    ))}
+                </div>}
             <div className={styles.mediaListContainer}>
                 {retrieveTaskMediaListResponse?.data?.length == 0 &&
                     <div>{t("taskDetailMediaListEmpty")}</div>}
-                {retrieveTaskMediaListResponse?.data?.map?.((taskMedia) => (
+                {!showsIcons && retrieveTaskMediaListResponse?.data?.map?.((taskMedia) => (
                     <TaskMediaItem key={`task-media-${task.taskId}-${taskMedia.mediaId}`} media={taskMedia}/>
                 ))}
                 {isUploading && <TaskMediaItem key={`task-media-new-upload`} mock={true}/>}
