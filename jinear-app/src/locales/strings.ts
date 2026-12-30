@@ -6690,7 +6690,7 @@ const translations = {
     },
     themePickerTextSizeSample: {
         en: "Plan the week, then share it with the team before Monday",
-        tr: "Haftayı planla, sonra pazartesiden önce ekiple paylaş"
+        tr: "Bu ay ne işin var, bak ve ekiple planla"
     },
     themePickerTextSizeStepLabel: {
         en: "Text size ${step} of ${stepCount}",

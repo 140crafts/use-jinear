@@ -33,7 +33,7 @@
 
 .preview {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1;
     padding: 8px;
     border: 1px solid transparent;
     border-radius: var(--border-radius-m);
@@ -56,6 +56,10 @@
     max-height: 100%;
     max-height: round(down, 100%, 1lh);
     overflow: hidden;
+}
+
+.stepLabel {
+    font-size: min(var(--body-font-size), 3.6vw);
 }
 
 @media (max-width: 768px) {

@@ -40,7 +40,7 @@ const TextSizePicker: React.FC = () => {
                                 {t("themePickerTextSizeSample")}
                             </span>
                         </span>
-                        {TEXT_SIZE_LABEL_KEYS[textSize.id] && <span>{t(TEXT_SIZE_LABEL_KEYS[textSize.id])}</span>}
+                        {TEXT_SIZE_LABEL_KEYS[textSize.id] && <span className={styles.stepLabel}>{t(TEXT_SIZE_LABEL_KEYS[textSize.id])}</span>}
                     </Button>
                 ))}
             </div>
