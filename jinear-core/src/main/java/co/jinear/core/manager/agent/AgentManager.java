@@ -1,11 +1,9 @@
 package co.jinear.core.manager.agent;
 
+import co.jinear.core.converter.agent.AgentVoConverter;
 import co.jinear.core.model.dto.agent.AgentCredentialDto;
 import co.jinear.core.model.dto.agent.AgentDto;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
-import co.jinear.core.model.enumtype.media.FileType;
-import co.jinear.core.model.enumtype.media.MediaOwnerType;
-import co.jinear.core.model.enumtype.media.MediaVisibilityType;
 import co.jinear.core.model.request.agent.AgentInitializeRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.agent.AgentCredentialResponse;
@@ -42,17 +40,14 @@ public class AgentManager {
     private final AgentRevokeService agentRevokeService;
     private final MediaValidator mediaValidator;
     private final MediaOperationService mediaOperationService;
+    private final AgentVoConverter agentVoConverter;
 
     public AgentCredentialResponse initializeAgent(String workspaceId, AgentInitializeRequest agentInitializeRequest) {
         String currentAccountId = sessionInfoService.currentAccountId();
         workspaceValidator.validateHasAdminAccess(currentAccountId, workspaceId);
         oauthEnabledValidator.validateOauthIsEnabled();
         agentScopeValidator.validateScopesCanBeGrantedToAgent(agentInitializeRequest.getScopes());
-        AgentInitializeVo agentInitializeVo = new AgentInitializeVo();
-        agentInitializeVo.setWorkspaceId(workspaceId);
-        agentInitializeVo.setOwnerAccountId(currentAccountId);
-        agentInitializeVo.setName(agentInitializeRequest.getName().trim());
-        agentInitializeVo.setScopes(agentInitializeRequest.getScopes());
+        AgentInitializeVo agentInitializeVo = agentVoConverter.map(agentInitializeRequest, workspaceId, currentAccountId);
         LocaleType locale = sessionInfoService.currentAccountLocale().orElse(LocaleType.EN);
         AgentCredentialDto agentCredentialDto = agentInitializeService.initializeAgentWithToken(agentInitializeVo, locale);
         return credentialResponseOf(agentCredentialDto);
@@ -82,13 +77,7 @@ public class AgentManager {
         AgentDto agentDto = retrieveAgentAndValidateAdminAccess(agentId);
         mediaValidator.validateImageTypeAndSize(file);
         mediaValidator.validateForSafeImage(file);
-        InitializeMediaVo initializeMediaVo = new InitializeMediaVo();
-        initializeMediaVo.setOwnerId(agentDto.getAccountId());
-        initializeMediaVo.setRelatedObjectId(agentDto.getAccountId());
-        initializeMediaVo.setFile(file);
-        initializeMediaVo.setFileType(FileType.PROFILE_PIC);
-        initializeMediaVo.setMediaOwnerType(MediaOwnerType.USER);
-        initializeMediaVo.setVisibility(MediaVisibilityType.PUBLIC);
+        InitializeMediaVo initializeMediaVo = agentVoConverter.mapToProfilePicture(agentDto.getAccountId(), file);
         mediaOperationService.initializeMediaAndDeletePreviousOfSameFileType(initializeMediaVo);
         return new BaseResponse();
     }
