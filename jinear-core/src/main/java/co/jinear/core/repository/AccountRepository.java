@@ -1,6 +1,7 @@
 package co.jinear.core.repository;
 
 import co.jinear.core.model.entity.account.Account;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,8 @@ public interface AccountRepository extends JpaRepository<Account, String> {
     Long countAllByGhostFalseAndPassiveIdIsNull();
 
     boolean existsByAccountIdAndGhostFalseAndPassiveIdIsNull(String accountId);
+
+    boolean existsByAccountIdAndAccountTypeAndPassiveIdIsNull(String accountId, AccountType accountType);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""

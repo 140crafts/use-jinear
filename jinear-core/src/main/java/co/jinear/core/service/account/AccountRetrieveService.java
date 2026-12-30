@@ -5,6 +5,7 @@ import co.jinear.core.converter.account.PlainAccountProfileDtoConverter;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.account.PlainAccountProfileDto;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.telemetry.SizeBucket;
 import co.jinear.core.repository.AccountRepository;
 import co.jinear.core.service.media.MediaRetrieveService;
@@ -53,6 +54,10 @@ public class AccountRetrieveService {
 
     public boolean isAccountActive(String accountId) {
         return accountRepository.existsByAccountIdAndGhostFalseAndPassiveIdIsNull(accountId);
+    }
+
+    public boolean isAccountAgent(String accountId) {
+        return accountRepository.existsByAccountIdAndAccountTypeAndPassiveIdIsNull(accountId, AccountType.AGENT);
     }
 
     public Optional<AccountDto> retrieveByEmailOptional(String email) {

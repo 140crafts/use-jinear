@@ -17,6 +17,7 @@ public class AccountCommunicationPermissionService {
 
     private final AccountCommunicationPermissionRepository accountCommunicationPermissionRepository;
     private final AccountCommunicationPermissionDtoConverter accountCommunicationPermissionDtoConverter;
+    private final AccountRetrieveService accountRetrieveService;
 
     public AccountCommunicationPermissionDto initialize(String accountId) {
         log.info("Initialize account communication permission has started. accountId: {}", accountId);
@@ -34,6 +35,7 @@ public class AccountCommunicationPermissionService {
 
     public AccountCommunicationPermissionDto update(UpdateAccountCommunicationPermissionsVo updateAccountCommunicationPermissionsVo) {
         log.info("Update account communication permission has started. updateAccountCommunicationPermissionsVo: {}", updateAccountCommunicationPermissionsVo);
+        validateAccountIsNotAgent(updateAccountCommunicationPermissionsVo.getAccountId());
         AccountCommunicationPermission communicationPermission = retrieveEntity(updateAccountCommunicationPermissionsVo.getAccountId());
         communicationPermission.setEmail(updateAccountCommunicationPermissionsVo.getEmail());
         communicationPermission.setPushNotification(updateAccountCommunicationPermissionsVo.getPushNotification());
@@ -44,6 +46,7 @@ public class AccountCommunicationPermissionService {
 
     public AccountCommunicationPermissionDto updatePushNotification(String accountId, Boolean pushNotification) {
         log.info("Update account push notification communication permission has started. accountId: {}, pushNotification: {}", accountId, pushNotification);
+        validateAccountIsNotAgent(accountId);
         AccountCommunicationPermission communicationPermission = retrieveEntity(accountId);
         communicationPermission.setPushNotification(pushNotification);
         AccountCommunicationPermission saved = accountCommunicationPermissionRepository.save(communicationPermission);
@@ -63,10 +66,18 @@ public class AccountCommunicationPermissionService {
         });
     }
 
+    private void validateAccountIsNotAgent(String accountId) {
+        if (accountRetrieveService.isAccountAgent(accountId)) {
+            log.info("Update communication permission is refused because the account is an agent. accountId: {}", accountId);
+            throw new BusinessException("account.agent-communication-permission-change-not-allowed");
+        }
+    }
+
     private AccountCommunicationPermission createInitialPermission(String accountId) {
+        boolean emailPermission = !accountRetrieveService.isAccountAgent(accountId);
         AccountCommunicationPermission communicationPermission = new AccountCommunicationPermission();
         communicationPermission.setAccountId(accountId);
-        communicationPermission.setEmail(Boolean.TRUE);
+        communicationPermission.setEmail(emailPermission);
         communicationPermission.setPushNotification(Boolean.FALSE);
         return accountCommunicationPermissionRepository.save(communicationPermission);
     }

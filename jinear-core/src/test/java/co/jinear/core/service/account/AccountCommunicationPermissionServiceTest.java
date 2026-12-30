@@ -31,6 +31,8 @@ class AccountCommunicationPermissionServiceTest extends BaseTest {
     private AccountCommunicationPermissionRepository accountCommunicationPermissionRepository;
     @Mock
     private AccountCommunicationPermissionDtoConverter accountCommunicationPermissionDtoConverter;
+    @Mock
+    private AccountRetrieveService accountRetrieveService;
 
     private AccountCommunicationPermissionService accountCommunicationPermissionService;
 
@@ -38,7 +40,8 @@ class AccountCommunicationPermissionServiceTest extends BaseTest {
     void setUp() {
         accountCommunicationPermissionService = new AccountCommunicationPermissionService(
                 accountCommunicationPermissionRepository,
-                accountCommunicationPermissionDtoConverter
+                accountCommunicationPermissionDtoConverter,
+                accountRetrieveService
         );
     }
 
@@ -58,6 +61,33 @@ class AccountCommunicationPermissionServiceTest extends BaseTest {
         assertThat(saved.getAccountId()).isEqualTo(ACCOUNT_ID);
         assertThat(saved.getEmail()).isTrue();
         assertThat(saved.getPushNotification()).isFalse();
+    }
+
+    @Test
+    void should_initialize_permission_of_an_agent_with_email_and_push_notification_off() {
+        when(accountRetrieveService.isAccountAgent(ACCOUNT_ID)).thenReturn(true);
+        when(accountCommunicationPermissionRepository.findByAccountIdAndPassiveIdIsNull(ACCOUNT_ID)).thenReturn(Optional.empty());
+
+        accountCommunicationPermissionService.initialize(ACCOUNT_ID);
+
+        ArgumentCaptor<AccountCommunicationPermission> permissionCaptor = ArgumentCaptor.forClass(AccountCommunicationPermission.class);
+        verify(accountCommunicationPermissionRepository).save(permissionCaptor.capture());
+        assertThat(permissionCaptor.getValue().getEmail()).isFalse();
+        assertThat(permissionCaptor.getValue().getPushNotification()).isFalse();
+    }
+
+    @Test
+    void should_refuse_to_update_permissions_of_an_agent() {
+        when(accountRetrieveService.isAccountAgent(ACCOUNT_ID)).thenReturn(true);
+
+        assertThatThrownBy(() -> accountCommunicationPermissionService.update(buildUpdateVo(Boolean.TRUE, Boolean.TRUE)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.agent-communication-permission-change-not-allowed");
+        assertThatThrownBy(() -> accountCommunicationPermissionService.updatePushNotification(ACCOUNT_ID, Boolean.TRUE))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("account.agent-communication-permission-change-not-allowed");
+
+        verify(accountCommunicationPermissionRepository, never()).save(any(AccountCommunicationPermission.class));
     }
 
     @Test

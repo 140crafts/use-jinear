@@ -27,6 +27,7 @@ public class NotificationTargetOperationService {
     private final AccountCommunicationPermissionService accountCommunicationPermissionService;
     private final PassiveService passiveService;
 
+    @Transactional
     public NotificationTargetDto initializeNotificationTarget(NotificationTargetInitializeVo notificationTargetInitializeVo) {
         log.info("Initialize notification target has started. notificationTargetInitializeVo: {}", notificationTargetInitializeVo);
         return notificationTargetRetrieveService.retrieveEntityBySessionIdAndExternalTargetId(notificationTargetInitializeVo.getSessionInfoId(), notificationTargetInitializeVo.getExternalTargetId())

@@ -12,7 +12,6 @@ import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceJoinType;
 import co.jinear.core.model.enumtype.workspace.WorkspaceVisibilityType;
 import co.jinear.core.model.vo.account.AccountInitializeVo;
-import co.jinear.core.model.vo.account.UpdateAccountCommunicationPermissionsVo;
 import co.jinear.core.model.vo.account.password.AccountPasswordVo;
 import co.jinear.core.model.vo.username.InitializeUsernameVo;
 import co.jinear.core.model.vo.workspace.WorkspaceInitializeVo;
@@ -81,7 +80,7 @@ public class AccountInitializeService {
         Account saved = accountRepository.save(account);
         assignUserRole(saved);
         initializeAgentUsername(saved, agentName);
-        turnOffCommunicationChannels(saved);
+        initializeCommunicationPermissions(saved);
         log.info("Agent account initialize has ended. accountId: {}", saved.getAccountId());
         return accountDtoConverter.map(saved);
     }
@@ -94,15 +93,6 @@ public class AccountInitializeService {
         initializeUsernameVo.setRelatedObjectType(UsernameRelatedObjectType.ACCOUNT);
         initializeUsernameVo.setAppendRandomStrOnCollision(Boolean.TRUE);
         usernameService.assignUsername(initializeUsernameVo);
-    }
-
-    private void turnOffCommunicationChannels(Account account) {
-        accountCommunicationPermissionService.initialize(account.getAccountId());
-        UpdateAccountCommunicationPermissionsVo updateAccountCommunicationPermissionsVo = new UpdateAccountCommunicationPermissionsVo();
-        updateAccountCommunicationPermissionsVo.setAccountId(account.getAccountId());
-        updateAccountCommunicationPermissionsVo.setEmail(Boolean.FALSE);
-        updateAccountCommunicationPermissionsVo.setPushNotification(Boolean.FALSE);
-        accountCommunicationPermissionService.update(updateAccountCommunicationPermissionsVo);
     }
 
     private Account createAccount(AccountInitializeVo accountInitializeVo) {
