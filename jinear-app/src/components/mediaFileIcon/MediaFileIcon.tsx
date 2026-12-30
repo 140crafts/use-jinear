@@ -23,8 +23,7 @@ interface MediaFileIconProps {
 const ICON_BY_PREVIEW_KIND: Record<MediaPreviewKind, IconType> = {
     image: LuFileImage,
     video: LuFileVideo2,
-    audio: LuFileMusic,
-    pdf: LuFileText
+    audio: LuFileMusic
 };
 
 const EXTENSIONS_BY_ICON: [IconType, string[]][] = [

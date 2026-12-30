@@ -19,7 +19,7 @@ const TaskMediaPreview: React.FC<TaskMediaPreviewProps> = ({media}) => {
     const markAsLoaded = () => setIsLoading(false);
     const markAsFailed = () => setHasFailed(true);
 
-    if (previewKind == null || (previewKind == "pdf" && !navigator.pdfViewerEnabled)) {
+    if (previewKind == null) {
         return <TaskMediaFileInfo media={media} reason="taskMediaViewerNoPreview"/>;
     }
     if (isMediaTooLargeForViewer(media)) {
@@ -58,13 +58,6 @@ const TaskMediaPreview: React.FC<TaskMediaPreviewProps> = ({media}) => {
                     preload="metadata"
                     onLoadedMetadata={markAsLoaded}
                     onError={markAsFailed}
-                />}
-            {previewKind == "pdf" &&
-                <iframe
-                    className={styles.pdf}
-                    src={url}
-                    title={media.originalName}
-                    onLoad={markAsLoaded}
                 />}
         </div>
     );

@@ -1,12 +1,11 @@
 import type {MediaDto} from "@/model/be/jinear-core";
 import {API_ROOT} from "@/util/constants";
 
-export type MediaPreviewKind = "image" | "video" | "audio" | "pdf";
+export type MediaPreviewKind = "image" | "video" | "audio";
 
 const MEGABYTE = 1024 * 1024;
 const MAX_IMAGE_SIZE_IN_GRID = 5 * MEGABYTE;
-const MAX_IMAGE_AND_PDF_SIZE_IN_VIEWER = 50 * MEGABYTE;
-const PDF_CONTENT_TYPE = "application/pdf";
+const MAX_IMAGE_SIZE_IN_VIEWER = 50 * MEGABYTE;
 const CONTENT_TYPES_THAT_TELL_NOTHING = ["", "application/octet-stream", "binary/octet-stream"];
 
 const PREVIEW_KIND_BY_EXTENSION: Record<string, MediaPreviewKind> = {
@@ -44,16 +43,11 @@ export const previewKindOfMedia = (media: MediaDto): MediaPreviewKind | undefine
     if (CONTENT_TYPES_THAT_TELL_NOTHING.includes(contentType)) {
         return PREVIEW_KIND_BY_EXTENSION[fileExtensionOf(media.originalName)];
     }
-    if (contentType == PDF_CONTENT_TYPE) {
-        return "pdf";
-    }
     return (["image", "video", "audio"] as const).find(kind => contentType.startsWith(`${kind}/`));
 };
 
-export const isMediaTooLargeForViewer = (media: MediaDto) => {
-    const previewKind = previewKindOfMedia(media);
-    return (previewKind == "image" || previewKind == "pdf") && media.size > MAX_IMAGE_AND_PDF_SIZE_IN_VIEWER;
-};
+export const isMediaTooLargeForViewer = (media: MediaDto) =>
+    previewKindOfMedia(media) == "image" && media.size > MAX_IMAGE_SIZE_IN_VIEWER;
 
 export const isMediaTooLargeForGrid = (media: MediaDto) =>
     previewKindOfMedia(media) == "image" && media.size > MAX_IMAGE_SIZE_IN_GRID;

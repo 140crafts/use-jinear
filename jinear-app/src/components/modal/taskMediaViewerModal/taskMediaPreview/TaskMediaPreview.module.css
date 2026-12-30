@@ -30,11 +30,3 @@
 .audio {
   width: min(100%, 32rem);
 }
-
-.pdf {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: none;
-  border-radius: var(--border-radius-s);
-}
