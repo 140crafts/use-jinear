@@ -1,5 +1,5 @@
 import {useRetrieveTaskMediaListQuery} from "@/api/taskMediaApi";
-import Button, {ButtonVariants} from "@/components/button";
+import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import {useHorizontalSwipe} from "@/hooks/useHorizontalSwipe";
 import useTranslation from "@/locales/useTranslation";
@@ -108,14 +108,20 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
                         <Button
                             className={styles.toolbarButton}
                             variant={ButtonVariants.filled}
+                            heightVariant={ButtonHeight.short2x}
                             href={taskMediaDownloadUrlOf(media)}
                             target="_blank"
                         >
-                            <LuDownload size="1rem"/>
+                            <LuDownload className={"icon"}/>
                             {t("taskDetailMediaDownload")}
                         </Button>}
-                    <Button className={styles.toolbarButton} variant={ButtonVariants.filled} onClick={close}>
-                        <LuX size="1rem"/>
+                    <Button
+                        className={styles.toolbarButton}
+                        variant={ButtonVariants.filled}
+                        heightVariant={ButtonHeight.short2x}
+                        onClick={close}
+                    >
+                        <LuX className={"icon"}/>
                         {t("taskMediaViewerClose")}
                     </Button>
                 </div>
@@ -144,7 +150,7 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
                         title={t("taskMediaViewerPrevious")}
                         aria-label={t("taskMediaViewerPrevious")}
                     >
-                        <LuChevronLeft size="1.5rem"/>
+                        <LuChevronLeft className={"icon"}/>
                     </Button>
                     <Button
                         className={cn(styles.navigationButton, styles.nextButton)}
@@ -154,7 +160,7 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
                         title={t("taskMediaViewerNext")}
                         aria-label={t("taskMediaViewerNext")}
                     >
-                        <LuChevronRight size="1.5rem"/>
+                        <LuChevronRight className={"icon"}/>
                     </Button>
                 </>}
         </div>

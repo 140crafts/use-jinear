@@ -10,22 +10,3 @@
   overflow: hidden !important;
   background-color: transparent;
 }
-
-.backdrop {
-  background-color: rgba(12, 12, 14, 0.82);
-  -webkit-backdrop-filter: saturate(140%) blur(24px);
-  backdrop-filter: saturate(140%) blur(24px);
-  animation: backdropFadeIn 0.2s ease-out;
-}
-
-@keyframes backdropFadeIn {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .backdrop {
-    animation: none;
-  }
-}

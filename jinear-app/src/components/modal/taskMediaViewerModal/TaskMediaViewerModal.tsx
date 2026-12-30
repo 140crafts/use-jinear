@@ -33,7 +33,6 @@ const TaskMediaViewerModal: React.FC = () => {
             requestClose={close}
             contentClassName={styles.content}
             contentContainerClass={styles.container}
-            closepadClassName={styles.backdrop}
         >
             {visible && taskId && initialMediaId &&
                 <TaskMediaViewer taskId={taskId} initialMediaId={initialMediaId} close={close}/>}
