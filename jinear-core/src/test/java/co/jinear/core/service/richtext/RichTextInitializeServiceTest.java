@@ -15,6 +15,8 @@ import co.jinear.core.service.media.MediaOperationService;
 import co.jinear.core.service.passive.PassiveService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -131,6 +133,26 @@ class RichTextInitializeServiceTest extends BaseTest {
         Mockito.verifyNoMoreInteractions(mediaOperationService);
     }
 
+    @ParameterizedTest
+    @EnumSource(value = RichTextType.class, names = {"TASK_DETAIL", "TASK_COMMENT"})
+    void should_assign_each_task_image_to_the_saved_task_rich_text_once(RichTextType type) {
+        String html = "<p><img src=\"https://api.jinear.co/v1/rich-text/image/task-image/image1\">text<img src=\"http://localhost:8085/v1/rich-text/image/task-image/image2\">"
+                + "<img src=\"https://api.jinear.co/v1/rich-text/image/task-image/image1\"><img src=\"https://example.com/cat.png\"></p>";
+
+        initializeRichTextOfType(html, type);
+
+        verify(mediaOperationService).assignPrivateRichTextImageToFirstRichText("image1", RICH_TEXT_ID);
+        verify(mediaOperationService).assignPrivateRichTextImageToFirstRichText("image2", RICH_TEXT_ID);
+        Mockito.verifyNoMoreInteractions(mediaOperationService);
+    }
+
+    @Test
+    void should_not_assign_task_image_to_a_note() {
+        initializeRichTextOfType("<p><img src=\"https://api.jinear.co/v1/rich-text/image/task-image/image1\"></p>", RichTextType.NOTE);
+
+        verifyNoInteractions(mediaOperationService);
+    }
+
     @Test
     void should_save_rich_text_when_rich_text_image_url_is_malformed() {
         String html = "<p><img src=\"https://cdn.jinear.co/FILE_STORAGE/RICH_TEXT/workspace-1\"></p>";
@@ -202,6 +224,18 @@ class RichTextInitializeServiceTest extends BaseTest {
 
         assertThat(richText.getRelatedObjectId()).isEqualTo("note-2");
         verify(richTextRepository).save(richText);
+    }
+
+    private void initializeRichTextOfType(String html, RichTextType type) {
+        InitializeRichTextVo initializeRichTextVo = buildInitializeVo(html, null);
+        RichText richText = buildRichText(html);
+        richText.setType(type);
+        when(richTextConverter.map(initializeRichTextVo)).thenReturn(richText);
+        when(htmlSanitizeService.sanitizeHTML(html)).thenReturn(html);
+        when(richTextRepository.save(richText)).thenReturn(richText);
+        when(richTextConverter.map(richText)).thenReturn(new RichTextDto());
+
+        richTextInitializeService.initializeRichText(initializeRichTextVo);
     }
 
     private InitializeRichTextVo buildInitializeVo(String value, String crdtState) {

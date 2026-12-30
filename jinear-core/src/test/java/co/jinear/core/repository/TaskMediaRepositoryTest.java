@@ -22,10 +22,10 @@ class TaskMediaRepositoryTest extends BaseJpaTest {
     private TaskMediaRepository taskMediaRepository;
 
     @Test
-    void should_sum_completed_active_media_of_active_tasks_in_workspace() {
+    void should_sum_completed_active_media_of_active_tasks_and_private_rich_text_images_in_workspace() {
         Long total = taskMediaRepository.sumAllMediaSizeForWorkspace(WORKSPACE_ID);
 
-        assertThat(total).isEqualTo(100 + 200 + 50);
+        assertThat(total).isEqualTo(100 + 200 + 50 + 30);
     }
 
     @Test

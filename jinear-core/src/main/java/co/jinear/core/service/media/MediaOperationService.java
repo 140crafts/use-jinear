@@ -192,6 +192,17 @@ public class MediaOperationService {
                 });
     }
 
+    public void assignPrivateRichTextImageToFirstRichText(String mediaId, String richTextId) {
+        log.info("Assign private rich text image to first rich text has started. mediaId: {}, richTextId: {}", mediaId, richTextId);
+        mediaRetrieveService.retrievePrivateRichTextImageEntity(mediaId)
+                .filter(media -> MediaFileOwnershipStatusType.WAITING.equals(media.getOwnershipStatus()))
+                .ifPresent(media -> {
+                    media.setLateOwnerId(richTextId);
+                    media.setOwnershipStatus(MediaFileOwnershipStatusType.OWNED);
+                    mediaRepository.save(media);
+                });
+    }
+
     @Transactional
     public boolean updateAsUploadCompleted(String mediaId) {
         log.info("Update as upload completed has started. mediaId: {}", mediaId);

@@ -6,6 +6,7 @@ import co.jinear.core.converter.media.MediaDtoConverter;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.richtext.RichTextImageDto;
 import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.enumtype.media.FileType;
 import co.jinear.core.model.enumtype.media.MediaFileProviderType;
@@ -235,6 +236,29 @@ class MediaRetrieveServiceTest extends BaseTest {
         Optional<Media> result = mediaRetrieveService.retrieveEntityWithRelatedObjectIdAndMediaKey(RELATED_OBJECT_ID, MEDIA_KEY);
 
         assertThat(result).containsSame(media);
+    }
+
+    @Test
+    void should_retrieve_private_rich_text_image_with_its_uploader_and_owner() {
+        Media media = new Media();
+        media.setRelatedObjectId(RELATED_OBJECT_ID);
+        media.setLateOwnerId("rich-text-1");
+        AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
+        when(mediaRepository.findByMediaIdAndFileTypeAndVisibilityAndPassiveIdIsNull(MEDIA_ID, FileType.RICH_TEXT_IMAGE, MediaVisibilityType.PRIVATE)).thenReturn(Optional.of(media));
+        when(accessibleMediaDtoConverter.mapToAccessibleMediaDto(media)).thenReturn(accessibleMediaDto);
+
+        RichTextImageDto result = mediaRetrieveService.retrievePrivateRichTextImage(MEDIA_ID);
+
+        assertThat(result.getMedia()).isSameAs(accessibleMediaDto);
+        assertThat(result.getUploadedByAccountId()).isEqualTo(RELATED_OBJECT_ID);
+        assertThat(result.getOwnerRichTextId()).isEqualTo("rich-text-1");
+    }
+
+    @Test
+    void should_throw_not_found_when_private_rich_text_image_does_not_exist() {
+        when(mediaRepository.findByMediaIdAndFileTypeAndVisibilityAndPassiveIdIsNull(MEDIA_ID, FileType.RICH_TEXT_IMAGE, MediaVisibilityType.PRIVATE)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> mediaRetrieveService.retrievePrivateRichTextImage(MEDIA_ID)).isInstanceOf(NotFoundException.class);
     }
 
     @Test

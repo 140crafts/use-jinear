@@ -18,6 +18,8 @@ public interface MediaRepository extends JpaRepository<Media, String> {
 
     Optional<Media> findByMediaIdAndPassiveIdIsNull(String mediaId);
 
+    Optional<Media> findByMediaIdAndFileTypeAndVisibilityAndPassiveIdIsNull(String mediaId, FileType fileType, MediaVisibilityType visibility);
+
     Optional<Media> findFirstByRelatedObjectIdAndFileTypeAndPassiveIdIsNullOrderByCreatedDateDesc(String relatedObjectId, FileType fileType);
 
     Optional<Media> findFirstByMediaKeyAndRelatedObjectIdAndPassiveIdIsNull(String mediaKey, String relatedObjectId);

@@ -367,6 +367,32 @@ class MediaOperationServiceTest extends BaseTest {
         verifyNoInteractions(mediaRepository);
     }
 
+    @Test
+    void should_assign_private_rich_text_image_to_the_first_rich_text_that_uses_it() {
+        Media media = buildStoredMedia();
+        media.setOwnershipStatus(MediaFileOwnershipStatusType.WAITING);
+        when(mediaRetrieveService.retrievePrivateRichTextImageEntity(MEDIA_ID)).thenReturn(Optional.of(media));
+
+        mediaOperationService.assignPrivateRichTextImageToFirstRichText(MEDIA_ID, "rich-text-1");
+
+        assertThat(media.getLateOwnerId()).isEqualTo("rich-text-1");
+        assertThat(media.getOwnershipStatus()).isEqualTo(MediaFileOwnershipStatusType.OWNED);
+        verify(mediaRepository).save(media);
+    }
+
+    @Test
+    void should_not_move_private_rich_text_image_to_another_rich_text() {
+        Media media = buildStoredMedia();
+        media.setOwnershipStatus(MediaFileOwnershipStatusType.OWNED);
+        media.setLateOwnerId("rich-text-1");
+        when(mediaRetrieveService.retrievePrivateRichTextImageEntity(MEDIA_ID)).thenReturn(Optional.of(media));
+
+        mediaOperationService.assignPrivateRichTextImageToFirstRichText(MEDIA_ID, "rich-text-2");
+
+        assertThat(media.getLateOwnerId()).isEqualTo("rich-text-1");
+        verifyNoInteractions(mediaRepository);
+    }
+
     @ParameterizedTest
     @EnumSource(value = MediaFileUploadStatusType.class, names = {"WAITING", "FAILED"})
     void should_only_store_the_visibility_when_file_is_not_uploaded_yet(MediaFileUploadStatusType uploadStatus) {

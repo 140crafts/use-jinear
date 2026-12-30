@@ -5,6 +5,7 @@ import co.jinear.core.converter.media.MediaDtoConverter;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.media.MediaDto;
+import co.jinear.core.model.dto.richtext.RichTextImageDto;
 import co.jinear.core.model.entity.media.Media;
 import co.jinear.core.model.enumtype.media.FileType;
 import co.jinear.core.model.enumtype.media.MediaFileUploadMethodType;
@@ -100,6 +101,17 @@ public class MediaRetrieveService {
         return mediaRepository.findFirstByRelatedObjectIdAndMediaKeyAndPassiveIdIsNull(relatedObjectId, mediaKey);
     }
 
+    public RichTextImageDto retrievePrivateRichTextImage(String mediaId) {
+        log.info("Retrieve private rich text image has started. mediaId: {}", mediaId);
+        return retrievePrivateRichTextImageEntity(mediaId)
+                .map(this::mapToRichTextImageDto)
+                .orElseThrow(NotFoundException::new);
+    }
+
+    public Optional<Media> retrievePrivateRichTextImageEntity(String mediaId) {
+        return mediaRepository.findByMediaIdAndFileTypeAndVisibilityAndPassiveIdIsNull(mediaId, FileType.RICH_TEXT_IMAGE, MediaVisibilityType.PRIVATE);
+    }
+
     public boolean checkMediaRelatedWithRelatedObjectId(String mediaId, String relatedObjectId) {
         log.info("Check media related with related object has started. mediaId: {}, relatedObjectId: {}", mediaId, relatedObjectId);
         return mediaRepository.existsByMediaIdAndRelatedObjectIdAndPassiveIdIsNull(mediaId, relatedObjectId);
@@ -123,5 +135,13 @@ public class MediaRetrieveService {
                 .stream()
                 .map(accessibleMediaDtoConverter::mapToAccessibleMediaDto)
                 .toList();
+    }
+
+    private RichTextImageDto mapToRichTextImageDto(Media media) {
+        RichTextImageDto richTextImageDto = new RichTextImageDto();
+        richTextImageDto.setMedia(accessibleMediaDtoConverter.mapToAccessibleMediaDto(media));
+        richTextImageDto.setUploadedByAccountId(media.getRelatedObjectId());
+        richTextImageDto.setOwnerRichTextId(media.getLateOwnerId());
+        return richTextImageDto;
     }
 }

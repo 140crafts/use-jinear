@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-29 20:40:21.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-30 12:44:17.
 
 export interface BaseDto {
     createdDate: Date;
@@ -925,6 +925,12 @@ export interface RichTextDto {
     yjsState: any;
     yjsStateSeq: number;
     updateSeq: number;
+}
+
+export interface RichTextImageDto {
+    media: AccessibleMediaDto;
+    uploadedByAccountId: string;
+    ownerRichTextId?: string | null;
 }
 
 export interface RichTextStateDto {
@@ -2672,6 +2678,10 @@ export interface RichTextAppendResponse extends BaseResponse {
 
 export interface RichTextStateResponse extends BaseResponse {
     data: RichTextStateDto;
+}
+
+export interface RichTextTaskImageUploadResponse extends BaseResponse {
+    data: string;
 }
 
 export interface RichTextTempImageResponse extends BaseResponse {

@@ -5,6 +5,7 @@ import co.jinear.core.model.dto.richtext.RichTextDto;
 import co.jinear.core.model.entity.richtext.RichText;
 import co.jinear.core.model.enumtype.richtext.RichTextFormat;
 import co.jinear.core.model.enumtype.richtext.RichTextSourceStack;
+import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.model.vo.richtext.InitializeRichTextVo;
 import co.jinear.core.model.vo.richtext.UpdateRichTextVo;
 import co.jinear.core.repository.RichTextRepository;
@@ -22,6 +23,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Base64;
 import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static co.jinear.core.model.enumtype.richtext.RichTextSourceStack.TIPTAP;
@@ -32,6 +35,8 @@ import static co.jinear.core.model.enumtype.richtext.RichTextSourceStack.TIPTAP;
 public class RichTextInitializeService {
 
     private static final String RICH_TEXT_URL_PATTERN = "/FILE_STORAGE/RICH_TEXT/";
+    private static final Pattern TASK_IMAGE_URL_PATTERN = Pattern.compile("/v1/rich-text/image/task-image/([0-9a-z-]+)$");
+    private static final Set<RichTextType> TASK_RICH_TEXT_TYPES = Set.of(RichTextType.TASK_DETAIL, RichTextType.TASK_COMMENT);
     private static final RichTextSourceStack ACTIVE_STACK = TIPTAP;
 
     private final RichTextRepository richTextRepository;
@@ -49,6 +54,7 @@ public class RichTextInitializeService {
         applyCrdtStateIfPresent(richText, initializeRichTextVo.getCrdtState());
         RichText saved = richTextRepository.save(richText);
         extractImagesAndAssignRichTextOwnership(saved.getValue(), saved.getRichTextId());
+        assignTaskImagesToRichText(saved);
         return richTextConverter.map(saved);
     }
 
@@ -103,6 +109,20 @@ public class RichTextInitializeService {
         Document document = Jsoup.parse(html);
         Elements elements = document.getElementsByTag("img");
         elements.forEach(element -> extractSrcAndUpdate(richTextId, element));
+    }
+
+    private void assignTaskImagesToRichText(RichText richText) {
+        if (Objects.isNull(richText.getType()) || !TASK_RICH_TEXT_TYPES.contains(richText.getType())) {
+            return;
+        }
+        Jsoup.parse(richText.getValue())
+                .getElementsByTag("img")
+                .stream()
+                .map(image -> TASK_IMAGE_URL_PATTERN.matcher(image.attr("src")))
+                .filter(Matcher::find)
+                .map(matcher -> matcher.group(1))
+                .distinct()
+                .forEach(mediaId -> mediaOperationService.assignPrivateRichTextImageToFirstRichText(mediaId, richText.getRichTextId()));
     }
 
     private void extractSrcAndUpdate(String richTextId, Element element) {

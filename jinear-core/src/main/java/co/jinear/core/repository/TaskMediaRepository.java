@@ -29,6 +29,14 @@ public interface TaskMediaRepository extends JpaRepository<Media, String> {
                    and material.passiveId is null
                    and media.uploadStatus = 1 
                    and media.passiveId is null), 0)
+            +
+            coalesce(
+                (select sum(media.size)
+                 from Media media
+                 where media.ownerId = :workspaceId
+                   and media.fileType = co.jinear.core.model.enumtype.media.FileType.RICH_TEXT_IMAGE
+                   and media.visibility = 1
+                   and media.passiveId is null), 0)
             """)
     Long sumAllMediaSizeForWorkspace(@Param("workspaceId") String workspaceId);
 
