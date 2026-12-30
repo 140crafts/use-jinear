@@ -11,16 +11,10 @@
 
 .mediaGridContainer {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 0.25rem;
 }
 
 .attachmentInput {
   display: none;
-}
-
-@media (max-width: 768px) {
-  .mediaGridContainer {
-    grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
-  }
 }

@@ -1,14 +1,15 @@
 import {useRetrieveTaskMediaListQuery} from "@/api/taskMediaApi";
 import Button, {ButtonVariants} from "@/components/button";
 import CircularLoading from "@/components/circularLoading/CircularLoading";
-import MediaFileIcon from "@/components/mediaFileIcon/MediaFileIcon";
 import {useHorizontalSwipe} from "@/hooks/useHorizontalSwipe";
 import useTranslation from "@/locales/useTranslation";
-import {taskMediaDownloadUrlOf} from "@/util/mediaPreview";
+import {humanReadibleFileSize} from "@/util/FileSizeFormatter";
+import {isMediaTooLargeForViewer, previewKindOfMedia, taskMediaDownloadUrlOf} from "@/util/mediaPreview";
 import cn from "classnames";
 import React, {useCallback, useEffect, useRef, useState} from "react";
 import {LuChevronLeft, LuChevronRight, LuDownload, LuX} from "react-icons/lu";
 import TaskMediaPreview from "../taskMediaPreview/TaskMediaPreview";
+import {VIEWER_CONTENT_ATTRIBUTE} from "../viewerContentAttribute";
 import styles from "./TaskMediaViewer.module.scss";
 
 interface TaskMediaViewerProps {
@@ -17,12 +18,14 @@ interface TaskMediaViewerProps {
     close: () => void;
 }
 
+const ELEMENTS_THAT_KEEP_VIEWER_OPEN = `button, a, [${VIEWER_CONTENT_ATTRIBUTE}]`;
 const STEP_BY_ARROW_KEY: Record<string, number> = {ArrowLeft: -1, ArrowRight: 1};
 
 const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId, close}) => {
     const {t} = useTranslation();
     const viewerRef = useRef<HTMLDivElement>(null);
     const [mediaId, setMediaId] = useState(initialMediaId);
+    const [hasPreviewFailed, setHasPreviewFailed] = useState(false);
     const {currentData: mediaListResponse} = useRetrieveTaskMediaListQuery({taskId});
     const mediaList = mediaListResponse?.data;
     const mediaIndex = mediaList?.findIndex(media => media.mediaId == mediaId) ?? -1;
@@ -30,19 +33,26 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
     const previousMediaId = mediaList?.[mediaIndex - 1]?.mediaId;
     const nextMediaId = mediaList?.[mediaIndex + 1]?.mediaId;
     const hasOtherFiles = (mediaList?.length ?? 0) > 1;
+    const showsCaption = media != null && !hasPreviewFailed && !isMediaTooLargeForViewer(media) &&
+        ["image", "video"].includes(previewKindOfMedia(media) ?? "");
     const isMediaGone = mediaList != null && media == null;
+
+    const showFile = useCallback((mediaIdToShow: string) => {
+        setMediaId(mediaIdToShow);
+        setHasPreviewFailed(false);
+    }, []);
 
     const goToPrevious = useCallback(() => {
         if (previousMediaId) {
-            setMediaId(previousMediaId);
+            showFile(previousMediaId);
         }
-    }, [previousMediaId]);
+    }, [previousMediaId, showFile]);
 
     const goToNext = useCallback(() => {
         if (nextMediaId) {
-            setMediaId(nextMediaId);
+            showFile(nextMediaId);
         }
-    }, [nextMediaId]);
+    }, [nextMediaId, showFile]);
 
     const swipeHandlers = useHorizontalSwipe({onSwipeLeft: goToNext, onSwipeRight: goToPrevious});
 
@@ -73,6 +83,12 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
         return () => document.removeEventListener("keydown", goToFileOfArrowKey);
     }, [goToPrevious, goToNext]);
 
+    const closeOnEmptySpaceClick = (event: React.MouseEvent<HTMLElement>) => {
+        if (!(event.target as HTMLElement).closest(ELEMENTS_THAT_KEEP_VIEWER_OPEN)) {
+            close();
+        }
+    };
+
     return (
         <div
             ref={viewerRef}
@@ -81,59 +97,66 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
             aria-label={t("taskMediaViewerTitle")}
             tabIndex={-1}
             className={styles.container}
+            onClick={closeOnEmptySpaceClick}
+            {...swipeHandlers}
         >
-            <div className={styles.titleBar}>
-                {media && <MediaFileIcon media={media} size={18} className={styles.fileIcon}/>}
-                <h3 className={cn(styles.fileName, "single-line")} title={media?.originalName}>{media?.originalName}</h3>
+            <div className={styles.toolbar}>
                 {media && hasOtherFiles &&
                     <span className={styles.position} aria-live="polite">{`${mediaIndex + 1} / ${mediaList?.length}`}</span>}
-                {media &&
-                    <Button
-                        className={styles.titleBarButton}
-                        href={taskMediaDownloadUrlOf(media)}
-                        target="_blank"
-                        title={t("taskDetailMediaDownload")}
-                        aria-label={t("taskDetailMediaDownload")}
-                    >
-                        <LuDownload size={18}/>
-                    </Button>}
-                <Button
-                    className={styles.titleBarButton}
-                    onClick={close}
-                    title={t("taskMediaViewerClose")}
-                    aria-label={t("taskMediaViewerClose")}
-                >
-                    <LuX size={18}/>
-                </Button>
-            </div>
-            <div className={cn(styles.body, hasOtherFiles && styles.withNavigation)} {...swipeHandlers}>
-                <div className={styles.preview}>
-                    {media ? <TaskMediaPreview key={media.mediaId} media={media}/> : <CircularLoading size={21}/>}
+                <div className={styles.toolbarActions}>
+                    {media &&
+                        <Button
+                            className={styles.toolbarButton}
+                            variant={ButtonVariants.filled}
+                            href={taskMediaDownloadUrlOf(media)}
+                            target="_blank"
+                        >
+                            <LuDownload size="1rem"/>
+                            {t("taskDetailMediaDownload")}
+                        </Button>}
+                    <Button className={styles.toolbarButton} variant={ButtonVariants.filled} onClick={close}>
+                        <LuX size="1rem"/>
+                        {t("taskMediaViewerClose")}
+                    </Button>
                 </div>
-                {hasOtherFiles &&
-                    <>
-                        <Button
-                            className={cn(styles.navigationButton, styles.previousButton)}
-                            variant={ButtonVariants.filled}
-                            disabled={!previousMediaId}
-                            onClick={goToPrevious}
-                            title={t("taskMediaViewerPrevious")}
-                            aria-label={t("taskMediaViewerPrevious")}
-                        >
-                            <LuChevronLeft size={20}/>
-                        </Button>
-                        <Button
-                            className={cn(styles.navigationButton, styles.nextButton)}
-                            variant={ButtonVariants.filled}
-                            disabled={!nextMediaId}
-                            onClick={goToNext}
-                            title={t("taskMediaViewerNext")}
-                            aria-label={t("taskMediaViewerNext")}
-                        >
-                            <LuChevronRight size={20}/>
-                        </Button>
-                    </>}
             </div>
+            <div className={styles.preview}>
+                {media ?
+                    <TaskMediaPreview
+                        key={media.mediaId}
+                        media={media}
+                        hasFailed={hasPreviewFailed}
+                        onFail={() => setHasPreviewFailed(true)}
+                    /> : <CircularLoading size={21}/>}
+            </div>
+            {showsCaption &&
+                <div className={styles.caption} {...{[VIEWER_CONTENT_ATTRIBUTE]: true}}>
+                    <div className={cn(styles.fileName, "single-line")} title={media.originalName}>{media.originalName}</div>
+                    <div className={styles.fileSize}>{humanReadibleFileSize(media.size)}</div>
+                </div>}
+            {hasOtherFiles &&
+                <>
+                    <Button
+                        className={cn(styles.navigationButton, styles.previousButton)}
+                        variant={ButtonVariants.filled}
+                        disabled={!previousMediaId}
+                        onClick={goToPrevious}
+                        title={t("taskMediaViewerPrevious")}
+                        aria-label={t("taskMediaViewerPrevious")}
+                    >
+                        <LuChevronLeft size="1.5rem"/>
+                    </Button>
+                    <Button
+                        className={cn(styles.navigationButton, styles.nextButton)}
+                        variant={ButtonVariants.filled}
+                        disabled={!nextMediaId}
+                        onClick={goToNext}
+                        title={t("taskMediaViewerNext")}
+                        aria-label={t("taskMediaViewerNext")}
+                    >
+                        <LuChevronRight size="1.5rem"/>
+                    </Button>
+                </>}
         </div>
     );
 };

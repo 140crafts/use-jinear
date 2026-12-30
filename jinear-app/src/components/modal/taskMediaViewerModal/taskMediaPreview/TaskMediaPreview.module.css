@@ -24,9 +24,20 @@
 .video {
   max-width: 100%;
   max-height: 100%;
+  border-radius: var(--border-radius-m);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
   object-fit: contain;
 }
 
+.image {
+  background: repeating-conic-gradient(#d9d9d9 0% 25%, #ffffff 0% 50%) 50% / 1.25rem 1.25rem;
+}
+
 .audio {
-  width: min(100%, 32rem);
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.reasonForNoPreview {
+  color: var(--c-secondary-shade-1);
 }

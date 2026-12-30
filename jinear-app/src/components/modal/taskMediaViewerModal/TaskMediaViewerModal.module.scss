@@ -1,9 +1,6 @@
-@use "../../../styles/breakpoints.scss" as *;
-
 .content {
-  width: min(96vw, 90rem) !important;
-  height: 94dvh !important;
-  margin: auto;
+  width: 100% !important;
+  height: 100dvh !important;
 }
 
 .container {
@@ -11,16 +8,24 @@
   height: 100%;
   max-height: 100% !important;
   overflow: hidden !important;
-  border-radius: var(--border-radius-m);
+  background-color: transparent;
 }
 
-@media (max-width: $tablet) {
-  .content {
-    width: 100% !important;
-    height: 100dvh !important;
-  }
+.backdrop {
+  background-color: rgba(12, 12, 14, 0.82);
+  -webkit-backdrop-filter: saturate(140%) blur(24px);
+  backdrop-filter: saturate(140%) blur(24px);
+  animation: backdropFadeIn 0.2s ease-out;
+}
 
-  .container {
-    border-radius: 0;
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
   }
 }

@@ -3051,6 +3051,10 @@ const translations = {
         en: "Size",
         tr: "Boyut"
     },
+    taskMediaViewerFileAddedDate: {
+        en: "Added",
+        tr: "Eklenme"
+    },
     taskMediaViewerUnknownFileType: {
         en: "Unknown",
         tr: "Bilinmiyor"

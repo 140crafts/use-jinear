@@ -5,8 +5,6 @@ import type {RootState} from "@/store";
 
 export type NoteTextWidth = "page" | "full";
 
-export type TaskAttachmentView = "list" | "icons";
-
 export type MainMenuItem = "calendar" | "tasks" | "notes" | "files" | "search";
 
 export const DEFAULT_MAIN_MENU_ORDER: MainMenuItem[] = ["calendar", "tasks", "notes", "files", "search"];
@@ -22,7 +20,6 @@ const initialState = {
     noteTextWidth?: NoteTextWidth;
     lastSelectedProjectIdByWorkspaceId?: Record<string, string>;
     mainMenuOrder?: MainMenuItem[];
-    taskAttachmentView?: TaskAttachmentView;
 };
 
 const logger = Logger("displayPreferenceSlice");
@@ -51,9 +48,6 @@ const slice = createSlice({
         changeMainMenuOrder: (state, action: PayloadAction<MainMenuItem[]>) => {
             state.mainMenuOrder = action.payload;
         },
-        changeTaskAttachmentView: (state, action: PayloadAction<TaskAttachmentView>) => {
-            state.taskAttachmentView = action.payload;
-        },
         resetDisplayPreferences: () => initialState
     }
 });
@@ -65,7 +59,6 @@ export const {
     toggleNoteTextWidth,
     rememberLastSelectedProject,
     changeMainMenuOrder,
-    changeTaskAttachmentView,
     resetDisplayPreferences
 } = slice.actions;
 export default slice.reducer;
@@ -84,6 +77,3 @@ export const selectLastSelectedProjectIdOfWorkspace = (workspaceId?: string) => 
 
 export const selectSavedMainMenuOrder = (state: RootState) =>
     state.displayPreference.mainMenuOrder;
-
-export const selectTaskAttachmentView = (state: RootState): TaskAttachmentView =>
-    state.displayPreference.taskAttachmentView ?? "list";

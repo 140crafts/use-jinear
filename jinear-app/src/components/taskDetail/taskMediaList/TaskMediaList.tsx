@@ -13,8 +13,7 @@ import styles from "./TaskMediaList.module.css";
 import TaskMediaItem from "./taskMediaItem/TaskMediaItem";
 import TaskMediaGridItem from "./taskMediaGridItem/TaskMediaGridItem";
 import TaskMediaViewSwitch from "./taskMediaViewSwitch/TaskMediaViewSwitch";
-import {selectTaskAttachmentView} from "@/slice/displayPreferenceSlice";
-import {useTypedSelector} from "@/store";
+import {readTaskAttachmentView, storeTaskAttachmentView, type TaskAttachmentView} from "@/util/taskAttachmentView";
 import TaskSectionHeader from "@/components/taskDetail/taskSectionHeader/TaskSectionHeader";
 
 interface TaskMediaListProps {
@@ -26,7 +25,8 @@ const TaskMediaList: React.FC<TaskMediaListProps> = ({handleAttachmentUpload}) =
     const {t} = useTranslation();
     const attachmentPickerRef = useRef<HTMLInputElement>(null);
     const task = useTask();
-    const showsIcons = useTypedSelector(selectTaskAttachmentView) == "icons";
+    const [view, setView] = useState<TaskAttachmentView>(readTaskAttachmentView);
+    const showsIcons = view == "icons";
     const {currentData: retrieveTaskMediaListResponse, isFetching: isMediaListFetching} = useRetrieveTaskMediaListQuery({
         taskId: task.taskId
     });
@@ -34,6 +34,11 @@ const TaskMediaList: React.FC<TaskMediaListProps> = ({handleAttachmentUpload}) =
     const [retrieveTaskMediaUploadUrl, {isLoading: isRetrieveTaskMediaUploadUrlLoading}] = useRetrieveTaskMediaUploadUrlMutation();
     const [notifyUploadCompleted, {isLoading: isNotifyUploadCompletedLoading}] = useNotifyUploadCompletedMutation();
     const [isUploading, setIsUploading] = useState<boolean>(false);
+
+    const changeView = (nextView: TaskAttachmentView) => {
+        setView(nextView);
+        storeTaskAttachmentView(nextView);
+    };
 
     const pickAttachment = () => {
         if (attachmentPickerRef.current) {
@@ -53,7 +58,8 @@ const TaskMediaList: React.FC<TaskMediaListProps> = ({handleAttachmentUpload}) =
     return (
         <div className={styles.container}>
             <TaskSectionHeader title={t("taskDetailMediaTitle")}>
-                {!!retrieveTaskMediaListResponse?.data?.length && <TaskMediaViewSwitch/>}
+                {!!retrieveTaskMediaListResponse?.data?.length &&
+                    <TaskMediaViewSwitch currentView={view} onViewChange={changeView}/>}
                 <Button
                     disabled={isUploading}
                     variant={ButtonVariants.outline}

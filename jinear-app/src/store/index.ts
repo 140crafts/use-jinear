@@ -19,6 +19,7 @@ import {rtkQueryErrorLogger} from "@/api/errorMiddleware.ts";
 import {isLogoutPending, markLogoutPending} from "@/api/pendingLogout.ts";
 import {deleteAllLocalDocs} from "@/components/tiptap/crdt/deleteAllLocalDocs.ts";
 import Logger from "@/util/logger";
+import {readTaskAttachmentView, storeTaskAttachmentView} from "@/util/taskAttachmentView.ts";
 import {onWindowReactivatedAfterBeingAway} from "@/util/windowReactivation.ts";
 import {getTranslatedMessage} from "@/locales/useTranslation.ts";
 import {toast} from "react-hot-toast";
@@ -57,7 +58,9 @@ export const resetLocalStorage = () => {
         if (typeof window === "object") {
             // The pending logout flag must survive the clear, or the old session comes back online.
             const logoutPending = isLogoutPending();
+            const taskAttachmentView = readTaskAttachmentView();
             window.localStorage.clear();
+            storeTaskAttachmentView(taskAttachmentView);
             if (logoutPending) {
                 markLogoutPending();
             }

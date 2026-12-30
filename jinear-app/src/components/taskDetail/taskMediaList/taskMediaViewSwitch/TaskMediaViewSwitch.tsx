@@ -1,11 +1,6 @@
 import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
-import {
-    changeTaskAttachmentView,
-    selectTaskAttachmentView,
-    type TaskAttachmentView
-} from "@/slice/displayPreferenceSlice";
-import {useAppDispatch, useTypedSelector} from "@/store";
+import type {TaskAttachmentView} from "@/util/taskAttachmentView";
 import React from "react";
 import type {IconType} from "react-icons";
 import {LuLayoutGrid, LuList} from "react-icons/lu";
@@ -16,10 +11,13 @@ const VIEWS: { view: TaskAttachmentView, label: StringKeys, Icon: IconType }[] =
     {view: "icons", label: "taskDetailMediaIconView", Icon: LuLayoutGrid}
 ];
 
-const TaskMediaViewSwitch: React.FC = () => {
+interface TaskMediaViewSwitchProps {
+    currentView: TaskAttachmentView;
+    onViewChange: (view: TaskAttachmentView) => void;
+}
+
+const TaskMediaViewSwitch: React.FC<TaskMediaViewSwitchProps> = ({currentView, onViewChange}) => {
     const {t} = useTranslation();
-    const dispatch = useAppDispatch();
-    const currentView = useTypedSelector(selectTaskAttachmentView);
 
     return (
         <div className={styles.container}>
@@ -29,7 +27,7 @@ const TaskMediaViewSwitch: React.FC = () => {
                     className={styles.viewButton}
                     variant={view == currentView ? ButtonVariants.filled2 : ButtonVariants.hoverFilled}
                     heightVariant={ButtonHeight.short}
-                    onClick={() => dispatch(changeTaskAttachmentView(view))}
+                    onClick={() => onViewChange(view)}
                     title={t(label)}
                     aria-label={t(label)}
                     aria-pressed={view == currentView}

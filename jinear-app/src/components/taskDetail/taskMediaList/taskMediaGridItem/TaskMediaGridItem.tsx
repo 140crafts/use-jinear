@@ -71,8 +71,8 @@ const TaskMediaGridItem: React.FC<TaskMediaGridItemProps> = ({media}) => {
                             onLoadedData={() => setIsVideoFrameReady(true)}
                             onError={() => setHasPreviewFailed(true)}
                         />}
-                    {showsVideo && isVideoFrameReady && <div className={styles.playIcon}><LuPlay size="1rem"/></div>}
-                    {showsFileIcon && <MediaFileIcon media={media} size="2.75rem" className={styles.fileIcon}/>}
+                    {showsVideo && isVideoFrameReady && <div className={styles.playIcon}><LuPlay size="0.65rem"/></div>}
+                    {showsFileIcon && <MediaFileIcon media={media} size="1.75rem" className={styles.fileIcon}/>}
                 </div>
                 <span className={cn(styles.fileName, "line-clamp-2")}>{media.originalName}</span>
             </Button>
