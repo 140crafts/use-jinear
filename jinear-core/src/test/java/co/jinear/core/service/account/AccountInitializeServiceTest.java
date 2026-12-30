@@ -6,6 +6,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.enumtype.account.AccountTourState;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
@@ -116,6 +117,7 @@ class AccountInitializeServiceTest extends BaseTest {
         assertThat(saved.getEmailConfirmed()).isTrue();
         assertThat(saved.getLocaleType()).isEqualTo(LocaleType.TR);
         assertThat(saved.getGhost()).isFalse();
+        assertThat(saved.getAccountType()).isEqualTo(AccountType.USER);
         InitializeUsernameVo initializeUsernameVo = usernameCaptor.getValue();
         assertThat(initializeUsernameVo.getUsername()).isEqualTo(USERNAME_FROM_EMAIL);
         assertThat(initializeUsernameVo.getRelatedObjectId()).isEqualTo(ACCOUNT_ID);

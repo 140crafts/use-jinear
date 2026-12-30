@@ -1,7 +1,9 @@
 package co.jinear.core.model.entity.account;
 
+import co.jinear.core.converter.account.AccountTypeConverter;
 import co.jinear.core.model.entity.BaseEntity;
 import co.jinear.core.model.entity.username.Username;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -41,8 +43,9 @@ public class Account extends BaseEntity {
     @Column(name = "ghost")
     private Boolean ghost;
 
-    @Column(name = "agent")
-    private Boolean agent;
+    @Convert(converter = AccountTypeConverter.class)
+    @Column(name = "account_type")
+    private AccountType accountType;
 
     @OneToMany(mappedBy = "account")
     @SQLRestriction("passive_id is null")

@@ -6,6 +6,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.token.TokenDto;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.passive.PassiveReason;
 import co.jinear.core.model.enumtype.token.TokenType;
 import co.jinear.core.service.token.TokenService;
@@ -55,7 +56,7 @@ public class AccountEmailUpdateService {
     }
 
     private void validateAccountIsNotAgent(AccountDto accountDto) {
-        if (Boolean.TRUE.equals(accountDto.getAgent())) {
+        if (AccountType.AGENT.equals(accountDto.getAccountType())) {
             log.info("Update email is refused because the account is an agent. accountId: {}", accountDto.getAccountId());
             throw new BusinessException("account.agent-email-change-not-allowed");
         }

@@ -4,6 +4,7 @@ import co.jinear.core.model.dto.BaseDto;
 import co.jinear.core.model.dto.media.AccessibleMediaDto;
 import co.jinear.core.model.dto.workspace.AccountsWorkspacePerspectiveDto;
 import co.jinear.core.model.dto.workspace.WorkspaceDisplayPreferenceDto;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +24,7 @@ public class AccountDto extends BaseDto {
     private LocaleType localeType;
     private String timeZone;
     private Boolean ghost;
-    private Boolean agent;
+    private AccountType accountType;
     @Nullable
     private String username;
     private Set<AccountRoleDto> roles;

@@ -5,14 +5,14 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
-    <changeSet author="cagdas.tunca" id="jin-692-add-agent-to-account">
+    <changeSet author="cagdas.tunca" id="jin-692-add-account_type-to-account">
         <addColumn tableName="account">
-            <column name="agent" type="boolean" defaultValueBoolean="false">
+            <column name="account_type" type="int" defaultValueNumeric="0">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <rollback>
-            <dropColumn tableName="account" columnName="agent"/>
+            <dropColumn tableName="account" columnName="account_type"/>
         </rollback>
     </changeSet>
 

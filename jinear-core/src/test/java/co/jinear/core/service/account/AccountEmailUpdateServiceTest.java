@@ -7,6 +7,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.exception.NotFoundException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.dto.token.TokenDto;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.passive.PassiveReason;
 import co.jinear.core.model.enumtype.token.TokenType;
 import co.jinear.core.service.token.TokenService;
@@ -142,7 +143,7 @@ class AccountEmailUpdateServiceTest extends BaseTest {
     void should_refuse_email_for_an_agent_account() {
         AccountDto agentAccountDto = buildAccount(ACCOUNT_ID, Boolean.FALSE);
         agentAccountDto.setEmail(null);
-        agentAccountDto.setAgent(Boolean.TRUE);
+        agentAccountDto.setAccountType(AccountType.AGENT);
         when(accountRetrieveService.retrieve(ACCOUNT_ID)).thenReturn(agentAccountDto);
 
         assertThatThrownBy(() -> accountEmailUpdateService.updateEmail(ACCOUNT_ID, NORMALIZED_EMAIL, ADMIN_ACCOUNT_ID))

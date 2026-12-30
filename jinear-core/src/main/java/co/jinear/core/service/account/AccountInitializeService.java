@@ -5,6 +5,7 @@ import co.jinear.core.exception.BusinessException;
 import co.jinear.core.model.dto.account.AccountDto;
 import co.jinear.core.model.entity.account.Account;
 import co.jinear.core.model.enumtype.account.AccountTourState;
+import co.jinear.core.model.enumtype.account.AccountType;
 import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.enumtype.localestring.LocaleType;
 import co.jinear.core.model.enumtype.username.UsernameRelatedObjectType;
@@ -76,7 +77,7 @@ public class AccountInitializeService {
         account.setEmailConfirmed(Boolean.FALSE);
         account.setLocaleType(locale);
         account.setGhost(Boolean.FALSE);
-        account.setAgent(Boolean.TRUE);
+        account.setAccountType(AccountType.AGENT);
         Account saved = accountRepository.save(account);
         assignUserRole(saved);
         initializeAgentUsername(saved, agentName);
@@ -111,7 +112,7 @@ public class AccountInitializeService {
         account.setEmailConfirmed(accountInitializeVo.getEmailConfirmed());
         account.setLocaleType(accountInitializeVo.getLocale());
         account.setGhost(Boolean.FALSE);
-        account.setAgent(Boolean.FALSE);
+        account.setAccountType(AccountType.USER);
         Account saved = accountRepository.save(account);
         log.info("Account create has finished. accountId: {}", saved.getAccountId());
         return saved;

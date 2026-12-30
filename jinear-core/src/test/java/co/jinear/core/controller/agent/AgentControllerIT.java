@@ -1,6 +1,7 @@
 package co.jinear.core.controller.agent;
 
 import co.jinear.core.configuration.BaseIT;
+import co.jinear.core.model.enumtype.account.AccountType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -47,8 +48,8 @@ class AgentControllerIT extends BaseIT {
         String agentAccountId = credential.path("accountId").asString();
         assertThat(credential.path("token").asString()).startsWith("jna_");
         assertThat(credential.path("setupCode").asString()).startsWith("jna_setup_");
-        Map<String, Object> account = jdbcTemplate.queryForMap("select email, agent, ghost from account where account_id = ?", agentAccountId);
-        assertThat(account).containsEntry("email", null).containsEntry("agent", true).containsEntry("ghost", false);
+        Map<String, Object> account = jdbcTemplate.queryForMap("select email, account_type, ghost from account where account_id = ?", agentAccountId);
+        assertThat(account).containsEntry("email", null).containsEntry("account_type", AccountType.AGENT.getValue()).containsEntry("ghost", false);
         assertThat(count("select count(*) from account_password where account_id = ?", agentAccountId)).isZero();
         assertThat(jdbcTemplate.queryForObject("select username from username where related_object_id = ?", String.class, agentAccountId))
                 .isEqualTo("review-bot");
@@ -85,7 +86,7 @@ class AgentControllerIT extends BaseIT {
 
         assertThat(created.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(count("select count(*) from agent")).isZero();
-        assertThat(count("select count(*) from account where agent = true")).isZero();
+        assertThat(count("select count(*) from account where account_type = " + AccountType.AGENT.getValue())).isZero();
     }
 
     @Test
