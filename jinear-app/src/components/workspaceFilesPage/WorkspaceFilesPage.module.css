@@ -14,12 +14,8 @@
 .contentContainer {
     display: flex;
     flex-direction: row;
-}
-
-@media (max-width: 768px) {
-    .contentContainer {
-        overflow-x: auto;
-    }
+    overflow-x: auto;
+    contain: inline-size;
 }
 
 

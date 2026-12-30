@@ -5,6 +5,7 @@
   position: sticky;
   top: var(--workspace-header-height);
   z-index: 10;
+  contain: inline-size;
   background-color: var(--c-primary);
   border-bottom: 1px var(--c-primary-shade-0) solid;
 }
@@ -12,7 +13,7 @@
 .weekdayHeader {
   flex: 1;
   min-width: 0;
-  padding: 0.25rem min(0.5rem, 1.5vw);
+  padding: 0.25rem 0 0.25rem min(0.5rem, 1.5vw);
   font-weight: 700;
 }
 

@@ -7,6 +7,7 @@
 
 .mainButton {
   flex: 1;
+  min-width: 0;
   display: flex !important;
   flex-direction: row !important;
   gap: 1rem !important;
@@ -88,6 +89,7 @@
     text-align: left;
   }
   .iconAndNameContainer {
+    max-width: 100%;
     align-items: center;
   }
 }
