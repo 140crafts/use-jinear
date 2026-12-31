@@ -56,8 +56,7 @@ const NotificationList: React.FC<NotificationListProps> = ({data, isFetching, is
                             key={`${notificationEvent.notificationEventId}`}
                             notificationEvent={notificationEvent}
                             withDateTitle={!datesEqual}
-                            withTaskGroupTitle={!sameTaskAsOneBefore && sameTaskAsOneAfter}
-                            isInTaskGroup={sameTaskAsOneBefore || sameTaskAsOneAfter}
+                            withSubjectTitle={!sameTaskAsOneBefore}
                             withBottomLine={!sameTaskAsOneAfter}
                         />
                     );
