@@ -17,7 +17,8 @@ public enum RoleType {
     ADMIN(Stream.of(PermissionType.values()).collect(Collectors.toSet())),
     SERVICE(Set.of(PROCESS_REMINDER_JOB, EXPIRE_TEMP_PUBLIC_MEDIA)),
     USER(new HashSet<>()),
-    ROBOT(Set.of(ROBOT_MESSAGE_INIT));
+    ROBOT(Set.of(ROBOT_MESSAGE_INIT)),
+    AGENT(new HashSet<>());
 
     private final Set<PermissionType> permissions;
 

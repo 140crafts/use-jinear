@@ -36,8 +36,13 @@ public class AgentRetrieveService {
                 .map(Agent::getOauthConnectionId);
     }
 
-    Agent retrieveEntity(String agentId) {
+    public Agent retrieveEntity(String agentId) {
         return agentRepository.findByAgentIdAndPassiveIdIsNull(agentId)
+                .orElseThrow(NotFoundException::new);
+    }
+
+    public Agent retrieveEntityWithAccountId(String accountId) {
+        return agentRepository.findByAccountIdAndPassiveIdIsNull(accountId)
                 .orElseThrow(NotFoundException::new);
     }
 }

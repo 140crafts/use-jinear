@@ -1,6 +1,7 @@
 package co.jinear.core.config.security;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
 import jakarta.servlet.FilterChain;
@@ -67,6 +68,21 @@ class OauthBearerAuthenticationFilterTest extends BaseTest {
     }
 
     @Test
+    void should_give_only_the_agent_role_to_an_agent_token_on_the_agent_runner_path() throws ServletException, IOException {
+        MockHttpServletRequest request = buildRequest("/v1/agent-runner/login", "Bearer jna_abc");
+        OauthAccessTokenVo accessToken = new OauthAccessTokenVo();
+        accessToken.setAccountId(ACCOUNT_ID);
+        accessToken.setRoleType(RoleType.AGENT);
+        when(oauthAccessTokenResolver.extractBearer("Bearer jna_abc")).thenReturn(Optional.of("jna_abc"));
+        when(oauthAccessTokenResolver.resolve("jna_abc")).thenReturn(Optional.of(accessToken));
+
+        oauthBearerAuthenticationFilter.doFilter(request, new MockHttpServletResponse(), filterChain);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assertThat(authentication.getAuthorities()).extracting(Object::toString).containsExactly("ROLE_AGENT");
+    }
+
+    @Test
     void should_leave_the_request_anonymous_when_the_token_does_not_resolve() throws ServletException, IOException {
         MockHttpServletRequest request = buildRequest(MCP_PATH, "Bearer abc");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -106,7 +122,7 @@ class OauthBearerAuthenticationFilterTest extends BaseTest {
     }
 
     @Test
-    void should_skip_every_path_but_the_mcp_endpoint() throws ServletException, IOException {
+    void should_skip_paths_that_are_neither_mcp_nor_agent_runner() throws ServletException, IOException {
         MockHttpServletRequest request = buildRequest("/v1/task/1", "Bearer abc");
         MockHttpServletResponse response = new MockHttpServletResponse();
 

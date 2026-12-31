@@ -1,8 +1,8 @@
 package co.jinear.core.config.security;
 
-import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.oauth.provider.OauthAccessTokenResolver;
+import co.jinear.core.system.agent.AgentPaths;
 import co.jinear.core.system.mcp.McpPaths;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,7 +20,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
@@ -33,7 +32,8 @@ public class OauthBearerAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return !McpPaths.MCP_ENDPOINT.equals(request.getServletPath());
+        String path = request.getServletPath();
+        return !McpPaths.MCP_ENDPOINT.equals(path) && !path.startsWith(AgentPaths.AGENT_RUNNER_PREFIX);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class OauthBearerAuthenticationFilter extends OncePerRequestFilter {
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 vo.getAccountId(),
                 null,
-                List.of(new SimpleGrantedAuthority(RoleType.USER.getAuthority())));
+                List.of(new SimpleGrantedAuthority(vo.getRoleType().getAuthority())));
         authentication.setDetails(vo);
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }

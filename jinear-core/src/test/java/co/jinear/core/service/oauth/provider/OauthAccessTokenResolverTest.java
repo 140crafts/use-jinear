@@ -2,6 +2,7 @@ package co.jinear.core.service.oauth.provider;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
+import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.agent.AgentRetrieveService;
@@ -191,6 +192,7 @@ class OauthAccessTokenResolverTest extends BaseTest {
         assertThat(resolved.get().getClientId()).isEqualTo(AGENT_CLIENT_ID);
         assertThat(resolved.get().sessionInfoId()).isEqualTo(SESSION_INFO_ID);
         assertThat(resolved.get().getScopes()).containsExactly("workspace:read", "tasks:read");
+        assertThat(resolved.get().getRoleType()).isEqualTo(RoleType.AGENT);
         verifyNoInteractions(oauthTokenHelper);
     }
 

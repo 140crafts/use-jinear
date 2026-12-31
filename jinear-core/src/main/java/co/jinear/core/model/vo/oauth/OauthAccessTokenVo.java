@@ -1,5 +1,6 @@
 package co.jinear.core.model.vo.oauth;
 
+import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.vo.auth.SessionCarrier;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,6 +20,7 @@ public class OauthAccessTokenVo implements SessionCarrier {
     private String sessionInfoId;
     private Set<String> scopes;
     private Date expiresAt;
+    private RoleType roleType = RoleType.USER;
 
     @Override
     public String sessionInfoId() {

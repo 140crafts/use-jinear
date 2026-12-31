@@ -10,6 +10,8 @@ public interface AgentRepository extends JpaRepository<Agent, String> {
 
     Optional<Agent> findByAgentIdAndPassiveIdIsNull(String agentId);
 
+    Optional<Agent> findByAccountIdAndPassiveIdIsNull(String accountId);
+
     Optional<Agent> findByHashedTokenAndPassiveIdIsNull(String hashedToken);
 
     List<Agent> findAllByWorkspaceIdAndPassiveIdIsNullOrderByCreatedDateAsc(String workspaceId);

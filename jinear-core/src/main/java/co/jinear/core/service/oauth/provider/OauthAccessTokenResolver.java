@@ -1,6 +1,7 @@
 package co.jinear.core.service.oauth.provider;
 
 import co.jinear.core.model.dto.oauth.OauthConnectionDto;
+import co.jinear.core.model.enumtype.account.RoleType;
 import co.jinear.core.model.vo.oauth.OauthAccessTokenVo;
 import co.jinear.core.service.account.AccountRetrieveService;
 import co.jinear.core.service.agent.AgentRetrieveService;
@@ -97,6 +98,7 @@ public class OauthAccessTokenResolver {
         vo.setClientId(connection.getClientId());
         vo.setSessionInfoId(connection.getSessionInfoId());
         vo.setScopes(new LinkedHashSet<>(connection.getGrantedScopes()));
+        vo.setRoleType(RoleType.AGENT);
         return vo;
     }
 }

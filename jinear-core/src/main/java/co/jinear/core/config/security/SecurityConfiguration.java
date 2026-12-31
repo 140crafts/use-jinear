@@ -76,6 +76,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/v1/robots/**").hasRole("ROBOT")
                         .requestMatchers("/v1/internal/**").hasRole("INTERNAL")
                         .requestMatchers("/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/v1/agent-runner/**").hasRole("AGENT")
                         .requestMatchers("/v1/**").hasRole("USER")
                         .anyRequest().authenticated()
                 )
