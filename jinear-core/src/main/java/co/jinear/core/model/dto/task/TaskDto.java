@@ -55,6 +55,8 @@ public class TaskDto extends BaseDto {
     @Nullable
     private Set<TaskRelationDto> relatedIn;
     @Nullable
+    private RelatedTaskDto duplicatedFromTask;
+    @Nullable
     private Set<TaskReminderDto> taskReminders;
     @Nullable
     private Set<ChecklistDto> checklists;

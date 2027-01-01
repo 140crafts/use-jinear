@@ -295,6 +295,32 @@ class McpControllerIT extends BaseIT {
     }
 
     @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    @Sql(executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD, scripts = "classpath:sql/task_add.sql")
+    @Sql(executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD, scripts = {"classpath:sql/task_duplicate_revert.sql", "classpath:sql/task_revert.sql"})
+    void should_create_a_task_with_checklists_and_duplicate_it() {
+        String token = ownerToken(OWNER_SCOPES);
+        String createArguments = jsonMapper.writeValueAsString(Map.of("workspaceId", WORKSPACE_ID, "projectId", "it-project", "title", "Prepare the release",
+                "checklists", List.of(Map.of("title", "Before release", "itemLabels", List.of("Write docs", "Run tests")))));
+
+        JsonNode created = postWithToken(token, toolCall("create_task", createArguments)).getResponseBody();
+        String createdTaskId = created.at("/result/structuredContent/task/taskId").asString();
+        String duplicateArguments = jsonMapper.writeValueAsString(Map.of("taskId", createdTaskId));
+        JsonNode duplicated = postWithToken(token, toolCall("duplicate_task", duplicateArguments)).getResponseBody();
+
+        JsonNode duplicatedTask = duplicated.at("/result/structuredContent/task");
+        assertThat(created.at("/result/isError").asBoolean()).isFalse();
+        assertThat(duplicated.at("/result/isError").asBoolean()).isFalse();
+        assertThat(duplicatedTask.at("/taskId").asString()).isNotEqualTo(createdTaskId);
+        assertThat(duplicatedTask.at("/duplicatedFromTaskId").asString()).isEqualTo(createdTaskId);
+        assertThat(duplicatedTask.at("/duplicatedFromTaskTitle").asString()).isEqualTo("Prepare the release");
+        assertThat(duplicatedTask.at("/checklists/0/title").asString()).isEqualTo("Before release");
+        assertThat(duplicatedTask.at("/checklists/0/items/0/label").asString()).isEqualTo("Write docs");
+        assertThat(duplicatedTask.at("/checklists/0/items/1/label").asString()).isEqualTo("Run tests");
+        awaitCallLog("duplicate_task", McpToolCallStatus.OK, OWNER_ACCOUNT_ID);
+    }
+
+    @Test
     void should_return_tool_error_when_a_required_argument_is_missing() {
         String token = ownerToken(OWNER_SCOPES);
         String body = toolCall("create_topic", "{\"workspaceId\":\"" + WORKSPACE_ID + "\",\"name\":\"Frontend\",\"tag\":\"FE\"}");

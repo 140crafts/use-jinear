@@ -23,12 +23,14 @@ class TaskDuplicateVoConverterTest extends BaseTest {
         sourceTask.setOwnerId("first-owner");
         sourceTask.setTitle("Write release notes");
         sourceTask.setTopicId("deleted-topic");
+        sourceTask.setTaskId("source-task");
 
         TaskInitializeVo result = taskDuplicateVoConverter.map(buildTaskDuplicateVo(sourceTask, Set.of()));
 
         assertThat(result.getOwnerId()).isEqualTo("performer");
         assertThat(result.getOwnerSessionId()).isEqualTo("session");
         assertThat(result.getTitle()).isEqualTo("Write release notes");
+        assertThat(result.getDuplicatedFromTaskId()).isEqualTo("source-task");
         assertThat(result.getTopicId()).isNull();
         assertThat(result.getDescription()).isNull();
         assertThat(result.getAssignedTo()).isNull();

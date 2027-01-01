@@ -31,7 +31,7 @@ public class CreateTaskChecklistTool implements McpTool {
                 .named("create_task_checklist")
                 .title("Add a checklist to a task")
                 .description("Adds a checklist to a task, optionally with its first item. A task can hold more than one checklist. "
-                             + "Add more items with add_checklist_item. Returns the checklist with its id.")
+                             + "Add more items with add_checklist_item. For a task that does not exist yet, create_task takes checklists with all their items. Returns the checklist with its id.")
                 .input(McpSchemaGenerator.forInput(McpCreateTaskChecklistInput.class))
                 .output(McpSchemaGenerator.single("checklist", "The created checklist.", McpChecklistView.class))
                 .write()

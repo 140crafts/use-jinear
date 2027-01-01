@@ -1,8 +1,10 @@
 package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
+import co.jinear.core.model.request.task.TaskInitializeChecklistRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
+import co.jinear.core.model.vo.task.InitializeChecklistOfNewTaskVo;
 import co.jinear.core.model.vo.task.TaskInitializeVo;
 import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +17,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class TaskInitializeVoConverterTest extends BaseTest {
 
@@ -57,6 +60,10 @@ class TaskInitializeVoConverterTest extends BaseTest {
         taskInitializeRequest.setFeedItemId("feed-item-1");
         taskInitializeRequest.setCollaboratorIds(List.of("account-collaborator"));
         taskInitializeRequest.setCustomFieldValues(List.of(customFieldValueRequest));
+        TaskInitializeChecklistRequest checklistRequest = new TaskInitializeChecklistRequest();
+        checklistRequest.setTitle("Before release");
+        checklistRequest.setItemLabels(List.of("Write docs", "Run tests"));
+        taskInitializeRequest.setChecklists(List.of(checklistRequest));
 
         TaskInitializeVo taskInitializeVo = taskInitializeVoConverter.map(taskInitializeRequest);
 
@@ -76,6 +83,10 @@ class TaskInitializeVoConverterTest extends BaseTest {
         assertThat(taskInitializeVo.getFeedId()).isEqualTo("feed-1");
         assertThat(taskInitializeVo.getFeedItemId()).isEqualTo("feed-item-1");
         assertThat(taskInitializeVo.getCollaboratorIds()).containsExactly("account-collaborator");
+        assertThat(taskInitializeVo.getDuplicatedFromTaskId()).isNull();
+        assertThat(taskInitializeVo.getChecklists())
+                .extracting(InitializeChecklistOfNewTaskVo::getTitle, InitializeChecklistOfNewTaskVo::getItemLabels)
+                .containsExactly(tuple("Before release", List.of("Write docs", "Run tests")));
         assertThat(taskInitializeVo.getCustomFieldValues()).hasSize(1);
         TaskCustomFieldValueVo taskCustomFieldValueVo = taskInitializeVo.getCustomFieldValues().getFirst();
         assertThat(taskCustomFieldValueVo.getTaskCustomFieldId()).isEqualTo("custom-field-1");

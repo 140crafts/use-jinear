@@ -144,6 +144,7 @@ public class TaskInitializeService {
         task.setHasPreciseDueDate(taskInitializeVo.getHasPreciseDueDate());
         task.setDueDate(taskInitializeVo.getDueDate());
         task.setTitle(taskInitializeVo.getTitle());
+        task.setDuplicatedFromTaskId(taskInitializeVo.getDuplicatedFromTaskId());
         return task;
     }
 

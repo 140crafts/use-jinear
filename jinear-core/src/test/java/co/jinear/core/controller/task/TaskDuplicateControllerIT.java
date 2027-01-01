@@ -63,6 +63,8 @@ class TaskDuplicateControllerIT extends BaseIT {
         assertThat(duplicated.getDueDate().toInstant()).isEqualTo(source.getDueDate().toInstant());
         assertThat(duplicated.getHasPreciseAssignedDate()).isTrue();
         assertThat(duplicated.getHasPreciseDueDate()).isFalse();
+        assertThat(duplicated.getDuplicatedFromTask().getTaskId()).isEqualTo(SOURCE_TASK_ID);
+        assertThat(duplicated.getDuplicatedFromTask().getProjectTagNo()).isEqualTo(3);
         assertThat(duplicated.getRelations()).extracting(TaskRelationDto::getRelatedTaskId).containsExactly(PARENT_TASK_ID);
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
             List<String> activityTypes = jdbcTemplate.queryForList("select activity_type from workspace_activity where task_id = ?", String.class, duplicated.getTaskId());
@@ -126,10 +128,40 @@ class TaskDuplicateControllerIT extends BaseIT {
         assertThat(result.getStatus().is4xxClientError()).isTrue();
     }
 
+    @Test
+    void should_show_source_on_the_copy_until_the_source_is_deleted() {
+        duplicate(SOURCE_TASK_ID, OWNER_ACCOUNT_ID, TaskResponse.class);
+
+        TaskDto duplicated = retrieveTask("jit-6", MEMBER_ACCOUNT_ID);
+        jdbcTemplate.update("update task set passive_id = 'it-duplicate-passive' where task_id = ?", SOURCE_TASK_ID);
+        TaskDto duplicatedAfterSourceIsDeleted = retrieveTask("jit-6", MEMBER_ACCOUNT_ID);
+
+        assertThat(duplicated.getDuplicatedFromTask().getTaskId()).isEqualTo(SOURCE_TASK_ID);
+        assertThat(duplicated.getDuplicatedFromTask().getUrl()).endsWith("jit-3");
+        assertThat(duplicatedAfterSourceIsDeleted.getDuplicatedFromTask()).isNull();
+    }
+
+    @Test
+    void should_hide_source_from_member_that_sees_only_the_copy() {
+        String duplicatedTaskId = duplicate(HIDDEN_CHILD_TASK_ID, OWNER_ACCOUNT_ID, TaskResponse.class).getResponseBody().getTaskDto().getTaskId();
+        jdbcTemplate.update("update task set assigned_to = ? where task_id = ?", MEMBER_ACCOUNT_ID, duplicatedTaskId);
+
+        TaskDto seenByMember = retrieveTask("hid-3", MEMBER_ACCOUNT_ID);
+        TaskDto seenByAdmin = retrieveTask("hid-3", OWNER_ACCOUNT_ID);
+
+        assertThat(seenByMember.getTaskId()).isEqualTo(duplicatedTaskId);
+        assertThat(seenByMember.getDuplicatedFromTask()).isNull();
+        assertThat(seenByAdmin.getDuplicatedFromTask().getTaskId()).isEqualTo(HIDDEN_CHILD_TASK_ID);
+    }
+
     private TaskDto retrieveSourceTask() {
+        return retrieveTask("jit-3", OWNER_ACCOUNT_ID);
+    }
+
+    private TaskDto retrieveTask(String taskTag, String accountId) {
         return restTestClient.get()
-                .uri("/v1/task/from-workspace/jinear-it/jit-3")
-                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .uri("/v1/task/from-workspace/jinear-it/{taskTag}", taskTag)
+                .headers(headers -> headers.addAll(buildMemberHeaders(accountId)))
                 .exchange()
                 .expectBody(TaskResponse.class)
                 .returnResult()

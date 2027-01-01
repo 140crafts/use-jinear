@@ -53,7 +53,8 @@ public class ChecklistService {
             checklist.setTitle(initializeChecklistOfNewTaskVo.getTitle());
             checklist.setCreatedDate(new Date(firstCreatedTime + index));
             Checklist saved = checklistRepository.saveAndFlush(checklist);
-            checklistItemService.initializeItemsOfNewChecklist(saved.getChecklistId(), initializeChecklistOfNewTaskVo.getItemLabels());
+            List<String> itemLabels = Optional.ofNullable(initializeChecklistOfNewTaskVo.getItemLabels()).orElseGet(List::of);
+            checklistItemService.initializeItemsOfNewChecklist(saved.getChecklistId(), itemLabels);
         }
     }
 

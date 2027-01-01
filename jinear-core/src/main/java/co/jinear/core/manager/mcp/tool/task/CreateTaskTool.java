@@ -12,11 +12,13 @@ import co.jinear.core.model.mcp.McpToolResult;
 import co.jinear.core.model.mcp.schema.McpSchemaGenerator;
 import co.jinear.core.model.mcp.view.McpTaskEnvelopeView;
 import co.jinear.core.model.mcp.view.McpTaskView;
+import co.jinear.core.model.request.task.TaskInitializeChecklistRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
 import co.jinear.core.model.response.task.TaskResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import co.jinear.core.model.mcp.input.McpChecklistOfNewTaskInput;
 import co.jinear.core.model.mcp.input.McpCreateTaskInput;
 import co.jinear.core.model.mcp.input.McpCustomFieldValueInput;
 
@@ -39,6 +41,7 @@ public class CreateTaskTool implements McpTool {
                 .description("Creates a task in a project. Only workspaceId, projectId and title are required. "
                              + "Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. "
                              + "Give it a parentTaskId to make it a subtask. "
+                             + "Give it checklists with their items to save one call for each checklist and each item. "
                              + "When the project has a custom field with required true in get_context, give it a value in customFieldValues. "
                              + "Returns the created task, including its reference such as ENG-42.")
                 .input(McpSchemaGenerator.forInput(McpCreateTaskInput.class))
@@ -66,9 +69,25 @@ public class CreateTaskTool implements McpTool {
         request.setSubTaskOf(input.getParentTaskId());
         request.setCollaboratorIds(input.getCollaboratorIds());
         request.setCustomFieldValues(customFieldValues(input));
+        request.setChecklists(checklists(input));
         context.setWorkspaceId(input.getWorkspaceId());
         TaskResponse response = taskInitializeManager.initializeTask(request);
         return McpToolResult.of(McpTaskEnvelopeView.of(mcpViewConverter.task(response.getTaskDto())));
+    }
+
+    private List<TaskInitializeChecklistRequest> checklists(McpCreateTaskInput input) {
+        return Optional.ofNullable(input.getChecklists())
+                .orElseGet(List::of)
+                .stream()
+                .map(this::checklist)
+                .toList();
+    }
+
+    private TaskInitializeChecklistRequest checklist(McpChecklistOfNewTaskInput checklistInput) {
+        TaskInitializeChecklistRequest request = new TaskInitializeChecklistRequest();
+        request.setTitle(checklistInput.getTitle());
+        request.setItemLabels(checklistInput.getItemLabels());
+        return request;
     }
 
     private List<TaskInitializeCustomFieldValueRequest> customFieldValues(McpCreateTaskInput input) {

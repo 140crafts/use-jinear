@@ -29,6 +29,7 @@ public class TaskDuplicateVoConverter {
         TaskInitializeVo taskInitializeVo = new TaskInitializeVo();
         taskInitializeVo.setWorkspaceId(sourceTask.getWorkspaceId());
         taskInitializeVo.setProjectId(sourceTask.getProjectId());
+        taskInitializeVo.setDuplicatedFromTaskId(sourceTask.getTaskId());
         taskInitializeVo.setTopicId(taskDuplicateVo.getActiveTopicId());
         taskInitializeVo.setSubTaskOf(taskDuplicateVo.getVisibleParentTaskId());
         taskInitializeVo.setOwnerId(taskDuplicateVo.getPerformedBy());

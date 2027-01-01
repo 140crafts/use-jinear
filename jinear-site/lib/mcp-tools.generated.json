@@ -917,7 +917,7 @@
   }, {
     "name" : "create_task",
     "title" : "Create a task",
-    "description" : "Creates a task in a project. Only workspaceId, projectId and title are required. Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. Give it a parentTaskId to make it a subtask. When the project has a custom field with required true in get_context, give it a value in customFieldValues. Returns the created task, including its reference such as ENG-42.",
+    "description" : "Creates a task in a project. Only workspaceId, projectId and title are required. Give it a due date to put it on the calendar, and an assignee account id to hand it to someone. Give it a parentTaskId to make it a subtask. Give it checklists with their items to save one call for each checklist and each item. When the project has a custom field with required true in get_context, give it a value in customFieldValues. Returns the created task, including its reference such as ENG-42.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -1013,6 +1013,28 @@
               }
             },
             "required" : [ "fieldId" ],
+            "additionalProperties" : false
+          }
+        },
+        "checklists" : {
+          "type" : "array",
+          "description" : "Checklists to add to the new task, in the order to show them.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "title" : {
+                "type" : "string",
+                "description" : "Checklist title, up to 255 characters."
+              },
+              "itemLabels" : {
+                "type" : "array",
+                "description" : "Texts of the items, in the order to show them. Every item starts unchecked.",
+                "items" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "required" : [ "title" ],
             "additionalProperties" : false
           }
         }
@@ -1173,7 +1195,7 @@
   }, {
     "name" : "create_task_checklist",
     "title" : "Add a checklist to a task",
-    "description" : "Adds a checklist to a task, optionally with its first item. A task can hold more than one checklist. Add more items with add_checklist_item. Returns the checklist with its id.",
+    "description" : "Adds a checklist to a task, optionally with its first item. A task can hold more than one checklist. Add more items with add_checklist_item. For a task that does not exist yet, create_task takes checklists with all their items. Returns the checklist with its id.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -1469,6 +1491,318 @@
       "title" : "Delete a checklist",
       "readOnlyHint" : false,
       "destructiveHint" : true,
+      "idempotentHint" : false,
+      "openWorldHint" : false
+    }
+  }, {
+    "name" : "duplicate_task",
+    "title" : "Duplicate a task",
+    "description" : "Makes a new task in the same project from an existing one. Copies the title, body, topic, dates, assignee, collaborators, custom field values, checklists and the parent of a subtask. The signed in account owns the copy, and the copy starts in the first BACKLOG status with every checklist item unchecked. Comments, attachments, reminders, boards and subtasks are not copied. Returns the new task in full, including its reference such as ENG-42.",
+    "inputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "taskId" : {
+          "type" : "string",
+          "description" : "Id of the task to copy, from search_tasks, list_tasks or get_task."
+        }
+      },
+      "required" : [ "taskId" ],
+      "additionalProperties" : false
+    },
+    "outputSchema" : {
+      "type" : "object",
+      "properties" : {
+        "task" : {
+          "type" : "object",
+          "description" : "The new task, with its details.",
+          "properties" : {
+            "taskId" : {
+              "type" : "string",
+              "description" : "Task id."
+            },
+            "workspaceId" : {
+              "type" : "string",
+              "description" : "Workspace this task belongs to."
+            },
+            "projectId" : {
+              "type" : "string",
+              "description" : "Project this task belongs to."
+            },
+            "title" : {
+              "type" : "string",
+              "description" : "One line summary."
+            },
+            "reference" : {
+              "type" : "string",
+              "description" : "Human readable reference, for example ENG-42."
+            },
+            "url" : {
+              "type" : "string",
+              "description" : "Link that opens the task in the Jinear app."
+            },
+            "workflowStatusId" : {
+              "type" : "string",
+              "description" : "Current status id."
+            },
+            "workflowStatusName" : {
+              "type" : "string",
+              "description" : "Current status name."
+            },
+            "workflowStateGroup" : {
+              "type" : "string",
+              "description" : "BACKLOG, NOT_STARTED, STARTED, COMPLETED or CANCELLED."
+            },
+            "assignedTo" : {
+              "type" : "string",
+              "description" : "Account id of the assignee, or null."
+            },
+            "ownerId" : {
+              "type" : "string",
+              "description" : "Account id of whoever created the task."
+            },
+            "startDate" : {
+              "type" : "string",
+              "description" : "ISO 8601 start date, or null. Set with startDate on create_task and update_task."
+            },
+            "dueDate" : {
+              "type" : "string",
+              "description" : "ISO 8601 due date, or null."
+            },
+            "topicId" : {
+              "type" : "string",
+              "description" : "Label applied to this task, or null."
+            },
+            "description" : {
+              "type" : "string",
+              "description" : "Task body as HTML, or null when the task has no body. A mention of a person is <span data-type=\"mention\" data-account-id=\"ACCOUNT_ID\">@username</span>. The username is the one at the time of the mention; the account id always identifies the person."
+            },
+            "collaborators" : {
+              "type" : "array",
+              "description" : "Accounts that collaborate on the task.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "accountId" : {
+                    "type" : "string",
+                    "description" : "Account id of the collaborator."
+                  },
+                  "username" : {
+                    "type" : "string",
+                    "description" : "Collaborator handle."
+                  }
+                },
+                "additionalProperties" : false
+              }
+            },
+            "relations" : {
+              "type" : "array",
+              "description" : "Relations where this task is taskId, for example the parent of a subtask or a task this one blocks.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "taskRelationId" : {
+                    "type" : "string",
+                    "description" : "Relation id. Pass it to remove_task_relation."
+                  },
+                  "relationType" : {
+                    "type" : "string",
+                    "description" : "SUBTASK. Read it as: taskId SUBTASK of relatedTaskId."
+                  },
+                  "taskId" : {
+                    "type" : "string",
+                    "description" : "The task on the left of the relation."
+                  },
+                  "taskTitle" : {
+                    "type" : "string",
+                    "description" : "Title of taskId."
+                  },
+                  "relatedTaskId" : {
+                    "type" : "string",
+                    "description" : "The task on the right of the relation."
+                  },
+                  "relatedTaskTitle" : {
+                    "type" : "string",
+                    "description" : "Title of relatedTaskId."
+                  }
+                },
+                "additionalProperties" : false
+              }
+            },
+            "relatedIn" : {
+              "type" : "array",
+              "description" : "Relations where this task is relatedTaskId, for example its subtasks.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "taskRelationId" : {
+                    "type" : "string",
+                    "description" : "Relation id. Pass it to remove_task_relation."
+                  },
+                  "relationType" : {
+                    "type" : "string",
+                    "description" : "SUBTASK. Read it as: taskId SUBTASK of relatedTaskId."
+                  },
+                  "taskId" : {
+                    "type" : "string",
+                    "description" : "The task on the left of the relation."
+                  },
+                  "taskTitle" : {
+                    "type" : "string",
+                    "description" : "Title of taskId."
+                  },
+                  "relatedTaskId" : {
+                    "type" : "string",
+                    "description" : "The task on the right of the relation."
+                  },
+                  "relatedTaskTitle" : {
+                    "type" : "string",
+                    "description" : "Title of relatedTaskId."
+                  }
+                },
+                "additionalProperties" : false
+              }
+            },
+            "duplicatedFromTaskId" : {
+              "type" : "string",
+              "description" : "Id of the task that this task was duplicated from, or null. Also null when that task is deleted or hidden from the signed in account."
+            },
+            "duplicatedFromTaskReference" : {
+              "type" : "string",
+              "description" : "Reference of duplicatedFromTaskId, for example ENG-42, or null."
+            },
+            "duplicatedFromTaskTitle" : {
+              "type" : "string",
+              "description" : "Title of duplicatedFromTaskId, or null."
+            },
+            "checklists" : {
+              "type" : "array",
+              "description" : "Checklists of the task with their items.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "checklistId" : {
+                    "type" : "string",
+                    "description" : "Checklist id."
+                  },
+                  "taskId" : {
+                    "type" : "string",
+                    "description" : "Task this checklist belongs to."
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "description" : "Checklist title."
+                  },
+                  "items" : {
+                    "type" : "array",
+                    "description" : "Items, oldest first.",
+                    "items" : {
+                      "type" : "object",
+                      "properties" : {
+                        "checklistItemId" : {
+                          "type" : "string",
+                          "description" : "Checklist item id."
+                        },
+                        "checklistId" : {
+                          "type" : "string",
+                          "description" : "Checklist this item belongs to."
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "description" : "Item text."
+                        },
+                        "checked" : {
+                          "type" : "boolean",
+                          "description" : "True when the item is checked."
+                        }
+                      },
+                      "additionalProperties" : false
+                    }
+                  }
+                },
+                "additionalProperties" : false
+              }
+            },
+            "boards" : {
+              "type" : "array",
+              "description" : "Boards the task is on.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "taskBoardEntryId" : {
+                    "type" : "string",
+                    "description" : "Board entry id. Pass it to remove_task_from_board or move_task_on_board."
+                  },
+                  "taskBoardId" : {
+                    "type" : "string",
+                    "description" : "Board id."
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "description" : "Board title."
+                  },
+                  "order" : {
+                    "type" : "integer",
+                    "description" : "Position of the task on the board. A lower order comes first."
+                  }
+                },
+                "additionalProperties" : false
+              }
+            },
+            "customFieldsWithValues" : {
+              "type" : "array",
+              "description" : "Custom fields that have a value on this task. get_context lists all the fields of the project.",
+              "items" : {
+                "type" : "object",
+                "properties" : {
+                  "fieldId" : {
+                    "type" : "string",
+                    "description" : "Custom field id, the value update_task takes as fieldId in customFieldValues."
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "description" : "Display name of the field."
+                  },
+                  "type" : {
+                    "type" : "string",
+                    "description" : "TEXT, NUMBER, SELECT, MEMBER, DATE or CHECKBOX."
+                  },
+                  "values" : {
+                    "type" : "array",
+                    "description" : "Values of the field on this task. SELECT and MEMBER fields can have more than one.",
+                    "items" : {
+                      "type" : "object",
+                      "properties" : {
+                        "optionIdOrAccountId" : {
+                          "type" : "string",
+                          "description" : "Option id for a SELECT field, account id for a MEMBER field, otherwise null."
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "description" : "The value as text: the option label, the username, the text, the number, the date as YYYY-MM-DD, or true or false."
+                        },
+                        "optionDeleted" : {
+                          "type" : "boolean",
+                          "description" : "True when the option was deleted from the field. The task keeps the value, but the option cannot be picked again."
+                        }
+                      },
+                      "additionalProperties" : false
+                    }
+                  }
+                },
+                "additionalProperties" : false
+              }
+            }
+          },
+          "additionalProperties" : false
+        }
+      },
+      "required" : [ "task" ],
+      "additionalProperties" : false
+    },
+    "annotations" : {
+      "title" : "Duplicate a task",
+      "readOnlyHint" : false,
+      "destructiveHint" : false,
       "idempotentHint" : false,
       "openWorldHint" : false
     }
@@ -2125,6 +2459,18 @@
                 },
                 "additionalProperties" : false
               }
+            },
+            "duplicatedFromTaskId" : {
+              "type" : "string",
+              "description" : "Id of the task that this task was duplicated from, or null. Also null when that task is deleted or hidden from the signed in account."
+            },
+            "duplicatedFromTaskReference" : {
+              "type" : "string",
+              "description" : "Reference of duplicatedFromTaskId, for example ENG-42, or null."
+            },
+            "duplicatedFromTaskTitle" : {
+              "type" : "string",
+              "description" : "Title of duplicatedFromTaskId, or null."
             },
             "checklists" : {
               "type" : "array",
@@ -5696,6 +6042,7 @@
     "delete_file" : [ "files:write" ],
     "delete_note" : [ "notes:write" ],
     "delete_task_checklist" : [ "tasks:write" ],
+    "duplicate_task" : [ "tasks:write" ],
     "fetch" : [ "notes:read", "tasks:read", "workspace:read" ],
     "get_context" : [ "workspace:read" ],
     "get_file_link" : [ "files:read" ],

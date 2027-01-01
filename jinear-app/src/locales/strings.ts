@@ -2054,6 +2054,14 @@ const translations = {
         en: "Add Checklist",
         tr: "Kontrol Listesi Ekle"
     },
+    taskDetailDuplicateButtonLabel: {
+        en: "Duplicate",
+        tr: "Çoğalt"
+    },
+    taskDetailDuplicatedFromLabel: {
+        en: "Duplicated from",
+        tr: "Çoğaltıldığı görev:"
+    },
     newChecklistDefaultTitle: {
         en: "Checklist - ${no}",
         tr: "Kontrol Listesi - ${no}"
@@ -6940,6 +6948,10 @@ const translations = {
     taskContextMenuCopyLink: {
         en: "Copy link",
         tr: "Linki kopyala"
+    },
+    taskContextMenuDuplicate: {
+        en: "Duplicate",
+        tr: "Çoğalt"
     },
     taskContextMenuStatus: {
         en: "Status",

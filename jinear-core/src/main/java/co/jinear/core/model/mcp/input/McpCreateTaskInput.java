@@ -53,4 +53,8 @@ public class McpCreateTaskInput extends McpWorkspaceScopedInput {
     @Valid
     @McpField("Values for the custom fields of the project, from get_context. Supply one entry for each field that has required true.")
     private List<McpCustomFieldValueInput> customFieldValues;
+
+    @Valid
+    @McpField("Checklists to add to the new task, in the order to show them.")
+    private List<McpChecklistOfNewTaskInput> checklists;
 }

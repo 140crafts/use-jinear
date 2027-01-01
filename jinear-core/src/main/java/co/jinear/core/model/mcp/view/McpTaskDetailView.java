@@ -25,6 +25,15 @@ public class McpTaskDetailView extends McpTaskView {
     @McpField("Relations where this task is relatedTaskId, for example its subtasks.")
     private List<McpTaskRelationView> relatedIn;
 
+    @McpField("Id of the task that this task was duplicated from, or null. Also null when that task is deleted or hidden from the signed in account.")
+    private String duplicatedFromTaskId;
+
+    @McpField("Reference of duplicatedFromTaskId, for example ENG-42, or null.")
+    private String duplicatedFromTaskReference;
+
+    @McpField("Title of duplicatedFromTaskId, or null.")
+    private String duplicatedFromTaskTitle;
+
     @McpField("Checklists of the task with their items.")
     private List<McpChecklistView> checklists;
 

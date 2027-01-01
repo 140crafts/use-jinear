@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-29 20:40:21.
+// Generated using typescript-generator version 3.0.1157 on 2027-01-01 23:18:53.
 
 export interface BaseDto {
     createdDate: Date;
@@ -1117,6 +1117,7 @@ export interface TaskDto extends BaseDto {
     workflowStatus: ProjectWorkflowStatusDto;
     relations?: TaskRelationDto[] | null;
     relatedIn?: TaskRelationDto[] | null;
+    duplicatedFromTask?: RelatedTaskDto | null;
     taskReminders?: TaskReminderDto[] | null;
     checklists?: ChecklistDto[] | null;
     taskBoardEntries?: PlainTaskBoardEntryDto[] | null;
@@ -2072,6 +2073,11 @@ export interface TaskIdWithDatesUpdateRequest extends TaskDateUpdateRequest {
     taskId: string;
 }
 
+export interface TaskInitializeChecklistRequest {
+    title: string;
+    itemLabels?: string[] | null;
+}
+
 export interface TaskInitializeReminderRequest {
     beforeAssignedDate?: boolean | null;
     beforeDueDate?: boolean | null;
@@ -2098,6 +2104,7 @@ export interface TaskInitializeRequest extends BaseRequest {
     collaboratorIds?: string[] | null;
     reminder?: TaskInitializeReminderRequest | null;
     customFieldValues?: TaskInitializeCustomFieldValueRequest[] | null;
+    checklists?: TaskInitializeChecklistRequest[] | null;
 }
 
 export interface TaskRelationInitializeRequest extends BaseRequest {

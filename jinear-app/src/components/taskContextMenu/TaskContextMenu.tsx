@@ -6,6 +6,7 @@ import {
     LuCalendar,
     LuCalendarClock,
     LuCircleDashed,
+    LuCopy,
     LuExternalLink,
     LuFileText,
     LuFolderKanban,
@@ -22,6 +23,7 @@ import {
     selectTaskContextMenu
 } from "@/store/slice/modalSlice";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
+import {useDuplicateTask} from "@/hooks/useDuplicateTask";
 import useWindowSize from "@/hooks/useWindowSize";
 import type {TaskActionMenuType} from "@/model/app/store/modal/modalState";
 import type {TaskDto} from "@/model/be/jinear-core";
@@ -52,6 +54,7 @@ const TaskContextMenu: React.FC = () => {
     const {isMobile} = useWindowSize();
     const menu = useTypedSelector(selectTaskContextMenu);
     const tasks = menu?.visible ? menu.tasks : undefined;
+    const {duplicateTaskAndShowToast} = useDuplicateTask();
     const menuRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState({top: 0, left: 0});
 
@@ -140,6 +143,13 @@ const TaskContextMenu: React.FC = () => {
                 onSelect: () => window.open(taskPath, "_blank", "noopener")
             },
             {shortcut: "taskMenuCopyLink", label: "taskContextMenuCopyLink", icon: <LuLink className={styles.icon} size={MENU_ICON_SIZE}/>, onSelect: copyLink},
+            {
+                shortcut: "taskMenuDuplicate",
+                label: "taskContextMenuDuplicate",
+                icon: <LuCopy className={styles.icon} size={MENU_ICON_SIZE}/>,
+                reasonForDisabled: reasonForNeedingOneTask,
+                onSelect: () => duplicateTaskAndShowToast(task.taskId)
+            },
         ],
         [
             {
