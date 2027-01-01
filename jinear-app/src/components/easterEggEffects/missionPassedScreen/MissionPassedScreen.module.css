@@ -1,0 +1,165 @@
+.screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    text-align: center;
+    animation: showScreen 4s ease-out both;
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    padding: 1.5rem;
+    box-sizing: border-box;
+}
+
+.taskTitle {
+    max-width: min(40rem, 100%);
+    font-family: var(--font-ui);
+    font-size: clamp(0.875rem, 2.5vw, 1.25rem);
+    line-height: 1.4;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+.missionWestCoast {
+    --mission-gold: #d99a26;
+    --mission-ink: #120c04;
+    background: radial-gradient(ellipse at center, rgb(0 0 0 / 80%), transparent 72%);
+    color: #f4ead5;
+
+    .missionPassed,
+    .respect {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 0.09em var(--mission-ink);
+        text-shadow: 0.05em 0.06em 0 var(--mission-ink);
+    }
+
+    .missionPassed {
+        font-size: clamp(3rem, 11vw, 7rem);
+        color: var(--mission-gold);
+        animation: dropIn 450ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    .respect {
+        font-size: clamp(2rem, 7vw, 4.25rem);
+        animation: dropIn 450ms 500ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+}
+
+.missionNeonCity {
+    --mission-pink: #ff5fb8;
+    --mission-cyan: #6ff3ff;
+    background: linear-gradient(to bottom, rgb(35 8 66 / 88%), rgb(140 25 110 / 75%) 60%, rgb(255 126 71 / 60%));
+    color: white;
+
+    .message {
+        transform: rotate(-5deg);
+    }
+
+    .missionPassed {
+        font-size: clamp(3rem, 12vw, 7.5rem);
+        color: var(--mission-pink);
+        text-shadow: 0 0 0.02em white, 0 0 0.12em var(--mission-pink), 0 0 0.4em var(--mission-pink);
+        animation: turnOnNeon 900ms linear both;
+    }
+
+    .respect {
+        font-size: clamp(2rem, 7vw, 4.25rem);
+        color: var(--mission-cyan);
+        text-shadow: 0 0 0.12em var(--mission-cyan), 0 0 0.45em var(--mission-cyan);
+        animation: turnOnNeon 900ms 500ms linear both;
+    }
+}
+
+.missionBlockbuster {
+    --mission-yellow: #f0c850;
+    backdrop-filter: grayscale(1) contrast(1.1);
+    color: white;
+
+    .message {
+        width: 100%;
+        max-width: unset;
+        background: linear-gradient(to right, transparent, rgb(0 0 0 / 85%) 25% 75%, transparent), rgb(0 0 0 / 45%);
+        animation: openBand 350ms ease-out both;
+    }
+
+    .missionPassed {
+        font-size: clamp(2.5rem, 9vw, 5.5rem);
+        text-transform: uppercase;
+        color: var(--mission-yellow);
+        animation: shrinkIntoPlace 500ms 150ms ease-out both;
+    }
+
+    .respect {
+        font-size: clamp(1.25rem, 4vw, 2rem);
+        text-transform: uppercase;
+        animation: fadeIn 400ms 700ms both;
+    }
+
+    .taskTitle {
+        animation: fadeIn 400ms 500ms both;
+    }
+}
+
+@keyframes showScreen {
+    0%, 100% {
+        opacity: 0;
+    }
+    6%, 88% {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes dropIn {
+    from {
+        opacity: 0;
+        transform: scale(1.8);
+    }
+}
+
+@keyframes shrinkIntoPlace {
+    from {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+@keyframes openBand {
+    from {
+        clip-path: inset(50% 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes turnOnNeon {
+    0%, 30%, 55% {
+        opacity: 0;
+    }
+    15%, 45% {
+        opacity: 0.7;
+    }
+    70%, 100% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .screen .message,
+    .screen .message > * {
+        animation: none;
+    }
+}

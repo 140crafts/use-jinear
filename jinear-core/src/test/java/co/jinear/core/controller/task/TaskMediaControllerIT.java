@@ -172,6 +172,18 @@ class TaskMediaControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void should_return_not_found_when_saving_attachment_of_another_task_as_file() {
+        EntityExchangeResult<BaseResponse> result = restTestClient.get()
+                .uri(TASK_MEDIA_BASE_URL + "/{taskId}/download/{mediaId}?download=true", TASK_ID, OTHER_TASK_MEDIA_ID)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
     private DocumentContext readResponseJson(EntityExchangeResult<BaseResponse> result) {
         byte[] responseBodyContent = result.getResponseBodyContent();
         String responseBody = new String(responseBodyContent, StandardCharsets.UTF_8);

@@ -18,6 +18,7 @@ import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskBoardEntryPaginatedResponse;
 import co.jinear.core.model.vo.task.InitializeTaskBoardEntryVo;
 import co.jinear.core.model.vo.task.TaskSearchFilterVo;
+import co.jinear.core.model.vo.task.customfield.TaskCustomFieldFilterVo;
 import co.jinear.core.service.SessionInfoService;
 import co.jinear.core.service.passive.PassiveService;
 import co.jinear.core.service.project.member.ProjectMemberRetrieveService;
@@ -29,6 +30,7 @@ import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryRetrieveService;
 import co.jinear.core.validator.task.TaskAccessValidator;
 import co.jinear.core.validator.task.TaskBoardAccessValidator;
+import co.jinear.core.validator.task.TaskCustomFieldFilterValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -92,6 +94,9 @@ class TaskBoardEntryManagerTest extends BaseTest {
     @Mock
     private TaskListingService taskListingService;
 
+    @Mock
+    private TaskCustomFieldFilterValidator taskCustomFieldFilterValidator;
+
     private TaskBoardEntryManager taskBoardEntryManager;
 
     @BeforeEach
@@ -111,7 +116,8 @@ class TaskBoardEntryManagerTest extends BaseTest {
                 projectMemberRetrieveService,
                 taskListingService,
                 new TaskDtoToTaskBoardEntryDtoConverter(),
-                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService)
+                maskServiceThatRetrievesMembershipsFrom(projectMemberRetrieveService),
+                taskCustomFieldFilterValidator
         );
     }
 
@@ -321,6 +327,28 @@ class TaskBoardEntryManagerTest extends BaseTest {
 
         assertTheSubtaskOfSomeoneElseIsMasked(response.getTaskListEntryDtoPageDto().getContent().getFirst().getTask());
         Mockito.verify(projectMemberRetrieveService, never()).retrieveMemberships(Mockito.any(), Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    void should_refuse_filter_when_a_custom_field_filter_is_not_valid_in_project_of_board() {
+        when(sessionInfoService.currentAccountId()).thenReturn(VIEWER);
+        TaskBoardDto board = new TaskBoardDto();
+        board.setTaskBoardId(BOARD_ID);
+        board.setWorkspaceId(WORKSPACE_ID);
+        board.setProjectId(PROJECT_ID);
+        List<TaskCustomFieldFilterVo> customFieldFilters = List.of(new TaskCustomFieldFilterVo());
+        TaskSearchFilterVo taskSearchFilterVo = new TaskSearchFilterVo();
+        taskSearchFilterVo.setCustomFieldFilters(customFieldFilters);
+        when(taskBoardRetrieveService.retrieve(BOARD_ID)).thenReturn(board);
+        when(projectMemberRetrieveService.retrieveMembership(WORKSPACE_ID, PROJECT_ID, VIEWER)).thenReturn(Optional.of(membershipOfViewerWhoSeesOnlyTheirOwnTasks()));
+        when(taskBoardEntryFilterRequestToTaskSearchFilterVoConverter.convert(Mockito.eq(BOARD_ID), Mockito.any(), Mockito.eq(0), Mockito.anyList())).thenReturn(taskSearchFilterVo);
+        doThrow(new BusinessException("task.custom-field.filter.field-not-available")).when(taskCustomFieldFilterValidator).validateFieldsAreAvailableAndFiltersMatchFieldTypes(customFieldFilters, WORKSPACE_ID, PROJECT_ID);
+
+        assertThatThrownBy(() -> taskBoardEntryManager.filterFromTaskBoard(BOARD_ID, new TaskBoardEntryFilterRequest(), 0))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("task.custom-field.filter.field-not-available");
+
+        verifyNoInteractions(taskListingService);
     }
 
     @Test

@@ -15,11 +15,13 @@
   align-items: center;
   justify-content: flex-start;
   width: 100%;
+  min-width: 0;
 }
 
 .input {
   height: 1.75rem;
   width: 100%;
+  min-width: 0;
   background-color: unset !important;
   padding-left: 2.5px;
 }

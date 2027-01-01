@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 3.0.1157 on 2026-12-26 00:54:06.
+// Generated using typescript-generator version 3.0.1157 on 2026-12-29 20:40:21.
 
 export interface BaseDto {
     createdDate: Date;
@@ -103,8 +103,8 @@ export interface PlainAccountProfileDto extends BaseDto {
 export interface InMemoryCacheItem {
     item: any;
     expiresAt: Date;
-    notExpired: boolean;
     expired: boolean;
+    notExpired: boolean;
 }
 
 export interface CalendarDto {
@@ -1255,6 +1255,45 @@ export interface TaskCustomFieldWithValuesDto {
     values: TaskCustomFieldValueDto[];
 }
 
+export interface TaskQuickFilterCriteriaDto {
+    topicIds: string[];
+    ownerIds: string[];
+    ownersIncludeCurrentAccount: boolean;
+    assigneeIds: string[];
+    assigneesIncludeCurrentAccount: boolean;
+    collaboratorIds: string[];
+    collaboratorsIncludeCurrentAccount: boolean;
+    workflowStatusIds: string[];
+    workflowStateGroups: ProjectWorkflowStateGroup[];
+    relativeTimespan?: TaskQuickFilterRelativeTimespan | null;
+    timespanStart?: Date | null;
+    timespanEnd?: Date | null;
+    customFieldFilters: TaskQuickFilterCustomFieldFilterDto[];
+}
+
+export interface TaskQuickFilterCustomFieldFilterDto {
+    taskCustomFieldId: string;
+    optionIds: string[];
+    accountIds: string[];
+    accountsIncludeCurrentAccount: boolean;
+    booleanValue?: boolean | null;
+    numberFrom?: number | null;
+    numberTo?: number | null;
+    dateFrom?: string | null;
+    dateTo?: string | null;
+}
+
+export interface TaskQuickFilterDto extends BaseDto {
+    taskQuickFilterId: string;
+    workspaceId: string;
+    projectId: string;
+    name?: string | null;
+    quickFilterType: TaskQuickFilterType;
+    order: number;
+    isHidden: boolean;
+    criteria: TaskQuickFilterCriteriaDto;
+}
+
 export interface InstanceReportResultDto {
     latestVersion?: string | null;
 }
@@ -1785,11 +1824,11 @@ export interface OauthAuthorizeRequest {
     codeChallenge: string;
     codeChallengeMethod: string;
     resource: string;
-    code_challenge: string;
-    redirect_uri: string;
-    client_id: string;
-    response_type: string;
     code_challenge_method: string;
+    response_type: string;
+    client_id: string;
+    redirect_uri: string;
+    code_challenge: string;
 }
 
 export interface OauthClientRegistrationRequest {
@@ -1826,11 +1865,11 @@ export interface OauthTokenRequest {
     refreshToken: string;
     scope: string;
     resource: string;
-    refresh_token: string;
-    code_verifier: string;
-    grant_type: string;
-    redirect_uri: string;
     client_id: string;
+    redirect_uri: string;
+    grant_type: string;
+    code_verifier: string;
+    refresh_token: string;
 }
 
 export interface AddProjectMemberRequest extends BaseRequest {
@@ -1961,6 +2000,7 @@ export interface TaskBoardEntryFilterRequest extends BaseRequest {
     workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
     timespanStart?: Date | null;
     timespanEnd?: Date | null;
+    customFieldFilters?: TaskCustomFieldFilterRequest[] | null;
 }
 
 export interface TaskBoardEntryInitializeRequest extends BaseRequest {
@@ -2025,6 +2065,7 @@ export interface TaskFilterRequest extends BaseRequest {
     externalCalendarList?: TaskExternalCalendarFilterDto[] | null;
     taskboardIds?: string[] | null;
     taskTags?: string[] | null;
+    customFieldFilters?: TaskCustomFieldFilterRequest[] | null;
 }
 
 export interface TaskIdWithDatesUpdateRequest extends TaskDateUpdateRequest {
@@ -2099,6 +2140,17 @@ export interface UpdateChecklistTitleRequest extends BaseRequest {
     title: string;
 }
 
+export interface TaskCustomFieldFilterRequest extends BaseRequest {
+    taskCustomFieldId: string;
+    optionIds?: string[] | null;
+    accountIds?: string[] | null;
+    booleanValue?: boolean | null;
+    numberFrom?: number | null;
+    numberTo?: number | null;
+    dateFrom?: string | null;
+    dateTo?: string | null;
+}
+
 export interface TaskCustomFieldInitializeRequest extends BaseRequest {
     name: string;
     description?: string | null;
@@ -2148,6 +2200,35 @@ export interface TaskCustomFieldValueRequest extends BaseRequest {
 
 export interface TaskInitializeCustomFieldValueRequest extends TaskCustomFieldValueRequest {
     taskCustomFieldId: string;
+}
+
+export interface TaskQuickFilterCriteriaRequest extends BaseRequest {
+    topicIds?: string[] | null;
+    ownerIds?: string[] | null;
+    ownersIncludeCurrentAccount?: boolean | null;
+    assigneeIds?: string[] | null;
+    assigneesIncludeCurrentAccount?: boolean | null;
+    collaboratorIds?: string[] | null;
+    collaboratorsIncludeCurrentAccount?: boolean | null;
+    workflowStatusIds?: string[] | null;
+    workflowStateGroups?: ProjectWorkflowStateGroup[] | null;
+    relativeTimespan?: TaskQuickFilterRelativeTimespan | null;
+    timespanStart?: Date | null;
+    timespanEnd?: Date | null;
+    customFieldFilters?: TaskQuickFilterCustomFieldFilterRequest[] | null;
+}
+
+export interface TaskQuickFilterCustomFieldFilterRequest extends TaskCustomFieldFilterRequest {
+    accountsIncludeCurrentAccount?: boolean | null;
+}
+
+export interface TaskQuickFilterInitializeRequest extends BaseRequest {
+    name: string;
+    criteria: TaskQuickFilterCriteriaRequest;
+}
+
+export interface TaskQuickFilterNameUpdateRequest extends BaseRequest {
+    name: string;
 }
 
 export interface InstanceReportRequest {
@@ -2711,6 +2792,14 @@ export interface TaskCustomFieldOptionResponse extends BaseResponse {
 
 export interface TaskCustomFieldResponse extends BaseResponse {
     data: TaskCustomFieldDto;
+}
+
+export interface TaskQuickFilterListingResponse extends BaseResponse {
+    data: TaskQuickFilterDto[];
+}
+
+export interface TaskQuickFilterResponse extends BaseResponse {
+    data: TaskQuickFilterDto;
 }
 
 export interface InstanceReportResponse extends BaseResponse {
@@ -3285,7 +3374,7 @@ export type LocaleStringType = "LOGIN_SMS_TEXT" | "LOGIN_MAIL_TITLE" | "LOGIN_MA
 
 export type LocaleType = "TR" | "EN";
 
-export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "PROJECT_TASK_INIT" | "PROJECT_WORKFLOW_STATUS" | "PROJECT_MEMBERSHIP_ORDERS_OF_ACCOUNT" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK";
+export type LockSourceType = "BALANCE" | "TOPIC_TASK_INIT" | "PROJECT_TASK_INIT" | "PROJECT_WORKFLOW_STATUS" | "PROJECT_MEMBERSHIP_ORDERS_OF_ACCOUNT" | "ACCOUNT_PASSWORD_RESET" | "ACCOUNT_CONFIRM_EMAIL_MAIL" | "TASK_BOARD_EDIT" | "REMINDER_JOB_PROCESS" | "CONVERSATION_INIT" | "CONVERSATION" | "MATERIAL_ACCESS_UPDATE" | "TASK_FTS_REFRESH" | "NOTE_FTS_REFRESH" | "MATERIAL_FTS_REFRESH" | "NOTE_MENTION_NOTIFY" | "RICH_TEXT_SYNC" | "NOTE_INIT" | "NOTE_UPDATE" | "MANAGEMENT_ADMIN_ACCOUNT_SYNC" | "TASK_CUSTOM_FIELD_DEFINITIONS_OF_WORKSPACE" | "TASK_CUSTOM_FIELD_OPTIONS_OF_FIELD" | "TASK_CUSTOM_FIELD_VALUES_OF_TASK" | "TASK_QUICK_FILTERS_OF_PROJECT";
 
 export type InstanceFlagType = "REGISTER_WITH_MAIL" | "FORGOT_PASSWORD" | "SIGN_IN_WITH_APPLE" | "SIGN_IN_WITH_GOOGLE" | "SIGN_IN_WITH_EMAIL_CODE" | "WORKSPACE_INIT" | "ATTACH_GOOGLE_CALENDAR" | "MCP_SERVER";
 
@@ -3379,6 +3468,12 @@ export type TaskBoardStateType = "OPEN" | "CLOSED";
 
 export type TaskCustomFieldType = "TEXT" | "NUMBER" | "SELECT" | "MEMBER" | "DATE" | "CHECKBOX";
 
+export type TaskQuickFilterRelativeTimespan = "THIS_WEEK" | "THIS_MONTH";
+
+export type TaskQuickFilterType = "USER_DEFINED" | "THIS_WEEK" | "THIS_MONTH" | "ACTIVE" | "OPEN" | "BACKLOG" | "CLOSED";
+
+export type TaskQuickFilterValueType = "TOPIC" | "OWNER" | "ASSIGNEE" | "COLLABORATOR" | "WORKFLOW_STATUS" | "WORKFLOW_STATE_GROUP" | "TIMESPAN" | "CUSTOM_FIELD";
+
 export type TaskRelationType = "SUBTASK";
 
 export type TaskReminderType = "ASSIGNED_DATE" | "DUE_DATE" | "SPECIFIC_DATE";
@@ -3397,9 +3492,9 @@ export type UsernameRelatedObjectType = "ACCOUNT" | "WORKSPACE";
 
 export type WorkspaceAccountRoleType = "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
 
-export type WorkspaceActivityDomain = "MEMBER" | "TASK" | "TASK_BOARD" | "NOTE" | "NOTEBOOK" | "MATERIAL" | "TOPIC" | "PROJECT_WORKFLOW_STATUS" | "TASK_CUSTOM_FIELD" | "PROJECT";
+export type WorkspaceActivityDomain = "MEMBER" | "TASK" | "TASK_BOARD" | "NOTE" | "NOTEBOOK" | "MATERIAL" | "TOPIC" | "PROJECT_WORKFLOW_STATUS" | "TASK_CUSTOM_FIELD" | "TASK_QUICK_FILTER" | "PROJECT";
 
-export type WorkspaceActivityType = "MEMBER_JOIN" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "MEMBER_REQUESTED_ACCESS" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "TASK_CHANGE_COLLABORATOR_LIST" | "TASK_NEW_COMMENT" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED" | "TASK_PROJECT_ASSIGNMENT_UPDATE" | "TASK_MILESTONE_ASSIGNMENT_UPDATE" | "TASK_BOARD_ENTRY_INIT" | "TASK_BOARD_ENTRY_REMOVED" | "TASK_BOARD_ENTRY_ORDER_CHANGE" | "TASK_UPDATE_CUSTOM_FIELD" | "NOTE_INITIALIZED" | "NOTE_TITLE_CHANGED" | "NOTE_NOTEBOOK_CHANGED" | "NOTE_PARENT_NOTE_CHANGED" | "NOTE_DELETED" | "NOTE_TAG_INITIALIZED" | "NOTE_TAG_NAME_CHANGED" | "NOTE_TAG_COLOR_CHANGED" | "NOTE_TAG_DELETED" | "NOTE_TAG_ASSIGNED" | "NOTE_TAG_UNASSIGNED" | "NOTEBOOK_INITIALIZED" | "NOTEBOOK_TITLE_CHANGED" | "NOTEBOOK_DESCRIPTION_CHANGED" | "NOTEBOOK_VISIBILITY_CHANGED" | "NOTEBOOK_DELETED" | "NOTEBOOK_MEMBER_ADDED" | "NOTEBOOK_MEMBER_REMOVED" | "MATERIAL_FOLDER_INITIALIZED" | "MATERIAL_FILE_UPLOAD_COMPLETED" | "MATERIAL_NAME_CHANGED" | "MATERIAL_PARENT_MATERIAL_CHANGED" | "MATERIAL_ACCESS_TYPE_CHANGED" | "MATERIAL_DELETED" | "MATERIAL_ACCESS_GIVEN" | "MATERIAL_ACCESS_REVOKED" | "TASK_COMMENT_DELETED" | "ATTACHMENT_VISIBILITY_CHANGED" | "TASK_REMINDER_INITIALIZED" | "TASK_REMINDER_REMOVED" | "TASK_BOARD_INITIALIZED" | "TASK_BOARD_TITLE_CHANGED" | "TASK_BOARD_DUE_DATE_CHANGED" | "TASK_BOARD_STATE_CHANGED" | "TASK_BOARD_COLOR_CHANGED" | "TOPIC_INITIALIZED" | "TOPIC_NAME_CHANGED" | "TOPIC_TAG_CHANGED" | "TOPIC_COLOR_CHANGED" | "TOPIC_DELETED" | "PROJECT_WORKFLOW_STATUS_INITIALIZED" | "PROJECT_WORKFLOW_STATUS_NAME_CHANGED" | "PROJECT_WORKFLOW_STATUS_ICON_CHANGED" | "PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED" | "PROJECT_WORKFLOW_STATUS_ORDER_CHANGED" | "PROJECT_WORKFLOW_STATUS_REMOVED" | "TASK_CUSTOM_FIELD_INITIALIZED" | "TASK_CUSTOM_FIELD_NAME_CHANGED" | "TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED" | "TASK_CUSTOM_FIELD_MEMBERS_CAN_ADD_OPTIONS_CHANGED" | "TASK_CUSTOM_FIELD_MAX_DECIMAL_PLACES_CHANGED" | "TASK_CUSTOM_FIELD_REQUIRED_CHANGED" | "TASK_CUSTOM_FIELD_SHOW_ON_CARD_CHANGED" | "TASK_CUSTOM_FIELD_ICON_CHANGED" | "TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_REMOVED" | "TASK_CUSTOM_FIELD_OPTION_INITIALIZED" | "TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_REMOVED" | "PROJECT_INITIALIZED" | "PROJECT_TASK_VISIBILITY_TYPE_CHANGED" | "PROJECT_STATE_CHANGED" | "PROJECT_ICON_CHANGED" | "PROJECT_ICON_COLOR_CHANGED" | "PROJECT_PROFILE_PICTURE_CHANGED" | "PROJECT_COVER_IMAGE_CHANGED" | "PROJECT_MEMBER_ADDED" | "PROJECT_MEMBER_JOINED" | "PROJECT_MEMBER_LEFT" | "PROJECT_MEMBER_REMOVED" | "WORKSPACE_MEMBER_JOINED" | "WORKSPACE_MEMBER_LEFT" | "WORKSPACE_MEMBER_REMOVED" | "WORKSPACE_OWNERSHIP_TRANSFERRED";
+export type WorkspaceActivityType = "MEMBER_JOIN" | "MEMBER_LEFT" | "MEMBER_REMOVED" | "MEMBER_REQUESTED_ACCESS" | "TASK_INITIALIZED" | "TASK_CLOSED" | "EDIT_TASK_TITLE" | "EDIT_TASK_DESC" | "TASK_UPDATE_TOPIC" | "TASK_UPDATE_WORKFLOW_STATUS" | "TASK_CHANGE_ASSIGNEE" | "TASK_CHANGE_ASSIGNED_DATE" | "TASK_CHANGE_DUE_DATE" | "TASK_CHANGE_COLLABORATOR_LIST" | "TASK_NEW_COMMENT" | "RELATION_INITIALIZED" | "RELATION_REMOVED" | "CHECKLIST_INITIALIZED" | "CHECKLIST_REMOVED" | "CHECKLIST_TITLE_CHANGED" | "CHECKLIST_ITEM_CHECKED_STATUS_CHANGED" | "CHECKLIST_ITEM_LABEL_CHANGED" | "CHECKLIST_ITEM_REMOVED" | "CHECKLIST_ITEM_INITIALIZED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED" | "TASK_PROJECT_ASSIGNMENT_UPDATE" | "TASK_MILESTONE_ASSIGNMENT_UPDATE" | "TASK_BOARD_ENTRY_INIT" | "TASK_BOARD_ENTRY_REMOVED" | "TASK_BOARD_ENTRY_ORDER_CHANGE" | "TASK_UPDATE_CUSTOM_FIELD" | "NOTE_INITIALIZED" | "NOTE_TITLE_CHANGED" | "NOTE_NOTEBOOK_CHANGED" | "NOTE_PARENT_NOTE_CHANGED" | "NOTE_DELETED" | "NOTE_TAG_INITIALIZED" | "NOTE_TAG_NAME_CHANGED" | "NOTE_TAG_COLOR_CHANGED" | "NOTE_TAG_DELETED" | "NOTE_TAG_ASSIGNED" | "NOTE_TAG_UNASSIGNED" | "NOTEBOOK_INITIALIZED" | "NOTEBOOK_TITLE_CHANGED" | "NOTEBOOK_DESCRIPTION_CHANGED" | "NOTEBOOK_VISIBILITY_CHANGED" | "NOTEBOOK_DELETED" | "NOTEBOOK_MEMBER_ADDED" | "NOTEBOOK_MEMBER_REMOVED" | "MATERIAL_FOLDER_INITIALIZED" | "MATERIAL_FILE_UPLOAD_COMPLETED" | "MATERIAL_NAME_CHANGED" | "MATERIAL_PARENT_MATERIAL_CHANGED" | "MATERIAL_ACCESS_TYPE_CHANGED" | "MATERIAL_DELETED" | "MATERIAL_ACCESS_GIVEN" | "MATERIAL_ACCESS_REVOKED" | "TASK_COMMENT_DELETED" | "ATTACHMENT_VISIBILITY_CHANGED" | "TASK_REMINDER_INITIALIZED" | "TASK_REMINDER_REMOVED" | "TASK_BOARD_INITIALIZED" | "TASK_BOARD_TITLE_CHANGED" | "TASK_BOARD_DUE_DATE_CHANGED" | "TASK_BOARD_STATE_CHANGED" | "TASK_BOARD_COLOR_CHANGED" | "TOPIC_INITIALIZED" | "TOPIC_NAME_CHANGED" | "TOPIC_TAG_CHANGED" | "TOPIC_COLOR_CHANGED" | "TOPIC_DELETED" | "PROJECT_WORKFLOW_STATUS_INITIALIZED" | "PROJECT_WORKFLOW_STATUS_NAME_CHANGED" | "PROJECT_WORKFLOW_STATUS_ICON_CHANGED" | "PROJECT_WORKFLOW_STATUS_ICON_COLOR_CHANGED" | "PROJECT_WORKFLOW_STATUS_ORDER_CHANGED" | "PROJECT_WORKFLOW_STATUS_REMOVED" | "TASK_CUSTOM_FIELD_INITIALIZED" | "TASK_CUSTOM_FIELD_NAME_CHANGED" | "TASK_CUSTOM_FIELD_DESCRIPTION_CHANGED" | "TASK_CUSTOM_FIELD_MEMBERS_CAN_ADD_OPTIONS_CHANGED" | "TASK_CUSTOM_FIELD_MAX_DECIMAL_PLACES_CHANGED" | "TASK_CUSTOM_FIELD_REQUIRED_CHANGED" | "TASK_CUSTOM_FIELD_SHOW_ON_CARD_CHANGED" | "TASK_CUSTOM_FIELD_ICON_CHANGED" | "TASK_CUSTOM_FIELD_ICON_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_REMOVED" | "TASK_CUSTOM_FIELD_OPTION_INITIALIZED" | "TASK_CUSTOM_FIELD_OPTION_LABEL_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_COLOR_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_ORDER_CHANGED" | "TASK_CUSTOM_FIELD_OPTION_REMOVED" | "TASK_QUICK_FILTER_INITIALIZED" | "TASK_QUICK_FILTER_NAME_CHANGED" | "TASK_QUICK_FILTER_CRITERIA_CHANGED" | "TASK_QUICK_FILTER_IS_HIDDEN_CHANGED" | "TASK_QUICK_FILTER_ORDER_CHANGED" | "TASK_QUICK_FILTER_REMOVED" | "PROJECT_INITIALIZED" | "PROJECT_TASK_VISIBILITY_TYPE_CHANGED" | "PROJECT_STATE_CHANGED" | "PROJECT_ICON_CHANGED" | "PROJECT_ICON_COLOR_CHANGED" | "PROJECT_PROFILE_PICTURE_CHANGED" | "PROJECT_COVER_IMAGE_CHANGED" | "PROJECT_MEMBER_ADDED" | "PROJECT_MEMBER_JOINED" | "PROJECT_MEMBER_LEFT" | "PROJECT_MEMBER_REMOVED" | "WORKSPACE_MEMBER_JOINED" | "WORKSPACE_MEMBER_LEFT" | "WORKSPACE_MEMBER_REMOVED" | "WORKSPACE_OWNERSHIP_TRANSFERRED";
 
 export type WorkspaceContentVisibilityType = "VISIBLE" | "HIDDEN";
 

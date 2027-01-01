@@ -12,15 +12,17 @@ import co.jinear.core.model.enumtype.oauth.OauthScope;
 import co.jinear.core.model.mcp.McpToolContext;
 import co.jinear.core.model.mcp.McpToolDefinition;
 import co.jinear.core.model.mcp.McpToolResult;
+import co.jinear.core.model.mcp.input.McpCustomFieldFilterInput;
+import co.jinear.core.model.mcp.input.McpListTasksInput;
 import co.jinear.core.model.mcp.schema.McpSchemaGenerator;
 import co.jinear.core.model.mcp.view.McpPageView;
 import co.jinear.core.model.mcp.view.McpTaskView;
 import co.jinear.core.model.request.task.TaskFilterRequest;
+import co.jinear.core.model.request.task.customfield.TaskCustomFieldFilterRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import co.jinear.core.model.mcp.input.McpListTasksInput;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -38,7 +40,7 @@ public class ListTasksTool implements McpTool {
                 .named("list_tasks")
                 .title("List tasks with filters")
                 .description("Lists tasks in a workspace, optionally narrowed by project, board, topic, creator, assignee, "
-                             + "collaborator, workflow status, state group or a date range. "
+                             + "collaborator, workflow status, state group, custom field or a date range. "
                              + "This is the tool for questions like what is in progress, what is assigned to someone, "
                              + "what is due this week, or what is on a board.")
                 .input(McpSchemaGenerator.forInput(McpListTasksInput.class, mcpProperties.getMaxPageSize()))
@@ -66,10 +68,32 @@ public class ListTasksTool implements McpTool {
         request.setWorkflowStateGroups(nullIfEmpty(input.getStateGroups()));
         request.setTimespanStart(input.getFrom());
         request.setTimespanEnd(input.getTo());
+        request.setCustomFieldFilters(toCustomFieldFilterRequests(input.getCustomFieldFilters()));
         Optional.ofNullable(input.getSort()).ifPresent(request::setSort);
         context.setWorkspaceId(input.getWorkspaceId());
         PageDto<TaskDto> page = taskListingManager.filterTasks(request).getTaskDtoPage();
         return McpToolResult.of(McpPageView.of(page, mcpViewConverter::task));
+    }
+
+    private List<TaskCustomFieldFilterRequest> toCustomFieldFilterRequests(List<McpCustomFieldFilterInput> customFieldFilters) {
+        return Optional.ofNullable(customFieldFilters)
+                .orElseGet(List::of)
+                .stream()
+                .map(this::toCustomFieldFilterRequest)
+                .toList();
+    }
+
+    private TaskCustomFieldFilterRequest toCustomFieldFilterRequest(McpCustomFieldFilterInput customFieldFilter) {
+        TaskCustomFieldFilterRequest request = new TaskCustomFieldFilterRequest();
+        request.setTaskCustomFieldId(customFieldFilter.getFieldId());
+        request.setOptionIds(nullIfEmpty(customFieldFilter.getOptionIds()));
+        request.setAccountIds(nullIfEmpty(customFieldFilter.getAccountIds()));
+        request.setBooleanValue(customFieldFilter.getChecked());
+        request.setNumberFrom(customFieldFilter.getNumberFrom());
+        request.setNumberTo(customFieldFilter.getNumberTo());
+        request.setDateFrom(customFieldFilter.getDateFrom());
+        request.setDateTo(customFieldFilter.getDateTo());
+        return request;
     }
 
     private <T> List<T> nullIfEmpty(List<T> values) {

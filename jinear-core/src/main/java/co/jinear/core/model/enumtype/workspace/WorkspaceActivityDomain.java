@@ -10,5 +10,6 @@ public enum WorkspaceActivityDomain {
     TOPIC,
     PROJECT_WORKFLOW_STATUS,
     TASK_CUSTOM_FIELD,
+    TASK_QUICK_FILTER,
     PROJECT
 }

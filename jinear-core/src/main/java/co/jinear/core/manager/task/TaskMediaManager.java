@@ -120,12 +120,12 @@ public class TaskMediaManager {
         return new BaseResponse();
     }
 
-    public void downloadTaskMedia(HttpServletResponse response, String taskId, String mediaId) throws IOException {
+    public void downloadTaskMedia(HttpServletResponse response, String taskId, String mediaId, boolean savesFile) throws IOException {
         String currentAccountId = sessionInfoService.currentAccountId();
         TaskDto taskDto = taskRetrieveService.retrievePlain(taskId);
         taskAccessValidator.validateTaskAccess(currentAccountId, taskDto);
         AccessibleMediaDto accessibleMediaDto = taskMediaRetrieveService.retrieveAccessible(taskId, mediaId, MediaFileUploadStatusType.COMPLETED);
-        String redirectUrl = MediaVisibilityType.PRIVATE.equals(accessibleMediaDto.getVisibility()) ? taskMediaRetrieveService.retrievePublicDownloadLink(accessibleMediaDto) : accessibleMediaDto.getUrl();
+        String redirectUrl = savesFile ? taskMediaRetrieveService.retrieveDownloadLinkThatSavesFile(accessibleMediaDto) : retrieveLinkThatOpensFile(accessibleMediaDto);
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"%s\"".formatted(accessibleMediaDto.getOriginalName()));
         response.sendRedirect(redirectUrl);
     }
@@ -174,6 +174,10 @@ public class TaskMediaManager {
         }
         taskFtsRefreshService.markDirty();
         return taskMediaRetrieveService.retrieve(taskId, mediaId);
+    }
+
+    private String retrieveLinkThatOpensFile(AccessibleMediaDto accessibleMediaDto) {
+        return MediaVisibilityType.PRIVATE.equals(accessibleMediaDto.getVisibility()) ? taskMediaRetrieveService.retrievePublicDownloadLink(accessibleMediaDto) : accessibleMediaDto.getUrl();
     }
 
     private void validateMediaRelatedWithTask(String taskId, String mediaId) {

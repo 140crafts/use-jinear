@@ -1,6 +1,8 @@
+import {isKnownAmbientEffect, isKnownTaskCompletedEffect} from "@/theme/easterEggs";
 import {isKnownCursor, SYSTEM_CURSOR_ID} from "@/theme/themeCursors";
 import {DEFAULT_FONT_ID} from "@/theme/themeFonts";
 import {DEFAULT_THEME_IDS, findTheme} from "@/theme/themeRegistry";
+import {DEFAULT_TEXT_SIZE_ID, findTextSize} from "@/theme/themeTextSizes";
 import type {ThemePreferences} from "@/theme/themeTypes";
 
 const PREFERENCES_KEY = "THEME_PREFERENCES";
@@ -13,8 +15,11 @@ const defaultThemeId = (): string =>
 const defaultPreferences = (): ThemePreferences => ({
     themeId: defaultThemeId(),
     fontId: DEFAULT_FONT_ID,
+    textSizeId: DEFAULT_TEXT_SIZE_ID,
     caretShape: "auto",
     cursorId: SYSTEM_CURSOR_ID,
+    taskCompletedEffect: "none",
+    ambientEffect: "none",
 });
 
 // Before themes, the app stored only "light" or "dark".
@@ -38,8 +43,11 @@ export const loadThemePreferences = (): ThemePreferences => {
             // a saved theme can disappear from the registry
             themeId: findTheme(parsed.themeId) ? parsed.themeId! : defaults.themeId,
             fontId: parsed.fontId ?? defaults.fontId,
+            textSizeId: findTextSize(parsed.textSizeId).id,
             caretShape: parsed.caretShape ?? defaults.caretShape,
             cursorId: isKnownCursor(parsed.cursorId) ? parsed.cursorId! : defaults.cursorId,
+            taskCompletedEffect: isKnownTaskCompletedEffect(parsed.taskCompletedEffect) ? parsed.taskCompletedEffect! : defaults.taskCompletedEffect,
+            ambientEffect: isKnownAmbientEffect(parsed.ambientEffect) ? parsed.ambientEffect! : defaults.ambientEffect,
         };
     } catch {
         return defaultPreferences();

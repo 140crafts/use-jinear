@@ -4,10 +4,15 @@
   gap: 0.5rem;
 }
 
-
 .mediaListContainer {
   display: flex;
   flex-direction: column;
+}
+
+.mediaGridContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 0.25rem;
 }
 
 .attachmentInput {

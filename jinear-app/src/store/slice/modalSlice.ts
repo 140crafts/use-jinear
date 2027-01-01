@@ -43,11 +43,11 @@ import type {
     GlobalSearchModalState,
     SearchTaskModalState,
     TaskBoardPickerModalState,
+    TaskMediaViewerModalState,
     TaskOverviewModalState,
     TaskContextMenuState,
     TaskActionMenuState,
     ProjectMemberPickerModalState,
-    ProjectPickerModalState,
     ProjectPickerModalV2State,
     ProjectWorkflowStatusPickerModalState,
     TopicPickerModalState,
@@ -132,9 +132,6 @@ const initialState = {
         visible: false
     },
     taskActionMenu: {
-        visible: false
-    },
-    projectPickerModal: {
         visible: false
     },
     workspacePickerModal: {
@@ -239,6 +236,9 @@ const initialState = {
     noteHistoryModal: {
         visible: false
     },
+    taskMediaViewerModal: {
+        visible: false
+    },
     taskCustomFieldEditorModal: {
         visible: false
     },
@@ -307,7 +307,6 @@ const initialState = {
     taskOverviewModal: null | TaskOverviewModalState;
     taskContextMenu: null | TaskContextMenuState;
     taskActionMenu: null | TaskActionMenuState;
-    projectPickerModal: null | ProjectPickerModalState;
     workspacePickerModal: null | WorkspacePickerModalState;
     newTaskBoardModal: null | NewTaskBoardModalState;
     basicTextInputModal: null | BasicTextInputModalState;
@@ -342,6 +341,7 @@ const initialState = {
     notebookPickerModal: null | NotebookPickerModalState,
     noteTagPickerModal: null | NoteTagPickerModalState,
     noteHistoryModal: null | NoteHistoryModalState,
+    taskMediaViewerModal: null | TaskMediaViewerModalState,
     taskCustomFieldEditorModal: null | TaskCustomFieldEditorModalState,
     taskCustomFieldOptionPickerModal: null | TaskCustomFieldOptionPickerModalState,
     iconAndColorPickerModal: null | IconAndColorPickerModalState,
@@ -499,13 +499,6 @@ const slice = createSlice({
         },
         closeTaskActionMenu: (state, action: PayloadAction<void>) => {
             state.taskActionMenu = initialState.taskActionMenu;
-        },
-
-        popProjectPickerModal: (state, action: PayloadAction<ProjectPickerModalState>) => {
-            state.projectPickerModal = {...action.payload, visible: true};
-        },
-        closeProjectPickerModal: (state, action: PayloadAction<void>) => {
-            state.projectPickerModal = initialState.projectPickerModal;
         },
 
         popWorkspacePickerModal: (state, action: PayloadAction<WorkspacePickerModalState>) => {
@@ -743,6 +736,12 @@ const slice = createSlice({
         closeNoteHistoryModal: (state, action: PayloadAction<void>) => {
             state.noteHistoryModal = initialState.noteHistoryModal;
         },
+        popTaskMediaViewerModal: (state, action: PayloadAction<TaskMediaViewerModalState>) => {
+            state.taskMediaViewerModal = {...action.payload, visible: true};
+        },
+        closeTaskMediaViewerModal: (state, action: PayloadAction<void>) => {
+            state.taskMediaViewerModal = initialState.taskMediaViewerModal;
+        },
         popTaskCustomFieldEditorModal: (state, action: PayloadAction<TaskCustomFieldEditorModalState>) => {
             state.taskCustomFieldEditorModal = {...action.payload, visible: true};
         },
@@ -938,8 +937,6 @@ export const {
     closeTaskContextMenu,
     popTaskActionMenu,
     closeTaskActionMenu,
-    popProjectPickerModal,
-    closeProjectPickerModal,
     popWorkspacePickerModal,
     closeWorkspacePickerModal,
     popNewTaskBoardModal,
@@ -1008,6 +1005,8 @@ export const {
     closeNoteTagPickerModal,
     popNoteHistoryModal,
     closeNoteHistoryModal,
+    popTaskMediaViewerModal,
+    closeTaskMediaViewerModal,
     popTaskCustomFieldEditorModal,
     closeTaskCustomFieldEditorModal,
     popTaskCustomFieldOptionPickerModal,
@@ -1166,10 +1165,6 @@ export const selectTaskContextMenu = (state: RootState) => state.modal.taskConte
 
 export const selectTaskActionMenu = (state: RootState) => state.modal.taskActionMenu;
 
-export const selectProjectPickerModalVisible = (state: RootState) => state.modal.projectPickerModal?.visible;
-export const selectProjectPickerModalWorkspaceId = (state: RootState) => state.modal.projectPickerModal?.workspaceId;
-export const selectProjectPickerModalFilterActiveProjects = (state: RootState) => state.modal.projectPickerModal?.filterActiveProjects;
-export const selectProjectPickerModalOnPick = (state: RootState) => state.modal.projectPickerModal?.onPick;
 
 export const selectWorkspacePickerModalVisible = (state: RootState) => state.modal.workspacePickerModal?.visible;
 export const selectWorkspacePickerModalCurrentWorkspaceId = (state: RootState) =>
@@ -1343,6 +1338,10 @@ export const selectNoteHistoryModalWorkspace = (state: RootState) => state.modal
 export const selectNoteHistoryModalRichTextId = (state: RootState) => state.modal.noteHistoryModal?.richTextId;
 export const selectNoteHistoryModalNoteTitle = (state: RootState) => state.modal.noteHistoryModal?.noteTitle;
 export const selectNoteHistoryModalOnRestore = (state: RootState) => state.modal.noteHistoryModal?.onRestore;
+
+export const selectTaskMediaViewerModalVisible = (state: RootState) => state.modal.taskMediaViewerModal?.visible;
+export const selectTaskMediaViewerModalTaskId = (state: RootState) => state.modal.taskMediaViewerModal?.taskId;
+export const selectTaskMediaViewerModalMediaId = (state: RootState) => state.modal.taskMediaViewerModal?.mediaId;
 
 export const selectTaskCustomFieldEditorModalVisible = (state: RootState) => state.modal.taskCustomFieldEditorModal?.visible;
 export const selectTaskCustomFieldEditorModalWorkspace = (state: RootState) => state.modal.taskCustomFieldEditorModal?.workspace;

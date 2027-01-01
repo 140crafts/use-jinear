@@ -80,6 +80,14 @@ class WorkspaceActivityTypeTest extends BaseTest {
             WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_ORDER_CHANGED,
             WorkspaceActivityType.PROJECT_WORKFLOW_STATUS_REMOVED
     );
+    private static final List<WorkspaceActivityType> TASK_QUICK_FILTER_TYPES = List.of(
+            WorkspaceActivityType.TASK_QUICK_FILTER_INITIALIZED,
+            WorkspaceActivityType.TASK_QUICK_FILTER_NAME_CHANGED,
+            WorkspaceActivityType.TASK_QUICK_FILTER_CRITERIA_CHANGED,
+            WorkspaceActivityType.TASK_QUICK_FILTER_IS_HIDDEN_CHANGED,
+            WorkspaceActivityType.TASK_QUICK_FILTER_ORDER_CHANGED,
+            WorkspaceActivityType.TASK_QUICK_FILTER_REMOVED
+    );
     private static final List<WorkspaceActivityType> TASK_CUSTOM_FIELD_TYPES = List.of(
             WorkspaceActivityType.TASK_CUSTOM_FIELD_INITIALIZED,
             WorkspaceActivityType.TASK_CUSTOM_FIELD_NAME_CHANGED,
@@ -166,6 +174,13 @@ class WorkspaceActivityTypeTest extends BaseTest {
     }
 
     @Test
+    void should_put_task_quick_filter_types_in_task_quick_filter_domain() {
+        assertThat(TASK_QUICK_FILTER_TYPES)
+                .extracting(WorkspaceActivityType::getDomain)
+                .containsOnly(WorkspaceActivityDomain.TASK_QUICK_FILTER);
+    }
+
+    @Test
     void should_put_material_types_in_material_domain() {
         assertThat(MATERIAL_TYPES)
                 .extracting(WorkspaceActivityType::getDomain)
@@ -184,6 +199,7 @@ class WorkspaceActivityTypeTest extends BaseTest {
                 .filter(type -> !TOPIC_TYPES.contains(type))
                 .filter(type -> !PROJECT_WORKFLOW_STATUS_TYPES.contains(type))
                 .filter(type -> !TASK_CUSTOM_FIELD_TYPES.contains(type))
+                .filter(type -> !TASK_QUICK_FILTER_TYPES.contains(type))
                 .toList();
 
         assertThat(typesOutsideOtherDomains)

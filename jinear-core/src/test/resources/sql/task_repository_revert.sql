@@ -1,5 +1,7 @@
 SET REFERENTIAL_INTEGRITY FALSE;
 
+DELETE FROM task_custom_field_option WHERE task_custom_field_option_id LIKE 'jpa-task-option-%';
+DELETE FROM task_custom_field WHERE task_custom_field_id LIKE 'jpa-task-field-%';
 DELETE FROM task_relation WHERE task_relation_id LIKE 'jpa-task-batch-%';
 DELETE FROM task WHERE task_id LIKE 'jpa-task-batch-%';
 

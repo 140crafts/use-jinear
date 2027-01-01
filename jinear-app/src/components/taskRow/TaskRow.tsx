@@ -36,7 +36,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const {taskPath, openTaskPageOnMobileOrOverviewModal, openOverviewModalOnPlainDesktopClick} = useOpenTaskFromList(task);
 
     const workflowStateGroup = task.workflowStatus.workflowStateGroup;
-    const isArchived = ["COMPLETED", "CANCELLED"].indexOf(workflowStateGroup) != -1;
+    const isClosed = ["COMPLETED", "CANCELLED"].indexOf(workflowStateGroup) != -1;
     const openContextMenuAtCursor = useTaskContextMenu(readOnly ? null : task);
     const openContextMenuBelowButton = useTaskContextMenuBelowClickedElement(task);
     const taskSelection = useTaskSelection();
@@ -79,12 +79,12 @@ const TaskRow: React.FC<TaskRowProps> = ({
                     <WorkflowStatus task={task} buttonVariant={ButtonVariants.default} readOnly={readOnly}/>
                     <Button
                         href={taskPath}
-                        className={cn(styles.button, isArchived ? styles.archivedButton : null)}
+                        className={cn(styles.button, isClosed ? styles.closedButton : null)}
                         onClick={openOverviewModalOnPlainDesktopClick}
                         draggable={false}
                     >
                         {/* <div className={styles.leftInfoContainer}><ProjectTagCell task={task} /></div> */}
-                        <div className={cn(styles.title, isArchived ? styles.archivedTitle : null)}>{task.title}</div>
+                        <div className={cn(styles.title, isClosed ? styles.closedTitle : null)}>{task.title}</div>
                     </Button>
                 </div>
                 <div className={styles.taskInfoContainer}>

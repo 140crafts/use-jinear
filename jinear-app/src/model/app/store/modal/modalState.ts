@@ -156,12 +156,6 @@ export interface NewTaskModalState extends ModalState {
     initialBoard?: TaskBoardDto;
 }
 
-export interface ProjectPickerModalState extends ModalState {
-    workspaceId?: string;
-    filterActiveProjects?: boolean;
-    onPick?: (project: ProjectDto) => void;
-}
-
 export interface WorkspacePickerModalState extends ModalState {
     currentWorkspaceId?: string;
     onPick?: (workspace: WorkspaceDto) => void;
@@ -324,6 +318,11 @@ export interface NoteHistoryModalState extends ModalState {
     richTextId?: string,
     noteTitle?: string,
     onRestore?: (version: RichTextVersionDetailDto) => void
+}
+
+export interface TaskMediaViewerModalState extends ModalState {
+    taskId?: string,
+    mediaId?: string
 }
 
 export interface TaskCustomFieldEditorModalState extends ModalState {

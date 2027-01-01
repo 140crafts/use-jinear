@@ -25,7 +25,6 @@ import WorkspaceMemberPickerModal from "@/components/modal/workspaceMemberPicker
 import NewCalendarIntegrationModal
     from "@/components/modal/newCalendarIntegrationModal/NewCalendarIntegrationModal.tsx";
 import NewTaskBoardModal from "@/components/modal/newTaskBoardModal/NewTaskBoardModal.tsx";
-import ProjectPickerModal from "@/components/modal/projectPickerModal/ProjectPickerModal.tsx";
 import ProjectPickerModalV2 from "@/components/modal/projectPickerModalV2/ProjectPickerModalV2.tsx";
 import WorkspacePickerModal from "@/components/modal/workspacePickerModal/WorkspacePickerModal.tsx";
 import ProjectMemberPickerModal from "@/components/modal/projectMemberPickerModal/ProjectMemberPickerModal.tsx";
@@ -44,6 +43,7 @@ import NotebookInitializeModal from "@/components/modal/notebookInitializeModal/
 import NotebookPickerModal from "@/components/modal/notebookPickerModal/NotebookPickerModal.tsx";
 import NoteTagPickerModal from "@/components/modal/noteTagPickerModal/NoteTagPickerModal.tsx";
 import NoteHistoryModal from "@/components/modal/noteHistoryModal/NoteHistoryModal.tsx";
+import TaskMediaViewerModal from "@/components/modal/taskMediaViewerModal/TaskMediaViewerModal";
 import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditorModal/TaskCustomFieldEditorModal";
 import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
 import IconAndColorPickerModal from "@/components/modal/iconAndColorPickerModal/IconAndColorPickerModal";
@@ -78,7 +78,6 @@ const workspaceModals: any = (
         <NewCalendarIntegrationModal/>
         <NewTaskBoardModal/>
 
-        <ProjectPickerModal/>
         <ProjectPickerModalV2/>
         <WorkspacePickerModal/>
         <ProjectMemberPickerModal/>
@@ -92,6 +91,7 @@ const workspaceModals: any = (
         <NotebookPickerModal/>
         <NoteTagPickerModal/>
         <NoteHistoryModal/>
+        <TaskMediaViewerModal/>
         <TaskCustomFieldEditorModal/>
         <TaskCustomFieldOptionPickerModal/>
         <IconAndColorPickerModal/>

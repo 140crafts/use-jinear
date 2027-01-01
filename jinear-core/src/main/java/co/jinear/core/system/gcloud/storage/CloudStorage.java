@@ -19,6 +19,7 @@ public class CloudStorage {
 
     private static final String CACHE_CONTROL = "max-age=2629743";
     private static final String DEFAULT_CONTENT_TYPE = "image/jpeg";
+    private static final String RESPONSE_CONTENT_DISPOSITION_QUERY_PARAM = "response-content-disposition";
 
     @Getter
     @Setter
@@ -83,6 +84,19 @@ public class CloudStorage {
                 signedUrlDuration,
                 TimeUnit.MINUTES,
                 Storage.SignUrlOption.httpMethod(HttpMethod.GET),
+                Storage.SignUrlOption.withV4Signature()
+        );
+    }
+
+    public URL generateV4GetSignedUrlWithContentDisposition(String bucketName, String objectName, Long signedUrlDuration, String contentDisposition) {
+        Storage storage = getStorage();
+        BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
+        return storage.signUrl(
+                blobInfo,
+                signedUrlDuration,
+                TimeUnit.MINUTES,
+                Storage.SignUrlOption.httpMethod(HttpMethod.GET),
+                Storage.SignUrlOption.withQueryParams(Collections.singletonMap(RESPONSE_CONTENT_DISPOSITION_QUERY_PARAM, contentDisposition)),
                 Storage.SignUrlOption.withV4Signature()
         );
     }

@@ -3649,7 +3649,7 @@
   }, {
     "name" : "list_tasks",
     "title" : "List tasks with filters",
-    "description" : "Lists tasks in a workspace, optionally narrowed by project, board, topic, creator, assignee, collaborator, workflow status, state group or a date range. This is the tool for questions like what is in progress, what is assigned to someone, what is due this week, or what is on a board.",
+    "description" : "Lists tasks in a workspace, optionally narrowed by project, board, topic, creator, assignee, collaborator, workflow status, state group, custom field or a date range. This is the tool for questions like what is in progress, what is assigned to someone, what is due this week, or what is on a board.",
     "inputSchema" : {
       "type" : "object",
       "properties" : {
@@ -3730,6 +3730,57 @@
           "type" : "string",
           "format" : "date-time",
           "description" : "Only tasks whose dates fall on or before this instant."
+        },
+        "customFieldFilters" : {
+          "type" : "array",
+          "description" : "Restrict by custom fields. A task must match every entry. A field that belongs to one project needs exactly that project in projectIds; a workspace field works for all projects.",
+          "items" : {
+            "type" : "object",
+            "properties" : {
+              "fieldId" : {
+                "type" : "string",
+                "description" : "Custom field id, from the customFields of the project in get_context. A TEXT field cannot be a filter."
+              },
+              "optionIds" : {
+                "type" : "array",
+                "description" : "SELECT field: tasks that have any of these option ids.",
+                "items" : {
+                  "type" : "string"
+                }
+              },
+              "accountIds" : {
+                "type" : "array",
+                "description" : "MEMBER field: tasks that have any of these account ids.",
+                "items" : {
+                  "type" : "string"
+                }
+              },
+              "checked" : {
+                "type" : "boolean",
+                "description" : "CHECKBOX field: true for checked tasks, false for tasks that are not checked or never had a value."
+              },
+              "numberFrom" : {
+                "type" : "number",
+                "description" : "NUMBER field: lowest number, included."
+              },
+              "numberTo" : {
+                "type" : "number",
+                "description" : "NUMBER field: highest number, included."
+              },
+              "dateFrom" : {
+                "type" : "string",
+                "format" : "date",
+                "description" : "DATE field: first date, included, as YYYY-MM-DD."
+              },
+              "dateTo" : {
+                "type" : "string",
+                "format" : "date",
+                "description" : "DATE field: last date, included, as YYYY-MM-DD."
+              }
+            },
+            "required" : [ "fieldId" ],
+            "additionalProperties" : false
+          }
         },
         "sort" : {
           "type" : "string",

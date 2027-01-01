@@ -30,7 +30,7 @@
   container: task-row / inline-size;
 }
 
-.archivedButton {
+.closedButton {
   opacity: 0.35 !important;
 }
 
@@ -97,7 +97,7 @@
   -webkit-line-clamp: 1;
 }
 
-.archivedTitle {
+.closedTitle {
   text-decoration: line-through;
 }
 

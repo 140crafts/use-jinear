@@ -454,10 +454,6 @@ const translations = {
         en: "All",
         tr: "Tümü"
     },
-    sideMenuProjectArchive: {
-        en: "Archive",
-        tr: "Arşiv"
-    },
     sideMenuCalendar: {
         en: "Calendar",
         tr: "Takvim"
@@ -533,10 +529,6 @@ const translations = {
     projectOptionsMenu: {
         en: "Project Options",
         tr: "Proje Seçenekleri"
-    },
-    projectSelectMenu: {
-        en: "Projects",
-        tr: "Projeler"
     },
     projectOptionsCurrentProject: {
         en: "(Current)",
@@ -1089,10 +1081,6 @@ const translations = {
     taskListScreenBreadcrumb_backlog: {
         en: "Backlog",
         tr: "Geri Plan"
-    },
-    taskListScreenBreadcrumb_archive: {
-        en: "Archive",
-        tr: "Arşiv"
     },
     taskListScreenBreadcrumb_all: {
         en: "All Tasks",
@@ -2158,7 +2146,7 @@ const translations = {
         en: "There isn't any activity",
         tr: "Hiçbir aktivite bulunamadı"
     },
-    projectPickerModalPickAProject: {
+    projectPickerMenuLabel: {
         en: "Pick a project",
         tr: "Bir proje seçin"
     },
@@ -2575,6 +2563,50 @@ const translations = {
         en: "Before",
         tr: "Önce"
     },
+    customFieldFilterOptionCount: {
+        en: "${count} options",
+        tr: "${count} seçenek"
+    },
+    customFieldFilterMemberCount: {
+        en: "${count} people",
+        tr: "${count} kişi"
+    },
+    customFieldFilterNumberFrom: {
+        en: "From",
+        tr: "En az"
+    },
+    customFieldFilterNumberTo: {
+        en: "To",
+        tr: "En çok"
+    },
+    customFieldFilterNumberFromLargerThanTo: {
+        en: "The first number cannot be larger than the second one.",
+        tr: "İlk sayı ikinci sayıdan büyük olamaz."
+    },
+    customFieldFilterNumberOrMore: {
+        en: "${number} or more",
+        tr: "${number} ve üzeri"
+    },
+    customFieldFilterNumberOrLess: {
+        en: "${number} or less",
+        tr: "${number} ve altı"
+    },
+    customFieldFilterDateFrom: {
+        en: "From",
+        tr: "Başlangıç"
+    },
+    customFieldFilterDateTo: {
+        en: "To",
+        tr: "Bitiş"
+    },
+    customFieldFilterDateOrLater: {
+        en: "${date} or later",
+        tr: "${date} ve sonrası"
+    },
+    customFieldFilterDateOrEarlier: {
+        en: "${date} or earlier",
+        tr: "${date} ve öncesi"
+    },
     taskListTitleAndViewTypeListLabel: {
         en: "List",
         tr: "Liste"
@@ -2611,10 +2643,6 @@ const translations = {
         en: "Active Tasks",
         tr: "Aktif Görevler"
     },
-    archivedTasksPageTitle: {
-        en: "Archived Tasks",
-        tr: "Arşivlenmiş Görevler"
-    },
     backlogTasksPageTitle: {
         en: "Backlogged Tasks",
         tr: "Geri Plandaki Görevler"
@@ -2631,13 +2659,13 @@ const translations = {
         en: "Active",
         tr: "Aktif"
     },
-    quickFilterBarUndone: {
-        en: "Undone",
-        tr: "Tamamlanmamış"
+    quickFilterBarOpen: {
+        en: "Open",
+        tr: "Açık"
     },
-    quickFilterBarArchived: {
-        en: "Archive",
-        tr: "Arşiv"
+    quickFilterBarClosed: {
+        en: "Closed",
+        tr: "Kapatılmış"
     },
     quickFilterBarBacklog: {
         en: "Backlog",
@@ -2654,6 +2682,90 @@ const translations = {
     quickFilterBarScrollRight: {
         en: "Scroll right",
         tr: "Sağa kaydır"
+    },
+    quickFilterBarEdit: {
+        en: "Edit",
+        tr: "Düzenle"
+    },
+    quickFilterSave: {
+        en: "Save as quick filter",
+        tr: "Hızlı filtre olarak kaydet"
+    },
+    quickFilterSaveTitle: {
+        en: "New quick filter",
+        tr: "Yeni hızlı filtre"
+    },
+    quickFilterSaveInfo: {
+        en: "Everyone in this project can use this filter.",
+        tr: "Bu projedeki herkes bu filtreyi kullanabilir."
+    },
+    quickFilterName: {
+        en: "Name",
+        tr: "Ad"
+    },
+    quickFilterFollowsAccountThatUsesIt: {
+        en: "Replace me with the person who uses the filter",
+        tr: "Benim yerime filtreyi kullanan kişiyi koy"
+    },
+    quickFilterFollowsAccountThatUsesItDetail: {
+        en: "Each person then sees their own tasks.",
+        tr: "Böylece herkes kendi işlerini görür."
+    },
+    quickFilterSaveButton: {
+        en: "Save",
+        tr: "Kaydet"
+    },
+    quickFilterEditTitle: {
+        en: "Quick filters",
+        tr: "Hızlı filtreler"
+    },
+    quickFilterEditInfo: {
+        en: "Hide the filters that you do not need, or drag a filter to move it. This changes the bar for everyone in this project.",
+        tr: "Gerekmeyen filtreleri gizle, yerini değiştirmek için filtreyi sürükle. Bu, çubuğu projedeki herkes için değiştirir."
+    },
+    quickFilterEditShow: {
+        en: "Show",
+        tr: "Göster"
+    },
+    quickFilterEditHide: {
+        en: "Hide",
+        tr: "Gizle"
+    },
+    quickFilterEditMenu: {
+        en: "Actions for ${name}",
+        tr: "${name} için işlemler"
+    },
+    quickFilterRename: {
+        en: "Rename",
+        tr: "Yeniden adlandır"
+    },
+    quickFilterReplaceCriteria: {
+        en: "Replace with selected filters",
+        tr: "Seçili filtrelerle değiştir"
+    },
+    quickFilterReplaceCriteriaTitle: {
+        en: "Replace the filters of \"${name}\"?",
+        tr: "\"${name}\" içindeki filtreler değiştirilsin mi?"
+    },
+    quickFilterReplaceCriteriaText: {
+        en: "\"${name}\" will use the filters that are selected now. This changes it for everyone in this project.",
+        tr: "\"${name}\" artık şu anda seçili olan filtreleri kullanır. Bu, projedeki herkes için değişir."
+    },
+    quickFilterReplaceCriteriaConfirm: {
+        en: "Replace",
+        tr: "Değiştir"
+    },
+    quickFilterRemove: {
+        en: "Delete",
+        tr: "Sil"
+    },
+    quickFilterRemoveTitle: {
+        en: "Delete \"${name}\"?",
+        tr: "\"${name}\" silinsin mi?"
+    },
+    quickFilterRemoveText: {
+        en: "This deletes the quick filter for everyone in this project. No task changes.",
+        tr: "Bu, hızlı filtreyi projedeki herkes için siler. Hiçbir iş değişmez."
     },
     quickFilterBarClearAll: {
         en: "Clear",
@@ -2882,6 +2994,70 @@ const translations = {
     taskDetailMediaListEmpty: {
         en: "There isn't any attachments.",
         tr: "Herhangi bir ek bulunmuyor."
+    },
+    taskDetailMediaListView: {
+        en: "List view",
+        tr: "Liste görünümü"
+    },
+    taskDetailMediaIconView: {
+        en: "Icon view",
+        tr: "Simge görünümü"
+    },
+    taskDetailMediaDownload: {
+        en: "Download",
+        tr: "İndir"
+    },
+    taskDetailMediaShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    taskDetailMediaActions: {
+        en: "File actions",
+        tr: "Dosya işlemleri"
+    },
+    taskMediaViewerTitle: {
+        en: "File viewer",
+        tr: "Dosya görüntüleyici"
+    },
+    taskMediaViewerClose: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    taskMediaViewerPrevious: {
+        en: "Previous file",
+        tr: "Önceki dosya"
+    },
+    taskMediaViewerNext: {
+        en: "Next file",
+        tr: "Sonraki dosya"
+    },
+    taskMediaViewerNoPreview: {
+        en: "This file type cannot be previewed.",
+        tr: "Bu dosya türü önizlenemiyor."
+    },
+    taskMediaViewerTooLarge: {
+        en: "This file is too large to preview.",
+        tr: "Bu dosya önizleme için çok büyük."
+    },
+    taskMediaViewerFailed: {
+        en: "This file could not be displayed.",
+        tr: "Bu dosya görüntülenemedi."
+    },
+    taskMediaViewerFileType: {
+        en: "Type",
+        tr: "Tür"
+    },
+    taskMediaViewerFileSize: {
+        en: "Size",
+        tr: "Boyut"
+    },
+    taskMediaViewerFileAddedDate: {
+        en: "Added",
+        tr: "Eklenme"
+    },
+    taskMediaViewerUnknownFileType: {
+        en: "Unknown",
+        tr: "Bilinmiyor"
     },
     apiFileTooLargeError: {
         en: "File is too large. Maximum file size is 32Mb",
@@ -6516,6 +6692,66 @@ const translations = {
         en: "Font & cursor",
         tr: "Yazı tipi ve imleç"
     },
+    themePickerTabEasterEggs: {
+        en: "Effects",
+        tr: "Efektler"
+    },
+    easterEggTaskCompletedEffectLabel: {
+        en: "When you complete a task",
+        tr: "Bir görevi tamamladığınızda"
+    },
+    easterEggAmbientEffectLabel: {
+        en: "Ambient effect",
+        tr: "Ortam efekti"
+    },
+    easterEggPickToPreviewHint: {
+        en: "Pick one to see it",
+        tr: "Görmek için birini seçin"
+    },
+    easterEggReducedMotionHint: {
+        en: "Confetti and snow do not play, because this device asks for less motion.",
+        tr: "Bu cihazda hareketi azalt ayarı açık olduğu için konfeti ve kar oynatılmaz."
+    },
+    easterEggEffectNone: {
+        en: "None",
+        tr: "Yok"
+    },
+    easterEggTaskCompletedConfetti: {
+        en: "Confetti",
+        tr: "Konfeti"
+    },
+    easterEggTaskCompletedMissionWestCoast: {
+        en: "1992",
+        tr: "1992"
+    },
+    easterEggTaskCompletedMissionNeonCity: {
+        en: "1986",
+        tr: "1986"
+    },
+    easterEggTaskCompletedMissionBlockbuster: {
+        en: "2013",
+        tr: "2013"
+    },
+    easterEggAmbientSnow: {
+        en: "Falling snow",
+        tr: "Kar yağışı"
+    },
+    easterEggAmbientPalmShadow: {
+        en: "Palm tree shadow",
+        tr: "Palmiye gölgesi"
+    },
+    easterEggAmbientBlindsShadow: {
+        en: "Window blinds",
+        tr: "Jaluzi gölgesi"
+    },
+    easterEggMissionPassed: {
+        en: "Task complete!",
+        tr: "Görev tamamlandı!"
+    },
+    easterEggRespect: {
+        en: "Respect +",
+        tr: "Respect +"
+    },
     themePickerSearchPlaceholder: {
         en: "Search themes",
         tr: "Tema ara"
@@ -6559,6 +6795,46 @@ const translations = {
     themePickerFontLabel: {
         en: "Font",
         tr: "Yazı tipi"
+    },
+    themePickerTextSizeLabel: {
+        en: "Text size",
+        tr: "Metin boyutu"
+    },
+    themePickerTextSizeLargerText: {
+        en: "Larger text",
+        tr: "Daha büyük metin"
+    },
+    themePickerTextSizeDefault: {
+        en: "Default",
+        tr: "Varsayılan"
+    },
+    themePickerTextSizeMoreSpace: {
+        en: "More space",
+        tr: "Daha fazla alan"
+    },
+    themePickerTextSizeSamplePlan: {
+        en: "Plan",
+        tr: "Planla"
+    },
+    themePickerTextSizeSampleDraft: {
+        en: "Draft",
+        tr: "Yaz"
+    },
+    themePickerTextSizeSampleEdit: {
+        en: "Edit",
+        tr: "Düzelt"
+    },
+    themePickerTextSizeSampleShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    themePickerTextSizeSampleSend: {
+        en: "Send",
+        tr: "Gönder"
+    },
+    themePickerTextSizeStepLabel: {
+        en: "Text size ${step} of ${stepCount}",
+        tr: "Metin boyutu ${step} / ${stepCount}"
     },
     themePickerCaretLabel: {
         en: "Text cursor",
@@ -6645,8 +6921,8 @@ const translations = {
         tr: "Görünüm"
     },
     appearanceSettingsText: {
-        en: "Choose a theme, a font and a text cursor. Your choice applies to this device.",
-        tr: "Bir tema, yazı tipi ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
+        en: "Choose a theme, a font, a text size and a text cursor. Your choice applies to this device.",
+        tr: "Bir tema, yazı tipi, metin boyutu ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
     },
     appearanceSettingsButtonLabel: {
         en: "Change theme",

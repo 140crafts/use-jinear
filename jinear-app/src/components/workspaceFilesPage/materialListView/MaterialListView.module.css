@@ -44,6 +44,10 @@
     max-height: var(--material-row-view-row-height) !important;
 }
 
+.container th + th {
+    padding-left: 0.5rem;
+}
+
 .header {
     margin-bottom: .5rem;
     border-bottom: solid;

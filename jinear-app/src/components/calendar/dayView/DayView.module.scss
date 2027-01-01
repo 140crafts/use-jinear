@@ -55,7 +55,7 @@
 }
 
 .agenda {
-  width: 26rem;
+  width: min(26rem, 60%);
   position: sticky;
   top: calc(var(--workspace-header-height) + var(--calendar-weekdays-header-height) + 0.5rem);
   max-height: calc(100vh - var(--workspace-header-height) - var(--calendar-weekdays-header-height) - 1rem);

@@ -1,0 +1,17 @@
+.content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 20rem;
+}
+
+.content > svg {
+  flex-shrink: 0;
+}
+
+.profilePic {
+  flex-shrink: 0;
+  height: 20px !important;
+  width: 20px !important;
+}
