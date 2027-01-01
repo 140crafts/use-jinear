@@ -5,7 +5,7 @@ DELETE FROM feed WHERE feed_id = 'it-task-feed';
 
 DELETE FROM task_subscription WHERE task_subscription_id IN ('it-task-subscription-first-owner', 'it-task-subscription-first-member');
 
-DELETE FROM task_relation WHERE task_relation_id IN ('it-task-relation-subtask', 'it-task-relation-hidden');
+DELETE FROM task_relation WHERE task_id LIKE 'it-task-%' OR related_task_id LIKE 'it-task-%';
 
 DELETE FROM task WHERE task_id IN ('it-task-first', 'it-task-second', 'it-task-subtask', 'it-task-completed', 'it-task-deleted', 'it-task-hidden-parent', 'it-task-hidden-child', 'it-task-private', 'it-task-outsider');
 

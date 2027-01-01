@@ -44,4 +44,10 @@ public class TaskRelationRetrieveService {
         log.info("Relation exists: {}", isPresent);
         return isPresent;
     }
+
+    public boolean isTaskAncestorOfDescendantTask(String ancestorTaskId, String descendantTaskId, TaskRelationType relationType) {
+        log.info("Checking if task is ancestor of descendant task. ancestorTaskId: {}, descendantTaskId: {}, relationType: {}", ancestorTaskId, descendantTaskId, relationType);
+        String relationTypeName = relationType.name();
+        return taskRelationRepository.isTaskAncestorOfDescendantTask(ancestorTaskId, descendantTaskId, relationTypeName);
+    }
 }
