@@ -6745,7 +6745,7 @@ const translations = {
         tr: "Jaluzi gölgesi"
     },
     easterEggMissionPassed: {
-        en: "Mission passed!",
+        en: "Task complete!",
         tr: "Görev tamamlandı!"
     },
     easterEggRespect: {
