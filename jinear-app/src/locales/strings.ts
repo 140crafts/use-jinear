@@ -6693,8 +6693,8 @@ const translations = {
         tr: "Yazı tipi ve imleç"
     },
     themePickerTabEasterEggs: {
-        en: "Easter eggs",
-        tr: "Sürprizler"
+        en: "Effects",
+        tr: "Efektler"
     },
     easterEggTaskCompletedEffectLabel: {
         en: "When you complete a task",
@@ -6721,16 +6721,16 @@ const translations = {
         tr: "Konfeti"
     },
     easterEggTaskCompletedMissionWestCoast: {
-        en: "West Coast",
-        tr: "Batı Yakası"
+        en: "1992",
+        tr: "1992"
     },
     easterEggTaskCompletedMissionNeonCity: {
-        en: "Neon city",
-        tr: "Neon şehir"
+        en: "1986",
+        tr: "1986"
     },
     easterEggTaskCompletedMissionBlockbuster: {
-        en: "Blockbuster",
-        tr: "Gişe filmi"
+        en: "2013",
+        tr: "2013"
     },
     easterEggAmbientSnow: {
         en: "Falling snow",
