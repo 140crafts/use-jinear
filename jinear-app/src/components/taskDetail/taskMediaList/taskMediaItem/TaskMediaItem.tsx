@@ -2,7 +2,7 @@ import CircularLoading from "@/components/circularLoading/CircularLoading";
 import type { MediaDto } from "@/model/be/jinear-core";
 import Button, { ButtonHeight } from "@/components/button";
 import MediaFileIcon from "@/components/mediaFileIcon/MediaFileIcon";
-import { taskMediaDownloadUrlOf } from "@/util/mediaPreview";
+import { taskMediaOpenUrlOf } from "@/util/mediaPreview";
 import { humanReadibleFileSize } from "@/util/FileSizeFormatter";
 import cn from "classnames";
 import { format } from "date-fns";
@@ -40,7 +40,7 @@ const TaskMediaItem: React.FC<TaskMediaItemProps> = ({ media, mock = false }) =>
         disabled={isDeleteLoading}
         className={styles.mainButton}
         heightVariant={ButtonHeight.short}
-        href={media && !isDeleteLoading ? taskMediaDownloadUrlOf(media) : undefined}
+        href={media && !isDeleteLoading ? taskMediaOpenUrlOf(media) : undefined}
         target={media && !isDeleteLoading ? "_blank" : undefined}
         title={media?.originalName}
         onClick={openInViewer}

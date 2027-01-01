@@ -5,7 +5,7 @@ import MediaFileIcon from "@/components/mediaFileIcon/MediaFileIcon";
 import {useHasEnteredViewport} from "@/hooks/useHasEnteredViewport";
 import useTranslation from "@/locales/useTranslation";
 import type {MediaDto} from "@/model/be/jinear-core";
-import {isMediaTooLargeForGrid, previewKindOfMedia, taskMediaDownloadUrlOf} from "@/util/mediaPreview";
+import {isMediaTooLargeForGrid, previewKindOfMedia, taskMediaDownloadUrlOf, taskMediaOpenUrlOf} from "@/util/mediaPreview";
 import cn from "classnames";
 import React, {useRef, useState} from "react";
 import {LuDownload, LuEllipsis, LuLock, LuLockOpen, LuPlay, LuShare, LuTrash} from "react-icons/lu";
@@ -35,7 +35,7 @@ const TaskMediaGridItem: React.FC<TaskMediaGridItemProps> = ({media}) => {
 
     const isBusy = isDeleteLoading || isUpdateVisibilityLoading;
     const isPublic = media.visibility == "PUBLIC";
-    const url = taskMediaDownloadUrlOf(media);
+    const url = taskMediaOpenUrlOf(media);
     const previewKind = hasPreviewFailed || isMediaTooLargeForGrid(media) ? undefined : previewKindOfMedia(media);
     const showsImage = previewKind == "image" && hasEnteredViewport;
     const showsVideo = previewKind == "video" && hasEnteredViewport;
@@ -86,7 +86,7 @@ const TaskMediaGridItem: React.FC<TaskMediaGridItemProps> = ({media}) => {
                     <DropdownMenuItem
                         icon={<LuDownload/>}
                         label={t("taskDetailMediaDownload")}
-                        onSelect={() => window.open(url, "_blank")}
+                        onSelect={() => window.location.assign(taskMediaDownloadUrlOf(media))}
                     />
                     <DropdownMenuItem
                         icon={<LuShare/>}

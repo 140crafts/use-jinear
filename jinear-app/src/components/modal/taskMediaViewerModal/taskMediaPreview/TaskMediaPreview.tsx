@@ -1,7 +1,7 @@
 import CircularLoading from "@/components/circularLoading/CircularLoading";
 import useTranslation, {type StringKeys} from "@/locales/useTranslation";
 import type {MediaDto} from "@/model/be/jinear-core";
-import {isMediaTooLargeForViewer, previewKindOfMedia, taskMediaDownloadUrlOf} from "@/util/mediaPreview";
+import {isMediaTooLargeForViewer, previewKindOfMedia, taskMediaOpenUrlOf} from "@/util/mediaPreview";
 import cn from "classnames";
 import React, {useState} from "react";
 import TaskMediaFileInfo from "../taskMediaFileInfo/TaskMediaFileInfo";
@@ -18,7 +18,7 @@ const TaskMediaPreview: React.FC<TaskMediaPreviewProps> = ({media, hasFailed, on
     const {t} = useTranslation();
     const [isLoading, setIsLoading] = useState(true);
     const previewKind = previewKindOfMedia(media);
-    const url = taskMediaDownloadUrlOf(media);
+    const url = taskMediaOpenUrlOf(media);
 
     const markAsLoaded = () => setIsLoading(false);
 

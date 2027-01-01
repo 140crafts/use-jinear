@@ -52,5 +52,7 @@ export const isMediaTooLargeForViewer = (media: MediaDto) =>
 export const isMediaTooLargeForGrid = (media: MediaDto) =>
     previewKindOfMedia(media) == "image" && media.size > MAX_IMAGE_SIZE_IN_GRID;
 
-export const taskMediaDownloadUrlOf = (media: MediaDto) =>
+export const taskMediaOpenUrlOf = (media: MediaDto) =>
     `${API_ROOT}v1/task/media/${media.relatedObjectId}/download/${media.mediaId}`;
+
+export const taskMediaDownloadUrlOf = (media: MediaDto) => `${taskMediaOpenUrlOf(media)}?download=true`;

@@ -110,7 +110,6 @@ const TaskMediaViewer: React.FC<TaskMediaViewerProps> = ({taskId, initialMediaId
                             variant={ButtonVariants.filled}
                             heightVariant={ButtonHeight.short2x}
                             href={taskMediaDownloadUrlOf(media)}
-                            target="_blank"
                         >
                             <LuDownload className={"icon"}/>
                             {t("taskDetailMediaDownload")}
