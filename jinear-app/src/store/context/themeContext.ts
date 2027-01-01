@@ -2,6 +2,7 @@ import {createContext} from "react";
 import {DEFAULT_THEME_IDS, resolveTheme} from "@/theme/themeRegistry";
 import {SYSTEM_CURSOR_ID} from "@/theme/themeCursors";
 import {DEFAULT_FONT_ID} from "@/theme/themeFonts";
+import {DEFAULT_TEXT_SIZE_ID} from "@/theme/themeTextSizes";
 import type {CaretShape, ThemeDefinition, ThemePreferences} from "@/theme/themeTypes";
 
 export interface ThemeContextValue {
@@ -10,6 +11,7 @@ export interface ThemeContextValue {
     selectTheme: (themeId: string) => void;
     previewTheme: (themeId: string | null) => void;
     setFontId: (fontId: string) => void;
+    setTextSizeId: (textSizeId: string) => void;
     setCaretShape: (caretShape: CaretShape) => void;
     setCursorId: (cursorId: string) => void;
 }
@@ -19,12 +21,14 @@ const ThemeContext = createContext<ThemeContextValue>({
     preferences: {
         themeId: DEFAULT_THEME_IDS.dark,
         fontId: DEFAULT_FONT_ID,
+        textSizeId: DEFAULT_TEXT_SIZE_ID,
         caretShape: "auto",
         cursorId: SYSTEM_CURSOR_ID,
     },
     selectTheme: () => {},
     previewTheme: () => {},
     setFontId: () => {},
+    setTextSizeId: () => {},
     setCaretShape: () => {},
     setCursorId: () => {},
 });

@@ -19,6 +19,7 @@
 }
 
 html {
+  font-size: var(--root-font-size);
   scroll-behavior: smooth;
 }
 
@@ -26,7 +27,7 @@ body {
   margin: 0;
   padding: 0;
   border: 0;
-  font-size: 0.75rem;
+  font-size: var(--body-font-size);
   font-family: var(--font-ui);
   background-color: var(--c-background);
   color: var(--c-text-color);

@@ -36,3 +36,9 @@
     min-height: 55px;
     z-index: 1;
 }
+
+@media (max-width: 768px) {
+    .contentContainer {
+        max-width: calc(100vw - calc(var(--workspace-layout-page-padding) * 2)) !important;
+    }
+}

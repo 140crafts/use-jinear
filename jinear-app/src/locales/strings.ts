@@ -6736,6 +6736,46 @@ const translations = {
         en: "Font",
         tr: "Yazı tipi"
     },
+    themePickerTextSizeLabel: {
+        en: "Text size",
+        tr: "Metin boyutu"
+    },
+    themePickerTextSizeLargerText: {
+        en: "Larger text",
+        tr: "Daha büyük metin"
+    },
+    themePickerTextSizeDefault: {
+        en: "Default",
+        tr: "Varsayılan"
+    },
+    themePickerTextSizeMoreSpace: {
+        en: "More space",
+        tr: "Daha fazla alan"
+    },
+    themePickerTextSizeSamplePlan: {
+        en: "Plan",
+        tr: "Planla"
+    },
+    themePickerTextSizeSampleDraft: {
+        en: "Draft",
+        tr: "Yaz"
+    },
+    themePickerTextSizeSampleEdit: {
+        en: "Edit",
+        tr: "Düzelt"
+    },
+    themePickerTextSizeSampleShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    themePickerTextSizeSampleSend: {
+        en: "Send",
+        tr: "Gönder"
+    },
+    themePickerTextSizeStepLabel: {
+        en: "Text size ${step} of ${stepCount}",
+        tr: "Metin boyutu ${step} / ${stepCount}"
+    },
     themePickerCaretLabel: {
         en: "Text cursor",
         tr: "Metin imleci"
@@ -6821,8 +6861,8 @@ const translations = {
         tr: "Görünüm"
     },
     appearanceSettingsText: {
-        en: "Choose a theme, a font and a text cursor. Your choice applies to this device.",
-        tr: "Bir tema, yazı tipi ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
+        en: "Choose a theme, a font, a text size and a text cursor. Your choice applies to this device.",
+        tr: "Bir tema, yazı tipi, metin boyutu ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
     },
     appearanceSettingsButtonLabel: {
         en: "Change theme",

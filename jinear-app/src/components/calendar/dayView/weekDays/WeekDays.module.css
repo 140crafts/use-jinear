@@ -15,7 +15,8 @@
 .weekdayHeader {
   flex: 1;
   flex-direction: column !important;
-  padding: 0.25rem 0.5rem;
+  min-width: 0;
+  padding: 0.25rem 0 !important;
   font-weight: 700;
   text-align: center;
 }
