@@ -6,6 +6,10 @@
   /*justify-content: flex-end;*/
 }
 
+.container > * {
+  max-width: 100%;
+}
+
 .button {
   display: flex !important;
   flex-direction: row !important;

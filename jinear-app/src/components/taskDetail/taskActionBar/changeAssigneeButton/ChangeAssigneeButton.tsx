@@ -25,13 +25,13 @@ const ChangeAssigneeButton: React.FC<ChangeAssigneeButtonProps> = ({ className }
     >
       {task.assignedToAccount ? (
         <>
-          <div>{t("taskDetailAssignedTo")}</div>
+          <div className={styles.label}>{t("taskDetailAssignedTo")}</div>
           <ProfilePhoto
             boringAvatarKey={task.assignedToAccount.accountId}
             url={task.assignedToAccount.profilePicture?.url}
             wrapperClassName={styles.profilePic}
           />
-          <b>{task.assignedToAccount.username}</b>
+          <b className={"single-line"}>{task.assignedToAccount.username}</b>
         </>
       ) : (
         <>{t("taskDetailAssignToAccount")}</>

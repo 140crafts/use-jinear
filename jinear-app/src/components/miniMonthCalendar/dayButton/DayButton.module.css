@@ -1,6 +1,8 @@
 .buttonBase {
   position: relative !important;
   height: 2.25rem !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 .differentMonth {

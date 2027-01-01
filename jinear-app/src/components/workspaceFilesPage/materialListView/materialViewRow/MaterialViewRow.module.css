@@ -4,6 +4,7 @@
     align-items: center;
     gap: .5rem;
     padding-left: .25rem;
+    min-width: 9rem;
 }
 
 .accessIconContainer {

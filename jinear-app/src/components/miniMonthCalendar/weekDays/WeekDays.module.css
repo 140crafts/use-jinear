@@ -5,6 +5,7 @@
 
 .weekdayHeader {
   flex: 1;
+  min-width: 0;
   text-align: center;
   font-weight: 700;
 }

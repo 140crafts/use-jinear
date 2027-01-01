@@ -22,6 +22,7 @@
 .dateActionContainer {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   /* justify-content: flex-end; */
   margin: 0.25rem 0;

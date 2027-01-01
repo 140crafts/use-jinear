@@ -7,6 +7,7 @@ import type {CaretShape, ThemeFont} from "@/theme/themeTypes";
 import cn from "classnames";
 import React, {useEffect, useState} from "react";
 import {RiCursorFill} from "react-icons/ri";
+import TextSizePicker from "../textSizePicker/TextSizePicker";
 import styles from "./FontAndCursorOptions.module.css";
 
 const FONT_SAMPLE_TEXT = "Aa";
@@ -114,6 +115,8 @@ const FontAndCursorOptions: React.FC = () => {
                     ))}
                 </div>
             </section>
+
+            <TextSizePicker/>
 
             {caretShapeSupported() &&
                 <section className={styles.section}>
