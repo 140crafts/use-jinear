@@ -65,6 +65,7 @@ import AdminAccountsPage from "@/pages/admin/accounts/page.tsx";
 import AdminMcpPage from "@/pages/admin/mcp/page.tsx";
 import OauthConsentPage from "@/pages/oauth/consent/page.tsx";
 import OauthConsentReturnListener from "@/components/oauthConsentReturnListener/OauthConsentReturnListener.tsx";
+import EasterEggEffects from "@/components/easterEggEffects/EasterEggEffects.tsx";
 import KeyboardShortcuts from "@/components/keyboardShortcuts/KeyboardShortcuts.tsx";
 
 export default function App() {
@@ -181,6 +182,7 @@ export default function App() {
             </Routes>
 
             <ModalProvider/>
+            <EasterEggEffects/>
         </BrowserRouter>
     )
 }

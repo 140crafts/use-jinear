@@ -1,3 +1,4 @@
+import usePlayEffectOfCompletedTasks from "@/hooks/usePlayEffectOfCompletedTasks";
 import type {TaskDto} from "@/model/be/jinear-core";
 import {useUpdateTaskWorkflowStatusMutation} from "@/store/api/taskWorkflowStatusApi";
 import {useRetrieveAllFromProjectQuery} from "@/store/api/projectWorkflowStatusApi";
@@ -64,6 +65,7 @@ const ProjectWorkflowStatusBoard: React.FC<ProjectWorkflowStatusBoardProps> = ({
         {skip: projectId == null}
     );
 
+    const playEffectOfCompletedTasks = usePlayEffectOfCompletedTasks();
     const [updateTaskWorkflowStatus] = useUpdateTaskWorkflowStatusMutation();
     const [pendingTaskWorkflowStatusUpdateByTaskId, setPendingTaskWorkflowStatusUpdateByTaskId] =
         useState<PendingTaskWorkflowStatusUpdateByTaskId>({});
@@ -89,12 +91,16 @@ const ProjectWorkflowStatusBoard: React.FC<ProjectWorkflowStatusBoardProps> = ({
         }
 
         logger.log({taskId, newWorkflowStatusId});
+        const newWorkflowStatus = Object.values(projectWorkflowListData?.data.groupedProjectWorkflowStatuses ?? {})
+            .flat()
+            .find(({projectWorkflowStatusId}) => projectWorkflowStatusId == newWorkflowStatusId);
         setPendingTaskWorkflowStatusUpdateByTaskId((pendingUpdateByTaskId) => ({
             ...pendingUpdateByTaskId,
             [taskId]: {newWorkflowStatusId, workflowStatusIdInTaskListWhenDropped: task.workflowStatusId},
         }));
         updateTaskWorkflowStatus({taskId, workflowStatusId: newWorkflowStatusId})
             .unwrap()
+            .then(() => playEffectOfCompletedTasks([task], newWorkflowStatus?.workflowStateGroup))
             .catch(() => removePendingUpdateOfTask(taskId));
     };
 

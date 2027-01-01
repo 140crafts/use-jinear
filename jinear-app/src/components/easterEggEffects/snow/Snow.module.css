@@ -1,0 +1,55 @@
+.layer {
+    position: absolute;
+    inset: 0 -2rem;
+    fill: color-mix(in srgb, var(--c-link-color) 35%, var(--c-secondary-shade-1));
+    animation: sway 7s ease-in-out infinite alternate;
+}
+
+.flakes {
+    position: absolute;
+    top: calc(-1 * var(--tile-height));
+    width: 100%;
+    height: calc(100% + var(--tile-height));
+    animation: fall var(--fall-duration) linear infinite;
+    will-change: transform;
+}
+
+.farLayer {
+    --fall-duration: 22s;
+    opacity: 0.45;
+}
+
+.middleLayer {
+    --fall-duration: 18s;
+    opacity: 0.5;
+    animation-duration: 9s;
+    animation-delay: -4s;
+}
+
+.nearLayer {
+    --fall-duration: 14s;
+    opacity: 0.5;
+    animation-duration: 11s;
+    animation-delay: -7s;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(var(--tile-height));
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: translateX(-1.25rem);
+    }
+    to {
+        transform: translateX(1.25rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layer {
+        display: none;
+    }
+}
