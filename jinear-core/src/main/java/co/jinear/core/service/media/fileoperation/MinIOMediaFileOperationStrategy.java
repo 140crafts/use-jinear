@@ -33,6 +33,7 @@ import static co.jinear.core.system.FileStorageUtils.generatePath;
 public class MinIOMediaFileOperationStrategy implements MediaFileOperationStrategy {
 
     private static final String NO_SUCH_KEY = "NoSuchKey";
+    private static final String RESPONSE_CONTENT_DISPOSITION_QUERY_PARAM = "response-content-disposition";
 
     private final MinIoProperties minIoProperties;
     private final MinioClient minioClient;
@@ -189,12 +190,24 @@ public class MinIOMediaFileOperationStrategy implements MediaFileOperationStrate
     @Override
     public URL generatePresignedDownloadUrl(String bucketName, String path) {
         log.info("Generating presigned GET URL for object [{}] in bucket [{}]", path, bucketName);
+        return generatePresignedGetUrl(bucketName, path, Map.of());
+    }
+
+    @Override
+    public URL generatePresignedDownloadUrlWithContentDisposition(String bucketName, String path, String contentDisposition) {
+        log.info("Generating presigned GET URL with content disposition for object [{}] in bucket [{}]. contentDisposition: {}", path, bucketName, contentDisposition);
+        Map<String, String> queryParams = Map.of(RESPONSE_CONTENT_DISPOSITION_QUERY_PARAM, contentDisposition);
+        return generatePresignedGetUrl(bucketName, path, queryParams);
+    }
+
+    private URL generatePresignedGetUrl(String bucketName, String path, Map<String, String> queryParams) {
         try {
             GetPresignedObjectUrlArgs args = GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(bucketName)
                     .object(path)
                     .expiry(minIoProperties.getSignedUrlDuration(), TimeUnit.MINUTES)
+                    .extraQueryParams(queryParams)
                     .build();
             String presignedUrl = presignClient.getPresignedObjectUrl(args);
 

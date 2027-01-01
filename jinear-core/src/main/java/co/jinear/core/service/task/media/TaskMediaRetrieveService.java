@@ -66,4 +66,9 @@ public class TaskMediaRetrieveService {
         log.info("Retrieve public link for task media has started.");
         return mediaRetrieveService.retrievePresignedPublicDownloadLink(accessibleMediaDto).toString();
     }
+
+    public String retrieveDownloadLinkThatSavesFile(AccessibleMediaDto accessibleMediaDto) {
+        log.info("Retrieve download link that saves file for task media has started.");
+        return mediaRetrieveService.retrievePresignedDownloadLinkThatSavesFile(accessibleMediaDto).toString();
+    }
 }

@@ -320,6 +320,11 @@ export interface NoteHistoryModalState extends ModalState {
     onRestore?: (version: RichTextVersionDetailDto) => void
 }
 
+export interface TaskMediaViewerModalState extends ModalState {
+    taskId?: string,
+    mediaId?: string
+}
+
 export interface TaskCustomFieldEditorModalState extends ModalState {
     workspace?: WorkspaceDto,
     projectOrUndefinedForWorkspaceFields?: ProjectDto,

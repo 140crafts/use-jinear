@@ -35,6 +35,8 @@ import co.jinear.core.validator.workspace.WorkspaceMediaLimitQueryService;
 import co.jinear.core.validator.workspace.WorkspaceTierValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -277,7 +279,7 @@ class TaskMediaManagerTest extends BaseTest {
         when(taskMediaRetrieveService.retrieveAccessible(TASK_ID, MEDIA_ID, MediaFileUploadStatusType.COMPLETED)).thenReturn(accessibleMediaDto);
         when(taskMediaRetrieveService.retrievePublicDownloadLink(accessibleMediaDto)).thenReturn("https://storage.test/signed");
 
-        taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID);
+        taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID, false);
 
         assertThat(response.getRedirectedUrl()).isEqualTo("https://storage.test/signed");
         assertThat(response.getHeader(HttpHeaders.CONTENT_DISPOSITION)).isEqualTo("attachment; filename=\"spec.pdf\"");
@@ -294,10 +296,41 @@ class TaskMediaManagerTest extends BaseTest {
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         when(taskMediaRetrieveService.retrieveAccessible(TASK_ID, MEDIA_ID, MediaFileUploadStatusType.COMPLETED)).thenReturn(accessibleMediaDto);
 
-        taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID);
+        taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID, false);
 
         assertThat(response.getRedirectedUrl()).isEqualTo("https://storage.test/public");
         Mockito.verify(taskMediaRetrieveService, Mockito.never()).retrievePublicDownloadLink(Mockito.any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = MediaVisibilityType.class, names = {"PRIVATE", "PUBLIC"})
+    void should_redirect_to_link_that_saves_file_for_every_visibility_when_download_is_requested(MediaVisibilityType visibility) throws IOException {
+        TaskDto taskDto = taskWithWorkspace();
+        AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
+        accessibleMediaDto.setVisibility(visibility);
+        accessibleMediaDto.setOriginalName("spec.pdf");
+        accessibleMediaDto.setUrl("https://storage.test/plain");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
+        when(taskMediaRetrieveService.retrieveAccessible(TASK_ID, MEDIA_ID, MediaFileUploadStatusType.COMPLETED)).thenReturn(accessibleMediaDto);
+        when(taskMediaRetrieveService.retrieveDownloadLinkThatSavesFile(accessibleMediaDto)).thenReturn("https://storage.test/signed-attachment");
+
+        taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID, true);
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("https://storage.test/signed-attachment");
+    }
+
+    @Test
+    void should_throw_exception_when_requesting_file_download_without_task_access() {
+        TaskDto taskDto = taskWithWorkspace();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
+        doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(VIEWER, taskDto);
+
+        assertThatThrownBy(() -> taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID, true))
+                .isInstanceOf(NoAccessException.class);
+
+        verifyNoInteractions(taskMediaRetrieveService);
     }
 
     @Test
@@ -307,7 +340,7 @@ class TaskMediaManagerTest extends BaseTest {
         when(taskRetrieveService.retrievePlain(TASK_ID)).thenReturn(taskDto);
         doThrow(new NoAccessException()).when(taskAccessValidator).validateTaskAccess(VIEWER, taskDto);
 
-        assertThatThrownBy(() -> taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID))
+        assertThatThrownBy(() -> taskMediaManager.downloadTaskMedia(response, TASK_ID, MEDIA_ID, false))
                 .isInstanceOf(NoAccessException.class);
 
         verifyNoInteractions(taskMediaRetrieveService);
