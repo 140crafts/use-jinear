@@ -121,4 +121,15 @@ class TaskMediaRetrieveServiceTest extends BaseTest {
 
         assertThat(result).isEqualTo("https://storage.test/signed");
     }
+
+    @Test
+    void should_return_link_that_saves_file_as_string() throws MalformedURLException {
+        AccessibleMediaDto accessibleMediaDto = new AccessibleMediaDto();
+        URL url = URI.create("https://storage.test/signed-attachment").toURL();
+        when(mediaRetrieveService.retrievePresignedDownloadLinkThatSavesFile(accessibleMediaDto)).thenReturn(url);
+
+        String result = taskMediaRetrieveService.retrieveDownloadLinkThatSavesFile(accessibleMediaDto);
+
+        assertThat(result).isEqualTo("https://storage.test/signed-attachment");
+    }
 }

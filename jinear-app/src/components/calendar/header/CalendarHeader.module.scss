@@ -3,6 +3,7 @@
 .mainCalendarHeader {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   /* align-items: center; */
   //padding: 0 0.25rem;
   //height: var(--calendar-header-main-height);
@@ -30,6 +31,8 @@
 .calendarNavigation {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-self: flex-end;
 }
 

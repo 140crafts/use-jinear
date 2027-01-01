@@ -23,6 +23,7 @@ import io.minio.messages.ErrorResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.springframework.mock.web.MockMultipartFile;
@@ -193,6 +194,28 @@ class MinIOMediaFileOperationStrategyTest extends BaseTest {
         when(presignClient.getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class))).thenThrow(new IllegalStateException("bad config"));
 
         assertThatThrownBy(() -> strategy.generatePresignedDownloadUrl(PRIVATE_BUCKET, PATH))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void should_ask_storage_for_the_content_disposition_in_the_presigned_download_url() throws Exception {
+        when(minIoProperties.getSignedUrlDuration()).thenReturn(10);
+        when(presignClient.getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class))).thenReturn("https://files.example/private-bucket/object?sig=3");
+
+        URL result = strategy.generatePresignedDownloadUrlWithContentDisposition(PRIVATE_BUCKET, PATH, "attachment; filename=\"photo.png\"");
+
+        ArgumentCaptor<GetPresignedObjectUrlArgs> argsCaptor = ArgumentCaptor.forClass(GetPresignedObjectUrlArgs.class);
+        verify(presignClient).getPresignedObjectUrl(argsCaptor.capture());
+        assertThat(argsCaptor.getValue().extraQueryParams().get("response-content-disposition")).containsExactly("attachment; filename=\"photo.png\"");
+        assertThat(result).isEqualTo(new URL("https://files.example/private-bucket/object?sig=3"));
+    }
+
+    @Test
+    void should_throw_exception_when_download_url_with_content_disposition_cannot_be_generated() throws Exception {
+        when(minIoProperties.getSignedUrlDuration()).thenReturn(10);
+        when(presignClient.getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class))).thenThrow(new IllegalStateException("bad config"));
+
+        assertThatThrownBy(() -> strategy.generatePresignedDownloadUrlWithContentDisposition(PRIVATE_BUCKET, PATH, "attachment"))
                 .isInstanceOf(BusinessException.class);
     }
 

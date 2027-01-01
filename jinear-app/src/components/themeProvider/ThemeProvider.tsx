@@ -39,6 +39,7 @@ const ThemeProvider: React.FC<ThemeProviderProps> = ({children}) => {
     };
 
     const setFontId = (fontId: string) => setPreferences(current => ({...current, fontId}));
+    const setTextSizeId = (textSizeId: string) => setPreferences(current => ({...current, textSizeId}));
     const setCaretShape = (caretShape: CaretShape) => setPreferences(current => ({...current, caretShape}));
     const setCursorId = (cursorId: string) => setPreferences(current => ({...current, cursorId}));
     const setTaskCompletedEffect = (taskCompletedEffect: TaskCompletedEffect) =>
@@ -57,6 +58,7 @@ const ThemeProvider: React.FC<ThemeProviderProps> = ({children}) => {
                 selectTheme,
                 previewTheme: setPreviewThemeId,
                 setFontId,
+                setTextSizeId,
                 setCaretShape,
                 setCursorId,
                 setTaskCompletedEffect,

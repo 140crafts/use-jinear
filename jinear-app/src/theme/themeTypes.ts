@@ -47,9 +47,15 @@ export interface ThemeFont {
     googleFontsFamily?: string;
 }
 
+export interface ThemeTextSize {
+    id: string;
+    rootFontSizePercentage: number;
+}
+
 export interface ThemePreferences {
     themeId: string;
     fontId: string;
+    textSizeId: string;
     caretShape: CaretShape;
     cursorId: string;
     taskCompletedEffect: TaskCompletedEffect;

@@ -20,6 +20,8 @@ public interface MediaFileOperationStrategy {
 
     URL generatePresignedDownloadUrl(String bucketName, String path);
 
+    URL generatePresignedDownloadUrlWithContentDisposition(String bucketName, String path, String contentDisposition);
+
     boolean doesObjectExists(String bucketName, String path);
 
     void remove(String bucketName, String path);

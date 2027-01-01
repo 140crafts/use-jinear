@@ -83,6 +83,17 @@ public class GoogleCloudStorageMediaFileOperationStrategy implements MediaFileOp
     }
 
     @Override
+    public URL generatePresignedDownloadUrlWithContentDisposition(String bucketName, String path, String contentDisposition) {
+        log.info("Generating presigned GET URL with content disposition for object [{}] in bucket [{}]. contentDisposition: {}", path, bucketName, contentDisposition);
+        try {
+            return CloudStorage.generateV4GetSignedUrlWithContentDisposition(bucketName, path, gCloudProperties.getSignedUrlDuration(), contentDisposition);
+        } catch (Exception e) {
+            log.error("Error generating download url with content disposition for path: {}", path, e);
+            throw new BusinessException("Could not generate download URL.");
+        }
+    }
+
+    @Override
     public boolean doesObjectExists(String bucketName, String path) {
         return CloudStorage.doesObjectExists(bucketName, path);
     }

@@ -69,7 +69,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectThemePickerModalVisible);
-    const {isMobile} = useWindowSize();
+    const {isMobile, isTablet} = useWindowSize();
     const {preferences, selectTheme, previewTheme} = useThemeSettings();
 
     const listRef = useRef<HTMLDivElement | null>(null);
@@ -165,7 +165,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
             contentContainerClass={styles.modalContent}
             bodyClass={styles.body}
             requestClose={close}
-            width={isMobile ? "fullscreen" : "large"}
+            width={isTablet ? "fullscreen" : "large"}
             hasTitleCloseButton={true}
         >
             <div className={styles.container} onKeyDown={onKeyDown}>

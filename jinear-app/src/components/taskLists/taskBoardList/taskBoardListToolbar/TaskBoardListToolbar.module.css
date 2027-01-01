@@ -7,7 +7,9 @@
 .buttons {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.5rem;
 }
 
@@ -21,6 +23,7 @@
 .newBoardButton,
 .viewTypeButton {
     gap: 0.5rem;
+    white-space: nowrap;
 }
 
 .viewTypeButton:focus:not(:focus-visible) {

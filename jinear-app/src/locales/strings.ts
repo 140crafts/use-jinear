@@ -2995,6 +2995,70 @@ const translations = {
         en: "There isn't any attachments.",
         tr: "Herhangi bir ek bulunmuyor."
     },
+    taskDetailMediaListView: {
+        en: "List view",
+        tr: "Liste görünümü"
+    },
+    taskDetailMediaIconView: {
+        en: "Icon view",
+        tr: "Simge görünümü"
+    },
+    taskDetailMediaDownload: {
+        en: "Download",
+        tr: "İndir"
+    },
+    taskDetailMediaShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    taskDetailMediaActions: {
+        en: "File actions",
+        tr: "Dosya işlemleri"
+    },
+    taskMediaViewerTitle: {
+        en: "File viewer",
+        tr: "Dosya görüntüleyici"
+    },
+    taskMediaViewerClose: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    taskMediaViewerPrevious: {
+        en: "Previous file",
+        tr: "Önceki dosya"
+    },
+    taskMediaViewerNext: {
+        en: "Next file",
+        tr: "Sonraki dosya"
+    },
+    taskMediaViewerNoPreview: {
+        en: "This file type cannot be previewed.",
+        tr: "Bu dosya türü önizlenemiyor."
+    },
+    taskMediaViewerTooLarge: {
+        en: "This file is too large to preview.",
+        tr: "Bu dosya önizleme için çok büyük."
+    },
+    taskMediaViewerFailed: {
+        en: "This file could not be displayed.",
+        tr: "Bu dosya görüntülenemedi."
+    },
+    taskMediaViewerFileType: {
+        en: "Type",
+        tr: "Tür"
+    },
+    taskMediaViewerFileSize: {
+        en: "Size",
+        tr: "Boyut"
+    },
+    taskMediaViewerFileAddedDate: {
+        en: "Added",
+        tr: "Eklenme"
+    },
+    taskMediaViewerUnknownFileType: {
+        en: "Unknown",
+        tr: "Bilinmiyor"
+    },
     apiFileTooLargeError: {
         en: "File is too large. Maximum file size is 32Mb",
         tr: "Dosya maksimum boyutun üzerinde. Maksimum dosya boyutu 32Mb"
@@ -6732,6 +6796,46 @@ const translations = {
         en: "Font",
         tr: "Yazı tipi"
     },
+    themePickerTextSizeLabel: {
+        en: "Text size",
+        tr: "Metin boyutu"
+    },
+    themePickerTextSizeLargerText: {
+        en: "Larger text",
+        tr: "Daha büyük metin"
+    },
+    themePickerTextSizeDefault: {
+        en: "Default",
+        tr: "Varsayılan"
+    },
+    themePickerTextSizeMoreSpace: {
+        en: "More space",
+        tr: "Daha fazla alan"
+    },
+    themePickerTextSizeSamplePlan: {
+        en: "Plan",
+        tr: "Planla"
+    },
+    themePickerTextSizeSampleDraft: {
+        en: "Draft",
+        tr: "Yaz"
+    },
+    themePickerTextSizeSampleEdit: {
+        en: "Edit",
+        tr: "Düzelt"
+    },
+    themePickerTextSizeSampleShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    themePickerTextSizeSampleSend: {
+        en: "Send",
+        tr: "Gönder"
+    },
+    themePickerTextSizeStepLabel: {
+        en: "Text size ${step} of ${stepCount}",
+        tr: "Metin boyutu ${step} / ${stepCount}"
+    },
     themePickerCaretLabel: {
         en: "Text cursor",
         tr: "Metin imleci"
@@ -6817,8 +6921,8 @@ const translations = {
         tr: "Görünüm"
     },
     appearanceSettingsText: {
-        en: "Choose a theme, a font and a text cursor. Your choice applies to this device.",
-        tr: "Bir tema, yazı tipi ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
+        en: "Choose a theme, a font, a text size and a text cursor. Your choice applies to this device.",
+        tr: "Bir tema, yazı tipi, metin boyutu ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
     },
     appearanceSettingsButtonLabel: {
         en: "Change theme",
