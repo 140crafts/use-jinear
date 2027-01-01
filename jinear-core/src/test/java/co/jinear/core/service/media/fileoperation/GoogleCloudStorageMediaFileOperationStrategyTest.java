@@ -176,6 +176,32 @@ class GoogleCloudStorageMediaFileOperationStrategyTest extends BaseTest {
     }
 
     @Test
+    void should_generate_presigned_download_url_with_content_disposition() throws Exception {
+        URL signedUrl = URI.create("https://signed.example/get-attachment").toURL();
+        when(gCloudProperties.getSignedUrlDuration()).thenReturn(60000L);
+
+        try (MockedStatic<CloudStorage> cloudStorage = mockStatic(CloudStorage.class)) {
+            cloudStorage.when(() -> CloudStorage.generateV4GetSignedUrlWithContentDisposition(BUCKET, PATH, 60000L, "attachment")).thenReturn(signedUrl);
+
+            URL result = strategy.generatePresignedDownloadUrlWithContentDisposition(BUCKET, PATH, "attachment");
+
+            assertThat(result).isEqualTo(signedUrl);
+        }
+    }
+
+    @Test
+    void should_throw_exception_when_download_url_with_content_disposition_cannot_be_generated() {
+        when(gCloudProperties.getSignedUrlDuration()).thenReturn(60000L);
+
+        try (MockedStatic<CloudStorage> cloudStorage = mockStatic(CloudStorage.class)) {
+            cloudStorage.when(() -> CloudStorage.generateV4GetSignedUrlWithContentDisposition(BUCKET, PATH, 60000L, "attachment")).thenThrow(new IllegalStateException("no credentials"));
+
+            assertThatThrownBy(() -> strategy.generatePresignedDownloadUrlWithContentDisposition(BUCKET, PATH, "attachment"))
+                    .isInstanceOf(BusinessException.class);
+        }
+    }
+
+    @Test
     void should_report_object_existence_from_cloud_storage() {
         try (MockedStatic<CloudStorage> cloudStorage = mockStatic(CloudStorage.class)) {
             cloudStorage.when(() -> CloudStorage.doesObjectExists(BUCKET, PATH)).thenReturn(true);
