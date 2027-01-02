@@ -2054,13 +2054,17 @@ const translations = {
         en: "Add Checklist",
         tr: "Kontrol Listesi Ekle"
     },
+    taskDetailMoreActionsButtonLabel: {
+        en: "More",
+        tr: "Daha Fazla"
+    },
     taskDetailDuplicateButtonLabel: {
         en: "Duplicate",
-        tr: "Çoğalt"
+        tr: "Kopyasını Oluştur"
     },
     taskDetailDuplicatedFromLabel: {
         en: "Duplicated from",
-        tr: "Çoğaltıldığı görev:"
+        tr: "Kopyalandığı görev"
     },
     newChecklistDefaultTitle: {
         en: "Checklist - ${no}",
@@ -2071,16 +2075,12 @@ const translations = {
         tr: "Takip Et"
     },
     taskSubscriptionActionButtonUnsubscribe: {
-        en: "Subscribed",
-        tr: "Takip Ediliyor"
+        en: "Unsubscribe",
+        tr: "Takibi Bırak"
     },
     taskSubscriptionActionButtonSubscribeTooltip: {
         en: "Stay informed about the process regarding the task",
         tr: "Görev üzerindeki gelişmelerden haberdar ol"
-    },
-    taskSubscriptionActionButtonUnsubscribeTooltip: {
-        en: "Unsubscribe",
-        tr: "Takibi Bırak"
     },
     taskActivityChecklistStateChecked: {
         en: "Done",
@@ -6951,7 +6951,7 @@ const translations = {
     },
     taskContextMenuDuplicate: {
         en: "Duplicate",
-        tr: "Çoğalt"
+        tr: "Kopyasını Oluştur"
     },
     taskContextMenuStatus: {
         en: "Status",

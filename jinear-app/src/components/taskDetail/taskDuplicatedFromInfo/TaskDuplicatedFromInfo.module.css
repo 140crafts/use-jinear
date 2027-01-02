@@ -1,8 +1,5 @@
 .container {
-    color: var(--c-secondary-shade-0);
-    text-align: right;
-}
-
-.link {
-    color: var(--c-link-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }

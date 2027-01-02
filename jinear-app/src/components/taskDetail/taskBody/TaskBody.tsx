@@ -20,9 +20,9 @@ const TaskBody: React.FC<TaskBodyProps> = ({ className }) => {
       <TaskTitle taskId={task.taskId} title={task.title} />
       <TaskDescription taskId={task.taskId} description={task.description} />
       <TaskOwnerInfo owner={task.owner} createdDate={task.createdDate} viaClientName={task.viaClientName} />
-      <TaskDuplicatedFromInfo />
       <TaskFeedItemList />
       <TaskRelationList />
+      <TaskDuplicatedFromInfo />
     </div>
   );
 };

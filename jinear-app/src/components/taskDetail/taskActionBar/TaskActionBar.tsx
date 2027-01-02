@@ -6,13 +6,11 @@ import ChangeAssigneeButton from "./changeAssigneeButton/ChangeAssigneeButton";
 import ChangeCollaboratorsButton from "./changeCollaboratorsButton/ChangeCollaboratorsButton";
 import ChangeTopicButton from "./changeTopicButton/ChangeTopicButton";
 import ChangeWorkflowStatusButton from "./changeWorkflowStatusButton/ChangeWorkflowStatusButton";
-import DuplicateTaskButton from "./duplicateTaskButton/DuplicateTaskButton";
 import RemindersButton from "./remindersButton/RemindersButton";
-import TaskAddChecklistButton from "./taskAddChecklistButton/TaskAddChecklistButton";
 import TaskAssignedDateButton from "./taskAssignedDateButton/TaskAssignedDateButton";
 import TaskBoardsButton from "./taskBoardsButton/TaskBoardsButton";
 import TaskDueDateButton from "./taskDueDateButton/TaskDueDateButton";
-import TaskSubscribeButton from "./taskSubscribeButton/TaskSubscribeButton";
+import TaskMoreActionsButton from "./taskMoreActionsButton/TaskMoreActionsButton";
 import TaskTagNoButton from "./taskTagNoButton/TaskTagNoButton";
 import {useTask} from "@/components/taskDetail/context/TaskDetailContext";
 
@@ -32,10 +30,8 @@ const TaskActionBar: React.FC<TaskActionBarProps> = ({className}) => {
             <ChangeCollaboratorsButton className={styles.button}/>
             <RemindersButton className={styles.button}/>
             <AddSubtaskButton className={styles.button}/>
-            <TaskAddChecklistButton className={styles.button}/>
             <TaskBoardsButton className={styles.button}/>
-            <DuplicateTaskButton className={styles.button}/>
-            <TaskSubscribeButton className={styles.button}/>
+            <TaskMoreActionsButton className={styles.button}/>
         </div>
     );
 };
