@@ -29,6 +29,8 @@ public class TaskInitializeVo {
     private String boardId;
     private String feedId;
     private String feedItemId;
+    private String duplicatedFromTaskId;
     private List<String> collaboratorIds;
     private List<TaskCustomFieldValueVo> customFieldValues;
+    private List<InitializeChecklistOfNewTaskVo> checklists;
 }

@@ -2,6 +2,7 @@ package co.jinear.core.converter.task;
 
 import co.jinear.core.configuration.BaseTest;
 import co.jinear.core.model.dto.richtext.RichTextDto;
+import co.jinear.core.model.dto.task.RelatedTaskDto;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.entity.task.Task;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
@@ -24,6 +25,8 @@ class TaskDtoDetailedConverterTest extends BaseTest {
     private TaskDtoConverter taskDtoConverter;
     @Mock
     private RichTextRetrieveService richTextRetrieveService;
+    @Mock
+    private RelatedTaskDtoConverter relatedTaskDtoConverter;
 
     private TaskDtoDetailedConverter taskDtoDetailedConverter;
 
@@ -31,7 +34,8 @@ class TaskDtoDetailedConverterTest extends BaseTest {
     void setUp() {
         taskDtoDetailedConverter = new TaskDtoDetailedConverter(
                 taskDtoConverter,
-                richTextRetrieveService
+                richTextRetrieveService,
+                relatedTaskDtoConverter
         );
     }
 
@@ -44,7 +48,37 @@ class TaskDtoDetailedConverterTest extends BaseTest {
         TaskDto result = taskDtoDetailedConverter.map(task);
 
         assertThat(result).isSameAs(taskDto);
-        verifyNoInteractions(richTextRetrieveService);
+        verifyNoInteractions(richTextRetrieveService, relatedTaskDtoConverter);
+    }
+
+    @Test
+    void should_map_and_fill_task_that_it_was_duplicated_from() {
+        Task duplicatedFromTask = new Task();
+        Task task = new Task();
+        task.setDuplicatedFromTask(duplicatedFromTask);
+        TaskDto taskDto = new TaskDto();
+        RelatedTaskDto duplicatedFromTaskDto = new RelatedTaskDto();
+        when(taskDtoConverter.map(task)).thenReturn(taskDto);
+        when(relatedTaskDtoConverter.map(duplicatedFromTask)).thenReturn(duplicatedFromTaskDto);
+
+        TaskDto result = taskDtoDetailedConverter.mapAndRetrieveProfilePicturesAndTaskDetail(task);
+
+        assertThat(result.getDuplicatedFromTask()).isSameAs(duplicatedFromTaskDto);
+    }
+
+    @Test
+    void should_leave_out_task_that_it_was_duplicated_from_when_that_task_is_deleted() {
+        Task duplicatedFromTask = new Task();
+        duplicatedFromTask.setPassiveId("passive-1");
+        Task task = new Task();
+        task.setDuplicatedFromTask(duplicatedFromTask);
+        TaskDto taskDto = new TaskDto();
+        when(taskDtoConverter.map(task)).thenReturn(taskDto);
+
+        TaskDto result = taskDtoDetailedConverter.mapAndRetrieveProfilePicturesAndTaskDetail(task);
+
+        assertThat(result.getDuplicatedFromTask()).isNull();
+        verifyNoInteractions(relatedTaskDtoConverter);
     }
 
     @Test

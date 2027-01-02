@@ -14,3 +14,9 @@
       )
   ) !important;
 }
+
+@media (max-width: 768px) {
+  .workflowStatusBoard {
+    max-width: calc(100vw - calc(var(--workspace-layout-page-padding) * 2)) !important;
+  }
+}

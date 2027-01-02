@@ -43,6 +43,7 @@ class TaskRelationControllerIT extends BaseIT {
     private static final String UNKNOWN_ERROR_CODE = "99999";
     private static final String CANNOT_RELATE_SELF_ERROR_CODE = "18101";
     private static final String RELATION_ALREADY_EXISTS_ERROR_CODE = "18102";
+    private static final String RELATION_CREATES_CIRCLE_ERROR_CODE = "18103";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -108,6 +109,46 @@ class TaskRelationControllerIT extends BaseIT {
         assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(CANNOT_RELATE_SELF_ERROR_CODE);
         assertThat(countActiveRelationsOf(FIRST_TASK_ID)).isZero();
+    }
+
+    @Test
+    void should_refuse_task_relation_when_task_is_parent_of_related_task() {
+        EntityExchangeResult<BaseResponse> result = initializeRelation(FIRST_TASK_ID, SUBTASK_TASK_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(RELATION_CREATES_CIRCLE_ERROR_CODE);
+        assertThat(countActiveRelationsOf(FIRST_TASK_ID)).isZero();
+    }
+
+    @Test
+    void should_refuse_task_relation_when_task_is_parent_of_parent_of_related_task() {
+        insertSubtaskRelation("it-task-relation-second", SECOND_TASK_ID, SUBTASK_TASK_ID);
+
+        EntityExchangeResult<BaseResponse> result = initializeRelation(FIRST_TASK_ID, SECOND_TASK_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(result.getResponseBody().getErrorCode()).isEqualTo(RELATION_CREATES_CIRCLE_ERROR_CODE);
+        assertThat(countActiveRelationsOf(FIRST_TASK_ID)).isZero();
+    }
+
+    @Test
+    void should_initialize_reversed_task_relation_after_first_relation_is_removed() {
+        jdbcTemplate.update("update task_relation set passive_id = 'it-relation-passive' where task_relation_id = ?", SUBTASK_RELATION_ID);
+
+        EntityExchangeResult<BaseResponse> result = initializeRelation(FIRST_TASK_ID, SUBTASK_TASK_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        assertThat(countActiveRelationsOf(FIRST_TASK_ID)).isEqualTo(1);
+    }
+
+    @Test
+    void should_initialize_task_relation_under_tasks_that_are_already_in_a_circle() {
+        insertSubtaskRelation("it-task-relation-circle", FIRST_TASK_ID, SUBTASK_TASK_ID);
+
+        EntityExchangeResult<BaseResponse> result = initializeRelation(SECOND_TASK_ID, FIRST_TASK_ID);
+
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        assertThat(countActiveRelationsOf(SECOND_TASK_ID)).isEqualTo(1);
     }
 
     @Test
@@ -235,6 +276,21 @@ class TaskRelationControllerIT extends BaseIT {
 
         assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(result.getResponseBody().getErrorCode()).isEqualTo(NOT_FOUND_ERROR_CODE);
+    }
+
+    private EntityExchangeResult<BaseResponse> initializeRelation(String taskId, String relatedTaskId) {
+        TaskRelationInitializeRequest request = buildRequest(taskId, relatedTaskId);
+        return restTestClient.post()
+                .uri(TASK_RELATION_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(OWNER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(BaseResponse.class)
+                .returnResult();
+    }
+
+    private void insertSubtaskRelation(String taskRelationId, String taskId, String relatedTaskId) {
+        jdbcTemplate.update("insert into task_relation (task_relation_id, task_id, related_task_id, relation_type, idate) values (?, ?, ?, 'SUBTASK', current_timestamp)", taskRelationId, taskId, relatedTaskId);
     }
 
     private TaskRelationInitializeRequest buildRequest(String taskId, String relatedTaskId) {

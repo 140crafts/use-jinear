@@ -9,7 +9,6 @@ import TaskDetailContext from "./context/TaskDetailContext";
 import TaskActionBar from "./taskActionBar/TaskActionBar";
 import TaskBody from "./taskBody/TaskBody";
 import TaskChecklistContainer from "./taskChecklistContainer/TaskChecklistContainer";
-import TaskCustomFieldsSection from "./taskCustomFieldsSection/TaskCustomFieldsSection";
 import TaskComments from "./taskComments/TaskComments";
 import TaskHasUpdatesInfo from "./taskHasUpdatesInfo/TaskHasUpdatesInfo";
 import TaskMediaList from "./taskMediaList/TaskMediaList";
@@ -111,9 +110,6 @@ const TaskDetail: React.FC<TaskDetailProps> = ({
                             sectionsContainerRef={sectionsContainerRef}
                         />}
                     <div ref={sectionsContainerRef} className={styles.sections}>
-                        <TaskDetailSection name="fields" label={t("taskCustomFieldsSectionTitle")}>
-                            <TaskCustomFieldsSection/>
-                        </TaskDetailSection>
                         <TaskDetailSection name="subtasks" label={t("taskSubtaskList")}>
                             <TaskSubtaskList/>
                         </TaskDetailSection>

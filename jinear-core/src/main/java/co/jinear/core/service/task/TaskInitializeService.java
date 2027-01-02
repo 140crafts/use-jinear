@@ -12,6 +12,7 @@ import co.jinear.core.model.vo.task.customfield.TaskCustomFieldValueVo;
 import co.jinear.core.repository.TaskRepository;
 import co.jinear.core.service.richtext.RichTextInitializeService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
+import co.jinear.core.service.task.checklist.ChecklistService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
 import co.jinear.core.service.task.feed.TaskFeedItemOperationService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldValueOperationService;
@@ -50,6 +51,7 @@ public class TaskInitializeService {
     private final TaskFtsRefreshService taskFtsRefreshService;
     private final TaskCollaboratorService taskCollaboratorService;
     private final TaskCustomFieldValueOperationService taskCustomFieldValueOperationService;
+    private final ChecklistService checklistService;
     private final EntityManager entityManager;
 
     @Transactional
@@ -69,6 +71,7 @@ public class TaskInitializeService {
             initializeTaskFeedItem(taskInitializeVo, task);
             initializeCollaborators(taskInitializeVo, task);
             initializeCustomFieldValues(taskInitializeVo, saved);
+            initializeChecklists(taskInitializeVo, saved);
             taskFtsRefreshService.markDirty();
             flushAndClearPersistenceContextSoTheNextReadLoadsTheNewTaskFromTheDatabase();
             return saved.getTaskId();
@@ -141,6 +144,7 @@ public class TaskInitializeService {
         task.setHasPreciseDueDate(taskInitializeVo.getHasPreciseDueDate());
         task.setDueDate(taskInitializeVo.getDueDate());
         task.setTitle(taskInitializeVo.getTitle());
+        task.setDuplicatedFromTaskId(taskInitializeVo.getDuplicatedFromTaskId());
         return task;
     }
 
@@ -197,6 +201,13 @@ public class TaskInitializeService {
         List<TaskCustomFieldValueVo> customFieldValues = taskInitializeVo.getCustomFieldValues();
         if (Objects.nonNull(customFieldValues) && !customFieldValues.isEmpty()) {
             taskCustomFieldValueOperationService.initializeValuesOfNewTask(task.getTaskId(), customFieldValues);
+        }
+    }
+
+    private void initializeChecklists(TaskInitializeVo taskInitializeVo, Task task) {
+        List<InitializeChecklistOfNewTaskVo> checklists = taskInitializeVo.getChecklists();
+        if (Objects.nonNull(checklists) && !checklists.isEmpty()) {
+            checklistService.initializeChecklistsOfNewTask(task.getTaskId(), taskInitializeVo.getOwnerId(), checklists);
         }
     }
 }

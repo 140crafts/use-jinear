@@ -55,8 +55,9 @@ public class TaskMediaController {
     @ResponseStatus(HttpStatus.OK)
     public void downloadTaskMedia(@PathVariable String taskId,
                                   @PathVariable String mediaId,
+                                  @RequestParam(required = false, defaultValue = "false") boolean download,
                                   HttpServletResponse response) throws IOException {
-        taskMediaManager.downloadTaskMedia(response, taskId, mediaId);
+        taskMediaManager.downloadTaskMedia(response, taskId, mediaId, download);
     }
 
     @PostMapping(value = "/{taskId}/update-visibility/{mediaId}/{mediaVisibilityType}")

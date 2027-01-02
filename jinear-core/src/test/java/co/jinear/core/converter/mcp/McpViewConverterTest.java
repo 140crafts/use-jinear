@@ -130,6 +130,25 @@ class McpViewConverterTest extends BaseTest {
     }
 
     @Test
+    void should_carry_the_source_of_a_duplicated_task_in_the_task_detail() {
+        ProjectDto project = new ProjectDto();
+        project.setTag("ENG");
+        RelatedTaskDto sourceTask = new RelatedTaskDto();
+        sourceTask.setTaskId("task-source");
+        sourceTask.setTitle("Plan the release");
+        sourceTask.setProject(project);
+        sourceTask.setProjectTagNo(42);
+        TaskDto task = new TaskDto();
+        task.setDuplicatedFromTask(sourceTask);
+
+        McpTaskDetailView view = mcpViewConverter.taskDetail(task);
+
+        assertThat(view.getDuplicatedFromTaskId()).isEqualTo("task-source");
+        assertThat(view.getDuplicatedFromTaskReference()).isEqualTo("ENG-42");
+        assertThat(view.getDuplicatedFromTaskTitle()).isEqualTo("Plan the release");
+    }
+
+    @Test
     void should_show_the_custom_fields_that_have_a_value_with_labels() {
         TaskDto task = new TaskDto();
         task.setCustomFieldsWithValues(List.of(

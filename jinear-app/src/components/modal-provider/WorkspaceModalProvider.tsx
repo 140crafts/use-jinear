@@ -43,6 +43,7 @@ import NotebookInitializeModal from "@/components/modal/notebookInitializeModal/
 import NotebookPickerModal from "@/components/modal/notebookPickerModal/NotebookPickerModal.tsx";
 import NoteTagPickerModal from "@/components/modal/noteTagPickerModal/NoteTagPickerModal.tsx";
 import NoteHistoryModal from "@/components/modal/noteHistoryModal/NoteHistoryModal.tsx";
+import TaskMediaViewerModal from "@/components/modal/taskMediaViewerModal/TaskMediaViewerModal";
 import TaskCustomFieldEditorModal from "@/components/modal/taskCustomFieldEditorModal/TaskCustomFieldEditorModal";
 import TaskCustomFieldOptionPickerModal from "@/components/modal/taskCustomFieldOptionPickerModal/TaskCustomFieldOptionPickerModal";
 import IconAndColorPickerModal from "@/components/modal/iconAndColorPickerModal/IconAndColorPickerModal";
@@ -90,6 +91,7 @@ const workspaceModals: any = (
         <NotebookPickerModal/>
         <NoteTagPickerModal/>
         <NoteHistoryModal/>
+        <TaskMediaViewerModal/>
         <TaskCustomFieldEditorModal/>
         <TaskCustomFieldOptionPickerModal/>
         <IconAndColorPickerModal/>

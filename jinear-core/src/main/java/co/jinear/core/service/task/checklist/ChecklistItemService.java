@@ -7,10 +7,15 @@ import co.jinear.core.model.entity.task.ChecklistItem;
 import co.jinear.core.model.vo.task.InitializeChecklistItemVo;
 import co.jinear.core.repository.task.ChecklistItemRepository;
 import co.jinear.core.service.passive.PassiveService;
+import co.jinear.core.system.util.DateHelper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -26,6 +31,22 @@ public class ChecklistItemService {
         ChecklistItem checklistItem = mapInitialEntity(initializeChecklistItemVo);
         ChecklistItem saved = checklistItemRepository.save(checklistItem);
         return checklistItemDtoConverter.convert(saved);
+    }
+
+    @Transactional
+    public void initializeItemsOfNewChecklist(String checklistId, List<String> labelsInDisplayOrder) {
+        log.info("Initialize items of new checklist has started. checklistId: {}, itemCount: {}", checklistId, labelsInDisplayOrder.size());
+        long firstCreatedTime = DateHelper.now().getTime();
+        List<ChecklistItem> checklistItems = new ArrayList<>();
+        for (int index = 0; index < labelsInDisplayOrder.size(); index++) {
+            ChecklistItem checklistItem = new ChecklistItem();
+            checklistItem.setChecklistId(checklistId);
+            checklistItem.setLabel(labelsInDisplayOrder.get(index));
+            checklistItem.setIsChecked(Boolean.FALSE);
+            checklistItem.setCreatedDate(new Date(firstCreatedTime + index));
+            checklistItems.add(checklistItem);
+        }
+        checklistItemRepository.saveAll(checklistItems);
     }
 
     @Transactional

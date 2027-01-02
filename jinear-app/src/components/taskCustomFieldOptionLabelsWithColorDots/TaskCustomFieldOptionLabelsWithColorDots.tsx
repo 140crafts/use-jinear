@@ -5,9 +5,13 @@ import styles from "./TaskCustomFieldOptionLabelsWithColorDots.module.css";
 
 interface TaskCustomFieldOptionLabelsWithColorDotsProps {
     options: TaskCustomFieldOptionDto[];
+    deletedOptionIds?: string[];
 }
 
-const TaskCustomFieldOptionLabelsWithColorDots: React.FC<TaskCustomFieldOptionLabelsWithColorDotsProps> = ({options}) => {
+const TaskCustomFieldOptionLabelsWithColorDots: React.FC<TaskCustomFieldOptionLabelsWithColorDotsProps> = ({
+    options,
+    deletedOptionIds = []
+}) => {
     return options.map((option, optionIndex) => (
         <React.Fragment key={option.taskCustomFieldOptionId}>
             {optionIndex != 0 && ", "}
@@ -15,7 +19,9 @@ const TaskCustomFieldOptionLabelsWithColorDots: React.FC<TaskCustomFieldOptionLa
                 className={styles.optionColorDot}
                 style={{backgroundColor: `#${option.color ?? OPTION_COLOR_WHEN_NONE_IS_SET}`}}
             />
-            {option.label}
+            {deletedOptionIds.includes(option.taskCustomFieldOptionId)
+                ? <span className={styles.deletedOptionLabel}>{option.label}</span>
+                : option.label}
         </React.Fragment>
     ));
 };

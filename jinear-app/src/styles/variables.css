@@ -27,6 +27,8 @@
     --c-caret: var(--c-text-color);
     --caret-shape: auto;
     --font-ui: "Inter", sans-serif;
+    --root-font-size: 100%;
+    --body-font-size: 0.75rem;
     /*  */
     --c-nav-logo-color: #16171a;
     --c-nav-logo-shadow: #e5e5e5;
@@ -43,7 +45,7 @@
     --side-menu-footer-height: 45px;
     --tab-bar-height: 56px;
     --tab-bar-inner-height: 28px;
-    --nav-bar-height: 56px;
+    --nav-bar-height: 3.5rem;
     --box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
     --box-shadow-soft: 0px 2px 1px -1px rgba(0, 0, 0, 0.02), 0px 1px 1px 0px rgba(0, 0, 0, 0.014),
     0px 1px 3px 0px rgba(0, 0, 0, 0.012);
@@ -52,20 +54,20 @@
     --side-menu-workspace-menu-width: 60px;
     --side-menu-bottom-workspace-menu-height: 56px;
     /*--workspace-header-height: 56px;*/
-    --workspace-header-height: 44px;
+    --workspace-header-height: 2.75rem;
     --workspace-header-button-height: 2rem;
-    --workspace-side-menu-max-width: 75px;
-    --workspace-side-menu-mobile-navigator-height: 75px;
+    --workspace-side-menu-max-width: 4.6875rem;
+    --workspace-side-menu-mobile-navigator-height: 4.6875rem;
     --workspace-layout-content-vertical-padding: 1rem;
     --workspace-layout-page-padding: 1rem;
-    --tasks-section-sidebar-width: 230px;
-    --mobile-menu-action-bar-height: 36px;
+    --tasks-section-sidebar-width: min(14.375rem, 30vw);
+    --mobile-menu-action-bar-height: 2.25rem;
     /*  */
     --user-profile-card-height: 200px;
     --user-profile-card-height-medium: 150px;
     --user-profile-card-height-small: 115px;
     /* CALENDAR */
-    --calendar-event-height: 25px;
+    --calendar-event-height: 1.5625rem;
     --calendar-event-gap: 5px;
     --calendar-event-background: #fdf5da;
     --calendar-event-background-highlighted: #f7ce46;
@@ -73,9 +75,9 @@
     --calendar-week-view-day-minute-pixel-ratio: 1;
     --calendar-week-view-day-minute-pixel-ratio-in-pixels: 1px;
     --calendar-week-view-left-hour-label-container-width: 2rem;
-    --calendar-weekdays-header-height: 45px;
-    --calendar-month-week-day-numbers: 35px;
-    --calendar-header-main-height: 76px;
+    --calendar-weekdays-header-height: 2.8125rem;
+    --calendar-month-week-day-numbers: 2.1875rem;
+    --calendar-header-main-height: 4.75rem;
     --calendar-container-gap: 1rem;
     /* MATERIAL */
     --material-row-view-row-height: 1.75rem;
@@ -96,7 +98,7 @@
     --task-card-width-month: 65px;
     --project-week-view-day-gap: 1rem;
     --project-task-status-view-title-gap: .25rem;
-    --status-board-task-card-width: 185px;
+    --status-board-task-card-width: 11.5625rem;
     /*  */
     --new-task-and-event-form-min-height: 15rem;
     /*  */

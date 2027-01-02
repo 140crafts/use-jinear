@@ -4,7 +4,7 @@
   align-items: center;
   background-color: var(--c-primary-shade-0);
   border-radius: var(--border-radius);
-  height: 28px;
+  height: 1.75rem;
 }
 
 .select {

@@ -1051,6 +1051,7 @@ export interface TaskDto extends BaseDto {
     workflowStatus: ProjectWorkflowStatusDto;
     relations?: TaskRelationDto[] | null;
     relatedIn?: TaskRelationDto[] | null;
+    duplicatedFromTask?: RelatedTaskDto | null;
     taskReminders?: TaskReminderDto[] | null;
     checklists?: ChecklistDto[] | null;
     taskBoardEntries?: PlainTaskBoardEntryDto[] | null;
@@ -2035,6 +2036,11 @@ export interface TaskFilterRequest extends BaseRequest {
     taskTags?: string[] | null;
 }
 
+export interface TaskInitializeChecklistRequest {
+    title: string;
+    itemLabels?: string[] | null;
+}
+
 export interface TaskInitializeRequest extends BaseRequest {
     workspaceId: string;
     projectId: string;
@@ -2053,6 +2059,7 @@ export interface TaskInitializeRequest extends BaseRequest {
     collaboratorIds?: string[] | null;
     reminder?: TaskInitializeReminderRequest | null;
     customFieldValues?: TaskInitializeCustomFieldValueRequest[] | null;
+    checklists?: TaskInitializeChecklistRequest[] | null;
 }
 
 export interface TaskRelationInitializeRequest extends BaseRequest {

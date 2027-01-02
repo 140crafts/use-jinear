@@ -1,0 +1,11 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.15rem;
+}
+
+.viewButton {
+  min-width: 2rem;
+  padding: 0 !important;
+}

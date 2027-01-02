@@ -16,6 +16,9 @@ import org.mockito.Mockito;
 
 import java.util.Optional;
 
+import java.util.Date;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
@@ -36,6 +39,22 @@ class ChecklistItemServiceTest extends BaseTest {
     @BeforeEach
     void setUp() {
         checklistItemService = new ChecklistItemService(checklistItemRepository, checklistItemDtoConverter, passiveService);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void should_save_unchecked_items_of_new_checklist_with_increasing_created_dates() {
+        checklistItemService.initializeItemsOfNewChecklist("checklist-1", List.of("First", "Second", "Third"));
+
+        ArgumentCaptor<List<ChecklistItem>> captor = ArgumentCaptor.forClass(List.class);
+        Mockito.verify(checklistItemRepository).saveAll(captor.capture());
+        List<ChecklistItem> items = captor.getValue();
+        assertThat(items).extracting(ChecklistItem::getLabel).containsExactly("First", "Second", "Third");
+        assertThat(items).allSatisfy(item -> {
+            assertThat(item.getChecklistId()).isEqualTo("checklist-1");
+            assertThat(item.getIsChecked()).isFalse();
+        });
+        assertThat(items).extracting(ChecklistItem::getCreatedDate).isSortedAccordingTo(Date::compareTo).doesNotHaveDuplicates();
     }
 
     @Test

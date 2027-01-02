@@ -75,6 +75,10 @@
   gap: 0.5rem;
 }
 
+.actionBar > * {
+  max-width: 100%;
+}
+
 .workspaceAndProjectInfoButtonContainer {
   margin-top: unset !important;
   justify-content: flex-start;

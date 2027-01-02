@@ -1,5 +1,6 @@
 package co.jinear.core.controller.task;
 
+import co.jinear.core.manager.task.TaskDuplicateManager;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.manager.task.TaskRetrieveManager;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
@@ -16,11 +17,18 @@ public class TaskController {
 
     private final TaskInitializeManager taskInitializeManager;
     private final TaskRetrieveManager taskRetrieveManager;
+    private final TaskDuplicateManager taskDuplicateManager;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TaskResponse initializeTask(@Valid @RequestBody TaskInitializeRequest taskInitializeRequest) {
         return taskInitializeManager.initializeTask(taskInitializeRequest);
+    }
+
+    @PostMapping("/{taskId}/duplicate")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TaskResponse duplicateTask(@PathVariable String taskId) {
+        return taskDuplicateManager.duplicateTask(taskId);
     }
 
     @GetMapping("/from-workspace/{workspaceName}/{projectTag}-{tagNo}")

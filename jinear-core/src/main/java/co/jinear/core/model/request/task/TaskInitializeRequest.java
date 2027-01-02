@@ -72,4 +72,8 @@ public class TaskInitializeRequest extends BaseRequest {
     @Valid
     @Nullable
     private List<TaskInitializeCustomFieldValueRequest> customFieldValues;
+
+    @Valid
+    @Nullable
+    private List<TaskInitializeChecklistRequest> checklists;
 }

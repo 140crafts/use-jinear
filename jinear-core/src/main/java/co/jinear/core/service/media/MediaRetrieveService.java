@@ -17,9 +17,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ContentDisposition;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -80,6 +83,13 @@ public class MediaRetrieveService {
         return mediaFileOperationStrategy.generatePresignedDownloadUrl(accessibleMediaDto.getBucketName(), accessibleMediaDto.getStoragePath());
     }
 
+    public URL retrievePresignedDownloadLinkThatSavesFile(AccessibleMediaDto accessibleMediaDto) {
+        log.info("Retrieve presigned download link that saves file has started. accessibleMediaDto: {}", accessibleMediaDto);
+        MediaFileOperationStrategy mediaFileOperationStrategy = mediaFileOperationServiceFactory.getStrategy(accessibleMediaDto.getProviderType());
+        String contentDisposition = buildAttachmentContentDisposition(accessibleMediaDto.getOriginalName());
+        return mediaFileOperationStrategy.generatePresignedDownloadUrlWithContentDisposition(accessibleMediaDto.getBucketName(), accessibleMediaDto.getStoragePath(), contentDisposition);
+    }
+
     public List<String> retrieveAllTemporaryPublicAndExpired() {
         ZonedDateTime now = ZonedDateTime.now();
         log.info("Retrieve all temporary public and expired media has started. now: {}", now);
@@ -123,5 +133,13 @@ public class MediaRetrieveService {
                 .stream()
                 .map(accessibleMediaDtoConverter::mapToAccessibleMediaDto)
                 .toList();
+    }
+
+    private String buildAttachmentContentDisposition(String fileName) {
+        ContentDisposition.Builder contentDispositionBuilder = ContentDisposition.attachment();
+        if (StringUtils.hasText(fileName)) {
+            contentDispositionBuilder.filename(fileName, StandardCharsets.UTF_8);
+        }
+        return contentDispositionBuilder.build().toString();
     }
 }

@@ -7,6 +7,7 @@ import co.jinear.core.model.dto.task.ChecklistDto;
 import co.jinear.core.model.dto.task.ChecklistItemDto;
 import co.jinear.core.model.entity.task.Checklist;
 import co.jinear.core.model.vo.task.InitializeChecklistItemVo;
+import co.jinear.core.model.vo.task.InitializeChecklistOfNewTaskVo;
 import co.jinear.core.model.vo.task.InitializeChecklistVo;
 import co.jinear.core.repository.task.ChecklistRepository;
 import co.jinear.core.service.passive.PassiveService;
@@ -16,6 +17,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -49,6 +52,25 @@ class ChecklistServiceTest extends BaseTest {
                 checklistRetrieveService,
                 passiveService
         );
+    }
+
+    @Test
+    void should_save_each_checklist_of_new_task_with_its_items() {
+        InitializeChecklistOfNewTaskVo checklistOfNewTaskVo = new InitializeChecklistOfNewTaskVo();
+        checklistOfNewTaskVo.setTitle("Release");
+        checklistOfNewTaskVo.setItemLabels(List.of("First step"));
+        Checklist saved = new Checklist();
+        saved.setChecklistId(CHECKLIST_ID);
+        when(checklistRepository.saveAndFlush(Mockito.any(Checklist.class))).thenReturn(saved);
+
+        checklistService.initializeChecklistsOfNewTask(TASK_ID, OWNER_ID, List.of(checklistOfNewTaskVo));
+
+        ArgumentCaptor<Checklist> captor = ArgumentCaptor.forClass(Checklist.class);
+        Mockito.verify(checklistRepository).saveAndFlush(captor.capture());
+        assertThat(captor.getValue().getTaskId()).isEqualTo(TASK_ID);
+        assertThat(captor.getValue().getOwnerId()).isEqualTo(OWNER_ID);
+        assertThat(captor.getValue().getTitle()).isEqualTo("Release");
+        Mockito.verify(checklistItemService).initializeItemsOfNewChecklist(CHECKLIST_ID, List.of("First step"));
     }
 
     @Test

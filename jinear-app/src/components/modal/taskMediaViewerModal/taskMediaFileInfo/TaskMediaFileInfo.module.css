@@ -1,0 +1,47 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 26rem);
+  max-height: 100%;
+  padding: 2rem 1.5rem;
+  overflow-y: auto;
+  border-radius: var(--border-radius);
+  background-color: var(--c-background);
+  text-align: center;
+}
+
+.iconTile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: var(--border-radius-xl);
+  background-color: var(--c-primary-shade-0);
+}
+
+.fileName {
+  max-width: 100%;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  text-align: left;
+}
+
+.details dt {
+  color: var(--c-secondary-shade-1);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

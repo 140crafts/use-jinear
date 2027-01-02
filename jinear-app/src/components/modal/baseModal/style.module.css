@@ -36,27 +36,27 @@
 }
 
 .medium-fixed-content {
-    width: 375px;
+    width: 23.4375rem;
 }
 
 .default-content {
-    width: max(35vw, 375px);
+    width: max(35vw, 23.4375rem);
 }
 
 .small-content {
-    width: max(25vw, 275px);
+    width: max(25vw, 17.1875rem);
 }
 
 .large-content {
-    width: max(35vw, 475px);
+    width: max(35vw, 29.6875rem);
 }
 
 .xlarge-content {
-    width: max(35vw, 675px);
+    width: max(35vw, 42.1875rem);
 }
 
 .xxlarge-content {
-    width: max(35vw, 775px);
+    width: max(35vw, 48.4375rem);
 }
 
 .page-extended-content {

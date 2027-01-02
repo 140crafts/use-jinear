@@ -169,6 +169,7 @@ public class McpViewConverter {
         view.setCollaborators(mapAll(dto.getTaskCollaborators(), this::taskCollaborator));
         view.setRelations(mapAll(dto.getRelations(), this::taskRelation));
         view.setRelatedIn(mapAll(dto.getRelatedIn(), this::taskRelation));
+        fillSourceOfDuplicatedTask(view, dto.getDuplicatedFromTask());
         view.setChecklists(mapAll(dto.getChecklists(), this::checklist));
         view.setBoards(mapAll(dto.getTaskBoardEntries(), this::taskBoardEntry));
         view.setCustomFieldsWithValues(mapAll(dto.getCustomFieldsWithValues(), this::customFieldWithValues));
@@ -437,7 +438,7 @@ public class McpViewConverter {
         view.setWorkspaceId(dto.getWorkspaceId());
         view.setProjectId(dto.getProjectId());
         view.setTitle(dto.getTitle());
-        view.setReference(reference(dto));
+        view.setReference(reference(dto.getProject(), dto.getProjectTagNo()));
         view.setUrl(dto.getUrl());
         view.setWorkflowStatusId(dto.getWorkflowStatusId());
         if (Objects.nonNull(dto.getWorkflowStatus())) {
@@ -461,11 +462,20 @@ public class McpViewConverter {
         view.setOwnerId(dto.getOwnerId());
     }
 
-    private String reference(TaskDto dto) {
-        if (Objects.isNull(dto.getProject()) || Objects.isNull(dto.getProjectTagNo())) {
+    private void fillSourceOfDuplicatedTask(McpTaskDetailView view, RelatedTaskDto sourceTask) {
+        if (Objects.isNull(sourceTask)) {
+            return;
+        }
+        view.setDuplicatedFromTaskId(sourceTask.getTaskId());
+        view.setDuplicatedFromTaskReference(reference(sourceTask.getProject(), sourceTask.getProjectTagNo()));
+        view.setDuplicatedFromTaskTitle(sourceTask.getTitle());
+    }
+
+    private String reference(ProjectDto project, Integer projectTagNo) {
+        if (Objects.isNull(project) || Objects.isNull(projectTagNo)) {
             return null;
         }
-        return dto.getProject().getTag() + "-" + dto.getProjectTagNo();
+        return project.getTag() + "-" + projectTagNo;
     }
 
     private void fillNoteVersion(McpNoteVersionView view, RichTextVersionDto dto) {

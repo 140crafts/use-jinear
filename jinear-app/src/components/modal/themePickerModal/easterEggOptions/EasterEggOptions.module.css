@@ -1,0 +1,72 @@
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    h3 {
+        margin: 0;
+    }
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.sectionHint {
+    color: var(--c-secondary-shade-1);
+}
+
+.tileGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.ambientTileGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.section .tile {
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.75rem 0.5rem;
+    border-radius: var(--border-radius-m);
+    background-color: var(--c-primary-shade-0);
+    text-align: center;
+}
+
+.section .tile:hover {
+    background-color: var(--c-primary-shade-1);
+}
+
+.section .tile:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.section .selectedTile {
+    border-color: var(--c-accent);
+    box-shadow: 0 0 0 1px var(--c-accent);
+}
+
+.sample {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+}
+
+.missionSample {
+    font-size: 1.25rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@media (max-width: 425px) {
+    .ambientTileGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

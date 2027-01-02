@@ -13,6 +13,7 @@ import co.jinear.core.model.mcp.McpToolException;
 import co.jinear.core.model.mcp.McpToolResult;
 import co.jinear.core.model.mcp.view.McpTaskEnvelopeView;
 import co.jinear.core.model.mcp.view.McpTaskView;
+import co.jinear.core.model.request.task.TaskInitializeChecklistRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
 import co.jinear.core.model.request.task.customfield.TaskInitializeCustomFieldValueRequest;
 import co.jinear.core.model.response.task.TaskResponse;
@@ -147,6 +148,38 @@ class CreateTaskToolTest extends BaseTest {
                         TaskInitializeCustomFieldValueRequest::getOptionIds,
                         TaskInitializeCustomFieldValueRequest::getBooleanValue)
                 .containsExactly(tuple("size", List.of("size-m"), null), tuple("approved", null, false));
+    }
+
+    @Test
+    void should_pass_the_checklists_with_their_items() {
+        TaskResponse response = new TaskResponse();
+        response.setTaskDto(new TaskDto());
+        when(taskInitializeManager.initializeTask(any(TaskInitializeRequest.class))).thenReturn(response);
+        McpToolContext context = McpToolFixtures.context();
+        McpToolArguments arguments = McpToolFixtures.arguments("""
+                {"workspaceId":"w","projectId":"t","title":"New","checklists":[
+                    {"title":"Before release","itemLabels":["Write docs","Run tests"]},
+                    {"title":"After release"}
+                ]}
+                """);
+
+        createTaskTool.call(context, arguments);
+
+        assertThat(sentRequest().getChecklists())
+                .extracting(TaskInitializeChecklistRequest::getTitle, TaskInitializeChecklistRequest::getItemLabels)
+                .containsExactly(tuple("Before release", List.of("Write docs", "Run tests")), tuple("After release", null));
+    }
+
+    @Test
+    void should_throw_mcp_tool_exception_when_a_checklist_item_is_blank() {
+        McpToolContext context = McpToolFixtures.context();
+        McpToolArguments arguments = McpToolFixtures.arguments("""
+                {"workspaceId":"w","projectId":"t","title":"New","checklists":[{"title":"Before release","itemLabels":[" "]}]}
+                """);
+
+        assertThatThrownBy(() -> createTaskTool.call(context, arguments)).isInstanceOf(McpToolException.class);
+
+        verifyNoInteractions(taskInitializeManager);
     }
 
     @Test

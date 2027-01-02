@@ -2054,6 +2054,18 @@ const translations = {
         en: "Add Checklist",
         tr: "Kontrol Listesi Ekle"
     },
+    taskDetailMoreActionsButtonLabel: {
+        en: "More",
+        tr: "Daha Fazla"
+    },
+    taskDetailDuplicateButtonLabel: {
+        en: "Duplicate",
+        tr: "Kopyasını Oluştur"
+    },
+    taskDetailDuplicatedFromLabel: {
+        en: "Duplicated from",
+        tr: "Kopyalandığı görev"
+    },
     newChecklistDefaultTitle: {
         en: "Checklist - ${no}",
         tr: "Kontrol Listesi - ${no}"
@@ -2063,16 +2075,12 @@ const translations = {
         tr: "Takip Et"
     },
     taskSubscriptionActionButtonUnsubscribe: {
-        en: "Subscribed",
-        tr: "Takip Ediliyor"
+        en: "Unsubscribe",
+        tr: "Takibi Bırak"
     },
     taskSubscriptionActionButtonSubscribeTooltip: {
         en: "Stay informed about the process regarding the task",
         tr: "Görev üzerindeki gelişmelerden haberdar ol"
-    },
-    taskSubscriptionActionButtonUnsubscribeTooltip: {
-        en: "Unsubscribe",
-        tr: "Takibi Bırak"
     },
     taskActivityChecklistStateChecked: {
         en: "Done",
@@ -2994,6 +3002,70 @@ const translations = {
     taskDetailMediaListEmpty: {
         en: "There isn't any attachments.",
         tr: "Herhangi bir ek bulunmuyor."
+    },
+    taskDetailMediaListView: {
+        en: "List view",
+        tr: "Liste görünümü"
+    },
+    taskDetailMediaIconView: {
+        en: "Icon view",
+        tr: "Simge görünümü"
+    },
+    taskDetailMediaDownload: {
+        en: "Download",
+        tr: "İndir"
+    },
+    taskDetailMediaShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    taskDetailMediaActions: {
+        en: "File actions",
+        tr: "Dosya işlemleri"
+    },
+    taskMediaViewerTitle: {
+        en: "File viewer",
+        tr: "Dosya görüntüleyici"
+    },
+    taskMediaViewerClose: {
+        en: "Close",
+        tr: "Kapat"
+    },
+    taskMediaViewerPrevious: {
+        en: "Previous file",
+        tr: "Önceki dosya"
+    },
+    taskMediaViewerNext: {
+        en: "Next file",
+        tr: "Sonraki dosya"
+    },
+    taskMediaViewerNoPreview: {
+        en: "This file type cannot be previewed.",
+        tr: "Bu dosya türü önizlenemiyor."
+    },
+    taskMediaViewerTooLarge: {
+        en: "This file is too large to preview.",
+        tr: "Bu dosya önizleme için çok büyük."
+    },
+    taskMediaViewerFailed: {
+        en: "This file could not be displayed.",
+        tr: "Bu dosya görüntülenemedi."
+    },
+    taskMediaViewerFileType: {
+        en: "Type",
+        tr: "Tür"
+    },
+    taskMediaViewerFileSize: {
+        en: "Size",
+        tr: "Boyut"
+    },
+    taskMediaViewerFileAddedDate: {
+        en: "Added",
+        tr: "Eklenme"
+    },
+    taskMediaViewerUnknownFileType: {
+        en: "Unknown",
+        tr: "Bilinmiyor"
     },
     apiFileTooLargeError: {
         en: "File is too large. Maximum file size is 32Mb",
@@ -6628,6 +6700,66 @@ const translations = {
         en: "Font & cursor",
         tr: "Yazı tipi ve imleç"
     },
+    themePickerTabEasterEggs: {
+        en: "Effects",
+        tr: "Efektler"
+    },
+    easterEggTaskCompletedEffectLabel: {
+        en: "When you complete a task",
+        tr: "Bir görevi tamamladığınızda"
+    },
+    easterEggAmbientEffectLabel: {
+        en: "Ambient effect",
+        tr: "Ortam efekti"
+    },
+    easterEggPickToPreviewHint: {
+        en: "Pick one to see it",
+        tr: "Görmek için birini seçin"
+    },
+    easterEggReducedMotionHint: {
+        en: "Confetti and snow do not play, because this device asks for less motion.",
+        tr: "Bu cihazda hareketi azalt ayarı açık olduğu için konfeti ve kar oynatılmaz."
+    },
+    easterEggEffectNone: {
+        en: "None",
+        tr: "Yok"
+    },
+    easterEggTaskCompletedConfetti: {
+        en: "Confetti",
+        tr: "Konfeti"
+    },
+    easterEggTaskCompletedMissionWestCoast: {
+        en: "1992",
+        tr: "1992"
+    },
+    easterEggTaskCompletedMissionNeonCity: {
+        en: "1986",
+        tr: "1986"
+    },
+    easterEggTaskCompletedMissionBlockbuster: {
+        en: "2013",
+        tr: "2013"
+    },
+    easterEggAmbientSnow: {
+        en: "Falling snow",
+        tr: "Kar yağışı"
+    },
+    easterEggAmbientPalmShadow: {
+        en: "Palm tree shadow",
+        tr: "Palmiye gölgesi"
+    },
+    easterEggAmbientBlindsShadow: {
+        en: "Window blinds",
+        tr: "Jaluzi gölgesi"
+    },
+    easterEggMissionPassed: {
+        en: "Task complete!",
+        tr: "Görev tamamlandı!"
+    },
+    easterEggRespect: {
+        en: "Respect +",
+        tr: "Respect +"
+    },
     themePickerSearchPlaceholder: {
         en: "Search themes",
         tr: "Tema ara"
@@ -6671,6 +6803,46 @@ const translations = {
     themePickerFontLabel: {
         en: "Font",
         tr: "Yazı tipi"
+    },
+    themePickerTextSizeLabel: {
+        en: "Text size",
+        tr: "Metin boyutu"
+    },
+    themePickerTextSizeLargerText: {
+        en: "Larger text",
+        tr: "Daha büyük metin"
+    },
+    themePickerTextSizeDefault: {
+        en: "Default",
+        tr: "Varsayılan"
+    },
+    themePickerTextSizeMoreSpace: {
+        en: "More space",
+        tr: "Daha fazla alan"
+    },
+    themePickerTextSizeSamplePlan: {
+        en: "Plan",
+        tr: "Planla"
+    },
+    themePickerTextSizeSampleDraft: {
+        en: "Draft",
+        tr: "Yaz"
+    },
+    themePickerTextSizeSampleEdit: {
+        en: "Edit",
+        tr: "Düzelt"
+    },
+    themePickerTextSizeSampleShare: {
+        en: "Share",
+        tr: "Paylaş"
+    },
+    themePickerTextSizeSampleSend: {
+        en: "Send",
+        tr: "Gönder"
+    },
+    themePickerTextSizeStepLabel: {
+        en: "Text size ${step} of ${stepCount}",
+        tr: "Metin boyutu ${step} / ${stepCount}"
     },
     themePickerCaretLabel: {
         en: "Text cursor",
@@ -6757,8 +6929,8 @@ const translations = {
         tr: "Görünüm"
     },
     appearanceSettingsText: {
-        en: "Choose a theme, a font and a text cursor. Your choice applies to this device.",
-        tr: "Bir tema, yazı tipi ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
+        en: "Choose a theme, a font, a text size and a text cursor. Your choice applies to this device.",
+        tr: "Bir tema, yazı tipi, metin boyutu ve metin imleci seçin. Seçiminiz bu cihazda geçerli olur."
     },
     appearanceSettingsButtonLabel: {
         en: "Change theme",
@@ -6776,6 +6948,10 @@ const translations = {
     taskContextMenuCopyLink: {
         en: "Copy link",
         tr: "Linki kopyala"
+    },
+    taskContextMenuDuplicate: {
+        en: "Duplicate",
+        tr: "Kopyasını Oluştur"
     },
     taskContextMenuStatus: {
         en: "Status",
@@ -7273,17 +7449,9 @@ const translations = {
         en: "${count} of ${limit} project fields",
         tr: "Proje alanları: ${count} / ${limit}"
     },
-    taskCustomFieldsSectionTitle: {
-        en: "Fields",
-        tr: "Alanlar"
-    },
-    taskCustomFieldsSectionManageButton: {
-        en: "Manage",
-        tr: "Yönet"
-    },
-    taskCustomFieldValueEmpty: {
-        en: "Empty",
-        tr: "Boş"
+    taskDetailManageCustomFieldsLabel: {
+        en: "Manage custom fields",
+        tr: "Özel Alanları Yönet"
     },
     taskCustomFieldValueOptionDeleted: {
         en: "Option deleted",

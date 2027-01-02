@@ -1,3 +1,4 @@
+import {requiredTaskCustomFieldsFirst} from "@/util/requiredTaskCustomFieldsFirst";
 import React from "react";
 import styles from "./NewTaskCustomFieldsSection.module.css";
 import NewTaskCustomFieldPillOfType from "./newTaskCustomFieldPillOfType/NewTaskCustomFieldPillOfType";
@@ -10,10 +11,6 @@ interface NewTaskCustomFieldsSectionProps {
 
 const NewTaskCustomFieldsSection: React.FC<NewTaskCustomFieldsSectionProps> = ({projectIdOfTask, newTaskCustomFieldValues}) => {
     const {fieldsOfProject, editedValuesByTaskCustomFieldId, changeEditedValueOfField} = newTaskCustomFieldValues;
-    const requiredFieldsFirst = [
-        ...fieldsOfProject.filter((taskCustomField) => taskCustomField.required),
-        ...fieldsOfProject.filter((taskCustomField) => !taskCustomField.required)
-    ];
 
     if (fieldsOfProject.length == 0) {
         return null;
@@ -21,7 +18,7 @@ const NewTaskCustomFieldsSection: React.FC<NewTaskCustomFieldsSectionProps> = ({
 
     return (
         <div className={styles.pillRow}>
-            {requiredFieldsFirst.map((taskCustomField) => (
+            {requiredTaskCustomFieldsFirst(fieldsOfProject).map((taskCustomField) => (
                 <NewTaskCustomFieldPillOfType
                     key={taskCustomField.taskCustomFieldId}
                     projectIdOfTask={projectIdOfTask}

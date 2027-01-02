@@ -1,5 +1,6 @@
 import {SYSTEM_CURSOR_ID} from "@/theme/themeCursors";
 import {buildFontStylesheetUrl} from "@/theme/themeFonts";
+import {findTextSize} from "@/theme/themeTextSizes";
 import {buildThemeVariables} from "@/theme/themeVariables";
 import type {ThemeAppearance, ThemeDefinition, ThemeFont, ThemePreferences} from "@/theme/themeTypes";
 
@@ -15,8 +16,12 @@ export interface ThemeSnapshot {
     cursor?: string;
 }
 
-export const buildThemeSnapshot = (theme: ThemeDefinition, font: ThemeFont, {caretShape, cursorId}: ThemePreferences): ThemeSnapshot => {
-    const variables: Record<string, string> = {"--font-ui": font.family, "--caret-shape": caretShape};
+export const buildThemeSnapshot = (theme: ThemeDefinition, font: ThemeFont, {textSizeId, caretShape, cursorId}: ThemePreferences): ThemeSnapshot => {
+    const variables: Record<string, string> = {
+        "--font-ui": font.family,
+        "--root-font-size": `${findTextSize(textSizeId).rootFontSizePercentage}%`,
+        "--caret-shape": caretShape,
+    };
     Object.entries(buildThemeVariables(theme)).forEach(([name, value]) => {
         if (value != null) {
             variables[name] = value;

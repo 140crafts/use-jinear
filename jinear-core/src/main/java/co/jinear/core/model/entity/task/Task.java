@@ -69,6 +69,9 @@ public class Task extends BaseEntity {
     @Column(name = "title")
     private String title;
 
+    @Column(name = "duplicated_from_task_id", updatable = false)
+    private String duplicatedFromTaskId;
+
     @ManyToOne
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "workflow_status_id", insertable = false, updatable = false)
@@ -98,6 +101,10 @@ public class Task extends BaseEntity {
     @NotFound(action = NotFoundAction.IGNORE)
     @JoinColumn(name = "assigned_to", insertable = false, updatable = false)
     private Account assignedToAccount;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "duplicated_from_task_id", insertable = false, updatable = false)
+    private Task duplicatedFromTask;
 
     @OneToMany(mappedBy = "task")
     @SQLRestriction("passive_id is null")

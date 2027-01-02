@@ -23,6 +23,7 @@ import org.mockito.Mock;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
 
 import java.net.URI;
 import java.net.URL;
@@ -33,6 +34,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -175,6 +177,39 @@ class MediaRetrieveServiceTest extends BaseTest {
         when(mediaFileOperationStrategy.generatePresignedDownloadUrl(BUCKET_NAME, STORAGE_PATH)).thenReturn(presignedUrl);
 
         URL result = mediaRetrieveService.retrievePresignedPublicDownloadLink(accessibleMediaDto);
+
+        assertThat(result).isSameAs(presignedUrl);
+    }
+
+    @Test
+    void should_keep_turkish_characters_and_quotes_of_the_file_name_in_the_link_that_saves_file() throws Exception {
+        String fileName = "Şöför \"ğüı\" raporu.pdf";
+        AccessibleMediaDto accessibleMediaDto = accessibleMediaDto();
+        accessibleMediaDto.setOriginalName(fileName);
+        URL presignedUrl = URI.create("https://storage.example/signed").toURL();
+        ArgumentCaptor<String> contentDispositionCaptor = ArgumentCaptor.forClass(String.class);
+        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(mediaFileOperationStrategy);
+        when(mediaFileOperationStrategy.generatePresignedDownloadUrlWithContentDisposition(eq(BUCKET_NAME), eq(STORAGE_PATH), contentDispositionCaptor.capture())).thenReturn(presignedUrl);
+
+        URL result = mediaRetrieveService.retrievePresignedDownloadLinkThatSavesFile(accessibleMediaDto);
+
+        assertThat(result).isSameAs(presignedUrl);
+        String contentDispositionValue = contentDispositionCaptor.getValue();
+        ContentDisposition contentDisposition = ContentDisposition.parse(contentDispositionValue);
+        assertThat(contentDispositionValue).isASCII();
+        assertThat(contentDisposition.isAttachment()).isTrue();
+        assertThat(contentDisposition.getFilename()).isEqualTo(fileName);
+    }
+
+    @Test
+    void should_retrieve_link_that_saves_file_without_a_file_name_when_media_has_no_original_name() throws Exception {
+        AccessibleMediaDto accessibleMediaDto = accessibleMediaDto();
+        accessibleMediaDto.setOriginalName(null);
+        URL presignedUrl = URI.create("https://storage.example/signed").toURL();
+        when(mediaFileOperationServiceFactory.getStrategy(MediaFileProviderType.MINIO)).thenReturn(mediaFileOperationStrategy);
+        when(mediaFileOperationStrategy.generatePresignedDownloadUrlWithContentDisposition(BUCKET_NAME, STORAGE_PATH, "attachment")).thenReturn(presignedUrl);
+
+        URL result = mediaRetrieveService.retrievePresignedDownloadLinkThatSavesFile(accessibleMediaDto);
 
         assertThat(result).isSameAs(presignedUrl);
     }

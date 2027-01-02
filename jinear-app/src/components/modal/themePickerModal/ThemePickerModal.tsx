@@ -13,6 +13,7 @@ import cn from "classnames";
 import React, {type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState} from "react";
 import {IoCheckmark} from "react-icons/io5";
 import Modal from "../modal/Modal";
+import EasterEggOptions from "./easterEggOptions/EasterEggOptions";
 import FontAndCursorOptions from "./fontAndCursorOptions/FontAndCursorOptions";
 import ThemeSwatch from "./themeSwatch/ThemeSwatch";
 import styles from "./ThemePickerModal.module.css";
@@ -21,7 +22,7 @@ interface ThemePickerModalProps {
 }
 
 type AppearanceFilter = "all" | ThemeAppearance;
-type PickerTab = "themes" | "options";
+type PickerTab = "themes" | "options" | "easterEggs";
 
 const ORIGIN_LABEL_KEYS: Record<ThemeOrigin, StringKeys> = {
     jinear: "themePickerOriginJinear",
@@ -68,7 +69,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
     const {t} = useTranslation();
     const dispatch = useAppDispatch();
     const visible = useTypedSelector(selectThemePickerModalVisible);
-    const {isMobile} = useWindowSize();
+    const {isMobile, isTablet} = useWindowSize();
     const {preferences, selectTheme, previewTheme} = useThemeSettings();
 
     const listRef = useRef<HTMLDivElement | null>(null);
@@ -81,6 +82,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
     const pickerTabs = [
         {name: "themes", label: t("themePickerTabThemes")},
         {name: "options", label: t("themePickerTabOptions")},
+        {name: "easterEggs", label: t("themePickerTabEasterEggs")},
     ];
     const activeTheme: ThemeDefinition | undefined = themes.find(item => item.id == activeThemeId) ?? themes[0];
 
@@ -163,7 +165,7 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
             contentContainerClass={styles.modalContent}
             bodyClass={styles.body}
             requestClose={close}
-            width={isMobile ? "fullscreen" : "large"}
+            width={isTablet ? "fullscreen" : "large"}
             hasTitleCloseButton={true}
         >
             <div className={styles.container} onKeyDown={onKeyDown}>
@@ -225,6 +227,13 @@ const ThemePickerModal: React.FC<ThemePickerModalProps> = ({}) => {
                     <div className={styles.panel}>
                         <div className={cn(styles.scrollArea, styles.options)}>
                             <FontAndCursorOptions/>
+                        </div>
+                    </div>}
+
+                {tab == "easterEggs" &&
+                    <div className={styles.panel}>
+                        <div className={cn(styles.scrollArea, styles.options)}>
+                            <EasterEggOptions/>
                         </div>
                     </div>}
             </div>
