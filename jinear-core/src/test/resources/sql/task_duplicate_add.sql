@@ -1,0 +1,22 @@
+INSERT INTO rich_text (rich_text_id, related_object_id, "value", "type", source_stack, "format", yjs_state, yjs_state_seq, update_seq, idate) VALUES ('it-duplicate-description', 'it-task-subtask', '<p>List every change</p>', 'TASK_DETAIL', 'TIPTAP', 0, NULL, 0, 0, TIMESTAMP '2026-01-03 10:00:00');
+
+UPDATE task SET topic_id = 'it-task-topic', topic_tag_no = 2, assigned_to = 'it-account-member', workflow_status_id = 'it-status-completed', assigned_date = TIMESTAMP '2026-02-01 09:00:00', due_date = TIMESTAMP '2026-02-03 17:00:00', has_precise_assigned_date = TRUE, has_precise_due_date = FALSE WHERE task_id = 'it-task-subtask';
+
+INSERT INTO task_collaborator (task_collaborator_id, task_id, account_id, idate) VALUES ('it-duplicate-collaborator-owner', 'it-task-subtask', 'it-account-owner', TIMESTAMP '2026-01-03 12:00:00');
+INSERT INTO task_collaborator (task_collaborator_id, task_id, account_id, idate) VALUES ('it-duplicate-collaborator-left', 'it-task-subtask', 'it-account-outsider', TIMESTAMP '2026-01-03 12:01:00');
+
+INSERT INTO checklist (checklist_id, task_id, owner_id, title, idate) VALUES ('it-duplicate-checklist-first', 'it-task-subtask', 'it-account-owner', 'Before release', TIMESTAMP '2026-01-03 13:00:00');
+INSERT INTO checklist (checklist_id, task_id, owner_id, title, idate) VALUES ('it-duplicate-checklist-second', 'it-task-subtask', 'it-account-owner', 'After release', TIMESTAMP '2026-01-03 14:00:00');
+INSERT INTO checklist_item (checklist_item_id, checklist_id, label, is_checked, idate) VALUES ('it-duplicate-item-1', 'it-duplicate-checklist-first', 'Write docs', TRUE, TIMESTAMP '2026-01-03 13:01:00');
+INSERT INTO checklist_item (checklist_item_id, checklist_id, label, is_checked, idate) VALUES ('it-duplicate-item-2', 'it-duplicate-checklist-first', 'Run tests', FALSE, TIMESTAMP '2026-01-03 13:02:00');
+INSERT INTO checklist_item (checklist_item_id, checklist_id, label, is_checked, idate) VALUES ('it-duplicate-item-3', 'it-duplicate-checklist-first', 'Ask for review', FALSE, TIMESTAMP '2026-01-03 13:03:00');
+INSERT INTO checklist_item (checklist_item_id, checklist_id, label, is_checked, idate, passive_id) VALUES ('it-duplicate-item-deleted', 'it-duplicate-checklist-first', 'Deleted step', FALSE, TIMESTAMP '2026-01-03 13:04:00', 'it-duplicate-passive');
+
+INSERT INTO task_custom_field (task_custom_field_id, workspace_id, project_id, name, field_type, "order", allow_multiple_values, members_can_add_options, required, show_on_card, idate) VALUES ('it-duplicate-field-text', 'it-workspace', NULL, 'Customer', 0, 0, FALSE, FALSE, FALSE, FALSE, TIMESTAMP '2026-01-02 09:00:00');
+INSERT INTO task_custom_field (task_custom_field_id, workspace_id, project_id, name, field_type, "order", allow_multiple_values, members_can_add_options, required, show_on_card, idate) VALUES ('it-duplicate-field-tags', 'it-workspace', 'it-project', 'Tags', 2, 1, TRUE, FALSE, FALSE, FALSE, TIMESTAMP '2026-01-02 09:01:00');
+INSERT INTO task_custom_field (task_custom_field_id, workspace_id, project_id, name, field_type, "order", allow_multiple_values, members_can_add_options, required, show_on_card, idate) VALUES ('it-duplicate-field-required', 'it-workspace', 'it-project', 'Region', 0, 2, FALSE, FALSE, TRUE, FALSE, TIMESTAMP '2026-01-02 09:02:00');
+INSERT INTO task_custom_field_option (task_custom_field_option_id, task_custom_field_id, label, "order", idate) VALUES ('it-duplicate-option-api', 'it-duplicate-field-tags', 'Api', 0, TIMESTAMP '2026-01-02 09:01:01');
+INSERT INTO task_custom_field_option (task_custom_field_option_id, task_custom_field_id, label, "order", idate, passive_id) VALUES ('it-duplicate-option-old', 'it-duplicate-field-tags', 'Old', 1, TIMESTAMP '2026-01-02 09:01:02', 'it-duplicate-passive');
+INSERT INTO task_custom_field_value (task_custom_field_value_id, task_id, task_custom_field_id, text_value, idate) VALUES ('it-duplicate-value-text', 'it-task-subtask', 'it-duplicate-field-text', 'Acme', TIMESTAMP '2026-01-03 15:00:00');
+INSERT INTO task_custom_field_value (task_custom_field_value_id, task_id, task_custom_field_id, option_id, idate) VALUES ('it-duplicate-value-api', 'it-task-subtask', 'it-duplicate-field-tags', 'it-duplicate-option-api', TIMESTAMP '2026-01-03 15:01:00');
+INSERT INTO task_custom_field_value (task_custom_field_value_id, task_id, task_custom_field_id, option_id, idate) VALUES ('it-duplicate-value-old', 'it-task-subtask', 'it-duplicate-field-tags', 'it-duplicate-option-old', TIMESTAMP '2026-01-03 15:01:01');

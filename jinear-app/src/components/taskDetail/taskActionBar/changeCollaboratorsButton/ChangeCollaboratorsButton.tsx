@@ -18,7 +18,10 @@ const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({cl
     const {t} = useTranslation();
 
     const collaborators = task.taskCollaborators ?? [];
-    const hasCollaborators = collaborators.length != 0;
+
+    if (collaborators.length == 0) {
+        return null;
+    }
 
     return (
         <Button
@@ -28,28 +31,22 @@ const ChangeCollaboratorsButton: React.FC<ChangeCollaboratorsButtonProps> = ({cl
             onClick={openMenu}
             aria-haspopup="menu"
         >
-            {hasCollaborators ? (
-                <>
-                    <div className={styles.label}>{t("taskDetailCollaborators")}</div>
-                    <div className={styles.profilePicContainer}>
-                        {collaborators.slice(0, VISIBLE_PROFILE_PHOTO_COUNT).map((collaborator) => (
-                            <ProfilePhoto
-                                key={`task-collaborator-${collaborator.accountId}`}
-                                boringAvatarKey={collaborator.accountId}
-                                url={collaborator.collaborator.profilePicture?.url}
-                                wrapperClassName={styles.profilePic}
-                            />
-                        ))}
-                    </div>
-                    <b className={"single-line"}>
-                        {collaborators.length == 1
-                            ? collaborators[0].collaborator.username
-                            : `${collaborators.length}`}
-                    </b>
-                </>
-            ) : (
-                <>{t("taskDetailAddCollaborators")}</>
-            )}
+            <div className={styles.label}>{t("taskDetailCollaborators")}</div>
+            <div className={styles.profilePicContainer}>
+                {collaborators.slice(0, VISIBLE_PROFILE_PHOTO_COUNT).map((collaborator) => (
+                    <ProfilePhoto
+                        key={`task-collaborator-${collaborator.accountId}`}
+                        boringAvatarKey={collaborator.accountId}
+                        url={collaborator.collaborator.profilePicture?.url}
+                        wrapperClassName={styles.profilePic}
+                    />
+                ))}
+            </div>
+            <b className={"single-line"}>
+                {collaborators.length == 1
+                    ? collaborators[0].collaborator.username
+                    : `${collaborators.length}`}
+            </b>
         </Button>
     );
 };

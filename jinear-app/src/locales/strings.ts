@@ -2054,6 +2054,18 @@ const translations = {
         en: "Add Checklist",
         tr: "Kontrol Listesi Ekle"
     },
+    taskDetailMoreActionsButtonLabel: {
+        en: "More",
+        tr: "Daha Fazla"
+    },
+    taskDetailDuplicateButtonLabel: {
+        en: "Duplicate",
+        tr: "Kopyasını Oluştur"
+    },
+    taskDetailDuplicatedFromLabel: {
+        en: "Duplicated from",
+        tr: "Kopyalandığı görev"
+    },
     newChecklistDefaultTitle: {
         en: "Checklist - ${no}",
         tr: "Kontrol Listesi - ${no}"
@@ -2063,16 +2075,12 @@ const translations = {
         tr: "Takip Et"
     },
     taskSubscriptionActionButtonUnsubscribe: {
-        en: "Subscribed",
-        tr: "Takip Ediliyor"
+        en: "Unsubscribe",
+        tr: "Takibi Bırak"
     },
     taskSubscriptionActionButtonSubscribeTooltip: {
         en: "Stay informed about the process regarding the task",
         tr: "Görev üzerindeki gelişmelerden haberdar ol"
-    },
-    taskSubscriptionActionButtonUnsubscribeTooltip: {
-        en: "Unsubscribe",
-        tr: "Takibi Bırak"
     },
     taskActivityChecklistStateChecked: {
         en: "Done",
@@ -6941,6 +6949,10 @@ const translations = {
         en: "Copy link",
         tr: "Linki kopyala"
     },
+    taskContextMenuDuplicate: {
+        en: "Duplicate",
+        tr: "Kopyasını Oluştur"
+    },
     taskContextMenuStatus: {
         en: "Status",
         tr: "Durum"
@@ -7437,17 +7449,9 @@ const translations = {
         en: "${count} of ${limit} project fields",
         tr: "Proje alanları: ${count} / ${limit}"
     },
-    taskCustomFieldsSectionTitle: {
-        en: "Fields",
-        tr: "Alanlar"
-    },
-    taskCustomFieldsSectionManageButton: {
-        en: "Manage",
-        tr: "Yönet"
-    },
-    taskCustomFieldValueEmpty: {
-        en: "Empty",
-        tr: "Boş"
+    taskDetailManageCustomFieldsLabel: {
+        en: "Manage custom fields",
+        tr: "Özel Alanları Yönet"
     },
     taskCustomFieldValueOptionDeleted: {
         en: "Option deleted",

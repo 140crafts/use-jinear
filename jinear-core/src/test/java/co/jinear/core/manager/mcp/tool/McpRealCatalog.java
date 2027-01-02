@@ -56,6 +56,7 @@ import co.jinear.core.manager.mcp.tool.task.BatchSetTaskStatusTool;
 import co.jinear.core.manager.mcp.tool.task.BatchSetTaskTopicTool;
 import co.jinear.core.manager.mcp.tool.task.CompleteTaskAttachmentUploadTool;
 import co.jinear.core.manager.mcp.tool.task.CreateTaskTool;
+import co.jinear.core.manager.mcp.tool.task.DuplicateTaskTool;
 import co.jinear.core.manager.mcp.tool.task.GetTaskTool;
 import co.jinear.core.manager.mcp.tool.task.ListTaskAttachmentsTool;
 import co.jinear.core.manager.mcp.tool.task.ListTaskCommentsTool;
@@ -86,6 +87,7 @@ import co.jinear.core.manager.task.TaskBoardListingManager;
 import co.jinear.core.manager.task.TaskBoardManager;
 import co.jinear.core.manager.task.TaskCommentManager;
 import co.jinear.core.manager.task.TaskCustomFieldValueManager;
+import co.jinear.core.manager.task.TaskDuplicateManager;
 import co.jinear.core.manager.task.TaskInitializeManager;
 import co.jinear.core.manager.task.TaskListingManager;
 import co.jinear.core.manager.task.TaskMediaManager;
@@ -165,6 +167,7 @@ public final class McpRealCatalog {
                 new ListTasksTool(mock(TaskListingManager.class), properties(), viewConverter),
                 new GetTaskTool(mock(TaskRetrieveManager.class), viewConverter),
                 new CreateTaskTool(mock(TaskInitializeManager.class), viewConverter),
+                new DuplicateTaskTool(mock(TaskDuplicateManager.class), viewConverter),
                 new UpdateTaskTool(mock(TaskUpdateManager.class), mock(TaskCustomFieldValueManager.class)),
                 new SetTaskStatusTool(mock(TaskUpdateManager.class), viewConverter),
                 new BatchSetTaskStatusTool(mock(TaskBatchUpdateManager.class)),

@@ -29,6 +29,7 @@ public class TaskRelationInitializeService {
     public TaskRelationDto initializeTaskRelation(TaskRelationInitializeVo taskRelationInitializeVo) {
         log.info("Initialize task relation has started. taskRelationInitializeVo: {}", taskRelationInitializeVo);
         validateRelationNotExists(taskRelationInitializeVo);
+        validateRelationDoesNotCreateCircle(taskRelationInitializeVo);
         TaskRelation relation = taskRelationConverter.map(taskRelationInitializeVo);
         TaskRelation saved = taskRelationRepository.save(relation);
         log.info("New relation initialized. taskRelationId: {}", saved.getTaskRelationId());
@@ -64,6 +65,12 @@ public class TaskRelationInitializeService {
     private void validateRelationNotExists(TaskRelationInitializeVo taskRelationInitializeVo) {
         if (taskRelationRetrieveService.isRelationExists(taskRelationInitializeVo.getTaskId(), taskRelationInitializeVo.getRelatedTaskId(), taskRelationInitializeVo.getRelation())) {
             throw new BusinessException("task.init-relation.already-exists");
+        }
+    }
+
+    private void validateRelationDoesNotCreateCircle(TaskRelationInitializeVo taskRelationInitializeVo) {
+        if (taskRelationRetrieveService.isTaskAncestorOfDescendantTask(taskRelationInitializeVo.getTaskId(), taskRelationInitializeVo.getRelatedTaskId(), taskRelationInitializeVo.getRelation())) {
+            throw new BusinessException("task.init-relation.creates-circle");
         }
     }
 }

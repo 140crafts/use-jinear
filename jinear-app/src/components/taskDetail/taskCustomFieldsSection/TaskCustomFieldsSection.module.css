@@ -1,12 +1,4 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.fieldList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
+.separator {
+  align-self: center;
+  color: var(--c-secondary-shade-0-op05);
 }

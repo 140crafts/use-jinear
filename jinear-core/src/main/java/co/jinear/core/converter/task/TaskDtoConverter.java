@@ -33,6 +33,7 @@ public interface TaskDtoConverter {
     @Mapping(source = "owner.accountProfileMedia.media", target = "owner.profilePicture")
     @Mapping(source = "assignedToAccount.accountProfileMedia.media", target = "assignedToAccount.profilePicture")
     @Mapping(target = "url", ignore = true)
+    @Mapping(target = "duplicatedFromTask", ignore = true)
     @Mapping(source = "activeCustomFieldValues", target = "customFieldsWithValues")
     TaskDto map(Task task);
 

@@ -8,6 +8,7 @@ import co.jinear.core.model.enumtype.project.ProjectWorkflowStateGroup;
 import co.jinear.core.model.enumtype.richtext.RichTextType;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
 import co.jinear.core.model.vo.richtext.InitializeRichTextVo;
+import co.jinear.core.model.vo.task.InitializeChecklistOfNewTaskVo;
 import co.jinear.core.model.vo.task.InitializeTaskBoardEntryVo;
 import co.jinear.core.model.vo.task.InitializeTaskFeedItemVo;
 import co.jinear.core.model.vo.task.TaskInitializeVo;
@@ -19,6 +20,7 @@ import co.jinear.core.service.project.ProjectLockService;
 import co.jinear.core.service.project.workflow.ProjectWorkflowStatusRetrieveService;
 import co.jinear.core.service.richtext.RichTextInitializeService;
 import co.jinear.core.service.task.board.entry.TaskBoardEntryOperationService;
+import co.jinear.core.service.task.checklist.ChecklistService;
 import co.jinear.core.service.task.collaborator.TaskCollaboratorService;
 import co.jinear.core.service.task.customfield.TaskCustomFieldValueOperationService;
 import co.jinear.core.service.task.feed.TaskFeedItemOperationService;
@@ -100,6 +102,8 @@ class TaskInitializeServiceTest extends BaseTest {
     @Mock
     private TaskCustomFieldValueOperationService taskCustomFieldValueOperationService;
     @Mock
+    private ChecklistService checklistService;
+    @Mock
     private EntityManager entityManager;
     @Captor
     private ArgumentCaptor<Task> taskCaptor;
@@ -132,8 +136,22 @@ class TaskInitializeServiceTest extends BaseTest {
                 taskFtsRefreshService,
                 taskCollaboratorService,
                 taskCustomFieldValueOperationService,
+                checklistService,
                 entityManager
         );
+    }
+
+    @Test
+    void should_initialize_checklists_of_new_task_when_given() {
+        TaskInitializeVo taskInitializeVo = buildMinimalInitializeVo();
+        List<InitializeChecklistOfNewTaskVo> checklists = List.of(new InitializeChecklistOfNewTaskVo());
+        taskInitializeVo.setChecklists(checklists);
+        when(projectWorkflowStatusRetrieveService.retrieveFirstFromGroup(PROJECT_ID, ProjectWorkflowStateGroup.BACKLOG)).thenReturn(buildBacklogStatus());
+        when(taskRepository.saveAndFlush(any(Task.class))).thenAnswer(this::assignTaskIdAndReturnTask);
+
+        taskInitializeService.initializeTaskAndReturnTaskId(taskInitializeVo);
+
+        verify(checklistService).initializeChecklistsOfNewTask(TASK_ID, OWNER_ID, checklists);
     }
 
     @Test

@@ -118,10 +118,17 @@ public class TaskProjectVisibilityMaskService {
     }
 
     private void maskRelationsHiddenFromProjectMembershipInProjectOfTask(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, TaskDto taskDto) {
+        maskSourceOfDuplicatedTaskIfHidden(accountId, projectMembershipOfAccountByProjectId, taskDto);
         Optional<ProjectMemberDto> projectMembershipOfAccountInProjectOfTask = Optional.ofNullable(projectMembershipOfAccountByProjectId.get(taskDto.getProjectId()));
         projectMembershipOfAccountInProjectOfTask.ifPresentOrElse(
                 projectMemberDto -> maskRelationsHiddenFromProjectMember(accountId, projectMemberDto, taskDto),
                 () -> maskAllRelations(taskDto));
+    }
+
+    private void maskSourceOfDuplicatedTaskIfHidden(String accountId, Map<String, ProjectMemberDto> projectMembershipOfAccountByProjectId, TaskDto taskDto) {
+        if (isHiddenFromProjectMemberships(accountId, projectMembershipOfAccountByProjectId, taskDto.getDuplicatedFromTask())) {
+            taskDto.setDuplicatedFromTask(null);
+        }
     }
 
     private void maskRelationsHiddenFromProjectMember(String accountId, ProjectMemberDto projectMemberDto, TaskDto taskDto) {

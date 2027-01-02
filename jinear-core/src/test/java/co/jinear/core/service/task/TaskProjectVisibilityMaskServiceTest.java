@@ -73,6 +73,36 @@ class TaskProjectVisibilityMaskServiceTest extends BaseTest {
     }
 
     @Test
+    void should_hide_source_of_duplicated_task_when_member_sees_only_own_tasks() {
+        viewerIsInTheProjectAs(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TaskDto taskDto = taskWithAParentAndASubtaskOf(VIEWER_ACCOUNT_ID);
+        taskDto.setDuplicatedFromTask(sourceTaskOf(OTHER_ACCOUNT_ID));
+
+        TaskDto maskedTask = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(VIEWER_ACCOUNT_ID, taskDto);
+
+        assertThat(maskedTask.getDuplicatedFromTask()).isNull();
+    }
+
+    @Test
+    void should_keep_source_of_duplicated_task_when_viewer_can_see_it() {
+        viewerIsInTheProjectAs(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
+        TaskDto taskDto = taskWithAParentAndASubtaskOf(OTHER_ACCOUNT_ID);
+        RelatedTaskDto sourceTask = sourceTaskOf(VIEWER_ACCOUNT_ID);
+        taskDto.setDuplicatedFromTask(sourceTask);
+
+        TaskDto maskedTask = taskProjectVisibilityMaskService.maskRelationsHiddenFromAccount(VIEWER_ACCOUNT_ID, taskDto);
+
+        assertThat(maskedTask.getDuplicatedFromTask()).isSameAs(sourceTask);
+    }
+
+    private RelatedTaskDto sourceTaskOf(String ownerId) {
+        RelatedTaskDto sourceTask = new RelatedTaskDto();
+        sourceTask.setProjectId(PROJECT_ID);
+        sourceTask.setOwnerId(ownerId);
+        return sourceTask;
+    }
+
+    @Test
     void should_keep_own_related_tasks_when_member_sees_only_own_tasks() {
         viewerIsInTheProjectAs(ProjectMemberRoleType.MEMBER, ProjectTaskVisibilityType.OWNER_ASSIGNEE_AND_ADMINS);
         TaskDto taskDto = taskWithAParentAndASubtaskOf(VIEWER_ACCOUNT_ID);

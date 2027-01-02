@@ -1,5 +1,4 @@
-import TaskCustomFieldNumberEditor
-    from "@/components/taskCustomFieldValueEditor/taskCustomFieldNumberEditor/TaskCustomFieldNumberEditor";
+import TaskCustomFieldNumberPill from "@/components/taskCustomFieldValueEditor/taskCustomFieldNumberEditor/TaskCustomFieldNumberPill";
 import type {TaskCustomFieldDto, TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import React from "react";
 import {usePendingValueUntilTaskReloads} from "../usePendingValueUntilTaskReloads";
@@ -29,7 +28,7 @@ const TaskCustomFieldNumberValue: React.FC<TaskCustomFieldNumberValueProps> = ({
     };
 
     return (
-        <TaskCustomFieldNumberEditor
+        <TaskCustomFieldNumberPill
             taskCustomField={taskCustomField}
             numberOrNull={shownNumberOrNull}
             disabled={isSaving || shownValueIsPending}

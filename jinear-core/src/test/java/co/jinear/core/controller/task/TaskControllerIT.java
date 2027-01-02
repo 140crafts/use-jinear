@@ -3,6 +3,7 @@ package co.jinear.core.controller.task;
 import co.jinear.core.configuration.BaseIT;
 import co.jinear.core.model.dto.task.TaskDto;
 import co.jinear.core.model.enumtype.task.TaskRelationType;
+import co.jinear.core.model.request.task.TaskInitializeChecklistRequest;
 import co.jinear.core.model.request.task.TaskInitializeRequest;
 import co.jinear.core.model.response.BaseResponse;
 import co.jinear.core.model.response.task.TaskResponse;
@@ -96,6 +97,38 @@ class TaskControllerIT extends BaseIT {
             List<String> activityTypes = jdbcTemplate.queryForList("select activity_type from workspace_activity where task_id = ?", String.class, taskId);
             assertThat(activityTypes).containsExactly("TASK_INITIALIZED");
         });
+    }
+
+    @Test
+    void should_initialize_task_with_checklists_in_the_given_order() {
+        TaskInitializeChecklistRequest checklistWithItems = new TaskInitializeChecklistRequest();
+        checklistWithItems.setTitle("Before release");
+        checklistWithItems.setItemLabels(List.of("Write docs", "Run tests"));
+        TaskInitializeChecklistRequest checklistWithoutItems = new TaskInitializeChecklistRequest();
+        checklistWithoutItems.setTitle("After release");
+        TaskInitializeRequest request = new TaskInitializeRequest();
+        request.setWorkspaceId(WORKSPACE_ID);
+        request.setProjectId(PROJECT_ID);
+        request.setTitle("Prepare the release");
+        request.setChecklists(List.of(checklistWithItems, checklistWithoutItems));
+
+        EntityExchangeResult<TaskResponse> result = restTestClient.post()
+                .uri(TASK_BASE_URL)
+                .headers(headers -> headers.addAll(buildMemberHeaders(MEMBER_ACCOUNT_ID)))
+                .body(request)
+                .exchange()
+                .expectBody(TaskResponse.class)
+                .returnResult();
+
+        TaskDto taskDto = result.getResponseBody().getTaskDto();
+        List<String> checklistTitles = jdbcTemplate.queryForList("select title from checklist where task_id = ? order by idate", String.class, taskDto.getTaskId());
+        List<String> itemLabels = jdbcTemplate.queryForList("select item.label from checklist_item item join checklist on checklist.checklist_id = item.checklist_id where checklist.task_id = ? order by item.idate", String.class, taskDto.getTaskId());
+        jdbcTemplate.update("delete from checklist_item where checklist_id in (select checklist_id from checklist where task_id = ?)", taskDto.getTaskId());
+        jdbcTemplate.update("delete from checklist where task_id = ?", taskDto.getTaskId());
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.CREATED);
+        assertThat(checklistTitles).containsExactly("Before release", "After release");
+        assertThat(itemLabels).containsExactly("Write docs", "Run tests");
+        assertThat(taskDto.getDuplicatedFromTask()).isNull();
     }
 
     @Test

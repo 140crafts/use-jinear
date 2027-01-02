@@ -114,4 +114,13 @@ class TaskRelationRetrieveServiceTest extends BaseTest {
 
         assertThat(relationExists).isFalse();
     }
+
+    @Test
+    void should_return_whether_task_is_ancestor_of_descendant_task() {
+        when(taskRelationRepository.isTaskAncestorOfDescendantTask(TASK_ID, RELATED_TASK_ID, "SUBTASK")).thenReturn(true);
+
+        boolean taskIsAncestor = taskRelationRetrieveService.isTaskAncestorOfDescendantTask(TASK_ID, RELATED_TASK_ID, TaskRelationType.SUBTASK);
+
+        assertThat(taskIsAncestor).isTrue();
+    }
 }

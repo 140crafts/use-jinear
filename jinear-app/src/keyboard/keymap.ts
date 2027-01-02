@@ -42,6 +42,7 @@ export const shortcuts = {
     taskMenuOpen: "o",
     taskMenuOpenInNewTab: "n",
     taskMenuCopyLink: "l",
+    taskMenuDuplicate: "u",
     taskMenuStatus: "s",
     taskMenuTopic: "t",
     taskMenuAssignedDate: "g",

@@ -6,16 +6,18 @@ import {useTaskCustomFieldTextEditRules} from "./useTaskCustomFieldTextEditRules
 interface TaskCustomFieldTextPillProps {
     taskCustomField: TaskCustomFieldDto;
     textOrNull: string | null;
+    disabled?: boolean;
     onTextChange: (nextTextOrNull: string | null) => void;
 }
 
-const TaskCustomFieldTextPill: React.FC<TaskCustomFieldTextPillProps> = ({taskCustomField, textOrNull, onTextChange}) => {
+const TaskCustomFieldTextPill: React.FC<TaskCustomFieldTextPillProps> = ({taskCustomField, textOrNull, disabled, onTextChange}) => {
     const textEditRules = useTaskCustomFieldTextEditRules({taskCustomField, textOrNull, onTextChange});
 
     return (
         <InlineEditablePill
             taskCustomField={taskCustomField}
             inlineTextEditRules={textEditRules}
+            disabled={disabled}
             onClear={() => onTextChange(null)}
         />
     );

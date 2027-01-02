@@ -102,6 +102,18 @@ class TaskRelationInitializeServiceTest extends BaseTest {
         verifyNoInteractions(taskRelationConverter, taskRelationRepository, workspaceActivityService);
     }
 
+    @Test
+    void should_throw_exception_when_relation_creates_circle() {
+        TaskRelationInitializeVo taskRelationInitializeVo = buildInitializeVo();
+        when(taskRelationRetrieveService.isTaskAncestorOfDescendantTask(TASK_ID, RELATED_TASK_ID, TaskRelationType.SUBTASK)).thenReturn(true);
+
+        assertThatThrownBy(() -> taskRelationInitializeService.initializeTaskRelation(taskRelationInitializeVo))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("task.init-relation.creates-circle");
+
+        verifyNoInteractions(taskRelationConverter, taskRelationRepository, workspaceActivityService);
+    }
+
     private TaskRelationInitializeVo buildInitializeVo() {
         TaskRelationInitializeVo taskRelationInitializeVo = new TaskRelationInitializeVo();
         taskRelationInitializeVo.setTaskId(TASK_ID);

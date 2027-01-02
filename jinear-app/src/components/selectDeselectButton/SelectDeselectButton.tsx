@@ -53,6 +53,7 @@ const SelectDeselectButton: React.FC<SelectDeselectButtonProps> = ({
                     variant={ButtonVariants.filled2}
                     className={styles.deselectButton}
                     onClick={onUnpickClick}
+                    disabled={disabled}
                     {...{[CLEAR_ATTRIBUTE]: true}}
                 >
                     <IoClose className={styles.icon}/>

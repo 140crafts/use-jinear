@@ -1,4 +1,4 @@
-import TaskCustomFieldMemberEditor from "@/components/taskCustomFieldValueEditor/taskCustomFieldMemberEditor/TaskCustomFieldMemberEditor";
+import TaskCustomFieldMemberPill from "@/components/taskCustomFieldValueEditor/taskCustomFieldMemberEditor/TaskCustomFieldMemberPill";
 import type {MemberShownInField} from "@/components/taskCustomFieldValueEditor/taskCustomFieldMemberEditor/useTaskCustomFieldMemberPicker";
 import type {TaskCustomFieldDto, TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import React from "react";
@@ -33,7 +33,7 @@ const TaskCustomFieldMemberValue: React.FC<TaskCustomFieldMemberValueProps> = ({
     };
 
     return (
-        <TaskCustomFieldMemberEditor
+        <TaskCustomFieldMemberPill
             projectIdOfTask={projectIdOfTask}
             taskCustomField={taskCustomField}
             pickedMembers={shownMembers}

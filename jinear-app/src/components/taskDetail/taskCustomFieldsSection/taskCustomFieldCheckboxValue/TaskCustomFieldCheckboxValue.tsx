@@ -1,5 +1,4 @@
-import TaskCustomFieldCheckboxEditor
-    from "@/components/taskCustomFieldValueEditor/taskCustomFieldCheckboxEditor/TaskCustomFieldCheckboxEditor";
+import TaskCustomFieldCheckboxPill from "@/components/taskCustomFieldValueEditor/taskCustomFieldCheckboxEditor/TaskCustomFieldCheckboxPill";
 import type {TaskCustomFieldDto, TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import React from "react";
 import {usePendingValueUntilTaskReloads} from "../usePendingValueUntilTaskReloads";
@@ -27,7 +26,8 @@ const TaskCustomFieldCheckboxValue: React.FC<TaskCustomFieldCheckboxValueProps> 
     };
 
     return (
-        <TaskCustomFieldCheckboxEditor
+        <TaskCustomFieldCheckboxPill
+            taskCustomField={taskCustomField}
             checked={shownChecked}
             disabled={isSaving || shownValueIsPending}
             onCheckedChange={saveChecked}

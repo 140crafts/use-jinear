@@ -7,10 +7,11 @@ import {type InlineTextEditRules, useInlineTextEditing} from "./useInlineTextEdi
 interface InlineEditablePillProps {
     taskCustomField: TaskCustomFieldDto;
     inlineTextEditRules: InlineTextEditRules;
+    disabled?: boolean;
     onClear: () => void;
 }
 
-const InlineEditablePill: React.FC<InlineEditablePillProps> = ({taskCustomField, inlineTextEditRules, onClear}) => {
+const InlineEditablePill: React.FC<InlineEditablePillProps> = ({taskCustomField, inlineTextEditRules, disabled, onClear}) => {
     const {
         editTextOrNullWhenNotEditing,
         validationErrorOrNull,
@@ -24,7 +25,8 @@ const InlineEditablePill: React.FC<InlineEditablePillProps> = ({taskCustomField,
         return (
             <TaskCustomFieldPill
                 taskCustomField={taskCustomField}
-                shownValueOrNullWhenEmpty={inlineTextEditRules.displayTextOrNullWhenEmpty}
+                valueTextOrNullWhenEmpty={inlineTextEditRules.displayTextOrNullWhenEmpty}
+                disabled={disabled}
                 onClick={startEditing}
                 onClear={onClear}
             />
