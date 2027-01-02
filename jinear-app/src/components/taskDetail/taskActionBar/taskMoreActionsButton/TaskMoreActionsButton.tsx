@@ -2,11 +2,12 @@ import Button, {ButtonHeight, ButtonVariants} from "@/components/button";
 import DropdownMenuItem from "@/components/dropdownMenu/DropdownMenuItem";
 import DropdownMenuPanel, {anchorOfTrigger, type DropdownMenuAnchor} from "@/components/dropdownMenu/DropdownMenuPanel";
 import {useDuplicateTask} from "@/hooks/useDuplicateTask";
+import {useWorkspaceOwnerOrAdminOrProjectAdmin} from "@/hooks/useWorkspaceOwnerOrAdminOrProjectAdmin";
 import useTranslation from "@/locales/useTranslation";
 import {useAppDispatch} from "@/store";
 import {popTaskActionMenu} from "@/store/slice/modalSlice";
 import React, {useCallback, useState} from "react";
-import {LuBell, LuBellOff, LuCopy, LuListChecks, LuUsers} from "react-icons/lu";
+import {LuBell, LuBellOff, LuCopy, LuListChecks, LuSettings2, LuUsers} from "react-icons/lu";
 import {useTask} from "../../context/TaskDetailContext";
 import {useAddChecklistToTask} from "./useAddChecklistToTask";
 import {useTaskSubscription} from "./useTaskSubscription";
@@ -24,6 +25,8 @@ const TaskMoreActionsButton: React.FC<TaskMoreActionsButtonProps> = ({className}
     const {duplicateTaskAndShowToast, isDuplicateTaskLoading} = useDuplicateTask();
     const {isSubscribed, isSubscriptionUnknown, isToggleSubscriptionLoading, toggleSubscription} = useTaskSubscription(task);
 
+    const accountCanManageFields = useWorkspaceOwnerOrAdminOrProjectAdmin({workspaceId: task.workspaceId, projectId: task.projectId});
+    const projectCustomFieldSettingsPath = `/${task.workspace?.username}/tasks/${task.project?.username}/settings?tab=custom-fields`;
     const hasCollaborators = (task.taskCollaborators?.length ?? 0) != 0;
     const isAnyActionLoading = isAddChecklistLoading || isDuplicateTaskLoading || isToggleSubscriptionLoading;
 
@@ -79,6 +82,13 @@ const TaskMoreActionsButton: React.FC<TaskMoreActionsButtonProps> = ({className}
                         label={t("taskDetailDuplicateButtonLabel")}
                         onSelect={() => duplicateTaskAndShowToast(task.taskId)}
                     />
+                    {accountCanManageFields && (
+                        <DropdownMenuItem
+                            icon={<LuSettings2/>}
+                            label={t("taskDetailManageCustomFieldsLabel")}
+                            href={projectCustomFieldSettingsPath}
+                        />
+                    )}
                 </DropdownMenuPanel>
             )}
         </>

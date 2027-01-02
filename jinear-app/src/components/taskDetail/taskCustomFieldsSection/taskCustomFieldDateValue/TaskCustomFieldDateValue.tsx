@@ -1,4 +1,4 @@
-import TaskCustomFieldDateEditor from "@/components/taskCustomFieldValueEditor/taskCustomFieldDateEditor/TaskCustomFieldDateEditor";
+import TaskCustomFieldDatePill from "@/components/taskCustomFieldValueEditor/taskCustomFieldDateEditor/TaskCustomFieldDatePill";
 import type {TaskCustomFieldDto, TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import React from "react";
 import {usePendingValueUntilTaskReloads} from "../usePendingValueUntilTaskReloads";
@@ -28,7 +28,7 @@ const TaskCustomFieldDateValue: React.FC<TaskCustomFieldDateValueProps> = ({task
     };
 
     return (
-        <TaskCustomFieldDateEditor
+        <TaskCustomFieldDatePill
             taskCustomField={taskCustomField}
             localDateOrNull={shownLocalDateOrNull}
             disabled={isSaving || shownValueIsPending}

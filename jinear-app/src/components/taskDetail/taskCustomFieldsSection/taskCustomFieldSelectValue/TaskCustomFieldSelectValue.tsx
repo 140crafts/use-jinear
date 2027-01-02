@@ -1,5 +1,4 @@
-import TaskCustomFieldSelectEditor
-    from "@/components/taskCustomFieldValueEditor/taskCustomFieldSelectEditor/TaskCustomFieldSelectEditor";
+import TaskCustomFieldSelectPill from "@/components/taskCustomFieldValueEditor/taskCustomFieldSelectEditor/TaskCustomFieldSelectPill";
 import type {TaskCustomFieldDto, TaskCustomFieldOptionDto, TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import React from "react";
 import {usePendingValueUntilTaskReloads} from "../usePendingValueUntilTaskReloads";
@@ -33,7 +32,7 @@ const TaskCustomFieldSelectValue: React.FC<TaskCustomFieldSelectValueProps> = ({
     };
 
     return (
-        <TaskCustomFieldSelectEditor
+        <TaskCustomFieldSelectPill
             projectIdOfTask={projectIdOfTask}
             taskCustomField={taskCustomField}
             pickedOptions={shownOptions}

@@ -12,6 +12,7 @@ import TaskBoardsButton from "./taskBoardsButton/TaskBoardsButton";
 import TaskDueDateButton from "./taskDueDateButton/TaskDueDateButton";
 import TaskMoreActionsButton from "./taskMoreActionsButton/TaskMoreActionsButton";
 import TaskTagNoButton from "./taskTagNoButton/TaskTagNoButton";
+import TaskCustomFieldsSection from "../taskCustomFieldsSection/TaskCustomFieldsSection";
 import {useTask} from "@/components/taskDetail/context/TaskDetailContext";
 
 interface TaskActionBarProps {
@@ -32,6 +33,7 @@ const TaskActionBar: React.FC<TaskActionBarProps> = ({className}) => {
             <AddSubtaskButton className={styles.button}/>
             <TaskBoardsButton className={styles.button}/>
             <TaskMoreActionsButton className={styles.button}/>
+            <TaskCustomFieldsSection/>
         </div>
     );
 };

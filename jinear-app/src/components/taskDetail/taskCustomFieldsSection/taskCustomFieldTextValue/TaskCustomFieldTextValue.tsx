@@ -1,4 +1,4 @@
-import TaskCustomFieldTextEditor from "@/components/taskCustomFieldValueEditor/taskCustomFieldTextEditor/TaskCustomFieldTextEditor";
+import TaskCustomFieldTextPill from "@/components/taskCustomFieldValueEditor/taskCustomFieldTextEditor/TaskCustomFieldTextPill";
 import type {TaskCustomFieldDto, TaskCustomFieldValueDto} from "@/model/be/jinear-core";
 import React from "react";
 import {usePendingValueUntilTaskReloads} from "../usePendingValueUntilTaskReloads";
@@ -28,7 +28,7 @@ const TaskCustomFieldTextValue: React.FC<TaskCustomFieldTextValueProps> = ({task
     };
 
     return (
-        <TaskCustomFieldTextEditor
+        <TaskCustomFieldTextPill
             taskCustomField={taskCustomField}
             textOrNull={shownTextOrNull}
             disabled={isSaving || shownValueIsPending}

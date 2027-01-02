@@ -154,9 +154,9 @@ const customFields: Tutorial = {
         const fieldLabel = page.getByText(NEW_FIELD_NAME, {exact: true}).first();
         await fieldLabel.scrollIntoViewIfNeeded();
         await director.caption("Pick a value on the task.");
-        const fieldsArea = await unionBoxOf([page.getByText("Fields", {exact: true}).first(), fieldLabel]);
+        const fieldsArea = await unionBoxOf([fieldLabel]);
         await director.zoomTo({...fieldsArea, width: 600}, 1.7);
-        await performer.click(fieldLabel, {x: 260});
+        await performer.click(fieldLabel);
         const optionSearch = page.getByPlaceholder("Search or create an option");
         await optionSearch.waitFor({state: "visible"});
         const mediumOption = await nearestBelow(optionSearch, page.getByText("Medium", {exact: true}));

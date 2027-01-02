@@ -7,6 +7,7 @@ interface TaskCustomFieldMemberPillProps {
     projectIdOfTask: string;
     taskCustomField: TaskCustomFieldDto;
     pickedMembers: MemberShownInField[];
+    disabled?: boolean;
     onPickedMembersChange: (nextPickedMembers: MemberShownInField[]) => void;
 }
 
@@ -14,6 +15,7 @@ const TaskCustomFieldMemberPill: React.FC<TaskCustomFieldMemberPillProps> = ({
                                                                                  projectIdOfTask,
                                                                                  taskCustomField,
                                                                                  pickedMembers,
+                                                                                 disabled = false,
                                                                                  onPickedMembersChange
                                                                              }) => {
     const {popMemberPicker, projectMembersAreLoaded} = useTaskCustomFieldMemberPicker({
@@ -27,8 +29,8 @@ const TaskCustomFieldMemberPill: React.FC<TaskCustomFieldMemberPillProps> = ({
     return (
         <TaskCustomFieldPill
             taskCustomField={taskCustomField}
-            shownValueOrNullWhenEmpty={pickedMembers.length == 0 ? null : usernamesOfPickedMembers}
-            disabled={!projectMembersAreLoaded}
+            valueTextOrNullWhenEmpty={pickedMembers.length == 0 ? null : usernamesOfPickedMembers}
+            disabled={disabled || !projectMembersAreLoaded}
             onClick={popMemberPicker}
             onClear={() => onPickedMembersChange([])}
         />

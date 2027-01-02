@@ -7449,17 +7449,9 @@ const translations = {
         en: "${count} of ${limit} project fields",
         tr: "Proje alanları: ${count} / ${limit}"
     },
-    taskCustomFieldsSectionTitle: {
-        en: "Fields",
-        tr: "Alanlar"
-    },
-    taskCustomFieldsSectionManageButton: {
-        en: "Manage",
-        tr: "Yönet"
-    },
-    taskCustomFieldValueEmpty: {
-        en: "Empty",
-        tr: "Boş"
+    taskDetailManageCustomFieldsLabel: {
+        en: "Manage custom fields",
+        tr: "Özel Alanları Yönet"
     },
     taskCustomFieldValueOptionDeleted: {
         en: "Option deleted",
